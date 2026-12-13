@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/skills'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +15,6 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/skills'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +23,6 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/skills'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +32,6 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/skills'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +41,6 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/skills/{skill}'
 */
 export const show = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -60,7 +55,6 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/skills/{skill}'
 */
 show.url = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -87,7 +81,6 @@ show.url = (args: { skill: string | number } | [skill: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/skills/{skill}'
 */
 show.get = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +90,6 @@ show.get = (args: { skill: string | number } | [skill: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/skills/{skill}'
 */
 show.head = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({

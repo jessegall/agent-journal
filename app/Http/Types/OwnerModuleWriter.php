@@ -106,6 +106,6 @@ final class OwnerModuleWriter extends ModuleWriter
      */
     private static function exportLineOf(string $owner): string
     {
-        return "export * from \"./{$owner}\";";
+        return __('core.types.owner_module.export_line_of', ['owner' => $owner]);
     }
 }

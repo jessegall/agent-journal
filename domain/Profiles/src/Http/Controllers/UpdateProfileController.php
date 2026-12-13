@@ -16,8 +16,6 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class UpdateProfileController
 {
-    private const string DONE = 'Profile saved.';
-
     public function __construct(private CommandBus $commands, private PageActionResponder $responder) {}
 
     /**
@@ -27,6 +25,6 @@ final readonly class UpdateProfileController
     {
         $this->commands->dispatch(new UpdateProfileCommand($profile->recordId(), $form->changes()));
 
-        return $this->responder->backWithNotice(self::DONE);
+        return $this->responder->backWithNotice(__('profiles.controllers.update.done'));
     }
 }

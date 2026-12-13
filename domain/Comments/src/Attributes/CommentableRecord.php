@@ -46,7 +46,7 @@ final class CommentableRecord extends CustomValidationAttribute implements Valid
         $isComment = str_starts_with((string) $value, self::COMMENT_TYPE.':');
 
         if ($isComment) {
-            $fail('A comment is replied to, not commented on.');
+            $fail(__('comments.attributes.commentable_record.validate'));
         }
     }
 }

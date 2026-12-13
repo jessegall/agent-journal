@@ -27,7 +27,7 @@ final class GithubRepositoryData extends JournalData
      */
     public static function fromArray(array $repository): self
     {
-        $updated = 'updated '.Carbon::parse($repository['updated_at'])->ago();
+        $updated = __('integrations.github_repository.from_array.updated', ['ago' => Carbon::parse($repository['updated_at'])->ago()]);
 
         return new self($repository['full_name'], self::lineOf($repository['private'], $updated));
     }
@@ -38,7 +38,7 @@ final class GithubRepositoryData extends JournalData
     private static function lineOf(bool $isPrivate, string $updated): string
     {
         if ($isPrivate) {
-            return "Private · {$updated}";
+            return __('integrations.github_repository.line_of', ['updated' => $updated]);
         }
 
         return ucfirst($updated);

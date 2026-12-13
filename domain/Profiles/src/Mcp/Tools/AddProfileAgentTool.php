@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Makes an agent work by a profile, in place of the one it had.')]
+#[Description('profiles.mcp.tools.add_agent.description')]
 final class AddProfileAgentTool extends CommandTool
 {
     protected string $name = 'profiles_add_agent';
@@ -24,8 +24,8 @@ final class AddProfileAgentTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'profile' => $schema->string()->description('The id of the profile.')->required(),
-            'actor' => $schema->string()->description('The actor id of the agent.')->required(),
+            'profile' => $schema->string()->description(__('profiles.mcp.tools.add_agent.profile.description'))->required(),
+            'actor' => $schema->string()->description(__('profiles.mcp.tools.add_agent.actor.description'))->required(),
         ];
     }
 }

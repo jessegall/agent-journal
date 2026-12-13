@@ -20,7 +20,7 @@ final class ProfileRefused extends DomainRefusal
      */
     public static function programUnknown(string $program): self
     {
-        return new self('profile.program_unknown', "The journal runs no program named \"{$program}\".", 'program');
+        return new self('profile.program_unknown', __('profiles.refused.program_unknown', ['program' => $program]), 'program');
     }
 
     /**
@@ -28,6 +28,6 @@ final class ProfileRefused extends DomainRefusal
      */
     public static function hidden(): self
     {
-        return new self('profile.hidden', 'There is no such profile.', 'name');
+        return new self('profile.hidden', __('profiles.refused.hidden'), 'name');
     }
 }

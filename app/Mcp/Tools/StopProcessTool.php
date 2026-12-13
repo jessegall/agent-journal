@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Stops a process that was started with processes_start, with everything it started itself.')]
+#[Description('core.mcp.tools.stop_process.description')]
 final class StopProcessTool extends CommandTool
 {
     protected string $name = 'processes_stop';
@@ -24,7 +24,7 @@ final class StopProcessTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'process' => $schema->string()->description('The id of the process.')->required(),
+            'process' => $schema->string()->description(__('core.mcp.tools.stop_process.process.description'))->required(),
         ];
     }
 }

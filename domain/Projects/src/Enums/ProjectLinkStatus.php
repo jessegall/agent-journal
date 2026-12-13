@@ -21,8 +21,8 @@ enum ProjectLinkStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Waiting => 'Waiting for its folder',
-            self::Linked => 'Linked',
+            self::Waiting => __('projects.link_status.label.waiting_for_its'),
+            self::Linked => __('projects.link_status.label.linked'),
         };
     }
 

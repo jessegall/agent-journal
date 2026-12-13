@@ -24,7 +24,7 @@ abstract class ProfilesPageLayout extends ListPageLayout
     #[Override]
     final protected function title(): string
     {
-        return 'Profiles';
+        return __('profiles.title');
     }
 
     #[Override]
@@ -38,15 +38,15 @@ abstract class ProfilesPageLayout extends ListPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::IdCard,
-            'title' => 'No profiles yet',
-            'text' => 'A profile is a role for your agents: the model they run on, how they work and what they may do.',
+            'title' => __('profiles.empty_notice.title'),
+            'text' => __('profiles.empty_notice.text'),
         ]);
     }
 
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::dialog('New profile', 'profiles.create');
+        $primary = PageActionData::dialog(__('profiles.actions.label'), 'profiles.create');
 
         return PageActionSetData::withPrimary($primary);
     }

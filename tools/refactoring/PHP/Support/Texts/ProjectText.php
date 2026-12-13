@@ -4,26 +4,52 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Support\Texts;
 
+use PhpParser\Node;
+use PhpParser\Node\Expr;
+
 /**
  * One text written in the code: its words with an argument for each value in them, where it stands, the key it gets, and
  * why it stays where it is, when it does.
  */
 final readonly class ProjectText
 {
+    /**
+     * @param  Node|FrontendTextPosition|null  $position  the text in the code, none for one that stays
+     * @param  array<string, Expr>  $arguments  the values a text in PHP holds, by their names
+     */
     private function __construct(
         public string $text,
         public string $path,
         public int $line,
         public string $key,
         public string $reason,
+        public Node|FrontendTextPosition|null $position = null,
+        public array $arguments = [],
     ) {}
 
     /**
      * A text that moves to the key.
+     *
+     * @param  array<string, Expr>  $arguments
+     * @return self
      */
-    public static function moved(string $text, string $path, int $line, string $key): self
-    {
-        return new self($text, $path, $line, $key, '');
+    public static function moved(
+        string $text,
+        string $path,
+        int $line,
+        string $key,
+        Node|FrontendTextPosition|null $position = null,
+        array $arguments = [],
+    ): self {
+        return new self(
+            $text,
+            $path,
+            $line,
+            $key,
+            '',
+            $position,
+            $arguments,
+        );
     }
 
     /**
@@ -47,7 +73,15 @@ final readonly class ProjectText
      */
     public function withKey(string $key): self
     {
-        return new self($this->text, $this->path, $this->line, $key, $this->reason);
+        return new self(
+            $this->text,
+            $this->path,
+            $this->line,
+            $key,
+            $this->reason,
+            $this->position,
+            $this->arguments,
+        );
     }
 
     /**

@@ -24,9 +24,9 @@ enum RuleStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Proposed => 'Proposed',
-            self::Active => 'Active',
-            self::Refused => 'Denied',
+            self::Proposed => __('rules.status.label.proposed'),
+            self::Active => __('rules.status.label.active'),
+            self::Refused => __('rules.status.label.denied'),
         };
     }
 

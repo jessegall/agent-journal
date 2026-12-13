@@ -119,6 +119,7 @@ final class StateSectionReader
 
         foreach ($used as $name => $texts) {
             $divider = count($used) > 1 ? "    // ----------[ {$name} ]----------\n\n" : '';
+
             $pieces[] = $divider.implode("\n\n", $texts);
         }
 

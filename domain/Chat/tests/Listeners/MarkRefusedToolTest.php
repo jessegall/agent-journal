@@ -32,7 +32,7 @@ final class MarkRefusedToolTest extends EngineTestCase
 
         $mark = ChatMark::query()->ofToolCall('toolu_3')->firstOrFail();
 
-        $this->assertSame(ChatMark::REFUSAL_LABEL, $mark->text());
+        $this->assertSame(__('chat.mark.refusal_label'), $mark->text());
         $this->assertSame(['ls', self::REASON], array_column($mark->details->toArray(), 'value'));
     }
 

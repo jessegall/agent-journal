@@ -5,6 +5,7 @@ import { useFollowBottom } from "@shared/useFollowBottom";
 import { useViewOption } from "@shared/useViewOption";
 import PanelViewMenu from "@components/menu/PanelViewMenu.vue";
 import type { ChatLayoutData, ChatPanelData, ChatTerminalLineData } from "@generated/types/chat";
+import { translate } from "@shared/translate";
 
 /**
  * The terminal beside a chat: every command its agents ran, one line each and the newest at the bottom, above a prompt
@@ -27,8 +28,8 @@ const turnedKeys = reactive(new Set<string>());
 // ----------[ Composables ]----------
 
 const { chosen: detail, option } = useViewOption(`chat-panel-detail:${props.panel.key}`, "Show", [
-    { key: "lines", label: "One line each" },
-    { key: "open", label: "With output" },
+    { key: "lines", label: translate("chat.frontend.display.terminal_panel.one_line_each") },
+    { key: "open", label: translate("chat.frontend.display.terminal_panel.with_output") },
 ]);
 
 // ----------[ Watchers ]----------

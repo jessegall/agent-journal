@@ -9,6 +9,7 @@ import { useSidebar } from "@/composables/useSidebar";
 import { useAppContext } from "@/framework/appContext";
 import NavigationList from "./NavigationList.vue";
 import SidebarUserCard from "./SidebarUserCard.vue";
+import { translate } from "@shared/translate";
 
 // ----------[ Setup ]----------
 
@@ -53,7 +54,7 @@ function closeSheet(): void {
 
 <template>
     <aside
-        aria-label="Sidebar"
+        :aria-label="translate('core.frontend.shell.app_sidebar.sidebar')"
         class="relative z-100 flex shrink-0 flex-col border-r border-border bg-side pt-3 pb-3 max-[760px]:hidden"
         :class="isMini ? 'w-12' : 'w-54'"
     >

@@ -22,13 +22,6 @@ use PhpOption\Option;
  */
 final readonly class MarkToolUse
 {
-    private const string DETAIL_LABEL = 'About';
-
-    /**
-     * The detail that says what the tool answered.
-     */
-    private const string RESULT_LABEL = 'Result';
-
     public function __construct(private CommandBus $commands, private ToolLabelReader $labels) {}
 
     /**
@@ -84,7 +77,7 @@ final readonly class MarkToolUse
         }
 
         return [
-            self::DETAIL_LABEL => $call->detail->get(),
+            __('chat.listeners.mark_tool_use.detail_label') => $call->detail->get(),
         ];
     }
 
@@ -103,7 +96,10 @@ final readonly class MarkToolUse
 
         foreach ($summary as $result) {
             foreach ($call->toolUseId->flatMap(self::markOfToolCall(...)) as $mark) {
-                $data = UpdateChatMarkData::from(['label' => self::RESULT_LABEL, 'value' => $result]);
+                $data = UpdateChatMarkData::from([
+                    'label' => __('chat.listeners.mark_tool_use.result_label'),
+                    'value' => $result,
+                ]);
 
                 $this->commands->dispatch(new UpdateChatMarkCommand($mark->id, $data));
             }

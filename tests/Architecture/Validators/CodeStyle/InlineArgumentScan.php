@@ -20,6 +20,7 @@ use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
+use Tests\Architecture\Support\TranslationCall;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -44,7 +45,7 @@ final readonly class InlineArgumentScan extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'inline-arguments-4';
+        return 'inline-arguments-5';
     }
 
     /**
@@ -56,7 +57,10 @@ final readonly class InlineArgumentScan extends CodeValidator
         $inlineArgumentsIn = self::inlineArgumentsIn($file->statements);
 
         $hoistable = array_map(
-            fn (array $found) => ['line' => $found['argument']->value->getStartLine(), 'fault' => $found['fault']],
+            fn (array $found) => [
+                'line' => $found['argument']->value->getStartLine(),
+                'fault' => $found['fault'],
+            ],
             $inlineArgumentsIn,
         );
 
@@ -85,7 +89,11 @@ final readonly class InlineArgumentScan extends CodeValidator
                 $fault = self::faultOf($argument->value, self::spreadsArguments($call));
 
                 if ($fault !== null) {
-                    $found[] = ['argument' => $argument, 'call' => $call, 'fault' => $fault];
+                    $found[] = [
+                        'argument' => $argument,
+                        'call' => $call,
+                        'fault' => $fault,
+                    ];
                 }
             }
         }
@@ -98,7 +106,7 @@ final readonly class InlineArgumentScan extends CodeValidator
      */
     private static function faultOf(Expr $value, bool $isInSpreadCall): string|null
     {
-        if (self::isConstant($value)) {
+        if (self::isConstant($value) || TranslationCall::is($value)) {
             return null;
         }
 
@@ -234,7 +242,7 @@ final readonly class InlineArgumentScan extends CodeValidator
         $isSameWork = $value instanceof Expr\Closure || $value instanceof Expr\ArrowFunction;
         $listsValues = $value instanceof Expr\Array_ || $value instanceof New_;
 
-        if ($isSameWork || $listsValues || self::isConstant($value)) {
+        if ($isSameWork || $listsValues || self::isConstant($value) || TranslationCall::is($value)) {
             return false;
         }
 
@@ -298,7 +306,11 @@ final readonly class InlineArgumentScan extends CodeValidator
             return self::valuesIn($value->left) + self::valuesIn($value->right);
         }
 
-        return $value instanceof Node\Scalar ? 0 : 1;
+        if ($value instanceof Node\Scalar) {
+            return 0;
+        }
+
+        return 1;
     }
 
     // ----------[ Tests ]----------
@@ -318,7 +330,98 @@ final readonly class InlineArgumentScan extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('no call takes an argument that works something out inline', ['tests/Fixtures/InlineArguments'], [['line' => 16, 'fault' => 'a call over several lines passed as an argument: name it as a private method'], ['line' => 24, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 29, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 35, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 69, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 77, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 48, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method']]), new FixtureCase('a spread call a built string and a call in a spread call are listed and the allowed shapes are not', ['tests/Fixtures/InlineArguments'], [['line' => 16, 'fault' => 'a call over several lines passed as an argument: name it as a private method'], ['line' => 24, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 29, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 35, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 69, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 77, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 48, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method']]), new FixtureCase('the tool moves every inline argument of the fixture', ['tests/Fixtures/InlineArguments'], [['line' => 16, 'fault' => 'a call over several lines passed as an argument: name it as a private method'], ['line' => 24, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 29, 'fault' => 'a call building a string from several values passed as an argument: name it as a private method'], ['line' => 35, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 69, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 77, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method'], ['line' => 48, 'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method']])];
+                return [
+                    new FixtureCase('no call takes an argument that works something out inline', ['tests/Fixtures/InlineArguments'], [
+                        [
+                            'line' => 16,
+                            'fault' => 'a call over several lines passed as an argument: name it as a private method',
+                        ],
+                        [
+                            'line' => 24,
+                            'fault' => 'a call building a string from several values passed as an argument: name it as a private method',
+                        ],
+                        [
+                            'line' => 29,
+                            'fault' => 'a call building a string from several values passed as an argument: name it as a private method',
+                        ],
+                        [
+                            'line' => 35,
+                            'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
+                        ],
+                        [
+                            'line' => 69,
+                            'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
+                        ],
+                        [
+                            'line' => 77,
+                            'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
+                        ],
+                        [
+                            'line' => 48,
+                            'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
+                        ],
+                    ]),
+                    new FixtureCase('a spread call a built string and a call in a spread call are listed and the allowed shapes are not', ['tests/Fixtures/InlineArguments'], [
+                        [
+                            'line' => 16,
+                            'fault' => 'a call over several lines passed as an argument: name it as a private method',
+                        ],
+                        [
+                            'line' => 24,
+                            'fault' => 'a call building a string from several values passed as an argument: name it as a private method',
+                        ],
+                        [
+                            'line' => 29,
+                            'fault' => 'a call building a string from several values passed as an argument: name it as a private method',
+                        ],
+                        [
+                            'line' => 35,
+                            'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
+                        ],
+                        [
+                            'line' => 69,
+                            'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
+                        ],
+                        [
+                            'line' => 77,
+                            'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
+                        ],
+                        [
+                            'line' => 48,
+                            'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
+                        ],
+                    ]),
+                    new FixtureCase('the tool moves every inline argument of the fixture', ['tests/Fixtures/InlineArguments'], [
+                        [
+                            'line' => 16,
+                            'fault' => 'a call over several lines passed as an argument: name it as a private method',
+                        ],
+                        [
+                            'line' => 24,
+                            'fault' => 'a call building a string from several values passed as an argument: name it as a private method',
+                        ],
+                        [
+                            'line' => 29,
+                            'fault' => 'a call building a string from several values passed as an argument: name it as a private method',
+                        ],
+                        [
+                            'line' => 35,
+                            'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
+                        ],
+                        [
+                            'line' => 69,
+                            'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
+                        ],
+                        [
+                            'line' => 77,
+                            'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
+                        ],
+                        [
+                            'line' => 48,
+                            'fault' => 'a call with arguments inside a call over several lines: bind it to a local variable or name it as a private method',
+                        ],
+                    ]),
+                ];
             }
 
             private const string FIXTURE = 'tests/Fixtures/InlineArguments';

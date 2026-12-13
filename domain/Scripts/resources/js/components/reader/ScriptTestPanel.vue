@@ -5,6 +5,7 @@ import Select from "@components/form/Select.vue";
 import ScriptTestCases from "./ScriptTestCases.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import type { ScriptTestPanelData } from "@generated/types/scripts";
+import { translate } from "@shared/translate";
 
 /**
  * The editor's Test tab: the cases of a test run, each with what the script gave and what it had to give, a choice of
@@ -65,7 +66,7 @@ function repeat(): void {
                     <Select
                         :model-value="test.runId"
                         :options="test.runs"
-                        aria-label="Test run"
+                        :aria-label="translate('scripts.frontend.reader.test_panel.test_run')"
                         @update:model-value="choose"
                     />
                 </div>
@@ -82,7 +83,7 @@ function repeat(): void {
     </template>
     <template v-else>
         <p class="p-4 text-small text-text-2" data-script-test-empty>
-            No test run yet. An agent makes one: ask it to test this script.
+            {{ translate("scripts.frontend.reader.test_panel.no_test_run_yet") }}
         </p>
     </template>
 </template>

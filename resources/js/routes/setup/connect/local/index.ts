@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../wayfinder'
 /**
 * @see \Domain\Projects\Http\Controllers\StartLocalProjectSetupController::__invoke
-* @see domain/Projects/src/Http/Controllers/StartLocalProjectSetupController.php:31
 * @route '/setup/local'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +15,6 @@ store.definition = {
 
 /**
 * @see \Domain\Projects\Http\Controllers\StartLocalProjectSetupController::__invoke
-* @see domain/Projects/src/Http/Controllers/StartLocalProjectSetupController.php:31
 * @route '/setup/local'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -25,7 +23,6 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Projects\Http\Controllers\StartLocalProjectSetupController::__invoke
-* @see domain/Projects/src/Http/Controllers/StartLocalProjectSetupController.php:31
 * @route '/setup/local'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

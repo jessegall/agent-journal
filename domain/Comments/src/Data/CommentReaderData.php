@@ -25,7 +25,7 @@ final class CommentReaderData extends RecordReaderData
         $replied = self::repliedNumber($comment)->map(self::commentLabel(...));
 
         return self::titled($comment->text)
-            ->withMeta("Comment {$comment->number}")
+            ->withMeta(__('comments.from_comment.with_meta', ['number' => $comment->number]))
             ->withField(self::READER_RECORD, $comment->record)
             ->withFieldWhenSet(self::READER_REPLIES_TO, $replied);
     }
@@ -45,7 +45,7 @@ final class CommentReaderData extends RecordReaderData
      */
     private static function commentLabel(int $number): string
     {
-        return "Comment {$number}";
+        return __('comments.comment_label', ['number' => $number]);
     }
 
     /**

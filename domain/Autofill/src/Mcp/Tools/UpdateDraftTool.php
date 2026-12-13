@@ -16,7 +16,7 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Fills the form you were asked to fill in this chat.')]
+#[Description('autofill.mcp.tools.update_draft.description')]
 final class UpdateDraftTool extends CommandTool
 {
     protected string $name = 'drafts_update';
@@ -32,9 +32,9 @@ final class UpdateDraftTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'draft' => $schema->string()->description('The id of the form, as the request names it.')->required(),
+            'draft' => $schema->string()->description(__('autofill.mcp.tools.update_draft.draft.description'))->required(),
             'values' => $schema->object()
-                ->description('The text of each field, by the name of the field. Leave out a field you know nothing for.')
+                ->description(__('autofill.mcp.tools.update_draft.values.description'))
                 ->required(),
         ];
     }

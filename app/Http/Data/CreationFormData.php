@@ -20,11 +20,6 @@ final class CreationFormData extends JournalData
     private const string CANCEL = 'Cancel';
 
     /**
-     * The label of a rename dialog's field.
-     */
-    private const string NAME_LABEL = 'Name';
-
-    /**
      * The submit button of a rename dialog.
      */
     private const string SAVE = 'Save';
@@ -75,7 +70,7 @@ final class CreationFormData extends JournalData
      */
     public static function rename(string $dialog, string $name, string $field, string $url): self
     {
-        return self::of($dialog, "Rename {$name}", [CreationFieldData::text($field, self::NAME_LABEL, $name, $name)], self::SAVE, $url);
+        return self::of($dialog, __('core.creation_form.rename.title', ['name' => $name]), [CreationFieldData::text($field, __('core.creation_form.name_label'), $name, $name)], self::SAVE, $url);
     }
 
     /**

@@ -105,6 +105,7 @@ final class SectionLayout
 
         if ($isAlone === true) {
             $this->faults[$line] = 'the only divider of its class divides nothing';
+
             $this->blankLineLimit = min($this->blankLineLimit, 1);
 
             return;
@@ -113,6 +114,7 @@ final class SectionLayout
         $this->addBlankLines($line, $isAlone === false);
 
         $this->lines[] = $text;
+
         $this->blankLineLimit = $isOpening ? 0 : PHP_INT_MAX;
     }
 

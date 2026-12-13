@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Opens a message, which records you as its reader.')]
+#[Description('inboxes.mcp.tools.read_message.description.opens_a_message')]
 final class ReadMessageTool extends CommandTool
 {
     protected string $name = 'messages_read';
@@ -24,8 +24,8 @@ final class ReadMessageTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'inbox' => $schema->string()->description('The id of the inbox.')->required(),
-            'message' => $schema->string()->description('The id of the message.')->required(),
+            'inbox' => $schema->string()->description(__('inboxes.mcp.tools.read_message.inbox.description'))->required(),
+            'message' => $schema->string()->description(__('inboxes.mcp.tools.read_message.description.the_id_of'))->required(),
         ];
     }
 }

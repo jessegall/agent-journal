@@ -108,7 +108,7 @@ final readonly class SkillsDomain implements Domain
         return [
             new SettingDeclaration(
                 SkillsRootState::TOOL_USES_BEFORE_READING,
-                'Tool uses an agent may make before it reads a skill it must read',
+                __('skills.settings.label'),
                 SettingType::Number,
                 3,
             ),
@@ -126,7 +126,7 @@ final readonly class SkillsDomain implements Domain
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('skills.index', 'Skills', Icon::Book));
+        return Navigation::of(new NavigationItem('skills.index', __('skills.navigation.label'), Icon::Book));
     }
 
     #[Override]

@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Mcp\Tools;
 
+use App\Mcp\JournalTool;
 use Domain\Scripts\Data\ScriptReadingData;
 use Domain\Scripts\Models\Script;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
-use Laravel\Mcp\Server\Tool;
 use Override;
 
-#[Description('Reads a script: the source that runs, its working copy, the problems in the working copy with their lines, and the language in one page.')]
-final class ReadScriptTool extends Tool
+#[Description('scripts.mcp.tools.read.description')]
+final class ReadScriptTool extends JournalTool
 {
     protected string $name = 'scripts_read';
 
@@ -36,7 +36,7 @@ final class ReadScriptTool extends Tool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'script' => $schema->string()->description('The id of the script.')->required(),
+            'script' => $schema->string()->description(__('scripts.mcp.tools.read.script.description'))->required(),
         ];
     }
 }

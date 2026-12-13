@@ -16,7 +16,10 @@ final class InboxRefused extends DomainRefusal
      */
     public static function alreadyMember(string $inboxId, string $actorId): self
     {
-        return new self('inbox.already_member', "Actor {$actorId} is a member of inbox {$inboxId} already.");
+        return new self('inbox.already_member', __('inboxes.inbox_refused.already_member', [
+            'actor_id' => $actorId,
+            'inbox_id' => $inboxId,
+        ]));
     }
 
     /**
@@ -24,7 +27,10 @@ final class InboxRefused extends DomainRefusal
      */
     public static function notMember(string $inboxId, string $actorId): self
     {
-        return new self('inbox.not_member', "Actor {$actorId} is not a member of inbox {$inboxId}.");
+        return new self('inbox.not_member', __('inboxes.inbox_refused.not_member', [
+            'actor_id' => $actorId,
+            'inbox_id' => $inboxId,
+        ]));
     }
 
     /**
@@ -32,6 +38,6 @@ final class InboxRefused extends DomainRefusal
      */
     public static function uploadShared(string $uploadId): self
     {
-        return new self('inbox.upload_shared', "Upload {$uploadId} is shared already.");
+        return new self('inbox.upload_shared', __('inboxes.inbox_refused.upload_shared', ['upload_id' => $uploadId]));
     }
 }

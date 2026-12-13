@@ -55,7 +55,7 @@ final class StartSubjectChatTest extends EngineTestCase
             $accountId,
             new RecordReference('script', $scriptId),
             ScriptEditorProfile::KEY,
-            CreateProfileData::from(ScriptEditorProfile::VALUES),
+            CreateProfileData::from(ScriptEditorProfile::values()),
             $chat,
             $message,
         );

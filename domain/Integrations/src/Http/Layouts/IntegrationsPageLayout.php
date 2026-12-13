@@ -23,7 +23,7 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     #[Override]
     final protected function title(): string
     {
-        return 'Integrations';
+        return __('integrations.title');
     }
 
     #[Override]
@@ -37,15 +37,15 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::Github,
-            'title' => 'No integrations yet',
-            'text' => 'An account connects the journal to GitHub, so a repository can be cloned into a project.',
+            'title' => __('integrations.empty_notice.title'),
+            'text' => __('integrations.empty_notice.text'),
         ]);
     }
 
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::visit('Connect GitHub', route('setup.connect.github'));
+        $primary = PageActionData::visit(__('integrations.actions.label'), route('setup.connect.github'));
 
         return PageActionSetData::withPrimary($primary);
     }

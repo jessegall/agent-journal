@@ -4,6 +4,7 @@ import IconButton from "@components/button/IconButton.vue";
 import DialogRoot from "@components/dialog/DialogRoot.vue";
 import Scrim from "@components/dialog/Scrim.vue";
 import { useId } from "vue";
+import { translate } from "@shared/translate";
 
 /**
  * A titled panel that rises from the bottom at compact width, its body scrolling on its own. DialogRoot keeps the
@@ -51,7 +52,11 @@ const titleId = useId();
                     >
                         {{ title }}
                     </h2>
-                    <IconButton icon="close" label="Close" @click="emit('close')" />
+                    <IconButton
+                        icon="close"
+                        :label="translate('core.frontend.dialog.sheet.close')"
+                        @click="emit('close')"
+                    />
                 </header>
                 <DialogBody><slot /></DialogBody>
             </div>

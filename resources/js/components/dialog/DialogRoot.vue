@@ -2,6 +2,7 @@
 import { nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
 import { overlayTarget } from "@shared/overlayLayer";
 import { useShortcuts } from "@shared/shortcuts";
+import { translate } from "@shared/translate";
 
 // ----------[ Setup ]----------
 
@@ -52,7 +53,7 @@ watch(
 
 useShortcuts(
     "Anywhere",
-    [{ keys: ["Esc"], does: "Close a dialog, menu or list and return to where you were" }],
+    [{ keys: ["Esc"], does: translate("core.frontend.dialog.root.close_a_dialog_menu") }],
     () => props.open,
 );
 

@@ -139,7 +139,11 @@ final class ShellLineState extends ActorState implements ToolUseCounter
         $tool = LearnShellClassificationTool::NAME;
 
         foreach ($this->unannounced as $text) {
-            yield new ContextLine("The journal could not classify the command `{$text}`. Classify it with {$tool} (the command as shown here and every action it takes) within your next {$limit} tool uses.");
+            yield new ContextLine(__('agents.states.shell_line.on_tool_finished.text', [
+                'text' => $text,
+                'tool' => $tool,
+                'limit' => $limit,
+            ]));
         }
 
         $this->unannounced = [];
@@ -173,7 +177,7 @@ final class ShellLineState extends ActorState implements ToolUseCounter
         $tool = LearnShellClassificationTool::NAME;
         $commands = implode(', ', array_map(self::quoted(...), array_values($this->unclassified)));
 
-        return "Classify these shell commands with {$tool} first, each as shown: {$commands}.";
+        return __('agents.states.shell_line.refusal', ['tool' => $tool, 'commands' => $commands]);
     }
 
     /**

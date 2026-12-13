@@ -59,9 +59,13 @@ final readonly class NavigationDataResolver implements PageResolver
             ];
         }
 
-        $appPages = new NavigationItem('settings', 'Settings', Icon::Settings);
+        $appPages = new NavigationItem('settings', __('core.app_context.navigation.navigation_of.label.settings'), Icon::Settings);
         $items = [];
-        $groups = [NavigationGroupData::from(['key' => self::GROUP, 'label' => 'Journal'])];
+
+        $groups = [NavigationGroupData::from([
+            'key' => self::GROUP,
+            'label' => __('core.app_context.navigation.navigation_of.label.journal'),
+        ])];
 
         foreach ([
             ...$entries,

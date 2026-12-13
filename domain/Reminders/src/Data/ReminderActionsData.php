@@ -13,16 +13,12 @@ use Domain\Reminders\Models\Reminder;
  */
 final class ReminderActionsData extends RecordActionsData
 {
-    private const string DELETE_QUESTION = 'Delete this reminder?';
-
-    private const string DELETED = 'Reminder deleted.';
-
     /**
      * Deleting the reminder, once it is confirmed.
      */
     public static function fromReminder(Reminder $reminder): self
     {
         return self::of([])
-            ->withDelete(DeleteReminderCommand::class, $reminder->id, self::DELETE_QUESTION, self::DELETED);
+            ->withDelete(DeleteReminderCommand::class, $reminder->id, __('reminders.actions.delete_question'), __('reminders.actions.deleted'));
     }
 }

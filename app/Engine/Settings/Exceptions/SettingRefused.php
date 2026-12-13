@@ -16,7 +16,7 @@ final class SettingRefused extends DomainRefusal
      */
     public static function undeclared(string $key): self
     {
-        return new self('setting.undeclared', "No domain declares a setting \"{$key}\".");
+        return new self('setting.undeclared', __('core.engine.settings.refused.undeclared', ['key' => $key]));
     }
 
     /**
@@ -24,6 +24,9 @@ final class SettingRefused extends DomainRefusal
      */
     public static function wrongType(string $key, string $type): self
     {
-        return new self('setting.wrong_type', "The setting \"{$key}\" holds a {$type}.", 'value');
+        return new self('setting.wrong_type', __('core.engine.settings.refused.wrong_type', [
+            'key' => $key,
+            'type' => $type,
+        ]), 'value');
     }
 }

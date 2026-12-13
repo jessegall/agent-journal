@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/questions'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +15,6 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/questions'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +23,6 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/questions'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +32,6 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/questions'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +41,6 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/questions/{question}'
 */
 export const show = (args: { question: string | number } | [question: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -60,7 +55,6 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/questions/{question}'
 */
 show.url = (args: { question: string | number } | [question: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -87,7 +81,6 @@ show.url = (args: { question: string | number } | [question: string | number ] |
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/questions/{question}'
 */
 show.get = (args: { question: string | number } | [question: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +90,6 @@ show.get = (args: { question: string | number } | [question: string | number ] |
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/questions/{question}'
 */
 show.head = (args: { question: string | number } | [question: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({

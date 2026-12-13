@@ -41,23 +41,50 @@ final class FolderSetupPage extends SetupStepPageLayout
     #[Hidden, FromContainer(SystemBridge::class)]
     public SystemBridge $bridge;
 
-    public string $bridgeNote = 'Turn on the system bridge in the installer to let the journal show your folders here.';
+    #[Computed]
+    public string $bridgeNote {
+        get => __('projects.pages.setups.folder.bridge_note');
+    }
 
-    public string $pickerTitle = 'Choose a folder';
+    #[Computed]
+    public string $pickerTitle {
+        get => __('projects.pages.setups.folder.picker_title');
+    }
 
-    public string $searchLabel = 'Search folders';
+    #[Computed]
+    public string $searchLabel {
+        get => __('projects.pages.setups.folder.search_label');
+    }
 
-    public string $loadingText = 'Loading folders';
+    #[Computed]
+    public string $loadingText {
+        get => __('projects.pages.setups.folder.loading_text');
+    }
 
-    public string $emptyText = 'No folders inside';
+    #[Computed]
+    public string $emptyText {
+        get => __('projects.pages.setups.folder.empty_text');
+    }
 
-    public string $noChosenText = 'No folder chosen yet';
+    #[Computed]
+    public string $noChosenText {
+        get => __('projects.pages.setups.folder.no_chosen_text');
+    }
 
-    public string $selectLabel = 'Select';
+    #[Computed]
+    public string $selectLabel {
+        get => __('projects.pages.setups.folder.select_label');
+    }
 
-    public string $cancelLabel = 'Cancel';
+    #[Computed]
+    public string $cancelLabel {
+        get => __('projects.pages.setups.folder.cancel_label');
+    }
 
-    public string $tryAgainLabel = 'Try again';
+    #[Computed]
+    public string $tryAgainLabel {
+        get => __('projects.pages.setups.folder.try_again_label');
+    }
 
     /**
      * The folders in one folder of the machine, read only when the picker opens a folder.
@@ -92,7 +119,7 @@ final class FolderSetupPage extends SetupStepPageLayout
      */
     #[Computed]
     public string $rootLabel {
-        get => 'Folders in '.$this->bridge->homeFolder();
+        get => __('projects.pages.setups.folder', ['home_folder' => $this->bridge->homeFolder()]);
     }
 
     /**
@@ -120,13 +147,13 @@ final class FolderSetupPage extends SetupStepPageLayout
     #[Override]
     protected function title(): string
     {
-        return 'Choose a folder';
+        return __('projects.pages.setups.folder.title');
     }
 
     #[Override]
     protected function line(): string
     {
-        return 'Select the folder your project is in.';
+        return __('projects.pages.setups.folder.line');
     }
 
     #[Override]
@@ -141,8 +168,8 @@ final class FolderSetupPage extends SetupStepPageLayout
         $command = SetupOptionData::from([
             'choice' => self::COMMAND,
             'icon' => Icon::Terminal,
-            'title' => 'Run one command',
-            'line' => "Run one command in your project's folder.",
+            'title' => __('projects.pages.setups.folder.options.title.run_one_command'),
+            'line' => __('projects.pages.setups.folder.options.line.run_one_command'),
         ]);
 
         if (! $this->bridge->isOn()) {
@@ -154,8 +181,8 @@ final class FolderSetupPage extends SetupStepPageLayout
         $picker = SetupOptionData::from([
             'choice' => self::PICKER,
             'icon' => Icon::Project,
-            'title' => 'Choose a folder',
-            'line' => "Pick your project's folder on this machine.",
+            'title' => __('projects.pages.setups.folder.options.title.choose_a_folder'),
+            'line' => __('projects.pages.setups.folder.options.line.pick_your_projects'),
         ]);
 
         return [

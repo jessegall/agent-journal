@@ -16,7 +16,7 @@ final class PlanRefused extends DomainRefusal
      */
     public static function ended(int $number, string $status): self
     {
-        return new self('plan.ended', "Plan {$number} has ended; it cannot move to {$status}.");
+        return new self('plan.ended', __('plans.refused.ended', ['number' => $number, 'status' => $status]));
     }
 
     /**
@@ -24,7 +24,10 @@ final class PlanRefused extends DomainRefusal
      */
     public static function taskAlreadyPlanned(int $number, string $taskId): self
     {
-        return new self('plan.task_already_planned', "Task {$taskId} is in plan {$number} already.");
+        return new self('plan.task_already_planned', __('plans.refused.task_already_planned', [
+            'task_id' => $taskId,
+            'number' => $number,
+        ]));
     }
 
     /**
@@ -32,6 +35,9 @@ final class PlanRefused extends DomainRefusal
      */
     public static function taskNotPlanned(int $number, string $taskId): self
     {
-        return new self('plan.task_not_planned', "Task {$taskId} is not in plan {$number}.");
+        return new self('plan.task_not_planned', __('plans.refused.task_not_planned', [
+            'task_id' => $taskId,
+            'number' => $number,
+        ]));
     }
 }

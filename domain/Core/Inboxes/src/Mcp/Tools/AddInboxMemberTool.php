@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Adds an actor to an inbox.')]
+#[Description('inboxes.mcp.tools.add_inbox_member.description')]
 final class AddInboxMemberTool extends CommandTool
 {
     protected string $name = 'inboxes_add_member';
@@ -24,8 +24,8 @@ final class AddInboxMemberTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'inbox' => $schema->string()->description('The id of the inbox.')->required(),
-            'member' => $schema->string()->description('The id of the actor.')->required(),
+            'inbox' => $schema->string()->description(__('inboxes.mcp.tools.add_inbox_member.inbox.description'))->required(),
+            'member' => $schema->string()->description(__('inboxes.mcp.tools.add_inbox_member.member.description'))->required(),
         ];
     }
 }

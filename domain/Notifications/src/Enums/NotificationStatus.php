@@ -24,8 +24,8 @@ enum NotificationStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Unread => 'Unread',
-            self::Read => 'Read',
+            self::Unread => __('notifications.status.label.unread'),
+            self::Read => __('notifications.status.label.read'),
         };
     }
 

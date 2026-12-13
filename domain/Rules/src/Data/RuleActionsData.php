@@ -14,16 +14,12 @@ use Domain\Rules\Models\Rule;
  */
 final class RuleActionsData extends RecordActionsData
 {
-    private const string DELETE_QUESTION = 'Delete this rule?';
-
-    private const string DELETED = 'Rule deleted.';
-
     /**
      * The steps the rule's status allows, then deleting it.
      */
     public static function fromRule(Rule $rule): RecordActionsData
     {
         return self::offered(RuleAction::offeredFor($rule->status), $rule->id)
-            ->withDelete(DeleteRuleCommand::class, $rule->id, self::DELETE_QUESTION, self::DELETED);
+            ->withDelete(DeleteRuleCommand::class, $rule->id, __('rules.actions.delete_question'), __('rules.actions.deleted'));
     }
 }

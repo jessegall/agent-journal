@@ -108,9 +108,9 @@ final readonly class MemoryDomain implements Domain
     public function settings(): array
     {
         return [
-            new SettingDeclaration(MemoryRootState::SESSION_START_MEMORY_LIMIT, 'Memories shown to an agent at a session start', SettingType::Number, 20),
-            new SettingDeclaration(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED, 'Tool uses before an agent must make or weigh a memory', SettingType::Number, 10),
-            new SettingDeclaration(MemoryRootState::WEIGH_AT_CONTEXT_PERCENTS, 'Context percents at which an agent weighs its memories', SettingType::Text, '50, 80, 90'),
+            new SettingDeclaration(MemoryRootState::SESSION_START_MEMORY_LIMIT, __('memory.settings.label.memories_shown_to'), SettingType::Number, 20),
+            new SettingDeclaration(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED, __('memory.settings.label.tool_uses_before'), SettingType::Number, 10),
+            new SettingDeclaration(MemoryRootState::WEIGH_AT_CONTEXT_PERCENTS, __('memory.settings.label.context_percents_at'), SettingType::Text, '50, 80, 90'),
         ];
     }
 
@@ -125,7 +125,7 @@ final readonly class MemoryDomain implements Domain
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('memories.index', 'Memories', Icon::Bulb));
+        return Navigation::of(new NavigationItem('memories.index', __('memory.navigation.label'), Icon::Bulb));
     }
 
     #[Override]

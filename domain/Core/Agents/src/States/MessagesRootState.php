@@ -28,10 +28,6 @@ use Domain\Core\Inboxes\InboxesApi;
 #[State(Actor::class, 'agents.messages', isRoot: true)]
 final class MessagesRootState extends ActorState
 {
-    private const string WHILE_WORKING = 'A new message came in while you work. Take it into account from here on and cover it in your reply.';
-
-    private const string AT_A_STOP = 'A new message came in. Work on it before you stop. The user gets what you just wrote, so do not repeat it.';
-
     /**
      * The inbox of each message written during the turn that the agent has not read yet, by the message's id.
      *
@@ -59,7 +55,7 @@ final class MessagesRootState extends ActorState
             return;
         }
 
-        yield new ContextLine($this->textAfter(self::WHILE_WORKING));
+        yield new ContextLine($this->textAfter(__('agents.states.messages_root.while_working')));
 
         yield from $this->readMessages();
     }
@@ -76,7 +72,7 @@ final class MessagesRootState extends ActorState
             return;
         }
 
-        yield StateResponse::deny($this->textAfter(self::AT_A_STOP));
+        yield StateResponse::deny($this->textAfter(__('agents.states.messages_root.at_a_stop')));
 
         yield from $this->readMessages();
     }

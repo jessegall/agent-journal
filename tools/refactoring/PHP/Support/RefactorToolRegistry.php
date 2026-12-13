@@ -93,6 +93,7 @@ use Tools\Refactoring\PHP\Tools\Moves\ClassMover;
 use Tools\Refactoring\PHP\Tools\Moves\MoveFrontend;
 use Tools\Refactoring\PHP\Tools\Moves\ReplacePath;
 use Tools\Refactoring\PHP\Tools\Names\DataKeyRenamer;
+use Tools\Refactoring\PHP\Tools\Names\FrontendTextWriter;
 use Tools\Refactoring\PHP\Tools\Names\NameRenamer;
 use Tools\Refactoring\PHP\Tools\Names\NameWordPrinter;
 use Tools\Refactoring\PHP\Tools\Names\RenameMember;
@@ -159,6 +160,7 @@ final class RefactorToolRegistry
         'accept-screen-texts' => ScreenTextAccepter::class,
         'rename-member' => RenameMember::class,
         'text-keys' => TextKeyWriter::class,
+        'frontend-texts' => FrontendTextWriter::class,
 
         'move-classes' => ClassMover::class,
         'replace-path' => ReplacePath::class,

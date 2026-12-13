@@ -17,10 +17,6 @@ use Domain\Documents\Models\Document;
  */
 final class DocumentActionsData extends RecordActionsData
 {
-    private const string DELETE_QUESTION = 'Delete this document?';
-
-    private const string DELETED = 'Document deleted.';
-
     /**
      * What the document's status allows, then deleting it.
      */
@@ -34,6 +30,6 @@ final class DocumentActionsData extends RecordActionsData
         return self::of([])
             ->withPrimaryForm(DocumentFormFactory::EDIT, $edit)
             ->withAction($move)
-            ->withDelete(DeleteDocumentCommand::class, $document->id, self::DELETE_QUESTION, self::DELETED);
+            ->withDelete(DeleteDocumentCommand::class, $document->id, __('documents.actions.delete_question'), __('documents.actions.deleted'));
     }
 }

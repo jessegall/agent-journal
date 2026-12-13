@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Creates a draft plan with the next plan number.')]
+#[Description('plans.mcp.tools.create.description')]
 final class CreatePlanTool extends CommandTool
 {
     protected string $name = 'plans_create';
@@ -24,8 +24,8 @@ final class CreatePlanTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'title' => $schema->string()->description('The goal, in one line.')->required(),
-            'brief' => $schema->string()->description('What the plan reaches and why.')->required(),
+            'title' => $schema->string()->description(__('plans.mcp.tools.create.title.description'))->required(),
+            'brief' => $schema->string()->description(__('plans.mcp.tools.create.brief.description'))->required(),
         ];
     }
 }

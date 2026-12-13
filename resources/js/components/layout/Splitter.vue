@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { translate } from "@shared/translate";
 
 /**
  * The shared edge between two panes: an 8 px hit strip with a 2 px line on hover, on focus and while dragged. The
@@ -82,7 +83,7 @@ function step(event: KeyboardEvent): void {
     <div
         role="separator"
         tabindex="0"
-        aria-label="Resize panes"
+        :aria-label="translate('core.frontend.layout.splitter.resize_panes')"
         :aria-orientation="axis === 'x' ? 'vertical' : 'horizontal'"
         :aria-valuenow="Math.round(ratio * 100)"
         :aria-valuemin="Math.round(lowest * 100)"

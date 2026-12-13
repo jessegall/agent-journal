@@ -16,6 +16,6 @@ final class TaskRefused extends DomainRefusal
      */
     public static function ended(int $number, string $status): self
     {
-        return new self('task.ended', "Task {$number} has ended; it can only be reopened, not moved to {$status}.");
+        return new self('task.ended', __('tasks.refused.ended', ['number' => $number, 'status' => $status]));
     }
 }

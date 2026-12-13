@@ -19,8 +19,6 @@ final readonly class YieldParser implements StatementTypeParser
 {
     private const int TEXT_LIMIT = 4096;
 
-    private const string TAKES_TEXT = 'YIELD takes one quoted text.';
-
     /**
      * {@inheritDoc}
      */
@@ -31,7 +29,7 @@ final readonly class YieldParser implements StatementTypeParser
         $isTooLong = mb_strlen($text) > self::TEXT_LIMIT;
 
         if ($isTooLong) {
-            $cursor->refuse('A text holds 4096 characters at most.');
+            $cursor->refuse(__('scripts.language.grammar.parsers.yield.parse.refuse'));
         }
 
         return new YieldNode($text, $position);
@@ -43,15 +41,15 @@ final readonly class YieldParser implements StatementTypeParser
     private function literal(ParseCursor $cursor, SourcePosition $position): LiteralNode
     {
         if (! $cursor->isAtType(ScriptTokenType::Text)) {
-            $cursor->refuse(self::TAKES_TEXT);
+            $cursor->refuse(__('scripts.language.grammar.parsers.yield.takes_text'));
         }
 
         $token = $cursor->next();
 
-        $cursor->expectLineEnd(self::TAKES_TEXT);
+        $cursor->expectLineEnd(__('scripts.language.grammar.parsers.yield.takes_text'));
 
         if (! $token->isValue()) {
-            $cursor->refuse(self::TAKES_TEXT);
+            $cursor->refuse(__('scripts.language.grammar.parsers.yield.takes_text'));
         }
 
         return LiteralNode::of($token, $position);

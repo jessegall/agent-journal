@@ -33,7 +33,7 @@ final class ProjectResource extends JournalResource implements CreatedNotice
     #[Override]
     public function createdNotice(): string
     {
-        return "Project {$this->number} created.";
+        return __('projects.resource.created_notice', ['number' => $this->number]);
     }
 
     /**
@@ -41,6 +41,6 @@ final class ProjectResource extends JournalResource implements CreatedNotice
      */
     public function linkLineNotice(): string
     {
-        return "Project {$this->number}'s link line is ready: run it in your folder.";
+        return __('projects.resource.link_line_notice', ['number' => $this->number]);
     }
 }

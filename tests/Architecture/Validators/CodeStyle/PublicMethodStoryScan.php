@@ -36,6 +36,7 @@ use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\GivenDataReader;
 use Tests\Architecture\Support\ModelSectionReader;
+use Tests\Architecture\Support\TranslationCall;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
@@ -134,7 +135,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'public-method-stories-9';
+        return 'public-method-stories-10';
     }
 
     /**
@@ -454,7 +455,12 @@ final readonly class PublicMethodStoryScan extends CodeValidator
      */
     private static function choosesBetweenCalls(Ternary $ternary): bool
     {
-        return $ternary->if instanceof CallLike && $ternary->else instanceof CallLike;
+        $choices = [
+            $ternary->if,
+            $ternary->else,
+        ];
+
+        return array_all($choices, static fn (Node|null $choice): bool => $choice instanceof CallLike && ! TranslationCall::is($choice));
     }
 
     // ----------[ Tests ]----------
@@ -557,11 +563,31 @@ final readonly class PublicMethodStoryScan extends CodeValidator
                 $locations = array_map($this->locationOf(...), $found);
 
                 $this->assertSame([
-                    ['PropsReader', 18, 'nested'],
-                    ['PropsReader', 18, 'nested'],
-                    ['PropsReader', 23, 'selected'],
-                    ['PropsReader', 26, 'long'],
-                    ['PropsReader', 40, 'nestedLong'],
+                    [
+                        'PropsReader',
+                        18,
+                        'nested',
+                    ],
+                    [
+                        'PropsReader',
+                        18,
+                        'nested',
+                    ],
+                    [
+                        'PropsReader',
+                        23,
+                        'selected',
+                    ],
+                    [
+                        'PropsReader',
+                        26,
+                        'long',
+                    ],
+                    [
+                        'PropsReader',
+                        40,
+                        'nestedLong',
+                    ],
                 ], $locations);
             }
 

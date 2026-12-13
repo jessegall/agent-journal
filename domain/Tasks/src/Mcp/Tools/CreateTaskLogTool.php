@@ -11,7 +11,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Writes a log line on a task.')]
+#[Description('tasks.mcp.tools.create_log.description')]
 final class CreateTaskLogTool extends CommandTool implements LabelledTool
 {
     protected string $name = 'task_logs_create';
@@ -21,16 +21,16 @@ final class CreateTaskLogTool extends CommandTool implements LabelledTool
     #[Override]
     public function label(): string
     {
-        return 'Logged on a task';
+        return __('tasks.mcp.tools.create_log.label');
     }
 
     #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [
-            'task' => $schema->string()->description('The id of the task.')->required(),
-            'text' => $schema->string()->description('Where the work stands.')->required(),
-            'important' => $schema->boolean()->description('Whether the work differs from what the task asked.'),
+            'task' => $schema->string()->description(__('tasks.mcp.tools.create_log.task.description'))->required(),
+            'text' => $schema->string()->description(__('tasks.mcp.tools.create_log.text.description'))->required(),
+            'important' => $schema->boolean()->description(__('tasks.mcp.tools.create_log.important.description')),
         ];
     }
 }

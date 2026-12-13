@@ -22,12 +22,6 @@ final class ProfileReaderData extends RecordReaderData
 
     private const string READER_TOOLS = 'Tools';
 
-    private const string READER_JOURNAL_TOOLS = 'Journal tools';
-
-    private const string READER_FOLDERS = 'Folders it may change';
-
-    private const string READER_REQUIREMENTS = 'Checks before it stops';
-
     private const string EVERYTHING = 'All';
 
     private const string NO_REQUIREMENTS = 'None';
@@ -41,14 +35,14 @@ final class ProfileReaderData extends RecordReaderData
         $tools = array_map(static fn (ToolType $type): string => $type->label(), $access->tools);
 
         return self::titled($profile->name)
-            ->withMeta("Profile {$profile->number}")
+            ->withMeta(__('profiles.from_profile.with_meta', ['number' => $profile->number]))
             ->withField(self::READER_PROGRAM, $profile->program)
             ->withField(self::READER_MODEL, $profile->model)
             ->withField(self::READER_EFFORT, $profile->effort)
             ->withField(self::READER_TOOLS, Str::ucfirst(self::listOf($tools)))
-            ->withField(self::READER_JOURNAL_TOOLS, self::listOf($access->journalTools))
-            ->withField(self::READER_FOLDERS, self::listOf($access->folders))
-            ->withField(self::READER_REQUIREMENTS, self::requirementsOf($profile))
+            ->withField(__('profiles.reader_journal_tools'), self::listOf($access->journalTools))
+            ->withField(__('profiles.reader_folders'), self::listOf($access->folders))
+            ->withField(__('profiles.reader_requirements'), self::requirementsOf($profile))
             ->withMarkdownBody($profile->brief);
     }
 

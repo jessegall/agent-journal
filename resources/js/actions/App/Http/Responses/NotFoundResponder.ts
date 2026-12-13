@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Responses\NotFoundResponder::__invoke
-* @see app/Http/Responses/NotFoundResponder.php:33
 * @route '/{fallbackPlaceholder}'
 */
 const NotFoundResponder = (args: { fallbackPlaceholder: string | number } | [fallbackPlaceholder: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +15,6 @@ NotFoundResponder.definition = {
 
 /**
 * @see \App\Http\Responses\NotFoundResponder::__invoke
-* @see app/Http/Responses/NotFoundResponder.php:33
 * @route '/{fallbackPlaceholder}'
 */
 NotFoundResponder.url = (args: { fallbackPlaceholder: string | number } | [fallbackPlaceholder: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +41,6 @@ NotFoundResponder.url = (args: { fallbackPlaceholder: string | number } | [fallb
 
 /**
 * @see \App\Http\Responses\NotFoundResponder::__invoke
-* @see app/Http/Responses/NotFoundResponder.php:33
 * @route '/{fallbackPlaceholder}'
 */
 NotFoundResponder.get = (args: { fallbackPlaceholder: string | number } | [fallbackPlaceholder: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +50,6 @@ NotFoundResponder.get = (args: { fallbackPlaceholder: string | number } | [fallb
 
 /**
 * @see \App\Http\Responses\NotFoundResponder::__invoke
-* @see app/Http/Responses/NotFoundResponder.php:33
 * @route '/{fallbackPlaceholder}'
 */
 NotFoundResponder.head = (args: { fallbackPlaceholder: string | number } | [fallbackPlaceholder: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({

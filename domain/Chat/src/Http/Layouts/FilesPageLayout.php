@@ -39,7 +39,7 @@ abstract class FilesPageLayout extends ListPageLayout
     #[Override]
     final protected function title(): string
     {
-        return 'Files';
+        return __('chat.files.title');
     }
 
     /**
@@ -63,7 +63,7 @@ abstract class FilesPageLayout extends ListPageLayout
     final protected function itemOf(Model $record): ListPageItemData
     {
         $href = route('chats.uploads.show', [$record->inbox_id, $record->id]);
-        $location = $record->isShared() ? 'Shared' : 'Given in a chat';
+        $location = $record->isShared() ? 'Shared' : __('chat.files.location');
         $size = Number::fileSize($record->size);
 
         return ListPageItemData::from([
@@ -84,8 +84,8 @@ abstract class FilesPageLayout extends ListPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::File,
-            'title' => 'No files yet',
-            'text' => 'A file you give in a chat shows here.',
+            'title' => __('chat.files.empty_notice.title'),
+            'text' => __('chat.files.empty_notice.text'),
         ]);
     }
 
@@ -112,7 +112,7 @@ abstract class FilesPageLayout extends ListPageLayout
         $href = route('chats.uploads.share', [$upload->inbox_id, $upload->id]);
 
         return [
-            PageActionData::post('Move to shared', $href, ['results']),
+            PageActionData::post(__('chat.files.actions_of.label'), $href, ['results']),
         ];
     }
 }

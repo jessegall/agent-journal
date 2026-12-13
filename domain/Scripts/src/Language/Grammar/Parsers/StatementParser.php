@@ -34,7 +34,7 @@ final readonly class StatementParser
     public function parse(ParseCursor $cursor): StatementNode
     {
         $position = $cursor->here();
-        $type = $this->types[$cursor->text()] ?? $cursor->refuse('Expected a statement.');
+        $type = $this->types[$cursor->text()] ?? $cursor->refuse(__('scripts.language.grammar.parsers.statement.parse.refuse'));
 
         $cursor->next();
 

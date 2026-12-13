@@ -59,6 +59,9 @@ final readonly class WriteQuestionAnswer
      */
     public static function messageOf(QuestionAnswered $answered): string
     {
-        return "My answer to question {$answered->number}: {$answered->answer}";
+        return __('chat.listeners.write_question_answer.message_of', [
+            'number' => $answered->number,
+            'answer' => $answered->answer,
+        ]);
     }
 }

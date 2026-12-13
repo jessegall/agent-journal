@@ -62,7 +62,7 @@ final class ScriptValidator
     public function event(string $class, SourcePosition $position): void
     {
         if (! Reflector::matchesType($class, BusMessage::class)) {
-            $this->refuse($position, "No event {$class} exists.");
+            $this->refuse($position, __('scripts.language.validator.event.refuse', ['class' => $class]));
         }
     }
 
@@ -74,7 +74,7 @@ final class ScriptValidator
     public function field(array $path, SourcePosition $position): void
     {
         if (! in_array($path[0], self::OBJECTS, true)) {
-            $this->refuse($position, "A script reads no {$path[0]}.");
+            $this->refuse($position, __('scripts.language.validator.field.refuse', ['path' => $path[0]]));
         }
     }
 
@@ -84,7 +84,7 @@ final class ScriptValidator
     public function command(string $class, SourcePosition $position): void
     {
         if (! Reflector::isStrictSubtype($class, Command::class)) {
-            $this->refuse($position, "No command {$class} exists.");
+            $this->refuse($position, __('scripts.language.validator.command.refuse', ['class' => $class]));
         }
     }
 

@@ -59,16 +59,6 @@ use Spatie\LaravelData\DataCollection;
 final class Draft extends RootModel
 {
     /**
-     * Why a draft with no chat and no account to start one on is refused.
-     */
-    private const string NO_ACCOUNT = 'Add an account first, so an agent can draft.';
-
-    /**
-     * Why a draft its drafter left unfilled is refused.
-     */
-    private const string UNFILLED = 'The agent did not fill the fields. Try another sentence.';
-
-    /**
      * The values a new row starts with.
      *
      * @var array<string, mixed>
@@ -147,7 +137,7 @@ final class Draft extends RootModel
         }
 
         $this->status = DialogDraftStatus::Refused;
-        $this->refusal = new Some(self::UNFILLED);
+        $this->refusal = new Some(__('autofill.draft.unfilled'));
 
         $this->save();
 
@@ -199,14 +189,7 @@ final class Draft extends RootModel
         $lines = array_map(static fn (DraftFieldData $field): string => "- {$field->name}: {$field->label}", $this->fields->all());
         $fields = implode("\n", $lines);
 
-        return <<<TEXT
-            Fill in a form for me from one sentence. The form is draft {$this->id}. Its fields, by name and label:
-            {$fields}
-
-            The sentence: {$this->sentence}
-
-            Fill it with the tool drafts_update. Leave out a field the sentence says nothing about.
-            TEXT;
+        return __('autofill.draft.prompt', ['id' => $this->id, 'fields' => $fields, 'sentence' => $this->sentence]);
     }
 
     // ----------[ Asserts ]----------
@@ -250,7 +233,7 @@ final class Draft extends RootModel
             return None::create();
         }
 
-        return new Some(self::NO_ACCOUNT);
+        return new Some(__('autofill.draft.no_account'));
     }
 
     // ----------[ Scopes ]----------

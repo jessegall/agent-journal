@@ -43,7 +43,7 @@ final class ChatTerminalPage extends ChatPanelPageLayout
     #[Override]
     public static function label(): string
     {
-        return 'Terminal';
+        return __('chat.pages.terminal.label');
     }
 
     #[Override]
@@ -69,8 +69,8 @@ final class ChatTerminalPage extends ChatPanelPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::Terminal,
-            'title' => 'No commands run yet',
-            'text' => 'Each command the agent runs in its shell shows here with what it printed.',
+            'title' => __('chat.pages.terminal.empty_notice.title'),
+            'text' => __('chat.pages.terminal.empty_notice.text'),
         ]);
     }
 

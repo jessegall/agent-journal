@@ -29,11 +29,20 @@ final class ScanSetupPage extends SetupStepPageLayout
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
 
-    public string $keyLine = "Can't scan it? Type this key into the app:";
+    #[Computed]
+    public string $keyLine {
+        get => __('core.pages.setups.first_account.scan.key_line');
+    }
 
-    public string $codeLabel = 'Code';
+    #[Computed]
+    public string $codeLabel {
+        get => __('core.pages.setups.first_account.scan.code_label');
+    }
 
-    public string $checkingLabel = 'Checking the code';
+    #[Computed]
+    public string $checkingLabel {
+        get => __('core.pages.setups.first_account.scan.checking_label');
+    }
 
     /**
      * The code to scan, as an SVG image.
@@ -76,7 +85,7 @@ final class ScanSetupPage extends SetupStepPageLayout
     #[Override]
     protected function title(): string
     {
-        return 'Scan this code with your phone';
+        return __('core.pages.setups.first_account.scan.title');
     }
 
     /**
@@ -85,7 +94,7 @@ final class ScanSetupPage extends SetupStepPageLayout
     #[Override]
     protected function line(): string
     {
-        return 'Use an authenticator app, then type the six-digit code it shows.';
+        return __('core.pages.setups.first_account.scan.line');
     }
 
     /**
@@ -94,7 +103,7 @@ final class ScanSetupPage extends SetupStepPageLayout
     #[Override]
     protected function primary(): Option
     {
-        return new Some(SetupActionData::from(['label' => 'Turn on']));
+        return new Some(SetupActionData::from(['label' => __('core.pages.setups.first_account.scan.primary.label')]));
     }
 
     /**

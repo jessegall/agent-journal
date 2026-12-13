@@ -9,6 +9,7 @@ import SecondaryButton from "@components/button/SecondaryButton.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import type { CreationFieldData, CreationFormData, DialogDraftData } from "@/generated/types/core";
+import { translate } from "@shared/translate";
 
 /**
  * The dialog of a new record: the fields its form names, with the form's own texts, posted to the form's address. It
@@ -133,8 +134,8 @@ function stopDrafting(): void {
                         <Field
                             v-model="sentence"
                             class="flex-1"
-                            label="Describe it in a sentence"
-                            placeholder="An agent fills the fields for you"
+                            :label="translate('core.frontend.dialog.creation.describe_it_in_a')"
+                            :placeholder="translate('core.frontend.dialog.creation.an_agent_fills_the')"
                             data-creation-sentence
                             @submit="requestDraft"
                         />

@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Clones a repository the connected account can read, and makes a project of it once it is cloned.')]
+#[Description('integrations.mcp.tools.create_repository_import.description')]
 final class CreateRepositoryImportTool extends CommandTool
 {
     protected string $name = 'integrations_import';
@@ -24,8 +24,8 @@ final class CreateRepositoryImportTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'account' => $schema->string()->description('The id of the connected integration account.')->required(),
-            'repository' => $schema->string()->description('The repository, written owner/name.')->required(),
+            'account' => $schema->string()->description(__('integrations.mcp.tools.create_repository_import.account.description'))->required(),
+            'repository' => $schema->string()->description(__('integrations.mcp.tools.create_repository_import.repository.description'))->required(),
         ];
     }
 }

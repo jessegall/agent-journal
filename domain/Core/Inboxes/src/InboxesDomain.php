@@ -158,7 +158,7 @@ final readonly class InboxesDomain implements Domain
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('inboxes.index', 'Inboxes', Icon::Speech));
+        return Navigation::of(new NavigationItem('inboxes.index', __('inboxes.navigation.label'), Icon::Speech));
     }
 
     #[Override]

@@ -11,7 +11,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Creates a question with the next question number.')]
+#[Description('questions.mcp.tools.create.description')]
 final class CreateQuestionTool extends CommandTool implements LabelledTool
 {
     protected string $name = 'questions_create';
@@ -21,15 +21,15 @@ final class CreateQuestionTool extends CommandTool implements LabelledTool
     #[Override]
     public function label(): string
     {
-        return 'Asked a question';
+        return __('questions.mcp.tools.create.label');
     }
 
     #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [
-            'title' => $schema->string()->description('The decision, in a short line.')->required(),
-            'context' => $schema->string()->description('What is decided, why it came up and what each option means.')->required(),
+            'title' => $schema->string()->description(__('questions.mcp.tools.create.title.description'))->required(),
+            'context' => $schema->string()->description(__('questions.mcp.tools.create.context.description'))->required(),
         ];
     }
 }

@@ -1,4 +1,5 @@
 import type { ScriptFlowData, ScriptFlowStepData } from "@generated/types/scripts";
+import { translate } from "@shared/translate";
 
 /** One box of the chart: a pill for the start and the end, a rectangle for a statement. */
 export type FlowNode = {
@@ -100,8 +101,18 @@ export function layoutFlow(flow: ScriptFlowData, availableWidth: number): FlowLa
 
         addDown(middle, top, fork);
         addAcross(yesMiddle, noMiddle, fork);
-        layout.labels.push({ key: `yes-${step.line}`, x: yesMiddle + 7, y: fork + 5, text: "yes" });
-        layout.labels.push({ key: `no-${step.line}`, x: noMiddle + 7, y: fork + 5, text: "no" });
+        layout.labels.push({
+            key: `yes-${step.line}`,
+            x: yesMiddle + 7,
+            y: fork + 5,
+            text: translate("scripts.frontend.flow.yes"),
+        });
+        layout.labels.push({
+            key: `no-${step.line}`,
+            x: noMiddle + 7,
+            y: fork + 5,
+            text: translate("scripts.frontend.flow.no"),
+        });
 
         const yesEnd = addSteps(step.yes, left, yesWidth, fork);
         const noEnd = addSteps(step.no, noLeft, noWidth, fork);

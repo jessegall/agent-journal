@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import type { ChatFileEditData } from "@generated/types/chat";
+import { translate } from "@shared/translate";
 
 /**
  * One file a chat's agent changed: its path, the lines it added and removed, and its first changed lines, which open to
@@ -70,7 +71,13 @@ function itemSign(type: string): string {
                 data-chat-file-edit-toggle
                 @click="isOpen = !isOpen"
             >
-                {{ isOpen ? "Show fewer lines" : `Show all ${edit.change.entries.length} lines` }}
+                {{
+                    isOpen
+                        ? translate("chat.frontend.list.file_edit.show_fewer_lines")
+                        : translate("chat.frontend.list.file_edit.show_all_lines", {
+                              length: edit.change.entries.length,
+                          })
+                }}
             </BaseButton>
         </template>
     </li>

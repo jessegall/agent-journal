@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Changes a comment; what is left out stays.')]
+#[Description('comments.mcp.tools.update.description')]
 final class UpdateCommentTool extends CommandTool
 {
     protected string $name = 'comments_update';
@@ -24,9 +24,9 @@ final class UpdateCommentTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'comment' => $schema->string()->description('The id of the comment.')->required(),
-            'text' => $schema->string()->description('The remark, in plain words.'),
-            'record' => $schema->string()->description('The record it is written on, as type:id.'),
+            'comment' => $schema->string()->description(__('comments.mcp.tools.update.comment.description'))->required(),
+            'text' => $schema->string()->description(__('comments.mcp.tools.update.text.description')),
+            'record' => $schema->string()->description(__('comments.mcp.tools.update.record.description')),
         ];
     }
 }

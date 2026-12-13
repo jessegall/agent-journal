@@ -23,8 +23,8 @@ final readonly class FolderSetupOption implements SetupOption
             $href,
             'folder',
             Icon::Project,
-            'Folder on this machine',
-            'Use a folder that is already here.',
+            __('projects.setups.folder_option.option.title'),
+            __('projects.setups.folder_option.option.line'),
         );
     }
 }

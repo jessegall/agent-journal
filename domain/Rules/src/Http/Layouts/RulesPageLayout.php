@@ -30,7 +30,7 @@ abstract class RulesPageLayout extends ListPageLayout
     #[Override]
     final protected function title(): string
     {
-        return 'Rules';
+        return __('rules.title');
     }
 
     /**
@@ -50,8 +50,8 @@ abstract class RulesPageLayout extends ListPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::Lines,
-            'title' => 'No rules yet',
-            'text' => 'A rule is something all your agents keep to.',
+            'title' => __('rules.empty_notice.title'),
+            'text' => __('rules.empty_notice.text'),
         ]);
     }
 
@@ -61,7 +61,7 @@ abstract class RulesPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::dialog('New rule', 'rules.create');
+        $primary = PageActionData::dialog(__('rules.actions.label'), 'rules.create');
 
         return PageActionSetData::withPrimary($primary);
     }
@@ -73,11 +73,11 @@ abstract class RulesPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            CreationFieldData::multiline('text', 'Rule', 'What every agent must keep to'),
+            CreationFieldData::multiline('text', __('rules.creation_forms.label'), __('rules.creation_forms.placeholder')),
         ];
 
         $address = ReaderActionAddress::withoutRecord(CreateRuleCommand::class);
-        $form = CreationFormData::of('rules.create', 'New rule', $fields, 'Create rule', $address);
+        $form = CreationFormData::of('rules.create', __('rules.creation_forms.title'), $fields, __('rules.creation_forms.submit'), $address);
 
         return [
             $form,

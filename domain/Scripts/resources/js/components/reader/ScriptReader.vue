@@ -21,6 +21,7 @@ import { scriptColorSchemes } from "../../scriptColorSchemes";
 import { scriptKeys } from "../../scriptKeys";
 import { differenceOf, scriptMarks, showChangedLines, showProblems } from "../../scriptMarks";
 import { scriptColors, scriptCompletion, scriptHighlighting, type ScriptVocabulary } from "../../scriptLanguage";
+import { translate } from "@shared/translate";
 
 /**
  * A script beside the scripts list, as an editor: its working copy, kept and checked as it is typed, the Save that
@@ -79,21 +80,26 @@ const status = computed(() => {
         return { text: problemCount.value === 1 ? "1 problem" : `${problemCount.value} problems`, look: "text-danger" };
     }
 
-    if (isChanged.value) return { text: "Not saved yet", look: "text-text-3" };
+    if (isChanged.value) return { text: translate("scripts.frontend.reader.not_saved_yet"), look: "text-text-3" };
 
-    return { text: "Saved", look: "text-tone-good" };
+    return { text: translate("scripts.frontend.reader.saved"), look: "text-tone-good" };
 });
 
 const scheme = computed(() => scriptColorSchemes.find((candidate) => candidate.key === schemeKey.value));
 const isFlowLarge = computed(() => props.panel.openKey === "flow" && flowPosition.value === "large");
-const viewOptions = computed(() => [{ label: "Colours", choices: scriptColorSchemes, chosen: schemeKey.value }]);
+
+const viewOptions = computed(() => [
+    { label: translate("scripts.frontend.reader.colours"), choices: scriptColorSchemes, chosen: schemeKey.value },
+]);
 
 const takenLines = computed(() => {
     if (taken.value === null) return "";
 
     const { from, to } = taken.value;
 
-    return from === to ? `Line ${from} was just changed.` : `Lines ${from} to ${to} were just changed.`;
+    return from === to
+        ? translate("scripts.frontend.reader.line_was_just_changed", { from })
+        : translate("scripts.frontend.reader.lines_to_were_just", { from, to });
 });
 
 // ----------[ Watchers ]----------
@@ -259,7 +265,7 @@ function writeExample(): void {
         <template #actions>
             <ViewMenu
                 icon="scheme"
-                label="Colours of the editor"
+                :label="translate('scripts.frontend.reader.colours_of_the_editor')"
                 :options="viewOptions"
                 @choose="(_, key) => (schemeKey = key)"
             />
@@ -278,21 +284,29 @@ function writeExample(): void {
                 data-script-save
                 @click="save"
             >
-                Save
+                {{ translate("scripts.frontend.reader.save") }}
             </PrimaryButton>
         </template>
         <PagePanelLayout :panel="panel" :is-panel-alone="isFlowLarge" data-script-editor>
-            <section class="flex min-h-0 min-w-0 flex-1 flex-col" aria-label="Script">
+            <section
+                class="flex min-h-0 min-w-0 flex-1 flex-col"
+                :aria-label="translate('scripts.frontend.reader.script')"
+            >
                 <template v-if="offeredText">
-                    <ScriptNotice text="This script was changed while you were typing." data-script-offered>
+                    <ScriptNotice
+                        :text="translate('scripts.frontend.reader.this_script_was_changed')"
+                        data-script-offered
+                    >
                         <SecondaryButton size="small" data-script-take-over @click="takeOver(offeredText)">
-                            Take that version
+                            {{ translate("scripts.frontend.reader.take_that_version") }}
                         </SecondaryButton>
                     </ScriptNotice>
                 </template>
                 <template v-if="taken">
                     <ScriptNotice :text="takenLines" data-script-taken>
-                        <SecondaryButton size="small" data-script-undo @click="undoTaken">Undo</SecondaryButton>
+                        <SecondaryButton size="small" data-script-undo @click="undoTaken">
+                            {{ translate("scripts.frontend.reader.undo") }}
+                        </SecondaryButton>
                     </ScriptNotice>
                 </template>
                 <div
@@ -308,10 +322,15 @@ function writeExample(): void {
                         class="flex h-7 flex-none items-center gap-3.5 border-t border-line bg-bg-2 px-4 text-badge whitespace-nowrap text-text-3"
                     >
                         <span class="flex-1 tabular-nums" data-script-cursor>
-                            Ln {{ cursor.line }}, Col {{ cursor.column }}
+                            {{
+                                translate("scripts.frontend.reader.ln_col", {
+                                    line: cursor.line,
+                                    column: cursor.column,
+                                })
+                            }}
                         </span>
-                        <span>Ctrl Space completes</span>
-                        <span>Checks as you type</span>
+                        <span>{{ translate("scripts.frontend.reader.ctrl_space_completes") }}</span>
+                        <span>{{ translate("scripts.frontend.reader.checks_as_you_type") }}</span>
                     </footer>
                 </div>
             </section>

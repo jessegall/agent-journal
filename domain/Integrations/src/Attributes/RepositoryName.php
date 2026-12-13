@@ -40,7 +40,7 @@ final class RepositoryName extends CustomValidationAttribute implements Validati
         $isRepository = preg_match(self::PATTERN, (string) $value) === 1;
 
         if (! $isRepository) {
-            $fail("A repository is written as owner/name, not \"{$value}\".");
+            $fail(__('integrations.attributes.repository_name.validate', ['value' => $value]));
         }
     }
 }

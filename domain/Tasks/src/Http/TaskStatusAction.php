@@ -68,10 +68,10 @@ enum TaskStatusAction: string implements RecordAction
     public function label(): string
     {
         return match ($this) {
-            self::Start => 'Start',
-            self::Finish => 'Finish task',
-            self::Block => 'Block',
-            self::Cancel => 'Cancel task',
+            self::Start => __('tasks.status_action.label.start'),
+            self::Finish => __('tasks.status_action.label.finish_task'),
+            self::Block => __('tasks.status_action.label.block'),
+            self::Cancel => __('tasks.status_action.label.cancel_task'),
         };
     }
 
@@ -104,8 +104,8 @@ enum TaskStatusAction: string implements RecordAction
     private function outcomeLabel(): string
     {
         return match ($this) {
-            self::Cancel => 'Reason',
-            default => 'Result',
+            self::Cancel => __('tasks.status_action.outcome_label.reason'),
+            default => __('tasks.status_action.outcome_label.result'),
         };
     }
 
@@ -115,8 +115,8 @@ enum TaskStatusAction: string implements RecordAction
     private function outcomePlaceholder(): string
     {
         return match ($this) {
-            self::Cancel => 'Why it is cancelled',
-            default => 'What was done',
+            self::Cancel => __('tasks.status_action.outcome_placeholder.why_it_is'),
+            default => __('tasks.status_action.outcome_placeholder.what_was_done'),
         };
     }
 }

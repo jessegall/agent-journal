@@ -16,7 +16,7 @@ final class RepositoryImportRefused extends DomainRefusal
      */
     public static function unreadable(string $repository): self
     {
-        return new self('import.unreadable', "The account cannot read {$repository}.", 'repository');
+        return new self('import.unreadable', __('integrations.repository_import_refused.unreadable', ['repository' => $repository]), 'repository');
     }
 
     /**
@@ -24,7 +24,7 @@ final class RepositoryImportRefused extends DomainRefusal
      */
     public static function listingFailed(): self
     {
-        return new self('import.listing_failed', 'GitHub did not answer. Try again.', 'repository');
+        return new self('import.listing_failed', __('integrations.repository_import_refused.listing_failed'), 'repository');
     }
 
     /**
@@ -32,6 +32,9 @@ final class RepositoryImportRefused extends DomainRefusal
      */
     public static function notAllowed(int $number, string $status): self
     {
-        return new self('import.not_allowed', "Import {$number} cannot move to {$status} now.");
+        return new self('import.not_allowed', __('integrations.repository_import_refused.not_allowed', [
+            'number' => $number,
+            'status' => $status,
+        ]));
     }
 }

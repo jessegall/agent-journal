@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Deletes a profile.')]
+#[Description('profiles.mcp.tools.delete.description')]
 final class DeleteProfileTool extends CommandTool
 {
     protected string $name = 'profiles_delete';
@@ -24,7 +24,7 @@ final class DeleteProfileTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'profile' => $schema->string()->description('The id of the profile.')->required(),
+            'profile' => $schema->string()->description(__('profiles.mcp.tools.delete.profile.description'))->required(),
         ];
     }
 }

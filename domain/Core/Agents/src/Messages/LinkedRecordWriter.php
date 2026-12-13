@@ -39,7 +39,7 @@ final readonly class LinkedRecordWriter
             return '';
         }
 
-        return 'This chat is about '.implode(' and ', $names).'.';
+        return __('agents.messages.linked_record.line_of', ['value' => implode(' and ', $names)]);
     }
 
     /**

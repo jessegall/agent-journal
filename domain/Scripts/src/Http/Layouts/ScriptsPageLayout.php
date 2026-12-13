@@ -27,7 +27,7 @@ abstract class ScriptsPageLayout extends ListPageLayout
     #[Override]
     final protected function title(): string
     {
-        return 'Scripts';
+        return __('scripts.title');
     }
 
     #[Override]
@@ -41,15 +41,15 @@ abstract class ScriptsPageLayout extends ListPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::Command,
-            'title' => 'No scripts yet',
-            'text' => 'Scripts change how your agents behave. A script reacts to what an agent does and tells it what to do next.',
+            'title' => __('scripts.empty_notice.title'),
+            'text' => __('scripts.empty_notice.text'),
         ]);
     }
 
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::dialog('New script', 'scripts.create');
+        $primary = PageActionData::dialog(__('scripts.actions.label'), 'scripts.create');
 
         return PageActionSetData::withPrimary($primary);
     }
@@ -58,12 +58,12 @@ abstract class ScriptsPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            CreationFieldData::text('name', 'Name', 'What the script is called'),
-            CreationFieldData::multiline('source', 'Script', 'What every agent runs'),
+            CreationFieldData::text('name', __('scripts.creation_forms.label.name'), __('scripts.creation_forms.placeholder.what_the_script')),
+            CreationFieldData::multiline('source', __('scripts.creation_forms.label.script'), __('scripts.creation_forms.placeholder.what_every_agent')),
         ];
 
         $address = ReaderActionAddress::withoutRecord(CreateScriptCommand::class);
-        $form = CreationFormData::of('scripts.create', 'New script', $fields, 'Create script', $address);
+        $form = CreationFormData::of('scripts.create', __('scripts.creation_forms.title'), $fields, __('scripts.creation_forms.submit'), $address);
 
         return [
             $form,

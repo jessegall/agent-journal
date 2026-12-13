@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Creates a comment with the next comment number.')]
+#[Description('comments.mcp.tools.create.description')]
 final class CreateCommentTool extends CommandTool
 {
     protected string $name = 'comments_create';
@@ -24,8 +24,8 @@ final class CreateCommentTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'text' => $schema->string()->description('The remark, in plain words.')->required(),
-            'record' => $schema->string()->description('The record it is written on, as type:id.')->required(),
+            'text' => $schema->string()->description(__('comments.mcp.tools.create.text.description'))->required(),
+            'record' => $schema->string()->description(__('comments.mcp.tools.create.record.description'))->required(),
         ];
     }
 }

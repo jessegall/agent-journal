@@ -12,7 +12,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Creates a profile with the next profile number.')]
+#[Description('profiles.mcp.tools.create.description')]
 final class CreateProfileTool extends CommandTool
 {
     protected string $name = 'profiles_create';
@@ -30,11 +30,11 @@ final class CreateProfileTool extends CommandTool
         $start = ProfileSchema::start($schema, $this->providers);
 
         return [
-            'name' => $schema->string()->description('What the profile is for, in a few words.')->required(),
+            'name' => $schema->string()->description(__('profiles.mcp.tools.create.name.description'))->required(),
             'program' => $start['program']->required(),
             'model' => $start['model']->required(),
             'effort' => $start['effort'],
-            'brief' => $schema->string()->description('The text the agent starts from.')->required(),
+            'brief' => $schema->string()->description(__('profiles.mcp.tools.create.brief.description'))->required(),
             'access' => ProfileSchema::access($schema),
             'requirements' => ProfileSchema::requirements($schema),
         ];

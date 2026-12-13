@@ -40,7 +40,7 @@ final class ScriptChatStartPage extends ScriptPanelPageLayout
     #[Override]
     public static function label(): string
     {
-        return 'Chat';
+        return __('chat.pages.script_start.label');
     }
 
     #[Override]

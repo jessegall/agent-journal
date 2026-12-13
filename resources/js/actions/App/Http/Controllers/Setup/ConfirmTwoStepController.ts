@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setup\ConfirmTwoStepController::__invoke
-* @see app/Http/Controllers/Setup/ConfirmTwoStepController.php:33
 * @route '/setup/scan'
 */
 const ConfirmTwoStepController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +15,6 @@ ConfirmTwoStepController.definition = {
 
 /**
 * @see \App\Http\Controllers\Setup\ConfirmTwoStepController::__invoke
-* @see app/Http/Controllers/Setup/ConfirmTwoStepController.php:33
 * @route '/setup/scan'
 */
 ConfirmTwoStepController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +23,6 @@ ConfirmTwoStepController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Setup\ConfirmTwoStepController::__invoke
-* @see app/Http/Controllers/Setup/ConfirmTwoStepController.php:33
 * @route '/setup/scan'
 */
 ConfirmTwoStepController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

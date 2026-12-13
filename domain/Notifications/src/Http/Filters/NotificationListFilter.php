@@ -20,8 +20,8 @@ enum NotificationListFilter: string implements ListFilter
     public function label(): string
     {
         return match ($this) {
-            self::All => 'All',
-            self::Unread => 'Unread',
+            self::All => __('notifications.filters.list.label.all'),
+            self::Unread => __('notifications.filters.list.label.unread'),
         };
     }
 

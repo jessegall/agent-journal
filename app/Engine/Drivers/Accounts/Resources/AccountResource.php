@@ -30,6 +30,6 @@ final class AccountResource extends JournalResource
      */
     public function connectedNotice(): string
     {
-        return "{$this->label} is connected.";
+        return __('core.engine.drivers.accounts.resource.connected_notice', ['label' => $this->label]);
     }
 }

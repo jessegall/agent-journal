@@ -32,7 +32,7 @@ abstract class MemoryPageLayout extends ListPageLayout
     #[Override]
     final protected function title(): string
     {
-        return 'Memories';
+        return __('memory.title');
     }
 
     #[Override]
@@ -46,15 +46,15 @@ abstract class MemoryPageLayout extends ListPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::Bulb,
-            'title' => 'No memories yet',
-            'text' => 'A memory is something an agent must not forget, however long its conversation gets.',
+            'title' => __('memory.empty_notice.title'),
+            'text' => __('memory.empty_notice.text'),
         ]);
     }
 
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::dialog('New memory', 'memories.create');
+        $primary = PageActionData::dialog(__('memory.actions.label'), 'memories.create');
 
         return PageActionSetData::withPrimary($primary);
     }
@@ -63,11 +63,11 @@ abstract class MemoryPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            CreationFieldData::multiline('text', 'Memory', 'What to keep in mind'),
+            CreationFieldData::multiline('text', __('memory.creation_forms.label'), __('memory.creation_forms.placeholder')),
         ];
 
         $address = ReaderActionAddress::withoutRecord(CreateMemoryCommand::class, ['weight' => self::NEW_MEMORY_WEIGHT]);
-        $form = CreationFormData::of('memories.create', 'New memory', $fields, 'Create memory', $address);
+        $form = CreationFormData::of('memories.create', __('memory.creation_forms.title'), $fields, __('memory.creation_forms.submit'), $address);
 
         return [
             $form,

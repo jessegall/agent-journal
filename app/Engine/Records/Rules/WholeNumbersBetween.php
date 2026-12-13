@@ -25,7 +25,10 @@ final readonly class WholeNumbersBetween implements ValidationRule
             $isInRange = is_int($each) && $each >= $this->lowest && $each <= $this->highest;
 
             if (! $isInRange) {
-                $fail("Every value of :attribute is a whole number from {$this->lowest} to {$this->highest}.");
+                $fail(__('core.engine.records.rules.whole_numbers_between.validate', [
+                    'lowest' => $this->lowest,
+                    'highest' => $this->highest,
+                ]));
 
                 return;
             }

@@ -37,7 +37,7 @@ final class DocumentResource extends JournalResource implements ActionNotice, Cr
     #[Override]
     public function actionNotice(): string
     {
-        return "Doc {$this->number} saved.";
+        return __('documents.resource.action_notice', ['number' => $this->number]);
     }
 
     /**
@@ -46,6 +46,6 @@ final class DocumentResource extends JournalResource implements ActionNotice, Cr
     #[Override]
     public function createdNotice(): string
     {
-        return 'Document created.';
+        return __('documents.resource.created_notice');
     }
 }

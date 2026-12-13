@@ -62,11 +62,6 @@ final class ChatMark extends RootModel
     use HasChronologicalOrder;
 
     /**
-     * The word a refused tool call shows, and the detail that holds why it was refused.
-     */
-    public const string REFUSAL_LABEL = 'Refused';
-
-    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -132,7 +127,7 @@ final class ChatMark extends RootModel
     {
         $labels = array_column($this->details->toArray(), 'label');
 
-        return in_array(self::REFUSAL_LABEL, $labels, true);
+        return in_array(__('chat.mark.refusal_label'), $labels, true);
     }
 
     /**
@@ -169,11 +164,11 @@ final class ChatMark extends RootModel
         }
 
         if ($this->isRefused()) {
-            return self::REFUSAL_LABEL;
+            return __('chat.mark.refusal_label');
         }
 
         if ($this->type === ChatMarkType::Record) {
-            return "This {$this->record()->get()->type} was deleted.";
+            return __('chat.mark.text', ['type' => $this->record()->get()->type]);
         }
 
         return trim("{$this->type->value} {$this->subject}");

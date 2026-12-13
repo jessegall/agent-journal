@@ -38,7 +38,7 @@ final class SkillResource extends JournalResource implements ActionNotice, Creat
     {
         $setting = $this->isRequired ? 'required' : 'optional';
 
-        return "{$this->name} is {$setting}.";
+        return __('skills.resource.action_notice', ['name' => $this->name, 'setting' => $setting]);
     }
 
     /**
@@ -47,6 +47,6 @@ final class SkillResource extends JournalResource implements ActionNotice, Creat
     #[Override]
     public function createdNotice(): string
     {
-        return 'Skill created.';
+        return __('skills.resource.created_notice');
     }
 }

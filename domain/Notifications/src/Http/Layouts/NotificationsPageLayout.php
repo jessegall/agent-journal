@@ -32,7 +32,7 @@ abstract class NotificationsPageLayout extends ListPageLayout
     #[Override]
     final protected function title(): string
     {
-        return 'Notifications';
+        return __('notifications.title');
     }
 
     #[Override]
@@ -46,8 +46,8 @@ abstract class NotificationsPageLayout extends ListPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::Activity,
-            'title' => 'No notifications yet',
-            'text' => 'Here you read what happened while you were away.',
+            'title' => __('notifications.empty_notice.title'),
+            'text' => __('notifications.empty_notice.text'),
         ]);
     }
 
@@ -60,7 +60,7 @@ abstract class NotificationsPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $readAll = PageActionData::dialog('Mark all read', self::READ_ALL);
+        $readAll = PageActionData::dialog(__('notifications.actions.label'), self::READ_ALL);
 
         return PageActionSetData::withOptions($readAll, []);
     }
@@ -69,7 +69,7 @@ abstract class NotificationsPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $url = route('notifications.unread.update');
-        $form = CreationFormData::of(self::READ_ALL, 'Mark all read', [], 'Mark all read', $url);
+        $form = CreationFormData::of(self::READ_ALL, __('notifications.creation_forms.title'), [], __('notifications.creation_forms.submit'), $url);
 
         return [
             $form,

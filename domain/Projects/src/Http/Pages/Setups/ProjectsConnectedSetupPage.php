@@ -21,7 +21,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ProjectsConnectedSetupPage extends SetupStepPageLayout
 {
-    public string $anotherLabel = 'Connect another project';
+    #[Computed]
+    public string $anotherLabel {
+        get => __('projects.pages.setups.connected.another_label');
+    }
 
     /**
      * The names of the connected projects.
@@ -64,7 +67,7 @@ final class ProjectsConnectedSetupPage extends SetupStepPageLayout
     #[Override]
     protected function title(): string
     {
-        return 'Project connected';
+        return __('projects.pages.setups.connected.title');
     }
 
     /**
@@ -73,7 +76,7 @@ final class ProjectsConnectedSetupPage extends SetupStepPageLayout
     #[Override]
     protected function line(): string
     {
-        return 'Agents can now work on it.';
+        return __('projects.pages.setups.connected.line');
     }
 
     /**
@@ -82,7 +85,7 @@ final class ProjectsConnectedSetupPage extends SetupStepPageLayout
     #[Override]
     protected function primary(): Option
     {
-        return new Some(SetupActionData::from(['label' => 'Continue']));
+        return new Some(SetupActionData::from(['label' => __('projects.pages.setups.connected.primary.label')]));
     }
 
     /**

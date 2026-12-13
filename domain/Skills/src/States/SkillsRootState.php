@@ -27,8 +27,6 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
 {
     public const string TOOL_USES_BEFORE_READING = 'skills.tool_uses_before_loading';
 
-    private const string REFUSAL = 'A skill you must read is waiting: read it with skills_read before you go on.';
-
     /**
      * The ids of the skills the agent read in this session.
      *
@@ -54,7 +52,7 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
         $limit = $this->settings->numberOf(self::TOOL_USES_BEFORE_READING);
 
         return [
-            new ToolUseCountdown($this, $limit, self::REFUSAL),
+            new ToolUseCountdown($this, $limit, __('skills.states.root.refusal')),
         ];
     }
 
@@ -99,7 +97,11 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
         $this->toolUses = 0;
 
         foreach ($this->unreadSkills() as $skill) {
-            yield new ContextLine("Skill {$skill->number} ({$skill->name}) is required: read it with skills_read, id {$skill->id}.");
+            yield new ContextLine(__('skills.states.root.on_session_started.text', [
+                'number' => $skill->number,
+                'skill' => $skill->name,
+                'id' => $skill->id,
+            ]));
         }
     }
 

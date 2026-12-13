@@ -27,7 +27,7 @@ abstract class SkillsPageLayout extends ListPageLayout
     #[Override]
     final protected function title(): string
     {
-        return 'Skills';
+        return __('skills.title');
     }
 
     #[Override]
@@ -41,15 +41,15 @@ abstract class SkillsPageLayout extends ListPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::Book,
-            'title' => 'No skills yet',
-            'text' => 'A skill tells an agent how to do one kind of work.',
+            'title' => __('skills.empty_notice.title'),
+            'text' => __('skills.empty_notice.text'),
         ]);
     }
 
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::dialog('New skill', 'skills.create');
+        $primary = PageActionData::dialog(__('skills.actions.label'), 'skills.create');
 
         return PageActionSetData::withPrimary($primary);
     }
@@ -58,13 +58,13 @@ abstract class SkillsPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            CreationFieldData::text('name', 'Name', 'What the skill is called'),
-            CreationFieldData::text('description', 'Description', 'When an agent should read it'),
-            CreationFieldData::multiline('body', 'Skill', 'What the agent does'),
+            CreationFieldData::text('name', __('skills.creation_forms.label.name'), __('skills.creation_forms.placeholder.what_the_skill')),
+            CreationFieldData::text('description', __('skills.creation_forms.label.description'), __('skills.creation_forms.placeholder.when_an_agent')),
+            CreationFieldData::multiline('body', __('skills.creation_forms.label.skill'), __('skills.creation_forms.placeholder.what_the_agent')),
         ];
 
         $address = ReaderActionAddress::withoutRecord(CreateSkillCommand::class);
-        $form = CreationFormData::of('skills.create', 'New skill', $fields, 'Create skill', $address);
+        $form = CreationFormData::of('skills.create', __('skills.creation_forms.title'), $fields, __('skills.creation_forms.submit'), $address);
 
         return [
             $form,

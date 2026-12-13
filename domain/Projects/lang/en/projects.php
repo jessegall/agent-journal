@@ -1,0 +1,129 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    // ----------[ Actions ]----------
+
+    'actions.delete_question' => 'Delete this project? Its folder on your machine stays.',
+    'actions.deleted' => 'Project deleted.',
+    'actions.label' => 'New project',
+    'actions.link' => 'Link a folder',
+    'actions.link_submit' => 'Make the link line',
+
+    // ----------[ Controllers ]----------
+
+    'controllers.start_local_setup.new_project_name' => 'New project',
+
+    // ----------[ Creation Forms ]----------
+
+    'creation_forms.label.folder' => 'Folder',
+    'creation_forms.label.name' => 'Name',
+    'creation_forms.placeholder' => 'Project name',
+    'creation_forms.submit' => 'Create project',
+    'creation_forms.title' => 'New project',
+
+    // ----------[ Empty Notice ]----------
+
+    'empty_notice.text' => 'A project is a folder your agents work in.',
+    'empty_notice.title' => 'No projects yet',
+
+    // ----------[ Folder Matches ]----------
+
+    'folder_matches.count_line_of.1_folder_below' => '1 folder below :home',
+    'folder_matches.count_line_of.folders_below' => ':count folders below :home',
+    'folder_matches.no_match_text' => 'No folder below :home matches ":words".',
+
+    // ----------[ From Project ]----------
+
+    'from_project.with_meta' => 'Project :number',
+
+    // ----------[ Link Status ]----------
+
+    'link_status.label.linked' => 'Linked',
+    'link_status.label.waiting_for_its' => 'Waiting for its folder',
+
+    // ----------[ Mcp ]----------
+
+    'mcp.tools.create.description' => 'Creates a project with the next project number.',
+    'mcp.tools.create.folder.description' => 'The full path of its folder on the host.',
+    'mcp.tools.create.name.description' => 'The project\'s name.',
+    'mcp.tools.delete.description' => 'Deletes a project.',
+    'mcp.tools.delete.project.description' => 'The id of the project.',
+    'mcp.tools.update.description' => 'Changes a project; what is left out stays.',
+    'mcp.tools.update.folder.description' => 'The full path of its folder on the host.',
+    'mcp.tools.update.name.description' => 'The project\'s name.',
+    'mcp.tools.update.project.description' => 'The id of the project.',
+
+    // ----------[ Navigation ]----------
+
+    'navigation.label' => 'Projects',
+
+    // ----------[ Pages ]----------
+
+    'pages.setups.connect.line' => 'Where is your project?',
+    'pages.setups.connect.title.connect_a_project' => 'Connect a project',
+    'pages.setups.connect.title.connect_another_project' => 'Connect another project',
+    'pages.setups.connected.another_label' => 'Connect another project',
+    'pages.setups.connected.line' => 'Agents can now work on it.',
+    'pages.setups.connected.primary.label' => 'Continue',
+    'pages.setups.connected.title' => 'Project connected',
+    'pages.setups.folder' => 'Folders in :home_folder',
+    'pages.setups.folder.bridge_note' => 'Turn on the system bridge in the installer to let the journal show your folders here.',
+    'pages.setups.folder.cancel_label' => 'Cancel',
+    'pages.setups.folder.empty_text' => 'No folders inside',
+    'pages.setups.folder.line' => 'Select the folder your project is in.',
+    'pages.setups.folder.loading_text' => 'Loading folders',
+    'pages.setups.folder.no_chosen_text' => 'No folder chosen yet',
+    'pages.setups.folder.options.line.pick_your_projects' => 'Pick your project\'s folder on this machine.',
+    'pages.setups.folder.options.line.run_one_command' => 'Run one command in your project\'s folder.',
+    'pages.setups.folder.options.title.choose_a_folder' => 'Choose a folder',
+    'pages.setups.folder.options.title.run_one_command' => 'Run one command',
+    'pages.setups.folder.picker_title' => 'Choose a folder',
+    'pages.setups.folder.search_label' => 'Search folders',
+    'pages.setups.folder.select_label' => 'Select',
+    'pages.setups.folder.title' => 'Choose a folder',
+    'pages.setups.folder.try_again_label' => 'Try again',
+    'pages.setups.local.bridge_note' => 'Turn on the system bridge in the installer to let the journal show your folders here.',
+    'pages.setups.local.command_line' => 'Run this in your project\'s folder:',
+    'pages.setups.local.continue_label' => 'Continue',
+    'pages.setups.local.copied_label' => 'Copied',
+    'pages.setups.local.copy_label' => 'Copy',
+    'pages.setups.local.expires_label' => 'Expires at',
+    'pages.setups.local.line' => 'Runs on your machine. Nothing is copied.',
+    'pages.setups.local.show_label' => 'Show',
+    'pages.setups.local.step_lines.agents_run_in' => 'Agents run in your project\'s folder.',
+    'pages.setups.local.step_lines.they_use_your' => 'They use your Claude Code or Codex login.',
+    'pages.setups.local.step_lines.your_machine_must' => 'Your machine must be on while they work.',
+    'pages.setups.local.title' => 'Local project',
+    'pages.setups.local.waiting_label' => 'Waiting for you to run the command',
+    'pages.setups.ready.line' => 'You can add more projects anytime from Projects.',
+    'pages.setups.ready.primary.label' => 'Finish setup',
+    'pages.setups.ready.title' => 'You\'re ready',
+
+    // ----------[ Reader Link Line ]----------
+
+    'reader_link_line' => 'Run in your folder',
+
+    // ----------[ Reader Linked Folder ]----------
+
+    'reader_linked_folder' => 'Linked folder',
+
+    // ----------[ Refused ]----------
+
+    'refused.link_code_refused' => 'That link code is not waiting, or it ran out: make a new link line on the project\'s page.',
+
+    // ----------[ Resource ]----------
+
+    'resource.created_notice' => 'Project :number created.',
+    'resource.link_line_notice' => 'Project :number\'s link line is ready: run it in your folder.',
+
+    // ----------[ Setups ]----------
+
+    'setups.folder_option.option.line' => 'Use a folder that is already here.',
+    'setups.folder_option.option.title' => 'Folder on this machine',
+
+    // ----------[ Title ]----------
+
+    'title' => 'Projects',
+];

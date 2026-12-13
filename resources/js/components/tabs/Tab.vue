@@ -6,6 +6,7 @@ import Icon from "@components/icon/Icon.vue";
 import TabCount from "@components/tabs/TabCount.vue";
 import IconButton from "@components/button/IconButton.vue";
 import { tabsKey } from "@components/display/tabs";
+import { translate } from "@shared/translate";
 
 /**
  * One tab of a Tabs list: a long label ellipsized, the chosen tab underlined and the only tab stop; a closable tab
@@ -160,7 +161,7 @@ function middleClick(event: MouseEvent): void {
                 <slot name="close" :close="() => group?.close(value)">
                     <IconButton
                         icon="close"
-                        :label="`Close ${label}`"
+                        :label="translate('core.frontend.tabs.close', { label })"
                         size="xs"
                         tabindex="-1"
                         @click="group?.close(value)"

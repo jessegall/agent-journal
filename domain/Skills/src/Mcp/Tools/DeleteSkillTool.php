@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Deletes a skill.')]
+#[Description('skills.mcp.tools.delete.description')]
 final class DeleteSkillTool extends CommandTool
 {
     protected string $name = 'skills_delete';
@@ -24,7 +24,7 @@ final class DeleteSkillTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'skill' => $schema->string()->description('The id of the skill.')->required(),
+            'skill' => $schema->string()->description(__('skills.mcp.tools.delete.skill.description'))->required(),
         ];
     }
 }

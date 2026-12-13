@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Gives a setting a value.')]
+#[Description('core.mcp.tools.update_setting.description.gives_a_setting')]
 final class UpdateSettingTool extends CommandTool
 {
     protected string $name = 'settings_update';
@@ -24,8 +24,8 @@ final class UpdateSettingTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'key' => $schema->string()->description('The setting\'s key, such as agents.default_model.')->required(),
-            'value' => $schema->string()->description('Its new value.')->required(),
+            'key' => $schema->string()->description(__('core.mcp.tools.update_setting.key.description'))->required(),
+            'value' => $schema->string()->description(__('core.mcp.tools.update_setting.description.its_new_value'))->required(),
         ];
     }
 }

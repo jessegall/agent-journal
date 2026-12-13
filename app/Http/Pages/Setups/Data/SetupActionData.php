@@ -25,7 +25,7 @@ final class SetupActionData extends JournalData
      */
     public static function back(string $href): self
     {
-        return new self('Back', $href);
+        return new self(__('core.pages.setups.action.back.label'), $href);
     }
 
     /**
@@ -35,6 +35,6 @@ final class SetupActionData extends JournalData
     {
         $href = route('setups.update', ['setup' => $setup->key, 'change' => SetupRunChange::Skip]);
 
-        return new self('Skip', $href);
+        return new self(__('core.pages.setups.action.skip.label'), $href);
     }
 }

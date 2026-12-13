@@ -45,7 +45,7 @@ final class SetupsIndexPage extends ListPageLayout
     #[Override]
     protected function title(): string
     {
-        return 'Setups';
+        return __('core.pages.settings.setups_index.title');
     }
 
     /**
@@ -97,8 +97,8 @@ final class SetupsIndexPage extends ListPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::Settings,
-            'title' => 'Setups',
-            'text' => 'Each setup walks you through a part of the journal.',
+            'title' => __('core.pages.settings.setups_index.empty_notice.title'),
+            'text' => __('core.pages.settings.setups_index.empty_notice.text'),
         ]);
     }
 
@@ -108,7 +108,7 @@ final class SetupsIndexPage extends ListPageLayout
     #[Override]
     protected function note(): Option
     {
-        return new Some('Setups you skip wait here. Restart one to go through it again.');
+        return new Some(__('core.pages.settings.setups_index.note'));
     }
 
     /**
@@ -145,15 +145,20 @@ final class SetupsIndexPage extends ListPageLayout
     private function lineOf(Setup $setup, SetupRun $run): string
     {
         $changedOn = $run->status_changed_at->format('j M Y');
-        $progress = "step {$run->stage} of {$setup->stageCount()}";
-        $lastCompleted = $run->lastCompletedAt()->map(static fn ($at): string => 'last completed '.$at->format('j M Y'));
+
+        $progress = __('core.pages.settings.setups_index.line_of.progress', [
+            'stage' => $run->stage,
+            'stage_count' => $setup->stageCount(),
+        ]);
+
+        $lastCompleted = $run->lastCompletedAt()->map(static fn ($at): string => __('core.pages.settings.setups_index.line_of.last_completed', ['format' => $at->format('j M Y')]));
 
         return match ($run->status) {
-            SetupRunStatus::NotStarted => 'Not started',
-            SetupRunStatus::Completed => "Completed on {$changedOn}",
-            SetupRunStatus::Skipped => "Skipped on {$changedOn}",
-            SetupRunStatus::InProgress => "In progress · {$progress}",
-            SetupRunStatus::Restarted => 'Restarted · '.$lastCompleted->getOrElse($progress),
+            SetupRunStatus::NotStarted => __('core.pages.settings.setups_index.line_of.not_started'),
+            SetupRunStatus::Completed => __('core.pages.settings.setups_index.line_of.completed_on', ['changed_on' => $changedOn]),
+            SetupRunStatus::Skipped => __('core.pages.settings.setups_index.line_of.skipped_on', ['changed_on' => $changedOn]),
+            SetupRunStatus::InProgress => __('core.pages.settings.setups_index.line_of.in_progress', ['progress' => $progress]),
+            SetupRunStatus::Restarted => __('core.pages.settings.setups_index.line_of.restarted', ['last_completed' => $lastCompleted->getOrElse($progress)]),
         };
     }
 
@@ -165,9 +170,9 @@ final class SetupsIndexPage extends ListPageLayout
     private function actionsOf(Setup $setup, SetupRun $run): array
     {
         $restartHref = route('setups.update', ['setup' => $setup->key, 'change' => 'restart']);
-        $restart = PageActionData::post('Restart', $restartHref);
-        $start = PageActionData::visit('Start', $setup->hrefOf(1));
-        $continue = PageActionData::visit('Continue', $setup->hrefOf($run->stage));
+        $restart = PageActionData::post(__('core.pages.settings.setups_index.actions_of.label.restart'), $restartHref);
+        $start = PageActionData::visit(__('core.pages.settings.setups_index.actions_of.label.start'), $setup->hrefOf(1));
+        $continue = PageActionData::visit(__('core.pages.settings.setups_index.actions_of.label.continue'), $setup->hrefOf($run->stage));
 
         return match ($run->status) {
             SetupRunStatus::NotStarted => [$start],

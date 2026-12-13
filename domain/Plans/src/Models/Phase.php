@@ -132,7 +132,7 @@ final class Phase extends ChildModel
      */
     public function heading(): string
     {
-        return "Phase {$this->position} · {$this->title}";
+        return __('plans.phase.heading', ['position' => $this->position, 'title' => $this->title]);
     }
 
     /**
@@ -215,7 +215,10 @@ final class Phase extends ChildModel
         $task = $location->task;
         $note = $task->status->label();
 
-        return ReaderLineData::from(['text' => "Task {$task->number} · {$task->title}", 'note' => $note]);
+        return ReaderLineData::from([
+            'text' => __('plans.phase.task_line_of.text', ['number' => $task->number, 'title' => $task->title]),
+            'note' => $note,
+        ]);
     }
 
     // ----------[ Scopes ]----------

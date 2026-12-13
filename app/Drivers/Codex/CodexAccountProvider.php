@@ -43,7 +43,7 @@ final readonly class CodexAccountProvider extends AccountProvider
     #[Override]
     public function label(): string
     {
-        return 'Codex';
+        return __('core.drivers.codex.account.label');
     }
 
     /**
@@ -75,10 +75,10 @@ final readonly class CodexAccountProvider extends AccountProvider
     public function toolLabels(): array
     {
         return [
-            'Bash' => 'Ran a command',
-            'shell' => 'Ran a command',
-            'exec_command' => 'Ran a command',
-            'apply_patch' => 'Changed a file',
+            'Bash' => __('core.drivers.codex.account.tool_labels.bash'),
+            'shell' => __('core.drivers.codex.account.tool_labels.shell'),
+            'exec_command' => __('core.drivers.codex.account.tool_labels.exec_command'),
+            'apply_patch' => __('core.drivers.codex.account.tool_labels.apply_patch'),
         ];
     }
 
@@ -182,8 +182,8 @@ final readonly class CodexAccountProvider extends AccountProvider
     public function signIns(): array
     {
         return [
-            AccountSignInData::byLogin('Sign in with OpenAI', "Enter a short code on OpenAI's site. The rest happens by itself."),
-            AccountSignInData::bySecret('API key', 'Paste an OpenAI API key; the agent bills it per token.', 'API', 'API key'),
+            AccountSignInData::byLogin(__('core.drivers.codex.account.sign_ins.title.sign_in_with'), __('core.drivers.codex.account.sign_ins.line.enter_a_short')),
+            AccountSignInData::bySecret(__('core.drivers.codex.account.sign_ins.title.api_key'), __('core.drivers.codex.account.sign_ins.line.paste_an_openai'), 'API', __('core.drivers.codex.account.sign_ins.secret_label')),
         ];
     }
 

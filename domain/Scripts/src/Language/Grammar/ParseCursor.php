@@ -142,11 +142,11 @@ final class ParseCursor extends TokenCursor
     public function next(): ScriptToken
     {
         if ($this->isAtType(ScriptTokenType::UnclosedText)) {
-            $this->refuse('A text has no closing quote.');
+            $this->refuse(__('scripts.language.grammar.parse_cursor.next.refuse.a_text_has'));
         }
 
         if ($this->isAtType(ScriptTokenType::Unreadable)) {
-            $this->refuse("{$this->text()} means nothing here.");
+            $this->refuse(__('scripts.language.grammar.parse_cursor.next.refuse.means_nothing_here', ['text' => $this->text()]));
         }
 
         return parent::next();
@@ -220,7 +220,7 @@ final class ParseCursor extends TokenCursor
         $isClosed = $this->accept('END') && $this->isAtLineEnd();
 
         if (! $isClosed) {
-            throw ScriptSyntaxError::at($opening->line, "{$keyword} has no END.");
+            throw ScriptSyntaxError::at($opening->line, __('scripts.language.grammar.parse_cursor.close.reason', ['keyword' => $keyword]));
         }
 
         return $line;
@@ -244,7 +244,7 @@ final class ParseCursor extends TokenCursor
         $this->depth++;
 
         if ($this->depth > self::NESTING_LIMIT) {
-            $this->refuse('IF nests four deep at most.');
+            $this->refuse(__('scripts.language.grammar.parse_cursor.enter.refuse'));
         }
     }
 

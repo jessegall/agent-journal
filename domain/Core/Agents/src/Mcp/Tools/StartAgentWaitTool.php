@@ -14,7 +14,7 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Says you wait for a command you started detached in the shell, such as nohup npm test > /tmp/test.log 2>&1 &, so you may end your turn while you hold a started task. The journal wakes you when the command ends. Start it with the shell, not as a background task of your own program.')]
+#[Description('agents.mcp.tools.start_wait.description')]
 final class StartAgentWaitTool extends CommandTool
 {
     public const string NAME = 'agents_await';
@@ -33,9 +33,9 @@ final class StartAgentWaitTool extends CommandTool
     {
         return [
             'command' => $schema->string()
-                ->description('The command as you wrote it, such as nohup npm test; its redirections may be left out.')
+                ->description(__('agents.mcp.tools.start_wait.command.description'))
                 ->required(),
-            'title' => $schema->string()->description('A few words on what it does, such as the test suite.')->required(),
+            'title' => $schema->string()->description(__('agents.mcp.tools.start_wait.title.description'))->required(),
         ];
     }
 

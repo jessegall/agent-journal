@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Saves a script, written in the script language, that runs on the hooks and events of every agent.')]
+#[Description('scripts.mcp.tools.create.description')]
 final class CreateScriptTool extends CommandTool
 {
     protected string $name = 'scripts_create';
@@ -24,8 +24,8 @@ final class CreateScriptTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'name' => $schema->string()->description('A short name for the script.')->required(),
-            'source' => $schema->string()->description('The script: ON a trigger, its statements, END.')->required(),
+            'name' => $schema->string()->description(__('scripts.mcp.tools.create.name.description'))->required(),
+            'source' => $schema->string()->description(__('scripts.mcp.tools.create.source.description'))->required(),
         ];
     }
 }

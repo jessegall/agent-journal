@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Deletes an agent; its actor stays.')]
+#[Description('agents.mcp.tools.delete.description')]
 final class DeleteAgentTool extends CommandTool
 {
     protected string $name = 'agents_delete';
@@ -24,7 +24,7 @@ final class DeleteAgentTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'agent' => $schema->string()->description('The id of the agent.')->required(),
+            'agent' => $schema->string()->description(__('agents.mcp.tools.delete.agent.description'))->required(),
         ];
     }
 }

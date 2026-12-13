@@ -20,8 +20,6 @@ enum PlanStatusAction: string implements RecordAction
     case Finish = 'finish';
     case Cancel = 'cancel';
 
-    private const string CANCEL_QUESTION = 'Cancel this plan? Its tasks stay.';
-
     /**
      * The actions a plan in this status offers, the leading one first.
      *
@@ -53,7 +51,7 @@ enum PlanStatusAction: string implements RecordAction
 
         return match ($this) {
             self::Start, self::Finish => $actions->withPrimaryAction($action),
-            self::Cancel => $actions->withAction($action->withConfirm(self::CANCEL_QUESTION)),
+            self::Cancel => $actions->withAction($action->withConfirm(__('plans.status_action.cancel_question'))),
         };
     }
 
@@ -63,9 +61,9 @@ enum PlanStatusAction: string implements RecordAction
     public function label(): string
     {
         return match ($this) {
-            self::Start => 'Start',
-            self::Finish => 'Finish',
-            self::Cancel => 'Cancel plan',
+            self::Start => __('plans.status_action.label.start'),
+            self::Finish => __('plans.status_action.label.finish'),
+            self::Cancel => __('plans.status_action.label.cancel_plan'),
         };
     }
 

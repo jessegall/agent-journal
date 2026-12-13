@@ -3,6 +3,7 @@ import Icon, { type IconName } from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
 import MenuGroup from "@components/menu/MenuGroup.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
+import { translate } from "@shared/translate";
 
 /**
  * A menu of view options behind an icon: each group a question with its choices, the chosen one ticked.
@@ -21,7 +22,7 @@ withDefaults(
         icon?: IconName;
     }>(),
     {
-        label: "View options",
+        label: translate("core.frontend.menu.view.view_options"),
         icon: "layout",
     },
 );

@@ -21,9 +21,9 @@ enum TaskListFilter: string implements ListFilter
     public function label(): string
     {
         return match ($this) {
-            self::All => 'All',
-            self::Open => 'Open',
-            self::Done => 'Done',
+            self::All => __('tasks.filters.list.label.all'),
+            self::Open => __('tasks.filters.list.label.open'),
+            self::Done => __('tasks.filters.list.label.done'),
         };
     }
 

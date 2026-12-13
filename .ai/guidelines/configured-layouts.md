@@ -9,7 +9,7 @@ drawn by hand.
 - Every text a page shows comes from the backend: titles, labels, item lines, empty states, notices, button, menu and
   form labels. A layout and a page drawn on the list page layout hold no wording of their own;
   `tests/Architecture/PageTextsTest.php` fails on one that does. A component (a page's partial, a reader, an item
-  component) may still hold its own words.
+  component) may still look up its own words by their key.
 - A layout's configuration is a typed Data value the page object sends. The Vue page passes it on whole, never builds
   it again.
 - An action is data: its label, its icon, and what it does: a route it visits, or the name of a dialog it opens,
@@ -100,7 +100,7 @@ final class RulesPage extends ListPageLayout
 
     protected function title(): string
     {
-        return 'Rules';
+        return __('rules.pages.title');
     }
 
     protected function query(): Builder
@@ -120,7 +120,7 @@ final class RulesPage extends ListPageLayout
 
     protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Rules, 'No rules yet', 'A rule holds for every agent until it is removed.');
+        return new PageNoticeData(Icon::Rules, __('rules.pages.empty_notice.title'), __('rules.pages.empty_notice.text'));
     }
 }
 ```

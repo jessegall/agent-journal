@@ -47,6 +47,6 @@ final class IntegrationAccountResource extends JournalResource
      */
     public function disconnectedNotice(): string
     {
-        return "{$this->provider->label()} disconnected.";
+        return __('integrations.account_resource.disconnected_notice', ['label' => $this->provider->label()]);
     }
 }

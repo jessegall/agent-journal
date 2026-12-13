@@ -31,8 +31,8 @@ enum DocumentAction: string
     public function label(): string
     {
         return match ($this) {
-            self::Settle => 'Settle',
-            self::Reopen => 'Reopen',
+            self::Settle => __('documents.action.label.settle'),
+            self::Reopen => __('documents.action.label.reopen'),
         };
     }
 

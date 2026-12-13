@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    // ----------[ Actions ]----------
+
+    'actions.delete_question' => 'Delete this comment?',
+    'actions.deleted' => 'Comment deleted.',
+
+    // ----------[ Attributes ]----------
+
+    'attributes.commentable_record.validate' => 'A comment is replied to, not commented on.',
+
+    // ----------[ Comment Label ]----------
+
+    'comment_label' => 'Comment :number',
+
+    // ----------[ Empty Notice ]----------
+
+    'empty_notice.text' => 'A comment is written on a record, such as a task or a document.',
+    'empty_notice.title' => 'No comments yet',
+
+    // ----------[ From Comment ]----------
+
+    'from_comment.with_meta' => 'Comment :number',
+
+    // ----------[ Mcp ]----------
+
+    'mcp.tools.create.description' => 'Creates a comment with the next comment number.',
+    'mcp.tools.create.record.description' => 'The record it is written on, as type:id.',
+    'mcp.tools.create.text.description' => 'The remark, in plain words.',
+    'mcp.tools.delete.comment.description' => 'The id of the comment.',
+    'mcp.tools.delete.description' => 'Deletes a comment.',
+    'mcp.tools.update.comment.description' => 'The id of the comment.',
+    'mcp.tools.update.description' => 'Changes a comment; what is left out stays.',
+    'mcp.tools.update.record.description' => 'The record it is written on, as type:id.',
+    'mcp.tools.update.text.description' => 'The remark, in plain words.',
+
+    // ----------[ Navigation ]----------
+
+    'navigation.label' => 'Comments',
+
+    // ----------[ Reader Addition ]----------
+
+    'reader_addition.comment_label' => 'Comment',
+    'reader_addition.form_for.placeholder' => 'What you want to say',
+
+    // ----------[ Replies Note ]----------
+
+    'replies_note' => ' · answers comment :number',
+
+    // ----------[ Reply Form ]----------
+
+    'reply_form.label' => 'Reply',
+    'reply_form.placeholder' => 'Your answer',
+
+    // ----------[ Resource ]----------
+
+    'resource.action_notice' => 'Comment :number added.',
+
+    // ----------[ Title ]----------
+
+    'title' => 'Comments',
+
+    // ----------[ To Reader Line ]----------
+
+    'to_reader_line.note' => 'Comment :number:replies',
+];

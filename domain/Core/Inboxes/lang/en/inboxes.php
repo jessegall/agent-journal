@@ -1,0 +1,102 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    // ----------[ Empty Notice ]----------
+
+    'empty_notice.text' => 'An inbox holds the messages between you and your agents.',
+    'empty_notice.title' => 'No inboxes yet',
+
+    // ----------[ Inbox Actions ]----------
+
+    'inbox_actions.delete_question' => 'Delete this inbox?',
+    'inbox_actions.deleted' => 'Inbox deleted.',
+
+    // ----------[ Inbox Form ]----------
+
+    'inbox_form.write' => 'Write a message',
+    'inbox_form.write_form.label' => 'Message',
+    'inbox_form.write_form.placeholder' => 'Write to the inbox',
+    'inbox_form.write_form.title' => 'Write to :label',
+
+    // ----------[ Inbox Members ]----------
+
+    'inbox_members.title' => 'Members',
+
+    // ----------[ Inbox Messages ]----------
+
+    'inbox_messages.title' => 'Messages',
+
+    // ----------[ Inbox Refused ]----------
+
+    'inbox_refused.already_member' => 'Actor :actor_id is a member of inbox :inbox_id already.',
+    'inbox_refused.not_member' => 'Actor :actor_id is not a member of inbox :inbox_id.',
+    'inbox_refused.upload_shared' => 'Upload :upload_id is shared already.',
+
+    // ----------[ Inbox Resource ]----------
+
+    'inbox_resource.action_notice' => ':label saved.',
+
+    // ----------[ Mcp ]----------
+
+    'mcp.tools.add_inbox_member.description' => 'Adds an actor to an inbox.',
+    'mcp.tools.add_inbox_member.inbox.description' => 'The id of the inbox.',
+    'mcp.tools.add_inbox_member.member.description' => 'The id of the actor.',
+    'mcp.tools.add_message_reaction.description' => 'Reacts to a message with one emoji of the journal set.',
+    'mcp.tools.create_inbox.description' => 'Creates an inbox, with its first members.',
+    'mcp.tools.create_inbox.label.description' => 'The inbox\'s label.',
+    'mcp.tools.create_inbox.members.description' => 'The ids of the actors in the inbox from the start.',
+    'mcp.tools.create_message.body.description' => 'The text of the message.',
+    'mcp.tools.create_message.description' => 'Writes a message in an inbox.',
+    'mcp.tools.create_message.inbox.description' => 'The id of the inbox.',
+    'mcp.tools.create_message.label' => 'Wrote a message',
+    'mcp.tools.delete_inbox.description' => 'Deletes an inbox with its members and messages.',
+    'mcp.tools.delete_inbox.inbox.description' => 'The id of the inbox.',
+    'mcp.tools.delete_message.description.deletes_a_message' => 'Deletes a message.',
+    'mcp.tools.delete_message.description.the_id_of' => 'The id of the message.',
+    'mcp.tools.delete_message.inbox.description' => 'The id of the inbox.',
+    'mcp.tools.message_reaction.description' => 'The id of the message.',
+    'mcp.tools.message_reaction.inbox.description' => 'The id of the inbox.',
+    'mcp.tools.message_reaction.reaction.description' => 'The emoji.',
+    'mcp.tools.read_message.description.opens_a_message' => 'Opens a message, which records you as its reader.',
+    'mcp.tools.read_message.description.the_id_of' => 'The id of the message.',
+    'mcp.tools.read_message.inbox.description' => 'The id of the inbox.',
+    'mcp.tools.remove_inbox_member.description' => 'Removes an actor from an inbox.',
+    'mcp.tools.remove_inbox_member.inbox.description' => 'The id of the inbox.',
+    'mcp.tools.remove_inbox_member.member.description' => 'The id of the actor.',
+    'mcp.tools.remove_message_reaction.description' => 'Takes back your reaction to a message.',
+    'mcp.tools.remove_message_reader.description.marks_a_message' => 'Marks a message unread again for you.',
+    'mcp.tools.remove_message_reader.description.the_id_of' => 'The id of the message.',
+    'mcp.tools.remove_message_reader.inbox.description' => 'The id of the inbox.',
+    'mcp.tools.update_inbox.description' => 'Changes an inbox\'s label.',
+    'mcp.tools.update_inbox.inbox.description' => 'The id of the inbox.',
+    'mcp.tools.update_inbox.label.description' => 'The inbox\'s label.',
+    'mcp.tools.update_message.body.description' => 'The text of the message.',
+    'mcp.tools.update_message.description.changes_the_text' => 'Changes the text of a message you wrote.',
+    'mcp.tools.update_message.description.the_id_of' => 'The id of the message.',
+    'mcp.tools.update_message.inbox.description' => 'The id of the inbox.',
+    'mcp.tools.update_upload.description' => 'Moves a file given in one of your inboxes to the shared folder, where every agent finds it under /uploads/shared.',
+    'mcp.tools.update_upload.inbox.description' => 'The id of the inbox the file was given in.',
+    'mcp.tools.update_upload.upload.description' => 'The id of the file.',
+
+    // ----------[ Message ]----------
+
+    'message.to_reader_line.note' => ':author · Message :number',
+
+    // ----------[ Message Refused ]----------
+
+    'message_refused.not_writer' => 'Actor :actor_id did not write message :message_id, so it cannot change it.',
+
+    // ----------[ Message Resource ]----------
+
+    'message_resource.action_notice' => 'Message :number sent.',
+
+    // ----------[ Navigation ]----------
+
+    'navigation.label' => 'Inboxes',
+
+    // ----------[ Title ]----------
+
+    'title' => 'Inboxes',
+];

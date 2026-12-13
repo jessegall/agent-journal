@@ -1,3 +1,5 @@
+import { translate } from "@shared/translate";
+
 /**
  * The colour schemes of the script editor. A scheme sets the theme's own variables on the editor, so everything in it
  * follows, and those of the script's words; the journal's own scheme sets none and follows light and dark. The colours
@@ -93,8 +95,16 @@ const darcula: SchemeColors = {
 };
 
 export const scriptColorSchemes: readonly ScriptColorScheme[] = [
-    { key: "islands-dark", label: "Islands Dark", variables: variablesOf(islandsDark) },
-    { key: "islands-light", label: "Islands Light", variables: variablesOf(islandsLight) },
-    { key: "darcula", label: "Darcula", variables: variablesOf(darcula) },
-    { key: "journal", label: "Journal", variables: {} },
+    {
+        key: "islands-dark",
+        label: translate("scripts.frontend.color_schemes.islands_dark"),
+        variables: variablesOf(islandsDark),
+    },
+    {
+        key: "islands-light",
+        label: translate("scripts.frontend.color_schemes.islands_light"),
+        variables: variablesOf(islandsLight),
+    },
+    { key: "darcula", label: translate("scripts.frontend.color_schemes.darcula"), variables: variablesOf(darcula) },
+    { key: "journal", label: translate("scripts.frontend.color_schemes.journal"), variables: {} },
 ];

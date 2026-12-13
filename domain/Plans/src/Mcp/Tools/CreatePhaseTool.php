@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Creates a phase at a plan\'s end.')]
+#[Description('plans.mcp.tools.create_phase.description')]
 final class CreatePhaseTool extends CommandTool
 {
     protected string $name = 'phases_create';
@@ -24,9 +24,9 @@ final class CreatePhaseTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'plan' => $schema->string()->description('The id of the plan.')->required(),
-            'title' => $schema->string()->description('What the phase does, in one line.')->required(),
-            'goal' => $schema->string()->description('What is true when the phase is done.')->required(),
+            'plan' => $schema->string()->description(__('plans.mcp.tools.create_phase.plan.description'))->required(),
+            'title' => $schema->string()->description(__('plans.mcp.tools.create_phase.title.description'))->required(),
+            'goal' => $schema->string()->description(__('plans.mcp.tools.create_phase.goal.description'))->required(),
         ];
     }
 }

@@ -18,8 +18,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class RepeatScriptTestRunController
 {
-    private const string DONE = 'Test run again.';
-
     public function __construct(private CommandBus $commands, private PageActionResponder $responder) {}
 
     /**
@@ -34,6 +32,6 @@ final readonly class RepeatScriptTestRunController
 
         $address = route('scripts.test', $run->script_id);
 
-        return $this->responder->redirectWithNotice($address, self::DONE);
+        return $this->responder->redirectWithNotice($address, __('scripts.controllers.repeat_test_run.done'));
     }
 }

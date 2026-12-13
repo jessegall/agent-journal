@@ -16,6 +16,9 @@ final class MessageRefused extends DomainRefusal
      */
     public static function notWriter(string $messageId, string $actorId): self
     {
-        return new self('message.not_writer', "Actor {$actorId} did not write message {$messageId}, so it cannot change it.");
+        return new self('message.not_writer', __('inboxes.message_refused.not_writer', [
+            'actor_id' => $actorId,
+            'message_id' => $messageId,
+        ]));
     }
 }

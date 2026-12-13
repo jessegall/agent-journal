@@ -33,7 +33,7 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Override]
     final protected function title(): string
     {
-        return 'Tasks';
+        return __('tasks.title');
     }
 
     /**
@@ -62,8 +62,8 @@ abstract class TasksPageLayout extends ListPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::Todos,
-            'title' => 'No tasks yet',
-            'text' => 'A task is a piece of work for you or an agent.',
+            'title' => __('tasks.empty_notice.title'),
+            'text' => __('tasks.empty_notice.text'),
         ]);
     }
 
@@ -73,7 +73,7 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::draft('New task', 'tasks.create');
+        $primary = PageActionData::draft(__('tasks.actions.label'), 'tasks.create');
 
         return PageActionSetData::withPrimary($primary);
     }
@@ -85,12 +85,12 @@ abstract class TasksPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            CreationFieldData::text('title', 'Title', 'What needs doing'),
-            CreationFieldData::multiline('brief', 'Brief', 'What done looks like'),
+            CreationFieldData::text('title', __('tasks.creation_forms.label.title'), __('tasks.creation_forms.placeholder.what_needs_doing')),
+            CreationFieldData::multiline('brief', __('tasks.creation_forms.label.brief'), __('tasks.creation_forms.placeholder.what_done_looks')),
         ];
 
         $address = ReaderActionAddress::withoutRecord(CreateTaskCommand::class);
-        $form = CreationFormData::of('tasks.create', 'New task', $fields, 'Create task', $address);
+        $form = CreationFormData::of('tasks.create', __('tasks.creation_forms.title'), $fields, __('tasks.creation_forms.submit'), $address);
 
         return [
             $form,

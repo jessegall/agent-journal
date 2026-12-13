@@ -53,7 +53,7 @@ final readonly class ParameterReader implements ArgumentValueReader
     private function skipParameter(LexingCursor $cursor, int $start): void
     {
         if ($cursor->peek() === '{') {
-            $cursor->skipBracketed('{', '}', $start, 'The parameter opened here is never closed.');
+            $cursor->skipBracketed('{', '}', $start, __('core.engine.shell.parsing.lexing.argument_value_readers.parameter.skip_parameter.skip_bracketed'));
 
             return;
         }

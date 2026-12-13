@@ -37,7 +37,7 @@ final class DistinctNames extends CustomValidationAttribute implements Validatio
         $repeated = array_diff_assoc($names, $distinct);
 
         foreach ($repeated as $name) {
-            $fail("Two checks are called \"{$name}\". Give each its own name.");
+            $fail(__('profiles.attributes.distinct_names.validate', ['name' => $name]));
 
             return;
         }

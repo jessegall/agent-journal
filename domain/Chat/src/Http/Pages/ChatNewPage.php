@@ -36,7 +36,10 @@ final class ChatNewPage extends PageObject
     /**
      * The page's title, as the shell shows it.
      */
-    public string $title = 'New chat';
+    #[Computed]
+    public string $title {
+        get => __('chat.pages.new.title');
+    }
 
     /**
      * What the new chat form shows and offers.
@@ -69,24 +72,24 @@ final class ChatNewPage extends PageObject
         $url = route('chats.store');
 
         return NewChatFormData::builder()
-            ->title('New chat')
-            ->nameLabel('Name')
-            ->namePlaceholder('New chat')
-            ->profileLabel('Profile')
-            ->noProfileLabel('No profile')
+            ->title(__('chat.pages.new.form_of.title'))
+            ->nameLabel(__('chat.pages.new.form_of.name_label'))
+            ->namePlaceholder(__('chat.pages.new.form_of.name_placeholder'))
+            ->profileLabel(__('chat.pages.new.form_of.profile_label'))
+            ->noProfileLabel(__('chat.pages.new.form_of.no_profile_label'))
             ->profiles(array_values($profiles))
             ->defaultProfile($defaultProfile)
-            ->projectLabel('Project')
-            ->noProjectLabel('No project')
+            ->projectLabel(__('chat.pages.new.form_of.project_label'))
+            ->noProjectLabel(__('chat.pages.new.form_of.no_project_label'))
             ->projects(array_values($projects))
-            ->agentLabel('Agent')
+            ->agentLabel(__('chat.pages.new.form_of.agent_label'))
             ->accounts(array_values($accounts))
-            ->modelLabel('Model')
-            ->effortLabel('Effort')
-            ->noAccountText('Add an account first, so an agent has something to run on.')
-            ->addAccountLabel('Add an account')
+            ->modelLabel(__('chat.pages.new.form_of.model_label'))
+            ->effortLabel(__('chat.pages.new.form_of.effort_label'))
+            ->noAccountText(__('chat.pages.new.form_of.no_account_text'))
+            ->addAccountLabel(__('chat.pages.new.form_of.add_account_label'))
             ->addAccountHref($addAccountHref)
-            ->startLabel('Start chat')
+            ->startLabel(__('chat.pages.new.form_of.start_label'))
             ->url($url)
             ->build();
     }

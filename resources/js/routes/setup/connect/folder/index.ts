@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../wayfinder'
 /**
 * @see \Domain\Projects\Http\Controllers\ConnectFolderSetupController::__invoke
-* @see domain/Projects/src/Http/Controllers/ConnectFolderSetupController.php:31
 * @route '/setup/folder'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +15,6 @@ store.definition = {
 
 /**
 * @see \Domain\Projects\Http\Controllers\ConnectFolderSetupController::__invoke
-* @see domain/Projects/src/Http/Controllers/ConnectFolderSetupController.php:31
 * @route '/setup/folder'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -25,7 +23,6 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Projects\Http\Controllers\ConnectFolderSetupController::__invoke
-* @see domain/Projects/src/Http/Controllers/ConnectFolderSetupController.php:31
 * @route '/setup/folder'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

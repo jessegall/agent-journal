@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { translate } from "@shared/translate";
+
 /**
  * Where a guided flow stands, named Step 2 of 3 for a screen reader. As bars (a guided dialog's header), the brand
  * colour runs up to the step shown; as dots (a setup's bar), the steps done are grey, the step shown is a long dark dot
@@ -24,7 +26,7 @@ withDefaults(
         class="flex items-center"
         :class="shape === 'dot' ? 'gap-1.5' : 'gap-1'"
         role="img"
-        :aria-label="`Step ${step} of ${count}`"
+        :aria-label="translate('core.frontend.feedback.step_bars.step_of', { step, count })"
     >
         <template v-for="bar in count" :key="bar">
             <template v-if="shape === 'dot'">

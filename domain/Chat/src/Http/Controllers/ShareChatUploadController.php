@@ -25,6 +25,6 @@ final readonly class ShareChatUploadController
     {
         $this->inboxes->shareUpload($inbox, $upload);
 
-        return $this->responder->backWithNotice('Moved to the shared folder.');
+        return $this->responder->backWithNotice(__('chat.controllers.share_upload.invoke.back_with_notice'));
     }
 }

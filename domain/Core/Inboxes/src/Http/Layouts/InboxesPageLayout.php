@@ -27,7 +27,7 @@ abstract class InboxesPageLayout extends ListPageLayout
     #[Override]
     final protected function title(): string
     {
-        return 'Inboxes';
+        return __('inboxes.title');
     }
 
     #[Override]
@@ -43,8 +43,8 @@ abstract class InboxesPageLayout extends ListPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::Speech,
-            'title' => 'No inboxes yet',
-            'text' => 'An inbox holds the messages between you and your agents.',
+            'title' => __('inboxes.empty_notice.title'),
+            'text' => __('inboxes.empty_notice.text'),
         ]);
     }
 

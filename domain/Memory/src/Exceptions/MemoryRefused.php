@@ -16,7 +16,7 @@ final class MemoryRefused extends DomainRefusal
      */
     public static function ended(int $number, string $status): self
     {
-        return new self('memory.ended', "Memory {$number} has ended; it cannot move to {$status}.");
+        return new self('memory.ended', __('memory.refused.ended', ['number' => $number, 'status' => $status]));
     }
 
     /**
@@ -24,6 +24,6 @@ final class MemoryRefused extends DomainRefusal
      */
     public static function notOwned(int $number): self
     {
-        return new self('memory.not_owned', "Memory {$number} belongs to another actor.");
+        return new self('memory.not_owned', __('memory.refused.not_owned', ['number' => $number]));
     }
 }

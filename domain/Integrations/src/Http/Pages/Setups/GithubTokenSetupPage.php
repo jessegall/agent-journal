@@ -18,11 +18,20 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class GithubTokenSetupPage extends SetupStepPageLayout
 {
-    public string $tokenLabel = 'Token';
+    #[Computed]
+    public string $tokenLabel {
+        get => __('integrations.pages.setups.github_token.token_label');
+    }
 
-    public string $tokenHint = 'A token with the repo scope, from GitHub > Settings > Developer settings.';
+    #[Computed]
+    public string $tokenHint {
+        get => __('integrations.pages.setups.github_token.token_hint');
+    }
 
-    public string $connectingLabel = 'Connecting';
+    #[Computed]
+    public string $connectingLabel {
+        get => __('integrations.pages.setups.github_token.connecting_label');
+    }
 
     /**
      * Where the token is posted.
@@ -41,13 +50,13 @@ final class GithubTokenSetupPage extends SetupStepPageLayout
     #[Override]
     protected function title(): string
     {
-        return 'Personal access token';
+        return __('integrations.pages.setups.github_token.title');
     }
 
     #[Override]
     protected function line(): string
     {
-        return 'Paste a token from GitHub.';
+        return __('integrations.pages.setups.github_token.line');
     }
 
     #[Override]
@@ -59,6 +68,6 @@ final class GithubTokenSetupPage extends SetupStepPageLayout
     #[Override]
     protected function primary(): Option
     {
-        return new Some(SetupActionData::from(['label' => 'Connect']));
+        return new Some(SetupActionData::from(['label' => __('integrations.pages.setups.github_token.primary.label')]));
     }
 }

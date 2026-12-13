@@ -12,13 +12,12 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 use JsonException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
-use Laravel\Mcp\Server\Tool;
 
 /**
  * An MCP tool that runs one command as the current actor and gives back what the command gave. A tool names itself
  * <subject>_<verb> and names its command, which is filled from the tool's arguments.
  */
-abstract class CommandTool extends Tool
+abstract class CommandTool extends JournalTool
 {
     /**
      * The command a call of the tool runs.

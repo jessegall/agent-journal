@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Moves a file given in one of your inboxes to the shared folder, where every agent finds it under /uploads/shared.')]
+#[Description('inboxes.mcp.tools.update_upload.description')]
 final class UpdateUploadTool extends CommandTool
 {
     protected string $name = 'uploads_update';
@@ -24,8 +24,8 @@ final class UpdateUploadTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'inbox' => $schema->string()->description('The id of the inbox the file was given in.')->required(),
-            'upload' => $schema->string()->description('The id of the file.')->required(),
+            'inbox' => $schema->string()->description(__('inboxes.mcp.tools.update_upload.inbox.description'))->required(),
+            'upload' => $schema->string()->description(__('inboxes.mcp.tools.update_upload.upload.description'))->required(),
         ];
     }
 }

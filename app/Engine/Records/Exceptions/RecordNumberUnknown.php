@@ -16,7 +16,10 @@ final class RecordNumberUnknown extends DomainRefusal
      */
     public static function for(string $type, int $number): self
     {
-        return new self('record.number_unknown', "There is no {$type} {$number}.");
+        return new self('record.number_unknown', __('core.engine.records.number_unknown.for', [
+            'type' => $type,
+            'number' => $number,
+        ]));
     }
 
     /**
@@ -24,6 +27,6 @@ final class RecordNumberUnknown extends DomainRefusal
      */
     public static function withoutNumbers(string $type): self
     {
-        return new self('record.without_numbers', "A record of the type {$type} has no number. Give its id.");
+        return new self('record.without_numbers', __('core.engine.records.number_unknown.without_numbers', ['type' => $type]));
     }
 }

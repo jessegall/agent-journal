@@ -25,10 +25,10 @@ enum PlanStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Draft => 'Draft',
-            self::Started => 'Started',
-            self::Completed => 'Completed',
-            self::Cancelled => 'Cancelled',
+            self::Draft => __('plans.status.label.draft'),
+            self::Started => __('plans.status.label.started'),
+            self::Completed => __('plans.status.label.completed'),
+            self::Cancelled => __('plans.status.label.cancelled'),
         };
     }
 

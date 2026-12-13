@@ -42,6 +42,6 @@ final class AgentResource extends JournalResource implements ActionNotice
     #[Override]
     public function actionNotice(): string
     {
-        return "{$this->name} saved.";
+        return __('agents.resource.action_notice', ['name' => $this->name]);
     }
 }

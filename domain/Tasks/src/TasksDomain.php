@@ -117,7 +117,7 @@ final readonly class TasksDomain implements Domain
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('tasks.index', 'Tasks', Icon::Todos));
+        return Navigation::of(new NavigationItem('tasks.index', __('tasks.navigation.label'), Icon::Todos));
     }
 
     #[Override]

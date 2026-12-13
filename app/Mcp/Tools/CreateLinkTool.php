@@ -13,7 +13,7 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Links two records of any kind, each written as its type and id, such as note:01J... and doc:01J....')]
+#[Description('core.mcp.tools.create_link.description')]
 final class CreateLinkTool extends CommandTool
 {
     protected string $name = 'links_create';
@@ -29,8 +29,8 @@ final class CreateLinkTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'source' => $schema->string()->description('One record, written type:number or type:id, such as rule:12.')->required(),
-            'target' => $schema->string()->description('The other record, written type:number or type:id, such as rule:12.')->required(),
+            'source' => $schema->string()->description(__('core.mcp.tools.create_link.source.description'))->required(),
+            'target' => $schema->string()->description(__('core.mcp.tools.create_link.target.description'))->required(),
         ];
     }
 

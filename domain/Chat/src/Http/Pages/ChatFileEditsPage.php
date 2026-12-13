@@ -43,7 +43,7 @@ final class ChatFileEditsPage extends ChatPanelPageLayout
     #[Override]
     public static function label(): string
     {
-        return 'File edits';
+        return __('chat.pages.file_edits.label');
     }
 
     #[Override]
@@ -69,8 +69,8 @@ final class ChatFileEditsPage extends ChatPanelPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::File,
-            'title' => 'No files changed yet',
-            'text' => 'Each file the agent changes shows here with the lines it added and removed.',
+            'title' => __('chat.pages.file_edits.empty_notice.title'),
+            'text' => __('chat.pages.file_edits.empty_notice.text'),
         ]);
     }
 

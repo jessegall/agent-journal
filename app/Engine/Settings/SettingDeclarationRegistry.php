@@ -56,7 +56,7 @@ final readonly class SettingDeclarationRegistry
         return [
             new SettingDeclaration(
                 SetStaleActorsOffline::OFFLINE_AFTER_MINUTES,
-                'Minutes without a sign after which an agent goes offline and its container stops',
+                __('core.engine.settings.declaration_registry.engine_settings.label'),
                 SettingType::Number,
                 15,
             ),

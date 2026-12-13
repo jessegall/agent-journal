@@ -11,7 +11,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Changes a document; what is left out stays.')]
+#[Description('documents.mcp.tools.update.description')]
 final class UpdateDocumentTool extends CommandTool
 {
     protected string $name = 'documents_update';
@@ -25,11 +25,11 @@ final class UpdateDocumentTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'document' => $schema->string()->description('The id of the document.')->required(),
-            'title' => $schema->string()->description('The title, in one line.'),
-            'abstract' => $schema->string()->description('What it says, in one line.'),
-            'body' => $schema->string()->description('The whole text, in Markdown.'),
-            'status' => $schema->string()->enum(DocumentStatus::class)->description('The new status.'),
+            'document' => $schema->string()->description(__('documents.mcp.tools.update.document.description'))->required(),
+            'title' => $schema->string()->description(__('documents.mcp.tools.update.title.description')),
+            'abstract' => $schema->string()->description(__('documents.mcp.tools.update.abstract.description')),
+            'body' => $schema->string()->description(__('documents.mcp.tools.update.body.description')),
+            'status' => $schema->string()->enum(DocumentStatus::class)->description(__('documents.mcp.tools.update.status.description')),
         ];
     }
 }

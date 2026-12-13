@@ -49,7 +49,7 @@ abstract class AgentsPageLayout extends ListPageLayout
     #[Override]
     final protected function title(): string
     {
-        return 'Agents';
+        return __('agents.title');
     }
 
     /**
@@ -69,8 +69,8 @@ abstract class AgentsPageLayout extends ListPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::Agents,
-            'title' => 'No agents yet',
-            'text' => 'An agent works for you in the journal. Its name, its memories and its work are its own, whatever it runs on.',
+            'title' => __('agents.empty_notice.title'),
+            'text' => __('agents.empty_notice.text'),
         ]);
     }
 

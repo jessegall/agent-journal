@@ -27,7 +27,7 @@ abstract class DocumentsPageLayout extends ListPageLayout
     #[Override]
     final protected function title(): string
     {
-        return 'Documents';
+        return __('documents.title');
     }
 
     #[Override]
@@ -41,15 +41,15 @@ abstract class DocumentsPageLayout extends ListPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::Documents,
-            'title' => 'No documents yet',
-            'text' => 'A document holds a design, a spec or any knowledge worth keeping.',
+            'title' => __('documents.empty_notice.title'),
+            'text' => __('documents.empty_notice.text'),
         ]);
     }
 
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::dialog('New document', 'documents.create');
+        $primary = PageActionData::dialog(__('documents.actions.label'), 'documents.create');
 
         return PageActionSetData::withPrimary($primary);
     }
@@ -58,13 +58,13 @@ abstract class DocumentsPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            CreationFieldData::text('title', 'Title', 'What the document is about'),
-            CreationFieldData::text('abstract', 'Abstract', 'One line on what it holds'),
-            CreationFieldData::multiline('body', 'Document', 'The document itself'),
+            CreationFieldData::text('title', __('documents.creation_forms.label.title'), __('documents.creation_forms.placeholder.what_the_document')),
+            CreationFieldData::text('abstract', __('documents.creation_forms.label.abstract'), __('documents.creation_forms.placeholder.one_line_on')),
+            CreationFieldData::multiline('body', __('documents.creation_forms.label.document'), __('documents.creation_forms.placeholder.the_document_itself')),
         ];
 
         $address = ReaderActionAddress::withoutRecord(CreateDocumentCommand::class);
-        $form = CreationFormData::of('documents.create', 'New document', $fields, 'Create document', $address);
+        $form = CreationFormData::of('documents.create', __('documents.creation_forms.title'), $fields, __('documents.creation_forms.submit'), $address);
 
         return [
             $form,

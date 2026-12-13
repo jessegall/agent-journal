@@ -20,11 +20,6 @@ use Spatie\LaravelData\Optional;
  */
 final readonly class InboxMembersDataResolver implements PageResolver
 {
-    /**
-     * The title of the members section.
-     */
-    private const string TITLE = 'Members';
-
     public function __construct(
         private InboxRequest $request,
         private ActorNameReader $names,
@@ -47,6 +42,6 @@ final readonly class InboxMembersDataResolver implements PageResolver
             $lines[] = ReaderLineData::from(['text' => $text, 'note' => Optional::create()]);
         }
 
-        return ReaderSectionData::from(['title' => self::TITLE, 'lines' => $lines]);
+        return ReaderSectionData::from(['title' => __('inboxes.inbox_members.title'), 'lines' => $lines]);
     }
 }

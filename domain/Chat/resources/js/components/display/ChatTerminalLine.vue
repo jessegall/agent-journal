@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import BaseButton from "@components/button/BaseButton.vue";
 import type { ChatTerminalLineData } from "@generated/types/chat";
+import { translate } from "@shared/translate";
 
 /**
  * One command in the terminal beside a chat, opening to the whole command with what it printed.
@@ -33,7 +34,9 @@ const emit = defineEmits<{
                 v-text="line.text"
             />
             <template v-if="line.refusal">
-                <span class="shrink-0" data-chat-terminal-refused>refused</span>
+                <span class="shrink-0" data-chat-terminal-refused>
+                    {{ translate("chat.frontend.display.terminal_line.refused") }}
+                </span>
             </template>
         </BaseButton>
         <template v-if="isOpen && (line.refusal ?? line.output)">

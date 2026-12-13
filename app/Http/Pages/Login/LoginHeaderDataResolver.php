@@ -15,14 +15,16 @@ use Override;
  */
 final readonly class LoginHeaderDataResolver implements PageResolver
 {
-    private const string TITLE = 'Your journal';
-
     /**
      * A bar with the journal's name, outside the stages.
      */
     #[Override]
     public function resolve(): SetupHeaderData
     {
-        return SetupHeaderData::from(['title' => self::TITLE, 'stage' => null, 'stageCount' => 0]);
+        return SetupHeaderData::from([
+            'title' => __('core.pages.login.header.title'),
+            'stage' => null,
+            'stageCount' => 0,
+        ]);
     }
 }

@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController::__invoke
-* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:26
 * @route '/integrations/github/connect'
 */
 const UpdateIntegrationAccountController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +15,6 @@ UpdateIntegrationAccountController.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController::__invoke
-* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:26
 * @route '/integrations/github/connect'
 */
 UpdateIntegrationAccountController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +23,6 @@ UpdateIntegrationAccountController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController::__invoke
-* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:26
 * @route '/integrations/github/connect'
 */
 UpdateIntegrationAccountController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

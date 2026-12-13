@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Creates a document with the next document number.')]
+#[Description('documents.mcp.tools.create.description')]
 final class CreateDocumentTool extends CommandTool
 {
     protected string $name = 'documents_create';
@@ -24,9 +24,9 @@ final class CreateDocumentTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'title' => $schema->string()->description('The title, in one line.')->required(),
-            'abstract' => $schema->string()->description('What it says, in one line.')->required(),
-            'body' => $schema->string()->description('The whole text, in Markdown.')->required(),
+            'title' => $schema->string()->description(__('documents.mcp.tools.create.title.description'))->required(),
+            'abstract' => $schema->string()->description(__('documents.mcp.tools.create.abstract.description'))->required(),
+            'body' => $schema->string()->description(__('documents.mcp.tools.create.body.description'))->required(),
         ];
     }
 }

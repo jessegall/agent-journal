@@ -37,12 +37,12 @@ enum TaskStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Open => 'Open',
-            self::Started => 'Working',
-            self::Blocked => 'Blocked',
-            self::Testing => 'Testing',
-            self::Completed => 'Done',
-            self::Cancelled => 'Cancelled',
+            self::Open => __('tasks.status.label.open'),
+            self::Started => __('tasks.status.label.working'),
+            self::Blocked => __('tasks.status.label.blocked'),
+            self::Testing => __('tasks.status.label.testing'),
+            self::Completed => __('tasks.status.label.done'),
+            self::Cancelled => __('tasks.status.label.cancelled'),
         };
     }
 

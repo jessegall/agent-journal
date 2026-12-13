@@ -16,7 +16,7 @@ final class IntegrationAccountRefused extends DomainRefusal
      */
     public static function alreadyExists(string $provider): self
     {
-        $message = "The actor already holds a {$provider} account: delete it first.";
+        $message = __('integrations.account_refused.already_exists', ['provider' => $provider]);
 
         return new self('integration.already_exists', $message);
     }
@@ -26,7 +26,7 @@ final class IntegrationAccountRefused extends DomainRefusal
      */
     public static function codeRefused(): self
     {
-        return new self('integration.code_refused', 'The code is wrong, already used or past its time.', 'code');
+        return new self('integration.code_refused', __('integrations.account_refused.code_refused'), 'code');
     }
 
     /**
@@ -34,7 +34,7 @@ final class IntegrationAccountRefused extends DomainRefusal
      */
     public static function notConnected(int $number): self
     {
-        return new self('integration.not_connected', "Integration account {$number} is not connected.");
+        return new self('integration.not_connected', __('integrations.account_refused.not_connected', ['number' => $number]));
     }
 
     /**
@@ -42,6 +42,6 @@ final class IntegrationAccountRefused extends DomainRefusal
      */
     public static function tokenRefused(string $provider): self
     {
-        return new self('integration.token_refused', "{$provider} does not accept the token.", 'token');
+        return new self('integration.token_refused', __('integrations.account_refused.token_refused', ['provider' => $provider]), 'token');
     }
 }

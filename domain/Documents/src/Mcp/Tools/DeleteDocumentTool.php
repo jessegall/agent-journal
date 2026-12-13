@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Deletes a document.')]
+#[Description('documents.mcp.tools.delete.description')]
 final class DeleteDocumentTool extends CommandTool
 {
     protected string $name = 'documents_delete';
@@ -24,7 +24,7 @@ final class DeleteDocumentTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'document' => $schema->string()->description('The id of the document.')->required(),
+            'document' => $schema->string()->description(__('documents.mcp.tools.delete.document.description'))->required(),
         ];
     }
 }

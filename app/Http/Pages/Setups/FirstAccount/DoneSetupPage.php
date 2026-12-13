@@ -50,7 +50,7 @@ final class DoneSetupPage extends SetupStepPageLayout
     #[Override]
     protected function title(): string
     {
-        return "You're all set, {$this->firstName()}";
+        return __('core.pages.setups.first_account.done.title', ['first_name' => $this->firstName()]);
     }
 
     /**
@@ -59,7 +59,7 @@ final class DoneSetupPage extends SetupStepPageLayout
     #[Override]
     protected function line(): string
     {
-        return 'Next, connect a project to start working.';
+        return __('core.pages.setups.first_account.done.line');
     }
 
     /**
@@ -68,7 +68,7 @@ final class DoneSetupPage extends SetupStepPageLayout
     #[Override]
     protected function primary(): Option
     {
-        return new Some(SetupActionData::from(['label' => 'Connect a project']));
+        return new Some(SetupActionData::from(['label' => __('core.pages.setups.first_account.done.primary.label')]));
     }
 
     /**

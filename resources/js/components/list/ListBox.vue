@@ -2,6 +2,7 @@
 import { nextTick, onMounted, onUpdated, provide, useTemplateRef, watch } from "vue";
 import { listBoxActiveKey } from "@components/display/listBoxActive";
 import { useShortcuts } from "@shared/shortcuts";
+import { translate } from "@shared/translate";
 
 /**
  * A list with one active option, driven from a field that keeps the focus: the field passes its keydown to controlKeys
@@ -41,9 +42,9 @@ watch(activeId, async (id) => {
 
 provide(listBoxActiveKey, activeId);
 
-useShortcuts("Menus and lists", [
-    { keys: ["↑", "↓"], does: "Move between items" },
-    { keys: ["Enter"], does: "Choose the active item" },
+useShortcuts(translate("core.frontend.list.box.menus_and_lists"), [
+    { keys: ["↑", "↓"], does: translate("core.frontend.list.box.move_between_items") },
+    { keys: ["Enter"], does: translate("core.frontend.list.box.choose_the_active_item") },
 ]);
 
 onMounted(keepAnActiveOption);

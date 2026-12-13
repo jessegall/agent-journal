@@ -27,19 +27,40 @@ final class GithubCommandSetupPage extends SetupStepPageLayout
     #[Hidden, FromContainer(SetupGithubAccountResolver::class)]
     public SetupGithubAccountResolver $setup;
 
-    public string $continueLabel = 'Continue';
+    #[Computed]
+    public string $continueLabel {
+        get => __('integrations.pages.setups.github_command.continue_label');
+    }
 
-    public string $commandLine = 'Run this on your machine, where the GitHub CLI is signed in:';
+    #[Computed]
+    public string $commandLine {
+        get => __('integrations.pages.setups.github_command.command_line');
+    }
 
-    public string $showLabel = 'Show';
+    #[Computed]
+    public string $showLabel {
+        get => __('integrations.pages.setups.github_command.show_label');
+    }
 
-    public string $copyLabel = 'Copy';
+    #[Computed]
+    public string $copyLabel {
+        get => __('integrations.pages.setups.github_command.copy_label');
+    }
 
-    public string $copiedLabel = 'Copied';
+    #[Computed]
+    public string $copiedLabel {
+        get => __('integrations.pages.setups.github_command.copied_label');
+    }
 
-    public string $waitingLabel = 'Waiting for you to run the command';
+    #[Computed]
+    public string $waitingLabel {
+        get => __('integrations.pages.setups.github_command.waiting_label');
+    }
 
-    public string $expiresLabel = 'Expires at';
+    #[Computed]
+    public string $expiresLabel {
+        get => __('integrations.pages.setups.github_command.expires_label');
+    }
 
     /**
      * The command that sends the CLI's token to the journal; empty once the account no longer waits.
@@ -88,7 +109,7 @@ final class GithubCommandSetupPage extends SetupStepPageLayout
     #[Override]
     protected function title(): string
     {
-        return 'GitHub CLI on your machine';
+        return __('integrations.pages.setups.github_command.title');
     }
 
     /**
@@ -97,7 +118,7 @@ final class GithubCommandSetupPage extends SetupStepPageLayout
     #[Override]
     protected function line(): string
     {
-        return 'Run one command where the GitHub CLI is signed in.';
+        return __('integrations.pages.setups.github_command.line');
     }
 
     /**

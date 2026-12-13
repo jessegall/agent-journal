@@ -23,8 +23,8 @@ enum DocumentStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Open => 'Open',
-            self::Settled => 'Settled',
+            self::Open => __('documents.status.label.open'),
+            self::Settled => __('documents.status.label.settled'),
         };
     }
 

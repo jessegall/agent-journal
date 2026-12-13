@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Notifications\Http\Controllers\UpdateUnreadNotificationsController::__invoke
-* @see domain/Notifications/src/Http/Controllers/UpdateUnreadNotificationsController.php:30
 * @route '/notifications/unread'
 */
 const UpdateUnreadNotificationsController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +15,6 @@ UpdateUnreadNotificationsController.definition = {
 
 /**
 * @see \Domain\Notifications\Http\Controllers\UpdateUnreadNotificationsController::__invoke
-* @see domain/Notifications/src/Http/Controllers/UpdateUnreadNotificationsController.php:30
 * @route '/notifications/unread'
 */
 UpdateUnreadNotificationsController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +23,6 @@ UpdateUnreadNotificationsController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Notifications\Http\Controllers\UpdateUnreadNotificationsController::__invoke
-* @see domain/Notifications/src/Http/Controllers/UpdateUnreadNotificationsController.php:30
 * @route '/notifications/unread'
 */
 UpdateUnreadNotificationsController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

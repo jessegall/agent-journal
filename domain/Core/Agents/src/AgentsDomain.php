@@ -128,7 +128,7 @@ final readonly class AgentsDomain implements Domain
         return [
             new SettingDeclaration(
                 ShellLineState::TOOL_USES_BEFORE_CLASSIFYING,
-                'Tool uses an agent may make before it classifies a shell command the journal could not',
+                __('agents.settings.label'),
                 SettingType::Number,
                 5,
             ),
@@ -152,12 +152,12 @@ final readonly class AgentsDomain implements Domain
         return Navigation::of(
             new NavigationItem(
                 'agents.index',
-                'Agents',
+                __('agents.navigation.label.agents'),
                 Icon::Agents,
             ),
             new NavigationItem(
                 'accounts.index',
-                'Accounts',
+                __('agents.navigation.label.accounts'),
                 Icon::Accounts,
             ),
         );

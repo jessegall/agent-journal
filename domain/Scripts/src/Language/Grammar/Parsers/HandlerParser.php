@@ -14,8 +14,6 @@ use Domain\Scripts\Language\Grammar\ScriptParser;
  */
 final readonly class HandlerParser
 {
-    private const string BEGINS_WITH_ON = 'A handler begins with ON and a trigger.';
-
     /**
      * The trigger that stands for the moment an agent wants to stop.
      */
@@ -28,7 +26,7 @@ final readonly class HandlerParser
     {
         $position = $cursor->here();
 
-        $cursor->expect('ON', self::BEGINS_WITH_ON);
+        $cursor->expect('ON', __('scripts.language.grammar.parsers.handler.begins_with_on'));
 
         $isEvent = $cursor->accept('EVENT');
         $trigger = $this->trigger($cursor, $isEvent);
@@ -44,7 +42,7 @@ final readonly class HandlerParser
     private function trigger(ParseCursor $cursor, bool $isEvent): string
     {
         if ($cursor->isAtLineEnd()) {
-            $cursor->refuse(self::BEGINS_WITH_ON);
+            $cursor->refuse(__('scripts.language.grammar.parsers.handler.begins_with_on'));
         }
 
         $name = $cursor->takeRestOfLine();
@@ -68,7 +66,7 @@ final readonly class HandlerParser
         $moments = array_column(HookType::cases(), 'name');
 
         if (! in_array($name, [ScriptParser::ANY_HOOK, ...$moments], true)) {
-            $cursor->refuse("Unknown trigger {$name}.");
+            $cursor->refuse(__('scripts.language.grammar.parsers.handler.hook.refuse', ['name' => $name]));
         }
 
         return $name;

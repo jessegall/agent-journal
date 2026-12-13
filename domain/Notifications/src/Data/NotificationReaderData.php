@@ -20,7 +20,7 @@ final class NotificationReaderData extends RecordReaderData
     public static function fromNotification(Notification $notification): RecordReaderData
     {
         return self::titled($notification->title)
-            ->withMeta("Notification {$notification->number}")
+            ->withMeta(__('notifications.from_notification.with_meta', ['number' => $notification->number]))
             ->withState($notification->status->label(), $notification->status->tone())
             ->withField(self::READER_RECIPIENT, $notification->recipient)
             ->withMarkdownBody($notification->text);

@@ -174,7 +174,10 @@ final class WaitingState extends ActorState
      */
     private function notice(): string
     {
-        return "The command you waited for, {$this->title} ({$this->command}), ended with exit code {$this->exitCode}. "
-            .'Read its output and carry on.';
+        return __('agents.states.waiting.notice', [
+            'title' => $this->title,
+            'command' => $this->command,
+            'exit_code' => $this->exitCode,
+        ]);
     }
 }

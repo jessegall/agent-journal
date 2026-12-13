@@ -16,6 +16,6 @@ final class ProjectRefused extends DomainRefusal
      */
     public static function linkCodeRefused(): self
     {
-        return new self('project.link_code_refused', "That link code is not waiting, or it ran out: make a new link line on the project's page.", 'code');
+        return new self('project.link_code_refused', __('projects.refused.link_code_refused'), 'code');
     }
 }

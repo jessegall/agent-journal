@@ -24,11 +24,11 @@ enum SetupRunStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::NotStarted => 'Not started',
-            self::InProgress => 'In progress',
-            self::Completed => 'Completed',
-            self::Skipped => 'Skipped',
-            self::Restarted => 'Restarted',
+            self::NotStarted => __('core.engine.setups.run_status.label.not_started'),
+            self::InProgress => __('core.engine.setups.run_status.label.in_progress'),
+            self::Completed => __('core.engine.setups.run_status.label.completed'),
+            self::Skipped => __('core.engine.setups.run_status.label.skipped'),
+            self::Restarted => __('core.engine.setups.run_status.label.restarted'),
         };
     }
 

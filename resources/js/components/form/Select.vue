@@ -7,6 +7,7 @@ import MenuItem from "@components/menu/MenuItem.vue";
 import Popover from "@components/menu/Popover.vue";
 import SearchField from "@components/form/SearchField.vue";
 import { optionIdIn } from "@components/list/optionIds";
+import { translate } from "@shared/translate";
 
 /**
  * A choice of one value: a button opening a Popover with a list that scrolls in its panel, with a search field once it
@@ -23,7 +24,7 @@ const props = withDefaults(
         searchLabel?: string;
     }>(),
     {
-        placeholder: "Choose one",
+        placeholder: translate("core.frontend.form.select.choose_one"),
         invalid: false,
         searchLabel: "Search",
     },
@@ -111,7 +112,7 @@ function passOrOpen(event: KeyboardEvent): void {
         <Popover
             ref="popover"
             v-model:open="isOpen"
-            label="Choices"
+            :label="translate('core.frontend.form.select.choices')"
             align="right"
             fits-trigger
             keeps-focus
@@ -161,7 +162,7 @@ function passOrOpen(event: KeyboardEvent): void {
                     :id="LIST_ID"
                     ref="list"
                     v-model:active-id="activeId"
-                    label="Choices"
+                    :label="translate('core.frontend.form.select.choices')"
                     class="min-h-0 flex-1"
                     data-select-options
                 >
@@ -178,7 +179,9 @@ function passOrOpen(event: KeyboardEvent): void {
                     </template>
                 </ListBox>
                 <template v-if="shown.length === 0">
-                    <p class="px-3 py-2 text-small text-text-3" data-select-no-match>Nothing matches</p>
+                    <p class="px-3 py-2 text-small text-text-3" data-select-no-match>
+                        {{ translate("core.frontend.form.select.nothing_matches") }}
+                    </p>
                 </template>
             </div>
         </Popover>

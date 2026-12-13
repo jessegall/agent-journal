@@ -19,16 +19,6 @@ use Domain\Profiles\Models\Profile;
  */
 final readonly class ShippedProfileCreator
 {
-    /**
-     * The brief of the coordinator, the main agent that a new chat talks to.
-     */
-    private const string MAIN_AGENT_BRIEF = <<<'BRIEF'
-        You are the coordinator, the main agent the user talks to. Help the user from start to finish through the
-        journal: read their messages and answer them first, keep the work in tasks and plans, and record what you
-        learn. Start subagents for work that can be handed off, give each a clear job, and check what they bring back
-        before you report to the user.
-        BRIEF;
-
     public function __construct(private CurrentActor $current, private CommandBus $commands) {}
 
     /**
@@ -65,20 +55,20 @@ final readonly class ShippedProfileCreator
                 'name' => Profile::DEFAULT_NAME,
                 'program' => ClaudeAccountProvider::KEY,
                 'model' => Model::Opus->value,
-                'brief' => self::MAIN_AGENT_BRIEF,
+                'brief' => __('profiles.listeners.shipped_creator.main_agent_brief'),
                 'isMainAgent' => true,
             ]),
             CreateProfileData::from([
                 'name' => 'Reviewer',
                 'program' => ClaudeAccountProvider::KEY,
                 'model' => Model::Opus->value,
-                'brief' => 'Review the change you are given and report what is wrong, with the file and the line.',
+                'brief' => __('profiles.listeners.shipped_creator.shipped.brief.review_the_change'),
             ]),
             CreateProfileData::from([
                 'name' => 'Researcher',
                 'program' => ClaudeAccountProvider::KEY,
                 'model' => Model::Sonnet->value,
-                'brief' => 'Find out what you are asked, in the code, the journal or on the web, and report what you found with its evidence.',
+                'brief' => __('profiles.listeners.shipped_creator.shipped.brief.find_out_what'),
             ]),
         ];
     }

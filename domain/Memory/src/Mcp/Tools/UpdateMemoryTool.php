@@ -11,7 +11,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Changes a memory; what is left out stays.')]
+#[Description('memory.mcp.tools.update.description')]
 final class UpdateMemoryTool extends CommandTool
 {
     protected string $name = 'memories_update';
@@ -25,10 +25,10 @@ final class UpdateMemoryTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'memory' => $schema->string()->description('The id of the memory.')->required(),
-            'text' => $schema->string()->description('What to keep, in one or two plain sentences.'),
-            'weight' => $schema->integer()->description('How long it lasts, from 0 to 9.'),
-            'status' => $schema->string()->enum(MemoryStatus::class)->description('The new status.'),
+            'memory' => $schema->string()->description(__('memory.mcp.tools.update.memory.description'))->required(),
+            'text' => $schema->string()->description(__('memory.mcp.tools.update.text.description')),
+            'weight' => $schema->integer()->description(__('memory.mcp.tools.update.weight.description')),
+            'status' => $schema->string()->enum(MemoryStatus::class)->description(__('memory.mcp.tools.update.status.description')),
         ];
     }
 }

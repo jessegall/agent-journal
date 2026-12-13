@@ -14,10 +14,6 @@ use Domain\Skills\Models\Skill;
  */
 final class SkillActionsData extends RecordActionsData
 {
-    private const string DELETE_QUESTION = 'Delete this skill?';
-
-    private const string DELETED = 'Skill deleted.';
-
     /**
      * Making the skill required or optional, then deleting it.
      */
@@ -27,6 +23,6 @@ final class SkillActionsData extends RecordActionsData
 
         return self::of([])
             ->withAction($toggle)
-            ->withDelete(DeleteSkillCommand::class, $skill->id, self::DELETE_QUESTION, self::DELETED);
+            ->withDelete(DeleteSkillCommand::class, $skill->id, __('skills.actions.delete_question'), __('skills.actions.deleted'));
     }
 }

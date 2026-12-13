@@ -25,7 +25,7 @@ final class PlanReaderData extends RecordReaderData
         $phases = $plan->phases()->inOrder()->with('phaseTasks.task')->get()->all();
 
         $reader = self::titled($plan->title)
-            ->withMeta("Plan {$plan->number}")
+            ->withMeta(__('plans.from_plan.with_meta', ['number' => $plan->number]))
             ->withState($plan->status->label(), $plan->status->tone())
             ->withField(self::READER_PROGRESS, $plan->progressLine())
             ->withBody($plan->brief);

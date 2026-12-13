@@ -5,6 +5,7 @@ import PanZoomArea from "@components/layout/PanZoomArea.vue";
 import type { ScriptCompilationData } from "@generated/types/scripts";
 import { layoutFlow } from "../../scriptFlowLayout";
 import ScriptFlowChart from "./ScriptFlowChart.vue";
+import { translate } from "@shared/translate";
 
 /**
  * The editor's Flow tab: the flowchart of every handler under each other, in an area to move and zoom, beside the editor or
@@ -66,7 +67,7 @@ watch(
     <div class="flex min-h-0 flex-1 flex-col" data-script-flow-panel>
         <template v-if="isKeptFlow">
             <p class="flex-none border-b border-line px-4 py-2 text-small text-text-2" role="status">
-                From before the problem. It changes once the script is right again.
+                {{ translate("scripts.frontend.reader.flow_panel.from_before_the_problem") }}
             </p>
         </template>
         <template v-if="lastFlows.length === 0">
@@ -76,13 +77,18 @@ watch(
             >
                 {{
                     hasProblems
-                        ? "The flow shows once the problems are solved."
-                        : "The flow shows once the script does something."
+                        ? translate("scripts.frontend.reader.flow_panel.the_flow_shows_once_the_problems")
+                        : translate("scripts.frontend.reader.flow_panel.the_flow_shows_once_the_script")
                 }}
             </p>
         </template>
         <template v-else>
-            <PanZoomArea :key="isLarge ? 'large' : 'beside'" :width="width" :height="height" label="Flow of the script">
+            <PanZoomArea
+                :key="isLarge ? 'large' : 'beside'"
+                :width="width"
+                :height="height"
+                :label="translate('scripts.frontend.reader.flow_panel.flow_of_the_script')"
+            >
                 <div
                     class="flex flex-col items-center"
                     :class="{ 'opacity-45': isKeptFlow }"
@@ -97,7 +103,11 @@ watch(
                         <IconButton
                             :icon="isLarge ? 'restore' : 'pop-out'"
                             size="sm"
-                            :label="isLarge ? 'Show beside the script' : 'Show large'"
+                            :label="
+                                isLarge
+                                    ? translate('scripts.frontend.reader.flow_panel.show_beside_the_script')
+                                    : translate('scripts.frontend.reader.flow_panel.show_large')
+                            "
                             data-script-flow-large
                             @click="emit('large', !isLarge)"
                         />

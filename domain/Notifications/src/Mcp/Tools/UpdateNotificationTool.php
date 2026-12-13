@@ -11,7 +11,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Changes a notification; what is left out stays.')]
+#[Description('notifications.mcp.tools.update.description')]
 final class UpdateNotificationTool extends CommandTool
 {
     protected string $name = 'notifications_update';
@@ -25,11 +25,11 @@ final class UpdateNotificationTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'notification' => $schema->string()->description('The id of the notification.')->required(),
-            'title' => $schema->string()->description('What happened, in one line.'),
-            'text' => $schema->string()->description('More about it, in plain words.'),
-            'recipient' => $schema->string()->description('The id of the actor it is for.'),
-            'status' => $schema->string()->enum(NotificationStatus::class)->description('The new status.'),
+            'notification' => $schema->string()->description(__('notifications.mcp.tools.update.notification.description'))->required(),
+            'title' => $schema->string()->description(__('notifications.mcp.tools.update.title.description')),
+            'text' => $schema->string()->description(__('notifications.mcp.tools.update.text.description')),
+            'recipient' => $schema->string()->description(__('notifications.mcp.tools.update.recipient.description')),
+            'status' => $schema->string()->enum(NotificationStatus::class)->description(__('notifications.mcp.tools.update.status.description')),
         ];
     }
 }

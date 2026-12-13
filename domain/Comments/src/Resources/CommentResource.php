@@ -33,6 +33,6 @@ final class CommentResource extends JournalResource implements ActionNotice
     #[Override]
     public function actionNotice(): string
     {
-        return "Comment {$this->number} added.";
+        return __('comments.resource.action_notice', ['number' => $this->number]);
     }
 }

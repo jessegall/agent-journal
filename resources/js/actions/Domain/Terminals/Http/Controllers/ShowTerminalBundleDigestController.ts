@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Terminals\Http\Controllers\ShowTerminalBundleDigestController::__invoke
-* @see domain/Terminals/src/Http/Controllers/ShowTerminalBundleDigestController.php:21
 * @route '/terminal/bundle'
 */
 const ShowTerminalBundleDigestController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +15,6 @@ ShowTerminalBundleDigestController.definition = {
 
 /**
 * @see \Domain\Terminals\Http\Controllers\ShowTerminalBundleDigestController::__invoke
-* @see domain/Terminals/src/Http/Controllers/ShowTerminalBundleDigestController.php:21
 * @route '/terminal/bundle'
 */
 ShowTerminalBundleDigestController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +23,6 @@ ShowTerminalBundleDigestController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Terminals\Http\Controllers\ShowTerminalBundleDigestController::__invoke
-* @see domain/Terminals/src/Http/Controllers/ShowTerminalBundleDigestController.php:21
 * @route '/terminal/bundle'
 */
 ShowTerminalBundleDigestController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +32,6 @@ ShowTerminalBundleDigestController.get = (options?: RouteQueryOptions): RouteDef
 
 /**
 * @see \Domain\Terminals\Http\Controllers\ShowTerminalBundleDigestController::__invoke
-* @see domain/Terminals/src/Http/Controllers/ShowTerminalBundleDigestController.php:21
 * @route '/terminal/bundle'
 */
 ShowTerminalBundleDigestController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

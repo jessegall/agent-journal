@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\CloseChatTabController::__invoke
-* @see domain/Chat/src/Http/Controllers/CloseChatTabController.php:28
 * @route '/chats/{inbox}/close'
 */
 const CloseChatTabController = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +15,6 @@ CloseChatTabController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\CloseChatTabController::__invoke
-* @see domain/Chat/src/Http/Controllers/CloseChatTabController.php:28
 * @route '/chats/{inbox}/close'
 */
 CloseChatTabController.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +41,6 @@ CloseChatTabController.url = (args: { inbox: string | number } | [inbox: string 
 
 /**
 * @see \Domain\Chat\Http\Controllers\CloseChatTabController::__invoke
-* @see domain/Chat/src/Http/Controllers/CloseChatTabController.php:28
 * @route '/chats/{inbox}/close'
 */
 CloseChatTabController.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

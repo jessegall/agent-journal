@@ -35,6 +35,6 @@ final class MemoryResource extends JournalResource implements CreatedNotice
     #[Override]
     public function createdNotice(): string
     {
-        return 'Memory created.';
+        return __('memory.resource.created_notice');
     }
 }

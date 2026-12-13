@@ -15,10 +15,6 @@ use Domain\Core\Agents\Models\Agent;
  */
 final class AgentActionsData extends RecordActionsData
 {
-    private const string DELETE_QUESTION = 'Delete this agent?';
-
-    private const string DELETED = 'Agent deleted.';
-
     /**
      * Renaming the agent, putting it on another program, then deleting it.
      */
@@ -28,7 +24,7 @@ final class AgentActionsData extends RecordActionsData
 
         return self::of([])
             ->withPrimaryForm(AgentFormFactory::RENAME, $rename)
-            ->withForm(AgentAccountForm::LABEL, AgentAccountForm::of($agent))
-            ->withDelete(DeleteAgentCommand::class, $agent->id, self::DELETE_QUESTION, self::DELETED);
+            ->withForm(__('agents.account_form.label'), AgentAccountForm::of($agent))
+            ->withDelete(DeleteAgentCommand::class, $agent->id, __('agents.actions.delete_question'), __('agents.actions.deleted'));
     }
 }

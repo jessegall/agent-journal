@@ -41,7 +41,7 @@ final class ScriptResource extends JournalResource implements ActionNotice, Crea
     #[Override]
     public function actionNotice(): string
     {
-        return "{$this->name} saved.";
+        return __('scripts.resource.action_notice', ['name' => $this->name]);
     }
 
     /**
@@ -50,6 +50,6 @@ final class ScriptResource extends JournalResource implements ActionNotice, Crea
     #[Override]
     public function createdNotice(): string
     {
-        return 'Script created.';
+        return __('scripts.resource.created_notice');
     }
 }

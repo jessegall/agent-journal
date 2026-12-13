@@ -29,6 +29,6 @@ final class InboxResource extends JournalResource implements ActionNotice
     #[Override]
     public function actionNotice(): string
     {
-        return "{$this->label} saved.";
+        return __('inboxes.inbox_resource.action_notice', ['label' => $this->label]);
     }
 }

@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Takes a mark away from its chat.')]
+#[Description('chat.mcp.tools.delete_mark.description')]
 final class DeleteChatMarkTool extends CommandTool
 {
     protected string $name = 'chat_marks_delete';
@@ -24,7 +24,7 @@ final class DeleteChatMarkTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'mark' => $schema->string()->description('The id of the mark.')->required(),
+            'mark' => $schema->string()->description(__('chat.mcp.tools.delete_mark.mark.description'))->required(),
         ];
     }
 }

@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Changes a project; what is left out stays.')]
+#[Description('projects.mcp.tools.update.description')]
 final class UpdateProjectTool extends CommandTool
 {
     protected string $name = 'projects_update';
@@ -24,9 +24,9 @@ final class UpdateProjectTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'project' => $schema->string()->description('The id of the project.')->required(),
-            'name' => $schema->string()->description('The project\'s name.'),
-            'folder' => $schema->string()->description('The full path of its folder on the host.'),
+            'project' => $schema->string()->description(__('projects.mcp.tools.update.project.description'))->required(),
+            'name' => $schema->string()->description(__('projects.mcp.tools.update.name.description')),
+            'folder' => $schema->string()->description(__('projects.mcp.tools.update.folder.description')),
         ];
     }
 }

@@ -16,7 +16,10 @@ final class LinkRefused extends DomainRefusal
      */
     public static function alreadyLinked(string $source, string $target): self
     {
-        return new self('link.already_linked', "{$source} and {$target} are linked already.");
+        return new self('link.already_linked', __('core.engine.records.link_refused.already_linked', [
+            'source' => $source,
+            'target' => $target,
+        ]));
     }
 
     /**
@@ -24,6 +27,6 @@ final class LinkRefused extends DomainRefusal
      */
     public static function toItself(string $record): self
     {
-        return new self('link.to_itself', "{$record} cannot be linked to itself.");
+        return new self('link.to_itself', __('core.engine.records.link_refused.to_itself', ['record' => $record]));
     }
 }

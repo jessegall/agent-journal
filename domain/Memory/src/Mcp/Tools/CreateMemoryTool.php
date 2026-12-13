@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Creates a memory with the next memory number.')]
+#[Description('memory.mcp.tools.create.description')]
 final class CreateMemoryTool extends CommandTool
 {
     protected string $name = 'memories_create';
@@ -24,8 +24,8 @@ final class CreateMemoryTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'text' => $schema->string()->description('What to keep, in one or two plain sentences.')->required(),
-            'weight' => $schema->integer()->description('How long it lasts, from 0 to 9.')->required(),
+            'text' => $schema->string()->description(__('memory.mcp.tools.create.text.description'))->required(),
+            'weight' => $schema->integer()->description(__('memory.mcp.tools.create.weight.description'))->required(),
         ];
     }
 }

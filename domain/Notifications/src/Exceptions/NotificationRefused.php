@@ -16,6 +16,9 @@ final class NotificationRefused extends DomainRefusal
      */
     public static function ended(int $number, string $status): self
     {
-        return new self('notification.ended', "Notification {$number} has ended; it cannot move to {$status}.");
+        return new self('notification.ended', __('notifications.refused.ended', [
+            'number' => $number,
+            'status' => $status,
+        ]));
     }
 }

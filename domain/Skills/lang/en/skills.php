@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    // ----------[ Actions ]----------
+
+    'actions.delete_question' => 'Delete this skill?',
+    'actions.deleted' => 'Skill deleted.',
+    'actions.label' => 'New skill',
+
+    // ----------[ Creation Forms ]----------
+
+    'creation_forms.label.description' => 'Description',
+    'creation_forms.label.name' => 'Name',
+    'creation_forms.label.skill' => 'Skill',
+    'creation_forms.placeholder.what_the_agent' => 'What the agent does',
+    'creation_forms.placeholder.what_the_skill' => 'What the skill is called',
+    'creation_forms.placeholder.when_an_agent' => 'When an agent should read it',
+    'creation_forms.submit' => 'Create skill',
+    'creation_forms.title' => 'New skill',
+
+    // ----------[ Empty Notice ]----------
+
+    'empty_notice.text' => 'A skill tells an agent how to do one kind of work.',
+    'empty_notice.title' => 'No skills yet',
+
+    // ----------[ Events ]----------
+
+    'events.read.activity_line' => 'Read the skill :name',
+
+    // ----------[ From Skill ]----------
+
+    'from_skill.with_meta' => 'Skill :number',
+
+    // ----------[ Mcp ]----------
+
+    'mcp.tools.create.body.description' => 'The instructions, in Markdown.',
+    'mcp.tools.create.description.creates_a_skill' => 'Creates a skill with the next skill number.',
+    'mcp.tools.create.description.when_to_read' => 'When to read it, in one line.',
+    'mcp.tools.create.name.description' => 'The skill\'s short name.',
+    'mcp.tools.create.required.description' => 'Whether every agent must read it before it uses its writing tools.',
+    'mcp.tools.delete.description' => 'Deletes a skill.',
+    'mcp.tools.delete.skill.description' => 'The id of the skill.',
+    'mcp.tools.read.description' => 'Opens a skill and gives back its instructions, which records you as its reader.',
+    'mcp.tools.read.skill.description' => 'The id of the skill.',
+    'mcp.tools.update.body.description' => 'The instructions, in Markdown.',
+    'mcp.tools.update.description.changes_a_skill' => 'Changes a skill; what is left out stays.',
+    'mcp.tools.update.description.when_to_read' => 'When to read it, in one line.',
+    'mcp.tools.update.name.description' => 'The skill\'s short name.',
+    'mcp.tools.update.required.description' => 'Whether every agent must read it before it uses its writing tools.',
+    'mcp.tools.update.skill.description' => 'The id of the skill.',
+
+    // ----------[ Navigation ]----------
+
+    'navigation.label' => 'Skills',
+
+    // ----------[ Requirement ]----------
+
+    'requirement.label.make_optional' => 'Make optional',
+    'requirement.label.make_required' => 'Make required',
+    'requirement.state_label.optional' => 'Optional',
+    'requirement.state_label.required' => 'Required',
+
+    // ----------[ Resource ]----------
+
+    'resource.action_notice' => ':name is :setting.',
+    'resource.created_notice' => 'Skill created.',
+
+    // ----------[ Settings ]----------
+
+    'settings.label' => 'Tool uses an agent may make before it reads a skill it must read',
+
+    // ----------[ States ]----------
+
+    'states.root.on_session_started.text' => 'Skill :number (:skill) is required: read it with skills_read, id :id.',
+    'states.root.refusal' => 'A skill you must read is waiting: read it with skills_read before you go on.',
+
+    // ----------[ Title ]----------
+
+    'title' => 'Skills',
+];

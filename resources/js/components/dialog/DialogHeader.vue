@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import DialogTitle from "@components/dialog/DialogTitle.vue";
 import IconButton from "@components/button/IconButton.vue";
+import { translate } from "@shared/translate";
 
 /**
  * The top of a Dialog, 48 high with padding 0 8 0 16 and a --line border below: a leading slot (an Avatar), the
@@ -27,6 +28,11 @@ const emit = defineEmits<{
             <p v-if="description" class="truncate text-small text-text-3">{{ description }}</p>
         </div>
         <slot name="trailing" />
-        <IconButton icon="close" label="Close" :tooltip="false" @click="emit('close')" />
+        <IconButton
+            icon="close"
+            :label="translate('core.frontend.dialog.header.close')"
+            :tooltip="false"
+            @click="emit('close')"
+        />
     </header>
 </template>

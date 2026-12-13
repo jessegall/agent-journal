@@ -37,7 +37,7 @@ final class UnchainedLine extends CustomValidationAttribute implements Validatio
         $reader = Container::getInstance()->make(ShellLineReader::class);
 
         if (! $reader->isSingleCommand((string) $value)) {
-            $fail("A check is one command, and \"{$value}\" is not. Make a check of each command.");
+            $fail(__('profiles.attributes.unchained_line.validate', ['value' => $value]));
         }
     }
 }

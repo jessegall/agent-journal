@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
-* @see app/Http/Controllers/Setup/CreateFirstUserController.php:32
 * @route '/setup'
 */
 const CreateFirstUserController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +15,6 @@ CreateFirstUserController.definition = {
 
 /**
 * @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
-* @see app/Http/Controllers/Setup/CreateFirstUserController.php:32
 * @route '/setup'
 */
 CreateFirstUserController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +23,6 @@ CreateFirstUserController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
-* @see app/Http/Controllers/Setup/CreateFirstUserController.php:32
 * @route '/setup'
 */
 CreateFirstUserController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

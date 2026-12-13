@@ -20,7 +20,7 @@ enum IntegrationProvider: string
     public function label(): string
     {
         return match ($this) {
-            self::Github => 'GitHub',
+            self::Github => __('integrations.label'),
         };
     }
 }

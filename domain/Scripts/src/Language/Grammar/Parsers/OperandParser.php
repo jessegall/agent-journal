@@ -28,7 +28,7 @@ final readonly class OperandParser
     public function parse(ParseCursor $cursor): OperandNode
     {
         if ($this->isMissing($cursor)) {
-            $cursor->refuse('Expected a value or a field.');
+            $cursor->refuse(__('scripts.language.grammar.parsers.operand.parse.refuse'));
         }
 
         $token = $cursor->next();
@@ -46,7 +46,7 @@ final readonly class OperandParser
     private function literal(ParseCursor $cursor, ScriptToken $token): LiteralNode
     {
         if (! $token->isValue()) {
-            $cursor->refuse("{$token->text} is not a value or a field.");
+            $cursor->refuse(__('scripts.language.grammar.parsers.operand.literal.refuse', ['token' => $token->text]));
         }
 
         return LiteralNode::of($token, $cursor->positionOf($token));

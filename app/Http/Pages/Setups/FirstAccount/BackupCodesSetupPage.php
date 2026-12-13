@@ -27,11 +27,20 @@ final class BackupCodesSetupPage extends SetupStepPageLayout
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
 
-    public string $copyLabel = 'Copy';
+    #[Computed]
+    public string $copyLabel {
+        get => __('core.pages.setups.first_account.backup_codes.copy_label');
+    }
 
-    public string $copiedLabel = 'Copied';
+    #[Computed]
+    public string $copiedLabel {
+        get => __('core.pages.setups.first_account.backup_codes.copied_label');
+    }
 
-    public string $downloadLabel = 'Download';
+    #[Computed]
+    public string $downloadLabel {
+        get => __('core.pages.setups.first_account.backup_codes.download_label');
+    }
 
     public string $downloadName = 'journal-backup-codes.txt';
 
@@ -68,7 +77,7 @@ final class BackupCodesSetupPage extends SetupStepPageLayout
     #[Override]
     protected function title(): string
     {
-        return 'Save your backup codes';
+        return __('core.pages.setups.first_account.backup_codes.title');
     }
 
     /**
@@ -77,7 +86,7 @@ final class BackupCodesSetupPage extends SetupStepPageLayout
     #[Override]
     protected function line(): string
     {
-        return 'If you lose your phone, each code lets you sign in once.';
+        return __('core.pages.setups.first_account.backup_codes.line');
     }
 
     /**
@@ -86,7 +95,7 @@ final class BackupCodesSetupPage extends SetupStepPageLayout
     #[Override]
     protected function primary(): Option
     {
-        return new Some(SetupActionData::from(['label' => "I've saved them"]));
+        return new Some(SetupActionData::from(['label' => __('core.pages.setups.first_account.backup_codes.primary.label')]));
     }
 
     /**

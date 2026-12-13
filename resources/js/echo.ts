@@ -4,6 +4,7 @@ import type { AuthorizerCallback } from "pusher-js";
 import type { ConnectionStatus } from "laravel-echo";
 import { router, usePage } from "@inertiajs/vue3";
 import { ref } from "vue";
+import { translate } from "@shared/translate";
 
 /**
  * The tab's one Echo connection to Reverb, made when it is first asked for: Inertia's live props listen through it.
@@ -91,7 +92,7 @@ class ChannelSignInRefused extends Error {
     }
 
     static for(status: number): ChannelSignInRefused {
-        return new ChannelSignInRefused(`The channel sign-in was refused with ${status}.`, status);
+        return new ChannelSignInRefused(translate("core.frontend.echo.the_channel_sign_in", { status }), status);
     }
 
     /**

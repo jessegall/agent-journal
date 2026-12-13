@@ -38,7 +38,7 @@ final class ScriptTestPage extends ScriptPanelPageLayout
     #[Override]
     public static function label(): string
     {
-        return 'Test';
+        return __('scripts.pages.test.label');
     }
 
     #[Override]

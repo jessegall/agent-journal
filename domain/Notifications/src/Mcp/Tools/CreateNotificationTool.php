@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Creates a notification with the next notification number.')]
+#[Description('notifications.mcp.tools.create.description')]
 final class CreateNotificationTool extends CommandTool
 {
     protected string $name = 'notifications_create';
@@ -24,9 +24,9 @@ final class CreateNotificationTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'title' => $schema->string()->description('What happened, in one line.')->required(),
-            'text' => $schema->string()->description('More about it, in plain words.')->required(),
-            'recipient' => $schema->string()->description('The id of the actor it is for.')->required(),
+            'title' => $schema->string()->description(__('notifications.mcp.tools.create.title.description'))->required(),
+            'text' => $schema->string()->description(__('notifications.mcp.tools.create.text.description'))->required(),
+            'recipient' => $schema->string()->description(__('notifications.mcp.tools.create.recipient.description'))->required(),
         ];
     }
 }

@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../wayfinder'
 /**
 * @see \App\Http\Controllers\SignIn\SignOutController::__invoke
-* @see app/Http/Controllers/SignIn/SignOutController.php:22
 * @route '/logout'
 */
 export const logout = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +15,6 @@ logout.definition = {
 
 /**
 * @see \App\Http\Controllers\SignIn\SignOutController::__invoke
-* @see app/Http/Controllers/SignIn/SignOutController.php:22
 * @route '/logout'
 */
 logout.url = (options?: RouteQueryOptions) => {
@@ -25,7 +23,6 @@ logout.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SignIn\SignOutController::__invoke
-* @see app/Http/Controllers/SignIn/SignOutController.php:22
 * @route '/logout'
 */
 logout.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +32,6 @@ logout.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/login'
 */
 export const login = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -50,7 +46,6 @@ login.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/login'
 */
 login.url = (options?: RouteQueryOptions) => {
@@ -59,7 +54,6 @@ login.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/login'
 */
 login.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -69,7 +63,6 @@ login.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/login'
 */
 login.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -79,7 +72,6 @@ login.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/settings'
 */
 export const settings = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +86,6 @@ settings.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/settings'
 */
 settings.url = (options?: RouteQueryOptions) => {
@@ -103,7 +94,6 @@ settings.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/settings'
 */
 settings.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -113,7 +103,6 @@ settings.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/settings'
 */
 settings.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -123,7 +112,6 @@ settings.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup'
 */
 export const setup = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -138,7 +126,6 @@ setup.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup'
 */
 setup.url = (options?: RouteQueryOptions) => {
@@ -147,7 +134,6 @@ setup.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup'
 */
 setup.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -157,7 +143,6 @@ setup.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup'
 */
 setup.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -167,7 +152,6 @@ setup.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see app/Http/Controllers/Hooks/HookController.php:35
 * @route '/hooks/{provider}'
 */
 export const hooks = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -182,7 +166,6 @@ hooks.definition = {
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see app/Http/Controllers/Hooks/HookController.php:35
 * @route '/hooks/{provider}'
 */
 hooks.url = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -209,7 +192,6 @@ hooks.url = (args: { provider: string | number } | [provider: string | number ] 
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see app/Http/Controllers/Hooks/HookController.php:35
 * @route '/hooks/{provider}'
 */
 hooks.post = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -219,7 +201,6 @@ hooks.post = (args: { provider: string | number } | [provider: string | number ]
 
 /**
 * @see \App\Http\Controllers\Hooks\ShellLineController::__invoke
-* @see app/Http/Controllers/Hooks/ShellLineController.php:23
 * @route '/shell-lines'
 */
 export const shellLines = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -234,7 +215,6 @@ shellLines.definition = {
 
 /**
 * @see \App\Http\Controllers\Hooks\ShellLineController::__invoke
-* @see app/Http/Controllers/Hooks/ShellLineController.php:23
 * @route '/shell-lines'
 */
 shellLines.url = (options?: RouteQueryOptions) => {
@@ -243,7 +223,6 @@ shellLines.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Hooks\ShellLineController::__invoke
-* @see app/Http/Controllers/Hooks/ShellLineController.php:23
 * @route '/shell-lines'
 */
 shellLines.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -253,7 +232,6 @@ shellLines.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Hooks\ShellSegmentController::__invoke
-* @see app/Http/Controllers/Hooks/ShellSegmentController.php:30
 * @route '/shell-segments/{segment}'
 */
 export const shellSegments = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -268,7 +246,6 @@ shellSegments.definition = {
 
 /**
 * @see \App\Http\Controllers\Hooks\ShellSegmentController::__invoke
-* @see app/Http/Controllers/Hooks/ShellSegmentController.php:30
 * @route '/shell-segments/{segment}'
 */
 shellSegments.url = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -295,7 +272,6 @@ shellSegments.url = (args: { segment: string | number } | [segment: string | num
 
 /**
 * @see \App\Http\Controllers\Hooks\ShellSegmentController::__invoke
-* @see app/Http/Controllers/Hooks/ShellSegmentController.php:30
 * @route '/shell-segments/{segment}'
 */
 shellSegments.post = (args: { segment: string | number } | [segment: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -305,7 +281,6 @@ shellSegments.post = (args: { segment: string | number } | [segment: string | nu
 
 /**
 * @see \App\Http\Controllers\Hooks\FileChangesController::__invoke
-* @see app/Http/Controllers/Hooks/FileChangesController.php:24
 * @route '/file-changes'
 */
 export const fileChanges = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -320,7 +295,6 @@ fileChanges.definition = {
 
 /**
 * @see \App\Http\Controllers\Hooks\FileChangesController::__invoke
-* @see app/Http/Controllers/Hooks/FileChangesController.php:24
 * @route '/file-changes'
 */
 fileChanges.url = (options?: RouteQueryOptions) => {
@@ -329,7 +303,6 @@ fileChanges.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Hooks\FileChangesController::__invoke
-* @see app/Http/Controllers/Hooks/FileChangesController.php:24
 * @route '/file-changes'
 */
 fileChanges.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -339,7 +312,6 @@ fileChanges.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\HomeController::__invoke
-* @see app/Http/Controllers/HomeController.php:21
 * @route '/'
 */
 export const home = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -354,7 +326,6 @@ home.definition = {
 
 /**
 * @see \App\Http\Controllers\HomeController::__invoke
-* @see app/Http/Controllers/HomeController.php:21
 * @route '/'
 */
 home.url = (options?: RouteQueryOptions) => {
@@ -363,7 +334,6 @@ home.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\HomeController::__invoke
-* @see app/Http/Controllers/HomeController.php:21
 * @route '/'
 */
 home.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -373,7 +343,6 @@ home.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\HomeController::__invoke
-* @see app/Http/Controllers/HomeController.php:21
 * @route '/'
 */
 home.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

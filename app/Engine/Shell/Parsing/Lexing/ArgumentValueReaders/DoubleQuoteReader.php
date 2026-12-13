@@ -51,7 +51,7 @@ final readonly class DoubleQuoteReader implements ArgumentValueReader
         $values = $this->readInside($cursor, '"');
 
         if ($cursor->isAtEnd()) {
-            $cursor->refuse($start, 'The quote opened here is never closed.');
+            $cursor->refuse($start, __('core.engine.shell.parsing.lexing.argument_value_readers.double_quote.read.refuse'));
         }
 
         $cursor->advance();

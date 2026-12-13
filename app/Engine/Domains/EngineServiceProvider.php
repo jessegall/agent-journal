@@ -40,6 +40,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Translation\FileLoader;
 use Laravel\Octane\Events\WorkerStarting;
 use Override;
 
@@ -164,6 +165,10 @@ final class EngineServiceProvider extends ServiceProvider
     {
         $this->loadMigrationsFrom($domain->migrations());
 
+        $this->callAfterResolving('translation.loader', static function (FileLoader $loader) use ($domain): void {
+            $loader->addPath(self::folderOf($domain).'/lang');
+        });
+
         foreach ($domain->routes() as $routes) {
             Route::middleware(['web', 'auth'])->group($routes);
         }
@@ -261,10 +266,18 @@ final class EngineServiceProvider extends ServiceProvider
      */
     private static function pagesOf(Domain $domain): string
     {
-        $source = Reflector::of($domain)->fileName()->get();
-
         $appPages = substr(resource_path('js/pages'), strlen(base_path()));
 
-        return dirname($source, 2).$appPages;
+        return self::folderOf($domain).$appPages;
+    }
+
+    /**
+     * The domain's own folder, with its code, its pages and its texts.
+     */
+    private static function folderOf(Domain $domain): string
+    {
+        $source = Reflector::of($domain)->fileName()->get();
+
+        return dirname($source, 2);
     }
 }

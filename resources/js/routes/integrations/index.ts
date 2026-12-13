@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/integrations'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +15,6 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/integrations'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +23,6 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/integrations'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +32,6 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/integrations'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +41,6 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/integrations/{integration}'
 */
 export const show = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -60,7 +55,6 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/integrations/{integration}'
 */
 show.url = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -87,7 +81,6 @@ show.url = (args: { integration: string | number } | [integration: string | numb
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/integrations/{integration}'
 */
 show.get = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +90,6 @@ show.get = (args: { integration: string | number } | [integration: string | numb
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/integrations/{integration}'
 */
 show.head = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -107,7 +99,6 @@ show.head = (args: { integration: string | number } | [integration: string | num
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ShowConnectScriptController.php:24
 * @route '/integrations/github/{code}.sh'
 */
 export const script = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -122,7 +113,6 @@ script.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ShowConnectScriptController.php:24
 * @route '/integrations/github/{code}.sh'
 */
 script.url = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -149,7 +139,6 @@ script.url = (args: { code: string | number } | [code: string | number ] | strin
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ShowConnectScriptController.php:24
 * @route '/integrations/github/{code}.sh'
 */
 script.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -159,7 +148,6 @@ script.get = (args: { code: string | number } | [code: string | number ] | strin
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ShowConnectScriptController.php:24
 * @route '/integrations/github/{code}.sh'
 */
 script.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -169,7 +157,6 @@ script.head = (args: { code: string | number } | [code: string | number ] | stri
 
 /**
 * @see \Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController::__invoke
-* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:26
 * @route '/integrations/github/connect'
 */
 export const connect = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -184,7 +171,6 @@ connect.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController::__invoke
-* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:26
 * @route '/integrations/github/connect'
 */
 connect.url = (options?: RouteQueryOptions) => {
@@ -193,7 +179,6 @@ connect.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController::__invoke
-* @see domain/Integrations/src/Http/Controllers/UpdateIntegrationAccountController.php:26
 * @route '/integrations/github/connect'
 */
 connect.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

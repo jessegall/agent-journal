@@ -1,5 +1,6 @@
 import type { App } from "vue";
 import { recordBrowserProblem } from "@shared/browserProblems";
+import { translate } from "@shared/translate";
 
 const SCRIPT_ADDRESS = /\b[a-z][a-z\d+.-]*:\/\/[^\s)]+/i;
 const POSITION = /:\d+(?::\d+)?$/;
@@ -58,7 +59,10 @@ export function watchBrowserErrors(browser: typeof window, entryAddress: string,
         const source = sourceOf(address, entry, dev);
         if (source === null) return;
 
-        recordBrowserProblem({ message: message.trim() || "Browser error", source });
+        recordBrowserProblem({
+            message: message.trim() || translate("core.frontend.framework.browser_errors.browser_error"),
+            source,
+        });
     }
 
     function onError(event: ErrorEvent): void {

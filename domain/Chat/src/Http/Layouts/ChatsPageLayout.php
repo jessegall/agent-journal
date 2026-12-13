@@ -41,7 +41,7 @@ abstract class ChatsPageLayout extends ListPageLayout
     #[Override]
     final protected function title(): string
     {
-        return 'Chats';
+        return __('chat.title');
     }
 
     /**
@@ -89,8 +89,8 @@ abstract class ChatsPageLayout extends ListPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::Speech,
-            'title' => 'No chats yet',
-            'text' => 'A chat is a conversation with an agent.',
+            'title' => __('chat.empty_notice.title'),
+            'text' => __('chat.empty_notice.text'),
         ]);
     }
 
@@ -110,7 +110,7 @@ abstract class ChatsPageLayout extends ListPageLayout
     final protected function actions(): PageActionSetData
     {
         $href = route('chats.new');
-        $create = PageActionData::visit('New chat', $href);
+        $create = PageActionData::visit(__('chat.actions.label'), $href);
 
         return PageActionSetData::withPrimary($create);
     }

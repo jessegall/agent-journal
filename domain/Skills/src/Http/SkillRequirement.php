@@ -34,8 +34,8 @@ enum SkillRequirement
     public function stateLabel(): string
     {
         return match ($this) {
-            self::Required => 'Required',
-            self::Optional => 'Optional',
+            self::Required => __('skills.requirement.state_label.required'),
+            self::Optional => __('skills.requirement.state_label.optional'),
         };
     }
 
@@ -56,8 +56,8 @@ enum SkillRequirement
     public function label(): string
     {
         return match ($this) {
-            self::Required => 'Make optional',
-            self::Optional => 'Make required',
+            self::Required => __('skills.requirement.label.make_optional'),
+            self::Optional => __('skills.requirement.label.make_required'),
         };
     }
 

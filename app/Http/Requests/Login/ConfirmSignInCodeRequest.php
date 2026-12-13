@@ -41,7 +41,7 @@ final class ConfirmSignInCodeRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'code.required_without' => "That code didn't work. Please try again.",
+            'code.required_without' => __('core.requests.login.confirm_sign_in_code.messages.code.required_without'),
         ];
     }
 

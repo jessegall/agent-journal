@@ -35,7 +35,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     #[Override]
     public function label(): string
     {
-        return 'Claude';
+        return __('core.drivers.claude.account.label');
     }
 
     #[Override]
@@ -58,18 +58,18 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     public function toolLabels(): array
     {
         return [
-            'Bash' => 'Ran a command',
-            'Read' => 'Read a file',
-            'Edit' => 'Changed a file',
-            'MultiEdit' => 'Changed a file',
-            'Write' => 'Wrote a file',
-            'Grep' => 'Searched the files',
-            'Glob' => 'Searched the files',
-            'WebFetch' => 'Read a web page',
-            'WebSearch' => 'Searched the web',
-            'Task' => 'Started a subagent',
-            'Agent' => 'Started a subagent',
-            'ToolSearch' => 'Loaded tools',
+            'Bash' => __('core.drivers.claude.account.tool_labels.bash'),
+            'Read' => __('core.drivers.claude.account.tool_labels.read'),
+            'Edit' => __('core.drivers.claude.account.tool_labels.edit'),
+            'MultiEdit' => __('core.drivers.claude.account.tool_labels.multi_edit'),
+            'Write' => __('core.drivers.claude.account.tool_labels.write'),
+            'Grep' => __('core.drivers.claude.account.tool_labels.grep'),
+            'Glob' => __('core.drivers.claude.account.tool_labels.glob'),
+            'WebFetch' => __('core.drivers.claude.account.tool_labels.web_fetch'),
+            'WebSearch' => __('core.drivers.claude.account.tool_labels.web_search'),
+            'Task' => __('core.drivers.claude.account.tool_labels.subagent'),
+            'Agent' => __('core.drivers.claude.account.tool_labels.agent'),
+            'ToolSearch' => __('core.drivers.claude.account.tool_labels.tool_search'),
         ];
     }
 
@@ -139,8 +139,8 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     public function signIns(): array
     {
         return [
-            AccountSignInData::byLogin('Sign in with Claude', "Sign in on Claude's site, then paste the code it gives you."),
-            AccountSignInData::bySecret('Setup token', 'Run claude setup-token on a machine where you use Claude and paste the token it prints.', 'Subscription', 'Setup token'),
+            AccountSignInData::byLogin(__('core.drivers.claude.account.sign_ins.title.sign_in_with'), __('core.drivers.claude.account.sign_ins.line.sign_in_on')),
+            AccountSignInData::bySecret(__('core.drivers.claude.account.sign_ins.title.setup_token'), __('core.drivers.claude.account.sign_ins.line.run_claude_setup'), 'Subscription', __('core.drivers.claude.account.sign_ins.secret_label')),
         ];
     }
 

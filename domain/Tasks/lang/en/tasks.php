@@ -1,0 +1,104 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    // ----------[ Actions ]----------
+
+    'actions.delete_question' => 'Delete this task?',
+    'actions.deleted' => 'Task deleted.',
+    'actions.label' => 'New task',
+
+    // ----------[ Creation Forms ]----------
+
+    'creation_forms.label.brief' => 'Brief',
+    'creation_forms.label.title' => 'Title',
+    'creation_forms.placeholder.what_done_looks' => 'What done looks like',
+    'creation_forms.placeholder.what_needs_doing' => 'What needs doing',
+    'creation_forms.submit' => 'Create task',
+    'creation_forms.title' => 'New task',
+
+    // ----------[ Empty Notice ]----------
+
+    'empty_notice.text' => 'A task is a piece of work for you or an agent.',
+    'empty_notice.title' => 'No tasks yet',
+
+    // ----------[ Filters ]----------
+
+    'filters.list.label.all' => 'All',
+    'filters.list.label.done' => 'Done',
+    'filters.list.label.open' => 'Open',
+
+    // ----------[ From Task ]----------
+
+    'from_task.with_meta' => 'Task :number',
+
+    // ----------[ List Item ]----------
+
+    'list_item.from_task.label' => 'Task :number · :title',
+
+    // ----------[ Mcp ]----------
+
+    'mcp.tools.create.brief.description' => 'What to do and when it is done.',
+    'mcp.tools.create.description' => 'Creates an open task with the next task number.',
+    'mcp.tools.create.title.description' => 'What the task is, in one line.',
+    'mcp.tools.create_log.description' => 'Writes a log line on a task.',
+    'mcp.tools.create_log.important.description' => 'Whether the work differs from what the task asked.',
+    'mcp.tools.create_log.label' => 'Logged on a task',
+    'mcp.tools.create_log.task.description' => 'The id of the task.',
+    'mcp.tools.create_log.text.description' => 'Where the work stands.',
+    'mcp.tools.delete.description' => 'Deletes a task with its log.',
+    'mcp.tools.delete.task.description' => 'The id of the task.',
+    'mcp.tools.update.brief.description' => 'The new brief.',
+    'mcp.tools.update.description' => 'Changes a task\'s title, brief, status or outcome; what is left out stays.',
+    'mcp.tools.update.outcome.description' => 'What was done, when the status ends the task.',
+    'mcp.tools.update.status.description' => 'The new status.',
+    'mcp.tools.update.task.description' => 'The id of the task.',
+    'mcp.tools.update.title.description' => 'The new title.',
+
+    // ----------[ Navigation ]----------
+
+    'navigation.label' => 'Tasks',
+
+    // ----------[ Reader Cancel Reason ]----------
+
+    'reader_cancel_reason' => 'Cancelled because',
+
+    // ----------[ Refused ]----------
+
+    'refused.ended' => 'Task :number has ended; it can only be reopened, not moved to :status.',
+
+    // ----------[ Resource ]----------
+
+    'resource.action_notice' => 'Task :number: :label.',
+    'resource.created_notice' => 'Task :number created.',
+
+    // ----------[ States ]----------
+
+    'states.root.refusal_for.task' => 'task :number',
+    'states.root.refusal_for.you_still_have' => 'You still have :named started: log where it stands and close it, or block it with the reason, before you stop.',
+
+    // ----------[ Status ]----------
+
+    'status.label.blocked' => 'Blocked',
+    'status.label.cancelled' => 'Cancelled',
+    'status.label.done' => 'Done',
+    'status.label.open' => 'Open',
+    'status.label.testing' => 'Testing',
+    'status.label.working' => 'Working',
+
+    // ----------[ Status Action ]----------
+
+    'status_action.label.block' => 'Block',
+    'status_action.label.cancel_task' => 'Cancel task',
+    'status_action.label.finish_task' => 'Finish task',
+    'status_action.label.start' => 'Start',
+    'status_action.outcome_label.reason' => 'Reason',
+    'status_action.outcome_label.result' => 'Result',
+    'status_action.outcome_placeholder.what_was_done' => 'What was done',
+    'status_action.outcome_placeholder.why_it_is' => 'Why it is cancelled',
+
+    // ----------[ Title ]----------
+
+    'title' => 'Tasks',
+];

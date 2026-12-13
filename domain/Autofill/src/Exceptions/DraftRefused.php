@@ -16,7 +16,7 @@ final class DraftRefused extends DomainRefusal
      */
     public static function notWaitingHere(): self
     {
-        return new self('draft.not_waiting_here', 'No form with this id waits for you in this chat.');
+        return new self('draft.not_waiting_here', __('autofill.draft_refused.not_waiting_here'));
     }
 
     /**
@@ -24,7 +24,7 @@ final class DraftRefused extends DomainRefusal
      */
     public static function settled(): self
     {
-        return new self('draft.settled', 'This form was filled or refused already.');
+        return new self('draft.settled', __('autofill.draft_refused.settled'));
     }
 
     /**
@@ -39,6 +39,9 @@ final class DraftRefused extends DomainRefusal
         $unknown = implode(', ', $names);
         $known = implode(', ', $fields);
 
-        return new self('draft.unknown_fields', "The form has no field {$unknown}. Its fields are: {$known}.", 'values');
+        return new self('draft.unknown_fields', __('autofill.draft_refused.unknown_fields', [
+            'unknown' => $unknown,
+            'known' => $known,
+        ]), 'values');
     }
 }

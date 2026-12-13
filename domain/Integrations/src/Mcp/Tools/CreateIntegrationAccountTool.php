@@ -11,7 +11,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Creates an account that waits for its token; the answer holds the line that connects it.')]
+#[Description('integrations.mcp.tools.create_account.description')]
 final class CreateIntegrationAccountTool extends CommandTool
 {
     protected string $name = 'integrations_create';
@@ -27,7 +27,7 @@ final class CreateIntegrationAccountTool extends CommandTool
         $providers = array_column(IntegrationProvider::cases(), 'value');
 
         return [
-            'provider' => $schema->string()->enum($providers)->description('The service. GitHub when left out.'),
+            'provider' => $schema->string()->enum($providers)->description(__('integrations.mcp.tools.create_account.provider.description')),
         ];
     }
 }

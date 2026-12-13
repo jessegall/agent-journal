@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../wayfinder'
 /**
 * @see \Illuminate\Foundation\Http\HealthCheck::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Foundation/Http/HealthCheck.php:18
 * @route '/up'
 */
 const HealthCheck = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +15,6 @@ HealthCheck.definition = {
 
 /**
 * @see \Illuminate\Foundation\Http\HealthCheck::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Foundation/Http/HealthCheck.php:18
 * @route '/up'
 */
 HealthCheck.url = (options?: RouteQueryOptions) => {
@@ -25,7 +23,6 @@ HealthCheck.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Illuminate\Foundation\Http\HealthCheck::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Foundation/Http/HealthCheck.php:18
 * @route '/up'
 */
 HealthCheck.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +32,6 @@ HealthCheck.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Illuminate\Foundation\Http\HealthCheck::__invoke
-* @see vendor/laravel/framework/src/Illuminate/Foundation/Http/HealthCheck.php:18
 * @route '/up'
 */
 HealthCheck.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

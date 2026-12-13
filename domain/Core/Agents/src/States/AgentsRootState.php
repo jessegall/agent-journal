@@ -27,8 +27,6 @@ use PhpOption\Option;
 #[State(Actor::class, 'agents.root', isRoot: true)]
 final class AgentsRootState extends ActorState
 {
-    private const string STOPPED = 'Your turn was stopped. Stop working now and wait for the next message.';
-
     /**
      * Whether someone asked the actor's turn to stop since the turn began.
      */
@@ -162,7 +160,7 @@ final class AgentsRootState extends ActorState
         $this->isStopRequested = false;
 
         return [
-            StateResponse::stop(self::STOPPED),
+            StateResponse::stop(__('agents.states.root.stopped')),
         ];
     }
 }

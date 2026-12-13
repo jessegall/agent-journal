@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Changes the text of a message you wrote.')]
+#[Description('inboxes.mcp.tools.update_message.description.changes_the_text')]
 final class UpdateMessageTool extends CommandTool
 {
     protected string $name = 'messages_update';
@@ -24,9 +24,9 @@ final class UpdateMessageTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'inbox' => $schema->string()->description('The id of the inbox.')->required(),
-            'message' => $schema->string()->description('The id of the message.')->required(),
-            'body' => $schema->string()->description('The text of the message.')->required(),
+            'inbox' => $schema->string()->description(__('inboxes.mcp.tools.update_message.inbox.description'))->required(),
+            'message' => $schema->string()->description(__('inboxes.mcp.tools.update_message.description.the_id_of'))->required(),
+            'body' => $schema->string()->description(__('inboxes.mcp.tools.update_message.body.description'))->required(),
         ];
     }
 }

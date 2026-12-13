@@ -17,11 +17,6 @@ use Domain\Core\Inboxes\Resources\InboxResource;
 final readonly class InboxFormFactory
 {
     /**
-     * The word on the Write button.
-     */
-    public const string WRITE = 'Write a message';
-
-    /**
      * The word on the Rename button.
      */
     public const string RENAME = 'Rename';
@@ -33,9 +28,9 @@ final readonly class InboxFormFactory
     {
         $url = ReaderActionAddress::of(CreateMessageCommand::class, $inbox->id);
 
-        $fields = [CreationFieldData::multiline('body', 'Message', 'Write to the inbox')];
+        $fields = [CreationFieldData::multiline('body', __('inboxes.inbox_form.write_form.label'), __('inboxes.inbox_form.write_form.placeholder'))];
 
-        return CreationFormData::of('inboxes.write', "Write to {$inbox->label}", $fields, 'Send', $url);
+        return CreationFormData::of('inboxes.write', __('inboxes.inbox_form.write_form.title', ['label' => $inbox->label]), $fields, 'Send', $url);
     }
 
     /**

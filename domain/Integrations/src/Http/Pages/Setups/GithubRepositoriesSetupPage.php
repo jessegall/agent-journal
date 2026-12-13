@@ -28,13 +28,25 @@ final class GithubRepositoriesSetupPage extends SetupStepPageLayout
     #[Hidden, FromContainer(SetupGithubAccountResolver::class)]
     public SetupGithubAccountResolver $setup;
 
-    public string $searchLabel = 'Search repositories';
+    #[Computed]
+    public string $searchLabel {
+        get => __('integrations.pages.setups.github_repositories.search_label');
+    }
 
-    public string $loadingText = 'Loading repositories';
+    #[Computed]
+    public string $loadingText {
+        get => __('integrations.pages.setups.github_repositories.loading_text');
+    }
 
-    public string $noMatchText = 'No repository matches.';
+    #[Computed]
+    public string $noMatchText {
+        get => __('integrations.pages.setups.github_repositories.no_match_text');
+    }
 
-    public string $tryAgainLabel = 'Try again';
+    #[Computed]
+    public string $tryAgainLabel {
+        get => __('integrations.pages.setups.github_repositories.try_again_label');
+    }
 
     /**
      * The repositories the account reads, read after the page shows, or why GitHub did not list them.
@@ -61,7 +73,7 @@ final class GithubRepositoriesSetupPage extends SetupStepPageLayout
     #[Override]
     protected function title(): string
     {
-        return 'Choose a repository';
+        return __('integrations.pages.setups.github_repositories.title');
     }
 
     #[Override]
@@ -69,7 +81,7 @@ final class GithubRepositoriesSetupPage extends SetupStepPageLayout
     {
         $login = $this->setup->account()->login->getOrElse('');
 
-        return "Signed in as {$login}";
+        return __('integrations.pages.setups.github_repositories.line', ['login' => $login]);
     }
 
     #[Override]

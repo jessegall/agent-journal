@@ -43,7 +43,7 @@ final class ChatActivityPage extends ChatPanelPageLayout
     #[Override]
     public static function label(): string
     {
-        return 'Activity';
+        return __('chat.pages.activity.label');
     }
 
     #[Override]
@@ -69,8 +69,8 @@ final class ChatActivityPage extends ChatPanelPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::Activity,
-            'title' => 'No journal tools used yet',
-            'text' => 'Each tool of the journal the agent uses shows here, with what it was given and what it gave back.',
+            'title' => __('chat.pages.activity.empty_notice.title'),
+            'text' => __('chat.pages.activity.empty_notice.text'),
         ]);
     }
 

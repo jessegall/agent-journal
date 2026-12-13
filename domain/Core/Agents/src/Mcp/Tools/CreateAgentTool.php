@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Makes an existing actor an agent, with a name and the next agent number.')]
+#[Description('agents.mcp.tools.create.description')]
 final class CreateAgentTool extends CommandTool
 {
     protected string $name = 'agents_create';
@@ -24,12 +24,12 @@ final class CreateAgentTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'participant' => $schema->string()->description('The id of the actor that becomes the agent.')->required(),
-            'name' => $schema->string()->description('The agent\'s name.')->required(),
-            'account' => $schema->string()->description('The id of the account the agent runs on.')->required(),
-            'driver' => $schema->string()->description('The driver the agent runs on, such as claude.stream-json.')->required(),
-            'model' => $schema->string()->description('The model the agent runs, such as sonnet.')->required(),
-            'effort' => $schema->string()->description('The effort the agent runs at, such as medium.')->required(),
+            'participant' => $schema->string()->description(__('agents.mcp.tools.create.participant.description'))->required(),
+            'name' => $schema->string()->description(__('agents.mcp.tools.create.name.description'))->required(),
+            'account' => $schema->string()->description(__('agents.mcp.tools.create.account.description'))->required(),
+            'driver' => $schema->string()->description(__('agents.mcp.tools.create.driver.description'))->required(),
+            'model' => $schema->string()->description(__('agents.mcp.tools.create.model.description'))->required(),
+            'effort' => $schema->string()->description(__('agents.mcp.tools.create.effort.description'))->required(),
         ];
     }
 }

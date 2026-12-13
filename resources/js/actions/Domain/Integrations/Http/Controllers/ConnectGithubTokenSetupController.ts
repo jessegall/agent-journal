@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenSetupController.php:32
 * @route '/setup/github/account'
 */
 const ConnectGithubTokenSetupController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +15,6 @@ ConnectGithubTokenSetupController.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenSetupController.php:32
 * @route '/setup/github/account'
 */
 ConnectGithubTokenSetupController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +23,6 @@ ConnectGithubTokenSetupController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ConnectGithubTokenSetupController.php:32
 * @route '/setup/github/account'
 */
 ConnectGithubTokenSetupController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

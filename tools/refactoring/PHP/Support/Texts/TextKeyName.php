@@ -13,6 +13,11 @@ use Tests\Architecture\Support\NameWordSplitter;
 final class TextKeyName
 {
     /**
+     * The first part of every key a page in the browser looks up, after its owner.
+     */
+    public const string FRONTEND = 'frontend';
+
+    /**
      * The folders that say nothing about the text.
      */
     private const array SILENT_FOLDERS = [
@@ -62,6 +67,7 @@ final class TextKeyName
      */
     private const array SILENT_MEMBERS = [
         'build',
+        'construct',
         'from',
         'handle',
         'item_of',
@@ -110,7 +116,7 @@ final class TextKeyName
             $segments = array_slice($segments, $segments[1] === 'Core' ? 3 : 2);
         }
 
-        return self::join($owner, $segments, [$slug]);
+        return self::join($owner, [self::FRONTEND, ...$segments], [$slug]);
     }
 
     /**
@@ -118,6 +124,7 @@ final class TextKeyName
      *
      * @param  list<string>  $segments
      * @param  list<string>  $members
+     * @return string
      */
     private static function join(string $owner, array $segments, array $members): string
     {
@@ -141,6 +148,7 @@ final class TextKeyName
      * The class without the words its role or a segment before it says already; empty when nothing is left.
      *
      * @param  list<string>  $before
+     * @return string
      */
     private static function classSegment(string $class, array $before): string
     {

@@ -16,11 +16,6 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class UpdateSettingController
 {
-    /**
-     * The notice a saved setting shows.
-     */
-    private const string SAVED = 'Setting saved.';
-
     public function __construct(
         private CommandBus $commands,
         private CurrentActor $current,
@@ -36,6 +31,6 @@ final readonly class UpdateSettingController
 
         $this->commands->dispatch(new UpdateSettingCommand($request->key(), $request->value()));
 
-        return $this->responder->backWithNotice(self::SAVED);
+        return $this->responder->backWithNotice(__('core.controllers.settings.update.saved'));
     }
 }

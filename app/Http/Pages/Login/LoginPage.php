@@ -9,6 +9,7 @@ use App\Http\Pages\PageObject;
 use App\Http\Pages\Setups\Data\SetupHeaderData;
 use App\Http\Pages\Setups\Data\SetupStepLayoutData;
 use Override;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -27,17 +28,35 @@ final class LoginPage extends PageObject
     #[DataResolver(LoginLayoutDataResolver::class)]
     public ClosureLazy|SetupStepLayoutData $layout;
 
-    public string $emailLabel = 'Email';
+    #[Computed]
+    public string $emailLabel {
+        get => __('core.pages.login.email_label');
+    }
 
-    public string $passwordLabel = 'Password';
+    #[Computed]
+    public string $passwordLabel {
+        get => __('core.pages.login.password_label');
+    }
 
-    public string $rememberLabel = 'Keep me signed in';
+    #[Computed]
+    public string $rememberLabel {
+        get => __('core.pages.login.remember_label');
+    }
 
-    public string $signingInLabel = 'Signing in';
+    #[Computed]
+    public string $signingInLabel {
+        get => __('core.pages.login.signing_in_label');
+    }
 
-    public string $wrongNote = "That email and password don't match. Please try again.";
+    #[Computed]
+    public string $wrongNote {
+        get => __('core.pages.login.wrong_note');
+    }
 
-    public string $throttledNote = 'Too many tries. Please wait a minute and try again.';
+    #[Computed]
+    public string $throttledNote {
+        get => __('core.pages.login.throttled_note');
+    }
 
     /**
      * The sign-in page under the app's pages.

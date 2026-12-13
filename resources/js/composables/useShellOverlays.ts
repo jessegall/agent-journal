@@ -1,6 +1,7 @@
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { hasCommandKey } from "@shared/hasCommandKey";
 import { useShortcuts } from "@shared/shortcuts";
+import { translate } from "@shared/translate";
 
 const isHelpOpen = ref(false);
 const isSearchOpen = ref(false);
@@ -22,8 +23,8 @@ export function useShellOverlays() {
  */
 export function useShellShortcuts(): void {
     useShortcuts("Anywhere", [
-        { keys: ["Ctrl", "K"], does: "Every command, page and record" },
-        { keys: ["?"], does: "Open this help" },
+        { keys: ["Ctrl", "K"], does: translate("core.frontend.use_shell_overlays.every_command_page_and") },
+        { keys: ["?"], does: translate("core.frontend.use_shell_overlays.open_this_help") },
     ]);
 
     function press(event: KeyboardEvent): void {

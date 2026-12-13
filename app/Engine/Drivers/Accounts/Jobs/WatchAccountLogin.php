@@ -22,10 +22,6 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
 {
     private const int VALIDATE_INTERVAL_SECONDS = 2;
 
-    private const string TIMED_OUT = 'The sign-in took too long.';
-
-    private const string NO_LOGIN = 'The sign-in ended without signing in.';
-
     public int $tries = 1;
 
     public function __construct(
@@ -92,7 +88,7 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
     private function failureOf(string $output, bool $isStillRunning): string
     {
         if ($isStillRunning) {
-            return self::TIMED_OUT;
+            return __('core.engine.drivers.accounts.jobs.watch_login.timed_out');
         }
 
         $plain = (string) preg_replace('/\x1b\[[0-9;?]*[A-Za-z]/', '', $output);
@@ -100,7 +96,7 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
         $lines = array_values(array_filter(array_map(trim(...), $rawLines)));
 
         if ($lines === []) {
-            return self::NO_LOGIN;
+            return __('core.engine.drivers.accounts.jobs.watch_login.no_login');
         }
 
         return mb_substr(end($lines), 0, 500);

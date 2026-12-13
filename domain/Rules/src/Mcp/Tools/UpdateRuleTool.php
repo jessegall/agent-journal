@@ -11,7 +11,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Changes a rule; what is left out stays.')]
+#[Description('rules.mcp.tools.update.description')]
 final class UpdateRuleTool extends CommandTool
 {
     protected string $name = 'rules_update';
@@ -25,9 +25,9 @@ final class UpdateRuleTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'rule' => $schema->string()->description('The id of the rule.')->required(),
-            'text' => $schema->string()->description('The instruction, in plain words.'),
-            'status' => $schema->string()->enum(RuleStatus::class)->description('The new status.'),
+            'rule' => $schema->string()->description(__('rules.mcp.tools.update.rule.description'))->required(),
+            'text' => $schema->string()->description(__('rules.mcp.tools.update.text.description')),
+            'status' => $schema->string()->enum(RuleStatus::class)->description(__('rules.mcp.tools.update.status.description')),
         ];
     }
 }

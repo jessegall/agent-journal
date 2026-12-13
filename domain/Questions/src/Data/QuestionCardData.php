@@ -57,7 +57,7 @@ final class QuestionCardData extends RecordCardData
         $answerUrl = ReaderActionAddress::of(AnswerQuestionCommand::class, $question->id);
 
         return new self(
-            "Question {$question->number}",
+            __('questions.card.from_question.label', ['number' => $question->number]),
             $question->title,
             $badge,
             $question->status->cardStatus(),

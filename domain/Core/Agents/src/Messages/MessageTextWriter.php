@@ -43,11 +43,14 @@ final readonly class MessageTextWriter
     {
         $mark = '```';
         $path = $this->uploads->containerPathOf($upload);
-        $heading = "Attached file {$upload->name}, at {$path}";
+        $heading = __('agents.messages.text.attachment_of.heading', ['upload' => $upload->name, 'path' => $path]);
 
         return $upload->readableText()
             ->map(static fn (string $text): string => "{$heading}:\n{$mark}\n{$text}\n{$mark}")
-            ->getOrElse("{$heading} ({$upload->mime_type}): open it from there.");
+            ->getOrElse(__('agents.messages.text.attachment_of.get_or_else', [
+                'heading' => $heading,
+                'mime_type' => $upload->mime_type,
+            ]));
     }
 
     /**

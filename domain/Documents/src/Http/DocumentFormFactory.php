@@ -26,7 +26,7 @@ final readonly class DocumentFormFactory
     public static function edit(DocumentResource $document): CreationFormData
     {
         $address = ReaderActionAddress::of(UpdateDocumentCommand::class, $document->id);
-        $title = "Edit doc {$document->number}";
+        $title = __('documents.form.edit.title', ['number' => $document->number]);
 
         return CreationFormData::of('documents.edit', $title, self::fieldsOf($document), 'Save', $address);
     }
@@ -39,9 +39,9 @@ final readonly class DocumentFormFactory
     private static function fieldsOf(DocumentResource $document): array
     {
         return [
-            CreationFieldData::text('title', 'Title', 'What it is about', $document->title),
-            CreationFieldData::text('abstract', 'Abstract', 'One line', $document->abstract),
-            CreationFieldData::multiline('body', 'Text', 'Markdown', $document->body),
+            CreationFieldData::text('title', __('documents.form.fields_of.label.title'), __('documents.form.fields_of.placeholder.what_it_is'), $document->title),
+            CreationFieldData::text('abstract', __('documents.form.fields_of.label.abstract'), __('documents.form.fields_of.placeholder.one_line'), $document->abstract),
+            CreationFieldData::multiline('body', __('documents.form.fields_of.label.text'), __('documents.form.fields_of.placeholder.markdown'), $document->body),
         ];
     }
 }

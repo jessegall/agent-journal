@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\DownloadChatUploadController::__invoke
-* @see domain/Chat/src/Http/Controllers/DownloadChatUploadController.php:19
 * @route '/chats/{inbox}/uploads/{upload}'
 */
 const DownloadChatUploadController = (args: { inbox: string | number, upload: string | number } | [inbox: string | number, upload: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +15,6 @@ DownloadChatUploadController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\DownloadChatUploadController::__invoke
-* @see domain/Chat/src/Http/Controllers/DownloadChatUploadController.php:19
 * @route '/chats/{inbox}/uploads/{upload}'
 */
 DownloadChatUploadController.url = (args: { inbox: string | number, upload: string | number } | [inbox: string | number, upload: string | number ], options?: RouteQueryOptions) => {
@@ -42,7 +40,6 @@ DownloadChatUploadController.url = (args: { inbox: string | number, upload: stri
 
 /**
 * @see \Domain\Chat\Http\Controllers\DownloadChatUploadController::__invoke
-* @see domain/Chat/src/Http/Controllers/DownloadChatUploadController.php:19
 * @route '/chats/{inbox}/uploads/{upload}'
 */
 DownloadChatUploadController.get = (args: { inbox: string | number, upload: string | number } | [inbox: string | number, upload: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -52,7 +49,6 @@ DownloadChatUploadController.get = (args: { inbox: string | number, upload: stri
 
 /**
 * @see \Domain\Chat\Http\Controllers\DownloadChatUploadController::__invoke
-* @see domain/Chat/src/Http/Controllers/DownloadChatUploadController.php:19
 * @route '/chats/{inbox}/uploads/{upload}'
 */
 DownloadChatUploadController.head = (args: { inbox: string | number, upload: string | number } | [inbox: string | number, upload: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({

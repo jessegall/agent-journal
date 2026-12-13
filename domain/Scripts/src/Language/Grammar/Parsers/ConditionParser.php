@@ -25,7 +25,7 @@ final readonly class ConditionParser
         $condition = $this->alternatives($cursor);
 
         if (! $cursor->isAtLineEnd()) {
-            $cursor->refuse("Unexpected {$cursor->text()} in the condition.");
+            $cursor->refuse(__('scripts.language.grammar.parsers.condition.parse.refuse', ['cursor' => $cursor->text()]));
         }
 
         return $condition;
@@ -74,7 +74,7 @@ final readonly class ConditionParser
 
         $condition = $this->alternatives($cursor);
 
-        $cursor->expect(')', 'Expected ).');
+        $cursor->expect(')', __('scripts.language.grammar.parsers.condition.term.expect'));
 
         return $condition;
     }

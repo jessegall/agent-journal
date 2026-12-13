@@ -22,10 +22,6 @@ use Override;
 #[RequiresOptionalDomain(ScriptsDomain::class)]
 final readonly class ScriptChatStartDataResolver implements PageResolver
 {
-    private const string NO_ACCOUNT = 'Add an account first, so an agent has something to run on.';
-
-    private const string PURPOSE = 'Say what this script must do. An agent writes it and tests it. Nothing runs until you save it.';
-
     public function __construct(private ScriptRequest $request) {}
 
     /**
@@ -38,17 +34,17 @@ final readonly class ScriptChatStartDataResolver implements PageResolver
 
         $notice = PageNoticeData::from([
             'icon' => Icon::Speech,
-            'title' => 'Write it together',
-            'text' => $hasAccount ? self::PURPOSE : self::NO_ACCOUNT,
+            'title' => __('chat.script_start.title'),
+            'text' => $hasAccount ? __('chat.script_start.purpose') : __('chat.script_start.no_account'),
         ]);
 
         return ScriptChatStartData::from([
             'notice' => $notice,
-            'placeholder' => 'What must this script do?',
-            'sendLabel' => 'Send',
+            'placeholder' => __('chat.script_start.placeholder'),
+            'sendLabel' => __('chat.script_start.send_label'),
             'url' => route('scripts.chat.store', $this->request->recordId()),
             'hasAccount' => $hasAccount,
-            'addAccountLabel' => 'Add an account',
+            'addAccountLabel' => __('chat.script_start.add_account_label'),
             'addAccountHref' => route('accounts.index'),
         ]);
     }

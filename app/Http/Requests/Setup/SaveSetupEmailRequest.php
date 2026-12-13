@@ -37,8 +37,8 @@ final class SaveSetupEmailRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.required' => "That doesn't look like an email address.",
-            'email.email' => "That doesn't look like an email address.",
+            'email.required' => __('core.requests.setup.save_email.messages.email.required'),
+            'email.email' => __('core.requests.setup.save_email.messages.email.email'),
         ];
     }
 

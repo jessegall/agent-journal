@@ -78,7 +78,7 @@ final class ProfileAccessData extends JournalData
         if ($isOutsideList) {
             $allowed = implode(', ', $this->journalTools);
 
-            return new Some("Your profile does not allow the journal tool {$name}. It allows {$allowed}.");
+            return new Some(__('profiles.access.refusal_of_journal_tool', ['name' => $name, 'allowed' => $allowed]));
         }
 
         if ($name === self::PROCESS_TOOL) {
@@ -104,7 +104,7 @@ final class ProfileAccessData extends JournalData
         $labels = array_map(static fn (ToolType $allowed): string => $allowed->label(), $this->tools);
         $allowed = Arr::join($labels, ', ', ' and ');
 
-        return new Some("Your profile does not allow {$type->label()}. It allows {$allowed}.");
+        return new Some(__('profiles.access.refusal_of_tool', ['label' => $type->label(), 'allowed' => $allowed]));
     }
 
     /**
@@ -123,7 +123,10 @@ final class ProfileAccessData extends JournalData
         $outside = array_find($files, $this->isOutsideFolders(...));
 
         return Option::fromValue($outside)
-            ->map(static fn (string $file): string => "Your profile lets you change files in {$folders} only, not {$file}.");
+            ->map(static fn (string $file): string => __('profiles.access.refusal_of_files', [
+                'folders' => $folders,
+                'file' => $file,
+            ]));
     }
 
     /**

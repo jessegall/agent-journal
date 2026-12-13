@@ -43,8 +43,6 @@ final readonly class AppServerMessage
         'status',
     ];
 
-    private const string AGENT_MESSAGE = 'agentMessage';
-
     private const string COMPLETED_STATUS = 'completed';
 
     public function __construct(private JsonLine $line) {}
@@ -88,7 +86,7 @@ final readonly class AppServerMessage
     {
         $isItem = $this->line->text(self::METHOD) === self::ITEM_COMPLETED;
 
-        return $isItem && $this->line->text(...self::ITEM_TYPE) === self::AGENT_MESSAGE;
+        return $isItem && $this->line->text(...self::ITEM_TYPE) === __('core.drivers.codex.app_server_message.agent_message');
     }
 
     /**

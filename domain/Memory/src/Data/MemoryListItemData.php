@@ -20,8 +20,8 @@ final class MemoryListItemData extends ListPageItemData
     public static function fromMemory(Memory $memory): ListPageItemData
     {
         $href = route('memories.show', $memory->id);
-        $standing = $memory->status === MemoryStatus::Faded ? 'Faded' : "Weight {$memory->weight}";
-        $line = "Memory {$memory->number} · {$standing}";
+        $standing = $memory->status === MemoryStatus::Faded ? 'Faded' : __('memory.list_item.from_memory.standing', ['weight' => $memory->weight]);
+        $line = __('memory.list_item.from_memory.line', ['number' => $memory->number, 'standing' => $standing]);
 
         return self::of($memory->id, $memory->text, Icon::Bulb, $href)->withLine($line);
     }

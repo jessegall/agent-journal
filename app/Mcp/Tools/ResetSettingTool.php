@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Gives a setting its default back.')]
+#[Description('core.mcp.tools.reset_setting.description')]
 final class ResetSettingTool extends CommandTool
 {
     protected string $name = 'settings_reset';
@@ -24,7 +24,7 @@ final class ResetSettingTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'key' => $schema->string()->description('The setting\'s key.')->required(),
+            'key' => $schema->string()->description(__('core.mcp.tools.reset_setting.key.description'))->required(),
         ];
     }
 }

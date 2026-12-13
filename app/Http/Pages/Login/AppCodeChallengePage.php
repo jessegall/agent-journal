@@ -18,11 +18,20 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AppCodeChallengePage extends SetupStepPageLayout
 {
-    public string $codeLabel = 'Code';
+    #[Computed]
+    public string $codeLabel {
+        get => __('core.pages.login.app_code_challenge.code_label');
+    }
 
-    public string $switchLabel = 'Use a backup code';
+    #[Computed]
+    public string $switchLabel {
+        get => __('core.pages.login.app_code_challenge.switch_label');
+    }
 
-    public string $checkingLabel = 'Checking the code';
+    #[Computed]
+    public string $checkingLabel {
+        get => __('core.pages.login.app_code_challenge.checking_label');
+    }
 
     /**
      * The field the code is sent in.
@@ -54,24 +63,24 @@ final class AppCodeChallengePage extends SetupStepPageLayout
     #[Override]
     protected function headerTitle(): string
     {
-        return 'Your journal';
+        return __('core.pages.login.app_code_challenge.header_title');
     }
 
     #[Override]
     protected function title(): string
     {
-        return 'Enter your code';
+        return __('core.pages.login.app_code_challenge.title');
     }
 
     #[Override]
     protected function line(): string
     {
-        return 'Open the authenticator app on your phone.';
+        return __('core.pages.login.app_code_challenge.line');
     }
 
     #[Override]
     protected function primary(): Option
     {
-        return new Some(SetupActionData::from(['label' => 'Sign in']));
+        return new Some(SetupActionData::from(['label' => __('core.pages.login.app_code_challenge.primary.label')]));
     }
 }

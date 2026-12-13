@@ -37,7 +37,7 @@ final class ProjectFolders extends CustomValidationAttribute implements Validati
             $isOutside = str_starts_with($folder, '/') || in_array('..', $segments, true);
 
             if ($isOutside) {
-                $fail("A folder of a profile is named from the root of the project, such as docs, not \"{$folder}\".");
+                $fail(__('profiles.attributes.project_folders.validate', ['folder' => $folder]));
 
                 return;
             }

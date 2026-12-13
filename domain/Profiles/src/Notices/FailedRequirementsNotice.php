@@ -23,8 +23,11 @@ final readonly class FailedRequirementsNotice
         $requirements = implode(', ', $requirementNames);
 
         return CreateNotificationData::from([
-            'title' => "{$agentName} stopped before its checks passed",
-            'text' => "It works by the profile {$profile->name}. Not passed: {$requirements}.",
+            'title' => __('profiles.notices.failed_requirements.title', ['agent_name' => $agentName]),
+            'text' => __('profiles.notices.failed_requirements.text', [
+                'profile' => $profile->name,
+                'requirements' => $requirements,
+            ]),
             'recipient' => $profile->actor_id,
         ]);
     }

@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../wayfinder'
 /**
 * @see \Illuminate\Broadcasting\BroadcastController::authenticate
-* @see vendor/laravel/framework/src/Illuminate/Broadcasting/BroadcastController.php:18
 * @route '/broadcasting/auth'
 */
 export const authenticate = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +15,6 @@ authenticate.definition = {
 
 /**
 * @see \Illuminate\Broadcasting\BroadcastController::authenticate
-* @see vendor/laravel/framework/src/Illuminate/Broadcasting/BroadcastController.php:18
 * @route '/broadcasting/auth'
 */
 authenticate.url = (options?: RouteQueryOptions) => {
@@ -25,7 +23,6 @@ authenticate.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Illuminate\Broadcasting\BroadcastController::authenticate
-* @see vendor/laravel/framework/src/Illuminate/Broadcasting/BroadcastController.php:18
 * @route '/broadcasting/auth'
 */
 authenticate.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +32,6 @@ authenticate.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Illuminate\Broadcasting\BroadcastController::authenticate
-* @see vendor/laravel/framework/src/Illuminate/Broadcasting/BroadcastController.php:18
 * @route '/broadcasting/auth'
 */
 authenticate.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -45,7 +41,6 @@ authenticate.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Illuminate\Broadcasting\BroadcastController::authenticate
-* @see vendor/laravel/framework/src/Illuminate/Broadcasting/BroadcastController.php:18
 * @route '/broadcasting/auth'
 */
 authenticate.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

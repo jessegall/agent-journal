@@ -88,7 +88,10 @@ final class ScriptTestCaseData extends JournalData
         $outcome = $this->expected->label();
 
         return self::textIn($this->expectedText)
-            ->map(static fn (string $text): string => "{$outcome} with \"{$text}\"")
+            ->map(static fn (string $text): string => __('scripts.test_case.expectation', [
+                'outcome' => $outcome,
+                'text' => $text,
+            ]))
             ->getOrElse($outcome);
     }
 

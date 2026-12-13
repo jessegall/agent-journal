@@ -21,7 +21,7 @@ abstract class QuestionsPageLayout extends ListPageLayout
     #[Override]
     final protected function title(): string
     {
-        return 'Questions';
+        return __('questions.title');
     }
 
     #[Override]
@@ -35,8 +35,8 @@ abstract class QuestionsPageLayout extends ListPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::Speech,
-            'title' => 'No questions yet',
-            'text' => 'A question waits here until it is answered.',
+            'title' => __('questions.empty_notice.title'),
+            'text' => __('questions.empty_notice.text'),
         ]);
     }
 

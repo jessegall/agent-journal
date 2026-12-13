@@ -13,8 +13,6 @@ use Override;
  */
 final readonly class MemoryCreated implements ActorActivity, MemoryEvent
 {
-    private const string MEMORY_LABEL = 'Memory';
-
     public function __construct(
         public string $memoryId,
         public int $number,
@@ -31,7 +29,7 @@ final readonly class MemoryCreated implements ActorActivity, MemoryEvent
     #[Override]
     public function activityLine(): string
     {
-        return "Saved memory {$this->number}";
+        return __('memory.events.created.activity_line', ['number' => $this->number]);
     }
 
     #[Override]
@@ -44,7 +42,7 @@ final readonly class MemoryCreated implements ActorActivity, MemoryEvent
     public function activityDetails(): array
     {
         return [
-            self::MEMORY_LABEL => $this->text,
+            __('memory.events.created.memory_label') => $this->text,
         ];
     }
 }

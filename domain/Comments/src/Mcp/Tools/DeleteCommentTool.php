@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Deletes a comment.')]
+#[Description('comments.mcp.tools.delete.description')]
 final class DeleteCommentTool extends CommandTool
 {
     protected string $name = 'comments_delete';
@@ -24,7 +24,7 @@ final class DeleteCommentTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'comment' => $schema->string()->description('The id of the comment.')->required(),
+            'comment' => $schema->string()->description(__('comments.mcp.tools.delete.comment.description'))->required(),
         ];
     }
 }

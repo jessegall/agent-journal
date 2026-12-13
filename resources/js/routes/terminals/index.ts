@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \Domain\Terminals\Http\Controllers\ShowTerminalBundleDigestController::__invoke
-* @see domain/Terminals/src/Http/Controllers/ShowTerminalBundleDigestController.php:21
 * @route '/terminal/bundle'
 */
 export const bundleDigest = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +15,6 @@ bundleDigest.definition = {
 
 /**
 * @see \Domain\Terminals\Http\Controllers\ShowTerminalBundleDigestController::__invoke
-* @see domain/Terminals/src/Http/Controllers/ShowTerminalBundleDigestController.php:21
 * @route '/terminal/bundle'
 */
 bundleDigest.url = (options?: RouteQueryOptions) => {
@@ -25,7 +23,6 @@ bundleDigest.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Terminals\Http\Controllers\ShowTerminalBundleDigestController::__invoke
-* @see domain/Terminals/src/Http/Controllers/ShowTerminalBundleDigestController.php:21
 * @route '/terminal/bundle'
 */
 bundleDigest.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +32,6 @@ bundleDigest.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Domain\Terminals\Http\Controllers\ShowTerminalBundleDigestController::__invoke
-* @see domain/Terminals/src/Http/Controllers/ShowTerminalBundleDigestController.php:21
 * @route '/terminal/bundle'
 */
 bundleDigest.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +41,6 @@ bundleDigest.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \Domain\Terminals\Http\Controllers\ShowTerminalBundleController::__invoke
-* @see domain/Terminals/src/Http/Controllers/ShowTerminalBundleController.php:22
 * @route '/terminal/bundle/{digest}'
 */
 export const bundle = (args: { digest: string | number } | [digest: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -60,7 +55,6 @@ bundle.definition = {
 
 /**
 * @see \Domain\Terminals\Http\Controllers\ShowTerminalBundleController::__invoke
-* @see domain/Terminals/src/Http/Controllers/ShowTerminalBundleController.php:22
 * @route '/terminal/bundle/{digest}'
 */
 bundle.url = (args: { digest: string | number } | [digest: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -87,7 +81,6 @@ bundle.url = (args: { digest: string | number } | [digest: string | number ] | s
 
 /**
 * @see \Domain\Terminals\Http\Controllers\ShowTerminalBundleController::__invoke
-* @see domain/Terminals/src/Http/Controllers/ShowTerminalBundleController.php:22
 * @route '/terminal/bundle/{digest}'
 */
 bundle.get = (args: { digest: string | number } | [digest: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +90,6 @@ bundle.get = (args: { digest: string | number } | [digest: string | number ] | s
 
 /**
 * @see \Domain\Terminals\Http\Controllers\ShowTerminalBundleController::__invoke
-* @see domain/Terminals/src/Http/Controllers/ShowTerminalBundleController.php:22
 * @route '/terminal/bundle/{digest}'
 */
 bundle.head = (args: { digest: string | number } | [digest: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -107,7 +99,6 @@ bundle.head = (args: { digest: string | number } | [digest: string | number ] | 
 
 /**
 * @see \Domain\Terminals\Http\Controllers\StartTerminalSessionController::__invoke
-* @see domain/Terminals/src/Http/Controllers/StartTerminalSessionController.php:29
 * @route '/terminal/sessions'
 */
 export const sessions = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -122,7 +113,6 @@ sessions.definition = {
 
 /**
 * @see \Domain\Terminals\Http\Controllers\StartTerminalSessionController::__invoke
-* @see domain/Terminals/src/Http/Controllers/StartTerminalSessionController.php:29
 * @route '/terminal/sessions'
 */
 sessions.url = (options?: RouteQueryOptions) => {
@@ -131,7 +121,6 @@ sessions.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Terminals\Http\Controllers\StartTerminalSessionController::__invoke
-* @see domain/Terminals/src/Http/Controllers/StartTerminalSessionController.php:29
 * @route '/terminal/sessions'
 */
 sessions.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

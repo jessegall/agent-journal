@@ -30,7 +30,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
     #[Override]
     final protected function title(): string
     {
-        return 'Projects';
+        return __('projects.title');
     }
 
     /**
@@ -50,8 +50,8 @@ abstract class ProjectsPageLayout extends ListPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::Project,
-            'title' => 'No projects yet',
-            'text' => 'A project is a folder your agents work in.',
+            'title' => __('projects.empty_notice.title'),
+            'text' => __('projects.empty_notice.text'),
         ]);
     }
 
@@ -61,7 +61,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::dialog('New project', 'projects.create');
+        $primary = PageActionData::dialog(__('projects.actions.label'), 'projects.create');
 
         return PageActionSetData::withPrimary($primary);
     }
@@ -73,12 +73,12 @@ abstract class ProjectsPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            CreationFieldData::text('name', 'Name', 'Project name'),
-            CreationFieldData::text('folder', 'Folder', '/path/to/the/project'),
+            CreationFieldData::text('name', __('projects.creation_forms.label.name'), __('projects.creation_forms.placeholder')),
+            CreationFieldData::text('folder', __('projects.creation_forms.label.folder'), '/path/to/the/project'),
         ];
 
         $address = ReaderActionAddress::withoutRecord(CreateProjectCommand::class);
-        $form = CreationFormData::of('projects.create', 'New project', $fields, 'Create project', $address);
+        $form = CreationFormData::of('projects.create', __('projects.creation_forms.title'), $fields, __('projects.creation_forms.submit'), $address);
 
         return [
             $form,

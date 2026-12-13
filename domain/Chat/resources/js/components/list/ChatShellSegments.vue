@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { duration } from "@shared/format";
 import type { ChatShellSegmentData } from "@generated/types/chat";
+import { translate } from "@shared/translate";
 
 /**
  * The segments of a shell call, each with how long it ran, a running mark while it runs and its exit code when it
@@ -20,7 +21,7 @@ function timeOf(segment: ChatShellSegmentData): string {
     const time = segment.isRunning ? "running" : ran;
     const failed = segment.exitCode !== null && segment.exitCode !== 0;
 
-    return failed ? `${time} · exit ${segment.exitCode}` : time;
+    return failed ? translate("chat.frontend.list.shell_segments.exit", { time, exit_code: segment.exitCode }) : time;
 }
 </script>
 

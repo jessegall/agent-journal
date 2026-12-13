@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
-* @see app/Http/Controllers/Settings/UpdateSettingController.php:33
 * @route '/settings/{setting}'
 */
 const UpdateSettingController = (args: { setting: string | number } | [setting: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +15,6 @@ UpdateSettingController.definition = {
 
 /**
 * @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
-* @see app/Http/Controllers/Settings/UpdateSettingController.php:33
 * @route '/settings/{setting}'
 */
 UpdateSettingController.url = (args: { setting: string | number } | [setting: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +41,6 @@ UpdateSettingController.url = (args: { setting: string | number } | [setting: st
 
 /**
 * @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
-* @see app/Http/Controllers/Settings/UpdateSettingController.php:33
 * @route '/settings/{setting}'
 */
 UpdateSettingController.post = (args: { setting: string | number } | [setting: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

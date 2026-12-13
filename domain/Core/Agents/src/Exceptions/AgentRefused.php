@@ -16,7 +16,7 @@ final class AgentRefused extends DomainRefusal
      */
     public static function actorAlreadyUsed(string $actorId): self
     {
-        return new self('agent.actor_already_used', "Actor {$actorId} is an agent already.");
+        return new self('agent.actor_already_used', __('agents.refused.actor_already_used', ['actor_id' => $actorId]));
     }
 
     /**
@@ -24,7 +24,7 @@ final class AgentRefused extends DomainRefusal
      */
     public static function subjectWithoutInbox(): self
     {
-        return new self('agent.subject_without_inbox', 'A turn about an inbox names the inbox.');
+        return new self('agent.subject_without_inbox', __('agents.refused.subject_without_inbox'));
     }
 
     /**
@@ -34,7 +34,7 @@ final class AgentRefused extends DomainRefusal
     {
         return new self(
             'agent.command_not_running',
-            "No command of yours that reads \"{$command}\" is running. Name one command of the line exactly as you wrote it.",
+            __('agents.refused.command_not_running', ['command' => $command]),
         );
     }
 }

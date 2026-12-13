@@ -14,11 +14,6 @@ use Illuminate\Routing\Redirector;
 
 final readonly class StartLocalProjectSetupController
 {
-    /**
-     * The name a project made by the setup has until its folder names it.
-     */
-    private const string NEW_PROJECT_NAME = 'New project';
-
     public function __construct(
         private CommandBus $commands,
         private Redirector $redirect,
@@ -30,7 +25,11 @@ final readonly class StartLocalProjectSetupController
      */
     public function __invoke(Request $request): RedirectResponse
     {
-        $data = CreateProjectData::from(['name' => self::NEW_PROJECT_NAME, 'folder' => '']);
+        $data = CreateProjectData::from([
+            'name' => __('projects.controllers.start_local_setup.new_project_name'),
+            'folder' => '',
+        ]);
+
         $project = $this->commands->dispatch(new CreateProjectCommand($data));
         $setupProject = SetupProjectData::from(['projectId' => $project->id]);
 

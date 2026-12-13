@@ -13,15 +13,11 @@ use Domain\Memory\Models\Memory;
  */
 final class MemoryActionsData extends RecordActionsData
 {
-    private const string DELETE_QUESTION = 'Delete this memory?';
-
-    private const string DELETED = 'Memory deleted.';
-
     /**
      * Deleting the memory, once it is confirmed.
      */
     public static function fromMemory(Memory $memory): self
     {
-        return self::of([])->withDelete(DeleteMemoryCommand::class, $memory->id, self::DELETE_QUESTION, self::DELETED);
+        return self::of([])->withDelete(DeleteMemoryCommand::class, $memory->id, __('memory.actions.delete_question'), __('memory.actions.deleted'));
     }
 }

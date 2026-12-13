@@ -21,7 +21,7 @@ abstract class CommentsPageLayout extends ListPageLayout
     #[Override]
     final protected function title(): string
     {
-        return 'Comments';
+        return __('comments.title');
     }
 
     #[Override]
@@ -35,8 +35,8 @@ abstract class CommentsPageLayout extends ListPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::Speech,
-            'title' => 'No comments yet',
-            'text' => 'A comment is written on a record, such as a task or a document.',
+            'title' => __('comments.empty_notice.title'),
+            'text' => __('comments.empty_notice.text'),
         ]);
     }
 

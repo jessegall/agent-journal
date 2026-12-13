@@ -141,6 +141,8 @@
             "pint --parallel",
             "@php tools/refactor constant-names --apply",
             "@php tools/refactor component-sections --apply",
+            "@php tools/refactor language-files --apply",
+            "@php tools/refactor frontend-texts --apply",
             "@php tools/refactor guideline-code --apply"
         ],
         "lint:check": [
@@ -158,6 +160,8 @@
             "@php tools/refactor statement-spacing --in=app,domain,tests,tools --check",
             "@php tools/refactor constant-names --check",
             "@php tools/refactor component-sections --check",
+            "@php tools/refactor language-files --check",
+            "@php tools/refactor frontend-texts --check",
             "@php tools/refactor guideline-code --check"
         ],
         "ci:check": [

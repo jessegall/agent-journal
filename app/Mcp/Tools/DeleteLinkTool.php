@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Unlinks two records.')]
+#[Description('core.mcp.tools.delete_link.description')]
 final class DeleteLinkTool extends CommandTool
 {
     protected string $name = 'links_delete';
@@ -24,7 +24,7 @@ final class DeleteLinkTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'link' => $schema->string()->description('The id of the link.')->required(),
+            'link' => $schema->string()->description(__('core.mcp.tools.delete_link.link.description'))->required(),
         ];
     }
 }

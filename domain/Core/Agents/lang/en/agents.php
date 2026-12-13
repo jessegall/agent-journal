@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    // ----------[ Account ]----------
+
+    'account.agents' => 'Agents on this account',
+    'account.consequence_of' => 'Its agents go on with :label.',
+    'account.consequence_of.get_or_else' => 'Its agents wait until you connect another :label account.',
+    'account.held' => 'Held by the journal',
+    'account.local' => 'On your own machine',
+    'account.once_removed' => 'Once it is removed',
+    'account.removal_of.with_confirm' => 'Remove :label from the journal?',
+    'account.removed' => 'Account removed.',
+
+    // ----------[ Account Form ]----------
+
+    'account_form.fields.label.account' => 'Account',
+    'account_form.fields.label.effort' => 'Effort',
+    'account_form.fields.label.model' => 'Model',
+    'account_form.label' => 'Change program',
+
+    // ----------[ Accounts ]----------
+
+    'accounts.empty_notice.text' => 'An account is the login your agents run on. Connect one and they can start.',
+    'accounts.empty_notice.title' => 'No accounts yet',
+    'accounts.title' => 'Accounts',
+
+    // ----------[ Actions ]----------
+
+    'actions.delete_question' => 'Delete this agent?',
+    'actions.deleted' => 'Agent deleted.',
+
+    // ----------[ Add Account Dialog ]----------
+
+    'add_account_dialog.header_actions.label' => 'Add account',
+    'add_account_dialog.of_providers.back_label' => 'Back',
+    'add_account_dialog.of_providers.choose_hint' => 'Choose a way to sign in to continue.',
+    'add_account_dialog.of_providers.code_hint' => 'Paste the code the sign-in page gives you.',
+    'add_account_dialog.of_providers.code_label' => 'Code',
+    'add_account_dialog.of_providers.connect_label' => 'Connect',
+    'add_account_dialog.of_providers.connected_title' => 'Connected',
+    'add_account_dialog.of_providers.continue_label' => 'Continue',
+    'add_account_dialog.of_providers.device_code_text' => 'Enter this code on the sign-in page:',
+    'add_account_dialog.of_providers.done_label' => 'Done',
+    'add_account_dialog.of_providers.failed_title' => 'The sign-in failed',
+    'add_account_dialog.of_providers.method_label' => 'How to sign in',
+    'add_account_dialog.of_providers.name_hint' => 'A name you will recognise, such as Work.',
+    'add_account_dialog.of_providers.name_label' => 'Name',
+    'add_account_dialog.of_providers.open_link_label' => 'Open the sign-in page',
+    'add_account_dialog.of_providers.provider_label' => 'Provider',
+    'add_account_dialog.of_providers.send_code_label' => 'Send code',
+    'add_account_dialog.of_providers.starting_text' => 'Starting the sign-in…',
+    'add_account_dialog.of_providers.title' => 'Add an account',
+    'add_account_dialog.of_providers.try_again_label' => 'Try again',
+    'add_account_dialog.of_providers.waiting_text' => 'Waiting for the sign-in to finish…',
+
+    // ----------[ Empty Notice ]----------
+
+    'empty_notice.text' => 'An agent works for you in the journal. Its name, its memories and its work are its own, whatever it runs on.',
+    'empty_notice.title' => 'No agents yet',
+
+    // ----------[ From Agent ]----------
+
+    'from_agent.with_meta' => 'Agent :number',
+
+    // ----------[ Mcp ]----------
+
+    'mcp.tools.create.account.description' => 'The id of the account the agent runs on.',
+    'mcp.tools.create.description' => 'Makes an existing actor an agent, with a name and the next agent number.',
+    'mcp.tools.create.driver.description' => 'The driver the agent runs on, such as claude.stream-json.',
+    'mcp.tools.create.effort.description' => 'The effort the agent runs at, such as medium.',
+    'mcp.tools.create.model.description' => 'The model the agent runs, such as sonnet.',
+    'mcp.tools.create.name.description' => 'The agent\'s name.',
+    'mcp.tools.create.participant.description' => 'The id of the actor that becomes the agent.',
+    'mcp.tools.delete.agent.description' => 'The id of the agent.',
+    'mcp.tools.delete.description' => 'Deletes an agent; its actor stays.',
+    'mcp.tools.start_wait.command.description' => 'The command as you wrote it, such as nohup npm test; its redirections may be left out.',
+    'mcp.tools.start_wait.description' => 'Says you wait for a command you started detached in the shell, such as nohup npm test > /tmp/test.log 2>&1 &, so you may end your turn while you hold a started task. The journal wakes you when the command ends. Start it with the shell, not as a background task of your own program.',
+    'mcp.tools.start_wait.title.description' => 'A few words on what it does, such as the test suite.',
+    'mcp.tools.update.agent.description' => 'The id of the agent.',
+    'mcp.tools.update.description' => 'Changes an agent\'s name.',
+    'mcp.tools.update.name.description' => 'The agent\'s new name.',
+
+    // ----------[ Messages ]----------
+
+    'messages.linked_record.line_of' => 'This chat is about :value.',
+    'messages.takeover_text.opening' => 'You worked with another program until now, so this session does not hold what was said last in this chat. You wrote the lines under your own name yourself. Go on from here:',
+    'messages.text.attachment_of.get_or_else' => ':heading (:mime_type): open it from there.',
+    'messages.text.attachment_of.heading' => 'Attached file :upload, at :path',
+
+    // ----------[ Navigation ]----------
+
+    'navigation.label.accounts' => 'Accounts',
+    'navigation.label.agents' => 'Agents',
+
+    // ----------[ Pages ]----------
+
+    'pages.setups.accounts.another_label' => 'Connect another account',
+    'pages.setups.accounts.build_connected_layout.line' => 'Agents on the server use your account.',
+    'pages.setups.accounts.build_connected_layout.title' => 'Account connected',
+    'pages.setups.accounts.connected_state' => 'signed in',
+    'pages.setups.accounts.continue_label' => 'Continue',
+    'pages.setups.accounts.line' => 'Optional. Lets agents run on the server while your machine is off.',
+    'pages.setups.accounts.skip_label' => 'Skip for now',
+    'pages.setups.accounts.title' => 'Connect an account',
+
+    // ----------[ Refused ]----------
+
+    'refused.actor_already_used' => 'Actor :actor_id is an agent already.',
+    'refused.command_not_running' => 'No command of yours that reads ":command" is running. Name one command of the line exactly as you wrote it.',
+    'refused.subject_without_inbox' => 'A turn about an inbox names the inbox.',
+
+    // ----------[ Resource ]----------
+
+    'resource.action_notice' => ':name saved.',
+
+    // ----------[ Settings ]----------
+
+    'settings.label' => 'Tool uses an agent may make before it classifies a shell command the journal could not',
+
+    // ----------[ States ]----------
+
+    'states.messages_root.at_a_stop' => 'A new message came in. Work on it before you stop. The user gets what you just wrote, so do not repeat it.',
+    'states.messages_root.while_working' => 'A new message came in while you work. Take it into account from here on and cover it in your reply.',
+    'states.root.stopped' => 'Your turn was stopped. Stop working now and wait for the next message.',
+    'states.shell_line.on_tool_finished.text' => 'The journal could not classify the command `:text`. Classify it with :tool (the command as shown here and every action it takes) within your next :limit tool uses.',
+    'states.shell_line.refusal' => 'Classify these shell commands with :tool first, each as shown: :commands.',
+    'states.waiting.notice' => 'The command you waited for, :title (:command), ended with exit code :exit_code. Read its output and carry on.',
+
+    // ----------[ Title ]----------
+
+    'title' => 'Agents',
+];

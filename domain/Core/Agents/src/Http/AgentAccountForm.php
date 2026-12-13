@@ -19,11 +19,6 @@ use Illuminate\Support\Collection;
  */
 final readonly class AgentAccountForm
 {
-    /**
-     * The label of the action that opens the form, and the title of the form.
-     */
-    public const string LABEL = 'Change program';
-
     private const string ACCOUNT = 'account';
 
     /**
@@ -40,7 +35,7 @@ final readonly class AgentAccountForm
         $form = new self($agent, $accounts);
         $url = ReaderActionAddress::of(SwitchAgentAccountCommand::class, $agent->id);
 
-        return CreationFormData::of('agents.account', self::LABEL, $form->fields(), self::LABEL, $url);
+        return CreationFormData::of('agents.account', __('agents.account_form.label'), $form->fields(), __('agents.account_form.label'), $url);
     }
 
     /**
@@ -56,9 +51,9 @@ final readonly class AgentAccountForm
         $effort = (string) $this->agent->effort->key();
 
         return [
-            CreationFieldData::choice(self::ACCOUNT, 'Account', $this->accountOptions(), $this->agent->account_id),
-            CreationFieldData::choice('model', 'Model', $models, $model, self::ACCOUNT),
-            CreationFieldData::choice('effort', 'Effort', $efforts, $effort, self::ACCOUNT),
+            CreationFieldData::choice(self::ACCOUNT, __('agents.account_form.fields.label.account'), $this->accountOptions(), $this->agent->account_id),
+            CreationFieldData::choice('model', __('agents.account_form.fields.label.model'), $models, $model, self::ACCOUNT),
+            CreationFieldData::choice('effort', __('agents.account_form.fields.label.effort'), $efforts, $effort, self::ACCOUNT),
         ];
     }
 

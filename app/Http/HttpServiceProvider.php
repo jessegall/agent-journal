@@ -13,6 +13,7 @@ use App\Http\Live\RecordChangeBroadcaster;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\RecordCards\RecordCardRegistry;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Contracts\View\Factory;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Routing\Router;
@@ -44,7 +45,10 @@ final class HttpServiceProvider extends ServiceProvider
         DomainRegistry $domains,
         ChildPageRegistry $childPages,
         RecordCardRegistry $cards,
+        Factory $views,
     ): void {
+        $views->addNamespace('wayfinder', resource_path('views/vendor/wayfinder'));
+
         $events->listen(BusMessage::class, RecordChangeBroadcaster::class);
 
         $this->registerChildPages($domains, $childPages);

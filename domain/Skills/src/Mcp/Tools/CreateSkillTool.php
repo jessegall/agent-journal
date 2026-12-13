@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Creates a skill with the next skill number.')]
+#[Description('skills.mcp.tools.create.description.creates_a_skill')]
 final class CreateSkillTool extends CommandTool
 {
     protected string $name = 'skills_create';
@@ -24,10 +24,10 @@ final class CreateSkillTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'name' => $schema->string()->description('The skill\'s short name.')->required(),
-            'description' => $schema->string()->description('When to read it, in one line.')->required(),
-            'body' => $schema->string()->description('The instructions, in Markdown.')->required(),
-            'required' => $schema->boolean()->description('Whether every agent must read it before it uses its writing tools.'),
+            'name' => $schema->string()->description(__('skills.mcp.tools.create.name.description'))->required(),
+            'description' => $schema->string()->description(__('skills.mcp.tools.create.description.when_to_read'))->required(),
+            'body' => $schema->string()->description(__('skills.mcp.tools.create.body.description'))->required(),
+            'required' => $schema->boolean()->description(__('skills.mcp.tools.create.required.description')),
         ];
     }
 }

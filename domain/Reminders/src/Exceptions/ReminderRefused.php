@@ -16,6 +16,6 @@ final class ReminderRefused extends DomainRefusal
      */
     public static function ended(int $number, string $status): self
     {
-        return new self('reminder.ended', "Reminder {$number} has ended; it cannot move to {$status}.");
+        return new self('reminder.ended', __('reminders.refused.ended', ['number' => $number, 'status' => $status]));
     }
 }

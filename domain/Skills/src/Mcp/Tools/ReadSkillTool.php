@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Opens a skill and gives back its instructions, which records you as its reader.')]
+#[Description('skills.mcp.tools.read.description')]
 final class ReadSkillTool extends CommandTool
 {
     protected string $name = 'skills_read';
@@ -24,7 +24,7 @@ final class ReadSkillTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'skill' => $schema->string()->description('The id of the skill.')->required(),
+            'skill' => $schema->string()->description(__('skills.mcp.tools.read.skill.description'))->required(),
         ];
     }
 }

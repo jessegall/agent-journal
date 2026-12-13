@@ -11,7 +11,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Writes a message in an inbox.')]
+#[Description('inboxes.mcp.tools.create_message.description')]
 final class CreateMessageTool extends CommandTool implements LabelledTool
 {
     protected string $name = 'messages_create';
@@ -21,15 +21,15 @@ final class CreateMessageTool extends CommandTool implements LabelledTool
     #[Override]
     public function label(): string
     {
-        return 'Wrote a message';
+        return __('inboxes.mcp.tools.create_message.label');
     }
 
     #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [
-            'inbox' => $schema->string()->description('The id of the inbox.')->required(),
-            'body' => $schema->string()->description('The text of the message.')->required(),
+            'inbox' => $schema->string()->description(__('inboxes.mcp.tools.create_message.inbox.description'))->required(),
+            'body' => $schema->string()->description(__('inboxes.mcp.tools.create_message.body.description'))->required(),
         ];
     }
 }

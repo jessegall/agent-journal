@@ -2,6 +2,7 @@
 import Chip from "@components/display/Chip.vue";
 import Icon from "@components/icon/Icon.vue";
 import IconButton from "@components/button/IconButton.vue";
+import { translate } from "@shared/translate";
 
 /**
  * The files a message takes along, each with a button that leaves it out.
@@ -17,7 +18,7 @@ const emit = defineEmits<{
     removeFile: [index: number];
 }>();
 
-const REMOVE_FILE_LABEL = "Remove the file";
+const REMOVE_FILE_LABEL = translate("chat.frontend.form.composer_files.remove_the_file");
 </script>
 
 <template>

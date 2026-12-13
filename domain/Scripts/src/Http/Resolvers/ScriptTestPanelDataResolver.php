@@ -45,10 +45,10 @@ final readonly class ScriptTestPanelDataResolver implements PageResolver
 
         return ScriptTestPanelData::from([
             'runId' => $run->id,
-            'title' => "Test run {$run->number}",
+            'title' => __('scripts.test_panel.panel_of.title', ['number' => $run->number]),
             'line' => $this->lineOf($run),
-            'passedLabel' => "{$passed} passed",
-            'failedLabel' => $failed === 0 ? '' : "{$failed} failed",
+            'passedLabel' => __('scripts.test_panel.panel_of.passed_label', ['passed' => $passed]),
+            'failedLabel' => $failed === 0 ? '' : __('scripts.test_panel.panel_of.failed_label', ['failed' => $failed]),
             'runs' => $run->root->testRuns()->newestFirst()->limit(self::RUNS_LIMIT)->get()->all(),
             'items' => $run->results->items(),
             'repeatHref' => route('scripts.test-runs.store', ['script' => $run->script_id, 'testRun' => $run->id]),
@@ -61,8 +61,8 @@ final readonly class ScriptTestPanelDataResolver implements PageResolver
     private function lineOf(ScriptTestRun $run): string
     {
         $name = $this->names->namesOf([$run->actor_id])[$run->actor_id] ?? 'Someone';
-        $copy = $run->source === $run->root->workingCopy() ? 'the script as it is now' : 'an earlier version of the script';
+        $copy = $run->source === $run->root->workingCopy() ? __('scripts.test_panel.line_of.copy.the_script_as') : __('scripts.test_panel.line_of.copy.an_earlier_version');
 
-        return "Run by {$name} on {$copy}";
+        return __('scripts.test_panel.line_of', ['name' => $name, 'copy' => $copy]);
     }
 }

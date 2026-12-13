@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Changes an inbox\'s label.')]
+#[Description('inboxes.mcp.tools.update_inbox.description')]
 final class UpdateInboxTool extends CommandTool
 {
     protected string $name = 'inboxes_update';
@@ -24,8 +24,8 @@ final class UpdateInboxTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'inbox' => $schema->string()->description('The id of the inbox.')->required(),
-            'label' => $schema->string()->description('The inbox\'s label.')->required(),
+            'inbox' => $schema->string()->description(__('inboxes.mcp.tools.update_inbox.inbox.description'))->required(),
+            'label' => $schema->string()->description(__('inboxes.mcp.tools.update_inbox.label.description'))->required(),
         ];
     }
 }

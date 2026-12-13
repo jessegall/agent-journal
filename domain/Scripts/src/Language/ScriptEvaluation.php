@@ -54,7 +54,7 @@ final readonly class ScriptEvaluation
      */
     public function refusalOf(string $conditionText): StateResponse
     {
-        return StateResponse::deny("Required: {$conditionText}");
+        return StateResponse::deny(__('scripts.language.evaluation.refusal_of.reason', ['condition_text' => $conditionText]));
     }
 
     /**
@@ -66,7 +66,7 @@ final readonly class ScriptEvaluation
     public function commandOf(string $class, array $values): Command|ContextLine
     {
         if (! Reflector::isStrictSubtype($class, Command::class)) {
-            return $this->failureOf($class, "No command {$class} exists.");
+            return $this->failureOf($class, __('scripts.language.evaluation.command_of.failure_of', ['class' => $class]));
         }
 
         try {
@@ -81,7 +81,10 @@ final readonly class ScriptEvaluation
      */
     private function failureOf(string $class, string $reason): ContextLine
     {
-        return new ContextLine("The script could not dispatch {$class}: {$reason}");
+        return new ContextLine(__('scripts.language.evaluation.failure_of.text', [
+            'class' => $class,
+            'reason' => $reason,
+        ]));
     }
 
     /**

@@ -16,7 +16,10 @@ final class DriverSettingRefused extends DomainRefusal
      */
     public static function modelUnknown(string $provider, string $model): self
     {
-        return new self('driver.model_unknown', "The {$provider} provider runs no model named {$model}.", 'model');
+        return new self('driver.model_unknown', __('core.engine.drivers.accounts.setting_refused.model_unknown', [
+            'provider' => $provider,
+            'model' => $model,
+        ]), 'model');
     }
 
     /**
@@ -24,6 +27,9 @@ final class DriverSettingRefused extends DomainRefusal
      */
     public static function effortUnknown(string $provider, string $effort): self
     {
-        return new self('driver.effort_unknown', "The {$provider} provider has no effort named {$effort}.", 'effort');
+        return new self('driver.effort_unknown', __('core.engine.drivers.accounts.setting_refused.effort_unknown', [
+            'provider' => $provider,
+            'effort' => $effort,
+        ]), 'effort');
     }
 }

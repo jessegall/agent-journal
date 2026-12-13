@@ -23,9 +23,6 @@ final readonly class TakeoverTextWriter
      */
     private const int LIMIT = 40;
 
-    private const string OPENING = 'You worked with another program until now, so this session does not hold what was '
-        .'said last in this chat. You wrote the lines under your own name yourself. Go on from here:';
-
     public function __construct(
         private AgentSessionReader $sessions,
         private InboxesApi $inboxes,
@@ -76,6 +73,6 @@ final readonly class TakeoverTextWriter
             static fn (Message $message): string => "{$names[$message->actor_id]}: {$message->body}",
         );
 
-        return implode("\n\n", [self::OPENING, ...$lines->all()]);
+        return implode("\n\n", [__('agents.messages.takeover_text.opening'), ...$lines->all()]);
     }
 }

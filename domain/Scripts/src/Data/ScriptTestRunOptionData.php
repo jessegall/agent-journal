@@ -26,6 +26,6 @@ final class ScriptTestRunOptionData extends JournalData
      */
     public static function fromTestRun(ScriptTestRun $run): self
     {
-        return new self($run->id, "Run {$run->number}");
+        return new self($run->id, __('scripts.test_run_option.from_test_run.label', ['number' => $run->number]));
     }
 }

@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectLinkController.php:33
 * @route '/projects/{project}/link'
 */
 const CreateProjectLinkController = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +15,6 @@ CreateProjectLinkController.definition = {
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectLinkController.php:33
 * @route '/projects/{project}/link'
 */
 CreateProjectLinkController.url = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +41,6 @@ CreateProjectLinkController.url = (args: { project: string | number } | [project
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectLinkController.php:33
 * @route '/projects/{project}/link'
 */
 CreateProjectLinkController.post = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

@@ -2,7 +2,6 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../
 import confirm from './confirm'
 /**
 * @see \Laravel\Fortify\Http\Controllers\ConfirmedPasswordStatusController::confirmation
-* @see vendor/laravel/fortify/src/Http/Controllers/ConfirmedPasswordStatusController.php:17
 * @route '/user/confirmed-password-status'
 */
 export const confirmation = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -17,7 +16,6 @@ confirmation.definition = {
 
 /**
 * @see \Laravel\Fortify\Http\Controllers\ConfirmedPasswordStatusController::confirmation
-* @see vendor/laravel/fortify/src/Http/Controllers/ConfirmedPasswordStatusController.php:17
 * @route '/user/confirmed-password-status'
 */
 confirmation.url = (options?: RouteQueryOptions) => {
@@ -26,7 +24,6 @@ confirmation.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Laravel\Fortify\Http\Controllers\ConfirmedPasswordStatusController::confirmation
-* @see vendor/laravel/fortify/src/Http/Controllers/ConfirmedPasswordStatusController.php:17
 * @route '/user/confirmed-password-status'
 */
 confirmation.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -36,7 +33,6 @@ confirmation.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Laravel\Fortify\Http\Controllers\ConfirmedPasswordStatusController::confirmation
-* @see vendor/laravel/fortify/src/Http/Controllers/ConfirmedPasswordStatusController.php:17
 * @route '/user/confirmed-password-status'
 */
 confirmation.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

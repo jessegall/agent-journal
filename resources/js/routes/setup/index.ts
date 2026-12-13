@@ -6,7 +6,6 @@ import scan195c99 from './scan'
 import accountsDb024e from './accounts'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/accounts'
 */
 export const accounts = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -21,7 +20,6 @@ accounts.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/accounts'
 */
 accounts.url = (options?: RouteQueryOptions) => {
@@ -30,7 +28,6 @@ accounts.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/accounts'
 */
 accounts.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -40,7 +37,6 @@ accounts.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/accounts'
 */
 accounts.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -50,7 +46,6 @@ accounts.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/connect'
 */
 export const connect = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -65,7 +60,6 @@ connect.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/connect'
 */
 connect.url = (options?: RouteQueryOptions) => {
@@ -74,7 +68,6 @@ connect.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/connect'
 */
 connect.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -84,7 +77,6 @@ connect.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/connect'
 */
 connect.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -94,7 +86,6 @@ connect.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/connected'
 */
 export const connected = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -109,7 +100,6 @@ connected.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/connected'
 */
 connected.url = (options?: RouteQueryOptions) => {
@@ -118,7 +108,6 @@ connected.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/connected'
 */
 connected.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -128,7 +117,6 @@ connected.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/connected'
 */
 connected.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -138,7 +126,6 @@ connected.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/ready'
 */
 export const ready = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -153,7 +140,6 @@ ready.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/ready'
 */
 ready.url = (options?: RouteQueryOptions) => {
@@ -162,7 +148,6 @@ ready.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/ready'
 */
 ready.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -172,7 +157,6 @@ ready.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/ready'
 */
 ready.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -182,7 +166,6 @@ ready.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/name'
 */
 export const name = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -197,7 +180,6 @@ name.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/name'
 */
 name.url = (options?: RouteQueryOptions) => {
@@ -206,7 +188,6 @@ name.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/name'
 */
 name.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -216,7 +197,6 @@ name.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/name'
 */
 name.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -226,7 +206,6 @@ name.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/email'
 */
 export const email = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -241,7 +220,6 @@ email.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/email'
 */
 email.url = (options?: RouteQueryOptions) => {
@@ -250,7 +228,6 @@ email.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/email'
 */
 email.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -260,7 +237,6 @@ email.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/email'
 */
 email.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -270,7 +246,6 @@ email.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/password'
 */
 export const password = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -285,7 +260,6 @@ password.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/password'
 */
 password.url = (options?: RouteQueryOptions) => {
@@ -294,7 +268,6 @@ password.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/password'
 */
 password.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -304,7 +277,6 @@ password.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/password'
 */
 password.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -314,7 +286,6 @@ password.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
-* @see app/Http/Controllers/Setup/CreateFirstUserController.php:32
 * @route '/setup'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -329,7 +300,6 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
-* @see app/Http/Controllers/Setup/CreateFirstUserController.php:32
 * @route '/setup'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -338,7 +308,6 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
-* @see app/Http/Controllers/Setup/CreateFirstUserController.php:32
 * @route '/setup'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -348,7 +317,6 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/security'
 */
 export const security = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -363,7 +331,6 @@ security.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/security'
 */
 security.url = (options?: RouteQueryOptions) => {
@@ -372,7 +339,6 @@ security.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/security'
 */
 security.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -382,7 +348,6 @@ security.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/security'
 */
 security.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -392,7 +357,6 @@ security.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/scan'
 */
 export const scan = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -407,7 +371,6 @@ scan.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/scan'
 */
 scan.url = (options?: RouteQueryOptions) => {
@@ -416,7 +379,6 @@ scan.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/scan'
 */
 scan.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -426,7 +388,6 @@ scan.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/scan'
 */
 scan.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -436,7 +397,6 @@ scan.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/codes'
 */
 export const codes = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -451,7 +411,6 @@ codes.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/codes'
 */
 codes.url = (options?: RouteQueryOptions) => {
@@ -460,7 +419,6 @@ codes.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/codes'
 */
 codes.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -470,7 +428,6 @@ codes.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/codes'
 */
 codes.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -480,7 +437,6 @@ codes.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/done'
 */
 export const done = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -495,7 +451,6 @@ done.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/done'
 */
 done.url = (options?: RouteQueryOptions) => {
@@ -504,7 +459,6 @@ done.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/done'
 */
 done.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -514,7 +468,6 @@ done.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/done'
 */
 done.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

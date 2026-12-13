@@ -13,7 +13,7 @@ final class ScriptSyntaxError extends RuntimeException
 {
     private function __construct(public readonly int $scriptLine, public readonly string $reason)
     {
-        parent::__construct("Line {$scriptLine}: {$reason}");
+        parent::__construct(__('scripts.language.syntax_error', ['script_line' => $scriptLine, 'reason' => $reason]));
     }
 
     /**

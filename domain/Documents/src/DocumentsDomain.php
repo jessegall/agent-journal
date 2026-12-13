@@ -105,7 +105,7 @@ final readonly class DocumentsDomain implements Domain
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('documents.index', 'Documents', Icon::Documents));
+        return Navigation::of(new NavigationItem('documents.index', __('documents.navigation.label'), Icon::Documents));
     }
 
     #[Override]

@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Starts a command that keeps running while you go on, such as a server, a build or a long test run. It answers at once with the id of the process: read what it prints with processes_read, wait for its end with agents_await and stop it with processes_stop.')]
+#[Description('core.mcp.tools.start_process.description')]
 final class StartProcessTool extends CommandTool
 {
     protected string $name = 'processes_start';
@@ -24,9 +24,9 @@ final class StartProcessTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'name' => $schema->string()->description('A few words on what it is, such as frontend test suite.')->required(),
+            'name' => $schema->string()->description(__('core.mcp.tools.start_process.name.description'))->required(),
             'command' => $schema->string()
-                ->description('The command as you would write it in the shell. It starts in your working folder.')
+                ->description(__('core.mcp.tools.start_process.command.description'))
                 ->required(),
         ];
     }

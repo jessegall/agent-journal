@@ -27,9 +27,9 @@ enum ShellLimit: int
     public function reason(): string
     {
         return match ($this) {
-            self::SourceBytes => "The line is longer than {$this->value} bytes.",
-            self::Segments => "The line holds more than {$this->value} segments.",
-            self::Depth => "The line nests past a depth of {$this->value}.",
+            self::SourceBytes => __('core.engine.shell.parsing.limit.reason.the_line_is', ['value' => $this->value]),
+            self::Segments => __('core.engine.shell.parsing.limit.reason.the_line_holds', ['value' => $this->value]),
+            self::Depth => __('core.engine.shell.parsing.limit.reason.the_line_nests', ['value' => $this->value]),
         };
     }
 }

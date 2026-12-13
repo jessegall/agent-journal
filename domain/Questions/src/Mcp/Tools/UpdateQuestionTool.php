@@ -11,7 +11,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Changes a question; what is left out stays.')]
+#[Description('questions.mcp.tools.update.description')]
 final class UpdateQuestionTool extends CommandTool
 {
     protected string $name = 'questions_update';
@@ -25,10 +25,10 @@ final class UpdateQuestionTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'question' => $schema->string()->description('The id of the question.')->required(),
-            'title' => $schema->string()->description('The decision, in a short line.'),
-            'context' => $schema->string()->description('What is decided, why it came up and what each option means.'),
-            'status' => $schema->string()->enum(QuestionStatus::class)->description('The new status.'),
+            'question' => $schema->string()->description(__('questions.mcp.tools.update.question.description'))->required(),
+            'title' => $schema->string()->description(__('questions.mcp.tools.update.title.description')),
+            'context' => $schema->string()->description(__('questions.mcp.tools.update.context.description')),
+            'status' => $schema->string()->enum(QuestionStatus::class)->description(__('questions.mcp.tools.update.status.description')),
         ];
     }
 }

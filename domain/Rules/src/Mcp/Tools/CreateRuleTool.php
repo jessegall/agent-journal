@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Creates a rule with the next rule number.')]
+#[Description('rules.mcp.tools.create.description')]
 final class CreateRuleTool extends CommandTool
 {
     protected string $name = 'rules_create';
@@ -24,7 +24,7 @@ final class CreateRuleTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'text' => $schema->string()->description('The instruction, in plain words.')->required(),
+            'text' => $schema->string()->description(__('rules.mcp.tools.create.text.description'))->required(),
         ];
     }
 }

@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Deletes a task with its log.')]
+#[Description('tasks.mcp.tools.delete.description')]
 final class DeleteTaskTool extends CommandTool
 {
     protected string $name = 'tasks_delete';
@@ -24,7 +24,7 @@ final class DeleteTaskTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'task' => $schema->string()->description('The id of the task.')->required(),
+            'task' => $schema->string()->description(__('tasks.mcp.tools.delete.task.description'))->required(),
         ];
     }
 }

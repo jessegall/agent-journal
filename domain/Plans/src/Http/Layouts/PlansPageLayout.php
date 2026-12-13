@@ -21,7 +21,7 @@ abstract class PlansPageLayout extends ListPageLayout
     #[Override]
     final protected function title(): string
     {
-        return 'Plans';
+        return __('plans.title');
     }
 
     #[Override]
@@ -35,8 +35,8 @@ abstract class PlansPageLayout extends ListPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::Flag,
-            'title' => 'No plans yet',
-            'text' => 'A plan puts tasks in order, step by step toward one goal.',
+            'title' => __('plans.empty_notice.title'),
+            'text' => __('plans.empty_notice.text'),
         ]);
     }
 

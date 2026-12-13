@@ -30,7 +30,7 @@ final readonly class CommandParser
             }
         }
 
-        $cursor->refuse('A command is missing here.');
+        $cursor->refuse(__('core.engine.shell.parsing.grammar.parsers.command.parse.refuse'));
     }
 
     /**

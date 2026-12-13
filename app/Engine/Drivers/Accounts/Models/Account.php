@@ -45,8 +45,6 @@ use PhpOption\Some;
 #[Table('accounts')]
 final class Account extends RootModel
 {
-    private const string LOCAL_LABEL_PREFIX = 'Local ';
-
     /**
      * {@inheritDoc}
      */
@@ -91,7 +89,7 @@ final class Account extends RootModel
         $account->id = $id;
         $account->provider = $provider;
         $account->actor_id = new Some($actor->getKey());
-        $account->label = self::LOCAL_LABEL_PREFIX.$provider->label();
+        $account->label = __('core.engine.drivers.accounts.local_label_prefix').$provider->label();
 
         $account->save();
 
@@ -181,7 +179,7 @@ final class Account extends RootModel
      */
     private static function nextDefaultLabel(AccountProvider $provider): string
     {
-        $label = $provider->label().' account';
+        $label = __('core.engine.drivers.accounts.next_default_label.label', ['label' => $provider->label()]);
         $taken = self::query()->labelledLike($label)->count();
 
         if ($taken === 0) {

@@ -122,7 +122,7 @@ final readonly class ScriptsDomain implements Domain
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('scripts.index', 'Scripts', Icon::Command));
+        return Navigation::of(new NavigationItem('scripts.index', __('scripts.navigation.label'), Icon::Command));
     }
 
     #[Override]

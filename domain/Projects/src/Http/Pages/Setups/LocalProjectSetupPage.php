@@ -13,7 +13,6 @@ use Inertia\LiveProp;
 use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
-use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -26,40 +25,58 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class LocalProjectSetupPage extends SetupStepPageLayout
 {
     /**
-     * @var list<string>
-     */
-    #[Hidden]
-    public array $stepLines = [
-        "Agents run in your project's folder.",
-        'They use your Claude Code or Codex login.',
-        'Your machine must be on while they work.',
-    ];
-
-    /**
      * What the user should know before running the command, in order.
      *
      * @var ClosureLazy|list<string>
      */
     #[Computed]
     public ClosureLazy|array $steps {
-        get => Lazy::closure(fn (): array => $this->stepLines);
+        get => Lazy::closure(static fn (): array => [
+            __('projects.pages.setups.local.step_lines.agents_run_in'),
+            __('projects.pages.setups.local.step_lines.they_use_your'),
+            __('projects.pages.setups.local.step_lines.your_machine_must'),
+        ]);
     }
 
-    public string $continueLabel = 'Continue';
+    #[Computed]
+    public string $continueLabel {
+        get => __('projects.pages.setups.local.continue_label');
+    }
 
-    public string $commandLine = "Run this in your project's folder:";
+    #[Computed]
+    public string $commandLine {
+        get => __('projects.pages.setups.local.command_line');
+    }
 
-    public string $showLabel = 'Show';
+    #[Computed]
+    public string $showLabel {
+        get => __('projects.pages.setups.local.show_label');
+    }
 
-    public string $copyLabel = 'Copy';
+    #[Computed]
+    public string $copyLabel {
+        get => __('projects.pages.setups.local.copy_label');
+    }
 
-    public string $copiedLabel = 'Copied';
+    #[Computed]
+    public string $copiedLabel {
+        get => __('projects.pages.setups.local.copied_label');
+    }
 
-    public string $waitingLabel = 'Waiting for you to run the command';
+    #[Computed]
+    public string $waitingLabel {
+        get => __('projects.pages.setups.local.waiting_label');
+    }
 
-    public string $bridgeNote = 'Turn on the system bridge in the installer to let the journal show your folders here.';
+    #[Computed]
+    public string $bridgeNote {
+        get => __('projects.pages.setups.local.bridge_note');
+    }
 
-    public string $expiresLabel = 'Expires at';
+    #[Computed]
+    public string $expiresLabel {
+        get => __('projects.pages.setups.local.expires_label');
+    }
 
     /**
      * The command that links the folder it runs in.
@@ -108,7 +125,7 @@ final class LocalProjectSetupPage extends SetupStepPageLayout
     #[Override]
     protected function title(): string
     {
-        return 'Local project';
+        return __('projects.pages.setups.local.title');
     }
 
     /**
@@ -117,7 +134,7 @@ final class LocalProjectSetupPage extends SetupStepPageLayout
     #[Override]
     protected function line(): string
     {
-        return 'Runs on your machine. Nothing is copied.';
+        return __('projects.pages.setups.local.line');
     }
 
     /**

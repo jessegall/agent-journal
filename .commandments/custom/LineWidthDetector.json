@@ -57,7 +57,15 @@
             [
                 "matchesText",
                 "$n.file.path",
-                "(^|/)(app|domain(?!/(Core/)?[^/]+/lang/)|tests|\\.commandments/custom/samples)/"
+                "(^|/)(app|domain|tests|\\.commandments/custom/samples)/"
+            ],
+            [
+                "not",
+                [
+                    "matchesText",
+                    "$n.file.path",
+                    "(^|/)domain/(Core/)?[^/]+/lang/"
+                ]
             ],
             [
                 "not",

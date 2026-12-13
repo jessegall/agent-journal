@@ -247,6 +247,7 @@ use Tests\Architecture\Validators\Wording\NameGrammarValidator;
 use Tests\Architecture\Validators\Wording\OldCodeWordsValidator;
 use Tests\Architecture\Validators\Wording\ParameterCommentScan;
 use Tests\Architecture\Validators\Wording\PhpNamesValidator;
+use Tests\Architecture\Validators\Wording\RawTextValidator;
 use Tests\Architecture\Validators\Wording\RelationScopeNameScan;
 use Tests\Architecture\Validators\Wording\RemovedAuthorizationNameValidator;
 use Tests\Architecture\Validators\Wording\RepositoryNameScan;
@@ -255,6 +256,7 @@ use Tests\Architecture\Validators\Wording\ScriptCommentValidator;
 use Tests\Architecture\Validators\Wording\ServiceNamesValidator;
 use Tests\Architecture\Validators\Wording\SharedPrefixNamesValidator;
 use Tests\Architecture\Validators\Wording\SingleImplementationValidator;
+use Tests\Architecture\Validators\Wording\TranslationKeyValidator;
 use Tests\Architecture\Validators\Wording\UserWordValidator;
 use Tests\Architecture\Validators\Wording\VerbNamedTypeScan;
 use Tests\Architecture\Validators\Wording\WrappedTextKeyScan;
@@ -472,6 +474,8 @@ final class CodeValidatorRegistry
         DriverKeyValidator::class,
         HookAttributeValidator::class,
         LanguageFileValidator::class,
+        RawTextValidator::class,
+        TranslationKeyValidator::class,
         NameGrammarValidator::class,
         ImportAliasValidator::class,
         UnusedParameterValidator::class,

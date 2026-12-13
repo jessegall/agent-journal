@@ -21,7 +21,7 @@ final class SkillReaderData extends RecordReaderData
         $toggle = SkillRequirement::of($skill->is_required);
 
         return self::titled($skill->name)
-            ->withMeta("Skill {$skill->number}")
+            ->withMeta(__('skills.from_skill.with_meta', ['number' => $skill->number]))
             ->withSubtitle($skill->description)
             ->withState($toggle->stateLabel(), $toggle->tone())
             ->withMarkdownBody($skill->body);

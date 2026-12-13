@@ -16,8 +16,6 @@ use Laravel\Fortify\Fortify;
 
 final readonly class ConfirmSignInCodeController
 {
-    private const string WRONG_CODE = "That code didn't work. Please try again.";
-
     public function __construct(
         private StatefulGuard $guard,
         private TwoFactorAuthenticationProvider $provider,
@@ -79,7 +77,7 @@ final readonly class ConfirmSignInCodeController
         $isAppCode = $request->code() !== '' && $this->provider->verify($secret, $request->code());
 
         if (! $isAppCode) {
-            throw ValidationException::withMessages(['code' => self::WRONG_CODE]);
+            throw ValidationException::withMessages(['code' => __('core.controllers.sign_in.confirm_code.wrong_code')]);
         }
     }
 }

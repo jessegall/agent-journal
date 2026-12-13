@@ -54,13 +54,13 @@ final class GithubSetupPage extends SetupStepPageLayout
     #[Override]
     protected function title(): string
     {
-        return 'Connect to GitHub';
+        return __('integrations.pages.setups.github.title');
     }
 
     #[Override]
     protected function line(): string
     {
-        return 'Choose how to connect.';
+        return __('integrations.pages.setups.github.line');
     }
 
     #[Override]
@@ -76,14 +76,14 @@ final class GithubSetupPage extends SetupStepPageLayout
             SetupOptionData::from([
                 'choice' => self::COMMAND,
                 'icon' => Icon::Terminal,
-                'title' => 'GitHub CLI on your machine',
-                'line' => 'Run one command on your machine.',
+                'title' => __('integrations.pages.setups.github.options.title.github_cli_on'),
+                'line' => __('integrations.pages.setups.github.options.line.run_one_command'),
             ]),
             SetupOptionData::from([
                 'choice' => self::TOKEN,
                 'icon' => Icon::Github,
-                'title' => 'Personal access token',
-                'line' => 'Paste a token from GitHub.',
+                'title' => __('integrations.pages.setups.github.options.title.personal_access_token'),
+                'line' => __('integrations.pages.setups.github.options.line.paste_a_token'),
             ]),
         ];
     }

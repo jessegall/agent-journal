@@ -35,7 +35,7 @@ final class RuleResource extends JournalResource implements ActionNotice, Create
     #[Override]
     public function createdNotice(): string
     {
-        return "Rule {$this->number} created.";
+        return __('rules.resource.created_notice', ['number' => $this->number]);
     }
 
     /**
@@ -44,6 +44,6 @@ final class RuleResource extends JournalResource implements ActionNotice, Create
     #[Override]
     public function actionNotice(): string
     {
-        return "Rule {$this->number}: {$this->status->label()}.";
+        return __('rules.resource.action_notice', ['number' => $this->number, 'label' => $this->status->label()]);
     }
 }

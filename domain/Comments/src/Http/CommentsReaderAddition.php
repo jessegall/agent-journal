@@ -22,11 +22,6 @@ use Override;
  */
 final readonly class CommentsReaderAddition implements ReaderAddition
 {
-    /**
-     * The word on the reader's Comment button.
-     */
-    public const string COMMENT_LABEL = 'Comment';
-
     private const string SECTION = 'Comments';
 
     /**
@@ -49,7 +44,7 @@ final readonly class CommentsReaderAddition implements ReaderAddition
     {
         $lines = self::linesOn($record);
         $form = self::formFor($record);
-        $withAction = $reader->withSecondaryFormAction(self::COMMENT_LABEL, $form);
+        $withAction = $reader->withSecondaryFormAction(__('comments.reader_addition.comment_label'), $form);
 
         if ($lines === []) {
             return $withAction;
@@ -78,8 +73,8 @@ final readonly class CommentsReaderAddition implements ReaderAddition
     {
         $url = ReaderActionAddress::withoutRecord(CreateCommentCommand::class, ['record' => $record]);
 
-        $fields = [CreationFieldData::multiline('text', self::COMMENT_LABEL, 'What you want to say')];
+        $fields = [CreationFieldData::multiline('text', __('comments.reader_addition.comment_label'), __('comments.reader_addition.form_for.placeholder'))];
 
-        return CreationFormData::of('comments.create', self::COMMENT_LABEL, $fields, self::COMMENT_LABEL, $url);
+        return CreationFormData::of('comments.create', __('comments.reader_addition.comment_label'), $fields, __('comments.reader_addition.comment_label'), $url);
     }
 }

@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/projects'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +15,6 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/projects'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +23,6 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/projects'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +32,6 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/projects'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +41,6 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/projects/{project}'
 */
 export const show = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -60,7 +55,6 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/projects/{project}'
 */
 show.url = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -87,7 +81,6 @@ show.url = (args: { project: string | number } | [project: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/projects/{project}'
 */
 show.get = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +90,6 @@ show.get = (args: { project: string | number } | [project: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/projects/{project}'
 */
 show.head = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -107,7 +99,6 @@ show.head = (args: { project: string | number } | [project: string | number ] | 
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectLinkController.php:33
 * @route '/projects/{project}/link'
 */
 export const link = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -122,7 +113,6 @@ link.definition = {
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectLinkController.php:33
 * @route '/projects/{project}/link'
 */
 link.url = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -149,7 +139,6 @@ link.url = (args: { project: string | number } | [project: string | number ] | s
 
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/CreateProjectLinkController.php:33
 * @route '/projects/{project}/link'
 */
 link.post = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -159,7 +148,6 @@ link.post = (args: { project: string | number } | [project: string | number ] | 
 
 /**
 * @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
-* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:32
 * @route '/projects/link/{code}.sh'
 */
 export const linkScript = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -174,7 +162,6 @@ linkScript.definition = {
 
 /**
 * @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
-* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:32
 * @route '/projects/link/{code}.sh'
 */
 linkScript.url = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -201,7 +188,6 @@ linkScript.url = (args: { code: string | number } | [code: string | number ] | s
 
 /**
 * @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
-* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:32
 * @route '/projects/link/{code}.sh'
 */
 linkScript.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -211,7 +197,6 @@ linkScript.get = (args: { code: string | number } | [code: string | number ] | s
 
 /**
 * @see \Domain\Projects\Http\Controllers\ShowProjectLinkScriptController::__invoke
-* @see domain/Projects/src/Http/Controllers/ShowProjectLinkScriptController.php:32
 * @route '/projects/link/{code}.sh'
 */
 linkScript.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -221,7 +206,6 @@ linkScript.head = (args: { code: string | number } | [code: string | number ] | 
 
 /**
 * @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:33
 * @route '/projects/link'
 */
 export const linkFolder = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -236,7 +220,6 @@ linkFolder.definition = {
 
 /**
 * @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:33
 * @route '/projects/link'
 */
 linkFolder.url = (options?: RouteQueryOptions) => {
@@ -245,7 +228,6 @@ linkFolder.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
-* @see domain/Projects/src/Http/Controllers/UpdateProjectLinkController.php:33
 * @route '/projects/link'
 */
 linkFolder.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

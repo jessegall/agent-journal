@@ -23,9 +23,9 @@ enum ReminderStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Waiting => 'Waiting',
-            self::Done => 'Done',
-            self::Cancelled => 'Cancelled',
+            self::Waiting => __('reminders.status.label.waiting'),
+            self::Done => __('reminders.status.label.done'),
+            self::Cancelled => __('reminders.status.label.cancelled'),
         };
     }
 

@@ -35,19 +35,19 @@ final class WelcomeSetupPage extends SetupStepPageLayout
     #[Override]
     protected function title(): string
     {
-        return 'Welcome to your journal';
+        return __('core.pages.setups.first_account.welcome.title');
     }
 
     #[Override]
     protected function line(): string
     {
-        return "Let's set up your account.";
+        return __('core.pages.setups.first_account.welcome.line');
     }
 
     #[Override]
     protected function primary(): Option
     {
-        return new Some(SetupActionData::from(['label' => 'Get started']));
+        return new Some(SetupActionData::from(['label' => __('core.pages.setups.first_account.welcome.primary.label')]));
     }
 
     #[Override]

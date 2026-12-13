@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Deletes a message.')]
+#[Description('inboxes.mcp.tools.delete_message.description.deletes_a_message')]
 final class DeleteMessageTool extends CommandTool
 {
     protected string $name = 'messages_delete';
@@ -24,8 +24,8 @@ final class DeleteMessageTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'inbox' => $schema->string()->description('The id of the inbox.')->required(),
-            'message' => $schema->string()->description('The id of the message.')->required(),
+            'inbox' => $schema->string()->description(__('inboxes.mcp.tools.delete_message.inbox.description'))->required(),
+            'message' => $schema->string()->description(__('inboxes.mcp.tools.delete_message.description.the_id_of'))->required(),
         ];
     }
 }

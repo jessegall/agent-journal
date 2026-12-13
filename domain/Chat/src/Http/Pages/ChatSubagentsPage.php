@@ -43,7 +43,7 @@ final class ChatSubagentsPage extends ChatPanelPageLayout
     #[Override]
     public static function label(): string
     {
-        return 'Subagents';
+        return __('chat.pages.subagents.label');
     }
 
     #[Override]
@@ -69,8 +69,8 @@ final class ChatSubagentsPage extends ChatPanelPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::Agents,
-            'title' => 'No subagents started yet',
-            'text' => 'A subagent the agent starts for a side job shows here with its brief and its answer.',
+            'title' => __('chat.pages.subagents.empty_notice.title'),
+            'text' => __('chat.pages.subagents.empty_notice.text'),
         ]);
     }
 

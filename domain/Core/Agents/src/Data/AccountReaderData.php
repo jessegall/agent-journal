@@ -26,17 +26,7 @@ final class AccountReaderData extends RecordReaderData
 
     private const string LOGIN = 'Login';
 
-    private const string HELD = 'Held by the journal';
-
-    private const string LOCAL = 'On your own machine';
-
-    private const string AGENTS = 'Agents on this account';
-
-    private const string ONCE_REMOVED = 'Once it is removed';
-
     private const string REMOVE = 'Remove';
-
-    private const string REMOVED = 'Account removed.';
 
     private const string DATE_FORMAT = 'j F Y';
 
@@ -49,7 +39,7 @@ final class AccountReaderData extends RecordReaderData
      */
     public static function ofAccount(Account $account, Collection $agents, Option $next): RecordReaderData
     {
-        $login = $account->actor_id->isDefined() ? self::LOCAL : self::HELD;
+        $login = $account->actor_id->isDefined() ? __('agents.account.local') : __('agents.account.held');
         $connectedAt = (string) $account->created_at?->format(self::DATE_FORMAT);
 
         $lines = $agents->map(static fn (Agent $agent): ReaderLineData => ReaderLineData::from([
@@ -69,8 +59,8 @@ final class AccountReaderData extends RecordReaderData
         }
 
         return $reader
-            ->withField(self::ONCE_REMOVED, self::consequenceOf($account, $next))
-            ->withSection(self::AGENTS, $lines->values()->all());
+            ->withField(__('agents.account.once_removed'), self::consequenceOf($account, $next))
+            ->withSection(__('agents.account.agents'), $lines->values()->all());
     }
 
     /**
@@ -82,8 +72,8 @@ final class AccountReaderData extends RecordReaderData
     private static function consequenceOf(Account $account, Option $next): string
     {
         return $next
-            ->map(static fn (Account $other): string => "Its agents go on with {$other->label}.")
-            ->getOrElse("Its agents wait until you connect another {$account->provider->label()} account.");
+            ->map(static fn (Account $other): string => __('agents.account.consequence_of', ['label' => $other->label]))
+            ->getOrElse(__('agents.account.consequence_of.get_or_else', ['label' => $account->provider->label()]));
     }
 
     /**
@@ -91,8 +81,8 @@ final class AccountReaderData extends RecordReaderData
      */
     private static function removalOf(Account $account): PageActionData
     {
-        $href = ReaderActionAddress::of(DeleteAccountCommand::class, $account->id, ['notice' => self::REMOVED]);
+        $href = ReaderActionAddress::of(DeleteAccountCommand::class, $account->id, ['notice' => __('agents.account.removed')]);
 
-        return PageActionData::post(self::REMOVE, $href)->withConfirm("Remove {$account->label} from the journal?");
+        return PageActionData::post(self::REMOVE, $href)->withConfirm(__('agents.account.removal_of.with_confirm', ['label' => $account->label]));
     }
 }

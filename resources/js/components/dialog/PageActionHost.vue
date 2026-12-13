@@ -7,6 +7,7 @@ import GhostButton from "@components/button/GhostButton.vue";
 import DangerButton from "@components/button/DangerButton.vue";
 import { providePageActions } from "@/composables/usePageActions";
 import type { PageActionData } from "@/generated/types/core";
+import { translate } from "@shared/translate";
 
 /**
  * Runs every action drawn inside it, such as from a header, a menu or an item, and asks the question of one that has it
@@ -40,7 +41,9 @@ onUnmounted(router.on("navigate", cancel));
         >
             <template #mark><Icon name="warning" :size="16" /></template>
             <template #footer>
-                <GhostButton data-action-cancel @click="cancel">Cancel</GhostButton>
+                <GhostButton data-action-cancel @click="cancel">
+                    {{ translate("core.frontend.dialog.page_action_host.cancel") }}
+                </GhostButton>
                 <DangerButton data-action-confirm @click="confirm">{{ pendingAction.label }}</DangerButton>
             </template>
         </AlertDialog>

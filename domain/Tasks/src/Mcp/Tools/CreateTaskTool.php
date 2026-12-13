@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Creates an open task with the next task number.')]
+#[Description('tasks.mcp.tools.create.description')]
 final class CreateTaskTool extends CommandTool
 {
     protected string $name = 'tasks_create';
@@ -24,8 +24,8 @@ final class CreateTaskTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'title' => $schema->string()->description('What the task is, in one line.')->required(),
-            'brief' => $schema->string()->description('What to do and when it is done.')->required(),
+            'title' => $schema->string()->description(__('tasks.mcp.tools.create.title.description'))->required(),
+            'brief' => $schema->string()->description(__('tasks.mcp.tools.create.brief.description'))->required(),
         ];
     }
 }

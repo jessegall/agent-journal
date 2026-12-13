@@ -247,7 +247,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $command = [
             ...self::SOCAT,
             "UNIX-LISTEN:{$inside}/stdio.sock,unlink-early,mode=0666",
-            "EXEC:/usr/local/bin/journal-provider {$inside},setsid",
+            __('core.drivers.docker_program_launcher.start_turn.command', ['inside' => $inside]),
         ];
 
         $exec = ExecStart::inFolder($command, $start->workingFolder, $start->environment);

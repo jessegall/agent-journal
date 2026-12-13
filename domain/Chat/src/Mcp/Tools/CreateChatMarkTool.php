@@ -11,7 +11,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Draws a mark in a chat about what you are doing.')]
+#[Description('chat.mcp.tools.create_mark.description')]
 final class CreateChatMarkTool extends CommandTool
 {
     protected string $name = 'chat_marks_create';
@@ -25,9 +25,9 @@ final class CreateChatMarkTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'inbox' => $schema->string()->description('The id of the chat\'s inbox.')->required(),
-            'type' => $schema->string()->enum(ChatMarkType::class)->description('What you are doing.')->required(),
-            'subject' => $schema->string()->description('What it is about, such as a tool or a file.'),
+            'inbox' => $schema->string()->description(__('chat.mcp.tools.create_mark.inbox.description'))->required(),
+            'type' => $schema->string()->enum(ChatMarkType::class)->description(__('chat.mcp.tools.create_mark.type.description'))->required(),
+            'subject' => $schema->string()->description(__('chat.mcp.tools.create_mark.subject.description')),
         ];
     }
 }

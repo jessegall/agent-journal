@@ -128,7 +128,7 @@ final readonly class ProfilesDomain implements Domain
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('profiles.index', 'Profiles', Icon::IdCard));
+        return Navigation::of(new NavigationItem('profiles.index', __('profiles.navigation.label'), Icon::IdCard));
     }
 
     #[Override]

@@ -9,16 +9,16 @@ use App\Engine\Search\SearchHit;
 use App\Mcp\Contracts\LabelledTool;
 use App\Mcp\Contracts\SummarizedTool;
 use App\Mcp\Dtos\SearchToolHit;
+use App\Mcp\JournalTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
-use Laravel\Mcp\Server\Tool;
 use Override;
 
-#[Description('Finds the records of every domain that hold some words, each written type:id.')]
-final class SearchTool extends Tool implements LabelledTool, SummarizedTool
+#[Description('core.mcp.tools.search.description')]
+final class SearchTool extends JournalTool implements LabelledTool, SummarizedTool
 {
     private const int LIMIT = 20;
 
@@ -30,7 +30,7 @@ final class SearchTool extends Tool implements LabelledTool, SummarizedTool
     #[Override]
     public function label(): string
     {
-        return 'Searched the journal';
+        return __('core.mcp.tools.search.label');
     }
 
     /**
@@ -77,7 +77,7 @@ final class SearchTool extends Tool implements LabelledTool, SummarizedTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'words' => $schema->string()->description('The words to find.')->required(),
+            'words' => $schema->string()->description(__('core.mcp.tools.search.words.description'))->required(),
         ];
     }
 

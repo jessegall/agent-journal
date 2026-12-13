@@ -18,24 +18,20 @@ use Override;
  */
 final readonly class DispatchParser implements StatementTypeParser
 {
-    private const string TAKES_COMMAND = 'DISPATCH takes a command and its values in parentheses.';
-
-    private const string TAKES_NAMED_VALUE = 'A value is written as name: value.';
-
     /**
      * {@inheritDoc}
      */
     #[Override]
     public function parse(ParseCursor $cursor, SourcePosition $position): StatementNode
     {
-        $command = $this->name($cursor, self::TAKES_COMMAND);
+        $command = $this->name($cursor, __('scripts.language.grammar.parsers.dispatch.takes_command'));
 
-        $cursor->expect('(', self::TAKES_COMMAND);
+        $cursor->expect('(', __('scripts.language.grammar.parsers.dispatch.takes_command'));
 
         $arguments = $this->arguments($cursor);
 
-        $cursor->expect(')', self::TAKES_COMMAND);
-        $cursor->expectLineEnd(self::TAKES_COMMAND);
+        $cursor->expect(')', __('scripts.language.grammar.parsers.dispatch.takes_command'));
+        $cursor->expectLineEnd(__('scripts.language.grammar.parsers.dispatch.takes_command'));
 
         return new DispatchNode(ScriptParser::classOf($command), $arguments, $position);
     }
@@ -72,9 +68,9 @@ final readonly class DispatchParser implements StatementTypeParser
     private function argument(ParseCursor $cursor): ArgumentNode
     {
         $position = $cursor->here();
-        $name = $this->name($cursor, self::TAKES_NAMED_VALUE);
+        $name = $this->name($cursor, __('scripts.language.grammar.parsers.dispatch.takes_named_value'));
 
-        $cursor->expect(':', self::TAKES_NAMED_VALUE);
+        $cursor->expect(':', __('scripts.language.grammar.parsers.dispatch.takes_named_value'));
 
         return new ArgumentNode($name, $cursor->operand(), $position);
     }

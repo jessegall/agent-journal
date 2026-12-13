@@ -22,6 +22,6 @@ final class IntegrationAccountListItemData extends ListPageItemData
         $label = $integrationAccount->provider->label();
         $item = self::of($integrationAccount->id, $label, Icon::Github, $href);
 
-        return $item->withLine($integrationAccount->login->getOrElse('Waiting for its token'));
+        return $item->withLine($integrationAccount->login->getOrElse(__('integrations.account_list_item.from_integration_account.get_or_else')));
     }
 }

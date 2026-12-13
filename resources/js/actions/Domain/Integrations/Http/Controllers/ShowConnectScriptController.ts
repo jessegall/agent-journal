@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ShowConnectScriptController.php:24
 * @route '/integrations/github/{code}.sh'
 */
 const ShowConnectScriptController = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +15,6 @@ ShowConnectScriptController.definition = {
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ShowConnectScriptController.php:24
 * @route '/integrations/github/{code}.sh'
 */
 ShowConnectScriptController.url = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +41,6 @@ ShowConnectScriptController.url = (args: { code: string | number } | [code: stri
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ShowConnectScriptController.php:24
 * @route '/integrations/github/{code}.sh'
 */
 ShowConnectScriptController.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +50,6 @@ ShowConnectScriptController.get = (args: { code: string | number } | [code: stri
 
 /**
 * @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
-* @see domain/Integrations/src/Http/Controllers/ShowConnectScriptController.php:24
 * @route '/integrations/github/{code}.sh'
 */
 ShowConnectScriptController.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({

@@ -68,7 +68,7 @@ final class AddAccountDialogData extends JournalData
      */
     public static function headerActions(): PageActionSetData
     {
-        $add = PageActionData::dialog('Add account', self::DIALOG);
+        $add = PageActionData::dialog(__('agents.add_account_dialog.header_actions.label'), self::DIALOG);
 
         return PageActionSetData::withPrimary($add);
     }
@@ -93,29 +93,29 @@ final class AddAccountDialogData extends JournalData
 
         return self::builder()
             ->dialog(self::DIALOG)
-            ->title('Add an account')
+            ->title(__('agents.add_account_dialog.of_providers.title'))
             ->providers($providers)
-            ->providerLabel('Provider')
-            ->methodLabel('How to sign in')
-            ->chooseHint('Choose a way to sign in to continue.')
-            ->nameLabel('Name')
-            ->nameHint('A name you will recognise, such as Work.')
-            ->continueLabel('Continue')
-            ->backLabel('Back')
-            ->connectLabel('Connect')
-            ->connectedTitle('Connected')
-            ->doneLabel('Done')
+            ->providerLabel(__('agents.add_account_dialog.of_providers.provider_label'))
+            ->methodLabel(__('agents.add_account_dialog.of_providers.method_label'))
+            ->chooseHint(__('agents.add_account_dialog.of_providers.choose_hint'))
+            ->nameLabel(__('agents.add_account_dialog.of_providers.name_label'))
+            ->nameHint(__('agents.add_account_dialog.of_providers.name_hint'))
+            ->continueLabel(__('agents.add_account_dialog.of_providers.continue_label'))
+            ->backLabel(__('agents.add_account_dialog.of_providers.back_label'))
+            ->connectLabel(__('agents.add_account_dialog.of_providers.connect_label'))
+            ->connectedTitle(__('agents.add_account_dialog.of_providers.connected_title'))
+            ->doneLabel(__('agents.add_account_dialog.of_providers.done_label'))
             ->url($url)
             ->loginUrl(route('accounts.logins.store'))
-            ->startingText('Starting the sign-in…')
-            ->openLinkLabel('Open the sign-in page')
-            ->deviceCodeText('Enter this code on the sign-in page:')
-            ->codeLabel('Code')
-            ->codeHint('Paste the code the sign-in page gives you.')
-            ->sendCodeLabel('Send code')
-            ->waitingText('Waiting for the sign-in to finish…')
-            ->failedTitle('The sign-in failed')
-            ->tryAgainLabel('Try again')
+            ->startingText(__('agents.add_account_dialog.of_providers.starting_text'))
+            ->openLinkLabel(__('agents.add_account_dialog.of_providers.open_link_label'))
+            ->deviceCodeText(__('agents.add_account_dialog.of_providers.device_code_text'))
+            ->codeLabel(__('agents.add_account_dialog.of_providers.code_label'))
+            ->codeHint(__('agents.add_account_dialog.of_providers.code_hint'))
+            ->sendCodeLabel(__('agents.add_account_dialog.of_providers.send_code_label'))
+            ->waitingText(__('agents.add_account_dialog.of_providers.waiting_text'))
+            ->failedTitle(__('agents.add_account_dialog.of_providers.failed_title'))
+            ->tryAgainLabel(__('agents.add_account_dialog.of_providers.try_again_label'))
             ->build();
     }
 }

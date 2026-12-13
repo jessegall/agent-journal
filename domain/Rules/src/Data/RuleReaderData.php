@@ -18,7 +18,7 @@ final class RuleReaderData extends RecordReaderData
     public static function fromRule(Rule $rule): RecordReaderData
     {
         return self::titled($rule->text)
-            ->withMeta("Rule {$rule->number}")
+            ->withMeta(__('rules.from_rule.with_meta', ['number' => $rule->number]))
             ->withState($rule->status->label(), $rule->status->tone());
     }
 }

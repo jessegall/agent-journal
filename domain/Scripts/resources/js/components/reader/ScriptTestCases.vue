@@ -3,6 +3,7 @@ import Icon from "@components/icon/Icon.vue";
 import LabelledText from "../display/LabelledText.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import type { ScriptTestPanelData } from "@generated/types/scripts";
+import { translate } from "@shared/translate";
 
 /**
  * The cases of a test run, each with what it got and what it expected.
@@ -39,14 +40,25 @@ const emit = defineEmits<{
                         <span class="font-mono font-semibold">{{ item.trigger }}</span>
                         <span class="text-text-2">{{ item.situation }}</span>
                     </p>
-                    <LabelledText label="Got" :text="item.given" />
-                    <LabelledText label="Expected" :text="item.expected" />
+                    <LabelledText :label="translate('scripts.frontend.reader.test_cases.got')" :text="item.given" />
+                    <LabelledText
+                        :label="translate('scripts.frontend.reader.test_cases.expected')"
+                        :text="item.expected"
+                    />
                     <template v-if="item.commands !== ''">
-                        <p class="break-words text-badge text-text-3">Noted, not run: {{ item.commands }}</p>
+                        <p class="break-words text-badge text-text-3">
+                            {{
+                                translate("scripts.frontend.reader.test_cases.noted_not_run", {
+                                    commands: item.commands,
+                                })
+                            }}
+                        </p>
                     </template>
                 </div>
                 <template v-for="line in item.lines" :key="line">
-                    <SecondaryButton size="small" @click="emit('line', line)">Line {{ line }}</SecondaryButton>
+                    <SecondaryButton size="small" @click="emit('line', line)">
+                        {{ translate("scripts.frontend.reader.test_cases.line", { line }) }}
+                    </SecondaryButton>
                 </template>
             </li>
         </template>

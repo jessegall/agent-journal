@@ -270,7 +270,10 @@ final class Message extends ChildModel
     {
         $author = Option::fromArraysValue($authorNames, $this->actor_id)->getOrElse($this->actor_id);
 
-        return ReaderLineData::from(['text' => $this->body, 'note' => "{$author} · Message {$this->number}"]);
+        return ReaderLineData::from([
+            'text' => $this->body,
+            'note' => __('inboxes.message.to_reader_line.note', ['author' => $author, 'number' => $this->number]),
+        ]);
     }
 
     // ----------[ Relations ]----------

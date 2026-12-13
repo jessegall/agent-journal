@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Marks a message unread again for you.')]
+#[Description('inboxes.mcp.tools.remove_message_reader.description.marks_a_message')]
 final class RemoveMessageReaderTool extends CommandTool
 {
     protected string $name = 'messages_remove_reader';
@@ -24,8 +24,8 @@ final class RemoveMessageReaderTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'inbox' => $schema->string()->description('The id of the inbox.')->required(),
-            'message' => $schema->string()->description('The id of the message.')->required(),
+            'inbox' => $schema->string()->description(__('inboxes.mcp.tools.remove_message_reader.inbox.description'))->required(),
+            'message' => $schema->string()->description(__('inboxes.mcp.tools.remove_message_reader.description.the_id_of'))->required(),
         ];
     }
 }

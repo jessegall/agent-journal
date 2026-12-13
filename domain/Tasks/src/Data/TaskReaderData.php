@@ -15,8 +15,6 @@ final class TaskReaderData extends RecordReaderData
 {
     private const string READER_RESULT = 'Result';
 
-    private const string READER_CANCEL_REASON = 'Cancelled because';
-
     private const string READER_LOG = 'Log';
 
     /**
@@ -27,7 +25,7 @@ final class TaskReaderData extends RecordReaderData
         $lines = $task->logs()->inOrder()->get()->map->toReaderLine()->values()->all();
 
         return self::titled($task->title)
-            ->withMeta("Task {$task->number}")
+            ->withMeta(__('tasks.from_task.with_meta', ['number' => $task->number]))
             ->withState($task->status->label(), $task->status->tone())
             ->withFieldWhenSet(self::outcomeLabel($task), $task->outcome)
             ->withBody($task->brief)
@@ -40,7 +38,7 @@ final class TaskReaderData extends RecordReaderData
     private static function outcomeLabel(Task $task): string
     {
         if ($task->status === TaskStatus::Cancelled) {
-            return self::READER_CANCEL_REASON;
+            return __('tasks.reader_cancel_reason');
         }
 
         return self::READER_RESULT;

@@ -36,7 +36,7 @@ final class ConfirmTwoStepRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'code.required' => "That code didn't work. Try the newest one from the app.",
+            'code.required' => __('core.requests.setup.confirm_two_step.messages.code.required'),
         ];
     }
 

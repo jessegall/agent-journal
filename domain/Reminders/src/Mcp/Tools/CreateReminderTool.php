@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Creates a reminder with the next reminder number.')]
+#[Description('reminders.mcp.tools.create.description')]
 final class CreateReminderTool extends CommandTool
 {
     protected string $name = 'reminders_create';
@@ -24,8 +24,8 @@ final class CreateReminderTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'title' => $schema->string()->description('What to do, in one line.')->required(),
-            'due_at' => $schema->string()->description('When it is due, as an ISO 8601 time.')->required(),
+            'title' => $schema->string()->description(__('reminders.mcp.tools.create.title.description'))->required(),
+            'due_at' => $schema->string()->description(__('reminders.mcp.tools.create.due_at.description'))->required(),
         ];
     }
 }

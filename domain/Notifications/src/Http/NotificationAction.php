@@ -31,8 +31,8 @@ enum NotificationAction: string
     public function label(): string
     {
         return match ($this) {
-            self::MarkRead => 'Mark read',
-            self::MarkUnread => 'Mark unread',
+            self::MarkRead => __('notifications.action.label.mark_read'),
+            self::MarkUnread => __('notifications.action.label.mark_unread'),
         };
     }
 

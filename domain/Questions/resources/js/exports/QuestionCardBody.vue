@@ -4,6 +4,7 @@ import FieldNote from "@components/form/FieldNote.vue";
 import Textarea from "@components/form/Textarea.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import type { QuestionCardData } from "@generated/types/questions";
+import { translate } from "@shared/translate";
 
 /**
  * What stands under a question's title on its card: why it is asked, then a field to answer it in place, or the answer
@@ -20,7 +21,7 @@ const emit = defineEmits<{
     changed: [];
 }>();
 
-const ANSWER_PLACEHOLDER = "Write your answer";
+const ANSWER_PLACEHOLDER = translate("questions.frontend.exports.card_body.write_your_answer");
 const ANSWER_LABEL = "Answer";
 
 // ----------[ State ]----------

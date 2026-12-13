@@ -132,7 +132,7 @@ final readonly class PlansDomain implements Domain
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('plans.index', 'Plans', Icon::Flag));
+        return Navigation::of(new NavigationItem('plans.index', __('plans.navigation.label'), Icon::Flag));
     }
 
     #[Override]

@@ -36,6 +36,9 @@ final class NotificationResource extends JournalResource implements ActionNotice
     #[Override]
     public function actionNotice(): string
     {
-        return "Notification {$this->number}: {$this->status->label()}.";
+        return __('notifications.resource.action_notice', [
+            'number' => $this->number,
+            'label' => $this->status->label(),
+        ]);
     }
 }

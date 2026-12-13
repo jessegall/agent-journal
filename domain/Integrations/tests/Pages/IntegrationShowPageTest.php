@@ -49,7 +49,7 @@ final class IntegrationShowPageTest extends EngineTestCase
         $this->get("/integrations/{$account->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.state.label', IntegrationAccountStatus::Connected->label())
             ->where('reader.fields.0.value', self::FAKE_LOGIN)
-            ->where('reader.primaryActions.0.label', IntegrationFormFactory::CLONE)
+            ->where('reader.primaryActions.0.label', __('integrations.form.clone'))
             ->where('reader.sections.0.title', 'Imports')
             ->where('reader.sections.0.lines.0.text', self::READABLE_REPOSITORY)
             ->where('reader.sections.0.lines.0.note', 'waiting'));

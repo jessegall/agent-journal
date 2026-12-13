@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Laravel\Fortify\Http\Controllers\TwoFactorAuthenticationController::store
-* @see vendor/laravel/fortify/src/Http/Controllers/TwoFactorAuthenticationController.php:22
 * @route '/user/two-factor-authentication'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +15,6 @@ store.definition = {
 
 /**
 * @see \Laravel\Fortify\Http\Controllers\TwoFactorAuthenticationController::store
-* @see vendor/laravel/fortify/src/Http/Controllers/TwoFactorAuthenticationController.php:22
 * @route '/user/two-factor-authentication'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -25,7 +23,6 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Laravel\Fortify\Http\Controllers\TwoFactorAuthenticationController::store
-* @see vendor/laravel/fortify/src/Http/Controllers/TwoFactorAuthenticationController.php:22
 * @route '/user/two-factor-authentication'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +32,6 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \Laravel\Fortify\Http\Controllers\TwoFactorAuthenticationController::destroy
-* @see vendor/laravel/fortify/src/Http/Controllers/TwoFactorAuthenticationController.php:44
 * @route '/user/two-factor-authentication'
 */
 export const destroy = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -50,7 +46,6 @@ destroy.definition = {
 
 /**
 * @see \Laravel\Fortify\Http\Controllers\TwoFactorAuthenticationController::destroy
-* @see vendor/laravel/fortify/src/Http/Controllers/TwoFactorAuthenticationController.php:44
 * @route '/user/two-factor-authentication'
 */
 destroy.url = (options?: RouteQueryOptions) => {
@@ -59,7 +54,6 @@ destroy.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Laravel\Fortify\Http\Controllers\TwoFactorAuthenticationController::destroy
-* @see vendor/laravel/fortify/src/Http/Controllers/TwoFactorAuthenticationController.php:44
 * @route '/user/two-factor-authentication'
 */
 destroy.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({

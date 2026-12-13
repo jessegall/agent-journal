@@ -16,7 +16,7 @@ final class QuestionRefused extends DomainRefusal
      */
     public static function ended(int $number, string $status): self
     {
-        return new self('question.ended', "Question {$number} has ended; it cannot move to {$status}.");
+        return new self('question.ended', __('questions.refused.ended', ['number' => $number, 'status' => $status]));
     }
 
     /**
@@ -24,6 +24,6 @@ final class QuestionRefused extends DomainRefusal
      */
     public static function withoutAnswer(int $number): self
     {
-        return new self('question.without_answer', "Question {$number} has no answer. Answer it to end it as answered.");
+        return new self('question.without_answer', __('questions.refused.without_answer', ['number' => $number]));
     }
 }

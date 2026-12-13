@@ -16,7 +16,7 @@ final class ProcessRefused extends DomainRefusal
      */
     public static function finished(string $processId): self
     {
-        return new self('process.finished', "Process {$processId} has ended already.");
+        return new self('process.finished', __('core.engine.shell.process_refused.finished', ['process_id' => $processId]));
     }
 
     /**
@@ -24,6 +24,6 @@ final class ProcessRefused extends DomainRefusal
      */
     public static function noContainer(): self
     {
-        return new self('process.no_container', 'The journal starts processes in an agent\'s own container, and you have none: run the command in the background of your own shell.');
+        return new self('process.no_container', __('core.engine.shell.process_refused.no_container'));
     }
 }

@@ -23,12 +23,12 @@ enum ToolType: string
     public function label(): string
     {
         return match ($this) {
-            self::Read => 'reading',
-            self::Write => 'editing files',
-            self::Shell => 'the shell',
-            self::Journal => "the journal's tools",
-            self::Subagent => 'subagents',
-            self::Other => 'other tools',
+            self::Read => __('core.engine.drivers.tool_type.label.reading'),
+            self::Write => __('core.engine.drivers.tool_type.label.editing_files'),
+            self::Shell => __('core.engine.drivers.tool_type.label.the_shell'),
+            self::Journal => __('core.engine.drivers.tool_type.label.the_journals_tools'),
+            self::Subagent => __('core.engine.drivers.tool_type.label.subagents'),
+            self::Other => __('core.engine.drivers.tool_type.label.other_tools'),
         };
     }
 

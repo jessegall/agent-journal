@@ -27,6 +27,6 @@ final readonly class CreateProfileController
     {
         $this->commands->dispatch(new CreateProfileCommand($request->profile()));
 
-        return $this->responder->backWithNotice('Profile created.');
+        return $this->responder->backWithNotice(__('profiles.controllers.create.invoke.back_with_notice'));
     }
 }

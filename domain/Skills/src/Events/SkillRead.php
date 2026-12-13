@@ -24,7 +24,7 @@ final readonly class SkillRead implements ActorActivity, SkillEvent
     #[Override]
     public function activityLine(): string
     {
-        return "Read the skill {$this->name}";
+        return __('skills.events.read.activity_line', ['name' => $this->name]);
     }
 
     #[Override]

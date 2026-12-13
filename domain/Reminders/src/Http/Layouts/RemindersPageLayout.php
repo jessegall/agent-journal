@@ -22,7 +22,7 @@ abstract class RemindersPageLayout extends ListPageLayout
     #[Override]
     final protected function title(): string
     {
-        return 'Reminders';
+        return __('reminders.title');
     }
 
     #[Override]
@@ -36,8 +36,8 @@ abstract class RemindersPageLayout extends ListPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::Reminder,
-            'title' => 'No reminders yet',
-            'text' => 'A reminder tells you what to do when its time comes.',
+            'title' => __('reminders.empty_notice.title'),
+            'text' => __('reminders.empty_notice.text'),
         ]);
     }
 

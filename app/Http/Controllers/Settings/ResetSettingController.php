@@ -15,11 +15,6 @@ use Illuminate\Http\RedirectResponse;
  */
 final readonly class ResetSettingController
 {
-    /**
-     * The notice a reset setting shows.
-     */
-    private const string RESET = 'Setting reset to its default.';
-
     public function __construct(
         private CommandBus $commands,
         private CurrentActor $current,
@@ -35,6 +30,6 @@ final readonly class ResetSettingController
 
         $this->commands->dispatch(new ResetSettingCommand($setting));
 
-        return $this->responder->backWithNotice(self::RESET);
+        return $this->responder->backWithNotice(__('core.controllers.settings.reset'));
     }
 }

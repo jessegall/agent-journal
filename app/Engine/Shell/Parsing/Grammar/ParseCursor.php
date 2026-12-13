@@ -97,7 +97,7 @@ final class ParseCursor extends TokenCursor
         $list = $this->commandList();
 
         if ($list->isEmpty()) {
-            $this->refuse('A command is missing here.');
+            $this->refuse(__('core.engine.shell.parsing.grammar.parse_cursor.non_empty_command_list.refuse'));
         }
 
         return $list;
@@ -197,7 +197,7 @@ final class ParseCursor extends TokenCursor
         $list = $this->commandList();
 
         if (! $this->isAtEnd()) {
-            $this->refuse('The shell does not expect this here.');
+            $this->refuse(__('core.engine.shell.parsing.grammar.parse_cursor.whole_command_list.refuse'));
         }
 
         return $list;
@@ -231,7 +231,7 @@ final class ParseCursor extends TokenCursor
         $startsArray = $draft->endsWithEmptyAssignment() && $this->isAt(Operator::OpenParenthesis);
 
         if ($startsArray) {
-            $this->refuseAsUnsupported('An array assignment is not read.');
+            $this->refuseAsUnsupported(__('core.engine.shell.parsing.grammar.parse_cursor.refuse_array_assignment.refuse_as_unsupported'));
         }
     }
 
@@ -492,7 +492,7 @@ final class ParseCursor extends TokenCursor
      */
     private function refuseMissing(): never
     {
-        $this->refuse('Something the shell needs is missing here.');
+        $this->refuse(__('core.engine.shell.parsing.grammar.parse_cursor.refuse_missing.refuse'));
     }
 
     /**

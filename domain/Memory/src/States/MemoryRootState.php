@@ -31,10 +31,6 @@ final class MemoryRootState extends ActorState
 
     public const string WEIGH_AT_CONTEXT_PERCENTS = 'memory.review_marks';
 
-    private const string HOLD_UNTIL_KEPT = 'Make a memory of what you must still know, or weigh the ones you have, before you stop.';
-
-    private const string HOLD_UNTIL_WEIGHED = 'Weigh every memory you hold with memory_weigh before you stop.';
-
     /**
      * The tool uses since the agent last made or weighed a memory.
      */
@@ -118,7 +114,7 @@ final class MemoryRootState extends ActorState
     public function onStopRequested(HookCall $call): iterable
     {
         if ($this->mustDemandWeighing($call)) {
-            yield StateResponse::refuseStop(self::HOLD_UNTIL_WEIGHED);
+            yield StateResponse::refuseStop(__('memory.states.root.hold_until_weighed'));
 
             return;
         }
@@ -126,7 +122,7 @@ final class MemoryRootState extends ActorState
         if ($this->mustRefuseStop()) {
             $this->wasStopRefused = true;
 
-            yield StateResponse::refuseStop(self::HOLD_UNTIL_KEPT);
+            yield StateResponse::refuseStop(__('memory.states.root.hold_until_kept'));
         }
     }
 
@@ -199,8 +195,7 @@ final class MemoryRootState extends ActorState
                 $this->highestPercentPassed = $mark;
                 $this->isWeighingDue = true;
 
-                yield new ContextLine("Your context is {$percent}% full. Weigh every memory you hold now with "
-                    .'memory_weigh: a weight from 0 to 9 each, 0 for one you no longer need.');
+                yield new ContextLine(__('memory.states.root.review_at_mark.text', ['percent' => $percent]));
             }
         }
     }
@@ -229,7 +224,11 @@ final class MemoryRootState extends ActorState
      */
     private function lineOf(Memory $memory): string
     {
-        return "Memory {$memory->number} (weight {$memory->weight}): {$memory->text}";
+        return __('memory.states.root.line_of', [
+            'number' => $memory->number,
+            'weight' => $memory->weight,
+            'memory' => $memory->text,
+        ]);
     }
 
     /**

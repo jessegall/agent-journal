@@ -14,10 +14,6 @@ use Domain\Profiles\Models\Profile;
  */
 final class ProfileActionsData extends RecordActionsData
 {
-    private const string DELETE_QUESTION = 'Delete this profile?';
-
-    private const string DELETED = 'Profile deleted.';
-
     /**
      * Editing the profile, then deleting it.
      */
@@ -26,7 +22,7 @@ final class ProfileActionsData extends RecordActionsData
         $edit = ProfileForm::forEdit($profile);
 
         return self::of([])
-            ->withPrimaryForm(ProfileForm::EDIT_LABEL, $edit)
-            ->withDelete(DeleteProfileCommand::class, $profile->id, self::DELETE_QUESTION, self::DELETED);
+            ->withPrimaryForm(__('profiles.form.edit_label'), $edit)
+            ->withDelete(DeleteProfileCommand::class, $profile->id, __('profiles.actions.delete_question'), __('profiles.actions.deleted'));
     }
 }

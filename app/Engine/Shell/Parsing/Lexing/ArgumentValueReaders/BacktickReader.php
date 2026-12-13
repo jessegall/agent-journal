@@ -29,7 +29,7 @@ final readonly class BacktickReader implements ArgumentValueReader
 
         $insideStart = $cursor->position();
 
-        $cursor->skipToClosing('`', true, $start, 'The backtick opened here is never closed.');
+        $cursor->skipToClosing('`', true, $start, __('core.engine.shell.parsing.lexing.argument_value_readers.backtick.read.skip_to_closing'));
 
         $inside = $cursor->range($insideStart, $cursor->position());
         $tokens = $inside->readRange();

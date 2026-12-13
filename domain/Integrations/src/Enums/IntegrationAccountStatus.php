@@ -22,8 +22,8 @@ enum IntegrationAccountStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Waiting => 'Waiting for its token',
-            self::Connected => 'Connected',
+            self::Waiting => __('integrations.account_status.label.waiting_for_its'),
+            self::Connected => __('integrations.account_status.label.connected'),
         };
     }
 

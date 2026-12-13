@@ -45,6 +45,6 @@ final class RepositoryImportResource extends JournalResource implements ActionNo
     #[Override]
     public function actionNotice(): string
     {
-        return "Cloning {$this->repository}.";
+        return __('integrations.repository_import_resource.action_notice', ['repository' => $this->repository]);
     }
 }

@@ -14,10 +14,6 @@ use Domain\Comments\Models\Comment;
  */
 final class CommentActionsData extends RecordActionsData
 {
-    private const string DELETE_QUESTION = 'Delete this comment?';
-
-    private const string DELETED = 'Comment deleted.';
-
     /**
      * Answering the comment, then deleting it.
      */
@@ -26,7 +22,7 @@ final class CommentActionsData extends RecordActionsData
         $reply = CommentReplyForm::of($comment->asResource());
 
         return self::of([])
-            ->withPrimaryForm(CommentReplyForm::LABEL, $reply)
-            ->withDelete(DeleteCommentCommand::class, $comment->id, self::DELETE_QUESTION, self::DELETED);
+            ->withPrimaryForm(__('comments.reply_form.label'), $reply)
+            ->withDelete(DeleteCommentCommand::class, $comment->id, __('comments.actions.delete_question'), __('comments.actions.deleted'));
     }
 }

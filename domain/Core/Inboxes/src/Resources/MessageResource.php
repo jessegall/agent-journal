@@ -42,6 +42,6 @@ final class MessageResource extends JournalResource implements ActionNotice
     #[Override]
     public function actionNotice(): string
     {
-        return "Message {$this->number} sent.";
+        return __('inboxes.message_resource.action_notice', ['number' => $this->number]);
     }
 }

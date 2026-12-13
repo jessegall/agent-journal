@@ -25,7 +25,7 @@ final readonly class RedirectParser
         $operator = $cursor->next();
 
         if (! $cursor->isAtArgument()) {
-            $cursor->refuse('A redirect needs a target.');
+            $cursor->refuse(__('core.engine.shell.parsing.grammar.parsers.redirect.parse.refuse'));
         }
 
         /**

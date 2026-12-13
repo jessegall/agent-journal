@@ -51,7 +51,7 @@ abstract class AccountsPageLayout extends ListPageLayout
     #[Override]
     final protected function title(): string
     {
-        return 'Accounts';
+        return __('agents.accounts.title');
     }
 
     /**
@@ -92,8 +92,8 @@ abstract class AccountsPageLayout extends ListPageLayout
     {
         return PageNoticeData::from([
             'icon' => Icon::Accounts,
-            'title' => 'No accounts yet',
-            'text' => 'An account is the login your agents run on. Connect one and they can start.',
+            'title' => __('agents.accounts.empty_notice.title'),
+            'text' => __('agents.accounts.empty_notice.text'),
         ]);
     }
 

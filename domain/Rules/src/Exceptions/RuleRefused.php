@@ -16,6 +16,6 @@ final class RuleRefused extends DomainRefusal
      */
     public static function ended(int $number, string $status): self
     {
-        return new self('rule.ended', "Rule {$number} has ended; it cannot move to {$status}.");
+        return new self('rule.ended', __('rules.refused.ended', ['number' => $number, 'status' => $status]));
     }
 }

@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import ChipButton from "@components/button/ChipButton.vue";
 import Field from "@components/form/Field.vue";
 import SearchField from "@components/form/SearchField.vue";
+import { translate } from "@shared/translate";
 
 /**
  * A field in which any number of options can be chosen, each a chip that is pressed while it is chosen. While none is,
@@ -48,7 +49,11 @@ function toggle(value: string): void {
     <Field v-slot="{ id, describedBy }" :label="label" :hint="hint" :error="error">
         <div :id="id" role="group" :aria-label="label" :aria-describedby="describedBy" class="flex flex-col gap-2">
             <template v-if="isSearched">
-                <SearchField v-model="words" inset :label="`Search ${label.toLowerCase()}`" />
+                <SearchField
+                    v-model="words"
+                    inset
+                    :label="translate('core.frontend.form.choice_field.search', { value: label.toLowerCase() })"
+                />
             </template>
             <div class="flex flex-wrap gap-1.5" :class="{ 'max-h-36 overflow-y-auto': isSearched }">
                 <template v-for="option in shown" :key="option.value">

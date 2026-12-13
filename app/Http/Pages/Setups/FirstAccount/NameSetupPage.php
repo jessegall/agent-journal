@@ -19,9 +19,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class NameSetupPage extends SetupStepPageLayout
 {
-    public string $firstNameLabel = 'First name';
+    #[Computed]
+    public string $firstNameLabel {
+        get => __('core.pages.setups.first_account.name.first_name_label');
+    }
 
-    public string $lastNameLabel = 'Last name';
+    #[Computed]
+    public string $lastNameLabel {
+        get => __('core.pages.setups.first_account.name.last_name_label');
+    }
 
     /**
      * The first name given before, when the user comes back to this step.
@@ -62,7 +68,7 @@ final class NameSetupPage extends SetupStepPageLayout
     #[Override]
     protected function title(): string
     {
-        return 'Hi, who are you?';
+        return __('core.pages.setups.first_account.name.title');
     }
 
     /**
@@ -71,7 +77,7 @@ final class NameSetupPage extends SetupStepPageLayout
     #[Override]
     protected function line(): string
     {
-        return 'What should we call you?';
+        return __('core.pages.setups.first_account.name.line');
     }
 
     /**
@@ -89,7 +95,7 @@ final class NameSetupPage extends SetupStepPageLayout
     #[Override]
     protected function primary(): Option
     {
-        return new Some(SetupActionData::from(['label' => 'Continue']));
+        return new Some(SetupActionData::from(['label' => __('core.pages.setups.first_account.name.primary.label')]));
     }
 
     /**

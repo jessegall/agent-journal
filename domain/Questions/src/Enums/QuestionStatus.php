@@ -25,9 +25,9 @@ enum QuestionStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Open => 'Waiting for an answer',
-            self::Answered => 'Answered',
-            self::Revoked => 'Withdrawn',
+            self::Open => __('questions.status.label.waiting_for_an'),
+            self::Answered => __('questions.status.label.answered'),
+            self::Revoked => __('questions.status.label.withdrawn'),
         };
     }
 

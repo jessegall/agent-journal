@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Creates a project with the next project number.')]
+#[Description('projects.mcp.tools.create.description')]
 final class CreateProjectTool extends CommandTool
 {
     protected string $name = 'projects_create';
@@ -24,8 +24,8 @@ final class CreateProjectTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'name' => $schema->string()->description('The project\'s name.')->required(),
-            'folder' => $schema->string()->description('The full path of its folder on the host.')->required(),
+            'name' => $schema->string()->description(__('projects.mcp.tools.create.name.description'))->required(),
+            'folder' => $schema->string()->description(__('projects.mcp.tools.create.folder.description'))->required(),
         ];
     }
 }

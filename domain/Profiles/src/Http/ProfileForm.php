@@ -21,29 +21,6 @@ use Illuminate\Support\Str;
 final readonly class ProfileForm
 {
     /**
-     * The word on the reader's Edit button.
-     */
-    public const string EDIT_LABEL = 'Edit';
-
-    /**
-     * What an empty part of the access means.
-     */
-    private const string EVERY_TOOL = 'None chosen: it may use every tool.';
-
-    private const string EVERY_JOURNAL_TOOL = 'None chosen: it may use every tool of the journal.';
-
-    private const string EVERY_FOLDER = "Every folder. Or one on each line, such as\ndocs";
-
-    private const string JOURNAL_TOOLS_HINT = 'Reading and answering messages is always allowed.';
-
-    private const string NO_REQUIREMENTS = 'None: it stops when it is done.';
-
-    private const string REQUIREMENTS_HINT = 'An agent that changed files runs each of these itself and stops once they passed.';
-
-    private const string FOLDERS_HINT = 'A command in the shell can still write anywhere. '
-        .'Leave out the shell when folders matter.';
-
-    /**
      * The form of a new profile.
      */
     public static function forNew(): CreationFormData
@@ -52,7 +29,7 @@ final readonly class ProfileForm
         $access = ProfileAccessData::from([]);
         $fields = self::fieldsOf('', $start, '', $access, []);
 
-        return CreationFormData::of('profiles.create', 'New profile', $fields, 'Create profile', route('profiles.store'));
+        return CreationFormData::of('profiles.create', __('profiles.form.for_new.title'), $fields, __('profiles.form.for_new.submit'), route('profiles.store'));
     }
 
     /**
@@ -60,7 +37,7 @@ final readonly class ProfileForm
      */
     public static function forEdit(Profile $profile): CreationFormData
     {
-        $title = "Edit profile {$profile->number}";
+        $title = __('profiles.form.for_edit.title', ['number' => $profile->number]);
         $url = route('profiles.update', $profile->id);
 
         $start = ProfileStartFieldFactory::ofProfile($profile);
@@ -106,20 +83,20 @@ final readonly class ProfileForm
     private static function requirementsField(array $requirements): CreationFieldData
     {
         $columns = [
-            CreationFieldData::text('name', 'Name', 'Tests'),
-            CreationFieldData::text('command', 'Command', 'composer test'),
+            CreationFieldData::text('name', __('profiles.form.requirements_field.label.name'), __('profiles.form.requirements_field.placeholder.tests')),
+            CreationFieldData::text('command', __('profiles.form.requirements_field.label.command'), __('profiles.form.requirements_field.placeholder.composer_test')),
         ];
 
         $entries = array_map(static fn (ProfileRequirementData $requirement): array => $requirement->toArray(), $requirements);
 
         return CreationFieldData::entries(
             'requirements',
-            'Checks before it stops',
-            self::NO_REQUIREMENTS,
+            __('profiles.form.requirements_field.label.checks_before_it'),
+            __('profiles.form.no_requirements'),
             $columns,
             $entries,
-            'Add a check',
-            self::REQUIREMENTS_HINT,
+            __('profiles.form.requirements_field.add_label'),
+            __('profiles.form.requirements_hint'),
         );
     }
 
@@ -131,9 +108,9 @@ final readonly class ProfileForm
     private static function startFields(string $name, ProfileStartFieldFactory $start, string $brief): array
     {
         return [
-            CreationFieldData::text('name', 'Name', 'Reviewer', $name),
+            CreationFieldData::text('name', __('profiles.form.start_fields.label.name'), __('profiles.form.start_fields.placeholder.reviewer'), $name),
             ...$start->fields(),
-            CreationFieldData::multiline('brief', 'Brief', 'How an agent of this profile works', $brief),
+            CreationFieldData::multiline('brief', __('profiles.form.start_fields.label.brief'), __('profiles.form.start_fields.placeholder.how_an_agent'), $brief),
         ];
     }
 
@@ -148,21 +125,21 @@ final readonly class ProfileForm
         $folders = implode("\n", $access->folders);
 
         return [
-            CreationFieldData::choices('tools', 'Tools', self::EVERY_TOOL, self::toolOptions(), $tools),
+            CreationFieldData::choices('tools', __('profiles.form.access_fields.label.tools'), __('profiles.form.every_tool'), self::toolOptions(), $tools),
             CreationFieldData::choices(
                 'journalTools',
-                'Journal tools',
-                self::EVERY_JOURNAL_TOOL,
+                __('profiles.form.access_fields.label.journal_tools'),
+                __('profiles.form.every_journal_tool'),
                 self::journalToolOptions(),
                 $access->journalTools,
-                self::JOURNAL_TOOLS_HINT,
+                __('profiles.form.journal_tools_hint'),
             ),
             CreationFieldData::multiline(
                 'folders',
-                'Folders it may change',
-                self::EVERY_FOLDER,
+                __('profiles.form.access_fields.label.folders_it_may'),
+                __('profiles.form.every_folder'),
                 $folders,
-                self::FOLDERS_HINT,
+                __('profiles.form.folders_hint'),
             ),
         ];
     }

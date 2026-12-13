@@ -16,6 +16,6 @@ final class SystemBridgeUnreachable extends DomainRefusal
      */
     public static function create(): self
     {
-        return new self('system_bridge.unreachable', "We couldn't connect to the system bridge.", 'folder');
+        return new self('system_bridge.unreachable', __('core.engine.system_bridge.unreachable.create'), 'folder');
     }
 }

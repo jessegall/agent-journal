@@ -14,10 +14,6 @@ use Domain\Core\Inboxes\Models\Inbox;
  */
 final class InboxActionsData extends RecordActionsData
 {
-    private const string DELETE_QUESTION = 'Delete this inbox?';
-
-    private const string DELETED = 'Inbox deleted.';
-
     /**
      * Writing to the inbox and renaming it, then deleting it.
      */
@@ -26,8 +22,8 @@ final class InboxActionsData extends RecordActionsData
         $resource = $inbox->asResource();
 
         return self::of([])
-            ->withPrimaryForm(InboxFormFactory::WRITE, InboxFormFactory::writeForm($resource))
+            ->withPrimaryForm(__('inboxes.inbox_form.write'), InboxFormFactory::writeForm($resource))
             ->withForm(InboxFormFactory::RENAME, InboxFormFactory::renameForm($resource))
-            ->withDelete(DeleteInboxCommand::class, $inbox->id, self::DELETE_QUESTION, self::DELETED);
+            ->withDelete(DeleteInboxCommand::class, $inbox->id, __('inboxes.inbox_actions.delete_question'), __('inboxes.inbox_actions.deleted'));
     }
 }

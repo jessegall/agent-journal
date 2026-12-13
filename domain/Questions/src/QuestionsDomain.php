@@ -111,7 +111,7 @@ final readonly class QuestionsDomain implements Domain, RecordCardProvider
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('questions.index', 'Questions', Icon::Records));
+        return Navigation::of(new NavigationItem('questions.index', __('questions.navigation.label'), Icon::Records));
     }
 
     #[Override]

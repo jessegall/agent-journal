@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Deletes an integration account and erases its sealed token.')]
+#[Description('integrations.mcp.tools.delete_account.description')]
 final class DeleteIntegrationAccountTool extends CommandTool
 {
     protected string $name = 'integrations_delete';
@@ -24,7 +24,7 @@ final class DeleteIntegrationAccountTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'account' => $schema->string()->description('The id of the integration account.')->required(),
+            'account' => $schema->string()->description(__('integrations.mcp.tools.delete_account.account.description'))->required(),
         ];
     }
 }

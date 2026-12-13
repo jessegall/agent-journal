@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/agents'
 */
 const RenderPageController0d7e397564ddf1e4f5234d37d8bd0502 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +15,6 @@ RenderPageController0d7e397564ddf1e4f5234d37d8bd0502.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/agents'
 */
 RenderPageController0d7e397564ddf1e4f5234d37d8bd0502.url = (options?: RouteQueryOptions) => {
@@ -25,7 +23,6 @@ RenderPageController0d7e397564ddf1e4f5234d37d8bd0502.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/agents'
 */
 RenderPageController0d7e397564ddf1e4f5234d37d8bd0502.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +32,6 @@ RenderPageController0d7e397564ddf1e4f5234d37d8bd0502.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/agents'
 */
 RenderPageController0d7e397564ddf1e4f5234d37d8bd0502.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +41,6 @@ RenderPageController0d7e397564ddf1e4f5234d37d8bd0502.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/agents/{agent}'
 */
 const RenderPageController50f73b146f88f0eae35ee1cb418e6246 = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -60,7 +55,6 @@ RenderPageController50f73b146f88f0eae35ee1cb418e6246.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/agents/{agent}'
 */
 RenderPageController50f73b146f88f0eae35ee1cb418e6246.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -87,7 +81,6 @@ RenderPageController50f73b146f88f0eae35ee1cb418e6246.url = (args: { agent: strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/agents/{agent}'
 */
 RenderPageController50f73b146f88f0eae35ee1cb418e6246.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +90,6 @@ RenderPageController50f73b146f88f0eae35ee1cb418e6246.get = (args: { agent: strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/agents/{agent}'
 */
 RenderPageController50f73b146f88f0eae35ee1cb418e6246.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -107,7 +99,6 @@ RenderPageController50f73b146f88f0eae35ee1cb418e6246.head = (args: { agent: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/accounts'
 */
 const RenderPageController577f898b9efe99e2813f63fd231bd8c7 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -122,7 +113,6 @@ RenderPageController577f898b9efe99e2813f63fd231bd8c7.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/accounts'
 */
 RenderPageController577f898b9efe99e2813f63fd231bd8c7.url = (options?: RouteQueryOptions) => {
@@ -131,7 +121,6 @@ RenderPageController577f898b9efe99e2813f63fd231bd8c7.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/accounts'
 */
 RenderPageController577f898b9efe99e2813f63fd231bd8c7.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -141,7 +130,6 @@ RenderPageController577f898b9efe99e2813f63fd231bd8c7.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/accounts'
 */
 RenderPageController577f898b9efe99e2813f63fd231bd8c7.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -151,7 +139,6 @@ RenderPageController577f898b9efe99e2813f63fd231bd8c7.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/accounts/{account}'
 */
 const RenderPageControllere130108836210f9a67d38ae76f50612b = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -166,7 +153,6 @@ RenderPageControllere130108836210f9a67d38ae76f50612b.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/accounts/{account}'
 */
 RenderPageControllere130108836210f9a67d38ae76f50612b.url = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -193,7 +179,6 @@ RenderPageControllere130108836210f9a67d38ae76f50612b.url = (args: { account: str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/accounts/{account}'
 */
 RenderPageControllere130108836210f9a67d38ae76f50612b.get = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -203,7 +188,6 @@ RenderPageControllere130108836210f9a67d38ae76f50612b.get = (args: { account: str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/accounts/{account}'
 */
 RenderPageControllere130108836210f9a67d38ae76f50612b.head = (args: { account: string | number } | [account: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -213,7 +197,6 @@ RenderPageControllere130108836210f9a67d38ae76f50612b.head = (args: { account: st
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/accounts'
 */
 const RenderPageControllercac0c90e1cc3104a927ba448b49c6e16 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -228,7 +211,6 @@ RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/accounts'
 */
 RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.url = (options?: RouteQueryOptions) => {
@@ -237,7 +219,6 @@ RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/accounts'
 */
 RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -247,7 +228,6 @@ RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/accounts'
 */
 RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -257,7 +237,6 @@ RenderPageControllercac0c90e1cc3104a927ba448b49c6e16.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/inboxes'
 */
 const RenderPageController7b2eda49dbab55e777d154efbde5f8c5 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -272,7 +251,6 @@ RenderPageController7b2eda49dbab55e777d154efbde5f8c5.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/inboxes'
 */
 RenderPageController7b2eda49dbab55e777d154efbde5f8c5.url = (options?: RouteQueryOptions) => {
@@ -281,7 +259,6 @@ RenderPageController7b2eda49dbab55e777d154efbde5f8c5.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/inboxes'
 */
 RenderPageController7b2eda49dbab55e777d154efbde5f8c5.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -291,7 +268,6 @@ RenderPageController7b2eda49dbab55e777d154efbde5f8c5.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/inboxes'
 */
 RenderPageController7b2eda49dbab55e777d154efbde5f8c5.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -301,7 +277,6 @@ RenderPageController7b2eda49dbab55e777d154efbde5f8c5.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/inboxes/{inbox}'
 */
 const RenderPageController8a029ea37b546119e74bd8424e069293 = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -316,7 +291,6 @@ RenderPageController8a029ea37b546119e74bd8424e069293.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/inboxes/{inbox}'
 */
 RenderPageController8a029ea37b546119e74bd8424e069293.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -343,7 +317,6 @@ RenderPageController8a029ea37b546119e74bd8424e069293.url = (args: { inbox: strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/inboxes/{inbox}'
 */
 RenderPageController8a029ea37b546119e74bd8424e069293.get = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -353,7 +326,6 @@ RenderPageController8a029ea37b546119e74bd8424e069293.get = (args: { inbox: strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/inboxes/{inbox}'
 */
 RenderPageController8a029ea37b546119e74bd8424e069293.head = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -363,7 +335,6 @@ RenderPageController8a029ea37b546119e74bd8424e069293.head = (args: { inbox: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats'
 */
 const RenderPageController0d958d3c255923e9dcb1e53539810c55 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -378,7 +349,6 @@ RenderPageController0d958d3c255923e9dcb1e53539810c55.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats'
 */
 RenderPageController0d958d3c255923e9dcb1e53539810c55.url = (options?: RouteQueryOptions) => {
@@ -387,7 +357,6 @@ RenderPageController0d958d3c255923e9dcb1e53539810c55.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats'
 */
 RenderPageController0d958d3c255923e9dcb1e53539810c55.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -397,7 +366,6 @@ RenderPageController0d958d3c255923e9dcb1e53539810c55.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats'
 */
 RenderPageController0d958d3c255923e9dcb1e53539810c55.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -407,7 +375,6 @@ RenderPageController0d958d3c255923e9dcb1e53539810c55.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/files'
 */
 const RenderPageControllercf8038604388f6a9066b667c72667261 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -422,7 +389,6 @@ RenderPageControllercf8038604388f6a9066b667c72667261.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/files'
 */
 RenderPageControllercf8038604388f6a9066b667c72667261.url = (options?: RouteQueryOptions) => {
@@ -431,7 +397,6 @@ RenderPageControllercf8038604388f6a9066b667c72667261.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/files'
 */
 RenderPageControllercf8038604388f6a9066b667c72667261.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -441,7 +406,6 @@ RenderPageControllercf8038604388f6a9066b667c72667261.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/files'
 */
 RenderPageControllercf8038604388f6a9066b667c72667261.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -451,7 +415,6 @@ RenderPageControllercf8038604388f6a9066b667c72667261.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/new'
 */
 const RenderPageController8beedc4f25f7b92745906ae8c70fa222 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -466,7 +429,6 @@ RenderPageController8beedc4f25f7b92745906ae8c70fa222.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/new'
 */
 RenderPageController8beedc4f25f7b92745906ae8c70fa222.url = (options?: RouteQueryOptions) => {
@@ -475,7 +437,6 @@ RenderPageController8beedc4f25f7b92745906ae8c70fa222.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/new'
 */
 RenderPageController8beedc4f25f7b92745906ae8c70fa222.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -485,7 +446,6 @@ RenderPageController8beedc4f25f7b92745906ae8c70fa222.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/new'
 */
 RenderPageController8beedc4f25f7b92745906ae8c70fa222.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -495,7 +455,6 @@ RenderPageController8beedc4f25f7b92745906ae8c70fa222.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/{inbox}'
 */
 const RenderPageController8cbd0cabef71d3c816e5861f9c63ffcc = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -510,7 +469,6 @@ RenderPageController8cbd0cabef71d3c816e5861f9c63ffcc.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/{inbox}'
 */
 RenderPageController8cbd0cabef71d3c816e5861f9c63ffcc.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -537,7 +495,6 @@ RenderPageController8cbd0cabef71d3c816e5861f9c63ffcc.url = (args: { inbox: strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/{inbox}'
 */
 RenderPageController8cbd0cabef71d3c816e5861f9c63ffcc.get = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -547,7 +504,6 @@ RenderPageController8cbd0cabef71d3c816e5861f9c63ffcc.get = (args: { inbox: strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/{inbox}'
 */
 RenderPageController8cbd0cabef71d3c816e5861f9c63ffcc.head = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -557,7 +513,6 @@ RenderPageController8cbd0cabef71d3c816e5861f9c63ffcc.head = (args: { inbox: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/{inbox}/activity'
 */
 const RenderPageControllerffe4c18f38ad8c8796c4c31b141f646c = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -572,7 +527,6 @@ RenderPageControllerffe4c18f38ad8c8796c4c31b141f646c.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/{inbox}/activity'
 */
 RenderPageControllerffe4c18f38ad8c8796c4c31b141f646c.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -599,7 +553,6 @@ RenderPageControllerffe4c18f38ad8c8796c4c31b141f646c.url = (args: { inbox: strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/{inbox}/activity'
 */
 RenderPageControllerffe4c18f38ad8c8796c4c31b141f646c.get = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -609,7 +562,6 @@ RenderPageControllerffe4c18f38ad8c8796c4c31b141f646c.get = (args: { inbox: strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/{inbox}/activity'
 */
 RenderPageControllerffe4c18f38ad8c8796c4c31b141f646c.head = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -619,7 +571,6 @@ RenderPageControllerffe4c18f38ad8c8796c4c31b141f646c.head = (args: { inbox: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/{inbox}/subagents'
 */
 const RenderPageControllerba6289b7ea1c9bfcc18223f6e4d86ad7 = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -634,7 +585,6 @@ RenderPageControllerba6289b7ea1c9bfcc18223f6e4d86ad7.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/{inbox}/subagents'
 */
 RenderPageControllerba6289b7ea1c9bfcc18223f6e4d86ad7.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -661,7 +611,6 @@ RenderPageControllerba6289b7ea1c9bfcc18223f6e4d86ad7.url = (args: { inbox: strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/{inbox}/subagents'
 */
 RenderPageControllerba6289b7ea1c9bfcc18223f6e4d86ad7.get = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -671,7 +620,6 @@ RenderPageControllerba6289b7ea1c9bfcc18223f6e4d86ad7.get = (args: { inbox: strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/{inbox}/subagents'
 */
 RenderPageControllerba6289b7ea1c9bfcc18223f6e4d86ad7.head = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -681,7 +629,6 @@ RenderPageControllerba6289b7ea1c9bfcc18223f6e4d86ad7.head = (args: { inbox: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/{inbox}/terminal'
 */
 const RenderPageController6fb0feeb6b88c919b5f1c7f55e37f7d6 = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -696,7 +643,6 @@ RenderPageController6fb0feeb6b88c919b5f1c7f55e37f7d6.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/{inbox}/terminal'
 */
 RenderPageController6fb0feeb6b88c919b5f1c7f55e37f7d6.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -723,7 +669,6 @@ RenderPageController6fb0feeb6b88c919b5f1c7f55e37f7d6.url = (args: { inbox: strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/{inbox}/terminal'
 */
 RenderPageController6fb0feeb6b88c919b5f1c7f55e37f7d6.get = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -733,7 +678,6 @@ RenderPageController6fb0feeb6b88c919b5f1c7f55e37f7d6.get = (args: { inbox: strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/{inbox}/terminal'
 */
 RenderPageController6fb0feeb6b88c919b5f1c7f55e37f7d6.head = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -743,7 +687,6 @@ RenderPageController6fb0feeb6b88c919b5f1c7f55e37f7d6.head = (args: { inbox: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/{inbox}/file-edits'
 */
 const RenderPageController712217f8c4082c05510ce9fc26137842 = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -758,7 +701,6 @@ RenderPageController712217f8c4082c05510ce9fc26137842.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/{inbox}/file-edits'
 */
 RenderPageController712217f8c4082c05510ce9fc26137842.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -785,7 +727,6 @@ RenderPageController712217f8c4082c05510ce9fc26137842.url = (args: { inbox: strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/{inbox}/file-edits'
 */
 RenderPageController712217f8c4082c05510ce9fc26137842.get = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -795,7 +736,6 @@ RenderPageController712217f8c4082c05510ce9fc26137842.get = (args: { inbox: strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/chats/{inbox}/file-edits'
 */
 RenderPageController712217f8c4082c05510ce9fc26137842.head = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -805,7 +745,6 @@ RenderPageController712217f8c4082c05510ce9fc26137842.head = (args: { inbox: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/chat/start'
 */
 const RenderPageController777494ce0a79bc256418d395db462bf1 = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -820,7 +759,6 @@ RenderPageController777494ce0a79bc256418d395db462bf1.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/chat/start'
 */
 RenderPageController777494ce0a79bc256418d395db462bf1.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -847,7 +785,6 @@ RenderPageController777494ce0a79bc256418d395db462bf1.url = (args: { script: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/chat/start'
 */
 RenderPageController777494ce0a79bc256418d395db462bf1.get = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -857,7 +794,6 @@ RenderPageController777494ce0a79bc256418d395db462bf1.get = (args: { script: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/chat/start'
 */
 RenderPageController777494ce0a79bc256418d395db462bf1.head = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -867,7 +803,6 @@ RenderPageController777494ce0a79bc256418d395db462bf1.head = (args: { script: str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/chat/{inbox}'
 */
 const RenderPageControllerc61c1de2fcc6b2e2c884cadbaf64c356 = (args: { script: string | number, inbox: string | number } | [script: string | number, inbox: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -882,7 +817,6 @@ RenderPageControllerc61c1de2fcc6b2e2c884cadbaf64c356.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/chat/{inbox}'
 */
 RenderPageControllerc61c1de2fcc6b2e2c884cadbaf64c356.url = (args: { script: string | number, inbox: string | number } | [script: string | number, inbox: string | number ], options?: RouteQueryOptions) => {
@@ -908,7 +842,6 @@ RenderPageControllerc61c1de2fcc6b2e2c884cadbaf64c356.url = (args: { script: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/chat/{inbox}'
 */
 RenderPageControllerc61c1de2fcc6b2e2c884cadbaf64c356.get = (args: { script: string | number, inbox: string | number } | [script: string | number, inbox: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -918,7 +851,6 @@ RenderPageControllerc61c1de2fcc6b2e2c884cadbaf64c356.get = (args: { script: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/chat/{inbox}'
 */
 RenderPageControllerc61c1de2fcc6b2e2c884cadbaf64c356.head = (args: { script: string | number, inbox: string | number } | [script: string | number, inbox: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -928,7 +860,6 @@ RenderPageControllerc61c1de2fcc6b2e2c884cadbaf64c356.head = (args: { script: str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/tasks'
 */
 const RenderPageControlleraefb1b9af2c8d8e723708dc6f7e19610 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -943,7 +874,6 @@ RenderPageControlleraefb1b9af2c8d8e723708dc6f7e19610.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/tasks'
 */
 RenderPageControlleraefb1b9af2c8d8e723708dc6f7e19610.url = (options?: RouteQueryOptions) => {
@@ -952,7 +882,6 @@ RenderPageControlleraefb1b9af2c8d8e723708dc6f7e19610.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/tasks'
 */
 RenderPageControlleraefb1b9af2c8d8e723708dc6f7e19610.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -962,7 +891,6 @@ RenderPageControlleraefb1b9af2c8d8e723708dc6f7e19610.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/tasks'
 */
 RenderPageControlleraefb1b9af2c8d8e723708dc6f7e19610.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -972,7 +900,6 @@ RenderPageControlleraefb1b9af2c8d8e723708dc6f7e19610.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/tasks/{task}'
 */
 const RenderPageControllera9210b42b2fb5ac9933186a51e3242ee = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -987,7 +914,6 @@ RenderPageControllera9210b42b2fb5ac9933186a51e3242ee.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/tasks/{task}'
 */
 RenderPageControllera9210b42b2fb5ac9933186a51e3242ee.url = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1014,7 +940,6 @@ RenderPageControllera9210b42b2fb5ac9933186a51e3242ee.url = (args: { task: string
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/tasks/{task}'
 */
 RenderPageControllera9210b42b2fb5ac9933186a51e3242ee.get = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1024,7 +949,6 @@ RenderPageControllera9210b42b2fb5ac9933186a51e3242ee.get = (args: { task: string
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/tasks/{task}'
 */
 RenderPageControllera9210b42b2fb5ac9933186a51e3242ee.head = (args: { task: string | number } | [task: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1034,7 +958,6 @@ RenderPageControllera9210b42b2fb5ac9933186a51e3242ee.head = (args: { task: strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/tasks/actors/{actor}'
 */
 const RenderPageController68b5ec8ec5f522e3420ee277c189a25a = (args: { actor: string | number } | [actor: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1049,7 +972,6 @@ RenderPageController68b5ec8ec5f522e3420ee277c189a25a.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/tasks/actors/{actor}'
 */
 RenderPageController68b5ec8ec5f522e3420ee277c189a25a.url = (args: { actor: string | number } | [actor: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1076,7 +998,6 @@ RenderPageController68b5ec8ec5f522e3420ee277c189a25a.url = (args: { actor: strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/tasks/actors/{actor}'
 */
 RenderPageController68b5ec8ec5f522e3420ee277c189a25a.get = (args: { actor: string | number } | [actor: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1086,7 +1007,6 @@ RenderPageController68b5ec8ec5f522e3420ee277c189a25a.get = (args: { actor: strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/tasks/actors/{actor}'
 */
 RenderPageController68b5ec8ec5f522e3420ee277c189a25a.head = (args: { actor: string | number } | [actor: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1096,7 +1016,6 @@ RenderPageController68b5ec8ec5f522e3420ee277c189a25a.head = (args: { actor: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/plans'
 */
 const RenderPageController83d848119eb8adb7b24b034fc479d558 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1111,7 +1030,6 @@ RenderPageController83d848119eb8adb7b24b034fc479d558.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/plans'
 */
 RenderPageController83d848119eb8adb7b24b034fc479d558.url = (options?: RouteQueryOptions) => {
@@ -1120,7 +1038,6 @@ RenderPageController83d848119eb8adb7b24b034fc479d558.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/plans'
 */
 RenderPageController83d848119eb8adb7b24b034fc479d558.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1130,7 +1047,6 @@ RenderPageController83d848119eb8adb7b24b034fc479d558.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/plans'
 */
 RenderPageController83d848119eb8adb7b24b034fc479d558.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1140,7 +1056,6 @@ RenderPageController83d848119eb8adb7b24b034fc479d558.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/plans/{plan}'
 */
 const RenderPageControllera4c970029289c363c5033645c6099fac = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1155,7 +1070,6 @@ RenderPageControllera4c970029289c363c5033645c6099fac.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/plans/{plan}'
 */
 RenderPageControllera4c970029289c363c5033645c6099fac.url = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1182,7 +1096,6 @@ RenderPageControllera4c970029289c363c5033645c6099fac.url = (args: { plan: string
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/plans/{plan}'
 */
 RenderPageControllera4c970029289c363c5033645c6099fac.get = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1192,7 +1105,6 @@ RenderPageControllera4c970029289c363c5033645c6099fac.get = (args: { plan: string
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/plans/{plan}'
 */
 RenderPageControllera4c970029289c363c5033645c6099fac.head = (args: { plan: string | number } | [plan: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1202,7 +1114,6 @@ RenderPageControllera4c970029289c363c5033645c6099fac.head = (args: { plan: strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/rules'
 */
 const RenderPageController20e331f1c1a0df463f86305a40b59f54 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1217,7 +1128,6 @@ RenderPageController20e331f1c1a0df463f86305a40b59f54.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/rules'
 */
 RenderPageController20e331f1c1a0df463f86305a40b59f54.url = (options?: RouteQueryOptions) => {
@@ -1226,7 +1136,6 @@ RenderPageController20e331f1c1a0df463f86305a40b59f54.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/rules'
 */
 RenderPageController20e331f1c1a0df463f86305a40b59f54.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1236,7 +1145,6 @@ RenderPageController20e331f1c1a0df463f86305a40b59f54.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/rules'
 */
 RenderPageController20e331f1c1a0df463f86305a40b59f54.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1246,7 +1154,6 @@ RenderPageController20e331f1c1a0df463f86305a40b59f54.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/rules/{rule}'
 */
 const RenderPageControllerccda14571d197a94a30496bf413fa222 = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1261,7 +1168,6 @@ RenderPageControllerccda14571d197a94a30496bf413fa222.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/rules/{rule}'
 */
 RenderPageControllerccda14571d197a94a30496bf413fa222.url = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1288,7 +1194,6 @@ RenderPageControllerccda14571d197a94a30496bf413fa222.url = (args: { rule: string
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/rules/{rule}'
 */
 RenderPageControllerccda14571d197a94a30496bf413fa222.get = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1298,7 +1203,6 @@ RenderPageControllerccda14571d197a94a30496bf413fa222.get = (args: { rule: string
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/rules/{rule}'
 */
 RenderPageControllerccda14571d197a94a30496bf413fa222.head = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1308,7 +1212,6 @@ RenderPageControllerccda14571d197a94a30496bf413fa222.head = (args: { rule: strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/notifications'
 */
 const RenderPageControllerd3f40fab60887a2723ab34bfa72648a2 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1323,7 +1226,6 @@ RenderPageControllerd3f40fab60887a2723ab34bfa72648a2.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/notifications'
 */
 RenderPageControllerd3f40fab60887a2723ab34bfa72648a2.url = (options?: RouteQueryOptions) => {
@@ -1332,7 +1234,6 @@ RenderPageControllerd3f40fab60887a2723ab34bfa72648a2.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/notifications'
 */
 RenderPageControllerd3f40fab60887a2723ab34bfa72648a2.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1342,7 +1243,6 @@ RenderPageControllerd3f40fab60887a2723ab34bfa72648a2.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/notifications'
 */
 RenderPageControllerd3f40fab60887a2723ab34bfa72648a2.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1352,7 +1252,6 @@ RenderPageControllerd3f40fab60887a2723ab34bfa72648a2.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/notifications/{notification}'
 */
 const RenderPageController5450d3a7178b59f1a6789239cdf277dd = (args: { notification: string | number } | [notification: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1367,7 +1266,6 @@ RenderPageController5450d3a7178b59f1a6789239cdf277dd.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/notifications/{notification}'
 */
 RenderPageController5450d3a7178b59f1a6789239cdf277dd.url = (args: { notification: string | number } | [notification: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1394,7 +1292,6 @@ RenderPageController5450d3a7178b59f1a6789239cdf277dd.url = (args: { notification
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/notifications/{notification}'
 */
 RenderPageController5450d3a7178b59f1a6789239cdf277dd.get = (args: { notification: string | number } | [notification: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1404,7 +1301,6 @@ RenderPageController5450d3a7178b59f1a6789239cdf277dd.get = (args: { notification
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/notifications/{notification}'
 */
 RenderPageController5450d3a7178b59f1a6789239cdf277dd.head = (args: { notification: string | number } | [notification: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1414,7 +1310,6 @@ RenderPageController5450d3a7178b59f1a6789239cdf277dd.head = (args: { notificatio
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/connect'
 */
 const RenderPageController41b1c8e4b68b40ed629b8c9007c07da6 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1429,7 +1324,6 @@ RenderPageController41b1c8e4b68b40ed629b8c9007c07da6.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/connect'
 */
 RenderPageController41b1c8e4b68b40ed629b8c9007c07da6.url = (options?: RouteQueryOptions) => {
@@ -1438,7 +1332,6 @@ RenderPageController41b1c8e4b68b40ed629b8c9007c07da6.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/connect'
 */
 RenderPageController41b1c8e4b68b40ed629b8c9007c07da6.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1448,7 +1341,6 @@ RenderPageController41b1c8e4b68b40ed629b8c9007c07da6.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/connect'
 */
 RenderPageController41b1c8e4b68b40ed629b8c9007c07da6.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1458,7 +1350,6 @@ RenderPageController41b1c8e4b68b40ed629b8c9007c07da6.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/folder'
 */
 const RenderPageController8ef2bd6268bbb00f3409f831a3caf365 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1473,7 +1364,6 @@ RenderPageController8ef2bd6268bbb00f3409f831a3caf365.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/folder'
 */
 RenderPageController8ef2bd6268bbb00f3409f831a3caf365.url = (options?: RouteQueryOptions) => {
@@ -1482,7 +1372,6 @@ RenderPageController8ef2bd6268bbb00f3409f831a3caf365.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/folder'
 */
 RenderPageController8ef2bd6268bbb00f3409f831a3caf365.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1492,7 +1381,6 @@ RenderPageController8ef2bd6268bbb00f3409f831a3caf365.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/folder'
 */
 RenderPageController8ef2bd6268bbb00f3409f831a3caf365.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1502,7 +1390,6 @@ RenderPageController8ef2bd6268bbb00f3409f831a3caf365.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/local'
 */
 const RenderPageControllerd54103e1b24d1bed6c4804e8ceb15a78 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1517,7 +1404,6 @@ RenderPageControllerd54103e1b24d1bed6c4804e8ceb15a78.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/local'
 */
 RenderPageControllerd54103e1b24d1bed6c4804e8ceb15a78.url = (options?: RouteQueryOptions) => {
@@ -1526,7 +1412,6 @@ RenderPageControllerd54103e1b24d1bed6c4804e8ceb15a78.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/local'
 */
 RenderPageControllerd54103e1b24d1bed6c4804e8ceb15a78.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1536,7 +1421,6 @@ RenderPageControllerd54103e1b24d1bed6c4804e8ceb15a78.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/local'
 */
 RenderPageControllerd54103e1b24d1bed6c4804e8ceb15a78.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1546,7 +1430,6 @@ RenderPageControllerd54103e1b24d1bed6c4804e8ceb15a78.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/connected'
 */
 const RenderPageControllera1cb6fce4028685d1382f76d72629fb8 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1561,7 +1444,6 @@ RenderPageControllera1cb6fce4028685d1382f76d72629fb8.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/connected'
 */
 RenderPageControllera1cb6fce4028685d1382f76d72629fb8.url = (options?: RouteQueryOptions) => {
@@ -1570,7 +1452,6 @@ RenderPageControllera1cb6fce4028685d1382f76d72629fb8.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/connected'
 */
 RenderPageControllera1cb6fce4028685d1382f76d72629fb8.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1580,7 +1461,6 @@ RenderPageControllera1cb6fce4028685d1382f76d72629fb8.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/connected'
 */
 RenderPageControllera1cb6fce4028685d1382f76d72629fb8.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1590,7 +1470,6 @@ RenderPageControllera1cb6fce4028685d1382f76d72629fb8.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/ready'
 */
 const RenderPageControllerf3f5e28bb4f01dd9a0fdffe051804222 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1605,7 +1484,6 @@ RenderPageControllerf3f5e28bb4f01dd9a0fdffe051804222.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/ready'
 */
 RenderPageControllerf3f5e28bb4f01dd9a0fdffe051804222.url = (options?: RouteQueryOptions) => {
@@ -1614,7 +1492,6 @@ RenderPageControllerf3f5e28bb4f01dd9a0fdffe051804222.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/ready'
 */
 RenderPageControllerf3f5e28bb4f01dd9a0fdffe051804222.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1624,7 +1501,6 @@ RenderPageControllerf3f5e28bb4f01dd9a0fdffe051804222.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/ready'
 */
 RenderPageControllerf3f5e28bb4f01dd9a0fdffe051804222.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1634,7 +1510,6 @@ RenderPageControllerf3f5e28bb4f01dd9a0fdffe051804222.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/projects'
 */
 const RenderPageController8f35706c95c06c991312479b995e49d2 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1649,7 +1524,6 @@ RenderPageController8f35706c95c06c991312479b995e49d2.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/projects'
 */
 RenderPageController8f35706c95c06c991312479b995e49d2.url = (options?: RouteQueryOptions) => {
@@ -1658,7 +1532,6 @@ RenderPageController8f35706c95c06c991312479b995e49d2.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/projects'
 */
 RenderPageController8f35706c95c06c991312479b995e49d2.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1668,7 +1541,6 @@ RenderPageController8f35706c95c06c991312479b995e49d2.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/projects'
 */
 RenderPageController8f35706c95c06c991312479b995e49d2.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1678,7 +1550,6 @@ RenderPageController8f35706c95c06c991312479b995e49d2.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/projects/{project}'
 */
 const RenderPageController506e97b57d862c7a6e6006aa3bd3e3f3 = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1693,7 +1564,6 @@ RenderPageController506e97b57d862c7a6e6006aa3bd3e3f3.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/projects/{project}'
 */
 RenderPageController506e97b57d862c7a6e6006aa3bd3e3f3.url = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1720,7 +1590,6 @@ RenderPageController506e97b57d862c7a6e6006aa3bd3e3f3.url = (args: { project: str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/projects/{project}'
 */
 RenderPageController506e97b57d862c7a6e6006aa3bd3e3f3.get = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1730,7 +1599,6 @@ RenderPageController506e97b57d862c7a6e6006aa3bd3e3f3.get = (args: { project: str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/projects/{project}'
 */
 RenderPageController506e97b57d862c7a6e6006aa3bd3e3f3.head = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1740,7 +1608,6 @@ RenderPageController506e97b57d862c7a6e6006aa3bd3e3f3.head = (args: { project: st
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/integrations'
 */
 const RenderPageControllercd5d4833a70af27fab980be503914f72 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1755,7 +1622,6 @@ RenderPageControllercd5d4833a70af27fab980be503914f72.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/integrations'
 */
 RenderPageControllercd5d4833a70af27fab980be503914f72.url = (options?: RouteQueryOptions) => {
@@ -1764,7 +1630,6 @@ RenderPageControllercd5d4833a70af27fab980be503914f72.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/integrations'
 */
 RenderPageControllercd5d4833a70af27fab980be503914f72.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1774,7 +1639,6 @@ RenderPageControllercd5d4833a70af27fab980be503914f72.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/integrations'
 */
 RenderPageControllercd5d4833a70af27fab980be503914f72.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1784,7 +1648,6 @@ RenderPageControllercd5d4833a70af27fab980be503914f72.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/integrations/{integration}'
 */
 const RenderPageControllerb8747c9ce612cefc7609a1ef6061afe1 = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1799,7 +1662,6 @@ RenderPageControllerb8747c9ce612cefc7609a1ef6061afe1.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/integrations/{integration}'
 */
 RenderPageControllerb8747c9ce612cefc7609a1ef6061afe1.url = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -1826,7 +1688,6 @@ RenderPageControllerb8747c9ce612cefc7609a1ef6061afe1.url = (args: { integration:
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/integrations/{integration}'
 */
 RenderPageControllerb8747c9ce612cefc7609a1ef6061afe1.get = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1836,7 +1697,6 @@ RenderPageControllerb8747c9ce612cefc7609a1ef6061afe1.get = (args: { integration:
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/integrations/{integration}'
 */
 RenderPageControllerb8747c9ce612cefc7609a1ef6061afe1.head = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1846,7 +1706,6 @@ RenderPageControllerb8747c9ce612cefc7609a1ef6061afe1.head = (args: { integration
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github'
 */
 const RenderPageController35144e75d0ac58218b89ea2dc690ea14 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1861,7 +1720,6 @@ RenderPageController35144e75d0ac58218b89ea2dc690ea14.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github'
 */
 RenderPageController35144e75d0ac58218b89ea2dc690ea14.url = (options?: RouteQueryOptions) => {
@@ -1870,7 +1728,6 @@ RenderPageController35144e75d0ac58218b89ea2dc690ea14.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github'
 */
 RenderPageController35144e75d0ac58218b89ea2dc690ea14.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1880,7 +1737,6 @@ RenderPageController35144e75d0ac58218b89ea2dc690ea14.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github'
 */
 RenderPageController35144e75d0ac58218b89ea2dc690ea14.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1890,7 +1746,6 @@ RenderPageController35144e75d0ac58218b89ea2dc690ea14.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/command'
 */
 const RenderPageController5edddc7a0bb3dd4415358ccaa59bc5bf = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1905,7 +1760,6 @@ RenderPageController5edddc7a0bb3dd4415358ccaa59bc5bf.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/command'
 */
 RenderPageController5edddc7a0bb3dd4415358ccaa59bc5bf.url = (options?: RouteQueryOptions) => {
@@ -1914,7 +1768,6 @@ RenderPageController5edddc7a0bb3dd4415358ccaa59bc5bf.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/command'
 */
 RenderPageController5edddc7a0bb3dd4415358ccaa59bc5bf.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1924,7 +1777,6 @@ RenderPageController5edddc7a0bb3dd4415358ccaa59bc5bf.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/command'
 */
 RenderPageController5edddc7a0bb3dd4415358ccaa59bc5bf.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1934,7 +1786,6 @@ RenderPageController5edddc7a0bb3dd4415358ccaa59bc5bf.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/token'
 */
 const RenderPageControllerd31c5ad855ed998d6333b6ff0a6f008a = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1949,7 +1800,6 @@ RenderPageControllerd31c5ad855ed998d6333b6ff0a6f008a.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/token'
 */
 RenderPageControllerd31c5ad855ed998d6333b6ff0a6f008a.url = (options?: RouteQueryOptions) => {
@@ -1958,7 +1808,6 @@ RenderPageControllerd31c5ad855ed998d6333b6ff0a6f008a.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/token'
 */
 RenderPageControllerd31c5ad855ed998d6333b6ff0a6f008a.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1968,7 +1817,6 @@ RenderPageControllerd31c5ad855ed998d6333b6ff0a6f008a.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/token'
 */
 RenderPageControllerd31c5ad855ed998d6333b6ff0a6f008a.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -1978,7 +1826,6 @@ RenderPageControllerd31c5ad855ed998d6333b6ff0a6f008a.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/repositories'
 */
 const RenderPageController8e568b141d263901a9b1d7932b52f179 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1993,7 +1840,6 @@ RenderPageController8e568b141d263901a9b1d7932b52f179.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/repositories'
 */
 RenderPageController8e568b141d263901a9b1d7932b52f179.url = (options?: RouteQueryOptions) => {
@@ -2002,7 +1848,6 @@ RenderPageController8e568b141d263901a9b1d7932b52f179.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/repositories'
 */
 RenderPageController8e568b141d263901a9b1d7932b52f179.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2012,7 +1857,6 @@ RenderPageController8e568b141d263901a9b1d7932b52f179.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/repositories'
 */
 RenderPageController8e568b141d263901a9b1d7932b52f179.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -2022,7 +1866,6 @@ RenderPageController8e568b141d263901a9b1d7932b52f179.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/connecting'
 */
 const RenderPageController31ca468a82d00b004695234756c40489 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2037,7 +1880,6 @@ RenderPageController31ca468a82d00b004695234756c40489.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/connecting'
 */
 RenderPageController31ca468a82d00b004695234756c40489.url = (options?: RouteQueryOptions) => {
@@ -2046,7 +1888,6 @@ RenderPageController31ca468a82d00b004695234756c40489.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/connecting'
 */
 RenderPageController31ca468a82d00b004695234756c40489.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2056,7 +1897,6 @@ RenderPageController31ca468a82d00b004695234756c40489.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/github/connecting'
 */
 RenderPageController31ca468a82d00b004695234756c40489.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -2066,7 +1906,6 @@ RenderPageController31ca468a82d00b004695234756c40489.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/comments'
 */
 const RenderPageController89f03a1c1a5da1963f637bc35077e7a1 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2081,7 +1920,6 @@ RenderPageController89f03a1c1a5da1963f637bc35077e7a1.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/comments'
 */
 RenderPageController89f03a1c1a5da1963f637bc35077e7a1.url = (options?: RouteQueryOptions) => {
@@ -2090,7 +1928,6 @@ RenderPageController89f03a1c1a5da1963f637bc35077e7a1.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/comments'
 */
 RenderPageController89f03a1c1a5da1963f637bc35077e7a1.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2100,7 +1937,6 @@ RenderPageController89f03a1c1a5da1963f637bc35077e7a1.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/comments'
 */
 RenderPageController89f03a1c1a5da1963f637bc35077e7a1.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -2110,7 +1946,6 @@ RenderPageController89f03a1c1a5da1963f637bc35077e7a1.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/comments/{comment}'
 */
 const RenderPageController5d64e47052aad5d85efb249d157cd762 = (args: { comment: string | number } | [comment: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2125,7 +1960,6 @@ RenderPageController5d64e47052aad5d85efb249d157cd762.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/comments/{comment}'
 */
 RenderPageController5d64e47052aad5d85efb249d157cd762.url = (args: { comment: string | number } | [comment: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -2152,7 +1986,6 @@ RenderPageController5d64e47052aad5d85efb249d157cd762.url = (args: { comment: str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/comments/{comment}'
 */
 RenderPageController5d64e47052aad5d85efb249d157cd762.get = (args: { comment: string | number } | [comment: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2162,7 +1995,6 @@ RenderPageController5d64e47052aad5d85efb249d157cd762.get = (args: { comment: str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/comments/{comment}'
 */
 RenderPageController5d64e47052aad5d85efb249d157cd762.head = (args: { comment: string | number } | [comment: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -2172,7 +2004,6 @@ RenderPageController5d64e47052aad5d85efb249d157cd762.head = (args: { comment: st
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/reminders'
 */
 const RenderPageController527fc7526613b58ab9881c8780e1083c = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2187,7 +2018,6 @@ RenderPageController527fc7526613b58ab9881c8780e1083c.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/reminders'
 */
 RenderPageController527fc7526613b58ab9881c8780e1083c.url = (options?: RouteQueryOptions) => {
@@ -2196,7 +2026,6 @@ RenderPageController527fc7526613b58ab9881c8780e1083c.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/reminders'
 */
 RenderPageController527fc7526613b58ab9881c8780e1083c.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2206,7 +2035,6 @@ RenderPageController527fc7526613b58ab9881c8780e1083c.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/reminders'
 */
 RenderPageController527fc7526613b58ab9881c8780e1083c.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -2216,7 +2044,6 @@ RenderPageController527fc7526613b58ab9881c8780e1083c.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/reminders/{reminder}'
 */
 const RenderPageControllerc6f2f558e4364968ce0b3d041a796a42 = (args: { reminder: string | number } | [reminder: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2231,7 +2058,6 @@ RenderPageControllerc6f2f558e4364968ce0b3d041a796a42.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/reminders/{reminder}'
 */
 RenderPageControllerc6f2f558e4364968ce0b3d041a796a42.url = (args: { reminder: string | number } | [reminder: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -2258,7 +2084,6 @@ RenderPageControllerc6f2f558e4364968ce0b3d041a796a42.url = (args: { reminder: st
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/reminders/{reminder}'
 */
 RenderPageControllerc6f2f558e4364968ce0b3d041a796a42.get = (args: { reminder: string | number } | [reminder: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2268,7 +2093,6 @@ RenderPageControllerc6f2f558e4364968ce0b3d041a796a42.get = (args: { reminder: st
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/reminders/{reminder}'
 */
 RenderPageControllerc6f2f558e4364968ce0b3d041a796a42.head = (args: { reminder: string | number } | [reminder: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -2278,7 +2102,6 @@ RenderPageControllerc6f2f558e4364968ce0b3d041a796a42.head = (args: { reminder: s
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/skills'
 */
 const RenderPageController959dc9a14e4c2e5eec51ea9e4fbd8146 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2293,7 +2116,6 @@ RenderPageController959dc9a14e4c2e5eec51ea9e4fbd8146.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/skills'
 */
 RenderPageController959dc9a14e4c2e5eec51ea9e4fbd8146.url = (options?: RouteQueryOptions) => {
@@ -2302,7 +2124,6 @@ RenderPageController959dc9a14e4c2e5eec51ea9e4fbd8146.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/skills'
 */
 RenderPageController959dc9a14e4c2e5eec51ea9e4fbd8146.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2312,7 +2133,6 @@ RenderPageController959dc9a14e4c2e5eec51ea9e4fbd8146.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/skills'
 */
 RenderPageController959dc9a14e4c2e5eec51ea9e4fbd8146.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -2322,7 +2142,6 @@ RenderPageController959dc9a14e4c2e5eec51ea9e4fbd8146.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/skills/{skill}'
 */
 const RenderPageControllerbc852ec7cdfd511d7803b46eb2795db1 = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2337,7 +2156,6 @@ RenderPageControllerbc852ec7cdfd511d7803b46eb2795db1.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/skills/{skill}'
 */
 RenderPageControllerbc852ec7cdfd511d7803b46eb2795db1.url = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -2364,7 +2182,6 @@ RenderPageControllerbc852ec7cdfd511d7803b46eb2795db1.url = (args: { skill: strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/skills/{skill}'
 */
 RenderPageControllerbc852ec7cdfd511d7803b46eb2795db1.get = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2374,7 +2191,6 @@ RenderPageControllerbc852ec7cdfd511d7803b46eb2795db1.get = (args: { skill: strin
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/skills/{skill}'
 */
 RenderPageControllerbc852ec7cdfd511d7803b46eb2795db1.head = (args: { skill: string | number } | [skill: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -2384,7 +2200,6 @@ RenderPageControllerbc852ec7cdfd511d7803b46eb2795db1.head = (args: { skill: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/profiles'
 */
 const RenderPageControllerd65df2d1a7654f6080c3201dacd92be8 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2399,7 +2214,6 @@ RenderPageControllerd65df2d1a7654f6080c3201dacd92be8.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/profiles'
 */
 RenderPageControllerd65df2d1a7654f6080c3201dacd92be8.url = (options?: RouteQueryOptions) => {
@@ -2408,7 +2222,6 @@ RenderPageControllerd65df2d1a7654f6080c3201dacd92be8.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/profiles'
 */
 RenderPageControllerd65df2d1a7654f6080c3201dacd92be8.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2418,7 +2231,6 @@ RenderPageControllerd65df2d1a7654f6080c3201dacd92be8.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/profiles'
 */
 RenderPageControllerd65df2d1a7654f6080c3201dacd92be8.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -2428,7 +2240,6 @@ RenderPageControllerd65df2d1a7654f6080c3201dacd92be8.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/profiles/{profile}'
 */
 const RenderPageController8b6e1f81889ab3c2709abf8f1ec457dc = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2443,7 +2254,6 @@ RenderPageController8b6e1f81889ab3c2709abf8f1ec457dc.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/profiles/{profile}'
 */
 RenderPageController8b6e1f81889ab3c2709abf8f1ec457dc.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -2470,7 +2280,6 @@ RenderPageController8b6e1f81889ab3c2709abf8f1ec457dc.url = (args: { profile: str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/profiles/{profile}'
 */
 RenderPageController8b6e1f81889ab3c2709abf8f1ec457dc.get = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2480,7 +2289,6 @@ RenderPageController8b6e1f81889ab3c2709abf8f1ec457dc.get = (args: { profile: str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/profiles/{profile}'
 */
 RenderPageController8b6e1f81889ab3c2709abf8f1ec457dc.head = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -2490,7 +2298,6 @@ RenderPageController8b6e1f81889ab3c2709abf8f1ec457dc.head = (args: { profile: st
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/documents'
 */
 const RenderPageControllerbd5e5e4a143392a0ec6ea16d35860190 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2505,7 +2312,6 @@ RenderPageControllerbd5e5e4a143392a0ec6ea16d35860190.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/documents'
 */
 RenderPageControllerbd5e5e4a143392a0ec6ea16d35860190.url = (options?: RouteQueryOptions) => {
@@ -2514,7 +2320,6 @@ RenderPageControllerbd5e5e4a143392a0ec6ea16d35860190.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/documents'
 */
 RenderPageControllerbd5e5e4a143392a0ec6ea16d35860190.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2524,7 +2329,6 @@ RenderPageControllerbd5e5e4a143392a0ec6ea16d35860190.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/documents'
 */
 RenderPageControllerbd5e5e4a143392a0ec6ea16d35860190.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -2534,7 +2338,6 @@ RenderPageControllerbd5e5e4a143392a0ec6ea16d35860190.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/documents/{document}'
 */
 const RenderPageController31fcaabd29cb1f797972cec330c8fe14 = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2549,7 +2352,6 @@ RenderPageController31fcaabd29cb1f797972cec330c8fe14.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/documents/{document}'
 */
 RenderPageController31fcaabd29cb1f797972cec330c8fe14.url = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -2576,7 +2378,6 @@ RenderPageController31fcaabd29cb1f797972cec330c8fe14.url = (args: { document: st
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/documents/{document}'
 */
 RenderPageController31fcaabd29cb1f797972cec330c8fe14.get = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2586,7 +2387,6 @@ RenderPageController31fcaabd29cb1f797972cec330c8fe14.get = (args: { document: st
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/documents/{document}'
 */
 RenderPageController31fcaabd29cb1f797972cec330c8fe14.head = (args: { document: string | number } | [document: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -2596,7 +2396,6 @@ RenderPageController31fcaabd29cb1f797972cec330c8fe14.head = (args: { document: s
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/questions'
 */
 const RenderPageControllerbf02e0a3991e89fe8e293a0a7686829b = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2611,7 +2410,6 @@ RenderPageControllerbf02e0a3991e89fe8e293a0a7686829b.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/questions'
 */
 RenderPageControllerbf02e0a3991e89fe8e293a0a7686829b.url = (options?: RouteQueryOptions) => {
@@ -2620,7 +2418,6 @@ RenderPageControllerbf02e0a3991e89fe8e293a0a7686829b.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/questions'
 */
 RenderPageControllerbf02e0a3991e89fe8e293a0a7686829b.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2630,7 +2427,6 @@ RenderPageControllerbf02e0a3991e89fe8e293a0a7686829b.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/questions'
 */
 RenderPageControllerbf02e0a3991e89fe8e293a0a7686829b.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -2640,7 +2436,6 @@ RenderPageControllerbf02e0a3991e89fe8e293a0a7686829b.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/questions/{question}'
 */
 const RenderPageControllerea9aafeb8362f904298325d8f23301db = (args: { question: string | number } | [question: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2655,7 +2450,6 @@ RenderPageControllerea9aafeb8362f904298325d8f23301db.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/questions/{question}'
 */
 RenderPageControllerea9aafeb8362f904298325d8f23301db.url = (args: { question: string | number } | [question: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -2682,7 +2476,6 @@ RenderPageControllerea9aafeb8362f904298325d8f23301db.url = (args: { question: st
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/questions/{question}'
 */
 RenderPageControllerea9aafeb8362f904298325d8f23301db.get = (args: { question: string | number } | [question: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2692,7 +2485,6 @@ RenderPageControllerea9aafeb8362f904298325d8f23301db.get = (args: { question: st
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/questions/{question}'
 */
 RenderPageControllerea9aafeb8362f904298325d8f23301db.head = (args: { question: string | number } | [question: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -2702,7 +2494,6 @@ RenderPageControllerea9aafeb8362f904298325d8f23301db.head = (args: { question: s
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/memories'
 */
 const RenderPageController9209cc78390ad987cdf09ddefca567f3 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2717,7 +2508,6 @@ RenderPageController9209cc78390ad987cdf09ddefca567f3.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/memories'
 */
 RenderPageController9209cc78390ad987cdf09ddefca567f3.url = (options?: RouteQueryOptions) => {
@@ -2726,7 +2516,6 @@ RenderPageController9209cc78390ad987cdf09ddefca567f3.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/memories'
 */
 RenderPageController9209cc78390ad987cdf09ddefca567f3.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2736,7 +2525,6 @@ RenderPageController9209cc78390ad987cdf09ddefca567f3.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/memories'
 */
 RenderPageController9209cc78390ad987cdf09ddefca567f3.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -2746,7 +2534,6 @@ RenderPageController9209cc78390ad987cdf09ddefca567f3.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/memories/{memory}'
 */
 const RenderPageControllerad0526064a106252f744c24040219d8b = (args: { memory: string | number } | [memory: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2761,7 +2548,6 @@ RenderPageControllerad0526064a106252f744c24040219d8b.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/memories/{memory}'
 */
 RenderPageControllerad0526064a106252f744c24040219d8b.url = (args: { memory: string | number } | [memory: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -2788,7 +2574,6 @@ RenderPageControllerad0526064a106252f744c24040219d8b.url = (args: { memory: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/memories/{memory}'
 */
 RenderPageControllerad0526064a106252f744c24040219d8b.get = (args: { memory: string | number } | [memory: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2798,7 +2583,6 @@ RenderPageControllerad0526064a106252f744c24040219d8b.get = (args: { memory: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/memories/{memory}'
 */
 RenderPageControllerad0526064a106252f744c24040219d8b.head = (args: { memory: string | number } | [memory: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -2808,7 +2592,6 @@ RenderPageControllerad0526064a106252f744c24040219d8b.head = (args: { memory: str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts'
 */
 const RenderPageControllere01f7fa0166704d728762cc90ac64200 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2823,7 +2606,6 @@ RenderPageControllere01f7fa0166704d728762cc90ac64200.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts'
 */
 RenderPageControllere01f7fa0166704d728762cc90ac64200.url = (options?: RouteQueryOptions) => {
@@ -2832,7 +2614,6 @@ RenderPageControllere01f7fa0166704d728762cc90ac64200.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts'
 */
 RenderPageControllere01f7fa0166704d728762cc90ac64200.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2842,7 +2623,6 @@ RenderPageControllere01f7fa0166704d728762cc90ac64200.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts'
 */
 RenderPageControllere01f7fa0166704d728762cc90ac64200.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -2852,7 +2632,6 @@ RenderPageControllere01f7fa0166704d728762cc90ac64200.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}'
 */
 const RenderPageController0ad67968511ca3af21ee49a65d71d031 = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2867,7 +2646,6 @@ RenderPageController0ad67968511ca3af21ee49a65d71d031.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}'
 */
 RenderPageController0ad67968511ca3af21ee49a65d71d031.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -2894,7 +2672,6 @@ RenderPageController0ad67968511ca3af21ee49a65d71d031.url = (args: { script: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}'
 */
 RenderPageController0ad67968511ca3af21ee49a65d71d031.get = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2904,7 +2681,6 @@ RenderPageController0ad67968511ca3af21ee49a65d71d031.get = (args: { script: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}'
 */
 RenderPageController0ad67968511ca3af21ee49a65d71d031.head = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -2914,7 +2690,6 @@ RenderPageController0ad67968511ca3af21ee49a65d71d031.head = (args: { script: str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/flow'
 */
 const RenderPageController890da67d8425b1d323bdc349d5d69e33 = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2929,7 +2704,6 @@ RenderPageController890da67d8425b1d323bdc349d5d69e33.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/flow'
 */
 RenderPageController890da67d8425b1d323bdc349d5d69e33.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -2956,7 +2730,6 @@ RenderPageController890da67d8425b1d323bdc349d5d69e33.url = (args: { script: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/flow'
 */
 RenderPageController890da67d8425b1d323bdc349d5d69e33.get = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2966,7 +2739,6 @@ RenderPageController890da67d8425b1d323bdc349d5d69e33.get = (args: { script: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/flow'
 */
 RenderPageController890da67d8425b1d323bdc349d5d69e33.head = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -2976,7 +2748,6 @@ RenderPageController890da67d8425b1d323bdc349d5d69e33.head = (args: { script: str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/test'
 */
 const RenderPageController6bae3b6f446a228a511880f38855677c = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -2991,7 +2762,6 @@ RenderPageController6bae3b6f446a228a511880f38855677c.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/test'
 */
 RenderPageController6bae3b6f446a228a511880f38855677c.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -3018,7 +2788,6 @@ RenderPageController6bae3b6f446a228a511880f38855677c.url = (args: { script: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/test'
 */
 RenderPageController6bae3b6f446a228a511880f38855677c.get = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3028,7 +2797,6 @@ RenderPageController6bae3b6f446a228a511880f38855677c.get = (args: { script: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/test'
 */
 RenderPageController6bae3b6f446a228a511880f38855677c.head = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -3038,7 +2806,6 @@ RenderPageController6bae3b6f446a228a511880f38855677c.head = (args: { script: str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/login'
 */
 const RenderPageControllerb6041c76e8e1cd791f8f89d035d48611 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3053,7 +2820,6 @@ RenderPageControllerb6041c76e8e1cd791f8f89d035d48611.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/login'
 */
 RenderPageControllerb6041c76e8e1cd791f8f89d035d48611.url = (options?: RouteQueryOptions) => {
@@ -3062,7 +2828,6 @@ RenderPageControllerb6041c76e8e1cd791f8f89d035d48611.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/login'
 */
 RenderPageControllerb6041c76e8e1cd791f8f89d035d48611.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3072,7 +2837,6 @@ RenderPageControllerb6041c76e8e1cd791f8f89d035d48611.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/login'
 */
 RenderPageControllerb6041c76e8e1cd791f8f89d035d48611.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -3082,7 +2846,6 @@ RenderPageControllerb6041c76e8e1cd791f8f89d035d48611.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/login/code'
 */
 const RenderPageController9e779959ab583f8eda7eff35e243b367 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3097,7 +2860,6 @@ RenderPageController9e779959ab583f8eda7eff35e243b367.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/login/code'
 */
 RenderPageController9e779959ab583f8eda7eff35e243b367.url = (options?: RouteQueryOptions) => {
@@ -3106,7 +2868,6 @@ RenderPageController9e779959ab583f8eda7eff35e243b367.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/login/code'
 */
 RenderPageController9e779959ab583f8eda7eff35e243b367.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3116,7 +2877,6 @@ RenderPageController9e779959ab583f8eda7eff35e243b367.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/login/code'
 */
 RenderPageController9e779959ab583f8eda7eff35e243b367.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -3126,7 +2886,6 @@ RenderPageController9e779959ab583f8eda7eff35e243b367.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/login/backup-code'
 */
 const RenderPageController4793e5c19dcb25941f3eaebdd0a9b6ff = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3141,7 +2900,6 @@ RenderPageController4793e5c19dcb25941f3eaebdd0a9b6ff.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/login/backup-code'
 */
 RenderPageController4793e5c19dcb25941f3eaebdd0a9b6ff.url = (options?: RouteQueryOptions) => {
@@ -3150,7 +2908,6 @@ RenderPageController4793e5c19dcb25941f3eaebdd0a9b6ff.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/login/backup-code'
 */
 RenderPageController4793e5c19dcb25941f3eaebdd0a9b6ff.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3160,7 +2917,6 @@ RenderPageController4793e5c19dcb25941f3eaebdd0a9b6ff.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/login/backup-code'
 */
 RenderPageController4793e5c19dcb25941f3eaebdd0a9b6ff.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -3170,7 +2926,6 @@ RenderPageController4793e5c19dcb25941f3eaebdd0a9b6ff.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/settings'
 */
 const RenderPageController4b87d2df7e3aa853f6720faea796e36c = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3185,7 +2940,6 @@ RenderPageController4b87d2df7e3aa853f6720faea796e36c.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/settings'
 */
 RenderPageController4b87d2df7e3aa853f6720faea796e36c.url = (options?: RouteQueryOptions) => {
@@ -3194,7 +2948,6 @@ RenderPageController4b87d2df7e3aa853f6720faea796e36c.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/settings'
 */
 RenderPageController4b87d2df7e3aa853f6720faea796e36c.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3204,7 +2957,6 @@ RenderPageController4b87d2df7e3aa853f6720faea796e36c.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/settings'
 */
 RenderPageController4b87d2df7e3aa853f6720faea796e36c.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -3214,7 +2966,6 @@ RenderPageController4b87d2df7e3aa853f6720faea796e36c.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/settings/setups'
 */
 const RenderPageController100be6cc1b726aab22a24f2b4aba2d27 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3229,7 +2980,6 @@ RenderPageController100be6cc1b726aab22a24f2b4aba2d27.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/settings/setups'
 */
 RenderPageController100be6cc1b726aab22a24f2b4aba2d27.url = (options?: RouteQueryOptions) => {
@@ -3238,7 +2988,6 @@ RenderPageController100be6cc1b726aab22a24f2b4aba2d27.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/settings/setups'
 */
 RenderPageController100be6cc1b726aab22a24f2b4aba2d27.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3248,7 +2997,6 @@ RenderPageController100be6cc1b726aab22a24f2b4aba2d27.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/settings/setups'
 */
 RenderPageController100be6cc1b726aab22a24f2b4aba2d27.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -3258,7 +3006,6 @@ RenderPageController100be6cc1b726aab22a24f2b4aba2d27.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup'
 */
 const RenderPageController2d4ca18360b2bcf78eaf4815fa03bc90 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3273,7 +3020,6 @@ RenderPageController2d4ca18360b2bcf78eaf4815fa03bc90.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup'
 */
 RenderPageController2d4ca18360b2bcf78eaf4815fa03bc90.url = (options?: RouteQueryOptions) => {
@@ -3282,7 +3028,6 @@ RenderPageController2d4ca18360b2bcf78eaf4815fa03bc90.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup'
 */
 RenderPageController2d4ca18360b2bcf78eaf4815fa03bc90.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3292,7 +3037,6 @@ RenderPageController2d4ca18360b2bcf78eaf4815fa03bc90.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup'
 */
 RenderPageController2d4ca18360b2bcf78eaf4815fa03bc90.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -3302,7 +3046,6 @@ RenderPageController2d4ca18360b2bcf78eaf4815fa03bc90.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/name'
 */
 const RenderPageController2576cce028f9dcd8dc8bb74762cb8ed6 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3317,7 +3060,6 @@ RenderPageController2576cce028f9dcd8dc8bb74762cb8ed6.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/name'
 */
 RenderPageController2576cce028f9dcd8dc8bb74762cb8ed6.url = (options?: RouteQueryOptions) => {
@@ -3326,7 +3068,6 @@ RenderPageController2576cce028f9dcd8dc8bb74762cb8ed6.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/name'
 */
 RenderPageController2576cce028f9dcd8dc8bb74762cb8ed6.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3336,7 +3077,6 @@ RenderPageController2576cce028f9dcd8dc8bb74762cb8ed6.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/name'
 */
 RenderPageController2576cce028f9dcd8dc8bb74762cb8ed6.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -3346,7 +3086,6 @@ RenderPageController2576cce028f9dcd8dc8bb74762cb8ed6.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/email'
 */
 const RenderPageControllera55846d5f1003aa669ae414d7c4b0097 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3361,7 +3100,6 @@ RenderPageControllera55846d5f1003aa669ae414d7c4b0097.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/email'
 */
 RenderPageControllera55846d5f1003aa669ae414d7c4b0097.url = (options?: RouteQueryOptions) => {
@@ -3370,7 +3108,6 @@ RenderPageControllera55846d5f1003aa669ae414d7c4b0097.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/email'
 */
 RenderPageControllera55846d5f1003aa669ae414d7c4b0097.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3380,7 +3117,6 @@ RenderPageControllera55846d5f1003aa669ae414d7c4b0097.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/email'
 */
 RenderPageControllera55846d5f1003aa669ae414d7c4b0097.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -3390,7 +3126,6 @@ RenderPageControllera55846d5f1003aa669ae414d7c4b0097.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/password'
 */
 const RenderPageControllerf5df850eb43cc00fb8411aaef04f16b0 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3405,7 +3140,6 @@ RenderPageControllerf5df850eb43cc00fb8411aaef04f16b0.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/password'
 */
 RenderPageControllerf5df850eb43cc00fb8411aaef04f16b0.url = (options?: RouteQueryOptions) => {
@@ -3414,7 +3148,6 @@ RenderPageControllerf5df850eb43cc00fb8411aaef04f16b0.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/password'
 */
 RenderPageControllerf5df850eb43cc00fb8411aaef04f16b0.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3424,7 +3157,6 @@ RenderPageControllerf5df850eb43cc00fb8411aaef04f16b0.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/password'
 */
 RenderPageControllerf5df850eb43cc00fb8411aaef04f16b0.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -3434,7 +3166,6 @@ RenderPageControllerf5df850eb43cc00fb8411aaef04f16b0.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/security'
 */
 const RenderPageControllered8fc49a58c87f44d3594dd3483494fb = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3449,7 +3180,6 @@ RenderPageControllered8fc49a58c87f44d3594dd3483494fb.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/security'
 */
 RenderPageControllered8fc49a58c87f44d3594dd3483494fb.url = (options?: RouteQueryOptions) => {
@@ -3458,7 +3188,6 @@ RenderPageControllered8fc49a58c87f44d3594dd3483494fb.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/security'
 */
 RenderPageControllered8fc49a58c87f44d3594dd3483494fb.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3468,7 +3197,6 @@ RenderPageControllered8fc49a58c87f44d3594dd3483494fb.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/security'
 */
 RenderPageControllered8fc49a58c87f44d3594dd3483494fb.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -3478,7 +3206,6 @@ RenderPageControllered8fc49a58c87f44d3594dd3483494fb.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/scan'
 */
 const RenderPageController112a59f1fd9cb8e8608a2d9e8a43d3b8 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3493,7 +3220,6 @@ RenderPageController112a59f1fd9cb8e8608a2d9e8a43d3b8.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/scan'
 */
 RenderPageController112a59f1fd9cb8e8608a2d9e8a43d3b8.url = (options?: RouteQueryOptions) => {
@@ -3502,7 +3228,6 @@ RenderPageController112a59f1fd9cb8e8608a2d9e8a43d3b8.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/scan'
 */
 RenderPageController112a59f1fd9cb8e8608a2d9e8a43d3b8.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3512,7 +3237,6 @@ RenderPageController112a59f1fd9cb8e8608a2d9e8a43d3b8.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/scan'
 */
 RenderPageController112a59f1fd9cb8e8608a2d9e8a43d3b8.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -3522,7 +3246,6 @@ RenderPageController112a59f1fd9cb8e8608a2d9e8a43d3b8.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/codes'
 */
 const RenderPageControllercfca07b5735baa0fc71e9ce24e74b463 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3537,7 +3260,6 @@ RenderPageControllercfca07b5735baa0fc71e9ce24e74b463.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/codes'
 */
 RenderPageControllercfca07b5735baa0fc71e9ce24e74b463.url = (options?: RouteQueryOptions) => {
@@ -3546,7 +3268,6 @@ RenderPageControllercfca07b5735baa0fc71e9ce24e74b463.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/codes'
 */
 RenderPageControllercfca07b5735baa0fc71e9ce24e74b463.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3556,7 +3277,6 @@ RenderPageControllercfca07b5735baa0fc71e9ce24e74b463.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/codes'
 */
 RenderPageControllercfca07b5735baa0fc71e9ce24e74b463.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -3566,7 +3286,6 @@ RenderPageControllercfca07b5735baa0fc71e9ce24e74b463.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/done'
 */
 const RenderPageControllere135de2945b3498e14b26cfa54e64adf = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3581,7 +3300,6 @@ RenderPageControllere135de2945b3498e14b26cfa54e64adf.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/done'
 */
 RenderPageControllere135de2945b3498e14b26cfa54e64adf.url = (options?: RouteQueryOptions) => {
@@ -3590,7 +3308,6 @@ RenderPageControllere135de2945b3498e14b26cfa54e64adf.url = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/done'
 */
 RenderPageControllere135de2945b3498e14b26cfa54e64adf.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3600,7 +3317,6 @@ RenderPageControllere135de2945b3498e14b26cfa54e64adf.get = (options?: RouteQuery
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/setup/done'
 */
 RenderPageControllere135de2945b3498e14b26cfa54e64adf.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

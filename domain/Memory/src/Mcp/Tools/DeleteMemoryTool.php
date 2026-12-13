@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Deletes a memory.')]
+#[Description('memory.mcp.tools.delete.description')]
 final class DeleteMemoryTool extends CommandTool
 {
     protected string $name = 'memories_delete';
@@ -24,7 +24,7 @@ final class DeleteMemoryTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'memory' => $schema->string()->description('The id of the memory.')->required(),
+            'memory' => $schema->string()->description(__('memory.mcp.tools.delete.memory.description'))->required(),
         ];
     }
 }

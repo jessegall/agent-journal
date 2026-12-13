@@ -18,11 +18,6 @@ use Domain\Integrations\Resources\IntegrationAccountResource;
 final readonly class IntegrationFormFactory
 {
     /**
-     * The word on the Clone button.
-     */
-    public const string CLONE = 'Clone a repository';
-
-    /**
      * The word on the Disconnect button.
      */
     public const string DISCONNECT = 'Disconnect';
@@ -34,7 +29,7 @@ final readonly class IntegrationFormFactory
     {
         $url = ReaderActionAddress::of(CreateRepositoryImportCommand::class, $account->id);
 
-        return CreationFormData::of('integrations.clone', self::CLONE, [CreationFieldData::text('repository', 'Repository', 'owner/name')], 'Clone', $url);
+        return CreationFormData::of('integrations.clone', __('integrations.form.clone'), [CreationFieldData::text('repository', __('integrations.form.clone_form.label'), 'owner/name')], 'Clone', $url);
     }
 
     /**
@@ -46,6 +41,6 @@ final readonly class IntegrationFormFactory
         $href = ReaderActionAddress::of(DeleteIntegrationAccountCommand::class, $account->id, $values);
 
         return PageActionData::post(self::DISCONNECT, $href)
-            ->withConfirm("Disconnect {$account->provider->label()}? The journal erases its copy of the token.");
+            ->withConfirm(__('integrations.form.disconnect.with_confirm', ['label' => $account->provider->label()]));
     }
 }

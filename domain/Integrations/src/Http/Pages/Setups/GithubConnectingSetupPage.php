@@ -25,11 +25,20 @@ final class GithubConnectingSetupPage extends SetupStepPageLayout
     #[Hidden, FromContainer(SetupGithubAccountResolver::class)]
     public SetupGithubAccountResolver $setup;
 
-    public string $continueLabel = 'Continue';
+    #[Computed]
+    public string $continueLabel {
+        get => __('integrations.pages.setups.github_connecting.continue_label');
+    }
 
-    public string $failedText = 'The repository could not be copied.';
+    #[Computed]
+    public string $failedText {
+        get => __('integrations.pages.setups.github_connecting.failed_text');
+    }
 
-    public string $tryAgainLabel = 'Try again';
+    #[Computed]
+    public string $tryAgainLabel {
+        get => __('integrations.pages.setups.github_connecting.try_again_label');
+    }
 
     /**
      * How far the import came: cloning, cloned or failed; reloaded as the import changes.
@@ -70,7 +79,7 @@ final class GithubConnectingSetupPage extends SetupStepPageLayout
     #[Override]
     protected function title(): string
     {
-        return 'Connecting';
+        return __('integrations.pages.setups.github_connecting.title');
     }
 
     /**

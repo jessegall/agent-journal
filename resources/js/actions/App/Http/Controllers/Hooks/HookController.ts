@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see app/Http/Controllers/Hooks/HookController.php:35
 * @route '/hooks/{provider}'
 */
 const HookController = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +15,6 @@ HookController.definition = {
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see app/Http/Controllers/Hooks/HookController.php:35
 * @route '/hooks/{provider}'
 */
 HookController.url = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +41,6 @@ HookController.url = (args: { provider: string | number } | [provider: string | 
 
 /**
 * @see \App\Http\Controllers\Hooks\HookController::__invoke
-* @see app/Http/Controllers/Hooks/HookController.php:35
 * @route '/hooks/{provider}'
 */
 HookController.post = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

@@ -24,7 +24,7 @@ final readonly class MarkRefusedTool
     public function handle(HookCallRefused $refused): void
     {
         $mark = $refused->toolUseId->flatMap(self::markOfToolCall(...));
-        $data = UpdateChatMarkData::from(['label' => ChatMark::REFUSAL_LABEL, 'value' => $refused->reason]);
+        $data = UpdateChatMarkData::from(['label' => __('chat.mark.refusal_label'), 'value' => $refused->reason]);
 
         foreach ($mark as $found) {
             $this->commands->dispatch(new UpdateChatMarkCommand($found->id, $data));

@@ -19,8 +19,6 @@ enum RuleAction: string implements RecordAction
     case Approve = 'approve';
     case Deny = 'deny';
 
-    private const string DENY_QUESTION = 'Deny this rule? No agent will follow it.';
-
     /**
      * The actions a rule in this status offers, the leading one first.
      *
@@ -48,7 +46,7 @@ enum RuleAction: string implements RecordAction
 
         return match ($this) {
             self::Approve => $actions->withPrimaryAction($action),
-            self::Deny => $actions->withAction($action->withConfirm(self::DENY_QUESTION)),
+            self::Deny => $actions->withAction($action->withConfirm(__('rules.action.deny_question'))),
         };
     }
 
@@ -58,8 +56,8 @@ enum RuleAction: string implements RecordAction
     public function label(): string
     {
         return match ($this) {
-            self::Approve => 'Approve',
-            self::Deny => 'Deny',
+            self::Approve => __('rules.action.label.approve'),
+            self::Deny => __('rules.action.label.deny'),
         };
     }
 

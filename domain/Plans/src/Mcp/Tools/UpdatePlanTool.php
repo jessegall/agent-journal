@@ -11,7 +11,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Changes a plan\'s title, brief or status; what is left out stays.')]
+#[Description('plans.mcp.tools.update.description')]
 final class UpdatePlanTool extends CommandTool
 {
     protected string $name = 'plans_update';
@@ -25,10 +25,10 @@ final class UpdatePlanTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'plan' => $schema->string()->description('The id of the plan.')->required(),
-            'title' => $schema->string()->description('The new title.'),
-            'brief' => $schema->string()->description('The new brief.'),
-            'status' => $schema->string()->enum(PlanStatus::class)->description('The new status.'),
+            'plan' => $schema->string()->description(__('plans.mcp.tools.update.plan.description'))->required(),
+            'title' => $schema->string()->description(__('plans.mcp.tools.update.title.description')),
+            'brief' => $schema->string()->description(__('plans.mcp.tools.update.brief.description')),
+            'status' => $schema->string()->enum(PlanStatus::class)->description(__('plans.mcp.tools.update.status.description')),
         ];
     }
 }

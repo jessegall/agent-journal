@@ -18,7 +18,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ExtraSecuritySetupPage extends SetupStepPageLayout
 {
-    public string $notNowLabel = 'Not now';
+    #[Computed]
+    public string $notNowLabel {
+        get => __('core.pages.setups.first_account.extra_security.not_now_label');
+    }
 
     /**
      * Where Not now goes: the last step.
@@ -45,18 +48,18 @@ final class ExtraSecuritySetupPage extends SetupStepPageLayout
     #[Override]
     protected function title(): string
     {
-        return 'Want extra security?';
+        return __('core.pages.setups.first_account.extra_security.title');
     }
 
     #[Override]
     protected function line(): string
     {
-        return 'Two-step sign-in asks for a code from your phone each time you sign in. You can also turn it on later in Settings.';
+        return __('core.pages.setups.first_account.extra_security.line');
     }
 
     #[Override]
     protected function primary(): Option
     {
-        return new Some(SetupActionData::from(['label' => 'Turn it on']));
+        return new Some(SetupActionData::from(['label' => __('core.pages.setups.first_account.extra_security.primary.label')]));
     }
 }

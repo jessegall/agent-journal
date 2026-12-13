@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Changes a skill; what is left out stays.')]
+#[Description('skills.mcp.tools.update.description.changes_a_skill')]
 final class UpdateSkillTool extends CommandTool
 {
     protected string $name = 'skills_update';
@@ -24,11 +24,11 @@ final class UpdateSkillTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'skill' => $schema->string()->description('The id of the skill.')->required(),
-            'name' => $schema->string()->description('The skill\'s short name.'),
-            'description' => $schema->string()->description('When to read it, in one line.'),
-            'body' => $schema->string()->description('The instructions, in Markdown.'),
-            'required' => $schema->boolean()->description('Whether every agent must read it before it uses its writing tools.'),
+            'skill' => $schema->string()->description(__('skills.mcp.tools.update.skill.description'))->required(),
+            'name' => $schema->string()->description(__('skills.mcp.tools.update.name.description')),
+            'description' => $schema->string()->description(__('skills.mcp.tools.update.description.when_to_read')),
+            'body' => $schema->string()->description(__('skills.mcp.tools.update.body.description')),
+            'required' => $schema->boolean()->description(__('skills.mcp.tools.update.required.description')),
         ];
     }
 }

@@ -13,6 +13,7 @@ import {
     type Point,
     type Size,
 } from "@shared/panZoom";
+import { translate } from "@shared/translate";
 
 /**
  * An area that shows a drawing of any size: dragged or scrolled to move it, zoomed with the keys, the buttons or a pinch,
@@ -182,12 +183,27 @@ function pressKey(event: KeyboardEvent): void {
             @pointerdown.stop
         >
             <div class="flex items-center gap-0.5 p-0.5">
-                <IconButton icon="minimize" size="sm" label="Zoom out" @click="zoom(1 / ZOOM_STEP)" />
+                <IconButton
+                    icon="minimize"
+                    size="sm"
+                    :label="translate('core.frontend.layout.pan_zoom_area.zoom_out')"
+                    @click="zoom(1 / ZOOM_STEP)"
+                />
                 <span class="w-9 text-center text-badge text-text-3 tabular-nums" aria-hidden="true">
                     {{ Math.round(view.scale * 100) }}%
                 </span>
-                <IconButton icon="plus" size="sm" label="Zoom in" @click="zoom(ZOOM_STEP)" />
-                <IconButton icon="wide" size="sm" label="Fit it all" @click="fit" />
+                <IconButton
+                    icon="plus"
+                    size="sm"
+                    :label="translate('core.frontend.layout.pan_zoom_area.zoom_in')"
+                    @click="zoom(ZOOM_STEP)"
+                />
+                <IconButton
+                    icon="wide"
+                    size="sm"
+                    :label="translate('core.frontend.layout.pan_zoom_area.fit_it_all')"
+                    @click="fit"
+                />
             </div>
             <slot name="tools" />
         </div>

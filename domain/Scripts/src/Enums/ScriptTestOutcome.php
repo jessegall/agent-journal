@@ -22,9 +22,9 @@ enum ScriptTestOutcome: string
     public function label(): string
     {
         return match ($this) {
-            self::Nothing => 'nothing',
-            self::Output => 'a line for the agent or a command',
-            self::Refusal => 'a refusal',
+            self::Nothing => __('scripts.test_outcome.label.nothing'),
+            self::Output => __('scripts.test_outcome.label.a_line_for'),
+            self::Refusal => __('scripts.test_outcome.label.a_refusal'),
         };
     }
 }

@@ -1,12 +1,13 @@
 import { getCurrentScope, onScopeDispose, ref, type Ref } from "vue";
 import { showToast } from "@shared/toasts";
+import { translate } from "@shared/translate";
 
 /**
  * What a copy has come to: not tried yet, done, or refused by the browser.
  */
 export type CopyOutcome = "idle" | "copied" | "refused";
 
-const REFUSED_NOTICE = "Could not copy. Try again.";
+const REFUSED_NOTICE = translate("core.frontend.shared.use_copy.could_not_copy_try");
 
 /**
  * Copies a text to the clipboard. `outcome` says when it worked and when the browser refused, a refusal also shows a

@@ -17,8 +17,6 @@ use Laravel\Fortify\Fortify;
 
 final readonly class ConfirmTwoStepController
 {
-    private const string WRONG_CODE = "That code didn't work. Try the newest one from the app.";
-
     public function __construct(
         private CommandBus $commands,
         private CurrentActor $current,
@@ -36,7 +34,7 @@ final readonly class ConfirmTwoStepController
         $secret = Fortify::currentEncrypter()->decrypt($user->two_factor_secret);
 
         if (! $this->provider->verify($secret, $request->code())) {
-            throw ValidationException::withMessages(['code' => self::WRONG_CODE]);
+            throw ValidationException::withMessages(['code' => __('core.controllers.setup.confirm_two_step.wrong_code')]);
         }
 
         $this->commands->dispatch(new ConfirmTwoStepCommand());

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,6 +16,22 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ScriptTestPanelData extends JournalData
 {
+    /**
+     * What the button that runs the test again says.
+     */
+    #[Computed]
+    public string $repeatLabel {
+        get => __('scripts.test_panel.repeat_label');
+    }
+
+    /**
+     * What a test run does and does not do.
+     */
+    #[Computed]
+    public string $note {
+        get => __('scripts.test_panel.note');
+    }
+
     /**
      * @param  string  $failedLabel  empty when every case passed
      * @param  list<ScriptTestRunOptionData>  $runs  the newest first
@@ -32,7 +49,5 @@ final class ScriptTestPanelData extends JournalData
         #[DataCollectionOf(ScriptTestItemData::class)]
         public readonly array $items,
         public readonly string $repeatHref,
-        public readonly string $repeatLabel = 'Run again',
-        public readonly string $note = 'The script ran as it does for an agent, but nothing it gave was carried out.',
     ) {}
 }

@@ -36,8 +36,6 @@ final readonly class ToolLabelReader
         'stop' => 'Stopped',
     ];
 
-    private const string UNKNOWN_JOURNAL_TOOL = 'Used the journal';
-
     public function __construct(private AccountProviderRegistry $providers) {}
 
     /**
@@ -49,7 +47,7 @@ final readonly class ToolLabelReader
             return self::journalLabelOf(JournalTool::nameOf($toolName));
         }
 
-        return $this->programLabels()[$toolName] ?? "Used {$toolName}";
+        return $this->programLabels()[$toolName] ?? __('core.mcp.tool_label.label_of', ['tool_name' => $toolName]);
     }
 
     /**
@@ -134,7 +132,7 @@ final readonly class ToolLabelReader
         $past = Option::fromArraysValue(self::PAST_TENSES, $verb);
 
         return $past->map(static fn (string $done): string => self::doneWordsOf($name, $done))
-            ->getOrElse(self::UNKNOWN_JOURNAL_TOOL);
+            ->getOrElse(__('core.mcp.tool_label.unknown_journal_tool'));
     }
 
     /**

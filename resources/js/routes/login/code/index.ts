@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\SignIn\ConfirmSignInCodeController::__invoke
-* @see app/Http/Controllers/SignIn/ConfirmSignInCodeController.php:31
 * @route '/login/code'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +15,6 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\SignIn\ConfirmSignInCodeController::__invoke
-* @see app/Http/Controllers/SignIn/ConfirmSignInCodeController.php:31
 * @route '/login/code'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -25,7 +23,6 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SignIn\ConfirmSignInCodeController::__invoke
-* @see app/Http/Controllers/SignIn/ConfirmSignInCodeController.php:31
 * @route '/login/code'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

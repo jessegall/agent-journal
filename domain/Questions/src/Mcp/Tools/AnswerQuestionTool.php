@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Answers an open question, which ends it.')]
+#[Description('questions.mcp.tools.answer.description.answers_an_open')]
 final class AnswerQuestionTool extends CommandTool
 {
     protected string $name = 'questions_answer';
@@ -24,8 +24,8 @@ final class AnswerQuestionTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'question' => $schema->string()->description('The id of the question.')->required(),
-            'answer' => $schema->string()->description('The answer.')->required(),
+            'question' => $schema->string()->description(__('questions.mcp.tools.answer.question.description'))->required(),
+            'answer' => $schema->string()->description(__('questions.mcp.tools.answer.description.the_answer'))->required(),
         ];
     }
 }

@@ -11,7 +11,6 @@ use PhpParser\Node\Attribute;
 use PhpParser\Node\Const_;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
-use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\MatchArm;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
@@ -19,6 +18,7 @@ use PhpParser\Node\PropertyItem;
 use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt;
 use Tests\Architecture\Support\NameWordSplitter;
+use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
@@ -101,22 +101,21 @@ final readonly class PhpTextReader
         'startswith',
     ];
 
-    public function __construct(private CodebaseTree $tree) {}
-
     /**
      * Every text of the file, a name or a code left out.
      *
+     * @param  array<Node>  $statements
      * @return list<ProjectText>
      */
-    public function textsOf(TreeFile $file): array
+    public function textsOf(array $statements, string $path): array
     {
         $texts = [];
 
-        foreach ($file->find($this->isWhole(...)) as $node) {
-            $words = $this->wordsOf($node);
+        foreach (TreeFile::findIn($statements, $this->isWhole(...)) as $node) {
+            $phrase = TextPhrase::of($node);
 
-            if ($this->hasWords($words)) {
-                $texts[] = $this->textAt($node, $words, $file->path);
+            if ($this->hasWords($phrase->words)) {
+                $texts[] = $this->textAt($node, $phrase, $path);
             }
         }
 
@@ -126,8 +125,9 @@ final readonly class PhpTextReader
     /**
      * The text with its key or the reason it stays; null for a single word that is a name.
      */
-    private function textAt(Node $node, string $words, string $path): ProjectText|null
+    private function textAt(Node $node, TextPhrase $phrase, string $path): ProjectText|null
     {
+        $words = $phrase->words;
         $holder = $this->holderOf($node);
         $name = $this->nameOf($holder);
         $isSentence = str_contains(trim($words), ' ');
@@ -150,7 +150,14 @@ final readonly class PhpTextReader
         }
 
         if ($isNamedText || $isSentence) {
-            return ProjectText::moved($words, $path, $line, $this->keyOf($node, $name));
+            return ProjectText::moved(
+                $words,
+                $path,
+                $line,
+                $this->keyOf($node, $name),
+                $node,
+                $phrase->arguments,
+            );
         }
 
         return null;
@@ -165,6 +172,7 @@ final readonly class PhpTextReader
         $callName = $call === null ? '' : strtolower($this->callNameOf($call));
 
         return match (true) {
+            $callName === '__' => 'a key',
             $call instanceof Attribute && ! in_array($this->callNameOf($call), self::TEXT_ATTRIBUTES, true) => 'a name in an attribute',
             in_array($callName, self::LOG_CALLS, true) => 'a line of a log',
             preg_match('/^(select|insert|create|update|delete|drop|alter|with|set)\s/', $words) === 1 => 'a query',
@@ -172,7 +180,7 @@ final readonly class PhpTextReader
             $this->memberAround($holder) === 'rules' => 'a rule for a form',
             in_array($callName, self::CODE_CALLS, true) => 'a value the code compares or looks up',
             preg_match('/^[^\p{Lu}:].*(&&|\$\(|; |\| |>\/)|^[a-z\/.]+ -/su', $words) === 1 => 'a command of the shell',
-            preg_match('/^(\*\*\*|#) |\b[a-z]+(_[a-z]+)+ as |[a-z]+[A-Z][a-z]+ as /', $words) === 1 => 'a name the code reads',
+            preg_match('/^\w+<|^(\*\*\*|#) |\b[a-z]+(_[a-z]+)+ as |[a-z]+[A-Z][a-z]+ as /', $words) === 1 => 'a name the code reads',
             $this->isDeveloperError($holder, $call) => 'an error only a developer sees',
             $holder instanceof Expr\BinaryOp,
             $holder instanceof Expr\ArrayDimFetch => 'a value the code compares or looks up',
@@ -192,31 +200,34 @@ final readonly class PhpTextReader
         $class = CodebaseTree::resolvedNameOf($call->class);
 
         if (in_array($class, ['self', 'static'], true)) {
-            $class = $this->classAround($holder);
+            $class = self::classAround($holder);
         }
 
-        $ancestors = $this->ancestorsOf($class);
+        $ancestors = self::ancestorsOf($class);
         $isException = array_any($ancestors, static fn (string $ancestor): bool => preg_match('/(Exception|Error)$/', $ancestor) === 1);
 
         return $isException && ! array_any($ancestors, static fn (string $ancestor): bool => str_ends_with($ancestor, 'Refusal'));
     }
 
     /**
-     * The class and every class it extends, as far as the project declares them.
+     * The class and every class it extends.
      *
      * @return list<string>
      */
-    private function ancestorsOf(string $class): array
+    public static function ancestorsOf(string $class): array
     {
         $ancestors = [$class];
-        $declaration = $this->tree->classDeclaration($class);
 
-        while ($declaration instanceof Stmt\Class_ && $declaration->extends !== null) {
-            $parent = CodebaseTree::resolvedNameOf($declaration->extends);
+        while (ParsedFile::isLoadable($class)) {
+            $parent = ParsedFile::reflectionOf($class)->parent();
 
-            $ancestors[] = $parent;
+            if ($parent->isEmpty()) {
+                break;
+            }
 
-            $declaration = $this->tree->classDeclaration($parent);
+            $class = $parent->get()->name();
+
+            $ancestors[] = $class;
         }
 
         return $ancestors;
@@ -227,13 +238,11 @@ final readonly class PhpTextReader
      */
     private function keyOf(Node $node, string $name): string
     {
-        $members = [
+        return TextKeyName::ofClass(self::classAround($node), [
             $this->memberAround($node),
             $this->fieldAround($node),
             $name,
-        ];
-
-        return TextKeyName::ofClass($this->classAround($node), $members);
+        ]);
     }
 
     /**
@@ -247,36 +256,6 @@ final readonly class PhpTextReader
         $isKey = $parent instanceof ArrayItem && $parent->key === $node;
 
         return $isText && ! $isKey && ! $parent instanceof Expr\BinaryOp\Concat;
-    }
-
-    /**
-     * The words of the text, with an argument such as :number for each value in it.
-     */
-    private function wordsOf(Node $node): string
-    {
-        $words = match (true) {
-            $node instanceof Scalar\String_, $node instanceof InterpolatedStringPart => $node->value,
-            $node instanceof Scalar\InterpolatedString => implode('', array_map($this->wordsOf(...), $node->parts)),
-            $node instanceof Expr\BinaryOp\Concat => $this->wordsOf($node->left).$this->wordsOf($node->right),
-            default => ':'.$this->argumentName($node),
-        };
-
-        return $words;
-    }
-
-    /**
-     * @return string
-     */
-    private function argumentName(Node $node): string
-    {
-        $name = $node->name ?? null;
-        $written = $name instanceof Identifier ? $name->toString() : $name;
-
-        if (! is_string($written)) {
-            return 'value';
-        }
-
-        return implode('_', NameWordSplitter::of($written));
     }
 
     /**
@@ -304,7 +283,7 @@ final readonly class PhpTextReader
             $holder instanceof Const_, $holder instanceof PropertyItem => $holder->name->toString(),
             $holder instanceof Param => (string) $holder->var->name,
             $holder instanceof Arg => $this->parameterOf($holder),
-            $holder instanceof Expr\Assign => $this->argumentName($holder->var),
+            $holder instanceof Expr\Assign => TextPhrase::nameOf($holder->var),
             default => $this->memberAround($holder),
         };
     }
@@ -319,31 +298,29 @@ final readonly class PhpTextReader
         }
 
         $call = $argument->getAttribute('parent');
-        $position = array_search($argument, $call->args, true);
-        $method = $this->methodCalled($call);
-
-        if ($method === null || ! isset($method->params[$position])) {
-            return $this->callNameOf($call);
-        }
-
-        return (string) $method->params[$position]->var->name;
-    }
-
-    /**
-     * The method of the project a call runs; null for one the tree does not resolve.
-     */
-    private function methodCalled(Node $call): Stmt\ClassMethod|null
-    {
+        $position = (int) array_search($argument, $call->args, true);
         $class = $call->class ?? null;
+        $callName = $this->callNameOf($call);
 
         if (! $class instanceof Name) {
-            return null;
+            return $callName;
         }
 
         $name = CodebaseTree::resolvedNameOf($class);
-        $type = in_array($name, ['self', 'static'], true) ? $this->classAround($call) : $name;
+        $type = in_array($name, ['self', 'static'], true) ? self::classAround($call) : $name;
+        $method = $call instanceof Expr\StaticCall ? $callName : '__construct';
 
-        return $this->tree->methodOf($type, $call instanceof Expr\StaticCall ? $this->callNameOf($call) : '__construct');
+        if (! ParsedFile::isLoadable($type) || ! ParsedFile::reflectionOf($type)->hasMethod($method)) {
+            return $callName;
+        }
+
+        $parameters = ParsedFile::reflectionOf($type)->method($method)->parameters();
+
+        if (isset($parameters[$position])) {
+            return $parameters[$position]->name();
+        }
+
+        return $callName;
     }
 
     /**
@@ -395,19 +372,15 @@ final readonly class PhpTextReader
     }
 
     /**
-     * @return string
+     * The full name of the class around the node.
      */
-    private function classAround(Node $node): string
+    public static function classAround(Node|null $node): string
     {
-        while ($node !== null) {
-            if ($node instanceof Stmt\ClassLike && $node->namespacedName !== null) {
-                return $node->namespacedName->toString();
-            }
-
+        while ($node !== null && ! ($node instanceof Stmt\ClassLike && $node->namespacedName !== null)) {
             $node = $node->getAttribute('parent');
         }
 
-        return '';
+        return $node?->namespacedName->toString() ?? '';
     }
 
     /**

@@ -46,7 +46,7 @@ final readonly class StartScriptChatController
      */
     private function startOf(Script $script, CreateChatMessageData $message): StartSubjectChatCommand
     {
-        $profile = CreateProfileData::from(ScriptEditorProfile::VALUES);
+        $profile = CreateProfileData::from(ScriptEditorProfile::values());
         $chosen = $this->accounts->resolve($profile);
         $subject = RecordReference::of($script);
 

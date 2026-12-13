@@ -12,7 +12,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Changes a profile; what is left out stays.')]
+#[Description('profiles.mcp.tools.update.description')]
 final class UpdateProfileTool extends CommandTool
 {
     protected string $name = 'profiles_update';
@@ -28,10 +28,10 @@ final class UpdateProfileTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'profile' => $schema->string()->description('The id of the profile.')->required(),
-            'name' => $schema->string()->description('What the profile is for, in a few words.'),
+            'profile' => $schema->string()->description(__('profiles.mcp.tools.update.profile.description'))->required(),
+            'name' => $schema->string()->description(__('profiles.mcp.tools.update.name.description')),
             ...ProfileSchema::start($schema, $this->providers),
-            'brief' => $schema->string()->description('The text the agent starts from.'),
+            'brief' => $schema->string()->description(__('profiles.mcp.tools.update.brief.description')),
             'access' => ProfileSchema::access($schema),
             'requirements' => ProfileSchema::requirements($schema),
         ];

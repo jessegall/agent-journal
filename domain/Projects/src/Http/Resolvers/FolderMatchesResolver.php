@@ -30,7 +30,7 @@ final readonly class FolderMatchesResolver implements PageResolver
     {
         $words = trim($this->request->string(self::WORDS)->toString());
         $home = $this->bridge->homeFolder();
-        $noMatchText = "No folder below {$home} matches \"{$words}\".";
+        $noMatchText = __('projects.folder_matches.no_match_text', ['home' => $home, 'words' => $words]);
 
         try {
             $folders = $this->bridge->search($words);
@@ -58,9 +58,9 @@ final readonly class FolderMatchesResolver implements PageResolver
     private static function countLineOf(int $count, string $home): string
     {
         if ($count === 1) {
-            return "1 folder below {$home}";
+            return __('projects.folder_matches.count_line_of.1_folder_below', ['home' => $home]);
         }
 
-        return "{$count} folders below {$home}";
+        return __('projects.folder_matches.count_line_of.folders_below', ['count' => $count, 'home' => $home]);
     }
 }

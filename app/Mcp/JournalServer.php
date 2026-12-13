@@ -44,11 +44,17 @@ final class JournalServer extends Server
         StopProcessTool::class,
     ];
 
-    protected string $name = 'Agent Journal';
-
     protected string $version = '6.0.0';
 
-    protected string $instructions = 'The tools of the agent journal.';
+    /**
+     * Gives the server its name and the line an agent reads about it.
+     */
+    #[Override]
+    protected function boot(): void
+    {
+        $this->name = __('core.mcp.journal_server.name');
+        $this->instructions = __('core.mcp.journal_server.instructions');
+    }
 
     /**
      * Gives the server's context with the tools of every domain.

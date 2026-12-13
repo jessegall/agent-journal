@@ -16,6 +16,9 @@ final class CommandValueMissing extends DomainRefusal
     {
         $shortName = class_basename($command);
 
-        return new self('command.value_missing', "{$shortName} needs a value for {$name}. Send it and try again.");
+        return new self('command.value_missing', __('core.engine.bus.command_value_missing.named', [
+            'short_name' => $shortName,
+            'name' => $name,
+        ]));
     }
 }

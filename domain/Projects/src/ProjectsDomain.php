@@ -111,7 +111,7 @@ final readonly class ProjectsDomain implements Domain, SetupOptionProvider
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('projects.index', 'Projects', Icon::Project));
+        return Navigation::of(new NavigationItem('projects.index', __('projects.navigation.label'), Icon::Project));
     }
 
     #[Override]

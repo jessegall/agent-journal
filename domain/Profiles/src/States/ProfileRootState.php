@@ -35,9 +35,6 @@ final class ProfileRootState extends ActorState
      */
     private const int REFUSED_STOPS_LIMIT = 3;
 
-    private const string REQUIREMENTS_NOTICE = 'Your profile asks for these before you stop. '
-        .'Run each exactly as it stands here, and fix what fails:';
-
     /**
      * Whether the agent changed a file since its requirements last passed.
      */
@@ -172,7 +169,7 @@ final class ProfileRootState extends ActorState
      */
     private function noticeFor(Profile $profile, array $due): CreateNotificationData
     {
-        $agentName = $this->names->namesOf([$this->actorId])[$this->actorId] ?? 'An agent';
+        $agentName = $this->names->namesOf([$this->actorId])[$this->actorId] ?? __('profiles.states.root.notice_for.agent_name');
 
         return FailedRequirementsNotice::of($profile, $agentName, array_column($due, 'name'));
     }
@@ -251,7 +248,7 @@ final class ProfileRootState extends ActorState
     {
         $lines = array_map(static fn (ProfileRequirementData $requirement): string => "- {$requirement->name}: `{$requirement->command}`", $due);
 
-        return implode("\n", [self::REQUIREMENTS_NOTICE, ...$lines]);
+        return implode("\n", [__('profiles.states.root.requirements_notice'), ...$lines]);
     }
 
     /**

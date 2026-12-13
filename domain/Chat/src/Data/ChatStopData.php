@@ -16,8 +16,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ChatStopData extends JournalData
 {
-    private const string LABEL = 'Stop';
-
     public function __construct(
         public readonly string $url,
         public readonly string $label,
@@ -31,6 +29,6 @@ final class ChatStopData extends JournalData
     {
         $url = ReaderActionAddress::of(StopDriverRunCommand::class, $runId);
 
-        return new self($url, self::LABEL, $isRequested);
+        return new self($url, __('chat.stop.label'), $isRequested);
     }
 }

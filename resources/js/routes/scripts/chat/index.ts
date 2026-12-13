@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\StartScriptChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/StartScriptChatController.php:32
 * @route '/scripts/{script}/chat'
 */
 export const store = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +15,6 @@ store.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\StartScriptChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/StartScriptChatController.php:32
 * @route '/scripts/{script}/chat'
 */
 store.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +41,6 @@ store.url = (args: { script: string | number } | [script: string | number ] | st
 
 /**
 * @see \Domain\Chat\Http\Controllers\StartScriptChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/StartScriptChatController.php:32
 * @route '/scripts/{script}/chat'
 */
 store.post = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +50,6 @@ store.post = (args: { script: string | number } | [script: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/chat/start'
 */
 export const start = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -68,7 +64,6 @@ start.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/chat/start'
 */
 start.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -95,7 +90,6 @@ start.url = (args: { script: string | number } | [script: string | number ] | st
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/chat/start'
 */
 start.get = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -105,7 +99,6 @@ start.get = (args: { script: string | number } | [script: string | number ] | st
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/chat/start'
 */
 start.head = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -115,7 +108,6 @@ start.head = (args: { script: string | number } | [script: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/chat/{inbox}'
 */
 export const show = (args: { script: string | number, inbox: string | number } | [script: string | number, inbox: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -130,7 +122,6 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/chat/{inbox}'
 */
 show.url = (args: { script: string | number, inbox: string | number } | [script: string | number, inbox: string | number ], options?: RouteQueryOptions) => {
@@ -156,7 +147,6 @@ show.url = (args: { script: string | number, inbox: string | number } | [script:
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/chat/{inbox}'
 */
 show.get = (args: { script: string | number, inbox: string | number } | [script: string | number, inbox: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -166,7 +156,6 @@ show.get = (args: { script: string | number, inbox: string | number } | [script:
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/chat/{inbox}'
 */
 show.head = (args: { script: string | number, inbox: string | number } | [script: string | number, inbox: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({

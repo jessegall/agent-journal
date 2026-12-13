@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Changes an agent\'s name.')]
+#[Description('agents.mcp.tools.update.description')]
 final class UpdateAgentTool extends CommandTool
 {
     protected string $name = 'agents_update';
@@ -24,8 +24,8 @@ final class UpdateAgentTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'agent' => $schema->string()->description('The id of the agent.')->required(),
-            'name' => $schema->string()->description('The agent\'s new name.')->required(),
+            'agent' => $schema->string()->description(__('agents.mcp.tools.update.agent.description'))->required(),
+            'name' => $schema->string()->description(__('agents.mcp.tools.update.name.description'))->required(),
         ];
     }
 }

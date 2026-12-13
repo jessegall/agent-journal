@@ -11,7 +11,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Classifies a shell command the journal could not classify: give the command as the journal showed it and every action it takes. The journal then knows every command of its shape.')]
+#[Description('core.mcp.tools.learn_shell_classification.description')]
 final class LearnShellClassificationTool extends CommandTool
 {
     public const string NAME = 'shell_classifications_create';
@@ -29,10 +29,10 @@ final class LearnShellClassificationTool extends CommandTool
         $actions = array_column(Action::cases(), 'value');
 
         return [
-            'segment' => $schema->string()->description('The command as the journal showed it.')->required(),
+            'segment' => $schema->string()->description(__('core.mcp.tools.learn_shell_classification.segment.description'))->required(),
             'actions' => $schema->array()
                 ->items($schema->string()->enum($actions))
-                ->description('Every action the command takes; none for one that reads, writes and runs nothing.')
+                ->description(__('core.mcp.tools.learn_shell_classification.actions.description'))
                 ->required(),
         ];
     }

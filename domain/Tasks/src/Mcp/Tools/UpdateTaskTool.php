@@ -11,7 +11,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Changes a task\'s title, brief, status or outcome; what is left out stays.')]
+#[Description('tasks.mcp.tools.update.description')]
 final class UpdateTaskTool extends CommandTool
 {
     protected string $name = 'tasks_update';
@@ -25,11 +25,11 @@ final class UpdateTaskTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'task' => $schema->string()->description('The id of the task.')->required(),
-            'title' => $schema->string()->description('The new title.'),
-            'brief' => $schema->string()->description('The new brief.'),
-            'status' => $schema->string()->enum(TaskStatus::class)->description('The new status.'),
-            'outcome' => $schema->string()->description('What was done, when the status ends the task.'),
+            'task' => $schema->string()->description(__('tasks.mcp.tools.update.task.description'))->required(),
+            'title' => $schema->string()->description(__('tasks.mcp.tools.update.title.description')),
+            'brief' => $schema->string()->description(__('tasks.mcp.tools.update.brief.description')),
+            'status' => $schema->string()->enum(TaskStatus::class)->description(__('tasks.mcp.tools.update.status.description')),
+            'outcome' => $schema->string()->description(__('tasks.mcp.tools.update.outcome.description')),
         ];
     }
 }

@@ -27,7 +27,7 @@ final readonly class ArithmeticExpansionReader implements ArgumentValueReader
 
         $cursor->advance();
 
-        $cursor->skipBracketed('(', ')', $start, 'The arithmetic opened here is never closed.');
+        $cursor->skipBracketed('(', ')', $start, __('core.engine.shell.parsing.lexing.argument_value_readers.arithmetic_expansion.read.skip_bracketed'));
 
         return $cursor->valueFrom($start, ArgumentValueType::Arithmetic);
     }

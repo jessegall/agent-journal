@@ -3,6 +3,7 @@ import IconButton from "@components/button/IconButton.vue";
 import Field from "@components/form/Field.vue";
 import Input from "@components/form/Input.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
+import { translate } from "@shared/translate";
 
 /**
  * A field that holds any number of entries, each with the same few inputs: one button adds an entry and one beside each
@@ -55,7 +56,12 @@ function write(position: number, name: string, value: string): void {
                             @update:model-value="write(index, column.name, $event)"
                         />
                     </template>
-                    <IconButton icon="close" :label="`Remove ${index + 1}`" data-entry-remove @click="remove(index)" />
+                    <IconButton
+                        icon="close"
+                        :label="translate('core.frontend.form.entry_field.remove', { value: index + 1 })"
+                        data-entry-remove
+                        @click="remove(index)"
+                    />
                 </div>
             </template>
             <div>

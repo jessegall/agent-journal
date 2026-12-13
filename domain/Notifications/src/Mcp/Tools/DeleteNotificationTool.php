@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Deletes a notification.')]
+#[Description('notifications.mcp.tools.delete.description')]
 final class DeleteNotificationTool extends CommandTool
 {
     protected string $name = 'notifications_delete';
@@ -24,7 +24,7 @@ final class DeleteNotificationTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'notification' => $schema->string()->description('The id of the notification.')->required(),
+            'notification' => $schema->string()->description(__('notifications.mcp.tools.delete.notification.description'))->required(),
         ];
     }
 }

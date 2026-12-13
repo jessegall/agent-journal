@@ -44,7 +44,7 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
     #[Override]
     public function createdNotice(): string
     {
-        return "Task {$this->number} created.";
+        return __('tasks.resource.created_notice', ['number' => $this->number]);
     }
 
     /**
@@ -53,6 +53,6 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
     #[Override]
     public function actionNotice(): string
     {
-        return "Task {$this->number}: {$this->status->label()}.";
+        return __('tasks.resource.action_notice', ['number' => $this->number, 'label' => $this->status->label()]);
     }
 }

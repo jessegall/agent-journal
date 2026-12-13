@@ -4,6 +4,7 @@ import Menu from "@components/menu/Menu.vue";
 import PageActionMenuItem from "@components/menu/PageActionMenuItem.vue";
 import { useShortcuts } from "@shared/shortcuts";
 import { keepsBrowserMenu, surfaceOf, useContextMenu, type ContextSurface } from "@shared/useContextMenu";
+import { translate } from "@shared/translate";
 
 /**
  * The context menu of a list page: a right click, Shift+F10 or the menu key on an item whose record offers actions
@@ -20,9 +21,9 @@ const { status, actions, read, close } = useContextMenu();
 
 // ----------[ Lifecycle ]----------
 
-useShortcuts("Menus and lists", [
-    { keys: ["Menu"], does: "Open the context menu of the focused item" },
-    { keys: ["Shift", "F10"], does: "Open the context menu of the focused item" },
+useShortcuts(translate("core.frontend.menu.context.menus_and_lists"), [
+    { keys: ["Menu"], does: translate("core.frontend.menu.context.open_the_context_menu") },
+    { keys: ["Shift", "F10"], does: translate("core.frontend.menu.context.open_the_context_menu") },
 ]);
 
 onMounted(() => {
@@ -66,10 +67,14 @@ function openFromKeys(event: KeyboardEvent): void {
 <template>
     <Menu ref="menuPanel" external keeps-open-without-items :label="'Actions'" data-context-menu-panel @closed="close">
         <template v-if="status === 'loading'">
-            <p class="px-2 py-1.5 text-small text-text-3" role="status" data-context-loading>Reading the actions…</p>
+            <p class="px-2 py-1.5 text-small text-text-3" role="status" data-context-loading>
+                {{ translate("core.frontend.menu.context.reading_the_actions") }}
+            </p>
         </template>
         <template v-else-if="actions.length === 0">
-            <p class="px-2 py-1.5 text-small text-text-3" role="status" data-context-empty>No actions here</p>
+            <p class="px-2 py-1.5 text-small text-text-3" role="status" data-context-empty>
+                {{ translate("core.frontend.menu.context.no_actions_here") }}
+            </p>
         </template>
         <template v-else>
             <template v-for="action in actions" :key="action.label">

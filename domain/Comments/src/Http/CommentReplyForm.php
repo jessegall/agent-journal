@@ -16,11 +16,6 @@ use Domain\Comments\Resources\CommentResource;
 final readonly class CommentReplyForm
 {
     /**
-     * The word on the reader's Reply button.
-     */
-    public const string LABEL = 'Reply';
-
-    /**
      * The reply form of the comment.
      */
     public static function of(CommentResource $comment): CreationFormData
@@ -32,6 +27,6 @@ final readonly class CommentReplyForm
 
         $url = ReaderActionAddress::withoutRecord(CreateCommentCommand::class, $values);
 
-        return CreationFormData::of('comments.reply', self::LABEL, [CreationFieldData::multiline('text', self::LABEL, 'Your answer')], self::LABEL, $url);
+        return CreationFormData::of('comments.reply', __('comments.reply_form.label'), [CreationFieldData::multiline('text', __('comments.reply_form.label'), __('comments.reply_form.placeholder'))], __('comments.reply_form.label'), $url);
     }
 }

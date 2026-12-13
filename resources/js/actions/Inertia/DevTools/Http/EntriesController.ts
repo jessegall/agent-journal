@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \Inertia\DevTools\Http\EntriesController::index
-* @see vendor/inertiajs/inertia-laravel/src/DevTools/Http/EntriesController.php:17
 * @route '/_inertia/devtools/entries'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +15,6 @@ index.definition = {
 
 /**
 * @see \Inertia\DevTools\Http\EntriesController::index
-* @see vendor/inertiajs/inertia-laravel/src/DevTools/Http/EntriesController.php:17
 * @route '/_inertia/devtools/entries'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +23,6 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Inertia\DevTools\Http\EntriesController::index
-* @see vendor/inertiajs/inertia-laravel/src/DevTools/Http/EntriesController.php:17
 * @route '/_inertia/devtools/entries'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +32,6 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \Inertia\DevTools\Http\EntriesController::index
-* @see vendor/inertiajs/inertia-laravel/src/DevTools/Http/EntriesController.php:17
 * @route '/_inertia/devtools/entries'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +41,6 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \Inertia\DevTools\Http\EntriesController::show
-* @see vendor/inertiajs/inertia-laravel/src/DevTools/Http/EntriesController.php:37
 * @route '/_inertia/devtools/entries/{id}'
 */
 export const show = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -60,7 +55,6 @@ show.definition = {
 
 /**
 * @see \Inertia\DevTools\Http\EntriesController::show
-* @see vendor/inertiajs/inertia-laravel/src/DevTools/Http/EntriesController.php:37
 * @route '/_inertia/devtools/entries/{id}'
 */
 show.url = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -87,7 +81,6 @@ show.url = (args: { id: string | number } | [id: string | number ] | string | nu
 
 /**
 * @see \Inertia\DevTools\Http\EntriesController::show
-* @see vendor/inertiajs/inertia-laravel/src/DevTools/Http/EntriesController.php:37
 * @route '/_inertia/devtools/entries/{id}'
 */
 show.get = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +90,6 @@ show.get = (args: { id: string | number } | [id: string | number ] | string | nu
 
 /**
 * @see \Inertia\DevTools\Http\EntriesController::show
-* @see vendor/inertiajs/inertia-laravel/src/DevTools/Http/EntriesController.php:37
 * @route '/_inertia/devtools/entries/{id}'
 */
 show.head = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({

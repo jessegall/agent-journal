@@ -5,6 +5,7 @@ import Input from "@components/form/Input.vue";
 import Textarea from "@components/form/Textarea.vue";
 import ComposerFiles from "./ComposerFiles.vue";
 import type { ChatReplyData, ChatStopData } from "@generated/types/chat";
+import { translate } from "@shared/translate";
 
 /**
  * The box a chat message is written in. Its one button sends what is written or, with nothing written, stops the turn
@@ -36,11 +37,11 @@ const emit = defineEmits<{
 const body = defineModel<string>({ required: true });
 const files = defineModel<File[]>("files", { default: () => [] });
 
-const REPLYING_TO_LABEL = "Replying to";
-const CANCEL_REPLY_LABEL = "Cancel the reply";
-const ATTACH_LABEL = "Attach files";
-const FILES_NEED_TEXT = "Add a message to send your files";
-const STOP_HINT = "Press Escape again to stop";
+const REPLYING_TO_LABEL = translate("chat.frontend.form.composer.replying_to");
+const CANCEL_REPLY_LABEL = translate("chat.frontend.form.composer.cancel_the_reply");
+const ATTACH_LABEL = translate("chat.frontend.form.composer.attach_files");
+const FILES_NEED_TEXT = translate("chat.frontend.form.composer.add_a_message_to");
+const STOP_HINT = translate("chat.frontend.form.composer.press_escape_again_to");
 const STOP_READY_AFTER_MS = 500;
 const STOP_HINT_MS = 3000;
 

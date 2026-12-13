@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../wayfinder'
 /**
 * @see \Domain\Autofill\Http\Controllers\CreateDraftController::__invoke
-* @see domain/Autofill/src/Http/Controllers/CreateDraftController.php:40
 * @route '/drafts'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +15,6 @@ store.definition = {
 
 /**
 * @see \Domain\Autofill\Http\Controllers\CreateDraftController::__invoke
-* @see domain/Autofill/src/Http/Controllers/CreateDraftController.php:40
 * @route '/drafts'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -25,7 +23,6 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Autofill\Http\Controllers\CreateDraftController::__invoke
-* @see domain/Autofill/src/Http/Controllers/CreateDraftController.php:40
 * @route '/drafts'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

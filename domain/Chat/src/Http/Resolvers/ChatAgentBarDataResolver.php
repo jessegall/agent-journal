@@ -35,22 +35,6 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
 
     private const string OFFLINE = 'Offline';
 
-    private const string MENU_LABEL = 'Agent menu';
-
-    private const string OPEN_AGENT_LABEL = 'Open the agent';
-
-    private const string WORKING_LABEL = 'Working';
-
-    private const string THINKING_LABEL = 'Thinking';
-
-    private const string WAITING_LABEL = 'Waiting';
-
-    private const string STOPPING_LABEL = 'Stopping';
-
-    private const string MODEL_LABEL = 'Model';
-
-    private const string EFFORT_LABEL = 'Effort';
-
     public function __construct(
         private ChatRequest $request,
         private AgentsApi $agents,
@@ -79,14 +63,14 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             $stop->isDefined(),
             $restingLabel,
             $agent,
-            self::MENU_LABEL,
-            self::OPEN_AGENT_LABEL,
-            self::WORKING_LABEL,
-            self::THINKING_LABEL,
+            __('chat.agent_bar.menu_label'),
+            __('chat.agent_bar.open_agent_label'),
+            __('chat.agent_bar.working_label'),
+            __('chat.agent_bar.thinking_label'),
             $stop,
-            self::WAITING_LABEL,
+            __('chat.agent_bar.waiting_label'),
             $waitingFor,
-            self::STOPPING_LABEL,
+            __('chat.agent_bar.stopping_label'),
             $isOffline,
         );
     }
@@ -174,8 +158,8 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         $currentEffort = $agent->effort->key();
 
         return [
-            ChatAgentSettingData::ofValues(self::MODEL_LABEL, $agent->id, 'model', $models, $currentModel),
-            ChatAgentSettingData::ofValues(self::EFFORT_LABEL, $agent->id, 'effort', $efforts, $currentEffort),
+            ChatAgentSettingData::ofValues(__('chat.agent_bar.model_label'), $agent->id, 'model', $models, $currentModel),
+            ChatAgentSettingData::ofValues(__('chat.agent_bar.effort_label'), $agent->id, 'effort', $efforts, $currentEffort),
         ];
     }
 }

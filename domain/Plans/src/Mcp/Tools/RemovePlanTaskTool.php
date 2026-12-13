@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Takes a task out of a plan.')]
+#[Description('plans.mcp.tools.remove_task.description')]
 final class RemovePlanTaskTool extends CommandTool
 {
     protected string $name = 'plans_remove_task';
@@ -24,8 +24,8 @@ final class RemovePlanTaskTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'plan' => $schema->string()->description('The id of the plan.')->required(),
-            'task' => $schema->string()->description('The id of the task.')->required(),
+            'plan' => $schema->string()->description(__('plans.mcp.tools.remove_task.plan.description'))->required(),
+            'task' => $schema->string()->description(__('plans.mcp.tools.remove_task.task.description'))->required(),
         ];
     }
 }

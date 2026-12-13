@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Deletes a rule.')]
+#[Description('rules.mcp.tools.delete.description')]
 final class DeleteRuleTool extends CommandTool
 {
     protected string $name = 'rules_delete';
@@ -24,7 +24,7 @@ final class DeleteRuleTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'rule' => $schema->string()->description('The id of the rule.')->required(),
+            'rule' => $schema->string()->description(__('rules.mcp.tools.delete.rule.description'))->required(),
         ];
     }
 }

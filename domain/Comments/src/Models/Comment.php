@@ -167,7 +167,10 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
         $replied = Option::fromArraysValue($numbers, $replyKey);
         $replies = $replied->map(self::repliesNote(...))->getOrElse('');
 
-        return ReaderLineData::from(['text' => $this->text, 'note' => "Comment {$this->number}{$replies}"]);
+        return ReaderLineData::from([
+            'text' => $this->text,
+            'note' => __('comments.to_reader_line.note', ['number' => $this->number, 'replies' => $replies]),
+        ]);
     }
 
     // ----------[ Internals ]----------
@@ -177,7 +180,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
      */
     private static function repliesNote(int $number): string
     {
-        return " · answers comment {$number}";
+        return __('comments.replies_note', ['number' => $number]);
     }
 
     // ----------[ Scopes ]----------

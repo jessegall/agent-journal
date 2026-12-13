@@ -29,7 +29,7 @@ final readonly class RunParser implements StatementTypeParser
         $commandKey = $cursor->restOfLine();
 
         if ($this->isNoKey($commandKey)) {
-            $cursor->refuse('RUN takes the key of a command.');
+            $cursor->refuse(__('scripts.language.grammar.parsers.run.parse.refuse'));
         }
 
         $cursor->takeRestOfLine();

@@ -10,7 +10,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Deletes a question.')]
+#[Description('questions.mcp.tools.delete.description')]
 final class DeleteQuestionTool extends CommandTool
 {
     protected string $name = 'questions_delete';
@@ -24,7 +24,7 @@ final class DeleteQuestionTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'question' => $schema->string()->description('The id of the question.')->required(),
+            'question' => $schema->string()->description(__('questions.mcp.tools.delete.question.description'))->required(),
         ];
     }
 }

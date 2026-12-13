@@ -40,6 +40,7 @@ final class CodebaseTree
         'routes',
         'config',
         'bootstrap',
+        'lang',
         'tools',
     ];
 

@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:27
 * @route '/scripts/{script}'
 */
 const UpdateScriptController = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +15,6 @@ UpdateScriptController.definition = {
 
 /**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:27
 * @route '/scripts/{script}'
 */
 UpdateScriptController.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +41,6 @@ UpdateScriptController.url = (args: { script: string | number } | [script: strin
 
 /**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:27
 * @route '/scripts/{script}'
 */
 UpdateScriptController.post = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

@@ -67,11 +67,6 @@ abstract class ListPageLayout extends PageObject
 
     private const string FILTER_PARAMETER = 'filter';
 
-    /**
-     * What the start state says after the page's own line.
-     */
-    private const string CHOOSE_ONE = 'Choose one to read it.';
-
     private const string RECORD_READER_PATH = 'components/reader/RecordReader';
 
     /**
@@ -188,7 +183,7 @@ abstract class ListPageLayout extends PageObject
     protected function startNotice(): Option
     {
         $empty = $this->emptyNotice();
-        $text = "{$empty->text} ".self::CHOOSE_ONE;
+        $text = "{$empty->text} ".__('core.list.choose_one');
 
         return new Some(PageNoticeData::from(['icon' => $empty->icon, 'title' => $this->title(), 'text' => $text]));
     }
@@ -483,10 +478,10 @@ abstract class ListPageLayout extends PageObject
         $href = $this->layoutRequest->fullUrlWithoutQuery([self::SEARCH_PARAMETER, self::PAGE_PARAMETER]);
 
         $search = ListSearchData::from([
-            'label' => "Search {$this->lowerTitle()}",
+            'label' => __('core.list.list_search.label', ['lower_title' => $this->lowerTitle()]),
             'words' => $this->searchWords(),
-            'noMatch' => "No {$this->lowerTitle()} match",
-            'clearLabel' => 'Clear search',
+            'noMatch' => __('core.list.list_search.no_match', ['lower_title' => $this->lowerTitle()]),
+            'clearLabel' => __('core.list.list_search.clear_label'),
             'parameter' => self::SEARCH_PARAMETER,
             'href' => $href,
         ]);

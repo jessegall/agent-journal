@@ -36,19 +36,19 @@ final class ReadySetupPage extends SetupStepPageLayout
     #[Override]
     protected function title(): string
     {
-        return "You're ready";
+        return __('projects.pages.setups.ready.title');
     }
 
     #[Override]
     protected function line(): string
     {
-        return 'You can add more projects anytime from Projects.';
+        return __('projects.pages.setups.ready.line');
     }
 
     #[Override]
     protected function primary(): Option
     {
-        return new Some(SetupActionData::from(['label' => 'Finish setup']));
+        return new Some(SetupActionData::from(['label' => __('projects.pages.setups.ready.primary.label')]));
     }
 
     #[Override]

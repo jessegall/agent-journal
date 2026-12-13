@@ -1,3 +1,5 @@
+import { translate } from "@shared/translate";
+
 // The one place times are written for the screen, in the viewer's language and time zone.
 
 /**
@@ -29,5 +31,5 @@ export function duration(milliseconds: number): string {
 
     const seconds = Math.round(milliseconds / 1000);
 
-    return `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
+    return translate("core.frontend.shared.format.minutes", { minutes: Math.floor(seconds / 60), seconds: seconds % 60 });
 }

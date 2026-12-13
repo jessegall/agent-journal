@@ -13,16 +13,12 @@ use Domain\Questions\Models\Question;
  */
 final class QuestionActionsData extends RecordActionsData
 {
-    private const string DELETE_QUESTION = 'Delete this question?';
-
-    private const string DELETED = 'Question deleted.';
-
     /**
      * Deleting the question, once it is confirmed.
      */
     public static function fromQuestion(Question $question): self
     {
         return self::of([])
-            ->withDelete(DeleteQuestionCommand::class, $question->id, self::DELETE_QUESTION, self::DELETED);
+            ->withDelete(DeleteQuestionCommand::class, $question->id, __('questions.actions.delete_question'), __('questions.actions.deleted'));
     }
 }

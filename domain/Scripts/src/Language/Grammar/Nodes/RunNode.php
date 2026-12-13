@@ -37,6 +37,6 @@ final readonly class RunNode implements StatementNode
     #[Override]
     public function validate(ScriptValidator $validator): void
     {
-        $validator->refuse($this->position, 'RUN is not available yet.');
+        $validator->refuse($this->position, __('scripts.language.grammar.nodes.run.validate.refuse'));
     }
 }

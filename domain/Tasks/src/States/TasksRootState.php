@@ -52,10 +52,9 @@ final class TasksRootState extends ActorState
      */
     private static function refusalFor(array $started): string
     {
-        $numbers = array_map(static fn (Task $task): string => "task {$task->number}", $started);
+        $numbers = array_map(static fn (Task $task): string => __('tasks.states.root.refusal_for.task', ['number' => $task->number]), $started);
         $named = implode(', ', $numbers);
 
-        return "You still have {$named} started: log where it stands and close it, or block it with the reason, "
-            .'before you stop.';
+        return __('tasks.states.root.refusal_for.you_still_have', ['named' => $named]);
     }
 }

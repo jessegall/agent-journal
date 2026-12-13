@@ -28,8 +28,6 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class SetupStepPageLayout extends PageObject
 {
-    private const string HEADER_TITLE = 'Journal setup';
-
     #[Hidden, FromContainer(Request::class)]
     public Request $request;
 
@@ -67,7 +65,7 @@ abstract class SetupStepPageLayout extends PageObject
      */
     protected function headerTitle(): string
     {
-        return self::HEADER_TITLE;
+        return __('core.setups.step.header_title');
     }
 
     /**

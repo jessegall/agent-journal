@@ -1,7 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \Domain\Chat\Http\Controllers\OpenScriptChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/OpenScriptChatController.php:25
 * @route '/scripts/{script}/chat'
 */
 const OpenScriptChatController = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +15,6 @@ OpenScriptChatController.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\OpenScriptChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/OpenScriptChatController.php:25
 * @route '/scripts/{script}/chat'
 */
 OpenScriptChatController.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +41,6 @@ OpenScriptChatController.url = (args: { script: string | number } | [script: str
 
 /**
 * @see \Domain\Chat\Http\Controllers\OpenScriptChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/OpenScriptChatController.php:25
 * @route '/scripts/{script}/chat'
 */
 OpenScriptChatController.get = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +50,6 @@ OpenScriptChatController.get = (args: { script: string | number } | [script: str
 
 /**
 * @see \Domain\Chat\Http\Controllers\OpenScriptChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/OpenScriptChatController.php:25
 * @route '/scripts/{script}/chat'
 */
 OpenScriptChatController.head = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({

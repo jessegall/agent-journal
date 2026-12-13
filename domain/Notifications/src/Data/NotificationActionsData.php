@@ -16,10 +16,6 @@ use Domain\Notifications\Models\Notification;
  */
 final class NotificationActionsData extends RecordActionsData
 {
-    private const string DELETE_QUESTION = 'Delete this notification?';
-
-    private const string DELETED = 'Notification deleted.';
-
     /**
      * Marking the notification read or unread, then deleting it.
      */
@@ -37,6 +33,6 @@ final class NotificationActionsData extends RecordActionsData
 
         return self::of([])
             ->withPrimaryAction($mark)
-            ->withDelete(DeleteNotificationCommand::class, $notification->id, self::DELETE_QUESTION, self::DELETED);
+            ->withDelete(DeleteNotificationCommand::class, $notification->id, __('notifications.actions.delete_question'), __('notifications.actions.deleted'));
     }
 }

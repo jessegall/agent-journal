@@ -107,7 +107,7 @@ final readonly class CommentsDomain implements Domain, ReaderAdditionProvider
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('comments.index', 'Comments', Icon::Records));
+        return Navigation::of(new NavigationItem('comments.index', __('comments.navigation.label'), Icon::Records));
     }
 
     #[Override]

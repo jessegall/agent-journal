@@ -15,7 +15,7 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Gives several of your memories a new weight each, from 0 to 9. A memory at 0 fades at the next compaction.')]
+#[Description('memory.mcp.tools.weigh_memories.description')]
 final class WeighMemoriesTool extends CommandTool
 {
     protected string $name = 'memory_weigh';
@@ -29,14 +29,14 @@ final class WeighMemoriesTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         $weighed = $schema->object([
-            'number' => $schema->integer()->description('The number of the memory.')->required(),
-            'weight' => $schema->integer()->description('The new weight, from 0 to 9.')->required(),
+            'number' => $schema->integer()->description(__('memory.mcp.tools.weigh_memories.number.description'))->required(),
+            'weight' => $schema->integer()->description(__('memory.mcp.tools.weigh_memories.weight.description'))->required(),
         ]);
 
         return [
             'memories' => $schema->array()
                 ->items($weighed)
-                ->description('The memories to weigh, each with its new weight.')
+                ->description(__('memory.mcp.tools.weigh_memories.memories.description'))
                 ->required(),
         ];
     }

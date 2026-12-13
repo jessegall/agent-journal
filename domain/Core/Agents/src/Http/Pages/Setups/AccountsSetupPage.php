@@ -28,13 +28,25 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AccountsSetupPage extends SetupStepPageLayout
 {
-    public string $skipLabel = 'Skip for now';
+    #[Computed]
+    public string $skipLabel {
+        get => __('agents.pages.setups.accounts.skip_label');
+    }
 
-    public string $connectedState = 'signed in';
+    #[Computed]
+    public string $connectedState {
+        get => __('agents.pages.setups.accounts.connected_state');
+    }
 
-    public string $anotherLabel = 'Connect another account';
+    #[Computed]
+    public string $anotherLabel {
+        get => __('agents.pages.setups.accounts.another_label');
+    }
 
-    public string $continueLabel = 'Continue';
+    #[Computed]
+    public string $continueLabel {
+        get => __('agents.pages.setups.accounts.continue_label');
+    }
 
     /**
      * The sign-in this tab started; none before it started one.
@@ -110,7 +122,7 @@ final class AccountsSetupPage extends SetupStepPageLayout
     #[Override]
     protected function title(): string
     {
-        return 'Connect an account';
+        return __('agents.pages.setups.accounts.title');
     }
 
     /**
@@ -119,7 +131,7 @@ final class AccountsSetupPage extends SetupStepPageLayout
     #[Override]
     protected function line(): string
     {
-        return 'Optional. Lets agents run on the server while your machine is off.';
+        return __('agents.pages.setups.accounts.line');
     }
 
     /**
@@ -127,7 +139,7 @@ final class AccountsSetupPage extends SetupStepPageLayout
      */
     private function buildConnectedLayout(): SetupStepLayoutData
     {
-        return SetupStepLayoutData::ofHeading('Account connected', 'Agents on the server use your account.', false);
+        return SetupStepLayoutData::ofHeading(__('agents.pages.setups.accounts.build_connected_layout.title'), __('agents.pages.setups.accounts.build_connected_layout.line'), false);
     }
 
     /**

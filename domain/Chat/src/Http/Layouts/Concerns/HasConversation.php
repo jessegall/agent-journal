@@ -86,11 +86,11 @@ trait HasConversation
             ->firstUnreadKey($firstUnread->map(static fn (Message $message): string => $message->id))
             ->panels($this->panels())
             ->reactions(array_column(Reaction::cases(), 'value'))
-            ->emptyText('No messages yet. Write the first one below.')
-            ->composerPlaceholder('Write a message')
-            ->sendLabel('Send')
-            ->markWhenLabel('When')
-            ->markSegmentsLabel('Each part and how long it ran')
+            ->emptyText(__('chat.has_conversation.conversation_of.empty_text'))
+            ->composerPlaceholder(__('chat.has_conversation.conversation_of.composer_placeholder'))
+            ->sendLabel(__('chat.has_conversation.conversation_of.send_label'))
+            ->markWhenLabel(__('chat.has_conversation.conversation_of.mark_when_label'))
+            ->markSegmentsLabel(__('chat.has_conversation.conversation_of.mark_segments_label'))
             ->build();
     }
 }

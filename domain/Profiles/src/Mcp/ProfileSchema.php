@@ -32,11 +32,11 @@ final class ProfileSchema
             $efforts[] = "{$provider->key()}: ".implode(', ', $provider->effortKeys());
         }
 
-        $modelText = 'The model the agent runs on. '.implode('. ', $models).'.';
-        $effortText = 'How hard the agent thinks. '.implode('. ', $efforts).'.';
+        $modelText = __('profiles.mcp.schema.start.model_text', ['value' => implode('. ', $models)]);
+        $effortText = __('profiles.mcp.schema.start.effort_text', ['value' => implode('. ', $efforts)]);
 
         return [
-            'program' => $schema->string()->enum($providers->keys())->description('The program the agent runs on.'),
+            'program' => $schema->string()->enum($providers->keys())->description(__('profiles.mcp.schema.start.program.description')),
             'model' => $schema->string()->description($modelText),
             'effort' => $schema->string()->description($effortText),
         ];
@@ -52,14 +52,14 @@ final class ProfileSchema
         return $schema->object([
             'tools' => $schema->array()
                 ->items($schema->string()->enum($types))
-                ->description("What the program's own tools may do; empty for everything."),
+                ->description(__('profiles.mcp.schema.access.tools.description')),
             'journalTools' => $schema->array()
                 ->items($schema->string())
-                ->description("Names of the journal's tools it may use, such as scripts_update; empty for every one."),
+                ->description(__('profiles.mcp.schema.access.journal_tools.description')),
             'folders' => $schema->array()
                 ->items($schema->string())
-                ->description('The folders whose files it may change, from the root of the project; empty for all.'),
-        ])->description('What an agent of the profile may use.');
+                ->description(__('profiles.mcp.schema.access.folders.description')),
+        ])->description(__('profiles.mcp.schema.access.description'));
     }
 
     /**
@@ -68,12 +68,12 @@ final class ProfileSchema
     public static function requirements(JsonSchema $schema): ArrayType
     {
         $requirement = $schema->object([
-            'name' => $schema->string()->description('What it checks in a word or two, such as Tests.')->required(),
-            'command' => $schema->string()->description('One command, without && or a pipe.')->required(),
+            'name' => $schema->string()->description(__('profiles.mcp.schema.requirements.name.description'))->required(),
+            'command' => $schema->string()->description(__('profiles.mcp.schema.requirements.command.description'))->required(),
         ]);
 
         return $schema->array()
             ->items($requirement)
-            ->description('The commands that must pass before an agent that changed files stops.');
+            ->description(__('profiles.mcp.schema.requirements.description'));
     }
 }

@@ -187,12 +187,12 @@ final readonly class ChatDomain implements Domain
         return Navigation::of(
             new NavigationItem(
                 'chats.index',
-                'Chats',
+                __('chat.navigation.label.chats'),
                 Icon::Speech,
             ),
             new NavigationItem(
                 'files.index',
-                'Files',
+                __('chat.navigation.label.files'),
                 Icon::File,
             ),
         );

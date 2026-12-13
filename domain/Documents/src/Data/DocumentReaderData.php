@@ -27,7 +27,7 @@ final class DocumentReaderData extends RecordReaderData
         $lines = $document->allNewestRevisions()->map->toReaderLine()->values()->all();
 
         return self::titled($document->title)
-            ->withMeta("Doc {$document->number}")
+            ->withMeta(__('documents.from_document.with_meta', ['number' => $document->number]))
             ->withSubtitle($document->abstract)
             ->withState($document->status->label(), $document->status->tone())
             ->withMarkdownBody($document->body)

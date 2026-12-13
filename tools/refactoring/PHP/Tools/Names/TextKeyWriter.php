@@ -5,25 +5,30 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Tools\Names;
 
 use Override;
+use PhpParser\Node;
+use PhpParser\PrettyPrinter\Standard;
 use Tests\Architecture\Engine\RefactorToolTestCase;
+use Tests\Architecture\Support\LanguageFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Support\Texts\FrontendTextPosition;
 use Tools\Refactoring\PHP\Support\Texts\FrontendTextReader;
+use Tools\Refactoring\PHP\Support\Texts\PhpTextMover;
 use Tools\Refactoring\PHP\Support\Texts\PhpTextReader;
 use Tools\Refactoring\PHP\Support\Texts\ProjectText;
+use Tools\Refactoring\PHP\Support\TreeFile;
 
 /**
- * Finds every text written in the code, in PHP and in Vue, and gives each the translation key its place makes. It changes
- * nothing yet: it prints the keys with their texts and places, and the texts it leaves and why.
- *
- *   php tools/refactor text-keys
+ * Moves every text written in the code, in PHP and in Vue, to the language file of its domain, under the key its place makes, and
+ * puts the lookup of that key in its place. A text in an attribute, a fixed list or the default of a parameter only gets its key:
+ * those of a list and a parameter are printed, as their lookup is written by hand. Takes no arguments.
  */
 final class TextKeyWriter extends RefactorTool
 {
     /**
      * The parts of the code whose texts nobody reads.
      */
-    private const string LEFT_PATHS = '~/(tests|testing|Testing|database|migrations|generated|node_modules|examples)/|(\.test|\.fixture|Testing)\.ts$~';
+    private const string LEFT_PATHS = '~/(lang|tests(?!/Fixtures)|testing|Testing|Reflection|database|migrations|generated|wayfinder|actions|routes|node_modules|examples)/|(\.test|\.fixture|Testing)\.ts$~';
 
     /**
      * The folders that hold frontend files.
@@ -32,6 +37,11 @@ final class TextKeyWriter extends RefactorTool
         'resources/js',
         'domain',
     ];
+
+    /**
+     * The import of what looks a text up in the frontend.
+     */
+    private const string IMPORT = 'import { translate } from "@shared/translate";';
 
     /**
      * How many first words of a text go into a key that another text has too, one after the other until they differ.
@@ -52,47 +62,45 @@ final class TextKeyWriter extends RefactorTool
     protected function steps(): array
     {
         return [
-            $this->printKeys(...),
+            $this->moveTexts(...),
         ];
     }
 
     /**
-     * @return void
+     * Writes the texts to their language files and the lookups in their places.
      */
-    private function printKeys(CodebaseTree $tree): void
+    private function moveTexts(CodebaseTree $tree): void
     {
-        $texts = [
-            ...$this->phpTexts($tree),
-            ...$this->frontendTexts($tree),
-        ];
-
-        foreach (self::withDistinctKeys($texts) as $text) {
-            $position = substr($text->path, strlen($tree->root()) + 1).':'.$text->line;
-            $type = $text->isMoved() ? 'key' : 'left';
-            $words = str_replace(["\n", "\t"], ['\n', ' '], $text->text);
-
-            fwrite(STDOUT, implode("\t", [$type, $text->key.$text->reason, $words, $position])."\n");
-        }
-    }
-
-    /**
-     * @return list<ProjectText>
-     */
-    private function phpTexts(CodebaseTree $tree): array
-    {
-        $reader = new PhpTextReader($tree);
-        $texts = [];
+        $files = [];
 
         foreach ($tree->files() as $file) {
             if ($this->isRead($tree, $file->path)) {
-                array_push($texts, ...$reader->textsOf($file));
+                $files[$file->path] = $file;
             }
         }
 
-        return $texts;
+        $reader = new PhpTextReader();
+        $found = $this->frontendTexts($tree);
+
+        foreach ($files as $path => $file) {
+            array_push($found, ...$reader->textsOf($file->statements, $path));
+        }
+
+        $texts = array_filter(self::withDistinctKeys($found), static fn (ProjectText $text): bool => $text->isMoved());
+        $inPhp = array_values(array_filter($texts, static fn (ProjectText $text): bool => $text->position instanceof Node));
+
+        foreach (new PhpTextMover($tree, $files)->move($inPhp) as $left) {
+            fwrite(STDOUT, "Look {$left->key} up by hand: {$left->path}:{$left->line}\n");
+        }
+
+        $this->moveFrontendTexts($tree, $texts);
+
+        $this->writeLanguageFiles($tree, $texts);
     }
 
     /**
+     * The texts of the Vue and TypeScript files.
+     *
      * @return list<ProjectText>
      */
     private function frontendTexts(CodebaseTree $tree): array
@@ -104,13 +112,104 @@ final class TextKeyWriter extends RefactorTool
             foreach ($tree->textFilesUnder($tree->root().'/'.$folder, ['*.vue', '*.ts']) as $file) {
                 $relativePath = substr($file->path, strlen($tree->root()) + 1);
 
-                if (preg_match(self::LEFT_PATHS, $file->path) !== 1) {
-                    array_push($texts, ...$reader->textsOf($file, $relativePath));
+                if (! self::leavesOut($file->path)) {
+                    array_push($texts, ...$reader->textsOf($file->code, $file->path, $relativePath));
                 }
             }
         }
 
         return $texts;
+    }
+
+    /**
+     * Puts the lookups in the Vue and TypeScript files, from the last text of a file to its first.
+     *
+     * @param  array<ProjectText>  $texts
+     */
+    private function moveFrontendTexts(CodebaseTree $tree, array $texts): void
+    {
+        $textsByPath = [];
+
+        foreach ($texts as $text) {
+            if ($text->position instanceof FrontendTextPosition) {
+                $textsByPath[$text->path][$text->position->start] = $text;
+            }
+        }
+
+        foreach ($textsByPath as $path => $inFile) {
+            $file = $tree->textFile($path);
+            $code = $file->code;
+
+            krsort($inFile);
+
+            foreach ($inFile as $start => $text) {
+                $code = substr_replace($code, $text->position->translationOf($text->key), $start, $text->position->length);
+            }
+
+            $file->rewriteText(self::withImport($code));
+        }
+    }
+
+    /**
+     * The code with the lookup imported after its last import, or first in its script, which a component without one gets.
+     */
+    private static function withImport(string $code): string
+    {
+        if (str_contains($code, self::IMPORT)) {
+            return $code;
+        }
+
+        if (preg_match_all('/^import .*?;\n/ms', $code, $imports, PREG_OFFSET_CAPTURE) > 0) {
+            [$last, $offset] = array_last($imports[0]);
+
+            return substr_replace($code, self::IMPORT."\n", $offset + strlen($last), 0);
+        }
+
+        if (preg_match('/^<script[^>]*>\n/m', $code, $script, PREG_OFFSET_CAPTURE) === 1) {
+            return substr_replace($code, self::IMPORT."\n\n", $script[0][1] + strlen($script[0][0]), 0);
+        }
+
+        $isComponent = str_contains($code, '<template>');
+
+        if ($isComponent) {
+            return '<script setup lang="ts">'."\n".self::IMPORT."\n</script>\n\n{$code}";
+        }
+
+        return self::IMPORT."\n\n{$code}";
+    }
+
+    /**
+     * Adds the texts to the language file of each owner.
+     *
+     * @param  array<ProjectText>  $texts
+     */
+    private function writeLanguageFiles(CodebaseTree $tree, array $texts): void
+    {
+        $textsByFile = [];
+
+        foreach ($texts as $text) {
+            $owner = $text->owner();
+            $isInDomain = preg_match('~^.*/domain/(Core/)?\w+/~', $text->path, $folder) === 1;
+            $root = $isInDomain ? $folder[0] : $tree->root().'/';
+
+            $textsByFile["{$root}lang/en/{$owner}.php"][substr($text->key, strlen($owner) + 1)] = $text->text;
+        }
+
+        foreach ($textsByFile as $path => $added) {
+            $known = array_find(iterator_to_array($tree->files('return ['), false), static fn (TreeFile $file): bool => $file->path === $path);
+            $language = $known === null ? new LanguageFile([]) : LanguageFile::of($known->statements);
+            $file = $known ?? $tree->textFile($path);
+
+            $file->rewriteText($language->with($added)->written());
+        }
+    }
+
+    /**
+     * Whether nobody reads the texts of the file, such as one of a test or one a generator wrote.
+     */
+    public static function leavesOut(string $path): bool
+    {
+        return preg_match(self::LEFT_PATHS, $path) === 1;
     }
 
     /**
@@ -120,7 +219,7 @@ final class TextKeyWriter extends RefactorTool
     {
         $relativePath = substr($path, strlen($tree->root()) + 1);
 
-        return preg_match('~^(app|domain)/~', $relativePath) === 1 && preg_match(self::LEFT_PATHS, $path) !== 1;
+        return preg_match('~^(app|domain)/~', $relativePath) === 1 && ! self::leavesOut($path);
     }
 
     /**
@@ -180,7 +279,7 @@ final class TextKeyWriter extends RefactorTool
     // ----------[ Tests ]----------
 
     /**
-     * The tool changes nothing, so its tests read the texts of two fixtures: what gets a key, and what stays and why.
+     * The texts of two fixtures: what gets a key, and what stays and why.
      */
     #[Override]
     public static function tests(): RefactorToolTestCase
@@ -195,7 +294,7 @@ final class TextKeyWriter extends RefactorTool
                 $texts = [];
 
                 foreach ($tree->files() as $file) {
-                    array_push($texts, ...new PhpTextReader($tree)->textsOf($file));
+                    array_push($texts, ...new PhpTextReader()->textsOf($file->statements, $file->path));
                 }
 
                 $this->assertSame([
@@ -212,13 +311,29 @@ final class TextKeyWriter extends RefactorTool
             {
                 $path = base_path(self::FOLDER.'/NoteCard.vue');
                 $file = new CodebaseTree([])->textFile($path);
-                $texts = new FrontendTextReader()->textsOf($file, 'domain/Notes/resources/js/components/NoteCard.vue');
+                $texts = new FrontendTextReader()->textsOf($file->code, $path, 'domain/Notes/resources/js/components/NoteCard.vue');
 
                 $this->assertSame([
-                    'notes.card.not_saved_yet',
-                    'notes.card.note',
-                    'notes.card.close',
+                    'notes.frontend.card.not_saved_yet',
+                    'notes.frontend.card.note',
+                    'notes.frontend.card.close',
                 ], array_column($texts, 'key'));
+            }
+
+            public function test_a_constant_goes_and_a_property_looks_its_text_up_when_it_is_read(): void
+            {
+                $path = base_path(self::FOLDER.'/NotePage.php');
+                $tree = new CodebaseTree([$path]);
+                $files = iterator_to_array($tree->files(), false);
+                $texts = new PhpTextReader()->textsOf($files[0]->statements, $path);
+
+                $left = new PhpTextMover($tree, [$path => $files[0]])->move($texts);
+                $written = $files[0]->printed(new Standard());
+
+                $this->assertSame([], $left);
+                $this->assertStringNotContainsString('DELETE_QUESTION', $written);
+                $this->assertSame(3, substr_count($written, "__('"));
+                $this->assertStringContainsString('get => __(', $written);
             }
 
             public function test_two_texts_of_one_place_are_told_apart_by_their_words(): void

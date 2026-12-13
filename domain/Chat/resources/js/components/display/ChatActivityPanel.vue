@@ -3,6 +3,7 @@ import { useViewOption } from "@shared/useViewOption";
 import ChatActivityList from "../list/ChatActivityList.vue";
 import PanelViewMenu from "@components/menu/PanelViewMenu.vue";
 import type { ChatActivityData, ChatLayoutData, ChatPanelData } from "@generated/types/chat";
+import { translate } from "@shared/translate";
 
 /**
  * A panel beside a chat that lists what its agents did: the activity, the subagents and the terminal, each line alone
@@ -20,8 +21,8 @@ const props = defineProps<{
 // ----------[ Composables ]----------
 
 const { chosen: detail, option } = useViewOption(`chat-panel-detail:${props.panel.key}`, "Show", [
-    { key: "lines", label: "One line each" },
-    { key: "open", label: "With input and output" },
+    { key: "lines", label: translate("chat.frontend.display.activity_panel.one_line_each") },
+    { key: "open", label: translate("chat.frontend.display.activity_panel.with_input_and_output") },
 ]);
 </script>
 

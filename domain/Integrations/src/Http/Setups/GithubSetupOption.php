@@ -19,6 +19,6 @@ final readonly class GithubSetupOption implements SetupOption
     {
         $href = route('setup.connect.github');
 
-        return SetupOptionData::linkTo($href, 'github', Icon::Github, 'GitHub repository', 'Cloned to this machine.');
+        return SetupOptionData::linkTo($href, 'github', Icon::Github, __('integrations.setups.github_option.option.title'), __('integrations.setups.github_option.option.line'));
     }
 }

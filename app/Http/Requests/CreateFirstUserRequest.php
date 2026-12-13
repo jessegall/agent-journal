@@ -39,7 +39,7 @@ final class CreateFirstUserRequest extends FormRequest
     #[Override]
     public function messages(): array
     {
-        $tooEasy = 'That one is too easy to guess. Use at least 12 characters, with a capital letter, a number and a symbol.';
+        $tooEasy = __('core.requests.create_first_user.messages.too_easy');
 
         return [
             'password.required' => $tooEasy,

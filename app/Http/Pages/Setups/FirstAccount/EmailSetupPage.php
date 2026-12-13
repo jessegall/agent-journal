@@ -19,7 +19,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class EmailSetupPage extends SetupStepPageLayout
 {
-    public string $emailLabel = 'Email';
+    #[Computed]
+    public string $emailLabel {
+        get => __('core.pages.setups.first_account.email.email_label');
+    }
 
     /**
      * The email given before, when the user comes back to this step.
@@ -52,7 +55,7 @@ final class EmailSetupPage extends SetupStepPageLayout
     #[Override]
     protected function title(): string
     {
-        return "Nice to meet you, {$this->draft()->firstName}";
+        return __('core.pages.setups.first_account.email.title', ['first_name' => $this->draft()->firstName]);
     }
 
     /**
@@ -61,7 +64,7 @@ final class EmailSetupPage extends SetupStepPageLayout
     #[Override]
     protected function line(): string
     {
-        return "What's your email address? You'll use it to sign in.";
+        return __('core.pages.setups.first_account.email.line');
     }
 
     /**
@@ -79,7 +82,7 @@ final class EmailSetupPage extends SetupStepPageLayout
     #[Override]
     protected function primary(): Option
     {
-        return new Some(SetupActionData::from(['label' => 'Continue']));
+        return new Some(SetupActionData::from(['label' => __('core.pages.setups.first_account.email.primary.label')]));
     }
 
     /**

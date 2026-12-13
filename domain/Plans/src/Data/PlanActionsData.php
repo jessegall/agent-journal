@@ -14,16 +14,12 @@ use Domain\Plans\Models\Plan;
  */
 final class PlanActionsData extends RecordActionsData
 {
-    private const string DELETE_QUESTION = 'Delete this plan?';
-
-    private const string DELETED = 'Plan deleted.';
-
     /**
      * The steps the plan's status allows, then deleting it.
      */
     public static function fromPlan(Plan $plan): RecordActionsData
     {
         return self::offered(PlanStatusAction::offeredFor($plan->status), $plan->id)
-            ->withDelete(DeletePlanCommand::class, $plan->id, self::DELETE_QUESTION, self::DELETED);
+            ->withDelete(DeletePlanCommand::class, $plan->id, __('plans.actions.delete_question'), __('plans.actions.deleted'));
     }
 }

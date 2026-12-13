@@ -16,6 +16,6 @@ final class FolderRefused extends DomainRefusal
      */
     public static function forPath(string $path): self
     {
-        return new self('folder.outside_shared', "The system bridge did not show this folder. {$path} is outside the folders it may show.", 'folder');
+        return new self('folder.outside_shared', __('core.engine.system_bridge.folder_refused.for_path', ['path' => $path]), 'folder');
     }
 }

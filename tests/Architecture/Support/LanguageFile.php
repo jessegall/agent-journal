@@ -20,7 +20,7 @@ final readonly class LanguageFile
     /**
      * @param  array<string, string>  $texts  each text by its whole key
      */
-    public function __construct(private array $texts) {}
+    public function __construct(public array $texts) {}
 
     /**
      * The file whose code these statements are, nested or flat.
@@ -37,6 +37,24 @@ final readonly class LanguageFile
             : [];
 
         return new self(array_map(strval(...), Arr::dot(is_array($values) ? $values : [])));
+    }
+
+    /**
+     * The file with these texts too, all in the order of their keys.
+     *
+     * @param  array<string, string>  $texts
+     * @return self
+     */
+    public function with(array $texts): self
+    {
+        $all = [
+            ...$this->texts,
+            ...$texts,
+        ];
+
+        ksort($all);
+
+        return new self($all);
     }
 
     /**

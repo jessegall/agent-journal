@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ListItem from "@components/list/ListItem.vue";
 import type { ScriptCompilationData } from "@generated/types/scripts";
+import { translate } from "@shared/translate";
 
 /**
  * The problems of a script, each with the line it stands on.
@@ -25,7 +26,9 @@ const emit = defineEmits<{
                     <template #title>
                         <span class="whitespace-normal">{{ problem.message }}</span>
                     </template>
-                    <template v-if="problem.line > 0" #subline>Line {{ problem.line }}</template>
+                    <template v-if="problem.line > 0" #subline>
+                        {{ translate("scripts.frontend.reader.problems.line", { line: problem.line }) }}
+                    </template>
                 </ListItem>
             </li>
         </template>

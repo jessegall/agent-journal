@@ -148,15 +148,15 @@ abstract class ChatPageLayout extends PageObject
             ->title($inbox->label)
             ->tabs($tabs)
             ->currentKey($inbox->id)
-            ->tabsLabel('Open chats')
-            ->listLabel('All chats')
+            ->tabsLabel(__('chat.layout_of.tabs_label'))
+            ->listLabel(__('chat.layout_of.list_label'))
             ->listHref($listHref)
             ->panel($this->panelOf($inbox->id))
             ->openPanel($this->openPanel())
-            ->inputLabel('Input')
-            ->outputLabel('Output')
-            ->noOutputText('No output yet.')
-            ->newChatLabel('New chat')
+            ->inputLabel(__('chat.layout_of.input_label'))
+            ->outputLabel(__('chat.layout_of.output_label'))
+            ->noOutputText(__('chat.layout_of.no_output_text'))
+            ->newChatLabel(__('chat.layout_of.new_chat_label'))
             ->newChatHref(route('chats.new'))
             ->build();
     }
@@ -185,7 +185,7 @@ abstract class ChatPageLayout extends PageObject
 
         return PagePanelData::from([
             'key' => 'chat',
-            'label' => 'Beside the chat',
+            'label' => __('chat.panel_of.label'),
             'tabs' => $this->childPages->tabsOf(ChatPanelPageLayout::class, $parameters),
             'openKey' => $open->map(static fn (string $page): string => $page::key())->getOrCall(Optional::create(...)),
             'component' => $open->map(static fn (string $page) => $page::panelComponent())->getOrCall(Optional::create(...)),

@@ -28,7 +28,7 @@ final class ScriptCompilationPage extends ScriptPanelPageLayout
     #[Override]
     public static function label(): string
     {
-        return 'Check';
+        return __('scripts.pages.compilation.label');
     }
 
     #[Override]

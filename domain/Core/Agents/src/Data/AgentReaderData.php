@@ -22,7 +22,7 @@ final class AgentReaderData extends RecordReaderData
     public static function fromAgent(Agent $agent): RecordReaderData
     {
         return self::titled($agent->name)
-            ->withMeta("Agent {$agent->number}")
+            ->withMeta(__('agents.from_agent.with_meta', ['number' => $agent->number]))
             ->withField(self::READER_MODEL, $agent->model->key())
             ->withField(self::READER_EFFORT, $agent->effort->key());
     }

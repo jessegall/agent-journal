@@ -68,9 +68,9 @@ final readonly class ProfileStartFieldFactory
         );
 
         return [
-            CreationFieldData::choice(self::PROGRAM, 'Program', $this->programs(), $this->program),
-            CreationFieldData::choice('model', 'Model', $models, $this->model, self::PROGRAM),
-            CreationFieldData::choice('effort', 'Effort', $efforts, $this->effort, self::PROGRAM),
+            CreationFieldData::choice(self::PROGRAM, __('profiles.start_field.fields.label.program'), $this->programs(), $this->program),
+            CreationFieldData::choice('model', __('profiles.start_field.fields.label.model'), $models, $this->model, self::PROGRAM),
+            CreationFieldData::choice('effort', __('profiles.start_field.fields.label.effort'), $efforts, $this->effort, self::PROGRAM),
         ];
     }
 

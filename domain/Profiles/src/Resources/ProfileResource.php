@@ -45,6 +45,6 @@ final class ProfileResource extends JournalResource implements ActionNotice
     #[Override]
     public function actionNotice(): string
     {
-        return "Profile {$this->number} saved.";
+        return __('profiles.resource.action_notice', ['number' => $this->number]);
     }
 }

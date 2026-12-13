@@ -21,7 +21,7 @@ final class MemoryReaderData extends RecordReaderData
      */
     public static function fromMemory(Memory $memory): RecordReaderData
     {
-        return self::titled("Memory {$memory->number}")
+        return self::titled(__('memory.from_memory.title', ['number' => $memory->number]))
             ->withField(self::READER_STATUS, $memory->status->value)
             ->withField(self::READER_WEIGHT, (string) $memory->weight)
             ->withBody($memory->text);

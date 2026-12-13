@@ -13,7 +13,7 @@ use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 
-#[Description('Changes a script; what is left out stays.')]
+#[Description('scripts.mcp.tools.update.description')]
 final class UpdateScriptTool extends CommandTool
 {
     protected string $name = 'scripts_update';
@@ -27,9 +27,9 @@ final class UpdateScriptTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'script' => $schema->string()->description('The id of the script.')->required(),
-            'name' => $schema->string()->description('A short name for the script.'),
-            'workingCopy' => $schema->string()->description('The new text of the working copy: ON a trigger, its statements, END. It runs once a user saves it.'),
+            'script' => $schema->string()->description(__('scripts.mcp.tools.update.script.description'))->required(),
+            'name' => $schema->string()->description(__('scripts.mcp.tools.update.name.description')),
+            'workingCopy' => $schema->string()->description(__('scripts.mcp.tools.update.working_copy.description')),
         ];
     }
 

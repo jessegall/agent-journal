@@ -29,7 +29,7 @@ final readonly class MemoriesWeighed implements ActorActivity, MemoryEvent
     {
         $count = count($this->memoryIds);
 
-        return "Weighed {$count} memories";
+        return __('memory.events.memories_weighed.activity_line', ['count' => $count]);
     }
 
     #[Override]

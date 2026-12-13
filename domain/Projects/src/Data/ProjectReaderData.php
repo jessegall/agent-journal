@@ -14,10 +14,6 @@ final class ProjectReaderData extends RecordReaderData
 {
     private const string READER_FOLDER = 'Folder';
 
-    private const string READER_LINK_LINE = 'Run in your folder';
-
-    private const string READER_LINKED_FOLDER = 'Linked folder';
-
     /**
      * The project with its folder, and the line that links a folder of the user's machine while its link waits, or the
      * folder it is linked to.
@@ -28,10 +24,10 @@ final class ProjectReaderData extends RecordReaderData
         $linkedFolder = $project->linkedFolder();
 
         $reader = self::titled($project->name)
-            ->withMeta("Project {$project->number}")
+            ->withMeta(__('projects.from_project.with_meta', ['number' => $project->number]))
             ->withField(self::READER_FOLDER, $project->folder)
-            ->withFieldWhenSet(self::READER_LINK_LINE, $line)
-            ->withFieldWhenSet(self::READER_LINKED_FOLDER, $linkedFolder);
+            ->withFieldWhenSet(__('projects.reader_link_line'), $line)
+            ->withFieldWhenSet(__('projects.reader_linked_folder'), $linkedFolder);
 
         foreach ($project->linkStatus() as $status) {
             $reader = $reader->withState($status->label(), $status->tone());

@@ -27,7 +27,7 @@ final class ScriptFlowPage extends ScriptPanelPageLayout
     #[Override]
     public static function label(): string
     {
-        return 'Flow';
+        return __('scripts.pages.flow.label');
     }
 
     #[Override]

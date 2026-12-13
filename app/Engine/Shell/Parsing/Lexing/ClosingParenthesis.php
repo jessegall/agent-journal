@@ -47,7 +47,7 @@ final class ClosingParenthesis implements TokenListEnd
     #[Override]
     public function assertCanEndAt(LexingCursor $cursor): void
     {
-        $cursor->refuse($this->opening, 'The substitution opened here is never closed.');
+        $cursor->refuse($this->opening, __('core.engine.shell.parsing.lexing.closing_parenthesis.assert_can_end_at.refuse'));
     }
 
     /**

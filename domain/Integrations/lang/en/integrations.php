@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    // ----------[ Account ]----------
+
+    'account.from_integration_account.with_field_when_set.connected_as' => 'Connected as',
+    'account.from_integration_account.with_field_when_set.run_this_line' => 'Run this line to connect',
+    'account.from_integration_account.with_meta' => 'Integration :number',
+
+    // ----------[ Account List Item ]----------
+
+    'account_list_item.from_integration_account.get_or_else' => 'Waiting for its token',
+
+    // ----------[ Account Refused ]----------
+
+    'account_refused.already_exists' => 'The actor already holds a :provider account: delete it first.',
+    'account_refused.code_refused' => 'The code is wrong, already used or past its time.',
+    'account_refused.not_connected' => 'Integration account :number is not connected.',
+    'account_refused.token_refused' => ':provider does not accept the token.',
+
+    // ----------[ Account Resource ]----------
+
+    'account_resource.disconnected_notice' => ':label disconnected.',
+
+    // ----------[ Account Status ]----------
+
+    'account_status.label.connected' => 'Connected',
+    'account_status.label.waiting_for_its' => 'Waiting for its token',
+
+    // ----------[ Actions ]----------
+
+    'actions.label' => 'Connect GitHub',
+
+    // ----------[ Attributes ]----------
+
+    'attributes.repository_name.validate' => 'A repository is written as owner/name, not ":value".',
+
+    // ----------[ Empty Notice ]----------
+
+    'empty_notice.text' => 'An account connects the journal to GitHub, so a repository can be cloned into a project.',
+    'empty_notice.title' => 'No integrations yet',
+
+    // ----------[ Form ]----------
+
+    'form.clone' => 'Clone a repository',
+    'form.clone_form.label' => 'Repository',
+    'form.disconnect.with_confirm' => 'Disconnect :label? The journal erases its copy of the token.',
+
+    // ----------[ Github Repository ]----------
+
+    'github_repository.from_array.updated' => 'updated :ago',
+    'github_repository.line_of' => 'Private · :updated',
+
+    // ----------[ Label ]----------
+
+    'label' => 'GitHub',
+
+    // ----------[ Mcp ]----------
+
+    'mcp.tools.create_account.description' => 'Creates an account that waits for its token; the answer holds the line that connects it.',
+    'mcp.tools.create_account.provider.description' => 'The service. GitHub when left out.',
+    'mcp.tools.create_repository_import.account.description' => 'The id of the connected integration account.',
+    'mcp.tools.create_repository_import.description' => 'Clones a repository the connected account can read, and makes a project of it once it is cloned.',
+    'mcp.tools.create_repository_import.repository.description' => 'The repository, written owner/name.',
+    'mcp.tools.delete_account.account.description' => 'The id of the integration account.',
+    'mcp.tools.delete_account.description' => 'Deletes an integration account and erases its sealed token.',
+
+    // ----------[ Navigation ]----------
+
+    'navigation.label' => 'Integrations',
+
+    // ----------[ Pages ]----------
+
+    'pages.setups.github.line' => 'Choose how to connect.',
+    'pages.setups.github.options.line.paste_a_token' => 'Paste a token from GitHub.',
+    'pages.setups.github.options.line.run_one_command' => 'Run one command on your machine.',
+    'pages.setups.github.options.title.github_cli_on' => 'GitHub CLI on your machine',
+    'pages.setups.github.options.title.personal_access_token' => 'Personal access token',
+    'pages.setups.github.title' => 'Connect to GitHub',
+    'pages.setups.github_command.command_line' => 'Run this on your machine, where the GitHub CLI is signed in:',
+    'pages.setups.github_command.continue_label' => 'Continue',
+    'pages.setups.github_command.copied_label' => 'Copied',
+    'pages.setups.github_command.copy_label' => 'Copy',
+    'pages.setups.github_command.expires_label' => 'Expires at',
+    'pages.setups.github_command.line' => 'Run one command where the GitHub CLI is signed in.',
+    'pages.setups.github_command.show_label' => 'Show',
+    'pages.setups.github_command.title' => 'GitHub CLI on your machine',
+    'pages.setups.github_command.waiting_label' => 'Waiting for you to run the command',
+    'pages.setups.github_connecting.continue_label' => 'Continue',
+    'pages.setups.github_connecting.failed_text' => 'The repository could not be copied.',
+    'pages.setups.github_connecting.title' => 'Connecting',
+    'pages.setups.github_connecting.try_again_label' => 'Try again',
+    'pages.setups.github_repositories.line' => 'Signed in as :login',
+    'pages.setups.github_repositories.loading_text' => 'Loading repositories',
+    'pages.setups.github_repositories.no_match_text' => 'No repository matches.',
+    'pages.setups.github_repositories.search_label' => 'Search repositories',
+    'pages.setups.github_repositories.title' => 'Choose a repository',
+    'pages.setups.github_repositories.try_again_label' => 'Try again',
+    'pages.setups.github_token.connecting_label' => 'Connecting',
+    'pages.setups.github_token.line' => 'Paste a token from GitHub.',
+    'pages.setups.github_token.primary.label' => 'Connect',
+    'pages.setups.github_token.title' => 'Personal access token',
+    'pages.setups.github_token.token_hint' => 'A token with the repo scope, from GitHub > Settings > Developer settings.',
+    'pages.setups.github_token.token_label' => 'Token',
+
+    // ----------[ Repository Import Refused ]----------
+
+    'repository_import_refused.listing_failed' => 'GitHub did not answer. Try again.',
+    'repository_import_refused.not_allowed' => 'Import :number cannot move to :status now.',
+    'repository_import_refused.unreadable' => 'The account cannot read :repository.',
+
+    // ----------[ Repository Import Resource ]----------
+
+    'repository_import_resource.action_notice' => 'Cloning :repository.',
+
+    // ----------[ Setups ]----------
+
+    'setups.github_option.option.line' => 'Cloned to this machine.',
+    'setups.github_option.option.title' => 'GitHub repository',
+
+    // ----------[ Title ]----------
+
+    'title' => 'Integrations',
+];

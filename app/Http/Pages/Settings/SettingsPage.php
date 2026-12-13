@@ -18,7 +18,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class SettingsPage extends PageObject
 {
-    public string $title = 'Settings';
+    #[Computed]
+    public string $title {
+        get => __('core.pages.settings.title');
+    }
 
     /**
      * @var list<SettingGroupData>
@@ -29,14 +32,23 @@ final class SettingsPage extends PageObject
     /**
      * The word on a setting's save button.
      */
-    public string $saveLabel = 'Save';
+    #[Computed]
+    public string $saveLabel {
+        get => __('core.pages.settings.save_label');
+    }
 
     /**
      * The word on a changed setting's reset button.
      */
-    public string $resetLabel = 'Reset to default';
+    #[Computed]
+    public string $resetLabel {
+        get => __('core.pages.settings.reset_label');
+    }
 
-    public string $setupsLabel = 'Setups';
+    #[Computed]
+    public string $setupsLabel {
+        get => __('core.pages.settings.setups_label');
+    }
 
     /**
      * Where the setups list is.

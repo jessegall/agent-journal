@@ -15,11 +15,6 @@ use PhpOption\Some;
 final readonly class StateResponse
 {
     /**
-     * What an agent reads after the reason its stop is refused.
-     */
-    public const string WORDS_ARE_KEPT = 'The user gets what you just wrote, so do not repeat it. Do not write about this request; add only what is new for the user.';
-
-    /**
      * @param  Option<string>  $reason
      */
     private function __construct(public HookDecision $decision, public Option $reason) {}
@@ -48,7 +43,7 @@ final readonly class StateResponse
      */
     public static function refuseStop(string $reason): self
     {
-        return self::deny("{$reason} ".self::WORDS_ARE_KEPT);
+        return self::deny("{$reason} ".__('core.engine.states.response.words_are_kept'));
     }
 
     /**

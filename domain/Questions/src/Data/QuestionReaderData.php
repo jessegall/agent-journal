@@ -19,7 +19,7 @@ final class QuestionReaderData extends RecordReaderData
      */
     public static function fromQuestion(Question $question): RecordReaderData
     {
-        return self::titled("Question {$question->number}")
+        return self::titled(__('questions.from_question.title', ['number' => $question->number]))
             ->withSubtitle($question->title)
             ->withState($question->status->label(), $question->status->tone())
             ->withFieldWhenSet(self::READER_ANSWER, $question->answer)

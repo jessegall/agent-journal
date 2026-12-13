@@ -24,7 +24,7 @@ final class IntegrationAccountActionsData extends RecordActionsData
         if ($integrationAccount->status->canClone()) {
             $form = IntegrationFormFactory::cloneForm($resource);
 
-            return $actions->withPrimaryForm(IntegrationFormFactory::CLONE, $form);
+            return $actions->withPrimaryForm(__('integrations.form.clone'), $form);
         }
 
         return $actions;

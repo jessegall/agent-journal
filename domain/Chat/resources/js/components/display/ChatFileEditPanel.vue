@@ -3,6 +3,7 @@ import { useViewOption } from "@shared/useViewOption";
 import ChatFileEditList from "../list/ChatFileEditList.vue";
 import PanelViewMenu from "@components/menu/PanelViewMenu.vue";
 import type { ChatFileEditData, ChatPanelData } from "@generated/types/chat";
+import { translate } from "@shared/translate";
 
 /**
  * The panel beside a chat that lists the files its agents changed, as cards or flush, with five lines of each change
@@ -22,14 +23,18 @@ defineOptions({
 
 // ----------[ Composables ]----------
 
-const { chosen: look, option: lookOption } = useViewOption(`chat-panel-look:${props.panel.key}`, "Show as", [
-    { key: "cards", label: "Cards" },
-    { key: "flush", label: "Flush" },
-]);
+const { chosen: look, option: lookOption } = useViewOption(
+    `chat-panel-look:${props.panel.key}`,
+    translate("chat.frontend.display.file_edit_panel.show_as"),
+    [
+        { key: "cards", label: translate("chat.frontend.display.file_edit_panel.cards") },
+        { key: "flush", label: translate("chat.frontend.display.file_edit_panel.flush") },
+    ],
+);
 
 const { chosen: length, option: lengthOption } = useViewOption(`chat-panel-length:${props.panel.key}`, "Lines", [
-    { key: "short", label: "5 lines a change" },
-    { key: "all", label: "Every line" },
+    { key: "short", label: translate("chat.frontend.display.file_edit_panel.5_lines_a_change") },
+    { key: "all", label: translate("chat.frontend.display.file_edit_panel.every_line") },
 ]);
 </script>
 

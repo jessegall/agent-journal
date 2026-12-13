@@ -19,8 +19,6 @@ use Override;
  */
 final readonly class InboxMessagesDataResolver implements PageResolver
 {
-    private const string TITLE = 'Messages';
-
     /**
      * The most messages one page shows; scrolling down reads the next page.
      */
@@ -50,6 +48,6 @@ final readonly class InboxMessagesDataResolver implements PageResolver
             ->simplePaginate(self::PAGE_LIMIT, pageName: self::PAGE_NAME)
             ->through(static fn (Message $message): ReaderLineData => $message->toReaderLine($authorNames));
 
-        return ScrollListData::ofPage(self::TITLE, $page);
+        return ScrollListData::ofPage(__('inboxes.inbox_messages.title'), $page);
     }
 }

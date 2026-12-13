@@ -19,12 +19,6 @@ final readonly class NotFoundResponder
 {
     private const string COMPONENT = 'errors/NotFound';
 
-    private const string TITLE = 'Not found';
-
-    private const string PAGE_TEXT = 'There is no page here. Its part of the journal may be switched off.';
-
-    private const string HOME_LABEL = 'Go to the home page';
-
     public function __construct(private ResponseFactory $inertia, private UrlGenerator $urls) {}
 
     /**
@@ -32,7 +26,7 @@ final readonly class NotFoundResponder
      */
     public function __invoke(Request $request): Response
     {
-        return $this->render($request, self::PAGE_TEXT);
+        return $this->render($request, __('core.responses.not_found_responder.page_text'));
     }
 
     /**
@@ -45,7 +39,7 @@ final readonly class NotFoundResponder
     {
         $record = Str::of(class_basename($missing->getModel()))->snake(' ')->toString();
 
-        return $this->render($request, "This {$record} does not exist, or it was deleted.");
+        return $this->render($request, __('core.responses.not_found_responder.for_missing_record', ['record' => $record]));
     }
 
     /**
@@ -56,9 +50,9 @@ final readonly class NotFoundResponder
         $homeUrl = $this->urls->route('home', absolute: false);
 
         $props = [
-            'title' => self::TITLE,
+            'title' => __('core.responses.not_found_responder.title'),
             'text' => $text,
-            'homeLabel' => self::HOME_LABEL,
+            'homeLabel' => __('core.responses.not_found_responder.home_label'),
             'homeUrl' => $homeUrl,
         ];
 

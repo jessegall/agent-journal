@@ -154,7 +154,7 @@ final class Rule extends RootModel implements ActionableRecord, ListedRecord, Nu
      */
     public function toContextLine(): ContextLine
     {
-        return new ContextLine("Rule {$this->number}: {$this->text}");
+        return new ContextLine(__('rules.to_context_line.text', ['number' => $this->number, 'text' => $this->text]));
     }
 
     /**

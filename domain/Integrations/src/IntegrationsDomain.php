@@ -121,7 +121,7 @@ final readonly class IntegrationsDomain implements Domain, SetupOptionProvider
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('integrations.index', 'Integrations', Icon::Connections));
+        return Navigation::of(new NavigationItem('integrations.index', __('integrations.navigation.label'), Icon::Connections));
     }
 
     #[Override]

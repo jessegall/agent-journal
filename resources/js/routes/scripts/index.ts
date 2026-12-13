@@ -3,7 +3,6 @@ import chatB2e4da from './chat'
 import testRuns from './test-runs'
 /**
 * @see \Domain\Chat\Http\Controllers\OpenScriptChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/OpenScriptChatController.php:25
 * @route '/scripts/{script}/chat'
 */
 export const chat = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -18,7 +17,6 @@ chat.definition = {
 
 /**
 * @see \Domain\Chat\Http\Controllers\OpenScriptChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/OpenScriptChatController.php:25
 * @route '/scripts/{script}/chat'
 */
 chat.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -45,7 +43,6 @@ chat.url = (args: { script: string | number } | [script: string | number ] | str
 
 /**
 * @see \Domain\Chat\Http\Controllers\OpenScriptChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/OpenScriptChatController.php:25
 * @route '/scripts/{script}/chat'
 */
 chat.get = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -55,7 +52,6 @@ chat.get = (args: { script: string | number } | [script: string | number ] | str
 
 /**
 * @see \Domain\Chat\Http\Controllers\OpenScriptChatController::__invoke
-* @see domain/Chat/src/Http/Controllers/OpenScriptChatController.php:25
 * @route '/scripts/{script}/chat'
 */
 chat.head = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -65,7 +61,6 @@ chat.head = (args: { script: string | number } | [script: string | number ] | st
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -80,7 +75,6 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -89,7 +83,6 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -99,7 +92,6 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -109,7 +101,6 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}'
 */
 export const show = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -124,7 +115,6 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}'
 */
 show.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -151,7 +141,6 @@ show.url = (args: { script: string | number } | [script: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}'
 */
 show.get = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -161,7 +150,6 @@ show.get = (args: { script: string | number } | [script: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}'
 */
 show.head = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -171,7 +159,6 @@ show.head = (args: { script: string | number } | [script: string | number ] | st
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/flow'
 */
 export const flow = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -186,7 +173,6 @@ flow.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/flow'
 */
 flow.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -213,7 +199,6 @@ flow.url = (args: { script: string | number } | [script: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/flow'
 */
 flow.get = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -223,7 +208,6 @@ flow.get = (args: { script: string | number } | [script: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/flow'
 */
 flow.head = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -233,7 +217,6 @@ flow.head = (args: { script: string | number } | [script: string | number ] | st
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/test'
 */
 export const test = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -248,7 +231,6 @@ test.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/test'
 */
 test.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -275,7 +257,6 @@ test.url = (args: { script: string | number } | [script: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/test'
 */
 test.get = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -285,7 +266,6 @@ test.get = (args: { script: string | number } | [script: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/scripts/{script}/test'
 */
 test.head = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -295,7 +275,6 @@ test.head = (args: { script: string | number } | [script: string | number ] | st
 
 /**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:27
 * @route '/scripts/{script}'
 */
 export const update = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -310,7 +289,6 @@ update.definition = {
 
 /**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:27
 * @route '/scripts/{script}'
 */
 update.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -337,7 +315,6 @@ update.url = (args: { script: string | number } | [script: string | number ] | s
 
 /**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @see domain/Scripts/src/Http/Controllers/UpdateScriptController.php:27
 * @route '/scripts/{script}'
 */
 update.post = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    // ----------[ Action ]----------
+
+    'action.label.mark_read' => 'Mark read',
+    'action.label.mark_unread' => 'Mark unread',
+
+    // ----------[ Actions ]----------
+
+    'actions.delete_question' => 'Delete this notification?',
+    'actions.deleted' => 'Notification deleted.',
+    'actions.label' => 'Mark all read',
+
+    // ----------[ Bell ]----------
+
+    'bell.empty_label' => 'No notifications yet',
+    'bell.label' => 'Notifications',
+    'bell.see_all_label' => 'See all notifications',
+
+    // ----------[ Controllers ]----------
+
+    'controllers.update_unread.invoke.back_with_notice' => ':count notifications marked read.',
+
+    // ----------[ Creation Forms ]----------
+
+    'creation_forms.submit' => 'Mark all read',
+    'creation_forms.title' => 'Mark all read',
+
+    // ----------[ Empty Notice ]----------
+
+    'empty_notice.text' => 'Here you read what happened while you were away.',
+    'empty_notice.title' => 'No notifications yet',
+
+    // ----------[ Filters ]----------
+
+    'filters.list.label.all' => 'All',
+    'filters.list.label.unread' => 'Unread',
+
+    // ----------[ From Notification ]----------
+
+    'from_notification.with_meta' => 'Notification :number',
+
+    // ----------[ Mcp ]----------
+
+    'mcp.tools.create.description' => 'Creates a notification with the next notification number.',
+    'mcp.tools.create.recipient.description' => 'The id of the actor it is for.',
+    'mcp.tools.create.text.description' => 'More about it, in plain words.',
+    'mcp.tools.create.title.description' => 'What happened, in one line.',
+    'mcp.tools.delete.description' => 'Deletes a notification.',
+    'mcp.tools.delete.notification.description' => 'The id of the notification.',
+    'mcp.tools.update.description' => 'Changes a notification; what is left out stays.',
+    'mcp.tools.update.notification.description' => 'The id of the notification.',
+    'mcp.tools.update.recipient.description' => 'The id of the actor it is for.',
+    'mcp.tools.update.status.description' => 'The new status.',
+    'mcp.tools.update.text.description' => 'More about it, in plain words.',
+    'mcp.tools.update.title.description' => 'What happened, in one line.',
+
+    // ----------[ Navigation ]----------
+
+    'navigation.label' => 'Notifications',
+
+    // ----------[ Refused ]----------
+
+    'refused.ended' => 'Notification :number has ended; it cannot move to :status.',
+
+    // ----------[ Resource ]----------
+
+    'resource.action_notice' => 'Notification :number: :label.',
+
+    // ----------[ Status ]----------
+
+    'status.label.read' => 'Read',
+    'status.label.unread' => 'Unread',
+
+    // ----------[ Title ]----------
+
+    'title' => 'Notifications',
+];

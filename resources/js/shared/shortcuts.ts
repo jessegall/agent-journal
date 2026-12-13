@@ -1,4 +1,5 @@
 import { onBeforeUnmount, onMounted, ref, toValue, watch, type MaybeRefOrGetter } from "vue";
+import { translate } from "@shared/translate";
 
 /**
  * A keyboard shortcut the help lists: the keys to press and what they do.
@@ -10,7 +11,7 @@ type Declared = { id: symbol; group: ShortcutGroup; shortcut: Shortcut };
 /**
  * The places the help lists shortcuts under, in the order they show.
  */
-const GROUPS = ["Anywhere", "Menus and lists"] as const;
+const GROUPS = ["Anywhere", translate("core.frontend.shared.shortcuts.menus_and_lists")] as const;
 
 export type ShortcutGroup = (typeof GROUPS)[number];
 

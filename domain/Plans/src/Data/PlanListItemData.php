@@ -18,7 +18,7 @@ final class PlanListItemData extends ListPageItemData
      */
     public static function fromPlan(Plan $plan): ListPageItemData
     {
-        $label = "Plan {$plan->number} · {$plan->title}";
+        $label = __('plans.list_item.from_plan.label', ['number' => $plan->number, 'title' => $plan->title]);
         $href = route('plans.show', $plan->id);
         $progress = $plan->progressLine();
 

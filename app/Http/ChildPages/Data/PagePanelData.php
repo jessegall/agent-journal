@@ -6,6 +6,7 @@ namespace App\Http\ChildPages\Data;
 
 use App\Engine\Data\JournalData;
 use App\Http\Data\PageComponentData;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -18,6 +19,22 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PagePanelData extends JournalData
 {
     /**
+     * What the button that closes the panel does.
+     */
+    #[Computed]
+    public string $closeLabel {
+        get => __('core.child_pages.panel.close_label');
+    }
+
+    /**
+     * What the splitter beside the panel does.
+     */
+    #[Computed]
+    public string $widthLabel {
+        get => __('core.child_pages.panel.width_label');
+    }
+
+    /**
      * @param  list<ChildPageTabData>  $tabs
      */
     public function __construct(
@@ -28,7 +45,5 @@ final class PagePanelData extends JournalData
         public readonly string|Optional $openKey = new Optional(),
         public readonly PageComponentData|Optional $component = new Optional(),
         public readonly string|Optional $closeHref = new Optional(),
-        public readonly string $closeLabel = 'Close the panel',
-        public readonly string $widthLabel = 'Resize the panel',
     ) {}
 }
