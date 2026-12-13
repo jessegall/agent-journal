@@ -450,6 +450,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
                     $this->receiverCase('LocalFromCall', 'a call on a local given by a typed return is renamed'),
                     $this->receiverCase('UniqueUnknown', 'an unknown receiver is renamed when one class has it'),
                     $this->receiverCase('SharedUnknown', 'an unknown receiver is left when classes share it'),
+                    $this->receiverCase('OutsideClass', 'a call on a class outside the project is left'),
                     $this->enumCase(),
                 ];
             }
@@ -476,7 +477,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
             {
                 $namespace = 'Tests\\Fixtures\\RefactorTools\\RenameNames\\'.$folder.'\\Target';
                 $path = self::RECEIVER_FIXTURES.'/'.$folder;
-                $others = $folder === 'UniqueUnknown' ? [] : ["{$path}/Other/Radio.php"];
+                $others = in_array($folder, ['UniqueUnknown', 'OutsideClass'], true) ? [] : ["{$path}/Other/Radio.php"];
                 $tool = NameRenamer::fromArguments(['--map=hear:listen', '--namespace='.$namespace, '--path='.$path]);
 
                 return new ToolFixtureCase($name, $tool, ["{$path}/Caller.php", "{$path}/Target/Walk.php", ...$others]);
