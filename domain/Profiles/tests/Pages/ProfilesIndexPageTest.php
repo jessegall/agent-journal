@@ -11,6 +11,7 @@ use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Http\Pages\ProfilesIndexPage;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(ProfilesIndexPage::class)]
@@ -73,6 +74,8 @@ final class ProfilesIndexPageTest extends EngineTestCase
             ->has('frame.forms.0.fields.1.options', count($providers))
             ->where('frame.forms.0.fields.2.parentName', 'program')
             ->where('frame.forms.0.fields.2.options', $models)
-            ->where('frame.forms.0.fields.3.value', $providers[0]->effortKeys()[0]));
+            ->where('frame.forms.0.fields.3.value', $providers[0]->effortKeys()[0])
+            ->where('frame.forms.0.fields.4.type', 'markdown')
+            ->where('frame.forms.0.fields.4.options', fn (Collection $options): bool => $options->contains('value', 'agent.name')));
     }
 }

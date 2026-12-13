@@ -368,4 +368,10 @@ return [
     'folder_matches.count_line_of.1_folder_below' => '1 folder below :home',
     'folder_matches.count_line_of.folders_below' => ':count folders below :home',
     'folder_matches.no_match_text' => 'No folder below :home matches ":words".',
+
+    // ----------[ Instructions ]----------
+
+    'instructions.unknown_placeholder' => 'No placeholder :key exists. Use one of these: :known.',
+    'instructions.placeholders.journal_tools' => 'The journal tools the agent may use',
+    'instructions.too_large' => 'This file is larger than 100 KB. Choose a smaller one.',
 ];

@@ -60,7 +60,7 @@ abstract class DocumentsPageLayout extends ListPageLayout
         $fields = [
             CreationFieldData::text('title', __('documents.creation_forms.label.title'), __('documents.creation_forms.placeholder.what_the_document')),
             CreationFieldData::text('abstract', __('documents.creation_forms.label.abstract'), __('documents.creation_forms.placeholder.one_line_on')),
-            CreationFieldData::multiline('body', __('documents.creation_forms.label.document'), __('documents.creation_forms.placeholder.the_document_itself')),
+            CreationFieldData::markdown('body', __('documents.creation_forms.label.document'), __('documents.creation_forms.placeholder.the_document_itself')),
         ];
 
         $address = ReaderActionAddress::withoutRecord(CreateDocumentCommand::class);

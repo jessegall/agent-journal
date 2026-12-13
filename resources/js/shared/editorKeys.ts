@@ -35,10 +35,10 @@ function unindent(view: EditorView): boolean {
 }
 
 /**
- * The keys of the script editor: Tab takes the suggestion when the list is open and indents otherwise, Shift with Tab
+ * The keys of an editor: Tab takes the suggestion when the list is open and indents otherwise, Shift with Tab
  * goes back, and the save key saves. No key pressed in the editor reaches the page around it.
  */
-export function scriptKeys(save: () => boolean): Extension {
+export function editorKeys(save: () => boolean): Extension {
     return [
         keymap.of([
             { key: "Tab", run: acceptCompletion },

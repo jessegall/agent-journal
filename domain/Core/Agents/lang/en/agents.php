@@ -144,4 +144,8 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Agents',
+
+    // ----------[ Instructions ]----------
+
+    'instructions.placeholders.agent_name' => 'The name of the agent',
 ];

@@ -26,6 +26,7 @@ final readonly class CoreDomainWordValidator extends CodeValidator
     private const array CORE_WORDS = [
         'actor',
         'agent',
+        'instruction',
         'message',
         'script',
         'document',
@@ -256,7 +257,9 @@ final readonly class CoreDomainWordValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'the name of a domain built on another is found in a file name, a name and a comment, and a root domain is not',
-                        ['tests/Fixtures/CoreDomainWords/app'],
+                        [
+                            'tests/Fixtures/CoreDomainWords/app',
+                        ],
                         [
                             "tests/Fixtures/CoreDomainWords/app/ZebraCounter.php:1\tzebra\tthe file name",
                             "tests/Fixtures/CoreDomainWords/app/ZebraCounter.php:8\tzebras\t* Counts what an agent stored, such as the zebras beside the giraffes.",

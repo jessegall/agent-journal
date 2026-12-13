@@ -6,6 +6,7 @@ use Domain\Autofill\AutofillDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Documents\DocumentsDomain;
+use Domain\Instructions\InstructionsDomain;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Memory\MemoryDomain;
 use Domain\Notifications\NotificationsDomain;
@@ -54,6 +55,7 @@ return [
         CommentsDomain::class,
         RemindersDomain::class,
         SkillsDomain::class,
+        InstructionsDomain::class,
         ProfilesDomain::class,
         DocumentsDomain::class,
         QuestionsDomain::class,

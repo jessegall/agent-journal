@@ -18,7 +18,7 @@ import { pageComponent } from "@layouts/pageComponents";
 import { useStoredChoice } from "@shared/useStoredChoice";
 import type { ScriptCompilationPage } from "@generated/types/scripts";
 import { scriptColorSchemes } from "../../scriptColorSchemes";
-import { scriptKeys } from "../../scriptKeys";
+import { editorKeys } from "@shared/editorKeys";
 import { differenceOf, scriptMarks, showChangedLines, showProblems } from "../../scriptMarks";
 import { scriptColors, scriptCompletion, scriptHighlighting, type ScriptVocabulary } from "../../scriptLanguage";
 import { translate } from "@shared/translate";
@@ -126,7 +126,7 @@ onMounted(() => {
             scriptMarks,
             syntaxHighlighting(scriptColors),
             autocompletion({ override: [scriptCompletion(vocabulary)], icons: false }),
-            scriptKeys(save),
+            editorKeys(save),
             EditorView.updateListener.of((change) => {
                 const head = change.state.selection.main.head;
                 const line = change.state.doc.lineAt(head);

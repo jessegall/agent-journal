@@ -1,0 +1,164 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Instructions\Models;
+
+use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Concerns\TracksText;
+use App\Engine\Domains\RootModel;
+use App\Engine\Instructions\Dtos\Instruction;
+use App\Engine\Instructions\Enums\InstructionSection;
+use Domain\Instructions\Data\CreateUserInstructionData;
+use Domain\Instructions\Data\UpdateUserInstructionData;
+use Domain\Instructions\Events\UserInstructionCreated;
+use Domain\Instructions\Events\UserInstructionDeleted;
+use Domain\Instructions\Events\UserInstructionUpdated;
+use Domain\Instructions\Resources\UserInstructionResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Override;
+
+/**
+ * A piece of instructions a user wrote for every agent, read in the user part under its own key.
+ *
+ * @property string $id
+ * @property string $name
+ * @property string $body
+ * @property string|null $text_digest
+ * @property string|null $text_actor_id
+ * @property bool $is_enabled
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> enabled()
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
+ */
+#[Table('user_instructions')]
+final class UserInstruction extends RootModel
+{
+    use MatchesWords;
+    use TracksText;
+
+    protected const string WORDS_COLUMN = 'name';
+
+    /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'is_enabled' => true,
+    ];
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'is_enabled' => 'boolean',
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * A new piece with the given values.
+     */
+    public static function create(CreateUserInstructionData $data): self
+    {
+        $instruction = new self();
+
+        $instruction->fillFromData($data);
+
+        $instruction->trackText();
+
+        $instruction->save();
+
+        $instruction->raise(new UserInstructionCreated($instruction->id));
+
+        return $instruction;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Changes the piece by the given values and raises its update event.
+     */
+    public function updateWith(UpdateUserInstructionData $data): void
+    {
+        $this->fillFromData($data);
+        $this->trackText();
+        $this->save();
+        $this->raise(new UserInstructionUpdated($this->id));
+    }
+
+    /**
+     * Deletes the piece and raises its event.
+     */
+    #[Override]
+    public function delete(): bool
+    {
+        $deleted = (bool) parent::delete();
+
+        $this->raise(new UserInstructionDeleted($this->id));
+
+        return $deleted;
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): UserInstructionResource
+    {
+        return UserInstructionResource::from($this);
+    }
+
+    /**
+     * The piece as the composer reads it: in the user part, keyed by its id, so two of one name stay two.
+     */
+    public function asInstruction(): Instruction
+    {
+        return Instruction::from([
+            'key' => "user/{$this->id}",
+            'section' => InstructionSection::User,
+            'text' => "# {$this->name}\n\n{$this->body}",
+        ]);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function trackedText(): string
+    {
+        return implode("\n", [$this->name, $this->body]);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * The pieces that are switched on.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function enabled(Builder $query): void
+    {
+        $query->where('is_enabled', true);
+    }
+}

@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Instructions\Mcp\Tools;
+
+use App\Mcp\CommandTool;
+use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionCommand;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Server\Attributes\Description;
+use Override;
+
+#[Description('instructions.mcp.tools.update.description')]
+final class UpdateUserInstructionTool extends CommandTool
+{
+    protected string $name = 'instructions_update';
+
+    protected string $command = UpdateUserInstructionCommand::class;
+
+    /**
+     * The arguments the tool takes.
+     */
+    #[Override]
+    public function schema(JsonSchema $schema): array
+    {
+        return [
+            'instruction' => $schema->string()->description(__('instructions.mcp.tools.update.instruction'))->required(),
+            'name' => $schema->string()->description(__('instructions.mcp.tools.update.name')),
+            'body' => $schema->string()->description(__('instructions.mcp.tools.update.body')),
+            'enabled' => $schema->boolean()->description(__('instructions.mcp.tools.update.enabled')),
+        ];
+    }
+}

@@ -59,6 +59,24 @@ final class CreationFieldData extends JournalData
     }
 
     /**
+     * A field of Markdown, which offers the placeholders given after {{, each a word and what it stands for.
+     *
+     * @param  list<CreationOptionData>  $placeholders
+     * @return self
+     */
+    public static function markdown(string $name, string $label, string $placeholder, string $value = '', array $placeholders = []): self
+    {
+        return new self(
+            $name,
+            $label,
+            CreationFieldType::Markdown,
+            $placeholder,
+            $value,
+            $placeholders,
+        );
+    }
+
+    /**
      * A field of several lines of text.
      */
     public static function multiline(

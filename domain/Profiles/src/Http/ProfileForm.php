@@ -11,6 +11,7 @@ use App\Http\Data\CreationOptionData;
 use App\Mcp\JournalServer;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileRequirementData;
+use Domain\Profiles\Instructions\ProfileInstructionReader;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Support\ProfileStartFieldFactory;
 use Illuminate\Support\Str;
@@ -50,7 +51,9 @@ final readonly class ProfileForm
             $profile->requirements->items(),
         );
 
-        return CreationFormData::of('profiles.edit', $title, $fields, 'Save', $url);
+        $switches = self::switchesField($profile->excluded_instructions);
+
+        return CreationFormData::of('profiles.edit', $title, [...$fields, $switches], 'Save', $url);
     }
 
     /**
@@ -110,8 +113,21 @@ final readonly class ProfileForm
         return [
             CreationFieldData::text('name', __('profiles.form.start_fields.label.name'), __('profiles.form.start_fields.placeholder.reviewer'), $name),
             ...$start->fields(),
-            CreationFieldData::multiline('brief', __('profiles.form.start_fields.label.brief'), __('profiles.form.start_fields.placeholder.how_an_agent'), $brief),
+            CreationFieldData::markdown('brief', __('profiles.form.start_fields.label.brief'), __('profiles.form.start_fields.placeholder.how_an_agent'), $brief, ProfileInstructionReader::placeholders()),
         ];
+    }
+
+    /**
+     * One switch per piece of the journal's text the profile's agents may do without.
+     *
+     * @param  list<string>  $excluded
+     * @return CreationFieldData
+     */
+    private static function switchesField(array $excluded): CreationFieldData
+    {
+        $options = ProfileInstructionReader::switchablePieces();
+
+        return CreationFieldData::choices('excludedInstructions', __('profiles.form.switches.label'), __('profiles.form.switches.placeholder'), $options, $excluded);
     }
 
     /**

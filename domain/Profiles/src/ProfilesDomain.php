@@ -8,6 +8,9 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Instructions\Contracts\InstructionFilterProvider;
+use App\Engine\Instructions\Contracts\InstructionPlaceholderProvider;
+use App\Engine\Instructions\Contracts\InstructionSourceProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Events\UserCreated;
@@ -18,6 +21,10 @@ use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
+use Domain\Profiles\Instructions\ProfileBriefSource;
+use Domain\Profiles\Instructions\ProfileInstructionFilter;
+use Domain\Profiles\Instructions\ProfileNamePlaceholder;
+use Domain\Profiles\Instructions\ProfileToolsPlaceholder;
 use Domain\Profiles\Listeners\ShippedProfileCreator;
 use Domain\Profiles\Mcp\Tools\AddProfileAgentTool;
 use Domain\Profiles\Mcp\Tools\CreateProfileTool;
@@ -31,7 +38,7 @@ use Override;
  * The Profiles domain: the settings an agent starts with: which program and model it runs on, and the brief it starts
  * from.
  */
-final readonly class ProfilesDomain implements Domain
+final readonly class ProfilesDomain implements Domain, InstructionFilterProvider, InstructionPlaceholderProvider, InstructionSourceProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -135,5 +142,30 @@ final readonly class ProfilesDomain implements Domain
     public function pages(): array
     {
         return [];
+    }
+
+    #[Override]
+    public function instructionSources(): array
+    {
+        return [
+            ProfileBriefSource::class,
+        ];
+    }
+
+    #[Override]
+    public function instructionPlaceholders(): array
+    {
+        return [
+            ProfileNamePlaceholder::class,
+            ProfileToolsPlaceholder::class,
+        ];
+    }
+
+    #[Override]
+    public function instructionFilters(): array
+    {
+        return [
+            ProfileInstructionFilter::class,
+        ];
     }
 }

@@ -25,4 +25,13 @@ final class ClaudeAccountProviderTest extends EngineTestCase
     {
         $this->assertTrue(new ClaudeAccountProvider()->loginChallengeIn("\e[1mStarting\e[0m")->isEmpty());
     }
+
+    public function test_it_names_the_instruction_files_its_program_reads(): void
+    {
+        $files = new ClaudeAccountProvider()->instructionFiles();
+
+        $this->assertSame(['CLAUDE.md', '.claude/CLAUDE.md'], $files->files);
+        $this->assertTrue($files->readsEveryFile);
+        $this->assertSame(4, $files->importDepth);
+    }
 }

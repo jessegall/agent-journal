@@ -9,6 +9,7 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Drivers\Accounts\Events\AccountEvent;
+use App\Engine\Instructions\Contracts\InstructionPlaceholderProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
@@ -20,6 +21,7 @@ use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\ReplyToNewMessage;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
@@ -38,7 +40,7 @@ use Override;
 /**
  * The Agents domain: the named, numbered profiles of actors.
  */
-final readonly class AgentsDomain implements Domain
+final readonly class AgentsDomain implements Domain, InstructionPlaceholderProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -167,5 +169,13 @@ final readonly class AgentsDomain implements Domain
     public function pages(): array
     {
         return [];
+    }
+
+    #[Override]
+    public function instructionPlaceholders(): array
+    {
+        return [
+            AgentNamePlaceholder::class,
+        ];
     }
 }

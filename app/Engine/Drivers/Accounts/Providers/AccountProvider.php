@@ -7,6 +7,7 @@ namespace App\Engine\Drivers\Accounts\Providers;
 use App\Engine\Drivers\Accounts\Casts\AccountProviderCast;
 use App\Engine\Drivers\Accounts\Data\AccountSignInData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
+use App\Engine\Drivers\Accounts\Dtos\InstructionFileFormat;
 use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
@@ -160,6 +161,11 @@ abstract readonly class AccountProvider implements Castable
      * The name of the provider's login file in an account's folder.
      */
     abstract public function loginFile(): string;
+
+    /**
+     * The instruction files the provider's program reads at a project's root, and how it reads them.
+     */
+    abstract public function instructionFiles(): InstructionFileFormat;
 
     /**
      * The name of whoever the login file belongs to, such as their email; none when the file does not say.

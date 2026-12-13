@@ -7,6 +7,7 @@ namespace App\Drivers\Claude;
 use App\Drivers\EscapeRemover;
 use App\Engine\Drivers\Accounts\Data\AccountSignInData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
+use App\Engine\Drivers\Accounts\Dtos\InstructionFileFormat;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
@@ -187,6 +188,21 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     public function loginFile(): string
     {
         return '.credentials.json';
+    }
+
+    #[Override]
+    public function instructionFiles(): InstructionFileFormat
+    {
+        return InstructionFileFormat::from([
+            'files' => [
+                'CLAUDE.md',
+                '.claude/CLAUDE.md',
+            ],
+            'readsEveryFile' => true,
+            'importPrefix' => new Some('@'),
+            'importDepth' => 4,
+            'maxBytes' => None::create(),
+        ]);
     }
 
     #[Override]

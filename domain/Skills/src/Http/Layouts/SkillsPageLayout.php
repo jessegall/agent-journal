@@ -60,7 +60,7 @@ abstract class SkillsPageLayout extends ListPageLayout
         $fields = [
             CreationFieldData::text('name', __('skills.creation_forms.label.name'), __('skills.creation_forms.placeholder.what_the_skill')),
             CreationFieldData::text('description', __('skills.creation_forms.label.description'), __('skills.creation_forms.placeholder.when_an_agent')),
-            CreationFieldData::multiline('body', __('skills.creation_forms.label.skill'), __('skills.creation_forms.placeholder.what_the_agent')),
+            CreationFieldData::markdown('body', __('skills.creation_forms.label.skill'), __('skills.creation_forms.placeholder.what_the_agent')),
         ];
 
         $address = ReaderActionAddress::withoutRecord(CreateSkillCommand::class);

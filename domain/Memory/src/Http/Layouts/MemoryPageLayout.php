@@ -63,7 +63,7 @@ abstract class MemoryPageLayout extends ListPageLayout
     final protected function creationForms(): array
     {
         $fields = [
-            CreationFieldData::multiline('text', __('memory.creation_forms.label'), __('memory.creation_forms.placeholder')),
+            CreationFieldData::markdown('text', __('memory.creation_forms.label'), __('memory.creation_forms.placeholder')),
         ];
 
         $address = ReaderActionAddress::withoutRecord(CreateMemoryCommand::class, ['weight' => self::NEW_MEMORY_WEIGHT]);

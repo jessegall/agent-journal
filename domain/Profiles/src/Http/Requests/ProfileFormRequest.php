@@ -110,6 +110,7 @@ final class ProfileFormRequest extends FormRequest
             ...$this->safe(['name', 'program', 'model', 'effort', 'brief']),
             'access' => $this->access(),
             'requirements' => $this->array('requirements'),
+            'excludedInstructions' => $this->array('excludedInstructions'),
         ];
     }
 

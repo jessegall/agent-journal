@@ -7,6 +7,7 @@ namespace Domain\Skills\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Concerns\TracksText;
 use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
@@ -48,6 +49,8 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property bool $is_required
+ * @property string|null $text_digest
+ * @property string|null $text_actor_id
  * @property-read Collection<int, SkillReader> $readers
  * @property-read int|null $readers_count
  *
@@ -68,6 +71,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
     use MatchesNumber;
     use MatchesWords;
     use SkillRelationApi;
+    use TracksText;
 
     protected const string WORDS_COLUMN = 'name';
 
@@ -103,6 +107,9 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
         $skill->fillFromData($data);
 
         $skill->actor_id = $actor->getKey();
+
+        $skill->trackText();
+
         $skill->number = NumberAllocator::of(self::class)->next();
 
         $skill->save();
@@ -120,6 +127,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
     public function updateWith(UpdateSkillData $data): void
     {
         $this->fillFromData($data);
+        $this->trackText();
         $this->save();
         $this->raise(new SkillUpdated($this->id, $this->number));
     }
@@ -245,5 +253,14 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
     public function recordActions(): RecordActionsData
     {
         return SkillActionsData::from($this);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function trackedText(): string
+    {
+        return implode("\n", [$this->name, $this->description, $this->body]);
     }
 }

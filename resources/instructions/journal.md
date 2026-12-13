@@ -36,3 +36,9 @@ When you finish a piece of work, check these questions in order and stop at the 
 ## Reading records
 
 Find documents with `documents_list` and read them with `documents_read`. Find reports with `reports_list` and read them with `reports_read`.
+
+## Your tools
+
+These are the journal tools you may use:
+
+{{ journal.tools }}

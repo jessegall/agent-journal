@@ -9,6 +9,7 @@ use App\Drivers\Codex\Dtos\CodexLogin;
 use App\Drivers\EscapeRemover;
 use App\Engine\Drivers\Accounts\Data\AccountSignInData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
+use App\Engine\Drivers\Accounts\Dtos\InstructionFileFormat;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
@@ -269,6 +270,25 @@ final readonly class CodexAccountProvider extends AccountProvider
     public function loginFile(): string
     {
         return 'auth.json';
+    }
+
+    /**
+     * AGENTS.override.md wins over AGENTS.md, nothing is imported, and 32 KiB is read at most
+     * (https://developers.openai.com/codex/guides/agents-md/).
+     */
+    #[Override]
+    public function instructionFiles(): InstructionFileFormat
+    {
+        return InstructionFileFormat::from([
+            'files' => [
+                'AGENTS.override.md',
+                'AGENTS.md',
+            ],
+            'readsEveryFile' => false,
+            'importPrefix' => None::create(),
+            'importDepth' => 0,
+            'maxBytes' => new Some(32768),
+        ]);
     }
 
     /**

@@ -61,6 +61,8 @@ return [
     'form.start_fields.label.name' => 'Name',
     'form.start_fields.placeholder.how_an_agent' => 'How an agent of this profile works',
     'form.start_fields.placeholder.reviewer' => 'Reviewer',
+    'form.switches.label' => 'Pieces of the journal\'s text its agents do without',
+    'form.switches.placeholder' => 'They read every piece',
 
     // ----------[ From Profile ]----------
 
@@ -161,4 +163,8 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Profiles',
+
+    // ----------[ Instructions ]----------
+
+    'instructions.placeholders.profile_name' => 'The name of the agent\'s profile',
 ];

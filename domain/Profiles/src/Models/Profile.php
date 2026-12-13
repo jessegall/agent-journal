@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Concerns\TracksText;
 use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
@@ -61,6 +62,9 @@ use Spatie\LaravelData\DataCollection;
  * @property DataCollection<int, ProfileRequirementData> $requirements
  * @property Option<string> $key
  * @property string $effort
+ * @property string|null $text_digest
+ * @property string|null $text_actor_id
+ * @property list<string> $excluded_instructions
  * @property-read Collection<int, AgentProfile> $agents
  * @property-read int|null $agents_count
  *
@@ -84,6 +88,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     use MatchesNumber;
     use MatchesWords;
     use ProfileRelationApi;
+    use TracksText;
 
     /**
      * The name of the profile the journal ships as the default, chosen first on the New chat page.
@@ -101,10 +106,12 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         'is_main_agent' => false,
         'access' => '{}',
         'requirements' => '[]',
+        'excluded_instructions' => '[]',
     ];
 
     /**
      * @column access ProfileAccessData
+     * @column excluded_instructions list<string>
      *
      * @return array<string, string>
      */
@@ -116,6 +123,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
             'is_main_agent' => 'boolean',
             'access' => ProfileAccessData::class,
             'requirements' => DataCollection::class.':'.ProfileRequirementData::class,
+            'excluded_instructions' => 'array',
         ];
     }
 
@@ -135,6 +143,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
 
         $profile->setMissingEffort();
         $profile->validateChangedStart();
+        $profile->trackText();
         $profile->save();
         $profile->raise(new ProfileCreated($profile->id, $profile->number));
 
@@ -166,6 +175,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         $this->fillFromData($data);
         $this->setMissingEffort();
         $this->validateChangedStart();
+        $this->trackText();
         $this->save();
         $this->raise(new ProfileUpdated($this->id, $this->number));
     }
@@ -178,6 +188,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         $this->fillFromData(UpdateProfileData::from($data));
         $this->setMissingEffort();
         $this->validateChangedStart();
+        $this->trackText();
         $this->save();
         $this->raise(new ProfileUpdated($this->id, $this->number));
     }
@@ -395,5 +406,22 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     public function recordActions(): RecordActionsData
     {
         return ProfileActionsData::from($this);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function trackedText(): string
+    {
+        return $this->brief;
+    }
+
+    /**
+     * Whether the profile's agents do not get the piece of instructions with the key.
+     */
+    public function excludes(string $key): bool
+    {
+        return in_array($key, $this->excluded_instructions, true);
     }
 }

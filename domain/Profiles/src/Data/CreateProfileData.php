@@ -6,6 +6,7 @@ namespace Domain\Profiles\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
+use App\Engine\Instructions\Attributes\InstructionText;
 use Domain\Profiles\Attributes\DistinctNames;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -28,7 +29,7 @@ final class CreateProfileData extends JournalData
         public readonly string $program,
         #[Max(64)]
         public readonly string $model,
-        #[Present]
+        #[Present, InstructionText]
         public readonly string $brief,
         #[Max(32)]
         public readonly string|Optional $effort = new Optional(),

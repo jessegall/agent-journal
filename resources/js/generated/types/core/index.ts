@@ -230,7 +230,7 @@ readonly entries: Record<string, string>[],
 readonly addLabel: string,
 readonly parentName: string | null,
 };
-export type CreationFieldType = 'text' | 'multiline' | 'choice' | 'choices' | 'entries' | 'folder';
+export type CreationFieldType = 'text' | 'multiline' | 'choice' | 'choices' | 'entries' | 'folder' | 'markdown';
 export type CreationFormData = {
 readonly dialog: string,
 readonly title: string,
@@ -427,6 +427,19 @@ readonly host: string,
 readonly isHosted: boolean,
 readonly isDevelopment: boolean,
 };
+export type Instruction = {
+readonly key: string,
+readonly part: InstructionPart,
+readonly text: string,
+};
+export type InstructionFilesData = {
+readonly files: string[],
+readonly readsEveryFile: boolean,
+readonly importPrefix: string | null,
+readonly importDepth: number,
+readonly maxBytes: number | null,
+};
+export type InstructionPart = 1 | 2 | 3 | 4 | 5;
 export type Join = 'and' | 'or' | 'pipe' | 'pipe_with_errors' | 'sequence' | 'background' | 'end';
 export type JournalData = object;
 export type JournalDto = object;

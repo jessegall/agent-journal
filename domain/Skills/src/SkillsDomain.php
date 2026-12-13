@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Instructions\Contracts\InstructionSourceProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
@@ -17,6 +18,7 @@ use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
 use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
+use Domain\Skills\Instructions\SkillsInstructionSource;
 use Domain\Skills\Mcp\Tools\CreateSkillTool;
 use Domain\Skills\Mcp\Tools\DeleteSkillTool;
 use Domain\Skills\Mcp\Tools\ReadSkillTool;
@@ -28,7 +30,7 @@ use Override;
 /**
  * The Skills domain: instructions an agent reads before a kind of work: a name, when to read it, and its Markdown body.
  */
-final readonly class SkillsDomain implements Domain
+final readonly class SkillsDomain implements Domain, InstructionSourceProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -133,5 +135,13 @@ final readonly class SkillsDomain implements Domain
     public function pages(): array
     {
         return [];
+    }
+
+    #[Override]
+    public function instructionSources(): array
+    {
+        return [
+            SkillsInstructionSource::class,
+        ];
     }
 }

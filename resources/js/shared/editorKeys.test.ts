@@ -2,13 +2,13 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { EditorSelection, EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
-import { scriptKeys } from "./scriptKeys";
+import { editorKeys } from "@shared/editorKeys";
 
 const source = 'ON StopRequested\nYIELD "Done."\nEND';
 
 function editor(anchor: number, head = anchor, doc = source): EditorView {
     const selection = EditorSelection.single(anchor, head);
-    const state = EditorState.create({ doc, selection, extensions: scriptKeys(() => true) });
+    const state = EditorState.create({ doc, selection, extensions: editorKeys(() => true) });
 
     return new EditorView({ state, parent: document.body });
 }

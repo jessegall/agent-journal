@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Instructions;
+
+use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\DependencyDeclaration;
+use App\Engine\Domains\Navigation;
+use App\Engine\Instructions\Contracts\InstructionSourceProvider;
+use App\Engine\Search\Contracts\SearchProvider;
+use Domain\Core\Actors\ActorsDomain;
+use Domain\Core\Agents\AgentsDomain;
+use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
+use Domain\Instructions\Commands\DeleteUserInstruction\DeleteUserInstructionCommand;
+use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionCommand;
+use Domain\Instructions\Instructions\UserInstructionSource;
+use Domain\Instructions\Mcp\Tools\CreateUserInstructionTool;
+use Domain\Instructions\Mcp\Tools\DeleteUserInstructionTool;
+use Domain\Instructions\Mcp\Tools\UpdateUserInstructionTool;
+use Override;
+
+/**
+ * Registers the Instructions domain: the pieces of instructions a user writes for every agent.
+ */
+final readonly class InstructionsDomain implements Domain, InstructionSourceProvider
+{
+    #[Override]
+    public function dependencies(): DependencyDeclaration
+    {
+        return new DependencyDeclaration(
+            required: [
+                ActorsDomain::class,
+                AgentsDomain::class,
+            ],
+        );
+    }
+
+    #[Override]
+    public function api(): string
+    {
+        return InstructionsApi::class;
+    }
+
+    #[Override]
+    public function commands(): array
+    {
+        return [
+            CreateUserInstructionCommand::class,
+            UpdateUserInstructionCommand::class,
+            DeleteUserInstructionCommand::class,
+        ];
+    }
+
+    #[Override]
+    public function mcpTools(): array
+    {
+        return [
+            CreateUserInstructionTool::class,
+            UpdateUserInstructionTool::class,
+            DeleteUserInstructionTool::class,
+        ];
+    }
+
+    #[Override]
+    public function listeners(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function migrations(): string
+    {
+        return dirname(__DIR__).'/database/migrations';
+    }
+
+    #[Override]
+    public function routes(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function recordTypes(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function searchProvider(): SearchProvider
+    {
+        return new InstructionSearch();
+    }
+
+    #[Override]
+    public function settings(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function states(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function navigation(): Navigation
+    {
+        return Navigation::of();
+    }
+
+    #[Override]
+    public function pages(): array
+    {
+        return [];
+    }
+
+    #[Override]
+    public function instructionSources(): array
+    {
+        return [
+            UserInstructionSource::class,
+        ];
+    }
+}

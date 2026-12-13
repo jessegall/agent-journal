@@ -27,4 +27,13 @@ final class CodexAccountProviderTest extends EngineTestCase
     {
         $this->assertTrue(new CodexAccountProvider()->loginChallengeIn(self::ADDRESS)->isEmpty());
     }
+
+    public function test_it_names_the_instruction_files_its_program_reads(): void
+    {
+        $files = new CodexAccountProvider()->instructionFiles();
+
+        $this->assertSame(['AGENTS.override.md', 'AGENTS.md'], $files->files);
+        $this->assertFalse($files->readsEveryFile);
+        $this->assertSame(0, $files->importDepth);
+    }
 }

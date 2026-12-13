@@ -37,6 +37,6 @@ End the skill with how to find and read existing work when that is part of the j
 
 ## Shipping the skill
 
-Keep these author instructions out of the shipped skill. Put core Markdown in `resources/skills/core` and domain Markdown in `domain/<Domain>/resources/skills`. Give the file one title matching the skill name and distinct section headings.
+Keep these author instructions out of the shipped text. Put the journal's Markdown in `resources/instructions` and a domain's in `domain/<Domain>/resources/instructions`; the file's path without `.md` is its key, and the key orders the pieces within their part. Give the file one title matching the skill name and distinct section headings.
 
-Declare the skill with `App\Skills\Contracts\Skill` and load its Markdown with `SkillSections::fromFile(...)`. Put core declarations in `app/Skills/Shipped`. Register domain declarations in the domain’s `skills()`. Choose the condition that matches the agents who need it. Use `everyone()` for a skill every agent needs.
+A domain ships its folder through an `InstructionSource` that reads it with `App\Engine\Instructions\InstructionReader`, named in its domain class's `instructionSources()` (`InstructionSourceProvider`). A switched-off domain takes its pieces away. A text may use the placeholders the journal and the domains register, such as `{{ agent.name }}` and `{{ journal.tools }}`; text in a code example is left as it is.

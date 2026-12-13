@@ -1,0 +1,142 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Instructions;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Instructions\Contracts\InstructionPlaceholder;
+use App\Engine\Instructions\Exceptions\InstructionRefused;
+
+/**
+ * Fills the placeholders of a text for an actor: a line whose placeholder has no value goes, and a word nobody fills is
+ * refused. Text in a code block or a code span is left as it is.
+ */
+final readonly class PlaceholderFiller
+{
+    private const string CODE_BLOCK = '```';
+
+    private const string PLACEHOLDER = '/\{\{\s*([a-z][a-z_]*(?:\.[a-z][a-z_]*)+)\s*\}\}/';
+
+    private const string CODE_SPAN = '/`[^`]*`/';
+
+    /**
+     * The text with every placeholder filled.
+     *
+     * @param  array<string, InstructionPlaceholder>  $placeholders
+     * @return string
+     */
+    public function fill(string $text, Actor $actor, array $placeholders): string
+    {
+        $kept = [];
+
+        foreach (self::linesOf($text) as [$line, $isCode]) {
+            $filled = $this->lineFor($line, $isCode, $actor, $placeholders);
+
+            if ($filled !== null) {
+                $kept[] = $filled;
+            }
+        }
+
+        return implode("\n", $kept);
+    }
+
+    /**
+     * Refuses a text with a placeholder outside the known keys; code is left alone.
+     *
+     * @param  list<string>  $known
+     */
+    public function assertKnown(string $text, array $known): void
+    {
+        foreach (self::linesOf($text) as [$line, $isCode]) {
+            $found = self::placeholdersIn($line, $isCode);
+            $unknown = array_diff($found, $known);
+
+            if ($unknown !== []) {
+                throw InstructionRefused::unknownPlaceholder(reset($unknown), $known);
+            }
+        }
+    }
+
+    /**
+     * Each line of the text with whether it stands in a code block.
+     *
+     * @return list<array{string, bool}>
+     */
+    private static function linesOf(string $text): array
+    {
+        $lines = [];
+        $isInCodeBlock = false;
+
+        foreach (explode("\n", $text) as $line) {
+            $trimmed = ltrim($line);
+            $isCodeBlockEdge = str_starts_with($trimmed, self::CODE_BLOCK);
+
+            if ($isCodeBlockEdge) {
+                $isInCodeBlock = ! $isInCodeBlock;
+            }
+
+            $lines[] = [
+                $line,
+                $isInCodeBlock,
+            ];
+        }
+
+        return $lines;
+    }
+
+    /**
+     * The keys of the placeholders a line holds outside code; none for a line of a code block.
+     *
+     * @return list<string>
+     */
+    private static function placeholdersIn(string $line, bool $isCode): array
+    {
+        if ($isCode) {
+            return [];
+        }
+
+        $outsideCode = (string) preg_replace(self::CODE_SPAN, '', $line);
+
+        preg_match_all(self::PLACEHOLDER, $outsideCode, $found);
+
+        return array_values(array_unique($found[1]));
+    }
+
+    /**
+     * The line as it stands in code, or filled outside it; null when a placeholder has no value for the actor.
+     *
+     * @param  array<string, InstructionPlaceholder>  $placeholders
+     * @return string|null
+     */
+    private function lineFor(string $line, bool $isCode, Actor $actor, array $placeholders): string|null
+    {
+        if ($isCode) {
+            return $line;
+        }
+
+        return $this->filledLine($line, $actor, $placeholders);
+    }
+
+    /**
+     * The line with its placeholders filled; null when one of them has no value for the actor.
+     *
+     * @param  array<string, InstructionPlaceholder>  $placeholders
+     * @return string|null
+     */
+    private function filledLine(string $line, Actor $actor, array $placeholders): string|null
+    {
+        foreach (self::placeholdersIn($line, false) as $key) {
+            $placeholder = $placeholders[$key] ?? throw InstructionRefused::unknownPlaceholder($key, array_keys($placeholders));
+            $value = $placeholder->valueFor($actor);
+
+            if ($value->isEmpty()) {
+                return null;
+            }
+
+            $line = (string) preg_replace('/\{\{\s*'.preg_quote($key, '/').'\s*\}\}/', $value->get(), $line);
+        }
+
+        return $line;
+    }
+}
