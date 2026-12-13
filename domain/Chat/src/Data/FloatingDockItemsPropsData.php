@@ -6,7 +6,6 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Http\Attributes\DataResolver;
-use Domain\Chat\Events\DockItemEvent;
 use Domain\Chat\Http\Resolvers\FloatingDockItemsResolver;
 use Inertia\OptionalProp;
 use Inertia\ProvidesInertiaProperties;
@@ -25,7 +24,7 @@ final class FloatingDockItemsPropsData extends JournalData implements ProvidesIn
      * @var list<DockItemData>
      */
     #[DataCollectionOf(DockItemData::class)]
-    #[DataResolver(FloatingDockItemsResolver::class, invalidatedBy: [DockItemEvent::class])]
+    #[DataResolver(FloatingDockItemsResolver::class)]
     public OptionalProp|array $floatingDockItems;
 
     /**

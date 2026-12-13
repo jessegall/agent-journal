@@ -47,6 +47,11 @@ final readonly class PageSelectionValidator extends CodeValidator
 
     private const string APP_CONTEXT = 'App\Http\AppContext\AppContextData';
 
+    /**
+     * The interface of a class that gives props every page shares.
+     */
+    private const string SHARED_PROPS = 'Inertia\ProvidesInertiaProperties';
+
     private const string ALL_PAGES = '*';
 
     /**
@@ -159,7 +164,7 @@ final readonly class PageSelectionValidator extends CodeValidator
         $all = array_merge([], ...array_values($facts));
         $classes = self::classesByName($all);
         $targets = self::targetsOf($classes);
-        $shared = self::propsOf(self::APP_CONTEXT, $classes);
+        $shared = self::sharedPropsOf($classes);
         $reads = array_values(array_filter($all, static fn (array $fact): bool => $fact['kind'] === 'reads'));
         $findings = [];
 
@@ -211,6 +216,7 @@ final readonly class PageSelectionValidator extends CodeValidator
                 'kind' => 'class',
                 'name' => $name,
                 'parent' => $class->extends?->toString(),
+                'isShared' => self::isSharedProps($class),
                 'component' => $component,
                 'props' => $props,
                 'uses' => self::isResolver($name) ? self::namesUsedBy($file) : [],
@@ -219,6 +225,42 @@ final readonly class PageSelectionValidator extends CodeValidator
         }
 
         return $facts;
+    }
+
+    /**
+     * Whether the class gives props every page shares, as a domain's shared props do.
+     */
+    private static function isSharedProps(Class_ $class): bool
+    {
+        foreach ($class->implements as $interface) {
+            if ($interface->toString() === self::SHARED_PROPS) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The props every page shares: the app context's and those of each class that gives shared props.
+     *
+     * @param  array<string, array<string, mixed>>  $classes
+     * @return array<string, array<string, mixed>>
+     */
+    private static function sharedPropsOf(array $classes): array
+    {
+        $shared = self::propsOf(self::APP_CONTEXT, $classes);
+
+        foreach ($classes as $name => $class) {
+            if ($class['isShared'] ?? false) {
+                $shared = [
+                    ...$shared,
+                    ...self::propsOf($name, $classes),
+                ];
+            }
+        }
+
+        return $shared;
     }
 
     /**

@@ -5,6 +5,7 @@ import KeyboardHelp from "@components/shell/KeyboardHelp.vue";
 import AppSidebar from "@components/shell/AppSidebar.vue";
 import PageActionHost from "@components/dialog/PageActionHost.vue";
 import ContextMenu from "@components/menu/ContextMenu.vue";
+import FrameSections from "@components/shell/FrameSections.vue";
 import AppTopbar from "@components/shell/AppTopbar.vue";
 import FocusModeBar from "@components/shell/FocusModeBar.vue";
 import SearchPalette from "@components/shell/SearchPalette.vue";
@@ -58,6 +59,7 @@ provideMenuHost();
                     <PageActionHost>
                         <slot />
                         <ContextMenu />
+                        <FrameSections />
                     </PageActionHost>
                 </main>
             </div>

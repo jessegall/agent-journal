@@ -336,6 +336,7 @@ readonly card: RecordCardData,
 readonly isPinned: boolean,
 readonly pin: PageActionData,
 readonly close: PageActionData,
+readonly fromLabel: string,
 };
 export type DockItemResource = {
 readonly id: string,

@@ -3,6 +3,7 @@ import { computed, nextTick, useTemplateRef } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import DockedCard from "./DockedCard.vue";
 import { useStoredChoice } from "@shared/useStoredChoice";
+import { useFloatingDockItems } from "../../composables/useFloatingDockItems";
 import type { ChatDockData } from "@generated/types/chat";
 
 /**
@@ -28,10 +29,12 @@ const list = useTemplateRef<HTMLElement>("list");
 // ----------[ Composables ]----------
 
 const fold = useStoredChoice("chat.dock.fold", FOLD_CHOICES);
+const { isFloating } = useFloatingDockItems();
 
 // ----------[ Computed ]----------
 
 const isOpen = computed(() => fold.value === "open");
+const dockedItems = computed(() => props.dock.items.filter((item) => !isFloating(item.key)));
 const foldLabel = computed(() => (isOpen.value ? props.dock.foldLabel : props.dock.unfoldLabel));
 
 // ----------[ Methods ]----------
@@ -55,7 +58,7 @@ function focusNext(index: number): void {
 </script>
 
 <template>
-    <template v-if="dock.items.length">
+    <template v-if="dockedItems.length">
         <section class="flex flex-col gap-1.5" :aria-label="dock.label" data-chat-dock>
             <div class="flex items-center justify-end">
                 <IconButton
@@ -69,7 +72,7 @@ function focusNext(index: number): void {
             </div>
             <template v-if="isOpen">
                 <div ref="list" class="flex max-h-[33vh] flex-col gap-1.5 overflow-y-auto motion-safe:transition-all">
-                    <template v-for="(item, index) in dock.items" :key="item.key">
+                    <template v-for="(item, index) in dockedItems" :key="item.key">
                         <DockedCard :item="item" :open-label="dock.openLabel" @closed="focusAfterClose(index)" />
                     </template>
                 </div>

@@ -3,6 +3,40 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Dock ]----------
+
+    'dock.from_label' => 'From: :chat',
+    'dock.close_label' => 'Close',
+    'dock.fold_label' => 'Fold the dock',
+    'dock.label' => 'Dock',
+    'dock.open_label' => 'Open',
+    'dock.pin_label' => 'Pin',
+    'dock.unfold_label' => 'Unfold the dock',
+    'dock.unpin_label' => 'Unpin',
+
+    // ----------[ Frontend ]----------
+
+    'frontend.dock.dock_back' => 'Dock back',
+    'frontend.dock.resize' => 'Resize',
+    'frontend.dock.undock' => 'Undock',
+    'frontend.display.activity_panel.one_line_each' => 'One line each',
+    'frontend.display.activity_panel.with_input_and_output' => 'With input and output',
+    'frontend.display.file_edit_panel.5_lines_a_change' => '5 lines a change',
+    'frontend.display.file_edit_panel.cards' => 'Cards',
+    'frontend.display.file_edit_panel.every_line' => 'Every line',
+    'frontend.display.file_edit_panel.flush' => 'Flush',
+    'frontend.display.file_edit_panel.show_as' => 'Show as',
+    'frontend.display.terminal_line.refused' => 'refused',
+    'frontend.display.terminal_panel.one_line_each' => 'One line each',
+    'frontend.display.terminal_panel.with_output' => 'With output',
+    'frontend.form.composer.add_a_message_to' => 'Add a message to send your files',
+    'frontend.form.composer.attach_files' => 'Attach files',
+    'frontend.form.composer.cancel_the_reply' => 'Cancel the reply',
+    'frontend.form.composer.press_escape_again_to' => 'Press Escape again to stop',
+    'frontend.form.composer.replying_to' => 'Replying to',
+    'frontend.form.composer_files.remove_the_file' => 'Remove the file',
+    'frontend.list.shell_segments.exit' => ':time · exit :exit_code',
+
     // ----------[ Command Card ]----------
 
     'command_card.label' => 'Command',
@@ -45,16 +79,6 @@ return [
 
     'dock_item.created_notice' => 'Docked in :chat.',
 
-    // ----------[ Dock ]----------
-
-    'dock.close_label' => 'Close',
-    'dock.fold_label' => 'Fold the dock',
-    'dock.label' => 'Dock',
-    'dock.open_label' => 'Open',
-    'dock.pin_label' => 'Pin',
-    'dock.unfold_label' => 'Unfold the dock',
-    'dock.unpin_label' => 'Unpin',
-
     // ----------[ Actions ]----------
 
     'actions.label' => 'New chat',
@@ -90,26 +114,6 @@ return [
     'files.empty_notice.title' => 'No files yet',
     'files.location' => 'Given in a chat',
     'files.title' => 'Files',
-
-    // ----------[ Frontend ]----------
-
-    'frontend.display.activity_panel.one_line_each' => 'One line each',
-    'frontend.display.activity_panel.with_input_and_output' => 'With input and output',
-    'frontend.display.file_edit_panel.5_lines_a_change' => '5 lines a change',
-    'frontend.display.file_edit_panel.cards' => 'Cards',
-    'frontend.display.file_edit_panel.every_line' => 'Every line',
-    'frontend.display.file_edit_panel.flush' => 'Flush',
-    'frontend.display.file_edit_panel.show_as' => 'Show as',
-    'frontend.display.terminal_line.refused' => 'refused',
-    'frontend.display.terminal_panel.one_line_each' => 'One line each',
-    'frontend.display.terminal_panel.with_output' => 'With output',
-    'frontend.form.composer.add_a_message_to' => 'Add a message to send your files',
-    'frontend.form.composer.attach_files' => 'Attach files',
-    'frontend.form.composer.cancel_the_reply' => 'Cancel the reply',
-    'frontend.form.composer.press_escape_again_to' => 'Press Escape again to stop',
-    'frontend.form.composer.replying_to' => 'Replying to',
-    'frontend.form.composer_files.remove_the_file' => 'Remove the file',
-    'frontend.list.shell_segments.exit' => ':time · exit :exit_code',
 
     // ----------[ Has Conversation ]----------
 

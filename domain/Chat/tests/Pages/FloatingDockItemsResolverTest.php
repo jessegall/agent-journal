@@ -12,6 +12,7 @@ use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Http\Resolvers\FloatingDockItemsResolver;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
@@ -30,13 +31,14 @@ final class FloatingDockItemsResolverTest extends EngineTestCase
         $this->dispatch(new CloseDockItemCommand($chatId, $closed->id, DockItemCloser::User, DockItemVersionData::from(['version' => 1])));
 
         $foreignId = $this->foreignDockItem();
-        $query = http_build_query(['dockItems' => [$shown->id, $closed->id, $foreignId]]);
+        $named = implode(',', [$shown->id, $closed->id, $foreignId]);
 
-        $this->get("/tasks?{$query}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->missing('floatingDockItems')
-            ->reloadOnly('floatingDockItems', fn (AssertableInertia $reload) => $reload
-                ->has('floatingDockItems', 1)
-                ->where('floatingDockItems.0.key', $shown->id)));
+        $request = Request::create('/tasks', 'GET', server: ['HTTP_X_FLOATING_DOCK_ITEMS' => $named]);
+        $items = $this->app->make(FloatingDockItemsResolver::class, ['request' => $request])->resolve();
+
+        $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page->missing('floatingDockItems'));
+
+        $this->assertSame([$shown->id], array_column($items, 'key'));
     }
 
     /**

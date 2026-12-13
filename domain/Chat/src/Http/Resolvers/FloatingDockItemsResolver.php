@@ -20,6 +20,11 @@ use Override;
  */
 final readonly class FloatingDockItemsResolver implements PageResolver
 {
+    /**
+     * The header in which a page names the docked items it floats.
+     */
+    private const string ITEMS_HEADER = 'X-Floating-Dock-Items';
+
     public function __construct(
         private Request $request,
         private CurrentActor $current,
@@ -50,8 +55,9 @@ final readonly class FloatingDockItemsResolver implements PageResolver
      */
     private function namedIds(): array
     {
-        $ids = $this->request->input('dockItems', []);
+        $named = (string) $this->request->header(self::ITEMS_HEADER, '');
+        $ids = explode(',', $named);
 
-        return array_values(array_filter((array) $ids, is_string(...)));
+        return array_values(array_filter($ids));
     }
 }

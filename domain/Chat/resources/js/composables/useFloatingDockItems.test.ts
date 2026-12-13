@@ -1,0 +1,29 @@
+// @vitest-environment happy-dom
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+describe("useFloatingDockItems", () => {
+    beforeEach(() => {
+        sessionStorage.clear();
+        vi.resetModules();
+    });
+
+    it("undocks at most six cards for this tab, docks one back and keeps them over a reload", async () => {
+        const { useFloatingDockItems } = await import("./useFloatingDockItems");
+        const windows = useFloatingDockItems();
+
+        for (const key of ["1", "2", "3", "4", "5", "6", "7"]) windows.undock(key);
+
+        expect(windows.floating.value.map((item) => item.key)).toEqual(["1", "2", "3", "4", "5", "6"]);
+        expect(windows.canUndock()).toBe(false);
+
+        windows.dockBack("2");
+
+        expect(windows.isFloating("2")).toBe(false);
+
+        vi.resetModules();
+
+        const reloaded = (await import("./useFloatingDockItems")).useFloatingDockItems();
+
+        expect(reloaded.floating.value.map((item) => item.key)).toEqual(["1", "3", "4", "5", "6"]);
+    });
+});

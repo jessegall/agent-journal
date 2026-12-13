@@ -6,7 +6,12 @@ import { EditorView, placeholder as emptyText } from "@codemirror/view";
 import { minimalSetup } from "codemirror";
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { editorKeys } from "@shared/editorKeys";
-import { markdownColors, markdownLanguage, placeholderCompletion, type MarkdownPlaceholder } from "@shared/markdownLanguage";
+import {
+    markdownColors,
+    markdownLanguage,
+    placeholderCompletion,
+    type MarkdownPlaceholder,
+} from "@shared/markdownLanguage";
 
 /**
  * A Markdown text in colour, in the shared input look, that offers the placeholders it is given after {{. The save key
@@ -86,5 +91,10 @@ function takeOver(text: string): void {
 </script>
 
 <template>
-    <div ref="host" class="input min-h-17.5 overflow-auto p-0 text-field" :aria-invalid="invalid || undefined" data-markdown-editor />
+    <div
+        ref="host"
+        class="input min-h-17.5 overflow-auto p-0 text-field"
+        :aria-invalid="invalid || undefined"
+        data-markdown-editor
+    />
 </template>

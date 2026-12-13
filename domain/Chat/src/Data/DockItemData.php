@@ -26,6 +26,7 @@ final class DockItemData extends JournalData
         public readonly bool $isPinned,
         public readonly PageActionData $pin,
         public readonly PageActionData $close,
+        public readonly string $fromLabel,
     ) {}
 
     /**
@@ -49,6 +50,15 @@ final class DockItemData extends JournalData
         $pin = PageActionData::ofCommand($pinLabel, $pinCommand, $item->inbox_id, $values);
         $close = PageActionData::ofCommand(__('chat.dock.close_label'), CloseDockItemCommand::class, $item->inbox_id, $closeValues);
 
-        return new self($item->id, $card, $item->is_pinned, $pin, $close);
+        $fromLabel = __('chat.dock.from_label', ['chat' => $item->inbox->label]);
+
+        return new self(
+            $item->id,
+            $card,
+            $item->is_pinned,
+            $pin,
+            $close,
+            $fromLabel,
+        );
     }
 }

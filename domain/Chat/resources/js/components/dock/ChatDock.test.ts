@@ -49,6 +49,7 @@ function item(key: string, isPinned = false): DockItemData {
         },
         pin: action(isPinned ? "Unpin" : "Pin"),
         close: action("Close"),
+        fromLabel: "From: Talk",
     };
 }
 
