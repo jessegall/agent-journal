@@ -15,6 +15,7 @@ use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Events\ProjectStorageUpdated;
+use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Resources\ProjectStorageResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -41,6 +42,7 @@ use PhpOption\Some;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Option<VolumeInspectionData> $volume
+ * @property string $note
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -126,6 +128,18 @@ final class ProjectStorage extends ChildModel
     }
 
     /**
+     * Waits until the agents' Docker is given this folder.
+     */
+    public function awaitAccess(Project $project): void
+    {
+        $this->status = ProjectStorageStatus::WaitingForAccess;
+
+        $this->save();
+
+        $this->raise(new ProjectStorageUpdated($project->id, $project->number));
+    }
+
+    /**
      * Keeps what an inspection found.
      */
     public function recordInspection(Project $project, StorageInspectionData $data): void
@@ -133,6 +147,7 @@ final class ProjectStorage extends ChildModel
         $this->status = $data->status;
         $this->free_bytes = $data->freeBytes;
         $this->total_bytes = $data->totalBytes;
+        $this->note = $data->note;
         $this->checked_at = new Some(now()->toIso8601String());
 
         $this->save();
@@ -164,6 +179,14 @@ final class ProjectStorage extends ChildModel
             VolumeLabel::Storage->value => $this->id,
             VolumeLabel::Generation->value => $this->generation,
         ]);
+    }
+
+    /**
+     * Whether the folder still waits for the agents' Docker to be given it.
+     */
+    public function awaitsAccess(): bool
+    {
+        return $this->status === ProjectStorageStatus::WaitingForAccess;
     }
 
     // ----------[ Getters ]----------
@@ -199,5 +222,17 @@ final class ProjectStorage extends ChildModel
     public function root(): BelongsTo
     {
         return $this->belongsTo(Project::class, 'project_id');
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses to forget a folder that was given already.
+     */
+    public function assertAwaitsAccess(): void
+    {
+        if (! $this->awaitsAccess()) {
+            throw ProjectRefused::accessGiven();
+        }
     }
 }

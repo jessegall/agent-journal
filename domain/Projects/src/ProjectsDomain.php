@@ -13,6 +13,7 @@ use App\Engine\Domains\ScheduledJob;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
+use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
 use Domain\Projects\Commands\CancelProjectLink\CancelProjectLinkCommand;
 use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
@@ -21,12 +22,14 @@ use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RecordUnknownVolumes\RecordUnknownVolumesCommand;
+use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
 use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Http\Setups\FolderSetupOption;
+use Domain\Projects\Jobs\ReadFolderAccess;
 use Domain\Projects\Jobs\ResumeStorageWork;
 use Domain\Projects\Mcp\Tools\CreateProjectTool;
 use Domain\Projects\Mcp\Tools\DeleteProjectTool;
@@ -68,6 +71,8 @@ final readonly class ProjectsDomain implements Domain, ScheduledJobProvider, Set
             RecordUnknownVolumesCommand::class,
             CreateProjectStorageCommand::class,
             UpdateStorageOperationCommand::class,
+            RequestFolderAccessCommand::class,
+            CancelFolderAccessCommand::class,
         ];
     }
 
@@ -152,6 +157,7 @@ final readonly class ProjectsDomain implements Domain, ScheduledJobProvider, Set
     {
         return [
             ScheduledJob::from(['job' => ResumeStorageWork::class, 'minutes' => 1]),
+            ScheduledJob::from(['job' => ReadFolderAccess::class, 'minutes' => 1]),
         ];
     }
 }

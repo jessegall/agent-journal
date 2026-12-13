@@ -1,0 +1,16 @@
+[
+    {
+        "arguments": [
+            "compose",
+            "exec",
+            "-T",
+            "agent-docker",
+            "docker",
+            "ps",
+            "-q"
+        ],
+        "output": "4f1c2a9b7d3e\n",
+        "error": "",
+        "exit": 0
+    }
+]

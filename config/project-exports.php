@@ -26,6 +26,9 @@ return [
     // The latest refusal for a project export request.
     'refusal' => 'project-exports/refusal.txt',
 
+    // What scripts/folder-access.sh is doing now: waiting while agents run.
+    'status' => 'project-exports/status',
+
     // The installation ID and checkout path on the host. A folder
     // command checks the mark so it never reports a folder of another machine.
     'machine_id' => 'storage/installation/machine-id',

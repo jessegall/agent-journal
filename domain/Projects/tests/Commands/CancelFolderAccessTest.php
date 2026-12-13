@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Tests\Commands;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
+use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
+use Domain\Projects\Data\RequestFolderAccessData;
+use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Jobs\ReadFolderAccess;
+use Domain\Projects\Tests\Support\SeedsStorage;
+use Illuminate\Contracts\Bus\Dispatcher;
+
+#[Tests(CancelFolderAccessCommand::class)]
+final class CancelFolderAccessTest extends EngineTestCase
+{
+    use SeedsStorage;
+
+    public function test_a_waiting_folder_is_forgotten_and_its_request_dropped(): void
+    {
+        $this->actor();
+
+        $exports = $this->exportsFolder();
+        $project = $this->projectIn('');
+
+        $this->dispatch(new RequestFolderAccessCommand($project->id, RequestFolderAccessData::from(['folder' => '/srv/work/atlas'])));
+        $this->dispatch(new CancelFolderAccessCommand($project->id, $project->allStorages()->sole()->id));
+
+        $this->assertSame(0, $project->countStorages());
+        $this->assertSame('', file_get_contents("{$exports}/asked.list"));
+    }
+
+    public function test_a_folder_the_server_gave_already_is_not_forgotten_here(): void
+    {
+        $this->actor();
+
+        $exports = $this->exportsFolder();
+        $project = $this->projectIn('');
+
+        $this->dispatch(new RequestFolderAccessCommand($project->id, RequestFolderAccessData::from(['folder' => '/srv/work/atlas'])));
+
+        $storage = $project->allStorages()->sole();
+
+        file_put_contents("{$exports}/bound.list", "{$storage->id} 16777220:1234 /srv/work/atlas\n");
+
+        $this->app->make(Dispatcher::class)->dispatchSync(new ReadFolderAccess());
+
+        $this->expectExceptionObject(ProjectRefused::accessGiven());
+
+        $this->dispatch(new CancelFolderAccessCommand($project->id, $storage->id));
+    }
+}

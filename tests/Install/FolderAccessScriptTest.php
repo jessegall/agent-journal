@@ -1,0 +1,194 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Install;
+
+use App\Engine\Testing\RecordedDocker;
+use App\Engine\Testing\ShellRun;
+use Override;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The folder access script against the Docker mock: it gives the agents' Docker one folder, takes it away again, and never
+ * restarts that Docker while an agent runs.
+ */
+final class FolderAccessScriptTest extends TestCase
+{
+    private const string SAMPLE_NO_HOST_PATH = 'create_host_path: false';
+
+    private const string SAMPLE_NO_VOLUMES = 'volumes: []';
+
+    private const string SAMPLE_FILE_SHARING = 'File sharing';
+
+    private const string GRANT = '01jgr4ntaaaaaaaaaaaaaaaaaa';
+
+    private const string RESTART = 'compose up -d --no-deps --wait agent-docker';
+
+    private RecordedDocker|null $docker = null;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function tearDown(): void
+    {
+        $this->docker?->stop();
+
+        parent::tearDown();
+    }
+
+    public function test_a_given_folder_shows_in_the_agents_docker_and_is_written_down(): void
+    {
+        $project = $this->installation(['folder-access']);
+
+        $run = $this->request('give '.self::GRANT.' '.$project);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertContains(self::RESTART, $this->docker()->calls());
+        $this->assertStringContainsString("\"{$project}\"", $this->file('project-exports/compose.folders.yaml'));
+        $this->assertStringContainsString(self::SAMPLE_NO_HOST_PATH, $this->file('project-exports/compose.folders.yaml'));
+        $this->assertStringContainsString('COMPOSE_FILE=compose.yaml:project-exports/compose.folders.yaml', $this->file('.env'));
+        $this->assertStringStartsWith(self::GRANT.' ', $this->file('project-exports/bound.list'));
+        $this->assertSame('', $this->file('project-exports/asked.list'));
+    }
+
+    public function test_a_taken_folder_leaves_the_agents_docker(): void
+    {
+        $project = $this->installation(['folder-access']);
+
+        $this->request('give '.self::GRANT.' '.$project);
+
+        $run = $this->request('take '.self::GRANT);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringContainsString(self::SAMPLE_NO_VOLUMES, $this->file('project-exports/compose.folders.yaml'));
+        $this->assertSame('', $this->file('project-exports/bound.list'));
+    }
+
+    public function test_nothing_restarts_while_an_agent_runs(): void
+    {
+        $project = $this->installation(['folder-access-busy', 'folder-access']);
+
+        $run = $this->request('give '.self::GRANT.' '.$project, [
+            'JOURNAL_FOLDER_WAIT_TRIES' => '1',
+            'JOURNAL_FOLDER_WAIT_SECONDS' => '0',
+        ]);
+
+        $this->assertSame(3, $run->exitCode);
+        $this->assertNotContains(self::RESTART, $this->docker()->calls());
+        $this->assertStringContainsString(self::GRANT, $this->file('project-exports/asked.list'));
+        $this->assertSame("waiting\n", $this->file('project-exports/status'));
+    }
+
+    public function test_a_folder_docker_desktop_refuses_keeps_the_folders_it_had_and_says_why(): void
+    {
+        $project = $this->installation(['folder-access-refused', 'folder-access']);
+
+        $run = $this->request('give '.self::GRANT.' '.$project);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertStringContainsString(self::SAMPLE_FILE_SHARING, $this->file('project-exports/refusal.txt'));
+        $this->assertStringContainsString(self::SAMPLE_NO_VOLUMES, $this->file('project-exports/compose.folders.yaml'));
+    }
+
+    public function test_the_home_folder_and_the_installation_are_never_given(): void
+    {
+        $this->installation(['folder-access']);
+
+        $run = $this->request('give '.self::GRANT.' '.$this->docker()->home);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringContainsString(self::GRANT, $this->file('project-exports/refusal.txt'));
+        $this->assertNotContains(self::RESTART, $this->docker()->calls());
+    }
+
+    public function test_a_run_that_stopped_after_writing_the_compose_file_is_finished_by_the_next(): void
+    {
+        $project = $this->installation(['folder-access']);
+
+        file_put_contents($this->folder().'/project-exports/compose.folders.yaml', "services:\n    agent-docker:\n        volumes: []\n");
+
+        $run = $this->request('give '.self::GRANT.' '.$project);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringContainsString($project, $this->file('project-exports/compose.folders.yaml'));
+        $this->assertStringStartsWith(self::GRANT.' ', $this->file('project-exports/bound.list'));
+    }
+
+    /**
+     * An installation with the folder access script, its libraries and a project folder of its owner; the folder's path.
+     *
+     * @param  list<string>  $recordings
+     * @return string
+     */
+    private function installation(array $recordings): string
+    {
+        $paths = array_map(static fn (string $name): string => dirname(__DIR__)."/Recordings/Docker/{$name}.json", $recordings);
+
+        $this->docker = RecordedDocker::fromFiles($paths);
+
+        $root = dirname(__DIR__, 2);
+        $project = $this->docker->home.'/work/atlas';
+
+        mkdir($this->folder().'/scripts/lib', 0777, true);
+        mkdir($this->folder().'/project-exports', 0777, true);
+        mkdir($project, 0777, true);
+
+        copy($root.'/scripts/folder-access.sh', $this->folder().'/scripts/folder-access.sh');
+        copy($root.'/scripts/lib/settings.sh', $this->folder().'/scripts/lib/settings.sh');
+        copy($root.'/scripts/lib/folder-access.sh', $this->folder().'/scripts/lib/folder-access.sh');
+        copy($root.'/scripts/lib/set-setting.awk', $this->folder().'/scripts/lib/set-setting.awk');
+
+        file_put_contents($this->folder().'/.env', "COMPOSE_PROJECT_NAME=journal-journal\nCOMPOSE_FILE=compose.yaml\n");
+
+        return $project;
+    }
+
+    /**
+     * Writes the request and runs the script in the installation.
+     *
+     * @param  array<string, string>  $environment
+     * @return ShellRun
+     */
+    private function request(string $request, array $environment = []): ShellRun
+    {
+        file_put_contents($this->folder().'/project-exports/asked.list', $request."\n");
+
+        return $this->docker()->run($this->folder().'/scripts/folder-access.sh', [
+            'HOME' => $this->docker()->home,
+            'JOURNAL_SYSTEM_FOLDERS' => '/etc /usr',
+            ...$environment,
+        ]);
+    }
+
+    /**
+     * What a file of the installation holds; nothing when it is not there.
+     */
+    private function file(string $path): string
+    {
+        $file = $this->folder().'/'.$path;
+
+        if (is_file($file)) {
+            return (string) file_get_contents($file);
+        }
+
+        return '';
+    }
+
+    /**
+     * @return string
+     */
+    private function folder(): string
+    {
+        return $this->docker()->home.'/journal';
+    }
+
+    /**
+     * @return RecordedDocker
+     */
+    private function docker(): RecordedDocker
+    {
+        return $this->docker ?? throw new \LogicException('The installation is not made.');
+    }
+}

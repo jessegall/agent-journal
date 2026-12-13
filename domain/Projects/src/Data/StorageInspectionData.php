@@ -10,6 +10,7 @@ use App\Engine\Docker\Dtos\DiskSpace;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Models\ProjectStorage;
 use PhpOption\Option;
+use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
@@ -30,19 +31,21 @@ final class StorageInspectionData extends JournalData
         public readonly Option $freeBytes,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $totalBytes,
+        #[Present]
+        public readonly string $note = '',
     ) {}
 
     /**
-     * The check of a storage that stands so, on a disk with the space; none when it was not measured.
+     * The inspection of a storage that stands so, on a disk with the space, none when it was not measured, and why in words.
      *
      * @param  Option<DiskSpace>  $space
      * @return self
      */
-    public static function of(ProjectStorage $storage, ProjectStorageStatus $status, Option $space): self
+    public static function of(ProjectStorage $storage, ProjectStorageStatus $status, Option $space, string $note = ''): self
     {
         $freeBytes = $space->map(static fn (DiskSpace $disk): int => $disk->freeBytes);
         $totalBytes = $space->map(static fn (DiskSpace $disk): int => $disk->totalBytes);
 
-        return new self($storage->id, $status, $freeBytes, $totalBytes);
+        return new self($storage->id, $status, $freeBytes, $totalBytes, $note);
     }
 }

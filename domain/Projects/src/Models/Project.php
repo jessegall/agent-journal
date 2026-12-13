@@ -31,6 +31,7 @@ use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Events\ProjectDeleted;
+use Domain\Projects\Events\ProjectStorageUpdated;
 use Domain\Projects\Events\ProjectUpdated;
 use Domain\Projects\Events\StorageOperationCreated;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -245,6 +246,32 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         $this->raise(new StorageOperationCreated($this->id, $this->number));
 
         return $operation;
+    }
+
+    /**
+     * Writes down a folder of the owner's server that waits for the agents' Docker to be given it.
+     */
+    public function requestFolderAccess(string $folder): ProjectStorage
+    {
+        $storage = $this->createStorage(StorageType::Folder, $folder);
+
+        $storage->awaitAccess($this);
+
+        return $storage;
+    }
+
+    /**
+     * Forgets a folder that still waits for access; a folder that was given stays.
+     */
+    public function cancelFolderAccess(string $storageId): void
+    {
+        $storage = $this->getStorage($storageId);
+
+        $storage->assertAwaitsAccess();
+
+        $storage->delete();
+
+        $this->raise(new ProjectStorageUpdated($this->id, $this->number));
     }
 
     /**

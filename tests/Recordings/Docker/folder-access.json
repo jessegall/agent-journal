@@ -1,0 +1,43 @@
+[
+    {
+        "arguments": [
+            "compose",
+            "exec",
+            "-T",
+            "agent-docker",
+            "docker",
+            "ps",
+            "-q"
+        ],
+        "output": "",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
+            "up",
+            "-d",
+            "--no-deps",
+            "--wait",
+            "agent-docker"
+        ],
+        "output": "",
+        "error": " Container journal-journal-agent-docker-1  Recreate\n Container journal-journal-agent-docker-1  Recreated\n Container journal-journal-agent-docker-1  Healthy\n",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
+            "exec",
+            "-T",
+            "agent-docker",
+            "test",
+            "-d",
+            "/srv/journal/project-exports/01jgr4ntaaaaaaaaaaaaaaaaaa"
+        ],
+        "output": "",
+        "error": "",
+        "exit": 0
+    }
+]

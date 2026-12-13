@@ -10,6 +10,7 @@ use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
+use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
 
 /**
@@ -64,5 +65,24 @@ trait SeedsStorage
     private function installationId(): string
     {
         return $this->app->make(InstallationId::class)->value();
+    }
+
+    /**
+     * A folder of its own for the files the journal and the folder access script share, named in the settings.
+     */
+    private function exportsFolder(): string
+    {
+        $folder = sys_get_temp_dir().'/exports-'.Str::random(8);
+
+        mkdir($folder);
+
+        config([
+            'project-exports.asked' => "{$folder}/asked.list",
+            'project-exports.list' => "{$folder}/bound.list",
+            'project-exports.refusal' => "{$folder}/refusal.txt",
+            'project-exports.status' => "{$folder}/status",
+        ]);
+
+        return $folder;
     }
 }

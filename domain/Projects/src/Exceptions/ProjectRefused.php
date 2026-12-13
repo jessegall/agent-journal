@@ -54,4 +54,12 @@ final class ProjectRefused extends DomainRefusal
     {
         return new self('project.nothing_reported', __('projects.refused.nothing_reported'));
     }
+
+    /**
+     * The refusal to cancel access to a folder the agents' Docker was given already.
+     */
+    public static function accessGiven(): self
+    {
+        return new self('project.access_given', __('projects.refused.access_given'));
+    }
 }

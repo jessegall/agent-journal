@@ -47,6 +47,7 @@ final class RecordedDocker
         'sh',
         'sleep',
         'sort',
+        'stat',
         'tail',
         'tar',
         'tr',

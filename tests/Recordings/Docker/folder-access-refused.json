@@ -1,0 +1,15 @@
+[
+    {
+        "arguments": [
+            "compose",
+            "up",
+            "-d",
+            "--no-deps",
+            "--wait",
+            "agent-docker"
+        ],
+        "output": "",
+        "error": "Error response from daemon: mounts denied: \nThe path /Users/someone/atlas is not shared from the host and is not known to Docker.\n",
+        "exit": 1
+    }
+]

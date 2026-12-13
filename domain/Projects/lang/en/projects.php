@@ -129,6 +129,7 @@ return [
     'refused.disk_full' => ':missing more is needed on the disk with the agents’ volumes. Make room under Unused files.',
     'refused.holds_volumes' => 'This project keeps files in :volumes. They would be left without an owner, so deleting it comes in a later version.',
     'refused.nothing_reported' => 'No folder waits for your confirmation.',
+    'refused.access_given' => 'The server gave this folder already. Unlink it to take the access away.',
 
     // ----------[ Resource ]----------
 
@@ -150,6 +151,8 @@ return [
     'storage_status.label.ready' => 'Ready',
     'storage_status.label.missing' => 'This folder is gone',
     'storage_status.label.changed' => 'This is not the folder you connected',
+    'storage_status.label.waiting_for_access' => 'Waiting for access on the server',
+    'storage_status.label.refused' => 'The server did not give this folder',
 
     // ----------[ Volume Fault ]----------
 
@@ -169,4 +172,8 @@ return [
     // ----------[ Unknown Volume ]----------
 
     'unknown_volume.line' => ':fault · made on :made_on',
+
+    // ----------[ Access ]----------
+
+    'access.waiting_for_agents' => 'Waiting until the running agents are done',
 ];
