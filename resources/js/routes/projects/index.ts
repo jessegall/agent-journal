@@ -82,6 +82,46 @@ unusedFiles.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/deleted'
+*/
+export const deleted = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: deleted.url(options),
+    method: 'get',
+})
+
+deleted.definition = {
+    methods: ["get","head"],
+    url: '/projects/deleted',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/deleted'
+*/
+deleted.url = (options?: RouteQueryOptions) => {
+    return deleted.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/deleted'
+*/
+deleted.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: deleted.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/deleted'
+*/
+deleted.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: deleted.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/projects/{project}'
 */
 export const show = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -337,6 +377,7 @@ linkFolder.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 const projects = {
     index: Object.assign(index, index),
     unusedFiles: Object.assign(unusedFiles, unusedFiles),
+    deleted: Object.assign(deleted, deleted),
     show: Object.assign(show, show),
     link: Object.assign(link, link),
     checkouts: Object.assign(checkouts, checkouts),

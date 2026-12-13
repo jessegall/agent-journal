@@ -58,6 +58,17 @@ class ListPageItemData extends JournalData implements Contextual
     }
 
     /**
+     * The item with the actions shown on it, such as a restore.
+     *
+     * @param  list<PageActionData>  $actions
+     * @return static
+     */
+    public function withActions(array $actions): static
+    {
+        return clone ($this, ['actions' => $actions]);
+    }
+
+    /**
      * The item with the mark of its menu; none for a record no menu opens on.
      */
     public function withContextMenu(string|null $mark = null): static

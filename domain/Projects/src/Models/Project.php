@@ -417,6 +417,25 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
+     * The work that restores a backup into a new volume that is the project's files from the start, keeping the room it
+     * needs on a disk with that space.
+     */
+    public function startRestoreAsFiles(string $installationId, DiskSpace $space, int $neededBytes): StorageOperation
+    {
+        $operation = $this->startVolumeWork(
+            $installationId,
+            $space,
+            $neededBytes,
+            StorageOperationType::Restore,
+            VolumePurpose::Repository,
+        );
+
+        $this->raise(new StorageOperationCreated($this->id, $this->number));
+
+        return $operation;
+    }
+
+    /**
      * The work that copies the project's current files into a new volume, keeping the room it needs on a disk with that
      * space; refused while an agent writes in them.
      *

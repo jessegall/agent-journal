@@ -1,4 +1,4 @@
-import { SetupHeaderData, SetupStepLayoutData, FolderMode, ReaderSectionData, PageActionData, FolderListingData, FolderMatchesData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData, VolumeInspectionData } from '../core';
+import { SetupHeaderData, SetupStepLayoutData, FolderMode, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderSectionData, PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, RecordReaderData, VolumeInspectionData } from '../core';
 export type BackupDisk = 'other' | 'same' | 'unknown';
 export type CheckoutChangesData = {
 readonly checkoutId: string,
@@ -40,6 +40,15 @@ readonly agreedDigest: string,
 };
 export type DeleteProjectStorageData = {
 readonly agreedDigest: string,
+};
+export type DeletedProjectsPage = {
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+selectedKey: string | null,
 };
 export type DeletionData = {
 readonly recordId: string,
@@ -286,7 +295,7 @@ readonly progress: number,
 readonly outcome: string,
 };
 export type StorageOperationStatus = 'running' | 'done' | 'failed';
-export type StorageOperationType = 'prepare-volume' | 'prepare-checkout' | 'unlink' | 'fill' | 'move-into-volume' | 'backup' | 'restore' | 'delete';
+export type StorageOperationType = 'prepare-volume' | 'prepare-checkout' | 'unlink' | 'fill' | 'move-into-volume' | 'backup' | 'restore' | 'delete' | 'copy';
 export type StorageType = 'folder' | 'volume';
 export type UnknownVolumeData = {
 readonly name: string,

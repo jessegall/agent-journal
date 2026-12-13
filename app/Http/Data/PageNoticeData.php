@@ -19,4 +19,12 @@ final class PageNoticeData extends JournalData
         public readonly string $title,
         public readonly string $text,
     ) {}
+
+    /**
+     * The notice with its icon, title and text.
+     */
+    public static function of(Icon $icon, string $title, string $text): self
+    {
+        return new self($icon, $title, $text);
+    }
 }

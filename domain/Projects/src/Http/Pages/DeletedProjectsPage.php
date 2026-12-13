@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Http\Pages;
+
+use App\Engine\Domains\ListQuery;
+use App\Engine\Projects\Data\LeftoverBackupData;
+use App\Engine\Projects\Models\ProjectLeftover;
+use App\Enums\Icon;
+use App\Http\Data\ListPageItemData;
+use App\Http\Data\PageActionData;
+use App\Http\Data\PageNoticeData;
+use App\Http\Layouts\ListPageLayout;
+use Domain\Projects\Commands\RestoreProjectLeftover\RestoreProjectLeftoverCommand;
+use Illuminate\Database\Eloquent\Model;
+use Override;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The deleted projects that kept a backup, found by the name or id they had, each restorable as a new project.
+ *
+ * @extends ListPageLayout<ProjectLeftover>
+ */
+#[TypeScript]
+final class DeletedProjectsPage extends ListPageLayout
+{
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function title(): string
+    {
+        return __('projects.pages.deleted_projects.title');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function query(): ListQuery
+    {
+        return new ListQuery(ProjectLeftover::query()->withBackups());
+    }
+
+    /**
+     * The deleted project with how many backups it kept and when its newest was made, and the restore of that backup.
+     *
+     * @param  ProjectLeftover  $record
+     * @return ListPageItemData
+     */
+    #[Override]
+    protected function itemOf(Model $record): ListPageItemData
+    {
+        $label = __('projects.pages.deleted_projects.item', [
+            'name' => $record->project_name,
+            'number' => $record->project_number,
+        ]);
+
+        $time = $record->newestBackup()->map(self::timeOf(...))->getOrElse('');
+        $backupCount = count($record->backups);
+        $line = trans_choice('projects.pages.deleted_projects.backups', $backupCount, ['time' => $time]);
+
+        $restore = self::restoreActionOf($record);
+        $item = ListPageItemData::of($record->id, $label, Icon::Project, $this->listHref())->withLine($line);
+
+        return $item->withActions([$restore]);
+    }
+
+    /**
+     * Restoring the deleted project's newest backup as a new project, once its question is confirmed.
+     */
+    private static function restoreActionOf(ProjectLeftover $leftover): PageActionData
+    {
+        $label = __('projects.pages.deleted_projects.restore');
+        $values = ['notice' => __('projects.pages.deleted_projects.restoring')];
+        $restore = PageActionData::ofCommand($label, RestoreProjectLeftoverCommand::class, $leftover->id, $values);
+
+        return $restore->withConfirm(__('projects.pages.deleted_projects.restore_question'));
+    }
+
+    /**
+     * When the backup was made, as the list reads it.
+     */
+    private static function timeOf(LeftoverBackupData $backup): string
+    {
+        return $backup->madeAt->ago();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function emptyNotice(): PageNoticeData
+    {
+        $title = __('projects.pages.deleted_projects.empty_notice.title');
+        $text = __('projects.pages.deleted_projects.empty_notice.text');
+
+        return PageNoticeData::of(Icon::Project, $title, $text);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function listHref(): string
+    {
+        return route('projects.deleted');
+    }
+}

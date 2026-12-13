@@ -1590,6 +1590,46 @@ RenderPageControllerce0798642cb657a33c3d6a85c36b4757.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/deleted'
+*/
+const RenderPageController5ce9d438cc9c6afe4f3f4ccd15cdeac3 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController5ce9d438cc9c6afe4f3f4ccd15cdeac3.url(options),
+    method: 'get',
+})
+
+RenderPageController5ce9d438cc9c6afe4f3f4ccd15cdeac3.definition = {
+    methods: ["get","head"],
+    url: '/projects/deleted',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/deleted'
+*/
+RenderPageController5ce9d438cc9c6afe4f3f4ccd15cdeac3.url = (options?: RouteQueryOptions) => {
+    return RenderPageController5ce9d438cc9c6afe4f3f4ccd15cdeac3.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/deleted'
+*/
+RenderPageController5ce9d438cc9c6afe4f3f4ccd15cdeac3.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController5ce9d438cc9c6afe4f3f4ccd15cdeac3.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/deleted'
+*/
+RenderPageController5ce9d438cc9c6afe4f3f4ccd15cdeac3.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController5ce9d438cc9c6afe4f3f4ccd15cdeac3.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/projects/{project}'
 */
 const RenderPageController506e97b57d862c7a6e6006aa3bd3e3f3 = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3542,6 +3582,7 @@ const RenderPageController = {
     '/setup/ready': RenderPageControllerf3f5e28bb4f01dd9a0fdffe051804222,
     '/projects': RenderPageController8f35706c95c06c991312479b995e49d2,
     '/projects/unused-files': RenderPageControllerce0798642cb657a33c3d6a85c36b4757,
+    '/projects/deleted': RenderPageController5ce9d438cc9c6afe4f3f4ccd15cdeac3,
     '/projects/{project}': RenderPageController506e97b57d862c7a6e6006aa3bd3e3f3,
     '/integrations': RenderPageControllercd5d4833a70af27fab980be503914f72,
     '/integrations/{integration}': RenderPageControllerb8747c9ce612cefc7609a1ef6061afe1,

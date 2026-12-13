@@ -229,15 +229,15 @@ export type CreateBackgroundProcessData = {
 readonly name: string,
 readonly command: string,
 };
-export type CreateDeletedProjectStorageData = {
-readonly projectName: string,
-readonly projectNumber: number,
-readonly backups: DeletedBackupData[],
-readonly volumes: VolumeInspectionData[],
-readonly folderGrants: string[],
-};
 export type CreateLocalAccountData = {
 readonly provider: string,
+};
+export type CreateProjectLeftoverData = {
+readonly projectName: string,
+readonly projectNumber: number,
+readonly backups: LeftoverBackupData[],
+readonly volumes: VolumeInspectionData[],
+readonly folderGrants: string[],
 };
 export type CreationFieldData = {
 readonly name: string,
@@ -286,21 +286,6 @@ prev_page_url: string | null,
 },
 };
 export type CursorPaginatorInterface<TKey, TValue> = CursorPaginator<TKey, TValue>;
-export type DeletedBackupData = {
-readonly location: string,
-readonly digest: string,
-readonly keyReference: string,
-readonly disk: string,
-readonly isRestoreTested: boolean,
-readonly madeAt: string,
-};
-export type DeletedProjectStorageResource = {
-readonly id: string,
-readonly projectId: string,
-readonly projectName: string,
-readonly projectNumber: number,
-readonly isCleaned: boolean,
-};
 export type Diagnostic = {
 readonly position: number,
 readonly reason: string,
@@ -522,6 +507,14 @@ readonly id: string,
 readonly shape: string,
 readonly program: string,
 readonly actions: string,
+};
+export type LeftoverBackupData = {
+readonly location: string,
+readonly digest: string,
+readonly keyReference: string,
+readonly disk: string,
+readonly isRestoreTested: boolean,
+readonly madeAt: string,
 };
 export type LengthAwarePaginator<TKey, TValue> = {
 data: TKey extends string ? Record<TKey, TValue> : TValue[],
@@ -844,6 +837,13 @@ export type ProgramRuleSetData = {
 readonly spellings: string[],
 readonly rules: ClassificationRuleData[],
 };
+export type ProjectLeftoverResource = {
+readonly id: string,
+readonly projectId: string,
+readonly projectName: string,
+readonly projectNumber: number,
+readonly isCleaned: boolean,
+};
 export type ReaderFieldData = {
 readonly label: string,
 readonly value: string,
@@ -1139,7 +1139,7 @@ readonly createdAt: string,
 readonly labels: Record<string, string>,
 };
 export type VolumeLabel = 'journal.installation' | 'journal.storage' | 'journal.generation' | 'journal.purpose';
-export type VolumePurpose = 'repository' | 'separate-copy' | 'scratch' | 'private-view' | 'disk-probe' | 'restore-test' | 'restore';
+export type VolumePurpose = 'repository' | 'separate-copy' | 'scratch' | 'private-view' | 'disk-probe' | 'restore-test' | 'restore' | 'move' | 'previous';
 export type VolumeRemoval = {
 readonly volume: VolumeInspectionData,
 };

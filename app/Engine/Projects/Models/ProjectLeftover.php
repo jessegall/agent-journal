@@ -6,6 +6,7 @@ namespace App\Engine\Projects\Models;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Data\VolumeInspectionData;
+use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
 use App\Engine\Projects\Data\CreateProjectLeftoverData;
 use App\Engine\Projects\Data\LeftoverBackupData;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
+use PhpOption\Option;
 use Spatie\LaravelData\DataCollection;
 
 /**
@@ -45,6 +47,10 @@ use Spatie\LaravelData\DataCollection;
 #[Table('project_leftovers')]
 final class ProjectLeftover extends RootModel
 {
+    use MatchesWords;
+
+    protected const string WORDS_COLUMN = 'project_name';
+
     /**
      * The values a new row starts with.
      *
@@ -108,6 +114,21 @@ final class ProjectLeftover extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * The backup a restore takes: the newest whose restore was tested, else the newest; none when none was kept.
+     *
+     * @return Option<LeftoverBackupData>
+     */
+    public function newestBackup(): Option
+    {
+        $backups = collect($this->backups->all())->sortByDesc(static fn (LeftoverBackupData $backup): array => [
+            $backup->isRestoreTested,
+            $backup->madeAt->getTimestamp(),
+        ]);
+
+        return Option::fromValue($backups->first());
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -127,5 +148,27 @@ final class ProjectLeftover extends RootModel
     protected function uncleaned(Builder $query): void
     {
         $query->where('is_cleaned', false);
+    }
+
+    /**
+     * Limits the rows to deleted projects that kept at least one backup, the newest delete first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withBackups(Builder $query): void
+    {
+        $query->whereJsonLength('backups', '>', 0)->latest();
+    }
+
+    /**
+     * Keeps the deleted projects whose name holds the words, or whose id they are.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function containingWords(Builder $query, string $words): void
+    {
+        $query->where(static fn (Builder $matching) => $matching->whereLike('project_name', '%'.$words.'%')->orWhere('project_id', $words));
     }
 }

@@ -48,6 +48,7 @@ use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionComm
 use Domain\Projects\Commands\RecordUnknownVolumes\RecordUnknownVolumesCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
+use Domain\Projects\Commands\RestoreProjectLeftover\RestoreProjectLeftoverCommand;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
 use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
 use Domain\Projects\Commands\SwitchProjectStorage\SwitchProjectStorageCommand;
@@ -139,6 +140,7 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
             DeleteProjectStorageCommand::class,
             CopyProjectStorageCommand::class,
             SwitchProjectStorageCommand::class,
+            RestoreProjectLeftoverCommand::class,
         ];
     }
 
