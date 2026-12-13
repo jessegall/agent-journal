@@ -58,4 +58,21 @@ final class DocumentShowPageTest extends EngineTestCase
             'body' => '# Domain blueprint',
         ]));
     }
+
+    public function test_a_code_block_in_the_text_has_a_menu_that_copies_it(): void
+    {
+        $this->actor();
+        $code = implode("\n", ['first();', '']);
+        $document = $this->domain(DocumentsApi::class)->create(CreateDocumentData::from([
+            'title' => 'Plan',
+            'abstract' => 'What we do next.',
+            'body' => implode("\n", ['Run this:', '', '    first();']),
+        ]));
+
+        $this->get("/documents/{$document->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.textBlocks.1.code.key', "document:{$document->id}#1")
+            ->where('reader.textBlocks.1.code.code', $code)
+            ->where('reader.textBlocks.1.code.menu.groups.0.items.0.action.text', $code)
+            ->where('reader.sections.0.lines.0.text', 'Revision 1'));
+    }
 }

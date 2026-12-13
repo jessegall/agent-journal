@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
 export type AnswerQuestionData = {
 readonly answer: string,
 };
@@ -45,6 +45,7 @@ readonly menu: MenuData | null,
 readonly fields: ReaderFieldData[],
 readonly body?: string,
 readonly bodyHtml?: string,
+readonly textBlocks: TextBlockData[],
 readonly sections: ReaderSectionData[],
 };
 export type QuestionResource = {

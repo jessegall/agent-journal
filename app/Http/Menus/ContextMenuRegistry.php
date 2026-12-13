@@ -29,6 +29,7 @@ final readonly class ContextMenuRegistry
         SetupMenu::class,
         PageMenu::class,
         PanelMenu::class,
+        CodeBlockMenu::class,
     ];
 
     public function __construct(private DomainRegistry $domains, private Container $container) {}

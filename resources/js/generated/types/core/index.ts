@@ -127,6 +127,11 @@ export type ClassificationRuleSetData = {
 readonly programs: Record<string, ProgramRuleSetData>,
 readonly wrappers: Record<string, WrapperRuleData>,
 };
+export type CodeBlockData = {
+readonly key: string,
+readonly code: string,
+readonly menu: MenuData,
+};
 export type CodexIdentity = {
 readonly email: string | null,
 };
@@ -592,6 +597,10 @@ export type MachineCapacityData = {
 readonly cores: number,
 readonly memoryBytes: number,
 };
+export type MarkdownBlock = {
+readonly html: string | null,
+readonly code: string | null,
+};
 export type MenuActionData = {
 type: string,
 };
@@ -829,6 +838,7 @@ readonly menu: MenuData | null,
 readonly fields: ReaderFieldData[],
 readonly body?: string,
 readonly bodyHtml?: string,
+readonly textBlocks: TextBlockData[],
 readonly sections: ReaderSectionData[],
 };
 export type RecordSetupProgressData = {
@@ -1040,6 +1050,10 @@ readonly provider: string,
 };
 export type StateTone = 'good' | 'warn' | 'danger' | 'busy' | 'quiet' | 'waiting';
 export type StreamJsonEventType = 'assistant' | 'result' | 'control_response';
+export type TextBlockData = {
+readonly html: string | null,
+readonly code: CodeBlockData | null,
+};
 export type ToolType = 'read' | 'write' | 'shell' | 'journal' | 'subagent' | 'other';
 export type TypeShape = 'named' | 'union' | 'intersection';
 export type UnresolvedReason = 'unknown_program' | 'unknown_subcommand' | 'unknown_option' | 'unknown_wrapper_option' | 'interpreted_source' | 'dynamic_argument' | 'unresolved_executable' | 'unsupported_syntax' | 'uncertain_option';

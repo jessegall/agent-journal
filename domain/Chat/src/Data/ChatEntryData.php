@@ -10,6 +10,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Enums\Icon;
 use App\Http\Data\RecordCardData;
+use App\Http\Data\TextBlockData;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Enums\ChatEntryType;
 use Domain\Chat\Http\Menus\MarkMenu;
@@ -53,6 +54,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  list<ChatReactionData>  $reactions  the reactions under a message; none for any other entry
      * @param  list<ChatShellSegmentData>  $segments  the timed segments of a shell call's mark; none for any other entry
      * @param  string  $position  its place in the chat, a text that sorts as the entries do
+     * @param  list<TextBlockData>  $textBlocks  the parts of a message's text when it holds a code block; none otherwise
      */
     public function __construct(
         #[Ulid]
@@ -81,6 +83,8 @@ final class ChatEntryData extends JournalData implements Contextual
         public readonly array $reactions = [],
         #[DataCollectionOf(ChatShellSegmentData::class)]
         public readonly array $segments = [],
+        #[DataCollectionOf(TextBlockData::class)]
+        public readonly array $textBlocks = [],
     ) {}
 
     /**
@@ -101,6 +105,7 @@ final class ChatEntryData extends JournalData implements Contextual
         array $reactions,
     ): self {
         $html = SafeMarkdown::htmlOf($message->body);
+        $textBlocks = TextBlockData::listOf($message->body, $message->id);
         $at = $message->created_at->toIso8601String();
         $position = ChronologicalPosition::of($message)->toText();
 
@@ -121,6 +126,8 @@ final class ChatEntryData extends JournalData implements Contextual
             $attachments,
             None::create(),
             $reactions,
+            [],
+            $textBlocks,
         );
     }
 

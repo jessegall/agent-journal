@@ -1,4 +1,4 @@
-import { Icon, DriverMarkData, ChildPageTabData, MenuItemData, RecordCardData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, CreationOptionData, RecordReaderData } from '../core';
+import { Icon, DriverMarkData, ChildPageTabData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, CreationOptionData, RecordReaderData } from '../core';
 import { ScriptVocabularyData, ScriptResource, ScriptCompilationData } from '../scripts';
 export type ChatActivityData = {
 readonly key: string,
@@ -98,6 +98,7 @@ readonly attachments: ChatAttachmentData[],
 readonly card: RecordCardData | null,
 readonly reactions: ChatReactionData[],
 readonly segments: ChatShellSegmentData[],
+readonly textBlocks: TextBlockData[],
 };
 export type ChatEntryDirection = 'older' | 'newer' | 'around';
 export type ChatEntryListData = {

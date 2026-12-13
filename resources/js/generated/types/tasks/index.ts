@@ -1,4 +1,4 @@
-import { ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, ReaderSectionData, RecordReaderData } from '../core';
+import { ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData } from '../core';
 export type ActorTasksPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -52,6 +52,7 @@ readonly menu: MenuData | null,
 readonly fields: ReaderFieldData[],
 readonly body?: string,
 readonly bodyHtml?: string,
+readonly textBlocks: TextBlockData[],
 readonly sections: ReaderSectionData[],
 };
 export type TaskResource = {

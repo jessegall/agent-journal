@@ -5,6 +5,8 @@ import FactList from "@components/list/FactList.vue";
 import FactItem from "@components/list/FactItem.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import RichText from "@components/text/RichText.vue";
+import TextBlocks from "@components/reader/TextBlocks.vue";
+import SwitchCase from "@components/tabs/SwitchCase.vue";
 import TitledSection from "@components/display/TitledSection.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
 import type { RecordReaderData } from "@/generated/types/core";
@@ -22,6 +24,13 @@ const props = defineProps<{
 // ----------[ Computed ]----------
 
 const hasFacts = computed(() => hasFactsIn(props.reader));
+
+const bodyCase = computed(() => {
+    if (props.reader.textBlocks.length > 0) return "blocks";
+    if (props.reader.bodyHtml) return "html";
+
+    return props.reader.body ? "text" : "none";
+});
 </script>
 
 <template>
@@ -36,12 +45,17 @@ const hasFacts = computed(() => hasFactsIn(props.reader));
                 </template>
             </FactList>
         </template>
-        <template v-if="reader.bodyHtml">
-            <RichText class="text-body" :html="reader.bodyHtml" data-reader-body />
-        </template>
-        <template v-else-if="reader.body">
-            <p class="whitespace-pre-wrap text-body text-text" v-text="reader.body" />
-        </template>
+        <SwitchCase :value="bodyCase">
+            <template #blocks>
+                <div data-reader-body><TextBlocks :blocks="reader.textBlocks" /></div>
+            </template>
+            <template #html>
+                <RichText class="text-body" :html="reader.bodyHtml!" data-reader-body />
+            </template>
+            <template #text>
+                <p class="whitespace-pre-wrap text-body text-text" v-text="reader.body" />
+            </template>
+        </SwitchCase>
         <template v-for="section in reader.sections" :key="section.title">
             <TitledSection :title="section.title" :level="3" compact>
                 <ReaderLines :lines="section.lines" />

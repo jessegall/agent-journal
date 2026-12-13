@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
 export type CreateDocumentData = {
 readonly title: string,
 readonly abstract: string,
@@ -32,6 +32,7 @@ readonly menu: MenuData | null,
 readonly fields: ReaderFieldData[],
 readonly body?: string,
 readonly bodyHtml?: string,
+readonly textBlocks: TextBlockData[],
 readonly sections: ReaderSectionData[],
 };
 export type DocumentResource = {

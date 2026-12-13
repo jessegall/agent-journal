@@ -43,7 +43,7 @@ final readonly class ReaderDecorator
         ]);
 
         $menu = $this->menus->withAdditions(RecordMenu::ofRecord($record), $request);
-        $added = $reader->withContextMenu($mark, $menu);
+        $added = $reader->withContextMenu($mark, $menu)->withTextBlocksOf($reference->toText());
 
         foreach ($this->additions() as $addition) {
             $added = $addition->addTo($added, $reference);

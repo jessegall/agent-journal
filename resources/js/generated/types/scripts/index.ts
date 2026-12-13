@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, Icon, ReaderStateData, MenuData, ReaderFieldData, ReaderSectionData } from '../core';
+import { PageActionData, CreationFormData, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData } from '../core';
 export type CreateScriptData = {
 readonly name: string,
 readonly source: string,
@@ -96,6 +96,7 @@ readonly menu: MenuData | null,
 readonly fields: ReaderFieldData[],
 readonly body?: string,
 readonly bodyHtml?: string,
+readonly textBlocks: TextBlockData[],
 readonly sections: ReaderSectionData[],
 };
 export type ScriptReadingData = {

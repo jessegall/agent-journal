@@ -23,6 +23,7 @@ describe("RecordReader", () => {
                     fields: [{ label: "Status", value: "open" }],
                     body: "The brief",
                     sections: [{ title: "Log", lines: [{ text: "Started", note: "10:00" }] }],
+                    textBlocks: [],
                     contextMenu: null,
                     menu: null,
                 },
@@ -44,6 +45,7 @@ describe("RecordReader", () => {
                     title: "Rule 2",
                     fields: [],
                     sections: [],
+                    textBlocks: [],
                     contextMenu: null,
                     menu: null,
                 },
@@ -90,6 +92,7 @@ describe("RecordReader", () => {
                     state: { label: "Open", tone: "quiet" },
                     fields: [],
                     sections: [],
+                    textBlocks: [],
                     contextMenu: "record/note:t1",
                     menu: {
                         key: "record",

@@ -11,6 +11,7 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Support\SafeMarkdown;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -26,6 +27,7 @@ class RecordReaderData extends JournalData implements Contextual
     /**
      * @param  list<ReaderFieldData>  $fields
      * @param  list<ReaderSectionData>  $sections
+     * @param  list<TextBlockData>  $textBlocks
      */
     public function __construct(
         public readonly string $title,
@@ -34,10 +36,14 @@ class RecordReaderData extends JournalData implements Contextual
         public readonly ReaderStateData|Optional $state = new Optional(),
         public readonly string|null $contextMenu = null,
         public readonly MenuData|null $menu = null,
+        #[Hidden]
+        public readonly string|null $bodyMarkdown = null,
         #[DataCollectionOf(ReaderFieldData::class)]
         public readonly array $fields = [],
         public readonly string|Optional $body = new Optional(),
         public readonly string|Optional $bodyHtml = new Optional(),
+        #[DataCollectionOf(TextBlockData::class)]
+        public readonly array $textBlocks = [],
         #[DataCollectionOf(ReaderSectionData::class)]
         public readonly array $sections = [],
     ) {}
@@ -127,7 +133,19 @@ class RecordReaderData extends JournalData implements Contextual
     {
         $html = SafeMarkdown::htmlOf($markdown);
 
-        return clone ($this, ['bodyHtml' => $html]);
+        return clone ($this, ['bodyHtml' => $html, 'bodyMarkdown' => $markdown]);
+    }
+
+    /**
+     * The reader with its body in parts, each code block of it named by the record the reference text names.
+     */
+    public function withTextBlocksOf(string $reference): static
+    {
+        if ($this->bodyMarkdown === null) {
+            return $this;
+        }
+
+        return clone ($this, ['textBlocks' => TextBlockData::listOf($this->bodyMarkdown, $reference)]);
     }
 
     /**

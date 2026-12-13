@@ -4,6 +4,7 @@ import ChipButton from "@components/button/ChipButton.vue";
 import IconButton from "@components/button/IconButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import RichText from "@components/text/RichText.vue";
+import TextBlocks from "@components/reader/TextBlocks.vue";
 import { clockTime } from "@shared/format";
 import { useCopy } from "@shared/useCopy";
 import ChatAvatar from "../display/ChatAvatar.vue";
@@ -169,6 +170,9 @@ function runControl(control: MenuItemData): void {
                     <Icon name="tick" :size="12" class="-ml-2 text-brand" />
                 </template>
             </span>
+        </template>
+        <template v-else-if="message.textBlocks.length > 0">
+            <TextBlocks :blocks="message.textBlocks" />
         </template>
         <template v-else>
             <RichText class="text-body" :html="message.html" />

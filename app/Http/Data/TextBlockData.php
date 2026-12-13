@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Data;
+
+use App\Engine\Data\JournalData;
+use App\Http\Support\MarkdownBlock;
+use App\Http\Support\SafeMarkdown;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * One block of a text drawn from Markdown: its safe HTML, or a code block with its menu.
+ */
+#[TypeScript]
+final class TextBlockData extends JournalData
+{
+    public function __construct(
+        public readonly string|null $html = null,
+        public readonly CodeBlockData|null $code = null,
+    ) {}
+
+    /**
+     * The blocks of the Markdown text, each code block named by the subject and its place; none for a text without a code
+     * block, which shows as one piece of HTML.
+     *
+     * @return list<TextBlockData>
+     */
+    public static function listOf(string $markdown, string $subject): array
+    {
+        $blocks = SafeMarkdown::blocksOf($markdown);
+        $hasCode = array_any($blocks, static fn (MarkdownBlock $block): bool => $block->code !== null);
+
+        if (! $hasCode) {
+            return [];
+        }
+
+        return self::listedOf($blocks, $subject);
+    }
+
+    /**
+     * The blocks in order, each code block named by the subject and its place among them.
+     *
+     * @param  list<MarkdownBlock>  $blocks
+     * @return list<TextBlockData>
+     */
+    private static function listedOf(array $blocks, string $subject): array
+    {
+        $position = 0;
+        $listed = [];
+
+        foreach ($blocks as $block) {
+            if ($block->code === null) {
+                $listed[] = self::from(['html' => $block->html]);
+
+                continue;
+            }
+
+            $position++;
+
+            $listed[] = self::from(['code' => CodeBlockData::of("{$subject}#{$position}", $block->code)]);
+        }
+
+        return $listed;
+    }
+}

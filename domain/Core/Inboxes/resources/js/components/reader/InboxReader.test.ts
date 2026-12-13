@@ -18,6 +18,7 @@ describe("InboxReader", () => {
                     sections: [],
                     contextMenu: null,
                     menu: null,
+                    textBlocks: [],
                 },
                 members: { title: "Members", lines: [{ text: "Ada" }] },
                 messages: { title: "Messages", items: [{ text: "Hello", note: "Message 1" }] },

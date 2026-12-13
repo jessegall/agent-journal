@@ -378,4 +378,8 @@ return [
     'instructions.unknown_placeholder' => 'No placeholder :key exists. Use one of these: :known.',
     'instructions.placeholders.journal_tools' => 'The journal tools the agent may use',
     'instructions.too_large' => 'This file is larger than 100 KB. Choose a smaller one.',
+
+    // ----------[ Http ]----------
+
+    'http.menus.code_block_menu.copy' => 'Copy code',
 ];
