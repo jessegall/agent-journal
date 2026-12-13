@@ -198,4 +198,14 @@ describe("ContextMenu", () => {
 
         expect(visit).toHaveBeenCalledWith("/projects/p1", expect.objectContaining({ method: "post" }));
     });
+
+    it("lists the same items in a sheet on a phone", async () => {
+        vi.stubGlobal("matchMedia", () => ({ matches: true }));
+        drawShell();
+        rightClick("first");
+        await answer(reloads[0], replyTo(reloads[0]!));
+
+        expect(document.querySelector('[role="dialog"]')?.textContent).toContain("Delete…");
+        vi.unstubAllGlobals();
+    });
 });
