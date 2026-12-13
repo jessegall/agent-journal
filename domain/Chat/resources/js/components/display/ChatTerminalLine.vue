@@ -1,15 +1,19 @@
 <script setup lang="ts">
 import BaseButton from "@components/button/BaseButton.vue";
 import type { ChatTerminalLineData } from "@generated/types/chat";
+import ItemMenuButton from "@components/list/ItemMenuButton.vue";
+import { expandable, provideMenuCapability } from "@shared/menuActions";
 import { translate } from "@shared/translate";
+import { splitMark, useMenuTarget } from "@shared/useContextMenu";
 
 /**
- * One command in the terminal beside a chat, opening to the whole command with what it printed.
+ * One command in the terminal beside a chat, opening to the whole command with what it printed; its menu does the same
+ * and copies the command.
  */
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     line: ChatTerminalLineData;
     isOpen: boolean;
 }>();
@@ -17,13 +21,25 @@ defineProps<{
 const emit = defineEmits<{
     turn: [];
 }>();
+
+// ----------[ Composables ]----------
+
+const lineTarget = useMenuTarget(() => ({
+    ...splitMark(props.line.contextMenu ?? ""),
+    capabilities: [provideMenuCapability(expandable, { isExpanded: props.isOpen, toggle: () => emit("turn") })],
+}));
 </script>
 
 <template>
-    <li :class="line.refusal === null ? '' : 'text-term-error'" :data-chat-terminal-line="line.prompt">
+    <li
+        class="group/line relative"
+        :class="line.refusal === null ? '' : 'text-term-error'"
+        :data-chat-terminal-line="line.prompt"
+    >
         <BaseButton
             class="flex w-full min-w-0 items-baseline gap-2 px-3 text-left font-[inherit] hover:bg-white/5"
             :aria-expanded="isOpen"
+            :data-context-menu="line.contextMenu ? lineTarget.mark : undefined"
             @click="emit('turn')"
         >
             <span class="shrink-0 text-term-dim select-none">{{ line.prompt }}</span>
@@ -39,6 +55,13 @@ const emit = defineEmits<{
                 </span>
             </template>
         </BaseButton>
+        <template v-if="line.contextMenu">
+            <span
+                class="absolute top-0 right-1 hidden group-focus-within/line:inline-flex group-hover/line:inline-flex"
+            >
+                <ItemMenuButton :mark="lineTarget.mark" :subject="line.text" />
+            </span>
+        </template>
         <template v-if="isOpen && (line.refusal ?? line.output)">
             <pre
                 class="px-3 pb-1 pl-7 break-words whitespace-pre-wrap text-term-out"

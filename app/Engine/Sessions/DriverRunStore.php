@@ -41,6 +41,20 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
+     * One tool call of the given types among the newest of the subject's runs; none for one that is not among them.
+     *
+     * @param  list<ToolType>  $types
+     * @return Option<DriverRunToolCall>
+     */
+    public function toolCallOf(string $subject, array $types, string $requestId): Option
+    {
+        $runs = DriverRun::query()->withSubject($subject)->newestFirst()->limit(self::READ_LIMIT)->get();
+        $calls = $runs->flatMap(static fn (DriverRun $run): array => $run->toolCallsOfTypes($types, self::READ_LIMIT));
+
+        return Option::fromValue($calls->first(static fn (DriverRunToolCall $call): bool => $call->request->id === $requestId));
+    }
+
+    /**
      * The files the runs of the subject changed, the newest first.
      *
      * @return list<DriverRunFileChangeResource>

@@ -34,6 +34,18 @@ final readonly class ProcessReader
     }
 
     /**
+     * One process of the subject that runs or ran in the background, with what it printed; none for another.
+     *
+     * @return Option<ProcessResource>
+     */
+    public function backgroundProcessOf(string $subject, string $processId): Option
+    {
+        $process = Process::query()->inBackgroundOf($subject)->whereKey($processId)->option();
+
+        return $process->map(fn (Process $found): ProcessResource => $this->withOutput($found->asResource()));
+    }
+
+    /**
      * The processes agents started in the background while they worked for the subject, each with the last lines it
      * printed, the newest first.
      *

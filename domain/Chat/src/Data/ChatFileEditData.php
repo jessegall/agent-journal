@@ -36,7 +36,14 @@ final class ChatFileEditData extends JournalData implements Contextual
         $isLong = ChangedFileMenu::isLong($change);
         $showAllLabel = ChangedFileMenu::showAllLabel($change);
 
-        return new self($change->id, $change, $isLong, ChangedFileMenu::SHOWN_LINES, $showAllLabel, ChangedFileMenu::showFewerLabel());
+        return new self(
+            $change->id,
+            $change,
+            $isLong,
+            ChangedFileMenu::SHOWN_LINES,
+            $showAllLabel,
+            ChangedFileMenu::showFewerLabel(),
+        );
     }
 
     /**

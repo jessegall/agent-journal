@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
+use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\Dtos\DriverRunToolCall;
@@ -23,7 +24,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * refused it when it did.
  */
 #[TypeScript]
-final class ChatTerminalLineData extends JournalData
+final class ChatTerminalLineData extends JournalData implements Contextual
 {
     /**
      * @param  Option<string>  $output  none while the command runs, when it printed nothing, and for a file
@@ -38,6 +39,7 @@ final class ChatTerminalLineData extends JournalData
         public readonly Option $output,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $refusal,
+        public readonly string|null $contextMenu = null,
     ) {}
 
     /**
@@ -63,5 +65,13 @@ final class ChatTerminalLineData extends JournalData
         $output = $process->output->filterNot(static fn (string $printed): bool => $printed === '');
 
         return new self($process->id, ChatTerminalPrompt::Shell, $text, $output, None::create());
+    }
+
+    /**
+     * The line with the mark of its menu in the chat.
+     */
+    public function withContextMenu(string $mark): self
+    {
+        return clone ($this, ['contextMenu' => $mark]);
     }
 }

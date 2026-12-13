@@ -179,4 +179,10 @@ return [
     'message_menu.quote' => 'Quote',
     'message_menu.react' => 'React',
     'message_menu.reply' => 'Reply',
+
+    // ----------[ Terminal Command Menu ]----------
+
+    'terminal_command_menu.collapse' => 'Collapse',
+    'terminal_command_menu.copy_command' => 'Copy command',
+    'terminal_command_menu.expand' => 'Expand',
 ];

@@ -246,6 +246,7 @@ readonly prompt: ChatTerminalPrompt,
 readonly text: string,
 readonly output: string | null,
 readonly refusal: string | null,
+readonly contextMenu: string | null,
 };
 export type ChatTerminalPage = {
 items: ChatTerminalLineData[],

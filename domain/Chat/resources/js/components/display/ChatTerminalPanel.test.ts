@@ -1,7 +1,16 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import ChatTerminalPanel from "./ChatTerminalPanel.vue";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
+
+vi.mock("@inertiajs/vue3", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
+    usePage: () => ({ props: { shell } }),
+    router: { reload: () => undefined, on: () => () => undefined },
+}));
+
+const { default: ChatTerminalPanel } = await import("./ChatTerminalPanel.vue");
+const { menuHosted } = await import("@shared/testing/pageActionHost");
 import type { ChatLayoutData, ChatPanelData, ChatTerminalLineData } from "@generated/types/chat";
 
 const panel: ChatPanelData = {
@@ -9,17 +18,25 @@ const panel: ChatPanelData = {
     emptyNotice: { icon: "term", title: "No commands run yet", text: "Commands show here" },
 };
 const layout = {} as ChatLayoutData;
-const listed: ChatTerminalLineData = { key: "t1", prompt: "$", text: "ls src", output: "A.php", refusal: null };
+const listed: ChatTerminalLineData = {
+    key: "t1",
+    prompt: "$",
+    text: "ls src",
+    output: "A.php",
+    refusal: null,
+    contextMenu: "chat.command/i1:t1",
+};
 const refused: ChatTerminalLineData = {
     key: "t2",
     prompt: "#",
     text: "journal task list",
     output: null,
     refusal: "Not now.",
+    contextMenu: "chat.command/i1:t2",
 };
 
 function terminal(items: ChatTerminalLineData[] | undefined) {
-    return mount(ChatTerminalPanel, { props: { panel, layout, items }, attachTo: document.body });
+    return mount(menuHosted(ChatTerminalPanel), { props: { panel, layout, items }, attachTo: document.body });
 }
 
 describe("ChatTerminalPanel", () => {
@@ -52,7 +69,7 @@ describe("ChatTerminalPanel", () => {
     it("opens a line to what it printed, or to why it was refused, and shuts it again", async () => {
         const view = terminal([listed, refused]);
         await flushPromises();
-        const [first, second] = view.findAll("[data-chat-terminal-line] button");
+        const [first, second] = view.findAll("[data-chat-terminal-line] > button");
 
         await first!.trigger("click");
         await second!.trigger("click");
@@ -72,6 +89,17 @@ describe("ChatTerminalPanel", () => {
 
         expect(view.find("[data-chat-terminal-line]").exists()).toBe(false);
         expect(view.find("[data-chat-terminal-prompt]").exists()).toBe(true);
+        view.unmount();
+    });
+
+    it("marks each line's button with its menu and gives it dots named after its command", () => {
+        const view = terminal([listed]);
+        const button = view.get("[data-chat-terminal-line] button[data-context-menu]");
+
+        expect(button.attributes("data-context-menu")).toMatch(/^instance\//);
+        expect(view.get("[data-chat-terminal-line] [data-item-menu]").attributes("aria-label")).toBe(
+            "More actions for ls src",
+        );
         view.unmount();
     });
 });

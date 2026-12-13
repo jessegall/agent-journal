@@ -28,6 +28,7 @@ use Domain\Chat\Http\Menus\ChangedFileMenu;
 use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Chat\Http\Menus\MarkMenu;
 use Domain\Chat\Http\Menus\MessageMenu;
+use Domain\Chat\Http\Menus\TerminalCommandMenu;
 use Domain\Chat\Http\Pages\ChatActivityPage;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Http\Pages\ChatSubagentsPage;
@@ -211,6 +212,7 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain
             MarkMenu::class,
             FileMenu::class,
             ChangedFileMenu::class,
+            TerminalCommandMenu::class,
         ];
     }
 
