@@ -42,8 +42,8 @@ const window = useTemplateRef<InstanceType<typeof FloatingWindow>>("window");
 
 // ----------[ Composables ]----------
 
-const cardTarget = useMenuTarget(() => ({
-    key: "chat.dock-card",
+const windowTarget = useMenuTarget(() => ({
+    key: "chat.floating-card",
     subject: props.item.key,
     capabilities: [
         provideMenuCapability(dockWindow, { apply }),
@@ -81,7 +81,7 @@ defineExpose({
         :is-at-bottom="isAtBottom"
         :resize-label="RESIZE_LABEL"
         :position="position"
-        :data-context-menu="cardTarget.mark"
+        :data-context-menu="windowTarget.mark"
         data-floating-dock-card
         @update:position="emit('move', $event)"
     >
@@ -89,7 +89,7 @@ defineExpose({
             <template v-if="isAtBottom && switchOptions.length > 1">
                 <Select v-model="chosenKey" :options="switchOptions" data-floating-switch />
             </template>
-            <ItemMenuButton :mark="cardTarget.mark" :subject="item.fromLabel" />
+            <ItemMenuButton :mark="windowTarget.mark" :subject="item.fromLabel" />
             <IconButton
                 icon="chevron-down"
                 size="xs"

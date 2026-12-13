@@ -329,7 +329,7 @@ export type CreateDockItemData = {
 readonly record: string,
 readonly isWaiting: boolean,
 };
-export type DockItemActionsData = {
+export type DockItemActionPair = {
 readonly pin: PageActionData,
 readonly close: PageActionData,
 };

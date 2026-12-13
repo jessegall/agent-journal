@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Menus;
 
-use App\Engine\Records\RecordReference;
 use App\Http\Menus\Contracts\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
@@ -12,12 +11,10 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
-use App\Http\Menus\VisibleRecordReader;
 use Domain\Chat\Data\DockItemData;
 use Domain\Chat\Enums\WindowOperation;
 use Domain\Chat\Http\Menus\Actions\WindowMenuActionData;
 use Domain\Chat\Models\DockItem;
-use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Database\Eloquent\Model;
 use Override;
 use PhpOption\Option;
@@ -30,7 +27,7 @@ final readonly class DockCardMenu implements ContextMenu, LazyMenu
 {
     public const string KEY = 'chat.dock-card';
 
-    public function __construct(private InboxesApi $inboxes, private VisibleRecordReader $records) {}
+    public function __construct(private DockMenuReader $cards) {}
 
     /**
      * {@inheritDoc}
@@ -47,29 +44,7 @@ final readonly class DockCardMenu implements ContextMenu, LazyMenu
     #[Override]
     public function open(MenuRequest $request): Option
     {
-        $item = DockItem::query()->whereKey($request->subject)->option()->filter(fn (DockItem $found): bool => $this->isShown($found, $request));
-
-        return $item->flatMap(fn (DockItem $found): Option => $this->menuIfVisible($found, $request));
-    }
-
-    /**
-     * Whether the card's chat is shown to the viewer.
-     */
-    private function isShown(DockItem $item, MenuRequest $request): bool
-    {
-        return $this->inboxes->shownInboxOf($request->actor, $item->inbox_id)->isDefined();
-    }
-
-    /**
-     * The card's menu, when the viewer can see its record; none otherwise.
-     *
-     * @return Option<MenuData>
-     */
-    private function menuIfVisible(DockItem $item, MenuRequest $request): Option
-    {
-        $record = $this->records->find(RecordReference::fromText($item->record), $request->actor);
-
-        return $record->map(static fn (Model $found): MenuData => self::menuOf($item, $found));
+        return $this->cards->cardOf($request)->map(static fn (array $card): MenuData => self::menuOf(...$card));
     }
 
     /**

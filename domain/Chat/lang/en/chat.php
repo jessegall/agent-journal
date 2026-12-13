@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Floating Card Menu ]----------
+
+    'floating_card_menu.open_chat' => 'Open source chat',
+
     // ----------[ Window Operation ]----------
 
     'window_operation.dock_back' => 'Dock back',
