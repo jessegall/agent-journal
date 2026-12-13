@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use Domain\Core\Actors\ActorsDomain;
@@ -42,12 +43,14 @@ use Domain\Core\Inboxes\Mcp\Tools\UpdateInboxTool;
 use Domain\Core\Inboxes\Mcp\Tools\UpdateMessageTool;
 use Domain\Core\Inboxes\Mcp\Tools\UpdateUploadTool;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Scripting\MessageCreatedTrigger;
+use Domain\Core\Inboxes\Scripting\MessageReadTrigger;
 use Override;
 
 /**
  * The Inboxes domain: inboxes, their members and their messages.
  */
-final readonly class InboxesDomain implements Domain
+final readonly class InboxesDomain implements Domain, ScriptTriggerProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -165,5 +168,14 @@ final readonly class InboxesDomain implements Domain
     public function pages(): array
     {
         return [];
+    }
+
+    #[Override]
+    public function scriptTriggers(): array
+    {
+        return [
+            MessageCreatedTrigger::class,
+            MessageReadTrigger::class,
+        ];
     }
 }

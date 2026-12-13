@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Fixtures\ScriptWords;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Scripting\Contracts\ScriptTrigger;
+use PhpOption\None;
+use PhpOption\Option;
+
+/**
+ * A trigger whose values hold one without its Help and one of a type a script cannot read.
+ */
+final readonly class WeatherTrigger implements ScriptTrigger
+{
+    public static function key(): string
+    {
+        return 'WeatherChanged';
+    }
+
+    public function source(): string
+    {
+        return ShoutNode::class;
+    }
+
+    public function recipients(): array
+    {
+        return [];
+    }
+
+    public function values(): string
+    {
+        return WeatherValues::class;
+    }
+
+    public function valuesFor(object $occurrence, Actor $actor): Option
+    {
+        return None::create();
+    }
+}

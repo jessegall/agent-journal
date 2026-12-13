@@ -6,15 +6,19 @@ namespace Domain\Scripts\Language\Grammar;
 
 use App\Engine\Scripting\ScriptNode;
 use App\Engine\Scripting\ScriptRegistry;
+use Domain\Scripts\Keywords\UseKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\ConditionNode;
+use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
 use Domain\Scripts\Language\Grammar\Parsers\ConditionParser;
 use Domain\Scripts\Language\Grammar\Parsers\HandlerParser;
 use Domain\Scripts\Language\Grammar\Parsers\OperandParser;
 use Domain\Scripts\Language\Grammar\Parsers\StatementParser;
+use Domain\Scripts\Language\Grammar\Parsers\UseParser;
 use Domain\Scripts\Language\Lexing\ScriptLexer;
 use Domain\Scripts\Language\Lexing\ScriptSource;
 use Domain\Scripts\Language\ParsedScript;
+use Domain\Scripts\Language\ScriptNameResolver;
 use Illuminate\Container\Container;
 
 /**
@@ -23,12 +27,9 @@ use Illuminate\Container\Container;
  */
 final readonly class ScriptParser
 {
-    /**
-     * The trigger every hook reaches, whatever its moment.
-     */
-    public const string ANY_HOOK = 'NativeHookObserved';
-
     private HandlerParser $handlers;
+
+    private UseParser $uses;
 
     private StatementParser $statements;
 
@@ -36,22 +37,23 @@ final readonly class ScriptParser
 
     private OperandParser $operands;
 
-    private function __construct(ScriptRegistry $keywords)
+    private function __construct(private ScriptRegistry $registry)
     {
         $this->handlers = new HandlerParser();
-        $this->statements = new StatementParser($keywords);
+        $this->uses = new UseParser();
+        $this->statements = new StatementParser($registry);
         $this->conditions = new ConditionParser();
         $this->operands = new OperandParser();
     }
 
     /**
-     * The parsed script a source text writes, read with the words the enabled domains add to the language.
+     * The parsed script a source text writes, read with the words and triggers the enabled domains add to the language.
      */
     public static function parse(string $text): ParsedScript
     {
-        $keywords = Container::getInstance()->make(ScriptRegistry::class);
+        $registry = Container::getInstance()->make(ScriptRegistry::class);
 
-        return new self($keywords)->script(new ScriptSource($text));
+        return new self($registry)->script(new ScriptSource($text));
     }
 
     /**
@@ -87,22 +89,30 @@ final readonly class ScriptParser
     }
 
     /**
-     * Parses every handler of the script.
+     * Parses every USE and handler of the script, then finds the trigger each handler names.
      */
     private function script(ScriptSource $source): ParsedScript
     {
         $tokens = new ScriptLexer()->lex($source);
         $cursor = new ParseCursor($this, $source, $tokens);
+        $uses = [];
         $handlers = [];
 
         $cursor->skipLineBreaks();
 
         while (! $cursor->isAtEnd()) {
-            $handlers[] = $this->handlers->parse($cursor);
+            if ($cursor->isAt(UseKeyword::words())) {
+                $uses[] = $this->uses->parse($cursor);
+            } else {
+                $handlers[] = $this->handlers->parse($cursor);
+            }
 
             $cursor->skipLineBreaks();
         }
 
-        return new ParsedScript($handlers);
+        $names = new ScriptNameResolver($uses, $this->registry->triggers());
+        $resolved = array_map(static fn (HandlerNode $handler): HandlerNode => $handler->withTrigger($names->triggerOf($handler->triggerName)), $handlers);
+
+        return new ParsedScript($resolved, $names);
     }
 }

@@ -40,13 +40,18 @@ final readonly class StatementParser
     }
 
     /**
-     * The keyword of the word at the cursor, refusing a word no domain adds.
+     * The keyword of the word at the cursor, refusing a word no domain adds and one that stands only at the top of a script.
      */
     private function keywordAt(ParseCursor $cursor): ScriptKeyword
     {
         $refusal = __('scripts.language.grammar.parsers.statement.parse.refuse');
+        $keyword = $this->keywords->keywordOf($cursor->text())->getOrCall(static fn (): never => $cursor->refuse($refusal));
 
-        return $this->keywords->keywordOf($cursor->text())->getOrCall(static fn (): never => $cursor->refuse($refusal));
+        if ($keyword->syntax()->isTopLevel) {
+            $cursor->refuse(__('scripts.language.grammar.parsers.statement.top_level', ['words' => $keyword::words()]));
+        }
+
+        return $keyword;
     }
 
     /**

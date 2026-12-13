@@ -129,13 +129,23 @@ final class ScriptTestCaseData extends JournalData
     }
 
     /**
+     * The type of hook the case's trigger names; none for a name that is no type of hook.
+     *
+     * @return Option<HookType>
+     */
+    public function hookType(): Option
+    {
+        $type = array_find(HookType::cases(), $this->isTrigger(...));
+
+        return Option::fromValue($type);
+    }
+
+    /**
      * The name a provider gives the hook; the trigger itself for one that names no hook.
      */
     private function eventName(): string
     {
-        $type = array_find(HookType::cases(), $this->isTrigger(...));
-
-        return Option::fromValue($type)
+        return $this->hookType()
             ->map(static fn (HookType $type): string => $type->value)
             ->getOrElse($this->trigger);
     }

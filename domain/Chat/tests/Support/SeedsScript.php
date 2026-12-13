@@ -20,7 +20,7 @@ trait SeedsScript
     {
         return $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Review',
-            'source' => "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n",
+            'source' => "ON Journal.Agents.Hooks.PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n",
         ]));
     }
 }

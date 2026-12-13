@@ -20,7 +20,7 @@ final class ReadScriptToolTest extends EngineTestCase
 {
     use SeedsScripts;
 
-    private const string BROKEN = "ON PromptSubmitted\n  NOTHING\nEND\n";
+    private const string BROKEN = "ON Journal.Agents.Hooks.PromptSubmitted\n  NOTHING\nEND\n";
 
     public function test_a_script_is_read_with_its_source_and_the_language(): void
     {

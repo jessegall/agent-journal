@@ -18,7 +18,7 @@ final class CreateScriptTest extends EngineTestCase
     {
         $this->recordEvents();
 
-        $source = "ON PromptSubmitted\n  IF hook.prompt.text == \"review\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
+        $source = "ON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt == \"review\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
 
         $this->actor();
 
@@ -36,7 +36,7 @@ final class CreateScriptTest extends EngineTestCase
     {
         $data = CreateScriptData::from([
             'name' => 'Broken',
-            'source' => "ON PromptSubmitted\n  YIELD \"Read the diff.\"\n",
+            'source' => "ON Journal.Agents.Hooks.PromptSubmitted\n  YIELD \"Read the diff.\"\n",
         ]);
 
         $this->actor();
@@ -53,10 +53,13 @@ final class CreateScriptTest extends EngineTestCase
 
         $unknownData = CreateScriptData::from([
             'name' => 'Dirty',
-            'source' => "ON STOP\n  REQUIRE NOT workspace.dirty\nEND\n",
+            'source' => "ON Journal.Agents.Hooks.StopRequested\n  REQUIRE NOT workspace.dirty\nEND\n",
         ]);
 
-        $runData = CreateScriptData::from(['name' => 'Run', 'source' => "ON STOP\n  RUN tests\nEND\n"]);
+        $runData = CreateScriptData::from([
+            'name' => 'Run',
+            'source' => "ON Journal.Agents.Hooks.StopRequested\n  RUN tests\nEND\n",
+        ]);
 
         $this->assertThrows(fn () => $this->dispatch(new CreateScriptCommand($unknownData)), ValidationException::class);
         $this->assertThrows(fn () => $this->dispatch(new CreateScriptCommand($runData)), ValidationException::class);
@@ -66,7 +69,10 @@ final class CreateScriptTest extends EngineTestCase
     {
         $this->actor();
 
-        $command = new CreateScriptCommand(CreateScriptData::from(['name' => '  ', 'source' => "ON STOP\nEND\n"]));
+        $command = new CreateScriptCommand(CreateScriptData::from([
+            'name' => '  ',
+            'source' => "ON Journal.Agents.Hooks.StopRequested\nEND\n",
+        ]));
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
     }

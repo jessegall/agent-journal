@@ -3,6 +3,18 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Scripting ]----------
+
+    'scripting.message_created_values.inbox_id' => 'The chat it was written in.',
+    'scripting.message_created_values.message_id' => 'The message itself.',
+    'scripting.message_created_values.number' => 'Its place in the chat, from 1.',
+    'scripting.message_created_values.author_id' => 'Who wrote it.',
+    'scripting.message_created_values.body' => 'Its text.',
+    'scripting.message_read_values.inbox_id' => 'The chat it stands in.',
+    'scripting.message_read_values.message_id' => 'The message itself.',
+    'scripting.message_read_values.number' => 'Its place in the chat, from 1.',
+    'scripting.message_read_values.reader_id' => 'Who read it.',
+
     // ----------[ Empty Notice ]----------
 
     'empty_notice.text' => 'An inbox holds the messages between you and your agents.',

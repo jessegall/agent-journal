@@ -35,10 +35,28 @@ final readonly class ScriptEvaluation implements ScriptRun
         $value = $this->objects;
 
         foreach ($path as $name) {
-            $value = is_array($value) && array_key_exists($name, $value) ? $value[$name] : null;
+            $value = self::valueIn($value, $name);
         }
 
         return $value;
+    }
+
+    /**
+     * The value of one name in an array or in an object's public properties; null when it holds none.
+     */
+    private static function valueIn(mixed $holder, string $name): mixed
+    {
+        if (is_array($holder)) {
+            return $holder[$name] ?? null;
+        }
+
+        $hasProperty = is_object($holder) && Reflector::of($holder)->hasProperty($name);
+
+        if ($hasProperty) {
+            return $holder->{$name};
+        }
+
+        return null;
     }
 
     /**

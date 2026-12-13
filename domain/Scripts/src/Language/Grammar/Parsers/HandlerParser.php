@@ -4,70 +4,54 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Parsers;
 
-use App\Engine\States\Enums\HookType;
+use Domain\Scripts\Keywords\OnKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Domain\Scripts\Language\Grammar\ParseCursor;
-use Domain\Scripts\Language\Grammar\ScriptParser;
+use Domain\Scripts\Language\Lexing\ScriptTokenType;
+use PhpOption\None;
 
 /**
- * Parses ON a trigger with its statements and its END.
+ * Parses ON with the name of a trigger, its statements and its END. The script finds the trigger the name stands for
+ * after reading every USE.
  */
 final readonly class HandlerParser
 {
-    /**
-     * The trigger that stands for the moment an agent wants to stop.
-     */
-    private const string STOP = 'STOP';
-
     /**
      * Parses the handler at the cursor.
      */
     public function parse(ParseCursor $cursor): HandlerNode
     {
         $position = $cursor->here();
+        $reason = __('scripts.language.grammar.parsers.handler.begins_with_on');
 
-        $cursor->expect('ON', __('scripts.language.grammar.parsers.handler.begins_with_on'));
+        $cursor->expect(OnKeyword::words(), $reason);
 
-        $isEvent = $cursor->accept('EVENT');
-        $trigger = $this->trigger($cursor, $isEvent);
+        $triggerName = $this->triggerName($cursor, $reason);
         $statements = $cursor->statements();
-        $endLine = $cursor->close('ON', $position);
+        $endLine = $cursor->close(OnKeyword::words(), $position);
 
-        return new HandlerNode($trigger, $isEvent, $statements, $position, $endLine);
+        return new HandlerNode(
+            $triggerName,
+            None::create(),
+            $statements,
+            $position,
+            $endLine,
+            $position->line,
+        );
     }
 
     /**
-     * The trigger the rest of the line names.
+     * The name of the trigger, alone on the rest of the line.
      */
-    private function trigger(ParseCursor $cursor, bool $isEvent): string
+    private function triggerName(ParseCursor $cursor, string $reason): string
     {
-        if ($cursor->isAtLineEnd()) {
-            $cursor->refuse(__('scripts.language.grammar.parsers.handler.begins_with_on'));
+        if (! $cursor->isAtType(ScriptTokenType::Name)) {
+            $cursor->refuse($reason);
         }
 
-        $name = $cursor->takeRestOfLine();
+        $name = $cursor->next()->text;
 
-        if ($isEvent) {
-            return ScriptParser::classOf($name);
-        }
-
-        return $this->hook($cursor, $name);
-    }
-
-    /**
-     * The moment of a hook the name stands for, or the trigger of every hook.
-     */
-    private function hook(ParseCursor $cursor, string $name): string
-    {
-        if ($name === self::STOP) {
-            return HookType::StopRequested->name;
-        }
-
-        $moments = array_column(HookType::cases(), 'name');
-
-        if (! in_array($name, [ScriptParser::ANY_HOOK, ...$moments], true)) {
-            $cursor->refuse(__('scripts.language.grammar.parsers.handler.hook.refuse', ['name' => $name]));
-        }
+        $cursor->expectLineEnd($reason);
 
         return $name;
     }

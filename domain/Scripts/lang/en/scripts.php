@@ -5,6 +5,8 @@ declare(strict_types=1);
 return [
     // ----------[ Keywords ]----------
 
+    'keywords.on_keyword.help' => 'ON trigger, END runs the statements below it each time the trigger happens.',
+    'keywords.use_keyword.help' => 'USE Journal.Agents.Hooks makes the triggers of that group known by their last part.',
     'keywords.if_keyword.help' => 'IF condition, ELSE, END runs the statements below it when the condition holds, and those after ELSE when it does not. They nest four deep.',
     'keywords.yield_keyword.help' => 'YIELD "text" gives the agent a line to read. At a stop it goes on with that line.',
     'keywords.require_keyword.help' => 'REQUIRE condition ends the handler there when the condition does not hold.',
@@ -12,6 +14,15 @@ return [
 
     // ----------[ Language ]----------
 
+    'language.grammar.parsers.statement.top_level' => ':words stands only at the top of a script, outside every handler.',
+    'language.grammar.parsers.use_parser.takes_group' => 'USE takes the name of a group, such as Journal.Agents.Hooks.',
+    'language.guide.trigger_line' => '- :name: :values',
+    'language.script_name_resolver.problem_with.add_use' => ':name is not known here. Add USE :group.',
+    'language.script_name_resolver.problem_with.two_groups' => ':name stands in two groups you use. Write it out in full.',
+    'language.script_name_resolver.problem_with.unknown' => 'No trigger is named :name.',
+    'language.validator.field.refuse' => 'This handler reads its values as :values, not as :path.',
+    'language.validator.field.unknown_value' => ':values has no value :name.',
+    'language.validator.unknown_use' => 'No trigger stands in the group :group.',
     'language.grammar.parsers.syntax_reader.takes_arguments' => 'Expected named values in parentheses.',
     'language.grammar.parsers.syntax_reader.takes_name' => 'Expected a name, such as the name of a command.',
     'language.grammar.parsers.syntax_reader.takes_named_value' => 'A value is written as name: value.',
@@ -27,15 +38,12 @@ return [
     'language.grammar.parsers.condition.parse.refuse' => 'Unexpected :cursor in the condition.',
     'language.grammar.parsers.condition.term.expect' => 'Expected ).',
     'language.grammar.parsers.handler.begins_with_on' => 'A handler begins with ON and a trigger.',
-    'language.grammar.parsers.handler.hook.refuse' => 'Unknown trigger :name.',
     'language.grammar.parsers.operand.literal.refuse' => ':token is not a value or a field.',
     'language.grammar.parsers.operand.parse.refuse' => 'Expected a value or a field.',
     'language.grammar.parsers.statement.parse.refuse' => 'Expected a statement.',
-    'language.guide.text' => "A script holds one or more handlers. A handler starts with ON and ends with END:\n\nON PromptSubmitted\n  IF hook.prompt.text == \"deploy\"\n    YIELD \"Read the rollout checklist first.\"\n  ELSE\n    YIELD \"Say what you are about to change.\"\n  END\nEND\n\nTriggers: a hook by its name, ON EVENT and the class of an event, or NativeHookObserved for every hook.\n\nStatements, one to a line:\n:statements\n\nConditions: == and != compare two values. AND, OR, NOT and parentheses join them. A field alone holds when it has a\nvalue. There is no operator for a part of a text.\n\nFields of a hook: hook.event, hook.tool, hook.prompt.text, hook.shell.command, hook.stop.closingWords and\nhook.stop.isAfterRefusedStop. Fields of an event: event. and the name of one of its values.\n\nA text stands in double quotes. A line that starts with # is a note.\n\nHooks: :hooks.",
+    'language.guide.text' => "A script holds USE lines and handlers. A handler starts with ON and a trigger, and ends with END:\n\nUSE Journal.Agents.Hooks\n\nON PromptSubmitted\n  IF hook.prompt == \"deploy\"\n    YIELD \"Read the rollout checklist first.\"\n  ELSE\n    YIELD \"Say what you are about to change.\"\n  END\nEND\n\nUSE names a group of triggers and makes them known by their last part. Without it a trigger is written out in full, such as Journal.Agents.Hooks.PromptSubmitted.\n\nStatements, one to a line:\n:statements\n\nConditions: == and != compare two values. AND, OR, NOT and parentheses join them. A field alone holds when it has a value. There is no operator for a part of a text.\n\nA hook handler reads the values of its trigger as hook, an event handler as event:\n:triggers\n\nA text stands in double quotes. A line that starts with # is a note.",
     'language.syntax_error' => 'Line :script_line: :reason',
     'language.validator.command.refuse' => 'No command :class exists.',
-    'language.validator.event.refuse' => 'No event :class exists.',
-    'language.validator.field.refuse' => 'A script reads no :path.',
 
     // ----------[ Actions ]----------
 

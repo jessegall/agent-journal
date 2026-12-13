@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Scripts\Language;
 
 use App\Engine\Bus\Command;
+use App\Engine\Scripting\RegisteredTrigger;
 use App\Engine\States\ContextLine;
 use App\Engine\States\StateResponse;
 use Domain\Scripts\Data\ScriptTestCaseData;
 use Domain\Scripts\Data\ScriptTestResultData;
 use Domain\Scripts\Enums\ScriptTestOutcome;
-use Domain\Scripts\Language\Grammar\ScriptParser;
 
 /**
  * Runs a script on the cases of a test. The script runs as it does for an agent, but nothing it gives is carried out.
@@ -68,19 +68,35 @@ final readonly class ScriptTester
      */
     private function givenIn(ParsedScript $script, ScriptTestCaseData $case): array
     {
-        $objects = ['hook' => HookObject::of($case->hookCall())];
         $given = [];
 
-        foreach ([
-            $case->trigger,
-            ScriptParser::ANY_HOOK,
-        ] as $trigger) {
-            foreach ($this->runner->run($script, $trigger, $objects) as $line => $value) {
-                $given[] = [
-                    'line' => $line,
-                    'value' => $value,
+        foreach ($case->hookType() as $hookType) {
+            foreach ($script->triggerOf($hookType) as $trigger) {
+                $given = [
+                    ...$given,
+                    ...$this->givenFor($script, $trigger, $case),
                 ];
             }
+        }
+
+        return $given;
+    }
+
+    /**
+     * Everything the script gives for the case's hook call with the values of the trigger.
+     *
+     * @return list<array{line: int, value: ContextLine|StateResponse|Command}>
+     */
+    private function givenFor(ParsedScript $script, RegisteredTrigger $trigger, ScriptTestCaseData $case): array
+    {
+        $values = $trigger->trigger->values()::from($case->hookCall());
+        $given = [];
+
+        foreach ($this->runner->run($script, $trigger->trigger->source(), ['hook' => $values]) as $line => $value) {
+            $given[] = [
+                'line' => $line,
+                'value' => $value,
+            ];
         }
 
         return $given;

@@ -138,7 +138,7 @@ export function scriptCompletion(vocabulary: ScriptVocabulary) {
         if (matchHook !== null) {
             return {
                 from: context.pos - matchHook[1].length,
-                options: ["EVENT", "STOP", ...Object.keys(vocabulary.hooks ?? {})].map((label) => ({
+                options: Object.keys(vocabulary.hooks ?? {}).map((label) => ({
                     label,
                     type: "keyword",
                 })),

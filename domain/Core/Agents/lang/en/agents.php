@@ -3,6 +3,18 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Scripting ]----------
+
+    'scripting.session_values.event' => 'The name the program gives the hook.',
+    'scripting.prompt_values.event' => 'The name the program gives the hook.',
+    'scripting.prompt_values.prompt' => 'The text the user sent.',
+    'scripting.tool_values.event' => 'The name the program gives the hook.',
+    'scripting.tool_values.tool' => 'The name of the tool, such as Bash.',
+    'scripting.tool_values.command' => 'The shell command the tool runs; empty when it runs none.',
+    'scripting.stop_values.event' => 'The name the program gives the hook.',
+    'scripting.stop_values.closing_words' => 'The last thing the agent wrote before it wanted to stop.',
+    'scripting.stop_values.is_after_refused_stop' => 'Whether a stop was refused just before.',
+
     // ----------[ Account ]----------
 
     'account.agents' => 'Agents on this account',

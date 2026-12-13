@@ -6,27 +6,17 @@ namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Scripting\Contracts\ScriptKeyword;
+use App\Engine\Scripting\RegisteredTrigger;
 use App\Engine\Scripting\ScriptRegistry;
-use App\Engine\States\Enums\HookType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The words of the script language the editor highlights and completes: its keywords and the hook moments a handler
+ * The words of the script language the editor highlights and completes: its keywords and the triggers a handler
  * names after ON.
  */
 #[TypeScript]
 final class ScriptVocabularyData extends JournalData
 {
-    /**
-     * The words of a handler the parser reads before its statements.
-     */
-    private const array HANDLER_WORDS = [
-        'ON',
-        'EVENT',
-        'STOP',
-        'END',
-    ];
-
     /**
      * @param  list<string>  $keywords
      * @param  list<string>  $hooks
@@ -41,9 +31,10 @@ final class ScriptVocabularyData extends JournalData
      */
     public static function ofLanguage(ScriptRegistry $registry): self
     {
-        $hooks = array_map(self::nameOf(...), HookType::cases());
+        $triggerNames = array_map(self::namesOf(...), $registry->triggers());
+        $hooks = array_merge([], ...$triggerNames);
         $keywordWords = array_map(self::wordsOf(...), $registry->keywords());
-        $words = array_merge(self::HANDLER_WORDS, ...$keywordWords);
+        $words = array_merge([], ...$keywordWords);
         $distinctWords = array_unique($words);
         $keywords = array_values($distinctWords);
 
@@ -64,10 +55,15 @@ final class ScriptVocabularyData extends JournalData
     }
 
     /**
-     * The name a script gives a hook moment.
+     * The names a script may give a trigger after ON: its last part and its full name.
+     *
+     * @return list<string>
      */
-    private static function nameOf(HookType $hookType): string
+    private static function namesOf(RegisteredTrigger $registered): array
     {
-        return $hookType->name;
+        return [
+            $registered->trigger::key(),
+            $registered->name(),
+        ];
     }
 }

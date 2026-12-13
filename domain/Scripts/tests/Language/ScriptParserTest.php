@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Language;
 
+use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Language\Grammar\Nodes\AndNode;
@@ -16,6 +17,8 @@ use Domain\Scripts\Language\ScriptSyntaxError;
 use Domain\Scripts\Language\ScriptValidator;
 use Domain\Scripts\Nodes\DispatchNode;
 use Domain\Scripts\Nodes\IfNode;
+use Override;
+use Tests\Engine\Fixtures\EchoWordsDomain;
 
 #[Tests(ScriptParser::class)]
 final class ScriptParserTest extends EngineTestCase
@@ -38,7 +41,8 @@ final class ScriptParserTest extends EngineTestCase
     {
         $source = <<<'SCRIPT'
             # A comment.
-            ON EVENT Domain.Core.Inboxes.Events.MessageCreated
+            USE Journal.Inboxes.Events
+            ON MessageCreated
               IF event.inboxId == "handover" AND NOT (event.number == 1 OR event.number == 2)
                 DISPATCH Domain.Core.Inboxes.Commands.CreateMessage.CreateMessageCommand(inboxId: event.inboxId, body: "Seen, thanks.")
               ELSE
@@ -50,8 +54,9 @@ final class ScriptParserTest extends EngineTestCase
         $handler = ScriptParser::parse($source)->handlers[0];
         $branch = $handler->statements[0];
 
-        $this->assertTrue($handler->isEvent);
-        $this->assertSame('Domain\Core\Inboxes\Events\MessageCreated', $handler->trigger);
+        $this->assertSame('MessageCreated', $handler->triggerName);
+        $this->assertSame('Journal.Inboxes.Events.MessageCreated', $handler->trigger->get()->name());
+        $this->assertSame('event', $handler->trigger->get()->valuesName());
         $this->assertInstanceOf(IfNode::class, $branch);
         $this->assertInstanceOf(DispatchNode::class, $branch->children[0]);
         $this->assertSame(['inboxId', 'body'], array_column($branch->children[0]->arguments, 'name'));
@@ -75,12 +80,12 @@ final class ScriptParserTest extends EngineTestCase
         $this->assertSame(-1.5, $this->conditionOf('-1.5')->value);
         $this->assertTrue($this->conditionOf('true')->value);
         $this->assertNull($this->conditionOf('null')->value);
-        $this->assertSame(['hook', 'prompt', 'text'], $this->conditionOf('hook.prompt.text')->path);
+        $this->assertSame(['hook', 'prompt'], $this->conditionOf('hook.prompt')->path);
     }
 
     public function test_the_values_of_a_command_stand_on_several_lines(): void
     {
-        $source = "ON STOP\n  DISPATCH Some.Command(\n    title: \"One, two\",\n    count: 2,\n  )\nEND";
+        $source = "ON Journal.Agents.Hooks.StopRequested\n  DISPATCH Some.Command(\n    title: \"One, two\",\n    count: 2,\n  )\nEND";
         $handler = ScriptParser::parse($source)->handlers[0];
         $dispatch = $handler->statements[0];
 
@@ -92,24 +97,61 @@ final class ScriptParserTest extends EngineTestCase
 
     public function test_the_validator_gives_every_problem_with_its_line(): void
     {
-        $source = "ON EVENT No.Such.Event\n  IF task.id\n  END\n  DISPATCH No.Command()\nEND";
+        $source = "ON Journal.Agents.Hooks.StopRequested\n  IF task.id\n  END\n  DISPATCH No.Command()\n  IF hook.nothing\n  END\nEND\nON No.Such.Trigger\nEND";
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
 
-        $this->assertSame([1, 2, 4], array_column($problems, 'scriptLine'));
+        $this->assertSame([2, 4, 5, 8], array_column($problems, 'scriptLine'));
+    }
+
+    public function test_a_trigger_is_found_by_its_short_name_once_a_use_names_its_group(): void
+    {
+        $short = ScriptParser::parse("USE Journal.Agents.Hooks\nON ToolRequested\n  IF hook.command\n  END\nEND");
+        $full = ScriptParser::parse("ON Journal.Agents.Hooks.ToolRequested\nEND");
+
+        $this->assertSame([], ScriptValidator::problemsOf($short));
+        $this->assertSame([], ScriptValidator::problemsOf($full));
+        $this->assertSame(HookType::ToolRequested, $short->handlers[0]->trigger->get()->trigger->source());
+    }
+
+    public function test_a_short_name_without_its_use_says_which_use_to_add(): void
+    {
+        $problems = ScriptValidator::problemsOf(ScriptParser::parse("ON MessageCreated\nEND"));
+        $expected = __('scripts.language.script_name_resolver.problem_with.add_use', [
+            'name' => 'MessageCreated',
+            'group' => 'Journal.Inboxes.Events',
+        ]);
+
+        $this->assertSame([$expected], array_column($problems, 'reason'));
+    }
+
+    public function test_a_short_name_two_used_groups_share_is_written_out(): void
+    {
+        $source = "USE Journal.Inboxes.Events\nUSE Journal.EchoWords.Events\nON MessageCreated\nEND";
+        $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
+        $expected = __('scripts.language.script_name_resolver.problem_with.two_groups', ['name' => 'MessageCreated']);
+
+        $this->assertSame([$expected], array_column($problems, 'reason'));
+    }
+
+    public function test_on_and_use_stand_only_at_the_top_of_a_script(): void
+    {
+        $this->expectException(ScriptSyntaxError::class);
+
+        ScriptParser::parse("ON Journal.Agents.Hooks.StopRequested\n  USE Journal.Agents.Hooks\nEND");
     }
 
     public function test_the_classic_mistakes_are_refused_with_their_line(): void
     {
         $mistakes = [
-            1 => "ON PromptSubmitted\n  YIELD \"No end.\"\n",
-            2 => "\nON Nowhere\nEND\n",
+            1 => "ON Journal.Agents.Hooks.PromptSubmitted\n  YIELD \"No end.\"\n",
+            2 => "\nON\nEND\n",
             3 => "\n\nELSE\n",
             4 => "\n\nON STOP\n  YIELD unquoted\nEND\n",
             5 => "\n\n\nON STOP\n  REQUIRE hook.tool ==\nEND\n",
-            6 => "ON STOP\n  IF a\n IF b\n IF c\n IF d\n IF e\n END\n END\n END\n END\n END\nEND\n",
-            7 => "ON STOP\n\n\n\n\n\n  REQUIRE (a == 1\nEND\n",
-            8 => "ON STOP\n\n\n\n\n\n\n  DISPATCH Some.Command(title)\nEND\n",
-            9 => "ON STOP\n\n\n\n\n\n\n\n  YIELD \"Done.\" # note\nEND\n",
+            6 => "ON Journal.Agents.Hooks.StopRequested\n  IF a\n IF b\n IF c\n IF d\n IF e\n END\n END\n END\n END\n END\nEND\n",
+            7 => "ON Journal.Agents.Hooks.StopRequested\n\n\n\n\n\n  REQUIRE (a == 1\nEND\n",
+            8 => "ON Journal.Agents.Hooks.StopRequested\n\n\n\n\n\n\n  DISPATCH Some.Command(title)\nEND\n",
+            9 => "ON Journal.Agents.Hooks.StopRequested\n\n\n\n\n\n\n\n  YIELD \"Done.\" # note\nEND\n",
         ];
 
         $this->assertSame(array_keys($mistakes), array_values(array_map($this->refusedLineOf(...), $mistakes)));
@@ -134,10 +176,21 @@ final class ScriptParserTest extends EngineTestCase
      */
     private function conditionOf(string $text): ConditionNode
     {
-        $statement = ScriptParser::parse("ON STOP\n  IF {$text}\n  END\nEND")->handlers[0]->statements[0];
+        $statement = ScriptParser::parse("ON Journal.Agents.Hooks.StopRequested\n  IF {$text}\n  END\nEND")->handlers[0]->statements[0];
 
         $this->assertInstanceOf(IfNode::class, $statement);
 
         return $statement->condition;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function extraDomains(): array
+    {
+        return [
+            EchoWordsDomain::class,
+        ];
     }
 }

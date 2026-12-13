@@ -27,9 +27,9 @@ final class ScriptCompilationPageTest extends EngineTestCase
             ->where('frame.slotComponent.path', 'components/reader/ScriptReader')
             ->where('reader.title', 'Review')
             ->where('reader.meta', 'Script')
-            ->where('script.source', "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n")
-            ->where('vocabulary.keywords.0', 'ON')
-            ->where('vocabulary.hooks.1', 'PromptSubmitted'));
+            ->where('script.source', "ON Journal.Agents.Hooks.PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n")
+            ->where('vocabulary.keywords.0', 'USE')
+            ->where('vocabulary.hooks.3', 'Journal.Agents.Hooks.PromptSubmitted'));
     }
 
     public function test_the_editor_offers_the_words_every_enabled_domain_adds(): void
@@ -49,7 +49,7 @@ final class ScriptCompilationPageTest extends EngineTestCase
         $this->get("/scripts/{$script->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('compilation.problems', 0)
             ->has('compilation.flows', 1)
-            ->where('compilation.flows.0.trigger', 'PromptSubmitted')
+            ->where('compilation.flows.0.trigger', 'Journal.Agents.Hooks.PromptSubmitted')
             ->where('compilation.flows.0.line', 1)
             ->where('compilation.flows.0.endLine', 3)
             ->where('compilation.flows.0.steps.0.keyword', 'YIELD')
@@ -74,7 +74,7 @@ final class ScriptCompilationPageTest extends EngineTestCase
     {
         $script = $this->script();
 
-        $this->post("/scripts/{$script->id}", ['workingCopy' => "ON PromptSubmitted\n  NOTHING\nEND\n"]);
+        $this->post("/scripts/{$script->id}", ['workingCopy' => "ON Journal.Agents.Hooks.PromptSubmitted\n  NOTHING\nEND\n"]);
 
         $this->get("/scripts/{$script->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('compilation.problems', 1)
@@ -100,7 +100,7 @@ final class ScriptCompilationPageTest extends EngineTestCase
 
         return $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Review',
-            'source' => "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n",
+            'source' => "ON Journal.Agents.Hooks.PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n",
         ]));
     }
 

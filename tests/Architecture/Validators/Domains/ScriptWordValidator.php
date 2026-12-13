@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use App\Engine\Data\JournalDto;
+use App\Engine\Reflection\ReflectedProperty;
+use App\Engine\Scripting\Attributes\Help;
 use App\Engine\Scripting\Contracts\ScriptKeyword;
+use App\Engine\Scripting\Contracts\ScriptTrigger;
 use Override;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Identifier;
@@ -20,9 +24,8 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Every class that fills a script contract with a provider, such as a keyword, is named by the provider of exactly one
- * domain, and no word of a keyword is written as a text outside the keyword's own class. A contract counts when the
- * engine's scripting contracts hold an interface of its name with Provider after it.
+ * Every class of a script contract that has a Provider is named by exactly one domain, a keyword's words stand only in
+ * its class, and every value a trigger gives a script has its Help and a type a script can read.
  *
  * @phpstan-type Fact array{type: string, class: string, value: string, where: string}
  *
@@ -44,6 +47,17 @@ final readonly class ScriptWordValidator extends CodeValidator
      * A text that could be a word of the language: capital letters, words split by one space.
      */
     private const string WORD_TEXT = '/^[A-Z]+( [A-Z]+)*$/';
+
+    /**
+     * The types of value a script reads as they are.
+     */
+    private const array READABLE_TYPES = [
+        'string',
+        'int',
+        'float',
+        'bool',
+        'array',
+    ];
 
     // ----------[ Rule ]----------
 
@@ -98,6 +112,7 @@ final readonly class ScriptWordValidator extends CodeValidator
         return [
             ...self::namingFindings($byType['filled'], $byType['named']),
             ...self::wordFindings($byType['words'], $byType['text']),
+            ...self::valueFindings($byType['helpless'], $byType['unreadable']),
         ];
     }
 
@@ -124,7 +139,7 @@ final readonly class ScriptWordValidator extends CodeValidator
         $where = self::whereOf($file);
         $reflector = $file->reflectorOf($name);
 
-        if ($reflector->isEmpty()) {
+        if ($reflector->isEmpty() || $class->isAbstract()) {
             return self::textsOf($class, $name, $where);
         }
 
@@ -163,16 +178,19 @@ final readonly class ScriptWordValidator extends CodeValidator
 
         $filled = self::fact('filled', $name, $interface, $name);
 
-        if ($interface !== ScriptKeyword::class) {
-            return [
+        return match ($interface) {
+            ScriptKeyword::class => [
                 $filled,
-            ];
-        }
-
-        return [
-            $filled,
-            ...self::wordsOf($class, $name),
-        ];
+                ...self::wordsOf($class, $name),
+            ],
+            ScriptTrigger::class => [
+                $filled,
+                ...self::valueFaultsOf($file, $class, $name),
+            ],
+            default => [
+                $filled,
+            ],
+        };
     }
 
     /**
@@ -256,6 +274,65 @@ final readonly class ScriptWordValidator extends CodeValidator
     }
 
     /**
+     * The values of a trigger a script cannot read: a property without its Help, or of a type a script has no use for.
+     *
+     * @return list<Fact>
+     */
+    private static function valueFaultsOf(ParsedFile $file, Class_ $class, string $name): array
+    {
+        $faults = [];
+
+        foreach (self::classesReturnedBy($class->getMethod('values')) as $values) {
+            $properties = $file->reflectorOf($values)->map(static fn ($reflector): array => $reflector->properties())->getOrElse([]);
+
+            foreach ($properties as $property) {
+                $faults = [
+                    ...$faults,
+                    ...self::faultsOfValue($file, $values, $property, $name),
+                ];
+            }
+        }
+
+        return $faults;
+    }
+
+    /**
+     * What keeps a script from reading one value.
+     *
+     * @return list<Fact>
+     */
+    private static function faultsOfValue(ParsedFile $file, string $values, ReflectedProperty $property, string $trigger): array
+    {
+        $faults = [];
+        $where = class_basename($values)."::\${$property->name()}";
+        $type = $property->namedType()->getOrElse('mixed');
+
+        if (! $property->isMarkedWith(Help::class)) {
+            $faults[] = self::fact('helpless', $values, $where, $trigger);
+        }
+
+        if (! self::isReadableType($file, $type)) {
+            $faults[] = self::fact('unreadable', $values, $where, $type);
+        }
+
+        return $faults;
+    }
+
+    /**
+     * Whether a script can read a value of the type: a text, a number, yes or no, a list, an enum or a class of values.
+     */
+    private static function isReadableType(ParsedFile $file, string $type): bool
+    {
+        if (in_array($type, self::READABLE_TYPES, true)) {
+            return true;
+        }
+
+        $reflector = $file->reflectorOf($type);
+
+        return $reflector->isDefined() && ($reflector->get()->isEnum() || $reflector->get()->isSubclassOf(JournalDto::class));
+    }
+
+    /**
      * The texts the class writes that could be words of the language, each with its line.
      *
      * @return list<Fact>
@@ -294,7 +371,7 @@ final readonly class ScriptWordValidator extends CodeValidator
      * The facts by their type.
      *
      * @param  list<Fact>  $facts
-     * @return array{filled: list<Fact>, named: list<Fact>, words: list<Fact>, text: list<Fact>}
+     * @return array{filled: list<Fact>, named: list<Fact>, words: list<Fact>, text: list<Fact>, helpless: list<Fact>, unreadable: list<Fact>}
      */
     private static function byType(array $facts): array
     {
@@ -303,6 +380,8 @@ final readonly class ScriptWordValidator extends CodeValidator
             'named' => self::ofType($facts, 'named'),
             'words' => self::ofType($facts, 'words'),
             'text' => self::ofType($facts, 'text'),
+            'helpless' => self::ofType($facts, 'helpless'),
+            'unreadable' => self::ofType($facts, 'unreadable'),
         ];
     }
 
@@ -393,6 +472,23 @@ final readonly class ScriptWordValidator extends CodeValidator
     }
 
     /**
+     * A finding for each value of a trigger without its Help or of a type a script cannot read, each once.
+     *
+     * @param  list<Fact>  $helpless
+     * @param  list<Fact>  $unreadable
+     * @return list<string>
+     */
+    private static function valueFindings(array $helpless, array $unreadable): array
+    {
+        $findings = [
+            ...array_map(static fn (array $fact): string => "{$fact['value']} has no Help: say what it holds with #[Help]", $helpless),
+            ...array_map(static fn (array $fact): string => "{$fact['value']} is a {$fact['where']}: give a script a text, a number, yes or no, a list, an enum or a class of values", $unreadable),
+        ];
+
+        return array_values(array_unique($findings));
+    }
+
+    /**
      * The file's path from the project root.
      */
     private static function whereOf(ParsedFile $file): string
@@ -418,7 +514,7 @@ final readonly class ScriptWordValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a keyword no domain names, one two domains name, and a word written outside its keyword are found',
+                        'a keyword no domain names, one two domains name, a word written outside its keyword and values a script cannot read are found',
                         [
                             'tests/Fixtures/ScriptWords',
                         ],
@@ -426,6 +522,8 @@ final readonly class ScriptWordValidator extends CodeValidator
                             'Tests\\Fixtures\\ScriptWords\\LooseKeyword fills ScriptKeyword, but no domain names it: name it in the provider method of its domain class',
                             'Tests\\Fixtures\\ScriptWords\\SharedKeyword is named by Tests\\Fixtures\\ScriptWords\\GardenDomain and Tests\\Fixtures\\ScriptWords\\OrchardDomain: name it in one domain class',
                             'tests/Fixtures/ScriptWords/WordParser.php:17 writes SHOUT outside ShoutKeyword: read it from ShoutKeyword::words()',
+                            'WeatherValues::$rain has no Help: say what it holds with #[Help]',
+                            'WeatherValues::$at is a DateTimeImmutable: give a script a text, a number, yes or no, a list, an enum or a class of values',
                         ],
                     ),
                 ];

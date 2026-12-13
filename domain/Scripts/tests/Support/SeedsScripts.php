@@ -19,13 +19,13 @@ trait SeedsScripts
     private const string GREETING = 'Read the diff.';
 
     private const string SOURCE = <<<'SCRIPT'
-        ON PromptSubmitted
+        ON Journal.Agents.Hooks.PromptSubmitted
           YIELD "Read the diff."
         END
 
-        ON StopRequested
-          REQUIRE hook.stop.closingWords == "done"
-          DISPATCH Domain.Tasks.Commands.CreateTask.CreateTaskCommand(title: hook.stop.closingWords, brief: "")
+        ON Journal.Agents.Hooks.StopRequested
+          REQUIRE hook.closingWords == "done"
+          DISPATCH Domain.Tasks.Commands.CreateTask.CreateTaskCommand(title: hook.closingWords, brief: "")
         END
         SCRIPT;
 

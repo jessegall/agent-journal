@@ -21,7 +21,9 @@ use Domain\Scripts\Http\Pages\ScriptFlowPage;
 use Domain\Scripts\Http\Pages\ScriptTestPage;
 use Domain\Scripts\Keywords\DispatchKeyword;
 use Domain\Scripts\Keywords\IfKeyword;
+use Domain\Scripts\Keywords\OnKeyword;
 use Domain\Scripts\Keywords\RequireKeyword;
+use Domain\Scripts\Keywords\UseKeyword;
 use Domain\Scripts\Keywords\YieldKeyword;
 use Domain\Scripts\Mcp\Tools\CreateScriptTestRunTool;
 use Domain\Scripts\Mcp\Tools\CreateScriptTool;
@@ -144,6 +146,8 @@ final readonly class ScriptsDomain implements Domain, ScriptKeywordProvider
     public function scriptKeywords(): array
     {
         return [
+            UseKeyword::class,
+            OnKeyword::class,
             IfKeyword::class,
             YieldKeyword::class,
             RequireKeyword::class,

@@ -18,7 +18,7 @@ final class CreateScriptToolTest extends EngineTestCase
 
         JournalServer::tool(CreateScriptTool::class, [
             'name' => 'Review',
-            'source' => "ON STOP\n  YIELD \"Stop.\"\nEND\n",
+            'source' => "ON Journal.Agents.Hooks.StopRequested\n  YIELD \"Stop.\"\nEND\n",
         ])->assertHasNoErrors();
 
         $this->assertDatabaseHas('scripts', ['name' => 'Review']);

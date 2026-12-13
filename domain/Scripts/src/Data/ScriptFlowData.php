@@ -32,7 +32,7 @@ final class ScriptFlowData extends JournalData
     public static function fromHandler(HandlerNode $handler): self
     {
         return self::from([
-            'trigger' => $handler->trigger,
+            'trigger' => $handler->triggerName,
             'line' => $handler->position->line,
             'endLine' => $handler->endLine,
             'steps' => $handler->statements,

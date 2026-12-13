@@ -15,7 +15,7 @@ final class ScriptLanguageGuideTest extends EngineTestCase
 {
     public function test_the_example_in_the_guide_is_a_script_that_runs(): void
     {
-        $matched = preg_match('/^ON .*?^END$/ms', ScriptLanguageGuide::text(), $example);
+        $matched = preg_match('/^USE .*?^END$/ms', ScriptLanguageGuide::text(), $example);
 
         $parsed = ScriptParser::parse($example[0]);
 
