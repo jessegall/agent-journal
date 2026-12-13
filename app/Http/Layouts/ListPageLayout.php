@@ -347,14 +347,9 @@ abstract class ListPageLayout extends PageObject
      */
     private function itemWithActionsOf(Model $record): ListPageItemData
     {
-        $item = $this->itemOf($record);
         $mark = RecordMenu::markOf($record);
 
-        if ($mark !== null) {
-            return $item->withContextMenu($mark);
-        }
-
-        return $item;
+        return $this->itemOf($record)->withContextMenu($mark);
     }
 
     /**

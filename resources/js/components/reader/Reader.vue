@@ -29,14 +29,14 @@ defineProps<{
                 <template v-if="back">
                     <IconButton icon="back" :label="back.label" :href="back.href" data-reader-back />
                 </template>
-                <div class="min-w-0 flex-1">
+                <div class="min-w-40 flex-1">
                     <h2 class="truncate text-title font-semibold text-text">{{ title }}</h2>
                     <template v-if="abstract">
                         <p class="mt-1 text-body text-text-2">{{ abstract }}</p>
                     </template>
                 </div>
                 <template v-if="$slots.actions">
-                    <div class="flex flex-none items-center gap-2"><slot name="actions" /></div>
+                    <div class="flex min-w-0 flex-wrap items-center justify-end gap-2"><slot name="actions" /></div>
                 </template>
             </div>
         </header>

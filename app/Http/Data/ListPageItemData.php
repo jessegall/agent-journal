@@ -58,9 +58,9 @@ class ListPageItemData extends JournalData implements Contextual
     }
 
     /**
-     * The item with the mark of its menu.
+     * The item with the mark of its menu; none for a record no menu opens on.
      */
-    public function withContextMenu(string $mark): static
+    public function withContextMenu(string|null $mark = null): static
     {
         return clone ($this, ['contextMenu' => $mark]);
     }

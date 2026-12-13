@@ -126,7 +126,7 @@ final class ArchitectureTest extends TestCase
      *
      * @param  class-string<CodeValidator<mixed>>  $validator
      */
-    private function assertToolFixes(FixtureCase $case, string $validator, RefactorTool|null $tool): void
+    private function assertToolFixes(FixtureCase $case, string $validator, RefactorTool|null $tool = null): void
     {
         if ($tool === null || $case->leftAfterTool === null) {
             return;

@@ -11,6 +11,7 @@ const visit = vi.fn();
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     useProp: () => ({ value: { value: null } }),
+    usePage: () => ({ props: {} }),
     router: { visit: (...visited: unknown[]) => visit(...visited), on: () => () => undefined },
 }));
 

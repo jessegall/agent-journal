@@ -181,7 +181,6 @@ return [
     'frontend.list.box.choose_the_active_item' => 'Choose the active item',
     'frontend.list.box.menus_and_lists' => 'Menus and lists',
     'frontend.list.box.move_between_items' => 'Move between items',
-    'frontend.list.item_menu_button.more_actions' => 'More actions',
     'frontend.list.page_views.views' => 'Views',
     'frontend.list.pager.first' => 'First',
     'frontend.list.pager.last' => 'Last',

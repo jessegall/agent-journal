@@ -1,34 +1,58 @@
 <script setup lang="ts">
+import { usePage } from "@inertiajs/vue3";
+import { computed } from "vue";
 import IconButton from "@components/button/IconButton.vue";
-import { translate } from "@shared/translate";
+import type { MenuData, ShellData } from "@/generated/types/core";
+import { useMenuHost } from "@shared/useContextMenu";
 
 /**
- * The visible way into an item's context menu: a vertical ellipsis that opens, below itself, the menu a right click on
- * the item opens, by sending the same contextmenu event.
+ * The visible way into a record's menu: a vertical ellipsis named after the record that opens, below itself, the menu
+ * of its mark; a menu the page holds already opens at once.
  */
+
+// ----------[ Setup ]----------
+
+const props = withDefaults(
+    defineProps<{
+        mark: string;
+        subject: string;
+        menu?: MenuData | null;
+    }>(),
+    {
+        menu: null,
+    },
+);
+
+// ----------[ Composables ]----------
+
+const host = useMenuHost();
+const page = usePage<{ shell?: ShellData }>();
+
+// ----------[ Computed ]----------
+
+const label = computed(() => page.props.shell?.menu.moreActionsFor.replace(":subject", props.subject) ?? props.subject);
 
 // ----------[ Methods ]----------
 
 function openMenu(event: MouseEvent): void {
     const button = event.currentTarget as HTMLElement;
     const bounds = button.getBoundingClientRect();
-    const opening = new MouseEvent("contextmenu", {
-        bubbles: true,
-        cancelable: true,
-        clientX: bounds.left,
-        clientY: bounds.bottom,
-    });
 
-    button.dispatchEvent(opening);
+    host.open(
+        { mark: props.mark, element: button, opener: button },
+        { left: bounds.left, top: bounds.bottom },
+        props.menu,
+    );
 }
 </script>
 
 <template>
     <IconButton
         icon="dots-vertical"
-        :label="translate('core.frontend.list.item_menu_button.more_actions')"
+        :label="label"
         haspopup="menu"
         :tooltip="false"
+        :data-context-menu="mark"
         data-item-menu
         @click.prevent.stop="openMenu"
     />

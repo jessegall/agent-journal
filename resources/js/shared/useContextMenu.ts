@@ -26,8 +26,11 @@ export type ContextMenuStatus = "loading" | "ready" | "unavailable" | "failed";
 /** The element a menu opens on, its mark, and the element focus goes back to when it closes. */
 export type MenuTarget = { mark: string; element: HTMLElement; opener: HTMLElement };
 
-/** The menu open now: its target, the key and subject its mark names, and what the target's component binds. */
-type OpenMenu = { opening: string; target: MenuTarget; binding: MenuBinding };
+/** Where on the screen a menu opens. */
+export type MenuPoint = { left: number; top: number };
+
+/** The menu open now: its target and where it opens, and what the target's component binds. */
+type OpenMenu = { opening: string; target: MenuTarget; point: MenuPoint; binding: MenuBinding };
 
 const INSTANCE = "instance/";
 const MARKED = "[data-context-menu]";
@@ -142,11 +145,16 @@ export function createMenuHost() {
         return new MenuBinding(bound ?? splitMark(mark));
     }
 
-    function open(target: MenuTarget): void {
+    /** Opens the target's menu at the point: a menu the page holds already shows at once, any other is read. */
+    function open(target: MenuTarget, point: MenuPoint, ready: MenuData | null = null): void {
         const binding = bindingOf(target.mark);
 
-        opened.value = { opening: `o-${Date.now()}-${++openings}`, target, binding };
-        read();
+        opened.value = { opening: `o-${Date.now()}-${++openings}`, target, point, binding };
+
+        if (ready === null) return read();
+
+        menu.value = ready;
+        status.value = "ready";
     }
 
     function read(): void {

@@ -545,7 +545,7 @@ final readonly class ComponentDrafter
      * @param  VueElement|VueText|null  $next  what follows it in the first place
      * @return ComponentDraft|null
      */
-    private function withNode(array $nodes, ComponentDraft $draft, VueElement|VueText|null $next): ComponentDraft|null
+    private function withNode(array $nodes, ComponentDraft $draft, VueElement|VueText|null $next = null): ComponentDraft|null
     {
         $elements = array_values(array_filter($nodes, static fn (VueElement|VueText $node): bool => $node instanceof VueElement));
         $texts = array_values(array_filter($nodes, static fn (VueElement|VueText $node): bool => $node instanceof VueText));
@@ -568,7 +568,7 @@ final readonly class ComponentDrafter
      * @param  VueElement|VueText|null  $next  what follows it in the first place
      * @return ComponentDraft|null
      */
-    private function withNamedInner(array $elements, ComponentDraft $draft, VueElement|VueText|null $next): ComponentDraft|null
+    private function withNamedInner(array $elements, ComponentDraft $draft, VueElement|VueText|null $next = null): ComponentDraft|null
     {
         $known = count($draft->values);
         $drafted = $this->withInner($elements, $draft);

@@ -231,7 +231,7 @@ final readonly class PhpTextReader
     /**
      * Whether the text is the message of an exception that is no refusal.
      */
-    private function isDeveloperError(Node $holder, Node|null $call): bool
+    private function isDeveloperError(Node $holder, Node|null $call = null): bool
     {
         if (! $call instanceof Expr\New_ || ! $call->class instanceof Name) {
             return false;
@@ -414,7 +414,7 @@ final readonly class PhpTextReader
     /**
      * The full name of the class around the node.
      */
-    public static function classAround(Node|null $node): string
+    public static function classAround(Node|null $node = null): string
     {
         while ($node !== null && ! ($node instanceof Stmt\ClassLike && $node->namespacedName !== null)) {
             $node = $node->getAttribute('parent');

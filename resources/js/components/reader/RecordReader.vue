@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import HeaderActions from "@components/reader/HeaderActions.vue";
+import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import Reader from "@components/reader/Reader.vue";
 import { hasFactsIn } from "@components/reader/readerFacts";
 import RecordContent from "@components/reader/RecordContent.vue";
@@ -61,11 +62,14 @@ function leadingActionOf(menu: MenuData | null): PageActionData | undefined {
             <template v-if="reader.meta && !fills" #meta>
                 <span class="font-mono tabular-nums" data-reader-meta>{{ reader.meta }}</span>
             </template>
-            <template v-if="hasActions || $slots.actions" #actions>
+            <template v-if="hasActions || reader.contextMenu || $slots.actions" #actions>
                 <template v-if="hasActions">
                     <HeaderActions :actions="actions" />
                 </template>
                 <slot name="actions" />
+                <template v-if="reader.contextMenu">
+                    <ItemMenuButton :mark="reader.contextMenu" :subject="reader.title" :menu="reader.menu" />
+                </template>
             </template>
             <template v-if="hasContent">
                 <RecordContent :reader="reader" />

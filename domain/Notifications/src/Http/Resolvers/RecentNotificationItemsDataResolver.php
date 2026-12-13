@@ -6,6 +6,7 @@ namespace Domain\Notifications\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\Data\ListPageItemData;
+use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Notifications\Models\Notification;
 use Override;
@@ -35,6 +36,16 @@ final readonly class RecentNotificationItemsDataResolver implements PageResolver
         $actorId = $this->current->actor()->getKey();
         $newest = Notification::query()->addressedTo($actorId)->newestNumberFirst()->limit(self::SHOWN_LIMIT)->get();
 
-        return $newest->map->toListItem()->values()->all();
+        return $newest->map(self::itemOf(...))->values()->all();
+    }
+
+    /**
+     * The notification as an item of the list, with the mark of its menu.
+     */
+    private static function itemOf(Notification $notification): ListPageItemData
+    {
+        $mark = RecordMenu::markOf($notification);
+
+        return $notification->toListItem()->withContextMenu($mark);
     }
 }

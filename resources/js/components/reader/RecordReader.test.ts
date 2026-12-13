@@ -2,11 +2,13 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { hosted } from "@shared/testing/pageActionHost";
+import { shell } from "@shared/testing/shellTesting";
 import type { PageMenuActionData } from "@/generated/types/core";
 
 vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
     useProp: () => ({ value: { value: null } }),
+    usePage: () => ({ props: { shell } }),
 }));
 
 const { default: RecordReader } = await import("@components/reader/RecordReader.vue");

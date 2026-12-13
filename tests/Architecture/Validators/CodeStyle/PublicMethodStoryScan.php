@@ -460,7 +460,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
             $ternary->else,
         ];
 
-        return array_all($choices, static fn (Node|null $choice): bool => $choice instanceof CallLike && ! TranslationCall::is($choice));
+        return array_all($choices, static fn (Node|null $choice = null): bool => $choice instanceof CallLike && ! TranslationCall::is($choice));
     }
 
     // ----------[ Tests ]----------

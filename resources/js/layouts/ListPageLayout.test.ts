@@ -12,6 +12,7 @@ vi.mock("@inertiajs/vue3", () => ({
     useForm: (data: Record<string, string>) => ({ ...data, errors: {}, processing: false, post: () => undefined }),
     setLayoutProps: () => undefined,
     useProp: () => ({ value: { value: null } }),
+    usePage: () => ({ props: {} }),
     Link: { props: ["href", "only"], template: "<a :href='href' :data-only='(only ?? []).join()'><slot /></a>" },
     router: {
         get: (url: string, _data: unknown, options: { only?: string[] }) => {

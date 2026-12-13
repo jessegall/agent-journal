@@ -31,44 +31,54 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
 </script>
 
 <template>
-    <component
-        :is="item.href ? Link : 'div'"
-        :href="item.href ?? undefined"
-        class="block"
-        preserve-scroll
-        :data-list-page-row="item.key"
-        :data-context-menu="item.contextMenu ?? undefined"
-    >
-        <ListItem
-            variant="two"
-            :opens="Boolean(item.href)"
-            :static="!item.href"
-            :selected="selected"
+    <div class="relative">
+        <component
+            :is="item.href ? Link : 'div'"
+            :href="item.href ?? undefined"
+            class="block"
+            preserve-scroll
+            :data-list-page-row="item.key"
             :data-context-menu="item.contextMenu ?? undefined"
         >
-            <template v-if="item.icon || $slots.lead" #lead>
-                <slot name="lead">
-                    <ListItemIcon
-                        :name="item.icon!"
-                        :mark="iconStatusOf(item.mark)"
-                        :mark-label="item.markLabel ?? undefined"
-                    />
-                </slot>
-            </template>
-            <template #title>
-                <slot name="title">{{ item.label }}</slot>
-            </template>
-            <template #subline>
-                <slot name="subline">{{ item.line }}</slot>
-            </template>
-            <template v-if="$slots.trail || offersActions" #trail>
-                <slot name="trail">
-                    <template v-for="action in item.actions" :key="action.label">
-                        <PageActionButton :action="action" data-list-item-action />
-                    </template>
-                    <template v-if="item.contextMenu"><ItemMenuButton /></template>
-                </slot>
-            </template>
-        </ListItem>
-    </component>
+            <ListItem
+                variant="two"
+                :opens="Boolean(item.href)"
+                :static="!item.href"
+                :selected="selected"
+                :data-context-menu="item.contextMenu ?? undefined"
+            >
+                <template v-if="item.icon || $slots.lead" #lead>
+                    <slot name="lead">
+                        <ListItemIcon
+                            :name="item.icon!"
+                            :mark="iconStatusOf(item.mark)"
+                            :mark-label="item.markLabel ?? undefined"
+                        />
+                    </slot>
+                </template>
+                <template #title>
+                    <slot name="title">{{ item.label }}</slot>
+                </template>
+                <template #subline>
+                    <slot name="subline">{{ item.line }}</slot>
+                </template>
+                <template v-if="$slots.trail || offersActions" #trail>
+                    <slot name="trail">
+                        <PageActionButton
+                            v-for="action in item.actions"
+                            :key="action.label"
+                            :action="action"
+                            data-list-item-action
+                        />
+                    </slot>
+                    <template v-if="item.contextMenu"><span class="size-6.5 shrink-0" aria-hidden="true" /></template>
+                </template>
+            </ListItem>
+        </component>
+        <template v-if="item.contextMenu">
+            <span class="absolute top-1/2 right-3 -translate-y-1/2">
+                <ItemMenuButton :mark="item.contextMenu" :subject="item.label" />
+            </span>
+        </template>
+    </div>
 </template>

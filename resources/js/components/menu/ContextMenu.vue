@@ -8,7 +8,7 @@ import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { useHostedPageActions } from "@/composables/usePageActions";
 import type { MenuItemData, ShellData } from "@/generated/types/core";
 import { useShortcuts } from "@shared/shortcuts";
-import { focusedTargetOf, pointerTargetOf, useMenuHost, type MenuTarget } from "@shared/useContextMenu";
+import { focusedTargetOf, pointerTargetOf, useMenuHost } from "@shared/useContextMenu";
 import { translate } from "@shared/translate";
 
 /**
@@ -47,7 +47,7 @@ const statusText = computed(() => {
 
 // ----------[ Watchers ]----------
 
-watch(host.opened, (opened) => (opened === null ? menuPanel.value?.close() : undefined));
+watch(host.opened, showOpened);
 
 // ----------[ Lifecycle ]----------
 
@@ -72,9 +72,10 @@ onBeforeUnmount(() => {
 
 // ----------[ Methods ]----------
 
-function openOn(target: MenuTarget, left: number, top: number): void {
-    host.open(target);
-    void menuPanel.value?.openAtPoint(left, top, target.opener);
+function showOpened(opened: typeof host.opened.value): void {
+    if (opened === null) return menuPanel.value?.close();
+
+    menuPanel.value?.openAtPoint(opened.point.left, opened.point.top, opened.target.opener);
 }
 
 function openFromPointer(event: MouseEvent): void {
@@ -83,7 +84,7 @@ function openFromPointer(event: MouseEvent): void {
     if (target === null) return;
 
     event.preventDefault();
-    openOn(target, event.clientX, event.clientY);
+    host.open(target, { left: event.clientX, top: event.clientY });
 }
 
 function openFromKeys(event: KeyboardEvent): void {
@@ -96,7 +97,7 @@ function openFromKeys(event: KeyboardEvent): void {
 
     const box = target.element.getBoundingClientRect();
 
-    openOn(target, box.left, box.bottom);
+    host.open(target, { left: box.left, top: box.bottom });
 }
 
 function closeWhenAnchorChanged(): void {

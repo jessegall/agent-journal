@@ -182,9 +182,15 @@ function isInside(target: Node | null): boolean {
 }
 
 function pressOutside(event: PointerEvent): void {
-    if (!isInside(event.target as Node)) {
+    if (!isInside(event.target as Node) && !isInLaterPopover(event.target)) {
         dismiss();
     }
+}
+
+function isInLaterPopover(target: EventTarget | null): boolean {
+    const isTopmost = openPopovers[openPopovers.length - 1] === TOKEN;
+
+    return !isTopmost && target instanceof Element && target.closest("[data-popover-panel]") !== null;
 }
 
 function pressKey(event: KeyboardEvent): void {

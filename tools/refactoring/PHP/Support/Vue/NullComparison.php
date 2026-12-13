@@ -18,6 +18,6 @@ final readonly class NullComparison
         public int $start,
         public int $line,
         public string $written,
-        public string|null $short,
+        public string|null $short = null,
     ) {}
 }

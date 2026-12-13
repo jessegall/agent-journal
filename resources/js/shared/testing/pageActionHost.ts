@@ -1,13 +1,15 @@
 import { defineComponent, h, type Component } from "vue";
 import PageActionHost from "@components/dialog/PageActionHost.vue";
+import { provideMenuHost } from "@shared/useContextMenu";
 
-/** The component inside the host every page of the shell has, given the props and slots of the component. */
+/** The component inside the hosts every page of the shell has, given the props and slots of the component. */
 export function hosted(inner: Component): Component {
     return defineComponent({
         inheritAttrs: false,
-        setup:
-            (_props, { attrs, slots }) =>
-            () =>
-                h(PageActionHost, null, { default: () => h(inner, attrs, slots) }),
+        setup: (_props, { attrs, slots }) => {
+            provideMenuHost();
+
+            return () => h(PageActionHost, null, { default: () => h(inner, attrs, slots) });
+        },
     });
 }
