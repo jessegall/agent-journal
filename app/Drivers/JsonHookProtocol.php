@@ -210,17 +210,17 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     }
 
     /**
-     * Gives the reply to a hook call that lets the program go on: the context lines it reads, as JSON for a finished
-     * tool. A program that cannot run a rewritten shell line runs the line it asked for.
+     * Gives the reply to a hook call that lets the program go on: the context lines it reads, as JSON for a tool hook. A program that cannot run a rewritten shell line runs the line it asked for.
      *
      * @return array{stdout: string, stderr: string, exitCode: int}
      */
     protected function passedReplyOf(HookCall $call, HookResponse $response): array
     {
-        $hasToolFinishedContext = $call->isOf(HookType::ToolFinished) && $response->context !== '';
+        $isToolHook = $call->isOf(HookType::ToolRequested) || $call->isOf(HookType::ToolFinished);
+        $hasToolContext = $isToolHook && $response->context !== '';
 
-        if ($hasToolFinishedContext) {
-            return $this->toolFinishedReplyOf($response);
+        if ($hasToolContext) {
+            return $this->toolReplyOf($call, $response);
         }
 
         return [
@@ -231,14 +231,14 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     }
 
     /**
-     * The reply to a finished tool with context lines, which a program reads only from the hook's JSON output.
+     * The reply to a tool hook with context lines, which a program reads only from the hook's JSON output.
      *
      * @return array{stdout: string, stderr: string, exitCode: int}
      */
-    private function toolFinishedReplyOf(HookResponse $response): array
+    private function toolReplyOf(HookCall $call, HookResponse $response): array
     {
         $output = [
-            'hookEventName' => HookType::ToolFinished->value,
+            'hookEventName' => $call->event,
             'additionalContext' => $response->context,
         ];
 

@@ -6,7 +6,6 @@ namespace App\Engine\Scripting\Contracts;
 
 use App\Engine\Bus\Command;
 use App\Engine\States\ContextLine;
-use App\Engine\States\StateResponse;
 
 /**
  * One run of a script: what its nodes read, and what they give the actor or the bus.
@@ -27,9 +26,9 @@ interface ScriptRun
     public function lineOf(string $text): ContextLine;
 
     /**
-     * The refusal of the hook for a condition that does not hold.
+     * What gives the actor the run is for the text a script sends: a line it reads, or a command that delivers it.
      */
-    public function refusalOf(string $conditionText): StateResponse;
+    public function send(string $text): ContextLine|Command;
 
     /**
      * The command, which the actor runs, or a line saying why it could not be built.

@@ -32,14 +32,16 @@ use Domain\Scripts\Comparisons\SuffixComparison;
 use Domain\Scripts\Http\Pages\ScriptCompilationPage;
 use Domain\Scripts\Http\Pages\ScriptFlowPage;
 use Domain\Scripts\Http\Pages\ScriptTestPage;
+use Domain\Scripts\Keywords\DenyKeyword;
 use Domain\Scripts\Keywords\DispatchKeyword;
 use Domain\Scripts\Keywords\GlobalScopeKeyword;
 use Domain\Scripts\Keywords\IfKeyword;
 use Domain\Scripts\Keywords\LocalScopeKeyword;
 use Domain\Scripts\Keywords\OnKeyword;
 use Domain\Scripts\Keywords\RequireKeyword;
+use Domain\Scripts\Keywords\SendKeyword;
+use Domain\Scripts\Keywords\StopKeyword;
 use Domain\Scripts\Keywords\UseKeyword;
-use Domain\Scripts\Keywords\YieldKeyword;
 use Domain\Scripts\Mcp\Tools\CreateScriptTestRunTool;
 use Domain\Scripts\Mcp\Tools\CreateScriptTool;
 use Domain\Scripts\Mcp\Tools\DeleteScriptTool;
@@ -166,7 +168,9 @@ final readonly class ScriptsDomain implements Domain, ScriptComparisonProvider, 
             LocalScopeKeyword::class,
             OnKeyword::class,
             IfKeyword::class,
-            YieldKeyword::class,
+            SendKeyword::class,
+            DenyKeyword::class,
+            StopKeyword::class,
             RequireKeyword::class,
             DispatchKeyword::class,
         ];

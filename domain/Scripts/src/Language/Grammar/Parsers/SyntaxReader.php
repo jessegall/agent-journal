@@ -9,6 +9,7 @@ use App\Engine\Scripting\ScriptNode;
 use App\Engine\Scripting\SyntaxPiece;
 use Domain\Scripts\Language\Grammar\Nodes\ArgumentNode;
 use Domain\Scripts\Language\Grammar\Nodes\LiteralNode;
+use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
 use Domain\Scripts\Language\Grammar\ParseCursor;
 use Domain\Scripts\Language\Lexing\ScriptTokenType;
 
@@ -49,6 +50,9 @@ final readonly class SyntaxReader
         return match ($piece->type) {
             SyntaxPieceType::Text => [
                 $piece->name => $this->text($cursor),
+            ],
+            SyntaxPieceType::Value => [
+                $piece->name => $this->value($cursor),
             ],
             SyntaxPieceType::Condition => $this->condition($piece, $cursor),
             SyntaxPieceType::Name => [
@@ -91,6 +95,18 @@ final readonly class SyntaxReader
         }
 
         return $text;
+    }
+
+    /**
+     * The one value at the cursor, alone on the rest of its line.
+     */
+    private function value(ParseCursor $cursor): OperandNode
+    {
+        $value = $cursor->operand();
+
+        $cursor->expectLineEnd(__('scripts.language.grammar.parsers.syntax_reader.takes_value'));
+
+        return $value;
     }
 
     /**

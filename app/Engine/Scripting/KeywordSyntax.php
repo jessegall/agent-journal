@@ -59,6 +59,14 @@ final readonly class KeywordSyntax
     }
 
     /**
+     * Followed by one value: a quoted text, a number or a field.
+     */
+    public function withValue(string $name): self
+    {
+        return $this->with(SyntaxPieceType::Value, $name);
+    }
+
+    /**
      * Followed by a condition that takes the rest of the line; the condition as written fills the property of the name
      * with Text after it.
      */

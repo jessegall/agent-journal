@@ -14,6 +14,7 @@ use Domain\Scripts\Data\ScriptTestCaseData;
 use Domain\Scripts\Data\ScriptTestResultData;
 use Domain\Scripts\Dtos\ActorPayload;
 use Domain\Scripts\Enums\ScriptTestOutcome;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -113,7 +114,7 @@ final readonly class ScriptTester
 
         $given = [];
 
-        foreach ($this->runner->run($handlers, $objects) as $line => $value) {
+        foreach ($this->runner->run($handlers, $objects, None::create()) as $line => $value) {
             $given[] = [
                 'line' => $line,
                 'value' => $value,

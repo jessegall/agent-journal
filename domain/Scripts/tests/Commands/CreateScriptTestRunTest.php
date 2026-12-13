@@ -79,7 +79,7 @@ final class CreateScriptTestRunTest extends EngineTestCase
 
         $script = $this->script();
         $first = $this->testRunOf($script, [$this->greetingCase()]);
-        $data = UpdateScriptData::from(['workingCopy' => "ON Journal.Agents.Hooks.StopRequested\n  YIELD \"Bye.\"\nEND\n"]);
+        $data = UpdateScriptData::from(['workingCopy' => "ON Journal.Agents.Hooks.StopRequested\n  SEND \"Bye.\"\nEND\n"]);
 
         $this->dispatch(new UpdateScriptCommand($script->id, $data));
 

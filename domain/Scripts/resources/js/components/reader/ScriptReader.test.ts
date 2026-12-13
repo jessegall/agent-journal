@@ -25,12 +25,12 @@ const { menuHosted } = await import("@shared/testing/pageActionHost");
 
 const { default: ScriptReader } = await import("./ScriptReader.vue");
 
-const source = 'ON PromptSubmitted\n  YIELD "Read the diff."\nEND';
+const source = 'ON PromptSubmitted\n  SEND "Read the diff."\nEND';
 const flow = {
     trigger: "PromptSubmitted",
     line: 1,
     endLine: 3,
-    steps: [{ keyword: "YIELD", text: '"Read the diff."', line: 2, yes: [], no: [] }],
+    steps: [{ keyword: "SEND", text: '"Read the diff."', line: 2, yes: [], no: [] }],
 };
 
 const panels = [
@@ -68,7 +68,7 @@ async function editor(problems: { line: number; message: string }[] = [], opened
         attrs: { test: opened.test ?? null },
         props: {
             reader: { title: "Review", fields: [], sections: [], contextMenu: null, menu: null },
-            vocabulary: { keywords: ["ON", "YIELD", "END"], hooks: ["PromptSubmitted"] },
+            vocabulary: { keywords: ["ON", "SEND", "END"], hooks: ["PromptSubmitted"] },
             script: { id: "s1", actorId: "a1", name: "Review", source, workingCopy: null },
             compilation: { problems, flows: problems.length === 0 ? [flow] : [] },
             panel: {

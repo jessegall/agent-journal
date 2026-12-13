@@ -28,7 +28,7 @@ it("leaves out a problem on a line that is gone", () => {
 });
 
 it("marks the lines someone else changed until the viewer types", () => {
-    const view = editorOf('ON StopRequested\n  YIELD "a"\nEND');
+    const view = editorOf('ON StopRequested\n  SEND "a"\nEND');
     view.dispatch({ effects: showChangedLines.of({ from: 2, to: 2 }) });
     expect(view.dom.querySelectorAll(".cm-script-changed")).toHaveLength(1);
 

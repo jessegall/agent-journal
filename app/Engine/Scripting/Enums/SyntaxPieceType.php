@@ -10,6 +10,7 @@ namespace App\Engine\Scripting\Enums;
 enum SyntaxPieceType: string
 {
     case Text = 'text';
+    case Value = 'value';
     case Condition = 'condition';
     case Name = 'name';
     case Arguments = 'arguments';

@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Scripts\Language;
 
 use App\Engine\Bus\Command;
+use App\Engine\Scripting\Contracts\ScriptRecipient;
 use App\Engine\States\ContextLine;
 use App\Engine\States\StateResponse;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
+use PhpOption\Option;
 
 /**
  * Runs a script's handlers for one source and yields lines for the agent, a deny when a REQUIRE fails, and the
@@ -20,17 +22,32 @@ final readonly class ScriptRunner
      *
      * @param  list<HandlerNode>  $handlers
      * @param  array<string, mixed>  $objects
+     * @param  Option<ScriptRecipient>  $recipient  the type of actor the run is for; none in a test
      * @return iterable<int, ContextLine|StateResponse|Command>
      */
-    public function run(array $handlers, array $objects): iterable
+    public function run(array $handlers, array $objects, Option $recipient): iterable
     {
-        $evaluation = new ScriptEvaluation($objects);
+        $evaluation = new ScriptEvaluation($objects, $recipient);
 
         foreach ($handlers as $handler) {
-            foreach ($handler->statements as $statement) {
-                foreach ($statement->run($evaluation) as $given) {
-                    yield $statement->line => $given;
+            yield from $this->runHandler($handler, $evaluation);
+        }
+    }
+
+    /**
+     * Runs one handler's statements until a REQUIRE that does not hold ends it.
+     *
+     * @return iterable<int, ContextLine|StateResponse|Command>
+     */
+    private function runHandler(HandlerNode $handler, ScriptEvaluation $evaluation): iterable
+    {
+        foreach ($handler->statements as $statement) {
+            foreach ($statement->run($evaluation) as $given) {
+                if ($given instanceof HandlerEnd) {
+                    return;
                 }
+
+                yield $statement->line => $given;
             }
         }
     }

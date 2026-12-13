@@ -27,6 +27,11 @@ final class ScriptValidator implements ScriptValidation
     private const string ACTOR = 'actor';
 
     /**
+     * The name a handler that waits for an event reads its values by.
+     */
+    private const string EVENT_VALUES = 'event';
+
+    /**
      * The values of the actor a handler runs for.
      */
     private const array ACTOR_VALUES = [
@@ -170,6 +175,19 @@ final class ScriptValidator implements ScriptValidation
     {
         if (! Reflector::isStrictSubtype($class, Command::class)) {
             $this->refuse($line, __('scripts.language.validator.command.refuse', ['class' => $class]));
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function refuseUnderEvent(int $line, string $words): void
+    {
+        $isUnderEvent = $this->valuesName === self::EVENT_VALUES;
+
+        if ($isUnderEvent) {
+            $this->refuse($line, __('scripts.language.validator.refuse_under_event', ['words' => $words]));
         }
     }
 

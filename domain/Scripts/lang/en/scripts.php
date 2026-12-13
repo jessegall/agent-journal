@@ -3,8 +3,23 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Keywords ]----------
+
+    'keywords.send_keyword.help' => 'SEND "text" gives the actor the text: an agent reads it in its work. {hook.command} in the text puts that value in.',
+    'keywords.deny_keyword.help' => 'DENY "text" refuses what the hook was about to let happen, with your words. Only in a hook handler.',
+    'keywords.stop_keyword.help' => 'STOP ends the turn of the agent. Only in a hook handler.',
+    'keywords.require_keyword.help' => 'REQUIRE condition goes on when it holds, and else ends the handler there, quietly.',
+    'keywords.global_scope_keyword.help' => 'GLOBAL SCOPE Journal.Actors.Scope.Agent says whom every handler of the script runs for.',
+    'keywords.local_scope_keyword.help' => 'LOCAL SCOPE Journal.Actors.Scope.Agent, directly above an ON, says whom that handler runs for instead.',
+    'keywords.on_keyword.help' => 'ON trigger, END runs the statements below it each time the trigger happens.',
+    'keywords.use_keyword.help' => 'USE Journal.Agents.Hooks makes the triggers of that group known by their last part.',
+    'keywords.if_keyword.help' => 'IF condition, ELSE, END runs the statements below it when the condition holds, and those after ELSE when it does not. They nest four deep.',
+    'keywords.dispatch_keyword.help' => 'DISPATCH Command(name: value, other: value) runs a command of the journal.',
+
     // ----------[ Language ]----------
 
+    'language.grammar.parsers.syntax_reader.takes_value' => 'Expected one value: a quoted text, a number or a field.',
+    'language.validator.refuse_under_event' => ':words only stands in a hook handler: an event has happened and cannot be refused.',
     'language.script_layout_validator.global_scope_place' => 'GLOBAL SCOPE stands under the USE lines, above the blocks.',
     'language.script_layout_validator.local_scope' => 'LOCAL SCOPE stands directly above its block.',
     'language.script_layout_validator.no_blank_among_uses' => 'No blank line stands among the USE lines.',
@@ -35,7 +50,6 @@ return [
     'language.grammar.parsers.syntax_reader.text_too_long' => 'A text holds 4096 characters at most.',
     'language.evaluation.command_of.failure_of' => 'No command :class exists.',
     'language.evaluation.failure_of.text' => 'The script could not dispatch :class: :reason',
-    'language.evaluation.refusal_of.reason' => 'Required: :condition_text',
     'language.grammar.parse_cursor.close.reason' => ':keyword has no END.',
     'language.grammar.parse_cursor.enter.refuse' => 'IF nests four deep at most.',
     'language.grammar.parse_cursor.next.refuse.a_text_has' => 'A text has no closing quote.',
@@ -46,9 +60,13 @@ return [
     'language.grammar.parsers.operand.literal.refuse' => ':token is not a value or a field.',
     'language.grammar.parsers.operand.parse.refuse' => 'Expected a value or a field.',
     'language.grammar.parsers.statement.parse.refuse' => 'Expected a statement.',
-    'language.guide.text' => "A script holds USE lines and handlers. A handler starts with ON and a trigger, and ends with END:\n\nUSE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON PromptSubmitted\n  IF hook.prompt IS \"deploy\"\n    YIELD \"Read the rollout checklist first.\"\n  ELSE\n    YIELD \"Say what you are about to change.\"\n  END\nEND\n\nUSE names a group of triggers and makes them known by their last part. Without it a trigger is written out in full, such as Journal.Agents.Hooks.PromptSubmitted. GLOBAL SCOPE says whom the script runs for; without it, it runs for nobody.\n\nStatements, one to a line:\n:statements\n\nConditions compare a value with these:\n:comparisons\nAND, OR, NOT and parentheses join them, as deep as you like. A yes or no value alone is a condition. There is no null: IS EMPTY asks whether something is there.\n\nA hook handler reads the values of its trigger as hook, an event handler as event:\n:triggers\n\nA text stands in double quotes. A line that starts with # is a note.",
+    'language.guide.text' => "A script holds USE lines and handlers. A handler starts with ON and a trigger, and ends with END:\n\nUSE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON PromptSubmitted\n  IF hook.prompt IS \"deploy\"\n    SEND \"Read the rollout checklist first.\"\n  ELSE\n    SEND \"Say what you are about to change.\"\n  END\nEND\n\nUSE names a group of triggers and makes them known by their last part. Without it a trigger is written out in full, such as Journal.Agents.Hooks.PromptSubmitted. GLOBAL SCOPE says whom the script runs for; without it, it runs for nobody.\n\nStatements, one to a line:\n:statements\n\nConditions compare a value with these:\n:comparisons\nAND, OR, NOT and parentheses join them, as deep as you like. A yes or no value alone is a condition. There is no null: IS EMPTY asks whether something is there.\n\nA hook handler reads the values of its trigger as hook, an event handler as event:\n:triggers\n\nA text stands in double quotes. A line that starts with # is a note.",
     'language.syntax_error' => 'Line :script_line: :reason',
     'language.validator.command.refuse' => 'No command :class exists.',
+
+    // ----------[ Nodes ]----------
+
+    'nodes.stop_node.reason' => 'A script ended the turn.',
 
     // ----------[ Comparisons ]----------
 
@@ -74,17 +92,6 @@ return [
     'dtos.actor_payload.id' => 'The id of the actor the handler runs for.',
     'dtos.actor_payload.name' => 'The name it goes by.',
     'dtos.actor_payload.type' => 'The scope of its type, such as Journal.Actors.Scope.Agent.',
-
-    // ----------[ Keywords ]----------
-
-    'keywords.global_scope_keyword.help' => 'GLOBAL SCOPE Journal.Actors.Scope.Agent says whom every handler of the script runs for.',
-    'keywords.local_scope_keyword.help' => 'LOCAL SCOPE Journal.Actors.Scope.Agent, directly above an ON, says whom that handler runs for instead.',
-    'keywords.on_keyword.help' => 'ON trigger, END runs the statements below it each time the trigger happens.',
-    'keywords.use_keyword.help' => 'USE Journal.Agents.Hooks makes the triggers of that group known by their last part.',
-    'keywords.if_keyword.help' => 'IF condition, ELSE, END runs the statements below it when the condition holds, and those after ELSE when it does not. They nest four deep.',
-    'keywords.yield_keyword.help' => 'YIELD "text" gives the agent a line to read. At a stop it goes on with that line.',
-    'keywords.require_keyword.help' => 'REQUIRE condition ends the handler there when the condition does not hold.',
-    'keywords.dispatch_keyword.help' => 'DISPATCH Command(name: value, other: value) runs a command of the journal.',
 
     // ----------[ Actions ]----------
 

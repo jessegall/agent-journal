@@ -14,8 +14,10 @@ use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\ContextLine;
 use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\StateResponse;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Scripts\Dtos\ActorPayload;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
@@ -33,6 +35,13 @@ use PhpOption\Option;
 #[State(Actor::class, 'scripts.root', isRoot: true)]
 final class ScriptsRootState extends ActorState implements AnyEventReceiver
 {
+    /**
+     * The texts a script sent at a stop this turn, each sent once.
+     *
+     * @var list<string>
+     */
+    public array $sentAtStop = [];
+
     public function __construct(
         private readonly ScriptRunner $runner,
         private readonly ActorResolver $actors,
@@ -60,6 +69,8 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): iterable
     {
+        $this->sentAtStop = [];
+
         return $this->runHook(HookType::PromptSubmitted, $call);
     }
 
@@ -93,7 +104,9 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): iterable
     {
-        return $this->runHook(HookType::StopRequested, $call);
+        foreach ($this->runHook(HookType::StopRequested, $call) as $given) {
+            yield from $this->atStop($given);
+        }
     }
 
     /**
@@ -121,6 +134,29 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * What a script gives at a stop: a line the agent reads refuses the stop, so the agent goes on and reads it, once a
+     * turn for each text; everything else as it is.
+     *
+     * @return iterable<mixed>
+     */
+    private function atStop(mixed $given): iterable
+    {
+        if (! $given instanceof ContextLine) {
+            yield $given;
+
+            return;
+        }
+
+        if (in_array($given->text, $this->sentAtStop, true)) {
+            return;
+        }
+
+        $this->sentAtStop[] = $given->text;
+
+        yield StateResponse::refuseStop($given->text);
+    }
 
     /**
      * Runs the scripts that wait for the type of hook.
@@ -172,8 +208,13 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
                     'type' => $scope->name(),
                 ]);
 
+                $recipient = $this->registry->recipientOf($scope->key());
+
                 foreach ($trigger->trigger->valuesFor($occurrence, $actor) as $values) {
-                    yield from $this->runner->run($chosen, [$trigger->valuesName() => $values, 'actor' => $payload]);
+                    yield from $this->runner->run($chosen, [
+                        $trigger->valuesName() => $values,
+                        'actor' => $payload,
+                    ], $recipient);
                 }
             }
         }

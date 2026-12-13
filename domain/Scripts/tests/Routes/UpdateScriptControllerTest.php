@@ -17,7 +17,7 @@ final class UpdateScriptControllerTest extends EngineTestCase
     public function test_a_post_saves_the_script_and_goes_back(): void
     {
         $script = $this->script();
-        $source = "ON Journal.Agents.Hooks.PromptSubmitted\n  YIELD \"Run the tests.\"\nEND";
+        $source = "ON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"Run the tests.\"\nEND";
 
         $response = $this->from("/scripts/{$script->id}")->post("/scripts/{$script->id}", [
             'name' => 'Review',
@@ -31,7 +31,7 @@ final class UpdateScriptControllerTest extends EngineTestCase
     public function test_the_typed_text_is_kept_to_its_last_line_without_a_notice(): void
     {
         $script = $this->script();
-        $typed = "ON Journal.Agents.Hooks.PromptSubmitted\n  YIELD \"Read.\"\nEND\n\n";
+        $typed = "ON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"Read.\"\nEND\n\n";
 
         $this->from("/scripts/{$script->id}")->post("/scripts/{$script->id}", ['workingCopy' => $typed])
             ->assertRedirect("/scripts/{$script->id}")
@@ -64,7 +64,7 @@ final class UpdateScriptControllerTest extends EngineTestCase
 
     private function script(): ScriptResource
     {
-        $source = "ON Journal.Agents.Hooks.PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n";
+        $source = "ON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"Read the diff.\"\nEND\n";
 
         $this->actor();
 

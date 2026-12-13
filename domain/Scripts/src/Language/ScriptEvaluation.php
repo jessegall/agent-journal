@@ -7,10 +7,12 @@ namespace Domain\Scripts\Language;
 use App\Engine\Bus\Command;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\Reflector;
+use App\Engine\Scripting\Contracts\ScriptRecipient;
 use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\States\ContextLine;
 use App\Engine\States\StateResponse;
 use Override;
+use PhpOption\Option;
 use Spatie\LaravelData\Data;
 use Throwable;
 
@@ -23,8 +25,9 @@ final readonly class ScriptEvaluation implements ScriptRun
 {
     /**
      * @param  array<string, mixed>  $objects
+     * @param  Option<ScriptRecipient>  $recipient  the type of actor the run is for; none in a test
      */
-    public function __construct(private array $objects) {}
+    public function __construct(private array $objects, public Option $recipient) {}
 
     /**
      * {@inheritDoc}
@@ -72,9 +75,10 @@ final readonly class ScriptEvaluation implements ScriptRun
      * {@inheritDoc}
      */
     #[Override]
-    public function refusalOf(string $conditionText): StateResponse
+    public function send(string $text): ContextLine|Command
     {
-        return StateResponse::deny(__('scripts.language.evaluation.refusal_of.reason', ['condition_text' => $conditionText]));
+        return $this->recipient->map(fn (ScriptRecipient $recipient): ContextLine|Command => $recipient->send($this, $text))
+            ->getOrCall(fn (): ContextLine => $this->lineOf($text));
     }
 
     /**

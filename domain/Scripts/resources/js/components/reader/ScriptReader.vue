@@ -42,9 +42,13 @@ defineOptions({
 
 const KEEP_AFTER_MS = 600;
 
-const EXAMPLE = `ON StopRequested
-  IF NOT hook.stop.closingWords
-    YIELD "Say in one line what you did."
+const EXAMPLE = `USE Journal.Agents.Hooks
+
+GLOBAL SCOPE Journal.Actors.Scope.Agent
+
+ON StopRequested
+  IF hook.closingWords IS EMPTY
+    SEND "Say in one line what you did."
   END
 END
 `;

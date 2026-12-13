@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\States;
 
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
@@ -34,7 +35,7 @@ final class ScriptsRootStateTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"review\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
+        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"review\"\n    SEND \"Read the diff.\"\n  END\nEND\n";
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Review', 'source' => $source]));
 
@@ -52,7 +53,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $agent = $this->agentActor();
 
         foreach (HookType::cases() as $hookType) {
-            $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON {$hookType->name}\n  YIELD \"{$hookType->name}\"\nEND\n";
+            $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON {$hookType->name}\n  SEND \"{$hookType->name}\"\nEND\n";
             $data = CreateScriptData::from(['name' => $hookType->name, 'source' => $source]);
 
             $this->domain(ScriptsApi::class)->create($data);
@@ -61,8 +62,9 @@ final class ScriptsRootStateTest extends EngineTestCase
         foreach (HookType::cases() as $hookType) {
             $call = new HookCall($hookType->value, 'Bash', None::create(), [], ToolType::Other, None::create());
             $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+            $given = $response->context.$response->reason->getOrElse('');
 
-            $this->assertSame($hookType->name, $response->context, $hookType->name);
+            $this->assertStringContainsString($hookType->name, $given, $hookType->name);
         }
     }
 
@@ -105,7 +107,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
-        $source = "ON Journal.Agents.Hooks.PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n";
+        $source = "ON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"Read the diff.\"\nEND\n";
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Nobody', 'source' => $source]));
 
@@ -120,7 +122,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
-        $source = "USE Journal.Agents.Hooks\nUSE Journal.Actors.Scope\n\nLOCAL SCOPE Agent\nON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n";
+        $source = "USE Journal.Agents.Hooks\nUSE Journal.Actors.Scope\n\nLOCAL SCOPE Agent\nON PromptSubmitted\n  SEND \"Read the diff.\"\nEND\n";
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Local', 'source' => $source]));
 
@@ -135,7 +137,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
-        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.PromptSubmitted\n  IF actor.type IS \"Journal.Actors.Scope.Agent\" AND actor.id IS \"{$agent->getKey()}\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
+        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.PromptSubmitted\n  IF actor.type IS \"Journal.Actors.Scope.Agent\" AND actor.id IS \"{$agent->getKey()}\"\n    SEND \"Read the diff.\"\n  END\nEND\n";
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Actor', 'source' => $source]));
 
@@ -143,6 +145,23 @@ final class ScriptsRootStateTest extends EngineTestCase
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
         $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context);
+    }
+
+    public function test_a_line_sent_at_a_stop_refuses_the_stop_once_a_turn(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON StopRequested\n  SEND \"Name the tests you ran.\"\nEND\n";
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Tests', 'source' => $source]));
+
+        $stop = new HookCall('Stop', '', None::create(), [], ToolType::Other, None::create());
+        $first = $this->dispatch(new ListenHookCommand($agent->getKey(), $stop));
+        $second = $this->dispatch(new ListenHookCommand($agent->getKey(), $stop));
+
+        $this->assertSame(HookDecision::Deny, $first->decision);
+        $this->assertNotSame(HookDecision::Deny, $second->decision);
     }
 
     /**

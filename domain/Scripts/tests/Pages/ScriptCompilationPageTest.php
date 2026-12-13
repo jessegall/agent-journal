@@ -27,7 +27,7 @@ final class ScriptCompilationPageTest extends EngineTestCase
             ->where('frame.slotComponent.path', 'components/reader/ScriptReader')
             ->where('reader.title', 'Review')
             ->where('reader.meta', 'Script')
-            ->where('script.source', "ON Journal.Agents.Hooks.PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n")
+            ->where('script.source', "ON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"Read the diff.\"\nEND\n")
             ->where('vocabulary.keywords.0', 'USE')
             ->where('vocabulary.hooks.3', 'Journal.Agents.Hooks.PromptSubmitted'));
     }
@@ -61,7 +61,7 @@ final class ScriptCompilationPageTest extends EngineTestCase
             ->where('compilation.flows.0.trigger', 'Journal.Agents.Hooks.PromptSubmitted')
             ->where('compilation.flows.0.line', 1)
             ->where('compilation.flows.0.endLine', 3)
-            ->where('compilation.flows.0.steps.0.keyword', 'YIELD')
+            ->where('compilation.flows.0.steps.0.keyword', 'SEND')
             ->where('compilation.flows.0.steps.0.line', 2)
             ->etc());
     }
@@ -109,7 +109,7 @@ final class ScriptCompilationPageTest extends EngineTestCase
 
         return $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'Review',
-            'source' => "ON Journal.Agents.Hooks.PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n",
+            'source' => "ON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"Read the diff.\"\nEND\n",
         ]));
     }
 

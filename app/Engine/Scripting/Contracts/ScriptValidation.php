@@ -33,6 +33,11 @@ interface ScriptValidation
     public function command(string $class, int $line): void;
 
     /**
+     * Adds a problem when the handler being validated waits for an event, as only a hook can be refused or stopped.
+     */
+    public function refuseUnderEvent(int $line, string $words): void;
+
+    /**
      * Adds a problem at the line.
      */
     public function refuse(int $line, string $reason): void;

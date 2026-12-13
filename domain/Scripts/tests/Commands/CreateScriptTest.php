@@ -18,7 +18,7 @@ final class CreateScriptTest extends EngineTestCase
     {
         $this->recordEvents();
 
-        $source = "ON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"review\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
+        $source = "ON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"review\"\n    SEND \"Read the diff.\"\n  END\nEND\n";
 
         $this->actor();
 
@@ -36,7 +36,7 @@ final class CreateScriptTest extends EngineTestCase
     {
         $data = CreateScriptData::from([
             'name' => 'Broken',
-            'source' => "ON Journal.Agents.Hooks.PromptSubmitted\n  YIELD \"Read the diff.\"\n",
+            'source' => "ON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"Read the diff.\"\n",
         ]);
 
         $this->actor();

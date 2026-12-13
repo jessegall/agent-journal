@@ -20,10 +20,13 @@ trait SeedsScripts
 
     private const string SOURCE = <<<'SCRIPT'
         ON Journal.Agents.Hooks.PromptSubmitted
-          YIELD "Read the diff."
+          SEND "Read the diff."
         END
 
         ON Journal.Agents.Hooks.StopRequested
+          IF hook.closingWords IS NOT "done"
+            DENY "Finish first."
+          END
           REQUIRE hook.closingWords IS "done"
           DISPATCH Domain.Tasks.Commands.CreateTask.CreateTaskCommand(title: hook.closingWords, brief: "")
         END

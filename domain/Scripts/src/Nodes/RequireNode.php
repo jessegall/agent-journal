@@ -9,11 +9,12 @@ use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\ScriptNode;
 use Domain\Scripts\Keywords\RequireKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\ConditionNode;
+use Domain\Scripts\Language\HandlerEnd;
 use Override;
 
 /**
- * REQUIRE with the condition that must hold, and the condition as it was written: when it does not hold, the hook is
- * refused.
+ * REQUIRE with the condition that must hold, and the condition as it was written: when it does not hold, the handler
+ * ends there, quietly.
  */
 final class RequireNode extends ScriptNode
 {
@@ -35,7 +36,7 @@ final class RequireNode extends ScriptNode
     public function run(ScriptRun $run): iterable
     {
         if (! $this->condition->holds($run)) {
-            yield $run->refusalOf($this->conditionText);
+            yield new HandlerEnd();
         }
     }
 

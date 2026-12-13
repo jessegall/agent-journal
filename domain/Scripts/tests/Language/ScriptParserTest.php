@@ -49,7 +49,7 @@ final class ScriptParserTest extends EngineTestCase
               IF event.inboxId IS "handover" AND NOT (event.number IS 1 OR event.number IS 2)
                 DISPATCH Domain.Core.Inboxes.Commands.CreateMessage.CreateMessageCommand(inboxId: event.inboxId, body: "Seen, thanks.")
               ELSE
-                YIELD "Nothing to do."
+                SEND "Nothing to do."
               END
             END
             SCRIPT;
@@ -175,7 +175,7 @@ final class ScriptParserTest extends EngineTestCase
 
     public function test_every_mistake_is_listed_with_its_line(): void
     {
-        $source = "USE Journal.Agents.Hooks\nUSE Journal.Actors.Scope\n\nLOCAL SCOPE Agent\n\nON StopRequested\n  YIELD unquoted\n  YIELD \"Fine.\"\n  REQUIRE hook.closingWords ENDS \"x\"\nEND";
+        $source = "USE Journal.Agents.Hooks\nUSE Journal.Actors.Scope\n\nLOCAL SCOPE Agent\n\nON StopRequested\n  SEND unquoted\n  SEND \"Fine.\"\n  REQUIRE hook.closingWords ENDS \"x\"\nEND";
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
         $localScope = __('scripts.language.script_layout_validator.local_scope');
 
@@ -185,9 +185,9 @@ final class ScriptParserTest extends EngineTestCase
 
     public function test_a_mistake_names_its_column_and_length(): void
     {
-        $problems = ScriptValidator::problemsOf(ScriptParser::parse("ON Journal.Agents.Hooks.StopRequested\n  YIELD unquoted\nEND"));
+        $problems = ScriptValidator::problemsOf(ScriptParser::parse("ON Journal.Agents.Hooks.StopRequested\n  SEND \"a\" \"b\"\nEND"));
 
-        $this->assertSame([2, 9, 8], [$problems[0]->scriptLine, $problems[0]->column, $problems[0]->length]);
+        $this->assertSame([2, 12, 3], [$problems[0]->scriptLine, $problems[0]->column, $problems[0]->length]);
     }
 
     public function test_blank_lines_say_what_belongs_together(): void
@@ -221,6 +221,14 @@ final class ScriptParserTest extends EngineTestCase
         }
     }
 
+    public function test_deny_and_stop_only_stand_in_a_hook_handler(): void
+    {
+        $source = "USE Journal.Inboxes.Events\n\nON MessageCreated\n  DENY \"No.\"\n  STOP\n  SEND \"Seen {event.body} and {event.nothing}.\"\nEND";
+        $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
+
+        $this->assertSame([4, 5, 6], array_column($problems, 'scriptLine'));
+    }
+
     public function test_a_script_has_one_global_scope(): void
     {
         $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.StopRequested\nEND";
@@ -246,15 +254,15 @@ final class ScriptParserTest extends EngineTestCase
     public function test_the_classic_mistakes_are_refused_with_their_line(): void
     {
         $mistakes = [
-            1 => "ON Journal.Agents.Hooks.PromptSubmitted\n  YIELD \"No end.\"\n",
+            1 => "ON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"No end.\"\n",
             2 => "\nON\nEND\n",
             3 => "\n\nELSE\n",
-            4 => "\n\nON Journal.Agents.Hooks.StopRequested\n  YIELD unquoted\nEND\n",
+            4 => "\n\nON Journal.Agents.Hooks.StopRequested\n  SEND unquoted\nEND\n",
             5 => "\n\n\nON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.closingWords IS\nEND\n",
             6 => "ON Journal.Agents.Hooks.StopRequested\n  IF hook.isAfterRefusedStop\n IF hook.isAfterRefusedStop\n IF hook.isAfterRefusedStop\n IF hook.isAfterRefusedStop\n IF hook.isAfterRefusedStop\n END\n END\n END\n END\n END\nEND\n",
             7 => "ON Journal.Agents.Hooks.StopRequested\n\n\n\n\n\n  REQUIRE (a IS 1\nEND\n",
             8 => "ON Journal.Agents.Hooks.StopRequested\n\n\n\n\n\n\n  DISPATCH Some.Command(title)\nEND\n",
-            9 => "ON Journal.Agents.Hooks.StopRequested\n\n\n\n\n\n\n\n  YIELD \"Done.\" # note\nEND\n",
+            9 => "ON Journal.Agents.Hooks.StopRequested\n\n\n\n\n\n\n\n  SEND \"Done.\" # note\nEND\n",
         ];
 
         $this->assertSame(array_keys($mistakes), array_values(array_map($this->refusedLineOf(...), $mistakes)));

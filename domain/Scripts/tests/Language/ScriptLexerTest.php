@@ -71,13 +71,13 @@ final class ScriptLexerTest extends EngineTestCase
 
     public function test_a_position_behind_an_emoji_is_counted_in_characters(): void
     {
-        $source = new ScriptSource("ON Journal.Agents.Hooks.StopRequested\n  YIELD \"👍 é\" hook.tool");
+        $source = new ScriptSource("ON Journal.Agents.Hooks.StopRequested\n  SEND \"👍 é\" hook.tool");
         $tokens = new ScriptLexer()->lex($source);
         $text = $source->positionOf($tokens[4]->span());
         $field = $source->positionOf($tokens[5]->span());
 
-        $this->assertSame([2, 9, 5], [$text->line, $text->column, $text->length]);
-        $this->assertSame([2, 15, 9], [$field->line, $field->column, $field->length]);
+        $this->assertSame([2, 8, 5], [$text->line, $text->column, $text->length]);
+        $this->assertSame([2, 14, 9], [$field->line, $field->column, $field->length]);
     }
 
     public function test_a_text_ends_at_the_end_of_its_line_also_behind_a_backslash(): void

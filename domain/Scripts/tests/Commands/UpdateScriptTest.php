@@ -22,7 +22,7 @@ final class UpdateScriptTest extends EngineTestCase
 
     private const string BROKEN_SOURCE = "ON Nowhere\nEND\n";
 
-    private const string CHANGED_SOURCE = "ON Journal.Agents.Hooks.PromptSubmitted\n  YIELD \"Read the diff twice.\"\nEND\n";
+    private const string CHANGED_SOURCE = "ON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"Read the diff twice.\"\nEND\n";
 
     public function test_the_segments_given_change(): void
     {
@@ -93,7 +93,7 @@ final class UpdateScriptTest extends EngineTestCase
 
     private function script(): ScriptResource
     {
-        $source = "ON Journal.Agents.Hooks.PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n";
+        $source = "ON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"Read the diff.\"\nEND\n";
 
         $this->actor();
 

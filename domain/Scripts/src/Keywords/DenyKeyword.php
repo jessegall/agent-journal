@@ -6,24 +6,24 @@ namespace Domain\Scripts\Keywords;
 
 use App\Engine\Scripting\Contracts\ScriptKeyword;
 use App\Engine\Scripting\KeywordSyntax;
-use Domain\Scripts\Nodes\YieldNode;
+use Domain\Scripts\Nodes\DenyNode;
 use Override;
 
 /**
- * The word YIELD.
+ * The word DENY.
  */
-final readonly class YieldKeyword implements ScriptKeyword
+final readonly class DenyKeyword implements ScriptKeyword
 {
     #[Override]
     public static function words(): string
     {
-        return 'YIELD';
+        return 'DENY';
     }
 
     #[Override]
     public function syntax(): KeywordSyntax
     {
-        return KeywordSyntax::line()->withText('text');
+        return KeywordSyntax::line()->withValue('value');
     }
 
     #[Override]
@@ -35,12 +35,12 @@ final readonly class YieldKeyword implements ScriptKeyword
     #[Override]
     public function node(): string
     {
-        return YieldNode::class;
+        return DenyNode::class;
     }
 
     #[Override]
     public function help(): string
     {
-        return __('scripts.keywords.yield_keyword.help');
+        return __('scripts.keywords.deny_keyword.help');
     }
 }
