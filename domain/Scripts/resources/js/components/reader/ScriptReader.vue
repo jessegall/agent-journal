@@ -314,7 +314,11 @@ function writeExample(): void {
                     :style="scheme?.variables"
                     :data-script-colors="schemeKey"
                 >
-                    <div ref="host" class="script-source min-h-0 flex-1 overflow-hidden font-mono text-small" />
+                    <div
+                        ref="host"
+                        data-native-menu
+                        class="script-source min-h-0 flex-1 overflow-hidden font-mono text-small"
+                    />
                     <template v-if="isEmpty">
                         <EmptyScript @write-example="writeExample" />
                     </template>

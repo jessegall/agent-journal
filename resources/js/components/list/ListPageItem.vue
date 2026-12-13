@@ -39,7 +39,13 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
         :data-list-page-row="item.key"
         :data-context-menu="item.contextMenu ?? undefined"
     >
-        <ListItem variant="two" :opens="Boolean(item.href)" :static="!item.href" :selected="selected">
+        <ListItem
+            variant="two"
+            :opens="Boolean(item.href)"
+            :static="!item.href"
+            :selected="selected"
+            :data-context-menu="item.contextMenu ?? undefined"
+        >
             <template v-if="item.icon || $slots.lead" #lead>
                 <slot name="lead">
                     <ListItemIcon

@@ -3,7 +3,6 @@ import { computed } from "vue";
 import ListPageItem from "@components/list/ListPageItem.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import ListPager from "@components/list/ListPager.vue";
-import ContextMenu from "@components/menu/ContextMenu.vue";
 import type { ListFrameData, ListResultsData } from "@/generated/types/core";
 
 /**
@@ -45,5 +44,4 @@ const itemComponent = computed(() => {
     <template v-if="pager.lastPage > 1">
         <ListPager v-bind="pager" :only="PAGING_ONLY" />
     </template>
-    <ContextMenu />
 </template>

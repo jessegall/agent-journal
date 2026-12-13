@@ -4,6 +4,7 @@ import { computed } from "vue";
 import KeyboardHelp from "@components/shell/KeyboardHelp.vue";
 import AppSidebar from "@components/shell/AppSidebar.vue";
 import PageActionHost from "@components/dialog/PageActionHost.vue";
+import ContextMenu from "@components/menu/ContextMenu.vue";
 import AppTopbar from "@components/shell/AppTopbar.vue";
 import FocusModeBar from "@components/shell/FocusModeBar.vue";
 import SearchPalette from "@components/shell/SearchPalette.vue";
@@ -11,6 +12,7 @@ import ToastRegion from "@components/shell/ToastRegion.vue";
 import { isProtectedViewOpen, useRecoveryGate } from "@/composables/protectedView";
 import { useDocumentTitle } from "@/framework/documentTitle";
 import { useShellShortcuts } from "@/composables/useShellOverlays";
+import { provideMenuHost } from "@shared/useContextMenu";
 import type { ListFrameData, ShellData, ViewerData } from "@/generated/types/all";
 
 /**
@@ -38,6 +40,7 @@ const title = computed(() => tabTitle.value ?? page.component);
 
 useRecoveryGate();
 useShellShortcuts();
+provideMenuHost();
 </script>
 
 <template>
@@ -52,7 +55,10 @@ useShellShortcuts();
                     <FocusModeBar><AppTopbar :title="title" :shell="page.props.shell" /></FocusModeBar>
                 </template>
                 <main v-show="isProtectedViewOpen" class="min-h-0 flex-1 overflow-hidden">
-                    <PageActionHost><slot /></PageActionHost>
+                    <PageActionHost>
+                        <slot />
+                        <ContextMenu />
+                    </PageActionHost>
                 </main>
             </div>
         </div>

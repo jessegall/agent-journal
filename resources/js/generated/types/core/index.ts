@@ -992,6 +992,8 @@ readonly leaveFocusModeLabel: string,
 readonly reconnecting: string,
 readonly retry: string,
 readonly signOut: PageActionData,
+readonly menu: ShellMenuData,
+readonly menuOwners: string[],
 };
 export type ShellDialect = 'bash' | 'zsh' | 'sh';
 export type ShellLimit = 65536 | 1024 | 32;
@@ -1002,6 +1004,15 @@ readonly outcome: LineOutcome,
 readonly segments: CommandSegment[],
 readonly diagnostic: Diagnostic | null,
 readonly compoundRedirects: undefined[],
+};
+export type ShellMenuData = {
+readonly label: string,
+readonly moreActionsFor: string,
+readonly loading: string,
+readonly empty: string,
+readonly unavailable: string,
+readonly failed: string,
+readonly copyFailed: string,
 };
 export type ShellSegmentSignal = 'started' | 'stopped';
 export type ShellSegmentTime = {

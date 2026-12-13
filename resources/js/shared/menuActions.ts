@@ -1,4 +1,174 @@
-import type { MenuData, PageActionData, PageMenuActionData } from "@/generated/types/core";
+import type {
+    CopyTextMenuActionData,
+    CreationFormData,
+    MenuActionData,
+    MenuData,
+    PageActionData,
+    PageMenuActionData,
+} from "@/generated/types/core";
+
+/** A capability a mounted component lends to its menu, such as a text field; T is what it lends. */
+export type MenuCapability<T> = { readonly name: string; readonly lent?: T };
+
+/** One capability with what the component lends for it. */
+export type MenuCapabilityEntry = { capability: MenuCapability<unknown>; adapter: unknown };
+
+/** What a component binds to its menu: the menu's key and subject, and what it lends. */
+export type MenuBindingInput = {
+    key: string;
+    subject: string;
+    capabilities?: readonly MenuCapabilityEntry[];
+};
+
+/** The actions of the page a menu runs a page action through. */
+export type MenuPageActions = {
+    choose: (action: PageActionData, forms: readonly CreationFormData[]) => void;
+};
+
+/** Everything an action of a menu runs with, taken when it is chosen. */
+export type Execution = {
+    element: HTMLElement;
+    binding: MenuBinding;
+    forms: readonly CreationFormData[];
+    pageActions: MenuPageActions;
+};
+
+/** Runs one type of menu action. */
+export type Executor<A extends MenuActionData> = {
+    execute: (action: A, context: Execution) => void | Promise<void>;
+};
+
+/** The table of executors one owner gives, by the type of action each runs. */
+export type ExecutorTable = Record<string, Executor<never>>;
+
+/** A capability asked of a binding that does not lend it. */
+export class MenuCapabilityMissing extends Error {
+    constructor(name: string) {
+        super(`The menu's component lends no ${name}.`);
+    }
+}
+
+/** An action ran for another subject than the one its menu is bound to. */
+export class MenuSubjectChanged extends Error {
+    constructor(expected: string, bound: string) {
+        super(`The menu was opened for ${expected} but is bound to ${bound}.`);
+    }
+}
+
+/** Two owners give an executor for one type of action. */
+export class DuplicateMenuExecutor extends Error {
+    constructor(type: string) {
+        super(`Two executors run the menu action ${type}.`);
+    }
+}
+
+/** No owner gives an executor for a type of action. */
+export class MissingMenuExecutor extends Error {
+    constructor(type: string) {
+        super(`No executor runs the menu action ${type}.`);
+    }
+}
+
+/** What a mounted component binds to its menu, read by the actions that need it. */
+export class MenuBinding {
+    constructor(private readonly input: MenuBindingInput) {}
+
+    get key(): string {
+        return this.input.key;
+    }
+
+    get subject(): string {
+        return this.input.subject;
+    }
+
+    /** What the component lends for the capability. */
+    require<T>(capability: MenuCapability<T>): T {
+        const entry = this.input.capabilities?.find((candidate) => candidate.capability === capability);
+
+        if (entry === undefined) throw new MenuCapabilityMissing(capability.name);
+
+        return entry.adapter as T;
+    }
+
+    /** Refuses an action meant for another subject than the bound one. */
+    requireSubject(id: string): void {
+        if (id !== this.input.subject) throw new MenuSubjectChanged(id, this.input.subject);
+    }
+}
+
+/** A capability's name made into its token. */
+export function menuCapability<T>(name: string): MenuCapability<T> {
+    return { name };
+}
+
+/** What a component lends for a capability, as an entry of its binding. */
+export function provideMenuCapability<T>(capability: MenuCapability<T>, adapter: T): MenuCapabilityEntry {
+    return { capability, adapter };
+}
+
+/** The executors of every type of menu action, filled from the tables of the owners. */
+export class MenuExecutorRegistry {
+    private readonly executors = new Map<string, Executor<never>>();
+
+    /** Adds the executor of a type; a second one for the same type is refused. */
+    register(type: string, executor: Executor<never>): void {
+        if (this.executors.has(type)) throw new DuplicateMenuExecutor(type);
+
+        this.executors.set(type, executor);
+    }
+
+    /** Adds every executor of a table. */
+    registerTable(table: ExecutorTable): void {
+        for (const [type, executor] of Object.entries(table)) this.register(type, executor);
+    }
+
+    /** Runs the action with the executor of its type; a type no owner runs is refused. */
+    execute(action: MenuActionData, context: Execution): void | Promise<void> {
+        const executor = this.executors.get(action.type) as Executor<MenuActionData> | undefined;
+
+        if (executor === undefined) throw new MissingMenuExecutor(action.type);
+
+        return executor.execute(action, context);
+    }
+}
+
+/** The executors core gives: a page action and a text to copy. */
+export const coreExecutors = {
+    page: {
+        execute: (action: PageMenuActionData, context: Execution) =>
+            context.pageActions.choose(action.page, context.forms),
+    },
+    "copy-text": {
+        execute: (action: CopyTextMenuActionData) => navigator.clipboard.writeText(action.text),
+    },
+} satisfies { page: Executor<PageMenuActionData>; "copy-text": Executor<CopyTextMenuActionData> };
+
+type ExecutorModule = { default: ExecutorTable };
+
+// Each domain's table is its resources/js/menuActions.ts, found as pages are, so core names no domain.
+const domainTables = {
+    ...import.meta.glob<ExecutorModule>("../../../domain/*/resources/js/menuActions.ts", { eager: true }),
+    ...import.meta.glob<ExecutorModule>("../../../domain/Core/*/resources/js/menuActions.ts", { eager: true }),
+};
+
+/** The domain folder a table's path names, such as Core/Inboxes. */
+function ownerOf(path: string): string {
+    return path.replace("../../../domain/", "").replace("/resources/js/menuActions.ts", "");
+}
+
+/** The executors of core and of the owners that run, in the order of their folders. */
+export function executorsFor(owners: readonly string[]): MenuExecutorRegistry {
+    const executors = new MenuExecutorRegistry();
+    const running = Object.keys(domainTables)
+        .sort()
+        .filter((path) => owners.includes(ownerOf(path)));
+
+    executors.registerTable(coreExecutors as unknown as ExecutorTable);
+
+    for (const path of running) executors.registerTable(domainTables[path]!.default);
+
+    return executors;
+}
 
 /** The page actions of a menu, group after group, as the menu lists them: the delete last. */
 export function pageActionsOf(menu: MenuData | null): PageActionData[] {

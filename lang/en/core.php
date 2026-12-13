@@ -36,6 +36,13 @@ return [
     'app_context.shell.with_sign_out.search_label' => 'Search',
     'app_context.shell.with_sign_out.search_results_label' => 'Search results',
     'app_context.shell.with_sign_out.searching_only_label' => 'Searching only',
+    'app_context.shell_menu.copy_failed' => 'The text could not be copied. Select it and copy it yourself.',
+    'app_context.shell_menu.empty' => 'No actions here',
+    'app_context.shell_menu.failed' => 'The actions could not be read.',
+    'app_context.shell_menu.label' => 'Actions',
+    'app_context.shell_menu.loading' => 'Reading the actions…',
+    'app_context.shell_menu.more_actions_for' => 'More actions for :subject',
+    'app_context.shell_menu.unavailable' => 'This record is gone or you cannot see it.',
 
     // ----------[ Child Pages ]----------
 
@@ -183,9 +190,7 @@ return [
     'frontend.list.pager.pages' => 'Pages',
     'frontend.list.pager.previous' => 'Previous',
     'frontend.menu.context.menus_and_lists' => 'Menus and lists',
-    'frontend.menu.context.no_actions_here' => 'No actions here',
     'frontend.menu.context.open_the_context_menu' => 'Open the context menu of the focused item',
-    'frontend.menu.context.reading_the_actions' => 'Reading the actions…',
     'frontend.menu.view.view_options' => 'View options',
     'frontend.page_components.the_page_names_a' => 'The page names a component that does not exist: :path',
     'frontend.page_components.the_page_opens_a' => 'The page opens a dialog it does not declare: :name',

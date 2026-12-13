@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import MenuDataItem from "@components/menu/MenuDataItem.vue";
 import MenuSeparator from "@components/menu/MenuSeparator.vue";
-import type { MenuData } from "@/generated/types/core";
+import type { MenuData, MenuItemData } from "@/generated/types/core";
 
 /**
  * The groups of a menu the server sends, inside a Menu: in their order, a line between two groups and no heading, the
@@ -13,6 +13,10 @@ import type { MenuData } from "@/generated/types/core";
 
 const props = defineProps<{
     menu: MenuData;
+}>();
+
+const emit = defineEmits<{
+    choose: [item: MenuItemData];
 }>();
 
 // ----------[ Computed ]----------
@@ -27,7 +31,7 @@ const hasIcons = computed(() => shownGroups.value.some((group) => group.items.so
             <MenuSeparator />
         </template>
         <template v-for="item in group.items" :key="item.key">
-            <MenuDataItem :item="item" :aligned="hasIcons" />
+            <MenuDataItem :item="item" :aligned="hasIcons" @choose="emit('choose', $event)" />
         </template>
     </template>
 </template>

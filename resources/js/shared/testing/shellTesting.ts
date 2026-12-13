@@ -48,4 +48,14 @@ export const shell: ShellData = {
         disabledReason: null,
         key: null,
     },
+    menu: {
+        label: "Actions",
+        moreActionsFor: "More actions for :subject",
+        loading: "Reading the actions…",
+        empty: "No actions here",
+        unavailable: "This record is gone or you cannot see it.",
+        failed: "The actions could not be read.",
+        copyFailed: "The text could not be copied.",
+    },
+    menuOwners: [],
 };

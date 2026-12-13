@@ -1,94 +1,267 @@
-import { router } from "@inertiajs/vue3";
-import { ref, shallowRef } from "vue";
-import type { MenuData, MenuReplyData } from "@/generated/types/core";
+import { router, usePage } from "@inertiajs/vue3";
+import {
+    computed,
+    inject,
+    onScopeDispose,
+    provide,
+    ref,
+    shallowRef,
+    useId,
+    watch,
+    type ComputedRef,
+    type InjectionKey,
+} from "vue";
+import type { MenuData, MenuItemData, MenuReplyData, ShellData } from "@/generated/types/core";
+import {
+    executorsFor,
+    MenuBinding,
+    type Execution,
+    type MenuBindingInput,
+    type MenuPageActions,
+} from "@shared/menuActions";
+import { showToast } from "@shared/toasts";
 
-/**
- * An item opened for its context menu: the key of its record and the element that carries it.
- */
-export type ContextSurface = { key: string; element: HTMLElement };
+export type ContextMenuStatus = "loading" | "ready" | "unavailable" | "failed";
 
-export type ContextMenuStatus = "loading" | "ready" | "failed";
+/** The element a menu opens on, its mark, and the element focus goes back to when it closes. */
+export type MenuTarget = { mark: string; element: HTMLElement; opener: HTMLElement };
 
-/** The only places the browser's own menu stays: text being edited, for its spelling fixes and paste. */
-const NATIVE_MENU = 'input, textarea, select, [contenteditable="true"], [contenteditable=""], [data-native-menu]';
+/** The menu open now: its target, the key and subject its mark names, and what the target's component binds. */
+type OpenMenu = { opening: string; target: MenuTarget; binding: MenuBinding };
 
-/**
- * Whether the event fell in text being edited, where the browser's own menu stays.
- */
-export function keepsBrowserMenu(event: Event): boolean {
-    return event.target instanceof Element && event.target.closest(NATIVE_MENU) !== null;
-}
+const INSTANCE = "instance/";
+const MARKED = "[data-context-menu]";
+const EDITABLE = 'input, textarea, select, [contenteditable="true"], [contenteditable=""], [data-native-menu]';
+const MEDIA = "img, video, audio, picture, canvas, svg image";
+const INTERACTIVE = 'button, a, input, select, textarea, [role="button"], [role="link"], [tabindex]';
 
-/**
- * The item an event fell in, the innermost one marked with a context menu; none in text being edited.
- */
-export function surfaceOf(event: Event): ContextSurface | null {
-    const element = event.target instanceof Element ? event.target : null;
-    const surface = element?.closest<HTMLElement>("[data-context-menu]") ?? null;
-    const key = surface?.dataset.contextMenu;
-
-    if (surface === null || !key || keepsBrowserMenu(event)) {
-        return null;
+/** A component asked for the menu host where no shell provides one. */
+export class MenuHostMissing extends Error {
+    constructor() {
+        super("A menu target needs the shell's menu host around it.");
     }
-
-    return { key, element: surface };
 }
 
-/** The mark of a menu split at its first slash: its key and its subject. */
-function splitMark(mark: string): { key: string; subject: string } {
+/** The key and subject a mark names: split at its first slash, the subject decoded once. */
+export function splitMark(mark: string): { key: string; subject: string } {
     const slash = mark.indexOf("/");
 
-    return slash === -1 ? { key: mark, subject: "" } : { key: mark.slice(0, slash), subject: mark.slice(slash + 1) };
+    if (slash === -1) return { key: mark, subject: "" };
+
+    return { key: mark.slice(0, slash), subject: decodeURIComponent(mark.slice(slash + 1)) };
+}
+
+/** Whether the element shows text of its own that can be selected, outside a button. */
+function isSelectableText(element: Element): boolean {
+    const hasText = Array.from(element.childNodes).some(
+        (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+    );
+    const isSelectable = getComputedStyle(element).userSelect !== "none";
+
+    return hasText && isSelectable && element.closest('button, [role="button"]') === null;
+}
+
+/** Whether a selection of text holds the element. */
+function isInSelection(element: Element): boolean {
+    const selection = window.getSelection();
+
+    return selection !== null && !selection.isCollapsed && selection.containsNode(element, true);
+}
+
+/** Whether the browser keeps its own menu where the pointer is: editable fields, media, text and selections. */
+export function keepsBrowserMenu(element: Element): boolean {
+    return (
+        element.closest(EDITABLE) !== null ||
+        element.closest(MEDIA) !== null ||
+        isSelectableText(element) ||
+        isInSelection(element)
+    );
+}
+
+/** The nearest marked element from the start up; none past an unmarked control, such as a link in a text. */
+export function markedElementOf(start: Element): HTMLElement | null {
+    for (let element: Element | null = start; element !== null; element = element.parentElement) {
+        if (element.matches(MARKED)) return element as HTMLElement;
+        if (element.matches(INTERACTIVE)) return null;
+    }
+
+    return null;
+}
+
+/** The target a right click opens: none with Shift held or where the browser keeps its menu. */
+export function pointerTargetOf(event: MouseEvent): MenuTarget | null {
+    const start = event.target instanceof Element ? event.target : null;
+
+    if (start === null || event.shiftKey || keepsBrowserMenu(start)) return null;
+
+    const element = markedElementOf(start);
+    const mark = element?.dataset.contextMenu;
+
+    return element && mark ? { mark, element, opener: element } : null;
+}
+
+/** The target the Menu key or Shift+F10 opens: the focused element's nearest mark. */
+export function focusedTargetOf(focused: Element | null): MenuTarget | null {
+    const element =
+        focused === null || focused.closest(EDITABLE) !== null ? null : focused.closest<HTMLElement>(MARKED);
+    const mark = element?.dataset.contextMenu;
+
+    return element && mark ? { mark, element, opener: focused as HTMLElement } : null;
 }
 
 /**
- * The list page's one context menu: the item it is open on and the menu the server sends for its mark, read from the
- * shared menuReply prop by a partial reload. A reply to an earlier opening, or of another mark, is never taken.
+ * The shell's one context menu: the bindings of mounted components, the menu open now and the one read of its reply.
+ * A reply to an earlier opening, or of another subject, is never taken.
  */
-export function useContextMenu() {
-    const surface = shallowRef<ContextSurface | null>(null);
+export function createMenuHost() {
+    const page = usePage<{ shell?: ShellData; menuReply?: MenuReplyData }>();
+    const bindings = new Map<string, ComputedRef<MenuBindingInput>>();
+    const opened = shallowRef<OpenMenu | null>(null);
     const status = ref<ContextMenuStatus>("loading");
     const menu = shallowRef<MenuData | null>(null);
-    let generation = 0;
+    const executors = computed(() => executorsFor(page.props.shell?.menuOwners ?? []));
+    let openings = 0;
 
-    function close(): void {
-        generation++;
-        surface.value = null;
-        menu.value = null;
+    function attach(mark: string, binding: ComputedRef<MenuBindingInput>): void {
+        bindings.set(mark, binding);
     }
 
-    function read(opened: ContextSurface): void {
-        const requested = ++generation;
-        surface.value = opened;
+    function detach(mark: string): void {
+        bindings.delete(mark);
+    }
+
+    /** Closes the menu when it is open on the mark. */
+    function invalidate(mark: string): void {
+        if (opened.value?.target.mark === mark) close();
+    }
+
+    /** What the mark binds: the binding of its component, or the key and subject the mark names itself. */
+    function bindingOf(mark: string): MenuBinding {
+        const bound = bindings.get(mark)?.value;
+
+        return new MenuBinding(bound ?? splitMark(mark));
+    }
+
+    function open(target: MenuTarget): void {
+        const binding = bindingOf(target.mark);
+
+        opened.value = { opening: `o-${Date.now()}-${++openings}`, target, binding };
+        read();
+    }
+
+    function read(): void {
+        const current = opened.value;
+
+        if (current === null) return;
+
         status.value = "loading";
         menu.value = null;
 
-        const opening = `${Date.now()}-${requested}`;
-        const { key, subject } = splitMark(opened.key);
+        const menuTarget = `${current.binding.key}/${encodeURIComponent(current.binding.subject)}`;
 
         router.reload({
             only: ["menuReply"],
-            data: { menuTarget: opened.key, menuOpening: opening },
+            data: { menuTarget, menuOpening: current.opening },
             preserveUrl: true,
             preserveErrors: true,
-            onSuccess: (page) => {
-                const reply = page.props.menuReply as MenuReplyData | undefined;
-                const isReplyToOpening =
-                    requested === generation &&
-                    reply?.opening === opening &&
-                    reply.key === key &&
-                    reply.subject === decodeURIComponent(subject);
-
-                if (!isReplyToOpening) return;
-
-                menu.value = reply.menu;
-                status.value = reply.status === "ready" ? "ready" : "failed";
-            },
-            onError: () => {
-                if (requested === generation) status.value = "failed";
-            },
+            onFinish: () => takeReply(current),
         });
     }
 
-    return { surface, status, menu, read, close };
+    /** Takes the page's reply when it answers the opening still open; a missing reply is a failed read. */
+    function takeReply(sent: OpenMenu): void {
+        const reply = page.props.menuReply;
+
+        if (opened.value !== sent) return;
+
+        const isReplyToOpening =
+            reply?.opening === sent.opening && reply.key === sent.binding.key && reply.subject === sent.binding.subject;
+
+        if (!isReplyToOpening) {
+            status.value = "failed";
+
+            return;
+        }
+
+        menu.value = reply.menu;
+        status.value = reply.status === "ready" ? "ready" : "unavailable";
+    }
+
+    function close(): void {
+        opened.value = null;
+        menu.value = null;
+    }
+
+    /** Runs the item with what it was opened on, after the menu closed; a refused run shows as an error. */
+    function choose(item: MenuItemData, pageActions: MenuPageActions): void {
+        const current = opened.value;
+        const action = item.action;
+
+        if (current === null || action === null || item.disabledReason !== null) return;
+
+        const context: Execution = {
+            element: current.target.element,
+            binding: current.binding,
+            forms: menu.value?.forms ?? [],
+            pageActions,
+        };
+
+        close();
+        void Promise.resolve()
+            .then(() => executors.value.execute(action, context))
+            .catch(() => showActionError(action.type));
+    }
+
+    /** Shows that a chosen action could not run: a copy that failed says to copy by hand. */
+    function showActionError(type: string): void {
+        const texts = page.props.shell?.menu;
+        const text = type === "copy-text" ? texts?.copyFailed : texts?.failed;
+
+        if (text !== undefined) showToast(text);
+    }
+
+    return { opened, status, menu, attach, detach, invalidate, open, read, close, choose };
+}
+
+export type MenuHost = ReturnType<typeof createMenuHost>;
+
+const menuHostKey: InjectionKey<MenuHost> = Symbol("menuHost");
+
+/** Gives the shell's one menu host to every part below. */
+export function provideMenuHost(): MenuHost {
+    const host = createMenuHost();
+    provide(menuHostKey, host);
+
+    return host;
+}
+
+/** The shell's menu host. */
+export function useMenuHost(): MenuHost {
+    const host = inject(menuHostKey, null);
+
+    if (host === null) throw new MenuHostMissing();
+
+    return host;
+}
+
+/**
+ * Binds this mounted component to its menu under a mark of its own; a change of what it binds closes an open menu, and
+ * so does its removal.
+ */
+export function useMenuTarget(read: () => MenuBindingInput): { mark: string; binding: ComputedRef<MenuBindingInput> } {
+    const host = useMenuHost();
+    const mark = `${INSTANCE}${encodeURIComponent(useId())}`;
+    const binding = computed(read);
+
+    host.attach(mark, binding);
+
+    const stop = watch(binding, () => host.invalidate(mark), { flush: "sync" });
+
+    onScopeDispose(() => {
+        stop();
+        host.detach(mark);
+        host.invalidate(mark);
+    });
+
+    return { mark, binding };
 }

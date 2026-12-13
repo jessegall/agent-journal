@@ -1,32 +1,55 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, useTemplateRef } from "vue";
+import { router, usePage } from "@inertiajs/vue3";
+import { computed, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
+import GhostButton from "@components/button/GhostButton.vue";
 import Menu from "@components/menu/Menu.vue";
 import MenuDataGroups from "@components/menu/MenuDataGroups.vue";
+import SwitchCase from "@components/tabs/SwitchCase.vue";
+import { useHostedPageActions } from "@/composables/usePageActions";
+import type { MenuItemData, ShellData } from "@/generated/types/core";
 import { useShortcuts } from "@shared/shortcuts";
-import { keepsBrowserMenu, surfaceOf, useContextMenu, type ContextSurface } from "@shared/useContextMenu";
+import { focusedTargetOf, pointerTargetOf, useMenuHost, type MenuTarget } from "@shared/useContextMenu";
 import { translate } from "@shared/translate";
-import { provideActionScope } from "@/composables/usePageActions";
 
 /**
- * The context menu of a list page: a right click, Shift+F10 or the menu key on an item whose record offers actions
- * opens them, read from the server.
+ * The shell's one context menu: a right click, Shift+F10 or the Menu key on a marked record opens the menu the server
+ * sends for it. It closes when its target goes away, its subject changes or the page changes.
  */
 
 // ----------[ State ]----------
 
 const menuPanel = useTemplateRef<InstanceType<typeof Menu>>("menuPanel");
+const anchorWatch = new MutationObserver(closeWhenAnchorChanged);
 
 // ----------[ Composables ]----------
 
-const { status, menu, read, close } = useContextMenu();
+const host = useMenuHost();
+const pageActions = useHostedPageActions();
+const page = usePage<{ shell?: ShellData }>();
 
 // ----------[ Computed ]----------
 
-const hasItems = computed(() => menu.value?.groups.some((group) => group.items.length > 0) ?? false);
+const texts = computed(() => page.props.shell?.menu ?? null);
+const hasItems = computed(() => host.menu.value?.groups.some((group) => group.items.length > 0) ?? false);
+
+const shownCase = computed(() => {
+    if (host.status.value === "ready") return hasItems.value ? "menu" : "empty";
+
+    return host.status.value;
+});
+
+const statusText = computed(() => {
+    if (shownCase.value === "loading") return texts.value?.loading;
+    if (shownCase.value === "unavailable") return texts.value?.unavailable;
+
+    return texts.value?.empty;
+});
+
+// ----------[ Watchers ]----------
+
+watch(host.opened, (opened) => (opened === null ? menuPanel.value?.close() : undefined));
 
 // ----------[ Lifecycle ]----------
-
-provideActionScope({ forms: () => menu.value?.forms ?? [] });
 
 useShortcuts(translate("core.frontend.menu.context.menus_and_lists"), [
     { keys: ["Menu"], does: translate("core.frontend.menu.context.open_the_context_menu") },
@@ -36,55 +59,83 @@ useShortcuts(translate("core.frontend.menu.context.menus_and_lists"), [
 onMounted(() => {
     document.addEventListener("contextmenu", openFromPointer);
     document.addEventListener("keydown", openFromKeys);
+    anchorWatch.observe(document.body, { subtree: true, childList: true, attributeFilter: ["data-context-menu"] });
 });
+
+onBeforeUnmount(router.on("navigate", host.close));
 
 onBeforeUnmount(() => {
     document.removeEventListener("contextmenu", openFromPointer);
     document.removeEventListener("keydown", openFromKeys);
+    anchorWatch.disconnect();
 });
 
 // ----------[ Methods ]----------
 
-function openOn(opened: ContextSurface, left: number, top: number): void {
-    read(opened);
-    void menuPanel.value?.openAtPoint(left, top, opened.element);
+function openOn(target: MenuTarget, left: number, top: number): void {
+    host.open(target);
+    void menuPanel.value?.openAtPoint(left, top, target.opener);
 }
 
 function openFromPointer(event: MouseEvent): void {
-    const opened = keepsBrowserMenu(event) ? null : surfaceOf(event);
+    const target = pointerTargetOf(event);
 
-    if (opened === null) return;
+    if (target === null) return;
 
     event.preventDefault();
-    openOn(opened, event.clientX, event.clientY);
+    openOn(target, event.clientX, event.clientY);
 }
 
 function openFromKeys(event: KeyboardEvent): void {
     const isMenuKey = event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey);
-    const opened = isMenuKey ? surfaceOf(event) : null;
+    const target = isMenuKey ? focusedTargetOf(document.activeElement) : null;
 
-    if (opened === null) return;
+    if (target === null) return;
 
     event.preventDefault();
-    const box = opened.element.getBoundingClientRect();
-    openOn(opened, box.left, box.bottom);
+
+    const box = target.element.getBoundingClientRect();
+
+    openOn(target, box.left, box.bottom);
+}
+
+function closeWhenAnchorChanged(): void {
+    const target = host.opened.value?.target;
+    const isChanged =
+        target !== undefined && (!target.element.isConnected || target.element.dataset.contextMenu !== target.mark);
+
+    if (isChanged) host.close();
+}
+
+function choose(item: MenuItemData): void {
+    host.choose(item, pageActions);
 }
 </script>
 
 <template>
-    <Menu ref="menuPanel" external keeps-open-without-items :label="'Actions'" data-context-menu-panel @closed="close">
-        <template v-if="status === 'loading'">
-            <p class="px-2 py-1.5 text-small text-text-3" role="status" data-context-loading>
-                {{ translate("core.frontend.menu.context.reading_the_actions") }}
-            </p>
-        </template>
-        <template v-else-if="!hasItems || !menu">
-            <p class="px-2 py-1.5 text-small text-text-3" role="status" data-context-empty>
-                {{ translate("core.frontend.menu.context.no_actions_here") }}
-            </p>
-        </template>
-        <template v-else>
-            <MenuDataGroups :menu="menu" />
+    <Menu
+        ref="menuPanel"
+        external
+        keeps-open-without-items
+        :label="texts?.label ?? ''"
+        data-context-menu-panel
+        @closed="host.close"
+    >
+        <SwitchCase :value="shownCase">
+            <template #menu>
+                <MenuDataGroups :menu="host.menu.value!" @choose="choose" />
+            </template>
+            <template #failed>
+                <p class="px-2 py-1.5 text-small text-text-3" role="status" data-context-failed>{{ texts?.failed }}</p>
+            </template>
+            <template #default>
+                <p class="px-2 py-1.5 text-small text-text-3" role="status" data-context-status>{{ statusText }}</p>
+            </template>
+        </SwitchCase>
+        <template v-if="shownCase === 'failed'" #footer>
+            <div class="flex justify-end px-1.5 pb-1.5">
+                <GhostButton data-context-retry @click="host.read">{{ page.props.shell?.retry }}</GhostButton>
+            </div>
         </template>
     </Menu>
 </template>

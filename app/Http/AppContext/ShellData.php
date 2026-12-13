@@ -16,6 +16,7 @@ final class ShellData extends JournalData
 {
     /**
      * @param  array<string, string>  $schemes
+     * @param  list<string>  $menuOwners
      */
     public function __construct(
         public readonly string $breadcrumbLabel,
@@ -50,12 +51,17 @@ final class ShellData extends JournalData
         public readonly string $reconnecting,
         public readonly string $retry,
         public readonly PageActionData $signOut,
+        public readonly ShellMenuData $menu,
+        public readonly array $menuOwners,
     ) {}
 
     /**
-     * The shell's texts, with the address signing out goes to.
+     * The shell's texts, with the address signing out goes to and the folders of the domains whose menu actions run.
+     *
+     * @param  list<string>  $menuOwners
+     * @return self
      */
-    public static function withSignOut(string $signOutHref): self
+    public static function withSignOut(string $signOutHref, array $menuOwners): self
     {
         $signOut = PageActionData::visit(__('core.app_context.shell.with_sign_out.label'), $signOutHref);
 
@@ -96,6 +102,8 @@ final class ShellData extends JournalData
             reconnecting: 'Reconnecting…',
             retry: 'Retry',
             signOut: $signOut,
+            menu: ShellMenuData::texts(),
+            menuOwners: $menuOwners,
         );
     }
 }

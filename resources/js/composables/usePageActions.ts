@@ -1,6 +1,7 @@
 import { router } from "@inertiajs/vue3";
 import { inject, provide, shallowRef, type InjectionKey } from "vue";
 import type { CreationFormData, PageActionData } from "@/generated/types/core";
+import type { MenuPageActions } from "@shared/menuActions";
 
 /** A part of the page that holds forms, and opens itself a dialog that no form of it answers. */
 export type ActionScope = {
@@ -124,7 +125,7 @@ export function provideActionScope(scope: {
 }
 
 /** The address of an action that is a plain link; none for one that posts, asks or opens a dialog. */
-function linkOf(action: PageActionData): string | undefined {
+export function linkOf(action: PageActionData): string | undefined {
     const isLink = action.method === "get" && action.confirm === null && action.dialog === null;
 
     return isLink ? (action.href ?? undefined) : undefined;
@@ -138,4 +139,17 @@ export function useHostedActions(): { linkOf: typeof linkOf; choose: (action: Pa
     if (actions === null) throw new PageActionHostMissing();
 
     return { linkOf, choose: (action) => actions.chooseWithForms(action, scope) };
+}
+
+/** The actions of the page, chosen with the forms a menu sent; a dialog none of them answers goes to the scope around. */
+export function useHostedPageActions(): MenuPageActions {
+    const actions = inject(pageActionsKey, null);
+    const scope = inject(actionScopeKey, NO_SCOPE);
+
+    if (actions === null) throw new PageActionHostMissing();
+
+    return {
+        choose: (action, forms) =>
+            actions.chooseWithForms(action, { forms: () => [...forms], openOther: scope.openOther }),
+    };
 }
