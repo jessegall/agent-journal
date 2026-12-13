@@ -123,7 +123,15 @@ function choose(item: MenuItemData): void {
 </script>
 
 <template>
-    <Menu ref="menuPanel" external keeps-open-without-items :label="label" data-context-menu-panel @closed="host.close">
+    <Menu
+        ref="menuPanel"
+        external
+        align="left"
+        keeps-open-without-items
+        :label="label"
+        data-context-menu-panel
+        @closed="host.close"
+    >
         <template v-if="!isSheet">
             <ContextMenuContent @choose="choose" />
         </template>

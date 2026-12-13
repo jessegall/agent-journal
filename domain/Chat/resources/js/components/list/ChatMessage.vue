@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, shallowRef } from "vue";
 import ChipButton from "@components/button/ChipButton.vue";
 import IconButton from "@components/button/IconButton.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -9,7 +9,11 @@ import { useCopy } from "@shared/useCopy";
 import ChatAvatar from "../display/ChatAvatar.vue";
 import MessageFiles from "./MessageFiles.vue";
 import BaseButton from "@components/button/BaseButton.vue";
-import type { ChatEntryData } from "@generated/types/chat";
+import type { ChatConversationData, ChatEntryData } from "@generated/types/chat";
+import ItemMenuButton from "@components/list/ItemMenuButton.vue";
+import { provideMenuCapability } from "@shared/menuActions";
+import { useMenuTarget } from "@shared/useContextMenu";
+import { chatMessage } from "../../menuActions";
 
 /**
  * One message of a chat as the design draws it: your own on the right in its bubble, as you typed it; anyone else's on
@@ -17,18 +21,21 @@ import type { ChatEntryData } from "@generated/types/chat";
  * message of the same author.
  */
 
+// ----------[ Types ]----------
+
+type MenuItemData = ChatConversationData["messageControls"][number];
+
 // ----------[ Setup ]----------
 
 const props = withDefaults(
     defineProps<{
         message: ChatEntryData;
         continuesRun: boolean;
+        controls: MenuItemData[];
         showsReplyTo?: boolean;
-        reactionChoices?: string[];
     }>(),
     {
         showsReplyTo: true,
-        reactionChoices: () => [],
     },
 );
 
@@ -38,10 +45,6 @@ const emit = defineEmits<{
     react: [reaction: string];
 }>();
 
-const REPLY_LABEL = "Reply";
-const QUOTE_LABEL = "Quote";
-const COPY_LABEL = "Copy";
-const REACT_LABEL = "React";
 const DELIVERED_LABEL = "Delivered";
 const READ_LABEL = "Read";
 const BRAND_LOOK = "max-w-full self-end rounded-[10px_10px_4px_10px] bg-bubble";
@@ -50,11 +53,19 @@ const RUN_LOOK = "-mt-1.5 rounded-tl-[4px]";
 
 // ----------[ State ]----------
 
-const isPicking = ref(false);
+const reactionChoices = shallowRef<MenuItemData[]>([]);
 
 // ----------[ Composables ]----------
 
 const { copy } = useCopy();
+
+const messageTarget = useMenuTarget(() => ({
+    key: "chat.message",
+    subject: props.message.id,
+    capabilities: [
+        provideMenuCapability(chatMessage, { reply: () => emit("reply"), quote: () => emit("quote"), react }),
+    ],
+}));
 
 // ----------[ Computed ]----------
 
@@ -71,12 +82,16 @@ const look = computed(() => {
 // ----------[ Methods ]----------
 
 function react(reaction: string): void {
-    isPicking.value = false;
+    reactionChoices.value = [];
     emit("react", reaction);
 }
 
-function copyText(): void {
-    void copy(props.message.text);
+function runControl(control: MenuItemData): void {
+    if (control.key === "reply") return emit("reply");
+    if (control.key === "quote") return emit("quote");
+    if (control.key === "copy") return void copy(props.message.text);
+
+    reactionChoices.value = control.items;
 }
 </script>
 
@@ -88,6 +103,7 @@ function copyText(): void {
         class="group/message relative flex flex-col gap-0.5 px-3 py-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
         :class="look"
         data-chat-message
+        :data-context-menu="messageTarget.mark"
     >
         <template v-if="!message.isByViewer && !continuesRun">
             <span class="mb-0.5 flex items-center gap-[5px] text-badge text-text-3">
@@ -98,21 +114,32 @@ function copyText(): void {
         </template>
         <span
             class="absolute -top-3 right-2 items-center gap-0.5 rounded-field border border-line bg-bg p-0.5 transition-[width] group-focus-within/message:flex group-hover/message:flex"
-            :class="isPicking ? 'flex' : 'hidden'"
+            :class="reactionChoices.length > 0 ? 'flex' : 'hidden'"
             data-chat-message-actions
         >
-            <template v-if="isPicking">
-                <template v-for="choice in reactionChoices" :key="choice">
-                    <BaseButton size="small" class="px-1.5" :data-chat-reaction-choice="choice" @click="react(choice)">
-                        {{ choice }}
+            <template v-if="reactionChoices.length > 0">
+                <template v-for="choice in reactionChoices" :key="choice.key">
+                    <BaseButton
+                        size="small"
+                        class="px-1.5"
+                        :data-chat-reaction-choice="choice.key"
+                        @click="react(choice.key)"
+                    >
+                        {{ choice.label }}
                     </BaseButton>
                 </template>
             </template>
             <template v-else>
-                <IconButton icon="reply" size="xs" :label="REPLY_LABEL" data-chat-reply @click="emit('reply')" />
-                <IconButton icon="speech" size="xs" :label="QUOTE_LABEL" data-chat-quote @click="emit('quote')" />
-                <IconButton icon="copy" size="xs" :label="COPY_LABEL" data-chat-copy @click="copyText" />
-                <IconButton icon="smile" size="xs" :label="REACT_LABEL" data-chat-react @click="isPicking = true" />
+                <template v-for="control in controls" :key="control.key">
+                    <IconButton
+                        :icon="control.icon ?? 'dots-vertical'"
+                        size="xs"
+                        :label="control.label"
+                        :data-chat-control="control.key"
+                        @click="runControl(control)"
+                    />
+                </template>
+                <ItemMenuButton :mark="messageTarget.mark" :subject="message.author.name" />
             </template>
         </span>
         <template v-if="message.replyTo && showsReplyTo">

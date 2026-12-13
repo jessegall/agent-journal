@@ -148,6 +148,7 @@ function readAgain(entry: ChatEntryData): void {
 
 function replyTo(entry: ChatEntryData): void {
     replyingTo.value = { id: entry.id, authorName: entry.author.name, text: entry.text.slice(0, REPLY_TEXT_LENGTH) };
+    void nextTick(() => composer.value?.focus());
 }
 
 function quote(entry: ChatEntryData): void {
@@ -156,6 +157,7 @@ function quote(entry: ChatEntryData): void {
         .map((line) => `> ${line}`)
         .join("\n");
     form.body = form.body === "" ? `${quoted}\n\n` : `${form.body}\n\n${quoted}\n\n`;
+    void nextTick(() => composer.value?.focus());
 }
 
 function isSameTypeMark(previous: ChatEntryData, entry: ChatEntryData): boolean {

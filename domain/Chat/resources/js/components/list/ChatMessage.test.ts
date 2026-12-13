@@ -1,8 +1,42 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
-import ChatMessage from "./ChatMessage.vue";
-import type { ChatEntryData } from "@generated/types/chat";
+import { flushPromises, mount } from "@vue/test-utils";
+import { describe, expect, it, vi } from "vitest";
+import { defineComponent, h } from "vue";
+import type { ChatConversationData, ChatEntryData } from "@generated/types/chat";
+import { shell } from "@shared/testing/shellTesting";
+
+type MenuItemData = ChatConversationData["messageControls"][number];
+
+vi.mock("@inertiajs/vue3", () => ({
+    Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
+    usePage: () => ({ props: { shell: { ...shell, menuOwners: ["Chat"] } } }),
+    useProp: () => ({ value: { value: null } }),
+    router: { reload: () => undefined, visit: () => undefined, on: () => () => undefined },
+}));
+
+const { default: ChatMessage } = await import("./ChatMessage.vue");
+const { hosted } = await import("@shared/testing/pageActionHost");
+const { provideMenuHost } = await import("@shared/useContextMenu");
+
+/** One control of the toolbar, as the conversation sends it. */
+function control(key: string, items: MenuItemData[] = []): MenuItemData {
+    return { key, label: key, icon: null, action: null, items, disabledReason: null, dangerous: false, shortcut: null };
+}
+
+const CONTROLS = [
+    control("reply"),
+    control("quote"),
+    control("copy"),
+    control("react", [control("👍"), control("🎉")]),
+];
+
+/** The message under the hosts of the shell, with the toolbar's controls. */
+function draw(props: Record<string, unknown>) {
+    return mount(hosted(ChatMessage), {
+        attachTo: document.body,
+        props: { controls: CONTROLS, ...props },
+    }).findComponent(ChatMessage);
+}
 
 const agentMessage: ChatEntryData = {
     id: "01JAAAAAAAAAAAAAAAAAAAAAAA",
@@ -27,10 +61,8 @@ const agentMessage: ChatEntryData = {
 
 describe("ChatMessage", () => {
     it("draws another's message under its author's head from its Markdown, and your own as typed without a head", () => {
-        const theirs = mount(ChatMessage, { props: { message: agentMessage, continuesRun: false } });
-        const yours = mount(ChatMessage, {
-            props: { message: { ...agentMessage, isByViewer: true }, continuesRun: false },
-        });
+        const theirs = draw({ message: agentMessage, continuesRun: false });
+        const yours = draw({ message: { ...agentMessage, isByViewer: true }, continuesRun: false });
 
         expect(theirs.text()).toContain("Ada");
         expect(theirs.find("strong").text()).toBe("Done");
@@ -41,7 +73,7 @@ describe("ChatMessage", () => {
     });
 
     it("drops the head of a message that follows one of the same author's", () => {
-        const follows = mount(ChatMessage, { props: { message: agentMessage, continuesRun: true } });
+        const follows = draw({ message: agentMessage, continuesRun: true });
 
         expect(follows.text()).not.toContain("Ada");
     });
@@ -51,25 +83,21 @@ describe("ChatMessage", () => {
             ...agentMessage,
             replyTo: { id: "01JCCCCCCCCCCCCCCCCCCCCCCC", authorName: "Grace", text: "Run the tests" },
         };
-        const message = mount(ChatMessage, { props: { message: reply, continuesRun: false } });
+        const message = draw({ message: reply, continuesRun: false });
 
         expect(message.get("[data-chat-reply-to]").text()).toContain("Grace");
         expect(message.get("[data-chat-reply-to]").text()).toContain("Run the tests");
 
-        await message.get("[data-chat-reply]").trigger("click");
-        await message.get("[data-chat-quote]").trigger("click");
+        await message.get("[data-chat-control='reply']").trigger("click");
+        await message.get("[data-chat-control='quote']").trigger("click");
 
         expect(message.emitted("reply")).toHaveLength(1);
         expect(message.emitted("quote")).toHaveLength(1);
     });
 
     it("marks your own message delivered, and read once the others read it", () => {
-        const delivered = mount(ChatMessage, {
-            props: { message: { ...agentMessage, isByViewer: true }, continuesRun: false },
-        });
-        const read = mount(ChatMessage, {
-            props: { message: { ...agentMessage, isByViewer: true, isRead: true }, continuesRun: false },
-        });
+        const delivered = draw({ message: { ...agentMessage, isByViewer: true }, continuesRun: false });
+        const read = draw({ message: { ...agentMessage, isByViewer: true, isRead: true }, continuesRun: false });
 
         expect(delivered.get("[data-chat-delivery]").attributes("data-chat-delivery")).toBe("delivered");
         expect(read.get("[data-chat-delivery]").attributes("data-chat-delivery")).toBe("read");
@@ -82,9 +110,7 @@ describe("ChatMessage", () => {
             size: "12 B",
             href: "/chats/c1/uploads/u1",
         };
-        const message = mount(ChatMessage, {
-            props: { message: { ...agentMessage, attachments: [attachment] }, continuesRun: false },
-        });
+        const message = draw({ message: { ...agentMessage, attachments: [attachment] }, continuesRun: false });
         const link = message.get("[data-chat-attachment]");
 
         expect(link.text()).toContain("notes.txt");
@@ -94,14 +120,51 @@ describe("ChatMessage", () => {
 
     it("shows its reactions and asks to react from its picker", async () => {
         const reacted = { ...agentMessage, reactions: [{ reaction: "👍", count: 2, isViewers: true }] };
-        const message = mount(ChatMessage, {
-            props: { message: reacted, continuesRun: false, reactionChoices: ["👍", "🎉"] },
-        });
+        const message = draw({ message: reacted, continuesRun: false });
 
         expect(message.get("[data-chat-reaction='👍']").text()).toContain("2");
-        await message.get("[data-chat-react]").trigger("click");
+        await message.get("[data-chat-control='react']").trigger("click");
         await message.get("[data-chat-reaction-choice='🎉']").trigger("click");
 
         expect(message.emitted("react")).toEqual([["🎉"]]);
+    });
+
+    it("runs the same handlers from its menu as from its toolbar, in the one mounted message the menu opened on", async () => {
+        let host: ReturnType<typeof provideMenuHost> | null = null;
+        const TwoViews = defineComponent({
+            setup: () => {
+                host = provideMenuHost();
+
+                return () => [
+                    h(ChatMessage, { message: agentMessage, continuesRun: false, controls: CONTROLS, id: "page" }),
+                    h(ChatMessage, { message: agentMessage, continuesRun: false, controls: CONTROLS, id: "panel" }),
+                ];
+            },
+        });
+        const view = mount(hosted(TwoViews), { attachTo: document.body });
+        const [page, panel] = view.findAllComponents(ChatMessage);
+        const panelElement = panel!.element as HTMLElement;
+        const reply = {
+            ...control("reply"),
+            action: { type: "chat.reply", messageId: agentMessage.id },
+        } as MenuItemData;
+        const menu = {
+            key: "chat.message",
+            subject: agentMessage.id,
+            forms: [],
+            groups: [{ key: "message", items: [reply] }],
+        };
+
+        host!.open(
+            { mark: panelElement.dataset.contextMenu!, element: panelElement, opener: panelElement },
+            { left: 0, top: 0 },
+            menu,
+        );
+        host!.choose(reply, { choose: () => undefined });
+        await flushPromises();
+
+        expect(panelElement.dataset.contextMenu).not.toBe((page!.element as HTMLElement).dataset.contextMenu);
+        expect(panel!.emitted("reply")).toHaveLength(1);
+        expect(page!.emitted("reply")).toBeUndefined();
     });
 });

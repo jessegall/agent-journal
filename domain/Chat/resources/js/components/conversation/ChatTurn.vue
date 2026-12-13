@@ -58,7 +58,7 @@ const shape = computed(() => {
                     :shows-reply-to="turn.showsReplyTo"
                     @reply="emit('replyTo', turn.entry)"
                     @quote="emit('quote', turn.entry)"
-                    :reaction-choices="conversation.reactions"
+                    :controls="conversation.messageControls"
                     @react="emit('react', turn.entry, $event)"
                 />
             </div>
@@ -69,7 +69,7 @@ const shape = computed(() => {
                 :continues-run="turn.continuesRun"
                 :shows-reply-to="turn.showsReplyTo"
                 @reply="emit('replyTo', turn.entry)"
-                :reaction-choices="conversation.reactions"
+                :controls="conversation.messageControls"
                 @quote="emit('quote', turn.entry)"
                 @react="emit('react', turn.entry, $event)"
             />

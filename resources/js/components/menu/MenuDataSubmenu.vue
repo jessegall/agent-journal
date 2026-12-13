@@ -56,7 +56,7 @@ function closeChoices(): void {
         {{ item.label }}
         <template #trailing><Icon name="chevron" :size="12" /></template>
     </MenuItem>
-    <Menu ref="choices" external :label="item.label" data-menu-choices @closed="isOpen = false">
+    <Menu ref="choices" external align="left" :label="item.label" data-menu-choices @closed="isOpen = false">
         <div class="contents" @keydown.left.stop.prevent="closeChoices">
             <MenuDataItem
                 v-for="child in props.item.items"
