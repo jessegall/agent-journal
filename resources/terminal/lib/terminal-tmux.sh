@@ -10,11 +10,13 @@ main() {
     require_tmux || exit 1
     folder=$(make_private_folder)
     socket="$folder/tmux.sock"
+    # Closing the terminal ends the program, as it does without the switch.
+    trap 'stop_server "$socket" "$folder"; exit 129' HUP INT TERM
     start_server "$socket" "$folder" "$@"
     add_second_screen "$socket" "$folder"
     bind_switch_keys "$socket"
     tmux -S "$socket" attach-session -t "$SESSION"
-    status=$(exit_status_of "$socket")
+    status=$(exit_status_of "$folder")
     stop_server "$socket" "$folder"
     exit "$status"
 }
@@ -44,7 +46,7 @@ start_server() {
     tmux -S "$socket" set-option -g status off
     tmux -S "$socket" set-option -g remain-on-exit on
     tmux -S "$socket" set-option -g mouse off
-    tmux -S "$socket" set-hook -g pane-died "kill-session -t $SESSION"
+    tmux -S "$socket" set-hook -g pane-died "run-shell 'printf %s:%s \"#{pane_dead_status}\" \"#{pane_dead_signal}\" > $folder/status' ; kill-session -t $SESSION"
     printf '%s' "$socket" > "$folder/socket"
 }
 
@@ -57,11 +59,31 @@ bind_switch_keys() {
     tmux -S "$1" bind-key -n F12 if-shell -F '#{==:#{window_name},program}' 'select-window -t settings' 'select-window -t program'
 }
 
-# The program's exit status, kept by remain-on-exit; 0 when it cannot be read.
+# The program's exit status, which the pane-died hook wrote before it closed the session: 128 and the signal for a
+# program a signal ended, as a shell reports it; 0 when nothing was written.
 exit_status_of() {
-    local status
-    status=$(tmux -S "$1" display-message -p -t "$SESSION:program" '#{pane_dead_status}' 2>/dev/null)
+    local status signal
+    IFS=: read -r status signal < "$1/status" 2>/dev/null
+    if [ -n "${signal:-}" ]; then
+        printf '%s' "$((128 + $(signal_number "$signal")))"
+        return
+    fi
     printf '%s' "${status:-0}"
+}
+
+# The number of a signal tmux names, such as term; 127 for a name not in the list, so the status still shows a signal.
+signal_number() {
+    case "$1" in
+        hup) printf 1 ;;
+        int) printf 2 ;;
+        quit) printf 3 ;;
+        abrt) printf 6 ;;
+        kill) printf 9 ;;
+        segv) printf 11 ;;
+        pipe) printf 13 ;;
+        term) printf 15 ;;
+        *) printf 127 ;;
+    esac
 }
 
 stop_server() {
