@@ -6,10 +6,11 @@ import HeaderActions from "@components/reader/HeaderActions.vue";
 import Reader from "@components/reader/Reader.vue";
 import { hasFactsIn } from "@components/reader/readerFacts";
 import RecordContent from "@components/reader/RecordContent.vue";
-import type { PageActionData, RecordReaderData } from "@/generated/types/core";
+import type { MenuData, PageActionData, PageMenuActionData, RecordReaderData } from "@/generated/types/core";
+import { pageActionsOf } from "@shared/menuActions";
 
 /**
- * One record beside its list, as its page sends it: a line above the title, the title with the record's actions, a
+ * One record beside its list, as its page sends it: a line above the title, the title with its menu's actions, a
  * line under it, its state and fields, a body of text and titled sections of lines. An action opens its form as a
  * dialog. What the page adds below them goes in its slot, which has no padding, and beside the actions in `actions`.
  */
@@ -28,12 +29,15 @@ const openForm = ref<string | null>(null);
 
 // ----------[ Computed ]----------
 
+const menuActions = computed(() => pageActionsOf(props.reader.menu));
+const leadingAction = computed(() => leadingActionOf(props.reader.menu));
+
 const actions = computed(() => ({
-    primary: props.reader.primaryActions[0],
-    secondary: [...props.reader.primaryActions.slice(1), ...props.reader.secondaryActions],
+    primary: leadingAction.value,
+    secondary: menuActions.value.filter((action) => action !== leadingAction.value),
 }));
 
-const hasActions = computed(() => props.reader.primaryActions.length + props.reader.secondaryActions.length > 0);
+const hasActions = computed(() => menuActions.value.length > 0);
 
 const hasContent = computed(
     () =>
@@ -43,9 +47,15 @@ const hasContent = computed(
         props.reader.sections.length > 0,
 );
 
-const shownForm = computed(() => props.reader.forms.find((form) => form.dialog === openForm.value));
+const shownForm = computed(() => props.reader.menu?.forms.find((form) => form.dialog === openForm.value));
 
 // ----------[ Methods ]----------
+
+function leadingActionOf(menu: MenuData | null): PageActionData | undefined {
+    const first = menu?.groups.find((group) => group.key === "primary")?.items[0]?.action;
+
+    return first?.type === "page" ? (first as PageMenuActionData).page : undefined;
+}
 
 function openDialog(action: PageActionData): void {
     openForm.value = action.dialog;

@@ -42,7 +42,7 @@ final readonly class CommentsReaderAddition implements ReaderAddition
     {
         $lines = self::linesOn($record);
         $form = self::formFor($record);
-        $withAction = $reader->withSecondaryFormAction(__('comments.reader_addition.comment_label'), $form);
+        $withAction = $reader->withMenuForm(__('comments.reader_addition.comment_label'), $form);
 
         if ($lines === []) {
             return $withAction;

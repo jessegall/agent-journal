@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
 export type CreateReminderData = {
 readonly title: string,
 readonly dueAt: string,
@@ -27,9 +27,8 @@ readonly title: string,
 readonly meta?: string,
 readonly subtitle?: string,
 readonly state?: ReaderStateData,
-readonly primaryActions: PageActionData[],
-readonly secondaryActions: PageActionData[],
-readonly forms: CreationFormData[],
+readonly contextMenu: string | null,
+readonly menu: MenuData | null,
 readonly fields: ReaderFieldData[],
 readonly body?: string,
 readonly bodyHtml?: string,

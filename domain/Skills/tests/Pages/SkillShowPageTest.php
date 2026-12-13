@@ -29,7 +29,7 @@ final class SkillShowPageTest extends EngineTestCase
             ->where('reader.subtitle', 'Read before answering messages.')
             ->where('reader.state.label', 'Optional')
             ->where('reader.bodyHtml', SafeMarkdown::htmlOf('# Messages'))
-            ->where('reader.secondaryActions.1.label', 'Make required'));
+            ->where('reader.menu.groups.1.items.0.label', 'Make required'));
     }
 
     public function test_an_unknown_skill_is_not_found(): void

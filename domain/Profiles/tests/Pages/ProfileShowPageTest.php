@@ -28,7 +28,7 @@ final class ProfileShowPageTest extends EngineTestCase
             ->where('reader.title', 'Worker')
             ->where('reader.fields.0.value', 'claude')
             ->where('reader.bodyHtml', SafeMarkdown::htmlOf('Write the code the task asks for.'))
-            ->where('reader.forms.0.fields.0.value', 'Worker'));
+            ->where('reader.menu.forms.0.fields.0.value', 'Worker'));
     }
 
     public function test_what_the_profile_allows_shows_and_fills_its_form(): void
@@ -55,8 +55,8 @@ final class ProfileShowPageTest extends EngineTestCase
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.fields.3.value', 'Reading')
             ->where('reader.fields.5.value', 'docs')
-            ->where('reader.forms.0.fields.5.chosen', ['read'])
-            ->where('reader.forms.0.fields.7.value', 'docs')
+            ->where('reader.menu.forms.0.fields.5.chosen', ['read'])
+            ->where('reader.menu.forms.0.fields.7.value', 'docs')
             ->etc());
     }
 

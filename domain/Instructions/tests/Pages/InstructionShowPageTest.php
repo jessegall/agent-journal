@@ -28,8 +28,8 @@ final class InstructionShowPageTest extends EngineTestCase
             ->where('reader.title', self::NAME)
             ->where('reader.subtitle', __('instructions.state.enabled'))
             ->where('reader.bodyHtml', SafeMarkdown::htmlOf(self::BODY))
-            ->where('reader.forms.0.fields.1.type', 'markdown')
-            ->where('reader.secondaryActions.1.label', __('instructions.actions.disable')));
+            ->where('reader.menu.forms.0.fields.1.type', 'markdown')
+            ->where('reader.menu.groups.1.items.0.label', __('instructions.actions.disable')));
     }
 
     public function test_switching_the_piece_off_shows_it_switched_off(): void

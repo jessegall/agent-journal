@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, Icon, ReaderStateData, ReaderFieldData, ReaderSectionData, RecordReaderData } from '../core';
+import { PageActionData, CreationFormData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, Icon, ReaderStateData, MenuData, ReaderFieldData, ReaderSectionData, RecordReaderData } from '../core';
 export type CreateMemoryData = {
 readonly text: string,
 readonly weight: number,
@@ -43,9 +43,8 @@ readonly title: string,
 readonly meta?: string,
 readonly subtitle?: string,
 readonly state?: ReaderStateData,
-readonly primaryActions: PageActionData[],
-readonly secondaryActions: PageActionData[],
-readonly forms: CreationFormData[],
+readonly contextMenu: string | null,
+readonly menu: MenuData | null,
 readonly fields: ReaderFieldData[],
 readonly body?: string,
 readonly bodyHtml?: string,

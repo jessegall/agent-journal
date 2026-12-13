@@ -1,6 +1,7 @@
 import { router } from "@inertiajs/vue3";
 import { ref, shallowRef } from "vue";
-import type { MenuData, MenuReplyData, PageActionData, PageMenuActionData } from "@/generated/types/core";
+import type { MenuData, MenuReplyData, PageActionData } from "@/generated/types/core";
+import { pageActionsOf } from "@shared/menuActions";
 
 /**
  * An item opened for its context menu: the key of its record and the element that carries it.
@@ -32,15 +33,6 @@ export function surfaceOf(event: Event): ContextSurface | null {
     }
 
     return { key, element: surface };
-}
-
-/** The page actions of a menu, group after group, as the menu lists them: the delete last. */
-function pageActionsOf(menu: MenuData | null): PageActionData[] {
-    if (menu === null) return [];
-
-    return menu.groups
-        .flatMap((group) => group.items)
-        .flatMap((item) => (item.action?.type === "page" ? [(item.action as PageMenuActionData).page] : []));
 }
 
 /** The mark of a menu split at its first slash: its key and its subject. */

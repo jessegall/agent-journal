@@ -25,7 +25,7 @@ final class CommentShowPageTest extends EngineTestCase
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
             ->where('reader.meta', "Comment {$comment->number}")
             ->where('reader.title', 'This needs a test.')
-            ->where('reader.primaryActions.0.label', 'Reply'));
+            ->where('reader.menu.groups.0.items.0.label', 'Reply'));
     }
 
     public function test_an_unknown_comment_is_not_found(): void

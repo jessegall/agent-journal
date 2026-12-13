@@ -34,8 +34,8 @@ final class TaskShowPageTest extends EngineTestCase
             ->where('reader.meta', "Task {$task->number}")
             ->where('reader.title', 'Fix the socket')
             ->where('reader.state.label', 'Open')
-            ->where('reader.primaryActions.0.label', 'Start')
-            ->where('reader.primaryActions.0.href', ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Started]))
+            ->where('reader.menu.groups.0.items.0.label', 'Start')
+            ->where('reader.menu.groups.0.items.0.action.page.href', ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Started]))
             ->where('reader.body', 'It drops.')
             ->where('reader.sections.0.lines.0.text', 'Started.'));
     }

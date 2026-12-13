@@ -41,7 +41,7 @@ final class PlanShowPageTest extends EngineTestCase
             ->where('reader.sections.0.title', 'Phase 1 · Build')
             ->where('reader.sections.0.lines.0.text', 'It runs.')
             ->where('reader.sections.0.lines.1.text', "Task {$task->number} · Fix the socket")
-            ->where('reader.primaryActions.0.label', 'Start'));
+            ->where('reader.menu.groups.0.items.0.label', 'Start'));
     }
 
     private function plan(): PlanResource

@@ -18,4 +18,12 @@ final class MenuRefused extends LogicException
     {
         return new self("The menu holds two different forms named {$dialog}.");
     }
+
+    /**
+     * A form added to the menu of a reader that has none.
+     */
+    public static function readerWithoutMenu(string $title): self
+    {
+        return new self("The reader {$title} has no menu to add a form to.");
+    }
 }

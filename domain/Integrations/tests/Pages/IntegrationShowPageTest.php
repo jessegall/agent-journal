@@ -30,7 +30,7 @@ final class IntegrationShowPageTest extends EngineTestCase
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
             ->where('reader.state.label', IntegrationAccountStatus::Waiting->label())
             ->where('reader.fields.0.value', fn (string $line) => str_contains($line, $code))
-            ->where('reader.secondaryActions.1.label', __('integrations.form.disconnect')));
+            ->where('reader.menu.groups.1.items.0.label', __('integrations.form.disconnect')));
     }
 
     public function test_a_connected_account_shows_its_login_and_its_imports(): void
@@ -48,7 +48,7 @@ final class IntegrationShowPageTest extends EngineTestCase
         $this->get("/integrations/{$account->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.state.label', IntegrationAccountStatus::Connected->label())
             ->where('reader.fields.0.value', self::FAKE_LOGIN)
-            ->where('reader.primaryActions.0.label', __('integrations.form.clone'))
+            ->where('reader.menu.groups.0.items.0.label', __('integrations.form.clone'))
             ->where('reader.sections.0.title', 'Imports')
             ->where('reader.sections.0.lines.0.text', self::READABLE_REPOSITORY)
             ->where('reader.sections.0.lines.0.note', 'waiting'));

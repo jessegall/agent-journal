@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Http\Enums\StateTone;
+use App\Http\Menus\Data\MenuData;
+use App\Http\Menus\Exceptions\MenuRefused;
 use App\Http\Support\SafeMarkdown;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -14,31 +17,24 @@ use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One record as the reader beside its list shows it: its title, the lines around it, its state, actions, fields, body
+ * One record as the reader beside its list shows it: its title, the lines around it, its state, its menu, fields, body
  * and sections. Built from its title with the `with` methods, each giving a new reader, in a domain subclass's
  * from<Model>() method.
  */
 #[TypeScript]
-class RecordReaderData extends JournalData
+class RecordReaderData extends JournalData implements Contextual
 {
     /**
      * @param  list<ReaderFieldData>  $fields
      * @param  list<ReaderSectionData>  $sections
-     * @param  list<PageActionData>  $primaryActions
-     * @param  list<PageActionData>  $secondaryActions
-     * @param  list<CreationFormData>  $forms
      */
     public function __construct(
         public readonly string $title,
         public readonly string|Optional $meta = new Optional(),
         public readonly string|Optional $subtitle = new Optional(),
         public readonly ReaderStateData|Optional $state = new Optional(),
-        #[DataCollectionOf(PageActionData::class)]
-        public readonly array $primaryActions = [],
-        #[DataCollectionOf(PageActionData::class)]
-        public readonly array $secondaryActions = [],
-        #[DataCollectionOf(CreationFormData::class)]
-        public readonly array $forms = [],
+        public readonly string|null $contextMenu = null,
+        public readonly MenuData|null $menu = null,
         #[DataCollectionOf(ReaderFieldData::class)]
         public readonly array $fields = [],
         public readonly string|Optional $body = new Optional(),
@@ -74,35 +70,22 @@ class RecordReaderData extends JournalData
     }
 
     /**
-     * The reader with one more plain action, opening its form.
+     * The reader with the menu of what can be done with its record, and the mark that opens it again; no mark for a menu
+     * no list opens.
      */
-    public function withSecondaryFormAction(string $label, CreationFormData $form): static
+    public function withContextMenu(string|null $mark, MenuData $menu): static
     {
-        $action = PageActionData::dialog($label, $form->dialog);
-
-        return $this->withAppended('secondaryActions', $action)->withAppended('forms', $form);
+        return clone ($this, ['contextMenu' => $mark, 'menu' => $menu]);
     }
 
     /**
-     * The reader with the actions the record offers, its leading ones first.
+     * The reader with an item in its menu that opens the form.
      */
-    public function withActions(RecordActionsData $actions): static
+    public function withMenuForm(string $label, CreationFormData $form): static
     {
-        return clone ($this, [
-            'primaryActions' => [
-                ...$actions->primaryActions,
-                ...$this->primaryActions,
-            ],
-            'secondaryActions' => [
-                ...$this->secondaryActions,
-                ...$actions->actions,
-                ...array_filter([$actions->delete]),
-            ],
-            'forms' => [
-                ...$actions->forms,
-                ...$this->forms,
-            ],
-        ]);
+        $menu = $this->menu ?? throw MenuRefused::readerWithoutMenu($this->title);
+
+        return clone ($this, ['menu' => $menu->withForm($label, $form)]);
     }
 
     /**

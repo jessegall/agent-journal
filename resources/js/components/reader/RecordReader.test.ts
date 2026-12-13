@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
+import type { PageMenuActionData } from "@/generated/types/core";
 import RecordReader from "@components/reader/RecordReader.vue";
 
 describe("RecordReader", () => {
@@ -13,9 +14,8 @@ describe("RecordReader", () => {
                     fields: [{ label: "Status", value: "open" }],
                     body: "The brief",
                     sections: [{ title: "Log", lines: [{ text: "Started", note: "10:00" }] }],
-                    primaryActions: [],
-                    secondaryActions: [],
-                    forms: [],
+                    contextMenu: null,
+                    menu: null,
                 },
             },
         });
@@ -35,9 +35,8 @@ describe("RecordReader", () => {
                     title: "Rule 2",
                     fields: [],
                     sections: [],
-                    primaryActions: [],
-                    secondaryActions: [],
-                    forms: [],
+                    contextMenu: null,
+                    menu: null,
                 },
             },
         });
@@ -72,6 +71,7 @@ describe("RecordReader", () => {
             disabledReason: null,
             key: null,
         };
+        const startAction: PageMenuActionData = { type: "page", page: start };
         const view = mount(RecordReader, {
             attachTo: document.body,
             props: {
@@ -81,9 +81,29 @@ describe("RecordReader", () => {
                     state: { label: "Open", tone: "quiet" },
                     fields: [],
                     sections: [],
-                    primaryActions: [start],
-                    secondaryActions: [],
-                    forms: [form],
+                    contextMenu: "record/note:t1",
+                    menu: {
+                        key: "record",
+                        subject: "note:t1",
+                        forms: [form],
+                        groups: [
+                            {
+                                key: "primary",
+                                items: [
+                                    {
+                                        key: "notes.start",
+                                        label: "Start",
+                                        icon: null,
+                                        action: startAction,
+                                        items: [],
+                                        disabledReason: null,
+                                        dangerous: false,
+                                        shortcut: null,
+                                    },
+                                ],
+                            },
+                        ],
+                    },
                 },
             },
         });

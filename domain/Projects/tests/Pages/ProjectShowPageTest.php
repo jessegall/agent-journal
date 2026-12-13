@@ -32,12 +32,12 @@ final class ProjectShowPageTest extends EngineTestCase
             ->where('reader.title', 'Agent journal')
             ->where('reader.sections.0.lines.0.text', '/Users/someone/projects/agent-journal')
             ->where('reader.sections.0.lines.0.note', fn (string $note): bool => str_starts_with($note, __('projects.reader.on_server')))
-            ->where('reader.secondaryActions.1.label', __('projects.actions.check_files'))
-            ->where('reader.secondaryActions.2.dialog', 'projects.connect')
-            ->where('reader.secondaryActions.3.dialog', 'projects.link')
-            ->where('reader.secondaryActions.4.label', __('projects.actions.unlink', ['folder' => 'agent-journal']))
-            ->where('reader.secondaryActions.5.label', 'Delete')
-            ->where('reader.forms.0.dialog', 'projects.connect'));
+            ->where('reader.menu.groups.1.items.0.label', __('projects.actions.check_files'))
+            ->where('reader.menu.groups.1.items.1.action.page.dialog', 'projects.connect')
+            ->where('reader.menu.groups.1.items.2.action.page.dialog', 'projects.link')
+            ->where('reader.menu.groups.1.items.3.label', __('projects.actions.unlink', ['folder' => 'agent-journal']))
+            ->where('reader.menu.groups.3.items.0.label', 'Delete')
+            ->where('reader.menu.forms.0.dialog', 'projects.connect'));
     }
 
     public function test_a_folder_waiting_for_access_shows_the_line_to_run_and_cancel(): void
@@ -51,7 +51,7 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.fields', fn (Collection $fields): bool => $fields->contains('label', __('projects.reader.run_on_server')))
-            ->where('reader.secondaryActions', fn (Collection $actions): bool => $actions->contains('label', __('projects.actions.cancel_access'))));
+            ->where('reader.menu.groups.1.items', fn (Collection $actions): bool => $actions->contains('label', __('projects.actions.cancel_access'))));
     }
 
     public function test_the_folder_field_reads_folders_only_when_its_picker_opens(): void
@@ -59,7 +59,7 @@ final class ProjectShowPageTest extends EngineTestCase
         $project = $this->project();
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.forms.0.fields.0.type', 'folder')
+            ->where('reader.menu.forms.0.fields.0.type', 'folder')
             ->missing('folderListing')
             ->reloadOnly('folderListing', fn (AssertableInertia $reload) => $reload->has('folderListing.path')));
     }

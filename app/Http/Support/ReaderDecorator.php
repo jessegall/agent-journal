@@ -8,32 +8,30 @@ use App\Engine\Domains\DomainRegistry;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\RecordReaderData;
-use App\Http\Pages\Contracts\ActionableRecord;
+use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\ReaderAddition;
 use App\Http\Pages\Contracts\ReaderAdditionProvider;
 use Illuminate\Contracts\Container\Container;
 
 /**
- * Adds to a record's reader what every enabled domain adds to all readers, and the actions the record offers.
+ * Gives a record's reader the record's menu, then what every enabled domain adds to all readers.
  */
 final readonly class ReaderDecorator
 {
     public function __construct(private DomainRegistry $domains, private Container $container) {}
 
     /**
-     * The record's reader with every domain's part, in the order the domains are enabled, then the record's own actions.
+     * The record's reader with its menu, then every domain's part, in the order the domains are enabled.
      */
     public function applyTo(RecordReaderData $reader, RootModel $record): RecordReaderData
     {
         $reference = RecordReference::of($record);
-        $added = $reader;
+        $mark = RecordMenu::markOf($record);
+        $menu = RecordMenu::ofRecord($record);
+        $added = $reader->withContextMenu($mark, $menu);
 
         foreach ($this->additions() as $addition) {
             $added = $addition->addTo($added, $reference);
-        }
-
-        if ($record instanceof ActionableRecord) {
-            return $added->withActions($record->recordActions());
         }
 
         return $added;

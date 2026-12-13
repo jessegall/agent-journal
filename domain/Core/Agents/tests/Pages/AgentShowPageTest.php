@@ -36,9 +36,9 @@ final class AgentShowPageTest extends EngineTestCase
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
             ->where('reader.meta', "Agent {$agent->number}")
             ->where('reader.title', 'Ada')
-            ->where('reader.primaryActions.0.label', AgentFormFactory::RENAME)
-            ->where('reader.secondaryActions.2.label', 'Delete')
-            ->whereNot('reader.secondaryActions.2.confirm', null));
+            ->where('reader.menu.groups.0.items.0.label', AgentFormFactory::RENAME)
+            ->where('reader.menu.groups.3.items.0.label', 'Delete')
+            ->whereNot('reader.menu.groups.3.items.0.action.page.confirm', null));
     }
 
     public function test_an_unknown_agent_is_not_found(): void
