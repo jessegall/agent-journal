@@ -34,6 +34,7 @@ final readonly class ShellScriptValidator extends CodeValidator
     {
         return [
             '*.sh',
+            'pre-commit',
         ];
     }
 
@@ -42,7 +43,10 @@ final readonly class ShellScriptValidator extends CodeValidator
     {
         return [
             base_path('.docker'),
+            base_path('.githooks'),
             base_path('app'),
+            base_path('domain'),
+            base_path('installer'),
             base_path('resources'),
             base_path('scripts'),
             base_path('tests'),
@@ -81,6 +85,7 @@ final readonly class ShellScriptValidator extends CodeValidator
             public function fixtures(): array
             {
                 $bad = 'tests/Fixtures/ShellScriptValidator/bad.sh';
+                $hook = 'tests/Fixtures/ShellScriptValidator/hooks/pre-commit';
 
                 return [
                     new FixtureCase(
@@ -94,6 +99,16 @@ final readonly class ShellScriptValidator extends CodeValidator
                             "{$bad}:line 5: a comment longer than 3 lines",
                             "{$bad}:fetch_the_file: name it verb_noun, in lower case, with no articles",
                             "{$bad}:fetch_the_file: sets result, which is not local; declare it local or set it in main",
+                        ],
+                    ),
+                    new FixtureCase(
+                        'a commit hook without an extension is judged as a script',
+                        [
+                            $hook,
+                        ],
+                        [
+                            "{$hook}:has no main function",
+                            "{$hook}:does not end with main \"\$@\"",
                         ],
                     ),
                     new FixtureCase('a script of named steps ending in main passes', ['tests/Fixtures/ShellScriptValidator/good.sh'], []),

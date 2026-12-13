@@ -4,6 +4,7 @@
 set -eu
 
 main() {
+    export GIT_TERMINAL_PROMPT=0
     require_empty_folder
     clone_repository
     switch_to_commit
@@ -20,7 +21,6 @@ require_empty_folder() {
 
 # Git finds the credential script only through a setting of this one command, so nothing of it is written into the clone.
 clone_repository() {
-    export GIT_TERMINAL_PROMPT=0
     git -c credential.helper= -c "credential.helper=$CREDENTIAL_HELPER" -c credential.useHttpPath=true \
         clone --quiet --no-checkout "${GIT_HOST}/${REPOSITORY}.git" "$CLONE_FOLDER"
 }

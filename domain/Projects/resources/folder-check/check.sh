@@ -22,6 +22,7 @@ find_link() {
 
 # Another disk mounted inside the folder, whose files the journal would reach too.
 find_mounts() {
+    local mount
     awk -v root="$1/" '$5 ~ "^"root {print $5}' /proc/self/mountinfo | while read -r mount; do
         echo "fault mount $(show_path "$mount")"
     done
@@ -35,6 +36,7 @@ find_outside_git() {
 
 # Two names that differ only in their capitals, which some disks keep as one file.
 find_name_clashes() {
+    local first second
     find -H "$1" -mindepth 1 -maxdepth "${CHECK_DEPTH:-4}" -not -path '*/.git/*' 2>/dev/null |
         awk '{lower=tolower($0); if (lower in seen) print seen[lower] " " $0; else seen[lower]=$0}' |
         while read -r first second; do
