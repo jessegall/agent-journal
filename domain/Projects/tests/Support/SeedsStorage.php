@@ -7,18 +7,30 @@ namespace Domain\Projects\Tests\Support;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dtos\VolumeInspection;
 use App\Engine\Settings\InstallationId;
+use App\Engine\Testing\FakeSecretStorage;
+use Domain\Projects\Commands\ConfirmProjectBackup\ConfirmProjectBackupCommand;
+use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
+use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
+use Domain\Projects\Data\ConfirmProjectBackupData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\RequestFolderAccessData;
+use Domain\Projects\Data\UpdateStorageOperationData;
+use Domain\Projects\Enums\BackupDisk;
+use Domain\Projects\Enums\StorageOperationStatus;
+use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Jobs\InspectStorage;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
+use Domain\Projects\Jobs\RestoreBackupIntoVolume;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\ProjectsApi;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
+use PhpOption\None;
 use Tests\Drivers\SeenDocker;
 
 /**
@@ -81,6 +93,36 @@ trait SeedsStorage
         $this->app->instance(DockerService::class, $docker);
 
         return $docker;
+    }
+
+    /**
+     * A backup of the project's folder that was written and ended, its key sealed in the secrets.
+     */
+    private function writtenBackup(Project $project, FakeSecretStorage $secrets): ProjectBackup
+    {
+        Bus::fake([BackUpProjectStorage::class, RestoreBackupIntoVolume::class]);
+
+        $created = $this->dispatch(new CreateProjectBackupCommand($project->id));
+        $data = ConfirmProjectBackupData::from([
+            'location' => "{$created->id}.tar.age",
+            'digest' => str_repeat('a', 64),
+            'keyReference' => $secrets->seal('AGE-SECRET-KEY-1TESTKEYTESTKEYTESTKEY', "project:{$project->id}"),
+            'disk' => BackupDisk::Other,
+        ]);
+
+        $this->dispatch(new ConfirmProjectBackupCommand($project->id, $created->id, $data));
+
+        $backup = ProjectBackup::query()->findOrFail($created->id);
+        $done = UpdateStorageOperationData::from([
+            'status' => StorageOperationStatus::Done,
+            'progress' => 3,
+            'outcome' => '',
+            'volume' => None::create(),
+        ]);
+
+        $this->dispatch(new UpdateStorageOperationCommand($project->id, $backup->operation_id, $done));
+
+        return $backup;
     }
 
     /**

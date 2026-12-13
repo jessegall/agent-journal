@@ -246,17 +246,17 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
             return $preparing->get();
         }
 
-        self::assertCapacityFor($space, $neededBytes);
-
-        $storage = $this->createStorage(StorageType::Volume, '');
-
-        $storage->nameVolume($this, $installationId, VolumePurpose::Repository);
+        $operation = $this->startVolumeWork(
+            $installationId,
+            $space,
+            $neededBytes,
+            StorageOperationType::PrepareVolume,
+            VolumePurpose::Repository,
+        );
 
         foreach ($this->findLink()->filter(self::isUnused(...)) as $link) {
             $link->cancelUnused($this);
         }
-
-        $operation = $this->createOperation($storage, StorageOperationType::PrepareVolume, $neededBytes);
 
         $this->raise(new StorageOperationCreated($this->id, $this->number));
 
@@ -348,6 +348,35 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         $this->assertNoWorkOn($source);
 
         return $this->createOperation($source, StorageOperationType::Backup, 0);
+    }
+
+    /**
+     * The work that restores the backup into a new volume beside the current files, keeping the room it needs on a disk
+     * with that space; the same work while it still goes on.
+     */
+    public function startRestoreOf(
+        ProjectBackup $backup,
+        string $installationId,
+        DiskSpace $space,
+        int $neededBytes,
+    ): StorageOperation {
+        $backup->assertRestorable();
+
+        foreach ($backup->restore_operation_id->filter($this->hasRunningOperation(...)) as $runningId) {
+            return $this->getRunningOperation($runningId);
+        }
+
+        $operation = $this->startVolumeWork(
+            $installationId,
+            $space,
+            $neededBytes,
+            StorageOperationType::Restore,
+            VolumePurpose::Restore,
+        );
+
+        $this->raise(new StorageOperationCreated($this->id, $this->number));
+
+        return $operation;
     }
 
     /**
@@ -678,13 +707,32 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     private function copyCheckoutFor(string $installationId, DiskSpace $space, int $neededBytes): StorageOperation
     {
+        return $this->startVolumeWork(
+            $installationId,
+            $space,
+            $neededBytes,
+            StorageOperationType::PrepareCheckout,
+            VolumePurpose::SeparateCopy,
+        );
+    }
+
+    /**
+     * A new volume storage of the project and the work that fills it, keeping the room it needs on a disk with that space.
+     */
+    private function startVolumeWork(
+        string $installationId,
+        DiskSpace $space,
+        int $neededBytes,
+        StorageOperationType $type,
+        VolumePurpose $purpose,
+    ): StorageOperation {
         self::assertCapacityFor($space, $neededBytes);
 
-        $copy = $this->createStorage(StorageType::Volume, '');
+        $storage = $this->createStorage(StorageType::Volume, '');
 
-        $copy->nameVolume($this, $installationId, VolumePurpose::SeparateCopy);
+        $storage->nameVolume($this, $installationId, $purpose);
 
-        return $this->createOperation($copy, StorageOperationType::PrepareCheckout, $neededBytes);
+        return $this->createOperation($storage, $type, $neededBytes);
     }
 
     /**
@@ -925,6 +973,16 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     public function backupsOfOperation(string $operationId): HasMany
     {
         return $this->hasMany(ProjectBackup::class, 'project_id')->where('operation_id', $operationId);
+    }
+
+    /**
+     * The backups the operation restores.
+     *
+     * @return HasMany<ProjectBackup, $this>
+     */
+    public function backupsRestoredBy(string $operationId): HasMany
+    {
+        return $this->hasMany(ProjectBackup::class, 'project_id')->where('restore_operation_id', $operationId);
     }
 
     /**

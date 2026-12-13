@@ -12,6 +12,7 @@ use Domain\Projects\Enums\BackupDisk;
 use Domain\Projects\Events\ProjectBackupConfirmed;
 use Domain\Projects\Events\ProjectBackupCreated;
 use Domain\Projects\Events\ProjectBackupUpdated;
+use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Resources\ProjectBackupResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Support\Carbon;
@@ -34,6 +35,7 @@ use PhpOption\Some;
  * @property BackupDisk $disk
  * @property bool $is_restore_tested
  * @property Option<string> $restore_fault
+ * @property Option<string> $restore_operation_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
@@ -69,6 +71,7 @@ final class ProjectBackup extends RootModel
             'disk' => BackupDisk::class,
             'is_restore_tested' => 'boolean',
             'restore_fault' => OptionCast::class,
+            'restore_operation_id' => OptionCast::class,
         ];
     }
 
@@ -122,6 +125,18 @@ final class ProjectBackup extends RootModel
         $this->raise(new ProjectBackupUpdated($project->id, $project->number, $this->id));
     }
 
+    /**
+     * Takes the work that restores the backup beside the current files; the same work again changes nothing.
+     */
+    public function restoreWith(Project $project, StorageOperation $operation): void
+    {
+        $this->restore_operation_id = new Some($operation->id);
+
+        $this->save();
+
+        $this->raise(new ProjectBackupUpdated($project->id, $project->number, $this->id));
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -131,5 +146,23 @@ final class ProjectBackup extends RootModel
     public function asResource(): ProjectBackupResource
     {
         return ProjectBackupResource::from($this);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a backup that was never written whole, or that did not come back whole when it was tested.
+     */
+    public function assertRestorable(): void
+    {
+        $isWritten = $this->location->isDefined() && $this->key_reference->isDefined();
+
+        if (! $isWritten) {
+            throw ProjectRefused::backupUnsaved();
+        }
+
+        if ($this->restore_fault->isDefined()) {
+            throw ProjectRefused::backupDamaged();
+        }
     }
 }

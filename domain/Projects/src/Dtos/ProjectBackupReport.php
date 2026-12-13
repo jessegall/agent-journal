@@ -110,4 +110,16 @@ final class ProjectBackupReport extends JournalDto
             default => new Some(__('projects.project_backup_report.restore_damaged')),
         };
     }
+
+    /**
+     * Refuses a restore that did not unpack the backup whole.
+     */
+    public function assertUnpacked(): void
+    {
+        $restore = $this->values['restore'] ?? self::DAMAGED;
+
+        if ($restore !== 'unpacked') {
+            throw ProjectRefused::backupDamaged();
+        }
+    }
 }

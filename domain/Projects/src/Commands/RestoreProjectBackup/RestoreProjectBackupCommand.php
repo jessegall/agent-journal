@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Commands\RestoreProjectBackup;
+
+use App\Engine\Bus\Attributes\Target;
+use Domain\Projects\Commands\ProjectCommand;
+use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectBackup;
+
+/**
+ * Restores a backup into a new volume beside the project's current files, for the owner to look at.
+ */
+final readonly class RestoreProjectBackupCommand extends ProjectCommand
+{
+    public function __construct(
+        #[Target(Project::class)]
+        public string $projectId,
+        #[Target(ProjectBackup::class)]
+        public string $backupId,
+    ) {}
+}

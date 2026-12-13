@@ -1,17 +1,25 @@
 #!/bin/sh
-# Restores BACKUP, opened with KEY, into the empty RESTORE and compares every file with SOURCE: its type, bits, owner,
-# link and digest. Prints restore equal, restore differs <path> or restore damaged.
+# Restores BACKUP, checked against DIGEST and opened with KEY, into the empty RESTORE. With SOURCE it compares every file
+# with SOURCE (its type, bits, owner, link and digest) and prints restore equal or restore differs <path>; without it
+# prints restore unpacked. Prints restore damaged when the backup cannot be opened whole.
 set -u
 
 main() {
     local difference
+    validate_digest "$BACKUP" || { echo "restore damaged"; return 0; }
     empty_folder "$RESTORE"
     unpack_backup "$BACKUP" "$RESTORE" || { echo "restore damaged"; return 0; }
+    [ -n "${SOURCE:-}" ] || { echo "restore unpacked"; return 0; }
     difference=$(find_difference "$SOURCE" "$RESTORE")
     if [ -z "$difference" ]; then echo "restore equal"; else echo "restore differs $difference"; fi
 }
 
-# A test that stopped halfway leaves files behind, so the restore starts empty.
+# The backup is the file that was written: its digest is the one kept when it was made.
+validate_digest() {
+    [ "$(sha256sum "$1" | cut -d ' ' -f 1)" = "$DIGEST" ]
+}
+
+# A restore that stopped halfway leaves files behind, so it starts empty.
 empty_folder() {
     find "$1" -mindepth 1 -delete
 }

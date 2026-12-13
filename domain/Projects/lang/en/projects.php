@@ -68,6 +68,8 @@ return [
     'refused.changes_unread' => 'The changed files of this folder could not be read. Try again.',
     'refused.backup_key_missing' => 'The key of this backup could not be kept, so the backup was not made. Check that the credentials service runs, then try again.',
     'refused.backup_running' => 'A backup of this folder is being made, and nothing writes in it until it is done. Try again in a moment.',
+    'refused.backup_damaged' => 'This backup is damaged and cannot be restored. Make a new backup.',
+    'refused.restore_key_missing' => 'The key that opens this backup cannot be read, so it cannot be restored.',
     'refused.backup_lfs' => ':path is a Git LFS file of which only the pointer is here, so a backup would not hold it. Fetch the file with git lfs pull, then try again.',
     'refused.backup_no_capacity' => ':missing more is needed on the disk with the backups. Make room there, then try again.',
     'refused.backup_submodule' => 'The submodule :path keeps its Git folder elsewhere, so a backup would not hold it. Absorb it with git submodule absorbgitdirs, then try again.',
@@ -84,21 +86,10 @@ return [
     'refused.not_reconnectable' => 'This folder is where it should be. Reconnect a folder that went missing or changed.',
     'refused.not_linked' => 'No folder on your computer is linked yet.',
 
-    // ----------[ Project Backup Report ]----------
-
-    'project_backup_report.restore_damaged' => 'The backup could not be opened and unpacked: it is damaged. It is kept; make a new backup.',
-    'project_backup_report.restore_differs' => 'The backup came back different at :path. It is kept; make a new backup.',
-
-    // ----------[ Back Up Project Storage ]----------
-
-    'back_up_project_storage.restore_key_missing' => 'The key that opens this backup could not be read, so it was not restored to test it. It is kept.',
-
-    // ----------[ Storage Work Waiting ]----------
-
-    'storage_work_waiting.for_writer' => 'Waits until :name is done writing in this folder.',
-
     // ----------[ Mcp ]----------
 
+    'mcp.tools.backups_restore.description' => 'Restore a backup of a project into a new volume beside its current files, for you to look at. The current files stay as they are, and the restore is made after the call.',
+    'mcp.tools.backups_restore.backup.description' => 'The backup, by its id.',
     'mcp.tools.backups_create.description' => 'Back up everything in a project\'s own folder, encrypted, with its key kept elsewhere. The backup is written after the call; agents stop writing in the folder while it is made.',
     'mcp.tools.backups_create.project.description' => 'The project, by its number or id.',
     'mcp.tools.checkouts_create.description' => 'Gives you the project folder itself, or a separate copy of it on a branch of your own, to work in.',
@@ -113,6 +104,19 @@ return [
     'mcp.tools.update.folder.description' => 'The full path of its folder on the host.',
     'mcp.tools.update.name.description' => 'The project\'s name.',
     'mcp.tools.update.project.description' => 'The id of the project.',
+
+    // ----------[ Project Backup Report ]----------
+
+    'project_backup_report.restore_damaged' => 'The backup could not be opened and unpacked: it is damaged. It is kept; make a new backup.',
+    'project_backup_report.restore_differs' => 'The backup came back different at :path. It is kept; make a new backup.',
+
+    // ----------[ Back Up Project Storage ]----------
+
+    'back_up_project_storage.restore_key_missing' => 'The key that opens this backup could not be read, so it was not restored to test it. It is kept.',
+
+    // ----------[ Storage Work Waiting ]----------
+
+    'storage_work_waiting.for_writer' => 'Waits until :name is done writing in this folder.',
 
     // ----------[ Card ]----------
 

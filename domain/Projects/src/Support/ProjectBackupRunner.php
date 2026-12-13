@@ -47,27 +47,15 @@ final readonly class ProjectBackupRunner
      */
     public function backUp(string $source, string $name): ProjectBackupReport
     {
-        $environment = [
+        return $this->reportOf([
             'JOB' => 'backup',
             'SOURCE' => self::SOURCE_FOLDER,
             'BACKUPS' => self::BACKUPS_FOLDER,
             'NAME' => $name,
-        ];
-
-        $mounts = [
+        ], [
             Mount::readOnly($source, self::SOURCE_FOLDER),
             Mount::writable($this->backupsFolder, self::BACKUPS_FOLDER),
-        ];
-
-        $printed = $this->containers->printedWithoutNetwork(
-            self::IMAGE,
-            self::DOCKERFILE,
-            $environment,
-            $mounts,
-            self::SECONDS_LIMIT,
-        );
-
-        return ProjectBackupReport::fromPrinted($printed);
+        ]);
     }
 
     /**
@@ -88,34 +76,62 @@ final readonly class ProjectBackupRunner
         $volume = $this->docker->ensureVolume($reservation);
         $removal = VolumeRemoval::from(['volume' => VolumeInspectionData::fromVolumeInspection($volume)]);
 
+        $sourceMount = Mount::readOnly($source, self::SOURCE_FOLDER);
+
         try {
-            return $this->restoreInto($source, $volume->name, $backup->location->get(), $key);
+            return $this->restoreInto($volume->name, $backup, $key, ['SOURCE' => self::SOURCE_FOLDER], [$sourceMount]);
         } finally {
             $this->docker->removeVolume($removal);
         }
     }
 
     /**
-     * What the restore script printed for the backup and the volume.
+     * What the script printed restoring the backup, opened with the key, into the volume, for the owner to look at.
      */
-    private function restoreInto(string $source, string $volume, string $location, string $key): ProjectBackupReport
+    public function restore(string $volume, ProjectBackupResource $backup, string $key): ProjectBackupReport
     {
-        $backupPath = self::BACKUPS_FOLDER."/{$location}";
+        return $this->restoreInto($volume, $backup, $key, [], []);
+    }
 
-        $environment = [
-            'JOB' => 'restore-test',
-            'SOURCE' => self::SOURCE_FOLDER,
+    /**
+     * What the restore script printed for the backup and the volume, with the values and mounts of a comparison.
+     *
+     * @param  array<string, string>  $comparison
+     * @param  list<Mount>  $comparisonMounts
+     * @return ProjectBackupReport
+     */
+    private function restoreInto(
+        string $volume,
+        ProjectBackupResource $backup,
+        string $key,
+        array $comparison,
+        array $comparisonMounts,
+    ): ProjectBackupReport {
+        $backupPath = self::BACKUPS_FOLDER.'/'.$backup->location->get();
+
+        return $this->reportOf([
+            'JOB' => 'restore',
             'BACKUP' => $backupPath,
+            'DIGEST' => $backup->digest->get(),
             'RESTORE' => self::RESTORE_FOLDER,
             'KEY' => $key,
-        ];
-
-        $mounts = [
-            Mount::readOnly($source, self::SOURCE_FOLDER),
+            ...$comparison,
+        ], [
             Mount::readOnly($this->backupsFolder, self::BACKUPS_FOLDER),
             Mount::writable($volume, self::RESTORE_FOLDER),
-        ];
+            ...$comparisonMounts,
+        ]);
+    }
 
+    /**
+     * What a container of the backup image printed with the values and mounts, without network.
+     *
+     * @param  array<string, string>  $environment
+     * @param  list<Mount>  $mounts
+     * @return ProjectBackupReport
+     */
+    private function reportOf(array $environment, array $mounts): ProjectBackupReport
+    {
         $printed = $this->containers->printedWithoutNetwork(
             self::IMAGE,
             self::DOCKERFILE,

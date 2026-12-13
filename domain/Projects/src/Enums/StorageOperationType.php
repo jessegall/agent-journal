@@ -8,6 +8,7 @@ use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Jobs\MoveFolderIntoVolume;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Jobs\PrepareProjectVolume;
+use Domain\Projects\Jobs\RestoreBackupIntoVolume;
 use Domain\Projects\Jobs\StorageJob;
 use Domain\Projects\Jobs\UnlinkProjectFolder;
 use PhpOption\None;
@@ -25,6 +26,7 @@ enum StorageOperationType: string
     case Fill = 'fill';
     case MoveIntoVolume = 'move-into-volume';
     case Backup = 'backup';
+    case Restore = 'restore';
 
     /**
      * The job that does the work of the operation; none for one another domain does, such as filling a volume.
@@ -40,6 +42,7 @@ enum StorageOperationType: string
             self::Fill => None::create(),
             self::MoveIntoVolume => new Some(new MoveFolderIntoVolume($projectId, $operationId)),
             self::Backup => new Some(new BackUpProjectStorage($projectId, $operationId)),
+            self::Restore => new Some(new RestoreBackupIntoVolume($projectId, $operationId)),
         };
     }
 

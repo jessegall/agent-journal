@@ -30,6 +30,7 @@ return new class extends Migration
             $table->string('disk', 16)->default('unknown');
             $table->boolean('is_restore_tested')->default(false);
             $table->text('restore_fault')->nullable();
+            $table->ulid('restore_operation_id')->nullable();
 
             $table->timestampsTz();
         });

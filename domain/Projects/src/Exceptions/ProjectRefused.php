@@ -171,6 +171,22 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
+     * The refusal of a restore of a backup that cannot be opened whole.
+     */
+    public static function backupDamaged(): self
+    {
+        return new self('project.backup_damaged', __('projects.refused.backup_damaged'));
+    }
+
+    /**
+     * The refusal of a restore of a backup whose key cannot be read.
+     */
+    public static function restoreKeyMissing(Throwable $cause): self
+    {
+        return new self('project.restore_key_missing', __('projects.refused.restore_key_missing'), previous: $cause);
+    }
+
+    /**
      * The refusal of a backup whose key could not be kept.
      */
     public static function backupKeyMissing(Throwable $cause): self

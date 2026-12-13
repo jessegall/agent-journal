@@ -45,6 +45,7 @@ use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageComm
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RecordUnknownVolumes\RecordUnknownVolumesCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
+use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
 use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
 use Domain\Projects\Commands\UnlinkProjectStorage\UnlinkProjectStorageCommand;
@@ -71,6 +72,7 @@ use Domain\Projects\Mcp\Tools\CreateProjectBackupTool;
 use Domain\Projects\Mcp\Tools\CreateProjectCheckoutTool;
 use Domain\Projects\Mcp\Tools\CreateProjectTool;
 use Domain\Projects\Mcp\Tools\DeleteProjectTool;
+use Domain\Projects\Mcp\Tools\RestoreProjectBackupTool;
 use Domain\Projects\Mcp\Tools\UpdateProjectTool;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
@@ -130,6 +132,7 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
             CreateProjectBackupCommand::class,
             ConfirmProjectBackupCommand::class,
             UpdateProjectBackupCommand::class,
+            RestoreProjectBackupCommand::class,
         ];
     }
 
@@ -142,6 +145,7 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
             DeleteProjectTool::class,
             CreateProjectCheckoutTool::class,
             CreateProjectBackupTool::class,
+            RestoreProjectBackupTool::class,
         ];
     }
 

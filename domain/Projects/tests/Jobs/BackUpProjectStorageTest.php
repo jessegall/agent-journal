@@ -80,7 +80,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
         $this->assertSame(BackupDisk::Same, $stored->disk);
         $this->assertTrue($restore->isOffline);
         $this->assertSame(self::KEY, $restore->environment['KEY']);
-        $this->assertSame([$restore->mounts[2]->source], $docker->removedVolumes);
+        $this->assertSame([$restore->mounts[1]->source], $docker->removedVolumes);
         $this->assertSame([], $docker->volumes);
     }
 

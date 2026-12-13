@@ -1,0 +1,115 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Tests\Jobs;
+
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
+use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
+use Domain\Projects\Data\CreateStorageLockData;
+use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Enums\StorageOperationStatus;
+use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Jobs\RestoreBackupIntoVolume;
+use Domain\Projects\Models\Project;
+use Domain\Projects\Resources\StorageOperationResource;
+use Domain\Projects\Tests\Support\SeedsStorage;
+
+#[Tests(RestoreBackupIntoVolume::class)]
+final class RestoreBackupIntoVolumeTest extends EngineTestCase
+{
+    use SeedsStorage;
+
+    public function test_the_backup_is_unpacked_into_its_volume_while_an_agent_writes_in_the_current_folder(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $folder = Project::query()->findOrFail($project->id)->getFolderStorage();
+        $lockData = CreateStorageLockData::from(['holderName' => 'Ada']);
+        $backup = $this->writtenBackup($project, $this->fakeSecrets());
+
+        $docker = $this->agentsDocker();
+        $operation = $this->dispatch(new RestoreProjectBackupCommand($project->id, $backup->id));
+
+        $this->dispatch(new CreateStorageLockCommand($project->id, $folder->id, $this->newActor()->getKey(), $lockData));
+
+        $docker->output = 'restore unpacked';
+
+        $this->runJob($project, $operation);
+
+        $restored = Project::query()->findOrFail($project->id)->getStorage($this->storageIdOf($project, $operation));
+        $restore = end($docker->startedContainers);
+
+        $this->assertSame(ProjectStorageStatus::Ready, $restored->status);
+        $this->assertSame($restored->location, $restored->volume->get()->name);
+        $this->assertTrue($restore->isOffline);
+        $this->assertSame(str_repeat('a', 64), $restore->environment['DIGEST']);
+        $this->assertArrayNotHasKey('SOURCE', $restore->environment);
+        $this->assertSame($restored->location, $restore->mounts[1]->source);
+        $this->assertSame(ProjectStorageStatus::Ready, $folder->fresh()->status);
+    }
+
+    public function test_a_damaged_backup_fails_the_restore_with_the_reason(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $backup = $this->writtenBackup($project, $this->fakeSecrets());
+
+        $docker = $this->agentsDocker();
+        $operation = $this->dispatch(new RestoreProjectBackupCommand($project->id, $backup->id));
+
+        $docker->output = 'restore damaged';
+
+        $this->runJob($project, $operation);
+
+        $ended = Project::query()->findOrFail($project->id)->getOperation($operation->id);
+
+        $this->assertSame(StorageOperationStatus::Failed, $ended->status);
+        $this->assertSame(ProjectRefused::backupDamaged()->getMessage(), $ended->outcome);
+    }
+
+    public function test_a_backup_whose_key_cannot_be_read_is_not_restored(): void
+    {
+        $this->actor();
+
+        $secrets = $this->fakeSecrets();
+        $project = $this->readyProject();
+        $backup = $this->writtenBackup($project, $secrets);
+
+        $docker = $this->agentsDocker();
+        $operation = $this->dispatch(new RestoreProjectBackupCommand($project->id, $backup->id));
+        $startedBefore = count($docker->startedContainers);
+
+        $secrets->erase($backup->key_reference->get());
+        $this->runJob($project, $operation);
+
+        $ended = Project::query()->findOrFail($project->id)->getOperation($operation->id);
+
+        $this->assertSame(StorageOperationStatus::Failed, $ended->status);
+        $this->assertSame(__('projects.refused.restore_key_missing'), $ended->outcome);
+        $this->assertCount($startedBefore, $docker->startedContainers);
+    }
+
+    /**
+     * Runs the job of the restore's operation.
+     */
+    private function runJob(Project $project, StorageOperationResource $operation): void
+    {
+        $job = new RestoreBackupIntoVolume($project->id, $operation->id);
+
+        $job->handle($this->app->make(CommandBus::class));
+    }
+
+    /**
+     * The storage the restore fills.
+     */
+    private function storageIdOf(Project $project, StorageOperationResource $operation): string
+    {
+        return Project::query()->findOrFail($project->id)->getOperation($operation->id)->storage_id;
+    }
+}

@@ -24,6 +24,7 @@ trait ProjectRelationApi
     use ProjectActiveCheckoutsOfApi;
     use ProjectBackupsApi;
     use ProjectBackupsOfOperationApi;
+    use ProjectBackupsRestoredByApi;
     use ProjectCheckoutsOfOperationApi;
     use ProjectReadySourcesApi;
     use ProjectRunningOperationsOnApi;

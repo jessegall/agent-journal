@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Mcp\Tools;
+
+use App\Mcp\CommandTool;
+use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Server\Attributes\Description;
+use Override;
+
+#[Description('projects.mcp.tools.backups_restore.description')]
+final class RestoreProjectBackupTool extends CommandTool
+{
+    protected string $name = 'project_backups_restore';
+
+    protected string $command = RestoreProjectBackupCommand::class;
+
+    /**
+     * The arguments the tool takes.
+     */
+    #[Override]
+    public function schema(JsonSchema $schema): array
+    {
+        return [
+            'project' => $schema->string()->description(__('projects.mcp.tools.backups_create.project.description'))->required(),
+            'backup' => $schema->string()->description(__('projects.mcp.tools.backups_restore.backup.description'))->required(),
+        ];
+    }
+}
