@@ -6,6 +6,7 @@ namespace App\Engine\Bus\Exceptions;
 
 use PhpOption\Option;
 use RuntimeException;
+use Throwable;
 
 /**
  * A change the journal refuses for a reason the one who asked can read and act on. It has a code, its message, and the
@@ -17,8 +18,9 @@ abstract class DomainRefusal extends RuntimeException
         public readonly string $refusal,
         string $message,
         private readonly string|null $field = null,
+        Throwable|null $previous = null,
     ) {
-        parent::__construct($message);
+        parent::__construct($message, previous: $previous);
     }
 
     /**

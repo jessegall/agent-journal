@@ -18,4 +18,12 @@ final class StorageWorkWaiting extends RuntimeException
     {
         return new self(__('projects.operation.waiting_for_server'));
     }
+
+    /**
+     * The wait of a backup while an agent writes in the folder; it goes on once the agent is done.
+     */
+    public static function forWriter(string $holderName): self
+    {
+        return new self(__('projects.storage_work_waiting.for_writer', ['name' => $holderName]));
+    }
 }

@@ -27,9 +27,11 @@ use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
 use Domain\Projects\Commands\CancelProjectLink\CancelProjectLinkCommand;
+use Domain\Projects\Commands\ConfirmProjectBackup\ConfirmProjectBackupCommand;
 use Domain\Projects\Commands\ConfirmProjectCheckout\ConfirmProjectCheckoutCommand;
 use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
@@ -64,6 +66,7 @@ use Domain\Projects\Jobs\ReadFolderAccess;
 use Domain\Projects\Jobs\ResumeStorageWork;
 use Domain\Projects\Listeners\CreateCheckoutOfNewAgent;
 use Domain\Projects\Listeners\DeleteStorageLockOfIdleActor;
+use Domain\Projects\Mcp\Tools\CreateProjectBackupTool;
 use Domain\Projects\Mcp\Tools\CreateProjectCheckoutTool;
 use Domain\Projects\Mcp\Tools\CreateProjectTool;
 use Domain\Projects\Mcp\Tools\DeleteProjectTool;
@@ -123,6 +126,8 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
             CreateStorageLockCommand::class,
             DeleteStorageLocksCommand::class,
             WriteProjectInstructionsCommand::class,
+            CreateProjectBackupCommand::class,
+            ConfirmProjectBackupCommand::class,
         ];
     }
 
@@ -134,6 +139,7 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
             UpdateProjectTool::class,
             DeleteProjectTool::class,
             CreateProjectCheckoutTool::class,
+            CreateProjectBackupTool::class,
         ];
     }
 

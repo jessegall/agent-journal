@@ -212,6 +212,19 @@ return [
 
         /*
         |--------------------------------------------------------------------------
+        | Backups folder
+        |--------------------------------------------------------------------------
+        |
+        | Where the agents' Docker keeps the projects' encrypted backups: the
+        | installation's backups/projects folder, or the folder JOURNAL_BACKUPS_FOLDER
+        | names on another disk, mounted at this path.
+        |
+        */
+
+        'backups_folder' => '/srv/journal/backups/projects',
+
+        /*
+        |--------------------------------------------------------------------------
         | Room a new volume keeps
         |--------------------------------------------------------------------------
         |

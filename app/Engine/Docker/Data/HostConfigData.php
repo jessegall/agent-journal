@@ -16,6 +16,11 @@ use Spatie\LaravelData\Optional;
 final class HostConfigData extends JournalData
 {
     /**
+     * The network mode of a container that reaches no network at all.
+     */
+    private const string NO_NETWORK = 'none';
+
+    /**
      * @param  list<string>  $extraHosts  each as name:address
      * @param  list<MountConfigData>  $mounts
      */
@@ -30,6 +35,8 @@ final class HostConfigData extends JournalData
         public readonly int|Optional $nanoCpus,
         #[MapOutputName('Memory')]
         public readonly int|Optional $memoryBytes,
+        #[MapOutputName('NetworkMode')]
+        public readonly string|Optional $networkMode = new Optional(),
     ) {}
 
     /**
@@ -46,6 +53,10 @@ final class HostConfigData extends JournalData
         if ($start->limit !== null) {
             $config['nanoCpus'] = $start->limit->nanoCpus;
             $config['memoryBytes'] = $start->limit->memoryBytes;
+        }
+
+        if ($start->isOffline) {
+            $config['networkMode'] = self::NO_NETWORK;
         }
 
         return self::from($config);

@@ -33,6 +33,7 @@ final class ContainerStart extends JournalDto
         public readonly array $labels = [],
         public readonly string|null $workingFolder = null,
         public readonly ContainerLimit|null $limit = null,
+        public readonly bool $isOffline = false,
     ) {}
 
     /**
@@ -100,6 +101,14 @@ final class ContainerStart extends JournalDto
     public function withLabels(array $labels): self
     {
         return clone ($this, ['labels' => [...$this->labels, ...$labels]]);
+    }
+
+    /**
+     * The same start without any network, for work that only reads and writes its own folders.
+     */
+    public function withoutNetwork(): self
+    {
+        return clone ($this, ['isOffline' => true]);
     }
 
     /**

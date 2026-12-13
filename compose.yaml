@@ -168,6 +168,7 @@ services:
             - ./storage/installation:/app/storage/installation:ro
             # The folders of the machine the owner approved (config/project-exports.php).
             - ./project-exports:/app/project-exports
+            - ${JOURNAL_BACKUPS_FOLDER:-./backups/projects}:/srv/journal/backups/projects
             - process-output-data:/app/storage/app/process-output
             - agent-docker-socket:/run/agent-docker
             - accounts-data:/srv/journal/accounts
@@ -309,6 +310,8 @@ services:
             # The installation's projects folder, at the same path the user's machine has it, so a run's container
             # mounts a linked project's copy by the path the link script made it at.
             - ${JOURNAL_PROJECTS_FOLDER:-./projects}:${JOURNAL_PROJECTS_FOLDER:-/srv/journal/projects}
+            # The projects' encrypted backups, at the path a backup job mounts: the installation's folder, or another disk.
+            - ${JOURNAL_BACKUPS_FOLDER:-./backups/projects}:/srv/journal/backups/projects
             # The accounts' folders, at the path the journal names when it mounts an account's login into an agent.
             - accounts-data:/srv/journal/accounts
             # The sessions' skill folders, at the path the journal names when it mounts a session's skills.

@@ -6,9 +6,7 @@ namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\FakeSecretStorage;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
@@ -36,18 +34,6 @@ trait SeedsIntegrations
     protected const string READABLE_BRANCH = 'main';
 
     protected const string READABLE_COMMIT = '7fd1a60b01f91b314f59955a4e4d4e80d8edf11d';
-
-    /**
-     * Keeps secrets in memory for the rest of the test.
-     */
-    protected function fakeSecrets(): FakeSecretStorage
-    {
-        $secrets = new FakeSecretStorage();
-
-        $this->app->instance(SecretStorage::class, $secrets);
-
-        return $secrets;
-    }
 
     /**
      * Plays GitHub's API: the token belongs to the fake login and reads one repository, and nothing else.

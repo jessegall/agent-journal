@@ -66,6 +66,12 @@ return [
     'refused.no_volume' => 'This project has no volume to fill yet.',
     'refused.source_unreachable' => 'This project has no folder the agents can reach yet. Connect one, or check its files, then try again.',
     'refused.changes_unread' => 'The changed files of this folder could not be read. Try again.',
+    'refused.backup_key_missing' => 'The key of this backup could not be kept, so the backup was not made. Check that the credentials service runs, then try again.',
+    'refused.backup_running' => 'A backup of this folder is being made, and nothing writes in it until it is done. Try again in a moment.',
+    'refused.backup_lfs' => ':path is a Git LFS file of which only the pointer is here, so a backup would not hold it. Fetch the file with git lfs pull, then try again.',
+    'refused.backup_no_capacity' => ':missing more is needed on the disk with the backups. Make room there, then try again.',
+    'refused.backup_submodule' => 'The submodule :path keeps its Git folder elsewhere, so a backup would not hold it. Absorb it with git submodule absorbgitdirs, then try again.',
+    'refused.backup_unsaved' => 'A file of this project could not be saved, so the backup was not made. Try again.',
     'refused.no_checkout' => 'This agent does not work in this project.',
     'refused.folder_changed' => 'This agent\'s folder went missing or changed, so it does not start. Reconnect or restore the folder on the project\'s page.',
     'refused.folder_locked_by' => ':name writes in this folder now. Ask for a separate copy, or wait until it is done.',
@@ -77,6 +83,27 @@ return [
     'refused.access_given' => 'The server gave this folder already. Unlink it to take the access away.',
     'refused.not_reconnectable' => 'This folder is where it should be. Reconnect a folder that went missing or changed.',
     'refused.not_linked' => 'No folder on your computer is linked yet.',
+
+    // ----------[ Storage Work Waiting ]----------
+
+    'storage_work_waiting.for_writer' => 'Waits until :name is done writing in this folder.',
+
+    // ----------[ Mcp ]----------
+
+    'mcp.tools.backups_create.description' => 'Back up everything in a project\'s own folder, encrypted, with its key kept elsewhere. The backup is written after the call; agents stop writing in the folder while it is made.',
+    'mcp.tools.backups_create.project.description' => 'The project, by its number or id.',
+    'mcp.tools.checkouts_create.description' => 'Gives you the project folder itself, or a separate copy of it on a branch of your own, to work in.',
+    'mcp.tools.checkouts_create.mode.description' => 'project-folder to work in the folder itself, separate-copy for a full copy on a branch of your own that is never merged by itself.',
+    'mcp.tools.checkouts_create.project.description' => 'The id of the project.',
+    'mcp.tools.create.description' => 'Creates a project with the next project number.',
+    'mcp.tools.create.folder.description' => 'The full path of its folder on the host.',
+    'mcp.tools.create.name.description' => 'The project\'s name.',
+    'mcp.tools.delete.description' => 'Deletes a project.',
+    'mcp.tools.delete.project.description' => 'The id of the project.',
+    'mcp.tools.update.description' => 'Changes a project; what is left out stays.',
+    'mcp.tools.update.folder.description' => 'The full path of its folder on the host.',
+    'mcp.tools.update.name.description' => 'The project\'s name.',
+    'mcp.tools.update.project.description' => 'The id of the project.',
 
     // ----------[ Card ]----------
 
@@ -140,21 +167,6 @@ return [
     'link_status.label.linked' => 'Linked',
     'link_status.label.waiting_for_its' => 'Waiting for its folder',
     'link_status.label.reported' => 'Waiting for your confirmation',
-
-    // ----------[ Mcp ]----------
-
-    'mcp.tools.checkouts_create.description' => 'Gives you the project folder itself, or a separate copy of it on a branch of your own, to work in.',
-    'mcp.tools.checkouts_create.mode.description' => 'project-folder to work in the folder itself, separate-copy for a full copy on a branch of your own that is never merged by itself.',
-    'mcp.tools.checkouts_create.project.description' => 'The id of the project.',
-    'mcp.tools.create.description' => 'Creates a project with the next project number.',
-    'mcp.tools.create.folder.description' => 'The full path of its folder on the host.',
-    'mcp.tools.create.name.description' => 'The project\'s name.',
-    'mcp.tools.delete.description' => 'Deletes a project.',
-    'mcp.tools.delete.project.description' => 'The id of the project.',
-    'mcp.tools.update.description' => 'Changes a project; what is left out stays.',
-    'mcp.tools.update.folder.description' => 'The full path of its folder on the host.',
-    'mcp.tools.update.name.description' => 'The project\'s name.',
-    'mcp.tools.update.project.description' => 'The id of the project.',
 
     // ----------[ Navigation ]----------
 

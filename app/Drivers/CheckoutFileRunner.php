@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Drivers\Dtos\CheckoutFileOutput;
-use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Dtos\Container;
 use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Docker\ShortLivedContainerRunner;
 
@@ -26,7 +24,7 @@ final readonly class CheckoutFileRunner
 
     private const int SECONDS_LIMIT = 60;
 
-    public function __construct(private DockerService $docker, private ShortLivedContainerRunner $containers) {}
+    public function __construct(private ShortLivedContainerRunner $containers) {}
 
     /**
      * What the script printed with these values, seeing the agent's folder and the other mounts.
@@ -37,19 +35,11 @@ final readonly class CheckoutFileRunner
      */
     public function run(array $mounts, array $environment): CheckoutFileOutput
     {
-        return $this->containers->run(self::IMAGE, self::DOCKERFILE, [
+        $printed = $this->containers->printed(self::IMAGE, self::DOCKERFILE, [
             'CHECKOUT' => self::CHECKOUT_FOLDER,
             ...$environment,
-        ], $mounts, $this->outputOf(...));
-    }
+        ], $mounts, self::SECONDS_LIMIT);
 
-    /**
-     * What the container printed once it ended.
-     */
-    private function outputOf(Container $container): CheckoutFileOutput
-    {
-        $this->docker->waitForExit($container->id, self::SECONDS_LIMIT);
-
-        return CheckoutFileOutput::fromPrinted($this->docker->outputOf($container->id));
+        return CheckoutFileOutput::fromPrinted($printed);
     }
 }

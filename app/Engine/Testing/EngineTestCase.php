@@ -13,6 +13,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
@@ -138,6 +139,18 @@ abstract class EngineTestCase extends TestCase
         $actorId = $actor instanceof Actor ? $actor->getKey() : $actor;
 
         return $this->current()->actingAs($actorId, $work);
+    }
+
+    /**
+     * Keeps every sealed secret in memory instead of the credentials container, and gives the store to look into.
+     */
+    protected function fakeSecrets(): FakeSecretStorage
+    {
+        $secrets = new FakeSecretStorage();
+
+        $this->app->instance(SecretStorage::class, $secrets);
+
+        return $secrets;
     }
 
     /**

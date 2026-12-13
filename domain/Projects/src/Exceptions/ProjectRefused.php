@@ -6,6 +6,7 @@ namespace Domain\Projects\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use Illuminate\Support\Number;
+use Throwable;
 
 /**
  * Thrown when a change to a project is refused.
@@ -125,6 +126,56 @@ final class ProjectRefused extends DomainRefusal
     public static function agentWorking(): self
     {
         return new self('project.agent_working', __('projects.refused.agent_working'));
+    }
+
+    /**
+     * The refusal of a backup of a folder with a Git LFS file that holds only its pointer.
+     */
+    public static function backupLfs(string $path): self
+    {
+        return new self('project.backup_lfs', __('projects.refused.backup_lfs', ['path' => $path]));
+    }
+
+    /**
+     * The refusal of a backup of a folder with a submodule whose Git folder lies elsewhere.
+     */
+    public static function backupSubmodule(string $path): self
+    {
+        return new self('project.backup_submodule', __('projects.refused.backup_submodule', ['path' => $path]));
+    }
+
+    /**
+     * The refusal of a backup that does not fit on the backups disk.
+     */
+    public static function backupNoCapacity(int $missingBytes): self
+    {
+        $missing = Number::fileSize($missingBytes);
+
+        return new self('project.backup_no_capacity', __('projects.refused.backup_no_capacity', ['missing' => $missing]));
+    }
+
+    /**
+     * The refusal of a backup a file of which could not be saved.
+     */
+    public static function backupUnsaved(): self
+    {
+        return new self('project.backup_unsaved', __('projects.refused.backup_unsaved'));
+    }
+
+    /**
+     * The refusal of an agent's start in a folder a backup is made of now.
+     */
+    public static function backupRunning(): self
+    {
+        return new self('project.backup_running', __('projects.refused.backup_running'));
+    }
+
+    /**
+     * The refusal of a backup whose key could not be kept.
+     */
+    public static function backupKeyMissing(Throwable $cause): self
+    {
+        return new self('project.backup_key_missing', __('projects.refused.backup_key_missing'), previous: $cause);
     }
 
     /**

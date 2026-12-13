@@ -61,8 +61,8 @@ use PhpOption\Option;
  * @property string $name
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Collection<int, ProjectCheckout> $activeCheckouts
- * @property-read int|null $active_checkouts_count
+ * @property-read Collection<int, ProjectBackup> $backups
+ * @property-read int|null $backups_count
  * @property-read Collection<int, ProjectCheckout> $checkouts
  * @property-read int|null $checkouts_count
  * @property-read ProjectStorage|null $folderStorage
@@ -78,6 +78,8 @@ use PhpOption\Option;
  * @property-read int|null $storages_count
  * @property-read Collection<int, ProjectStorage> $volumeStorages
  * @property-read int|null $volume_storages_count
+ * @property-read Collection<int, ProjectCheckout> $workingCheckouts
+ * @property-read int|null $working_checkouts_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> linkedByKeyDigest(string $digest)
@@ -339,6 +341,16 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
+     * The work that backs up the source, refused while other work goes on in it.
+     */
+    public function startBackupOf(ProjectStorage $source): StorageOperation
+    {
+        $this->assertNoWorkOn($source);
+
+        return $this->createOperation($source, StorageOperationType::Backup, 0);
+    }
+
+    /**
      * Takes the folder again after it went missing or changed: the same folder, or the one at its new path, inspected anew.
      */
     public function reconnectStorage(string $storageId, string $folder): ProjectStorage
@@ -526,7 +538,29 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Refuses to move a folder while other work goes on in it or an agent writes in it.
+     * Refuses an agent the folder while a backup of it is made, so nothing writes in it then.
+     */
+    public function assertNoBackupRunningOn(ProjectStorage $storage): void
+    {
+        $isBackingUp = $this->getRunningOperationsOn($storage->id)->contains(self::isBackup(...));
+
+        if ($isBackingUp) {
+            throw ProjectRefused::backupRunning();
+        }
+    }
+
+    /**
+     * Refuses a storage while other work goes on in it.
+     */
+    private function assertNoWorkOn(ProjectStorage $storage): void
+    {
+        if ($this->hasRunningOperationsOn($storage->id)) {
+            throw ProjectRefused::folderBusy();
+        }
+    }
+
+    /**
+     * Refuses a storage while work goes on in it or an agent writes in it.
      */
     private function assertIdle(ProjectStorage $storage): void
     {
@@ -601,6 +635,14 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the operation makes a backup.
+     */
+    private static function isBackup(StorageOperation $operation): bool
+    {
+        return $operation->type === StorageOperationType::Backup;
+    }
 
     /**
      * Keeps the facts of the storage's volume; one that waits for its files from outside stays waiting.
@@ -863,6 +905,26 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     public function activeCheckoutsOf(string $actorId): HasMany
     {
         return $this->hasMany(ProjectCheckout::class, 'project_id')->where('actor_id', $actorId)->where('status', '<>', ProjectCheckoutStatus::Ended);
+    }
+
+    /**
+     * Every backup of the project's files, the oldest first.
+     *
+     * @return HasMany<ProjectBackup, $this>
+     */
+    public function backups(): HasMany
+    {
+        return $this->hasMany(ProjectBackup::class, 'project_id')->oldest();
+    }
+
+    /**
+     * The backup the operation writes.
+     *
+     * @return HasMany<ProjectBackup, $this>
+     */
+    public function backupsOfOperation(string $operationId): HasMany
+    {
+        return $this->hasMany(ProjectBackup::class, 'project_id')->where('operation_id', $operationId);
     }
 
     /**

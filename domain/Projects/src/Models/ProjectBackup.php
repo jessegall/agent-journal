@@ -1,0 +1,119 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Models;
+
+use App\Casts\OptionCast;
+use App\Engine\Domains\RootModel;
+use Domain\Projects\Data\ConfirmProjectBackupData;
+use Domain\Projects\Enums\BackupDisk;
+use Domain\Projects\Events\ProjectBackupConfirmed;
+use Domain\Projects\Events\ProjectBackupCreated;
+use Domain\Projects\Resources\ProjectBackupResource;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Support\Carbon;
+use Override;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * One backup of a project's files: of which storage and generation, where it lies once it was written, its digest, the
+ * reference of the sealed key that opens it, whether a restore was tested and whether it lies on another disk.
+ *
+ * @property string $id
+ * @property string $project_id
+ * @property string $storage_id
+ * @property string $operation_id
+ * @property string $generation
+ * @property Option<string> $location
+ * @property Option<string> $digest
+ * @property Option<string> $key_reference
+ * @property BackupDisk $disk
+ * @property bool $is_restore_tested
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
+ */
+#[Table('project_backups')]
+final class ProjectBackup extends RootModel
+{
+    /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'disk' => 'unknown',
+        'is_restore_tested' => false,
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'location' => OptionCast::class,
+            'digest' => OptionCast::class,
+            'key_reference' => OptionCast::class,
+            'disk' => BackupDisk::class,
+            'is_restore_tested' => 'boolean',
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * The backup of the storage that the operation writes.
+     */
+    public static function create(Project $project, ProjectStorage $storage, StorageOperation $operation): self
+    {
+        $backup = new self();
+
+        $backup->project_id = $project->id;
+        $backup->storage_id = $storage->id;
+        $backup->operation_id = $operation->id;
+        $backup->generation = $storage->generation;
+
+        $backup->save();
+
+        $backup->raise(new ProjectBackupCreated($project->id, $project->number, $backup->id));
+
+        return $backup;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Takes where the written backup lies, its digest, the reference of its key and its disk.
+     */
+    public function confirm(Project $project, ConfirmProjectBackupData $data): void
+    {
+        $this->location = new Some($data->location);
+        $this->digest = new Some($data->digest);
+        $this->key_reference = new Some($data->keyReference);
+        $this->disk = $data->disk;
+
+        $this->save();
+
+        $this->raise(new ProjectBackupConfirmed($project->id, $project->number, $this->id));
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): ProjectBackupResource
+    {
+        return ProjectBackupResource::from($this);
+    }
+}
