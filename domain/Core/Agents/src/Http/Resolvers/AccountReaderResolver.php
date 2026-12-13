@@ -30,7 +30,7 @@ final readonly class AccountReaderResolver implements PageResolver
     {
         $account = $this->request->record();
         $agents = Agent::query()->onAccount($account->id)->newestNumberFirst()->get();
-        $accounts = Account::query()->heldFor($account->provider->key())->newestFirst()->get();
+        $accounts = Account::query()->heldFor($account->provider)->newestFirst()->get();
         $next = $accounts->reject($account->is(...))->first();
 
         return AccountReaderData::ofAccount($account, $agents, Option::fromValue($next));

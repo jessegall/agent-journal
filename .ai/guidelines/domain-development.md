@@ -57,6 +57,9 @@ code. Read it before writing or changing a domain.
   itself, however long it gets. A private method may set columns only when two such methods share it, and never calls
   `fillFromData` (`PrivateStepValidator`, `php tools/refactor private-steps --apply`). A private method that only calls
   others, works out a value or asserts is fine.
+- An event or a command carries a value its model casts to an enum, such as a status, as that enum, never as its
+  string; the same holds for a value the code keeps as an object, such as an account provider
+  (`EnumValueStringValidator`).
 - A model raises an event with `raise()`, from the interface `EventRaiser` and the trait `RaisesEvents`: the model bases
   have both, and a model that cannot extend them, such as `User`, uses the two itself. The running command sends the event
   after its commit, so a model changes only inside a command: an event raised outside one is refused. Nobody calls the

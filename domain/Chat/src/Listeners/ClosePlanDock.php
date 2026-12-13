@@ -8,7 +8,6 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\CloseDockItems\CloseDockItemsCommand;
-use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Events\PlanUpdated;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansDomain;
@@ -26,7 +25,7 @@ final readonly class ClosePlanDock
      */
     public function handle(PlanUpdated $updated): void
     {
-        if (! PlanStatus::from($updated->status)->isEnded()) {
+        if (! $updated->status->isEnded()) {
             return;
         }
 

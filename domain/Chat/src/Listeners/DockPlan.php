@@ -27,7 +27,7 @@ final readonly class DockPlan
      */
     public function handle(PlanUpdated $updated): void
     {
-        $isStart = $updated->status === PlanStatus::Started->value && $updated->previousStatus !== PlanStatus::Started->value;
+        $isStart = $updated->status === PlanStatus::Started && $updated->previousStatus !== PlanStatus::Started;
 
         if (! $isStart) {
             return;

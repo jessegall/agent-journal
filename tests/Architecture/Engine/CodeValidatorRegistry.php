@@ -91,6 +91,7 @@ use Tests\Architecture\Validators\Data\ContextualDataValidator;
 use Tests\Architecture\Validators\Data\DataClassScan;
 use Tests\Architecture\Validators\Data\DataExitScan;
 use Tests\Architecture\Validators\Data\DataExitValidator;
+use Tests\Architecture\Validators\Data\EnumValueStringValidator;
 use Tests\Architecture\Validators\Data\FormattedDatesValidator;
 use Tests\Architecture\Validators\Data\HandBuiltValueValidator;
 use Tests\Architecture\Validators\Data\IdPropertyRuleValidator;
@@ -356,6 +357,7 @@ final class CodeValidatorRegistry
         ModelConstructorValidator::class,
         ModelCreateThenReadScan::class,
         ModelTimestampCastValidator::class,
+        EnumValueStringValidator::class,
         HandWrittenLinkTypeValidator::class,
         NamedIfScan::class,
         NegatedFilterScan::class,

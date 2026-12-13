@@ -74,7 +74,7 @@ final class Account extends RootModel
 
         $account->save();
 
-        $account->raise(new AccountCreated($account->id, $account->provider->key()));
+        $account->raise(new AccountCreated($account->id, $account->provider));
 
         return $account;
     }
@@ -93,7 +93,7 @@ final class Account extends RootModel
 
         $account->save();
 
-        $account->raise(new AccountCreated($account->id, $account->provider->key()));
+        $account->raise(new AccountCreated($account->id, $account->provider));
 
         return $account;
     }
@@ -119,7 +119,7 @@ final class Account extends RootModel
 
         $account->save();
 
-        $account->raise(new AccountCreated($account->id, $account->provider->key()));
+        $account->raise(new AccountCreated($account->id, $account->provider));
 
         return $account;
     }
@@ -134,7 +134,7 @@ final class Account extends RootModel
     {
         $deleted = (bool) parent::delete();
 
-        $this->raise(new AccountDeleted($this->id, $this->provider->key()));
+        $this->raise(new AccountDeleted($this->id, $this->provider));
 
         return $deleted;
     }
@@ -238,9 +238,9 @@ final class Account extends RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function heldFor(Builder $query, string $provider): void
+    protected function heldFor(Builder $query, AccountProvider $provider): void
     {
-        $query->whereNull('actor_id')->where('provider', $provider);
+        $query->whereNull('actor_id')->where('provider', $provider->key());
     }
 
     /**

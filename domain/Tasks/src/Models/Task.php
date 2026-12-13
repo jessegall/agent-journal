@@ -127,7 +127,7 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Nu
     {
         $this->fillFromData($data, $this->changedValueOf(...));
         $this->save();
-        $this->raise(new TaskUpdated($this->id, $this->status->value));
+        $this->raise(new TaskUpdated($this->id, $this->status));
     }
 
     /**
