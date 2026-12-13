@@ -12,6 +12,11 @@ use SplFileObject;
  */
 final readonly class FileEndReader
 {
+    /**
+     * The bytes that finish a character whose first byte lies before the part read.
+     */
+    private const string BROKEN_START = '/^[\\x80-\\xBF]+/';
+
     public function __construct(private Filesystem $files) {}
 
     /**
@@ -28,7 +33,10 @@ final readonly class FileEndReader
 
         $file->fseek($start);
 
-        return mb_scrub((string) $file->fread($bytesLimit), 'UTF-8');
+        $end = (string) $file->fread($bytesLimit);
+        $whole = preg_replace(self::BROKEN_START, '', $end);
+
+        return mb_scrub((string) $whole, 'UTF-8');
     }
 
     /**

@@ -19,6 +19,11 @@ final class FileEndReaderTest extends EngineTestCase
         $this->assertSame('', $this->read('', 4));
     }
 
+    public function test_a_character_cut_in_half_at_the_start_is_left_out(): void
+    {
+        $this->assertSame('bc', $this->read("a\u{00E9}bc", 3));
+    }
+
     public function test_a_file_that_is_not_there_reads_as_empty(): void
     {
         $this->assertSame('', $this->app->make(FileEndReader::class)->read('/nowhere/at-all.log', 4));

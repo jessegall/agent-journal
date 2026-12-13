@@ -13,6 +13,7 @@ use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\ProcessReader;
 use App\Engine\Testing\Attributes\EngineTest;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Support\Facades\DB;
 use PhpOption\None;
 use PhpOption\Some;
 
@@ -46,6 +47,31 @@ final class ProcessReaderTest extends TestDomainTestCase
         $finish = new FinishProcessCommand($process->id, new FinishProcessData(''));
 
         $this->assertThrows(fn () => $this->dispatch($finish), ProcessRefused::class);
+    }
+
+    public function test_the_end_of_a_megabyte_of_output_is_read_without_the_rest(): void
+    {
+        $lines = [];
+
+        foreach (range(1, 20000) as $number) {
+            $lines[] = str_pad((string) $number, 50, '.');
+        }
+
+        $output = implode("\n", $lines);
+
+        $this->listen('PreToolUse', ShellCall::requested('call-3', self::COMMAND));
+        $this->listen('PostToolUse', new ShellCall('call-3', self::COMMAND, new Some($output)));
+
+        $processId = $this->app->make(ProcessReader::class)->findByToolCall(self::RUN_ID, 'call-3')->get()->id;
+
+        DB::enableQueryLog();
+
+        $process = $this->app->make(ProcessReader::class)->read($processId, 200);
+        $query = DB::getQueryLog()[0]['query'];
+
+        $this->assertStringContainsString('right(output', $query);
+        $this->assertSame(end($lines), last(explode("\n", $process->output->get())));
+        $this->assertCount(200, explode("\n", $process->output->get()));
     }
 
     private function listen(string $event, ShellCall $call): void

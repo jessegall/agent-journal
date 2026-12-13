@@ -6,6 +6,7 @@ namespace App\Engine\Shell;
 
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\Models\Support\ProcessOutputColumn;
 use App\Engine\Shell\Resources\ProcessResource;
 use PhpOption\Option;
 
@@ -28,9 +29,9 @@ final readonly class ProcessReader
      */
     public function read(string $processId, int $linesLimit): ProcessResource
     {
-        $process = Process::query()->findOrFail($processId);
+        $process = Process::query()->withOutputEnd()->findOrFail($processId);
 
-        return $this->withOutput($process->asResource())->withLastLines($linesLimit);
+        return $this->withOutputEnd($process->asResource())->withLastLines($linesLimit);
     }
 
     /**
@@ -55,10 +56,11 @@ final readonly class ProcessReader
     {
         return Process::query()
             ->inBackgroundOf($subject)
+            ->withOutputEnd()
             ->newestFirst()
             ->limit(self::PROCESSES_LIMIT)
             ->get()
-            ->map(fn (Process $process): ProcessResource => $this->withOutput($process->asResource()))
+            ->map(fn (Process $process): ProcessResource => $this->withOutputEnd($process->asResource()))
             ->map(fn (ProcessResource $process): ProcessResource => $process->withLastLines(self::LINES_LIMIT))
             ->values()
             ->all();
@@ -74,6 +76,22 @@ final readonly class ProcessReader
         }
 
         return $process->withOutput($this->launcher->outputOf($process->actorId, $process->id));
+    }
+
+    /**
+     * The process with the end of what it printed: the end its row was read with once it ended, or the end of what it
+     * printed until now while it runs.
+     */
+    private function withOutputEnd(ProcessResource $process): ProcessResource
+    {
+        if ($process->output->isDefined()) {
+            return $process;
+        }
+
+        $printed = $this->launcher->outputOf($process->actorId, $process->id);
+        $end = mb_substr($printed, -ProcessOutputColumn::END_CHARACTERS);
+
+        return $process->withOutput($end);
     }
 
     /**

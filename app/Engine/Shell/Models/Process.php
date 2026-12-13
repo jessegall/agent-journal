@@ -14,6 +14,7 @@ use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\Exceptions\ProcessRefused;
+use App\Engine\Shell\Models\Support\ProcessOutputColumn;
 use App\Engine\Shell\Resources\ProcessResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -175,6 +176,29 @@ final class Process extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The processes with only the end of their output, the last characters a reader shows.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withOutputEnd(Builder $query): void
+    {
+        $query->select([
+            'id',
+            'actor_id',
+            'run_id',
+            'tool_call_id',
+            'command',
+            'status',
+            'name',
+            'exit_code',
+            'created_at',
+            'updated_at',
+            ProcessOutputColumn::end(),
+        ]);
+    }
 
     /**
      * Limits the processes to those an agent started in the background that still run.
