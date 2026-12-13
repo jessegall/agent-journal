@@ -125,8 +125,22 @@ offer_replacement() {
     [ -e "$1" ] || [ -L "$1" ] || return 0
     [ "${JOURNAL_REPLACE:-}" = yes ] || fail "$1 exists already. Name another folder with JOURNAL_FOLDER=<folder>, or replace it, with its containers and volumes, with JOURNAL_REPLACE=yes."
     [ ! -L "$1" ] || fail "$1 is a link: name a real folder."
+    confirm_storage_loss "$1"
     [ ! -f "$1/compose.yaml" ] || (cd "$1" && docker compose down --volumes --remove-orphans)
     rm -rf "$1"
+}
+
+# What agents made lies in the installation's agent volume and in its projects folder; losing it takes a second yes.
+confirm_storage_loss() {
+    local storage answer
+    storage=$(list_agent_storage "$1")
+    [ -n "$storage" ] || return 0
+    printf '%s\n' "Replacing $1 deletes everything agents made there, also work that was never pushed or backed up:" "$storage" >&2
+    [ "${JOURNAL_REPLACE_STORAGE:-}" != yes ] || return 0
+    (: </dev/tty) 2>/dev/null || fail "Nothing was changed. Delete it too with JOURNAL_REPLACE_STORAGE=yes."
+    printf 'Delete all of it? Type yes: ' >/dev/tty
+    read -r answer </dev/tty || answer=
+    [ "$answer" = yes ] || fail "Nothing was changed."
 }
 
 place_release() {

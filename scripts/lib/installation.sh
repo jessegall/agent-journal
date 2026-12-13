@@ -49,6 +49,18 @@ read_project_name() {
     echo "journal-$name"
 }
 
+# Prints where the installation in the folder keeps what agents made, one place a line; nothing when there is none.
+list_agent_storage() {
+    local folder=$1 volume
+    volume="$(read_project_name "$folder")_agent-docker-data"
+    if docker volume inspect --format '{{.Name}}' "$volume" >/dev/null 2>&1; then
+        echo "  the Docker volume $volume"
+    fi
+    if [ -n "$(ls -A "$folder/projects" 2>/dev/null)" ]; then
+        echo "  the folder $folder/projects"
+    fi
+}
+
 # Waits until the address answers its /up page, for at most the given seconds; fails when it never does.
 wait_for_up() {
     local address=$1 seconds=$2 waited=0

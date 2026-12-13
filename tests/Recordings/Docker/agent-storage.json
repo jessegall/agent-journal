@@ -1,0 +1,14 @@
+[
+    {
+        "arguments": [
+            "volume",
+            "inspect",
+            "--format",
+            "{{.Name}}",
+            "journal-journal_agent-docker-data"
+        ],
+        "output": "journal-journal_agent-docker-data\n",
+        "error": "",
+        "exit": 0
+    }
+]

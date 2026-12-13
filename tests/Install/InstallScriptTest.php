@@ -89,10 +89,7 @@ final class InstallScriptTest extends TestCase
     {
         $docker = $this->installedDocker();
 
-        mkdir($this->folder($docker));
-
-        file_put_contents($this->folder($docker).'/compose.yaml', "services: {}\n");
-        file_put_contents($this->folder($docker).'/old.txt', 'old');
+        $this->placeOldInstallation($docker);
 
         $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_REPLACE' => 'yes']);
 
@@ -100,6 +97,41 @@ final class InstallScriptTest extends TestCase
         $this->assertContains(self::SAMPLE_COMPOSE_DOWN_VOLUMES, $docker->calls());
         $this->assertFileDoesNotExist($this->folder($docker).'/old.txt');
         $this->assertContains(self::SAMPLE_COMPOSE_UP_D, $docker->calls());
+    }
+
+    public function test_replacing_stops_before_it_deletes_what_agents_made_without_a_second_yes(): void
+    {
+        $docker = $this->docker = RecordedDocker::fromFiles([$this->recording('agent-storage'), $this->recording('installed')]);
+
+        $this->placeOldInstallation($docker);
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_REPLACE' => 'yes']);
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertStringContainsString('journal-journal_agent-docker-data', $run->errorOutput);
+        $this->assertStringContainsString('JOURNAL_REPLACE_STORAGE=yes', $run->errorOutput);
+        $this->assertNotContains(self::SAMPLE_COMPOSE_DOWN_VOLUMES, $docker->calls());
+        $this->assertFileExists($this->folder($docker).'/old.txt');
+    }
+
+    public function test_replacing_goes_on_with_the_second_yes(): void
+    {
+        $docker = $this->docker = RecordedDocker::fromFiles([$this->recording('agent-storage'), $this->recording('installed')]);
+
+        $this->placeOldInstallation($docker);
+
+        mkdir($this->folder($docker).'/projects/atlas', recursive: true);
+
+        $run = $this->install($docker, [
+            'APP_PORT' => (string) $this->freePort(),
+            'JOURNAL_REPLACE' => 'yes',
+            'JOURNAL_REPLACE_STORAGE' => 'yes',
+        ]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringContainsString($this->folder($docker).'/projects', $run->errorOutput);
+        $this->assertContains(self::SAMPLE_COMPOSE_DOWN_VOLUMES, $docker->calls());
+        $this->assertFileDoesNotExist($this->folder($docker).'/old.txt');
     }
 
     public function test_the_first_free_port_is_taken_when_the_first_is_in_use(): void
@@ -208,6 +240,17 @@ final class InstallScriptTest extends TestCase
 
         $this->assertSame('on', $settings['JOURNAL_SYSTEM_BRIDGE']);
         $this->assertSame($docker->home, $settings['JOURNAL_BRIDGE_FOLDER']);
+    }
+
+    /**
+     * Puts an installation where the new one goes, with a file to tell it by.
+     */
+    private function placeOldInstallation(RecordedDocker $docker): void
+    {
+        mkdir($this->folder($docker));
+
+        file_put_contents($this->folder($docker).'/compose.yaml', "services: {}\n");
+        file_put_contents($this->folder($docker).'/old.txt', 'old');
     }
 
     /**
