@@ -13,6 +13,7 @@ use App\Engine\Domains\ScheduledJob;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Pages\Contracts\ProjectChoiceSourceProvider;
+use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
 use Domain\Projects\Commands\CancelProjectLink\CancelProjectLinkCommand;
@@ -32,6 +33,7 @@ use Domain\Projects\Commands\UnlinkProjectStorage\UnlinkProjectStorageCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
+use Domain\Projects\Http\ProjectCard;
 use Domain\Projects\Http\Setups\FolderSetupOption;
 use Domain\Projects\Http\StoredProjectChoiceSource;
 use Domain\Projects\Jobs\ReadFolderAccess;
@@ -45,7 +47,7 @@ use Override;
 /**
  * The Projects domain: a codebase the journal works in: its name and the folder it lives in on the host.
  */
-final readonly class ProjectsDomain implements Domain, ProjectChoiceSourceProvider, ScheduledJobProvider, SetupOptionProvider
+final readonly class ProjectsDomain implements Domain, ProjectChoiceSourceProvider, RecordCardProvider, ScheduledJobProvider, SetupOptionProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -173,5 +175,13 @@ final readonly class ProjectsDomain implements Domain, ProjectChoiceSourceProvid
     public function projectChoiceSource(): string
     {
         return StoredProjectChoiceSource::class;
+    }
+
+    #[Override]
+    public function recordCards(): array
+    {
+        return [
+            ProjectCard::class,
+        ];
     }
 }

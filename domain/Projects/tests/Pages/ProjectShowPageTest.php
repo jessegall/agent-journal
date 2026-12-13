@@ -36,7 +36,7 @@ final class ProjectShowPageTest extends EngineTestCase
             ->where('reader.menu.groups.1.items.1.action.page.dialog', 'projects.connect')
             ->where('reader.menu.groups.1.items.2.action.page.dialog', 'projects.link')
             ->where('reader.menu.groups.1.items.3.label', __('projects.actions.unlink', ['folder' => 'agent-journal']))
-            ->where('reader.menu.groups.3.items.0.label', 'Delete')
+            ->where('reader.menu.groups.4.items.0.label', 'Delete')
             ->where('reader.menu.forms.0.dialog', 'projects.connect'));
     }
 

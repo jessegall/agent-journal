@@ -1,4 +1,4 @@
-import { SetupHeaderData, SetupStepLayoutData, FolderListingData, FolderMatchesData, PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData, VolumeInspectionData } from '../core';
+import { SetupHeaderData, SetupStepLayoutData, FolderListingData, FolderMatchesData, PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData, VolumeInspectionData } from '../core';
 export type ConnectProjectSetupPage = {
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
@@ -54,6 +54,16 @@ readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
+};
+export type ProjectCardData = {
+readonly label: string,
+readonly title: string,
+readonly icon: Icon,
+readonly badge: ReaderStateData,
+readonly status: RecordCardStatus,
+readonly href: string,
+readonly body?: PageComponentData,
+readonly contextMenu: string | null,
 };
 export type ProjectLinkResource = {
 readonly id: string,

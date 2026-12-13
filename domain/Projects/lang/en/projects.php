@@ -3,6 +3,11 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Card ]----------
+
+    'card.from_project.badge' => 'Project',
+    'card.from_project.label' => 'Project :number',
+
     // ----------[ Actions ]----------
 
     'actions.delete_question' => 'Delete this project? Its folder on your machine stays.',
