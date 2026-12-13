@@ -1,7 +1,6 @@
 import { router } from "@inertiajs/vue3";
 import { ref, shallowRef } from "vue";
-import type { MenuData, MenuReplyData, PageActionData } from "@/generated/types/core";
-import { pageActionsOf } from "@shared/menuActions";
+import type { MenuData, MenuReplyData } from "@/generated/types/core";
 
 /**
  * An item opened for its context menu: the key of its record and the element that carries it.
@@ -49,22 +48,20 @@ function splitMark(mark: string): { key: string; subject: string } {
 export function useContextMenu() {
     const surface = shallowRef<ContextSurface | null>(null);
     const status = ref<ContextMenuStatus>("loading");
-    const actions = shallowRef<PageActionData[]>([]);
-    const forms = shallowRef<MenuData["forms"]>([]);
+    const menu = shallowRef<MenuData | null>(null);
     let generation = 0;
 
     function close(): void {
         generation++;
         surface.value = null;
-        actions.value = [];
-        forms.value = [];
+        menu.value = null;
     }
 
     function read(opened: ContextSurface): void {
         const requested = ++generation;
         surface.value = opened;
         status.value = "loading";
-        actions.value = [];
+        menu.value = null;
 
         const opening = `${Date.now()}-${requested}`;
         const { key, subject } = splitMark(opened.key);
@@ -84,8 +81,7 @@ export function useContextMenu() {
 
                 if (!isReplyToOpening) return;
 
-                actions.value = pageActionsOf(reply.menu);
-                forms.value = reply.menu?.forms ?? [];
+                menu.value = reply.menu;
                 status.value = reply.status === "ready" ? "ready" : "failed";
             },
             onError: () => {
@@ -94,5 +90,5 @@ export function useContextMenu() {
         });
     }
 
-    return { surface, status, actions, forms, read, close };
+    return { surface, status, menu, read, close };
 }

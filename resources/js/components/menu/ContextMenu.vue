@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, useTemplateRef } from "vue";
+import { computed, onBeforeUnmount, onMounted, useTemplateRef } from "vue";
 import Menu from "@components/menu/Menu.vue";
-import PageActionMenuItem from "@components/menu/PageActionMenuItem.vue";
+import MenuDataGroups from "@components/menu/MenuDataGroups.vue";
 import { useShortcuts } from "@shared/shortcuts";
 import { keepsBrowserMenu, surfaceOf, useContextMenu, type ContextSurface } from "@shared/useContextMenu";
 import { translate } from "@shared/translate";
@@ -18,11 +18,15 @@ const menuPanel = useTemplateRef<InstanceType<typeof Menu>>("menuPanel");
 
 // ----------[ Composables ]----------
 
-const { status, actions, forms, read, close } = useContextMenu();
+const { status, menu, read, close } = useContextMenu();
+
+// ----------[ Computed ]----------
+
+const hasItems = computed(() => menu.value?.groups.some((group) => group.items.length > 0) ?? false);
 
 // ----------[ Lifecycle ]----------
 
-provideActionScope({ forms: () => forms.value });
+provideActionScope({ forms: () => menu.value?.forms ?? [] });
 
 useShortcuts(translate("core.frontend.menu.context.menus_and_lists"), [
     { keys: ["Menu"], does: translate("core.frontend.menu.context.open_the_context_menu") },
@@ -74,15 +78,13 @@ function openFromKeys(event: KeyboardEvent): void {
                 {{ translate("core.frontend.menu.context.reading_the_actions") }}
             </p>
         </template>
-        <template v-else-if="actions.length === 0">
+        <template v-else-if="!hasItems || !menu">
             <p class="px-2 py-1.5 text-small text-text-3" role="status" data-context-empty>
                 {{ translate("core.frontend.menu.context.no_actions_here") }}
             </p>
         </template>
         <template v-else>
-            <template v-for="action in actions" :key="action.label">
-                <PageActionMenuItem :action="action" />
-            </template>
+            <MenuDataGroups :menu="menu" />
         </template>
     </Menu>
 </template>

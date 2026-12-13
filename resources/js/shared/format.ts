@@ -31,5 +31,8 @@ export function duration(milliseconds: number): string {
 
     const seconds = Math.round(milliseconds / 1000);
 
-    return translate("core.frontend.shared.format.minutes", { minutes: Math.floor(seconds / 60), seconds: seconds % 60 });
+    return translate("core.frontend.shared.format.minutes", {
+        minutes: Math.floor(seconds / 60),
+        seconds: seconds % 60,
+    });
 }

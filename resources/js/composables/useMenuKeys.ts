@@ -3,14 +3,15 @@ import { hasCommandKey } from "@shared/hasCommandKey";
 
 const TYPE_AHEAD_RESET_MILLISECONDS = 500;
 const ENABLED_ITEM = ':not(:disabled):not([aria-disabled="true"])';
+const ITEM_WITH_REASON = '[aria-disabled="true"][data-disabled-reason]';
 const ITEM_SELECTOR = ["menuitem", "menuitemcheckbox", "menuitemradio"]
-    .map((role) => `[role="${role}"]${ENABLED_ITEM}`)
+    .flatMap((role) => [`[role="${role}"]${ENABLED_ITEM}`, `[role="${role}"]${ITEM_WITH_REASON}`])
     .join(", ");
 
 /**
  * The keyboard movement of a menu panel: Down and Up move between its enabled items and wrap, Home and End go to the
- * first and last, and typing letters moves to the next item whose text starts with them. A disabled item is skipped.
- * The panel's own keydown listener is `onKeydown`.
+ * first and last, and typing moves to the next item starting with the letters. A disabled item without a reason is
+ * skipped. The panel's own keydown listener is `onKeydown`.
  */
 export function useMenuKeys(panel: Ref<HTMLElement | null>) {
     let typed = "";

@@ -9,9 +9,9 @@ import Spinner from "@components/feedback/Spinner.vue";
 import SwitchMark from "@components/form/SwitchMark.vue";
 
 /**
- * One row of a Menu: leading slot, label and subline, trailing slot; a link with an href (selecting only the props it
- * names on the same record), else a button. A ticked item is a menuitemcheckbox or menuitemradio with a tick or switch;
- * a pending item shows a spinner, and in a ListBox it is an option with the active look.
+ * One row of a Menu: leading slot, label and subline, trailing slot; a link with an href, else a button. A ticked item
+ * is a menuitemcheckbox or menuitemradio with a tick or switch, a pending one shows a spinner, a dangerous one has the
+ * danger colour, and in a ListBox it is an option with the active look.
  */
 
 // ----------[ Setup ]----------
@@ -30,6 +30,7 @@ const props = withDefaults(
         pending?: boolean;
         disabled?: boolean;
         active?: boolean;
+        danger?: boolean;
     }>(),
     {
         id: undefined,
@@ -43,6 +44,7 @@ const props = withDefaults(
         pending: false,
         disabled: false,
         active: false,
+        danger: false,
     },
 );
 
@@ -53,6 +55,13 @@ const listBoxActiveId = inject(listBoxActiveKey, ref(null));
 // ----------[ Computed ]----------
 
 const isLink = computed(() => props.href !== undefined && !props.disabled);
+
+const colors = computed(() =>
+    props.danger
+        ? "text-danger hover:text-danger focus-visible:text-danger"
+        : "text-text-2 hover:text-text focus-visible:text-text disabled:hover:text-text-2",
+);
+
 const isActive = computed(() => props.active || (props.id !== undefined && props.id === listBoxActiveId.value));
 
 const role = computed(() => {
@@ -93,8 +102,8 @@ function clickLinkOnSpace(event: KeyboardEvent): void {
         :aria-checked="checked === undefined || option ? undefined : checked"
         :aria-busy="pending || undefined"
         tabindex="-1"
-        class="flex w-full items-center gap-[9px] rounded-control px-2 py-1.5 text-left text-small text-text-2 outline-none hover:bg-hover hover:text-text focus-visible:bg-sel focus-visible:text-text focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus disabled:cursor-default disabled:opacity-45 disabled:hover:bg-transparent disabled:hover:text-text-2"
-        :class="{ 'bg-sel text-text ring-2 ring-inset ring-focus': isActive }"
+        class="flex w-full items-center gap-[9px] rounded-control px-2 py-1.5 text-left text-small outline-none hover:bg-hover focus-visible:bg-sel focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus disabled:cursor-default disabled:opacity-45 disabled:hover:bg-transparent aria-disabled:cursor-default aria-disabled:opacity-45"
+        :class="[colors, { 'bg-sel text-text ring-2 ring-inset ring-focus': isActive }]"
         @keydown="clickLinkOnSpace"
     >
         <template v-if="$slots.leading">

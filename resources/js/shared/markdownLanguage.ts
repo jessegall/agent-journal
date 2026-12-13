@@ -68,7 +68,11 @@ export function placeholderCompletion(placeholders: readonly MarkdownPlaceholder
 
         return {
             from: context.pos - typed[1].length,
-            options: placeholders.map(({ word, description }) => ({ label: word, detail: description, apply: `${word} }}` })),
+            options: placeholders.map(({ word, description }) => ({
+                label: word,
+                detail: description,
+                apply: `${word} }}`,
+            })),
         };
     };
 }
