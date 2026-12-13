@@ -657,6 +657,7 @@ readonly optionsLabel: string | null,
 readonly only: string[],
 readonly method: PageActionMethod,
 readonly confirm: string | null,
+readonly isDownload: boolean,
 };
 export type PageActionMethod = 'get' | 'post';
 export type PageActionSetData = {

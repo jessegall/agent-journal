@@ -32,6 +32,7 @@ const action: PageActionData = {
     only: [],
     method: "post",
     confirm: null,
+    isDownload: false,
 };
 
 function draw(given: Partial<PageActionData>) {

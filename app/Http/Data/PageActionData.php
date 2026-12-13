@@ -36,7 +36,26 @@ final class PageActionData extends JournalData
         public readonly array $only,
         public readonly PageActionMethod $method = PageActionMethod::Get,
         public readonly string|null $confirm = null,
+        public readonly bool $isDownload = false,
     ) {}
+
+    /**
+     * An action that saves the file at the address, such as a piece as Markdown.
+     */
+    public static function download(string $label, string $href): self
+    {
+        return self::from([
+            'label' => $label,
+            'icon' => null,
+            'href' => $href,
+            'dialog' => null,
+            'options' => [],
+            'isDrafted' => false,
+            'optionsLabel' => null,
+            'only' => [],
+            'isDownload' => true,
+        ]);
+    }
 
     /**
      * An action that visits an address.

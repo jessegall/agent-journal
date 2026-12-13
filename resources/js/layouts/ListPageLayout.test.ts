@@ -77,6 +77,7 @@ describe("ListPageLayout", () => {
                             only: [],
                             method: "get" as const,
                             confirm: null,
+                            isDownload: false,
                         },
                     ],
                     isDrafted: false,
@@ -84,6 +85,7 @@ describe("ListPageLayout", () => {
                     only: [],
                     method: "get" as const,
                     confirm: null,
+                    isDownload: false,
                 },
                 secondary: [],
                 menu: {
@@ -100,6 +102,7 @@ describe("ListPageLayout", () => {
                             only: [],
                             method: "get" as const,
                             confirm: null,
+                            isDownload: false,
                         },
                     ],
                 },
@@ -145,6 +148,7 @@ describe("ListPageLayout", () => {
             only: [],
             method: "get" as const,
             confirm: null,
+            isDownload: false,
         };
         const primary = {
             label: "Add agent",
@@ -157,6 +161,7 @@ describe("ListPageLayout", () => {
             only: [],
             method: "get" as const,
             confirm: null,
+            isDownload: false,
         };
         const actions = { primary, secondary: [] };
         const filters = [{ label: "Mine", href: "/agents?filter=mine", isCurrent: true }];
@@ -214,6 +219,7 @@ describe("ListPageLayout", () => {
             only: [],
             method: "get" as const,
             confirm: null,
+            isDownload: false,
         };
         const actions = { primary, secondary: [] };
         const view = mount(ListPage, { props: listPageLayout({ ...notices, actions, isBlank: true }) });
@@ -263,6 +269,7 @@ describe("ListPageLayout", () => {
             only: [],
             method: "get" as const,
             confirm: null,
+            isDownload: false,
         };
         const form: CreationFormData = {
             dialog: "notes.create",

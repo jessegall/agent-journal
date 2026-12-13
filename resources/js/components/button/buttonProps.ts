@@ -8,6 +8,7 @@ export type ButtonProps = {
     href?: string | UrlMethodPair;
     pending?: boolean;
     disabled?: boolean;
+    download?: boolean;
 };
 
 /**

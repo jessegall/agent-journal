@@ -21,6 +21,7 @@ const props = withDefaults(
         id?: string;
         option?: boolean;
         href?: string | UrlMethodPair;
+        download?: boolean;
         only?: string[];
         type?: "button" | "submit";
         checked?: boolean;
@@ -80,8 +81,9 @@ function clickLinkOnSpace(event: KeyboardEvent): void {
 
 <template>
     <component
-        :is="isLink ? Link : 'button'"
+        :is="isLink ? (download ? 'a' : Link) : 'button'"
         :href="isLink ? href : undefined"
+        :download="download || undefined"
         :only="isLink ? only : undefined"
         :type="isLink ? undefined : type"
         :disabled="isLink ? undefined : disabled || pending"

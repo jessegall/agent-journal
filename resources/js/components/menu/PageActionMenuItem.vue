@@ -20,7 +20,7 @@ const { linkOf, choose } = useHostedActions();
 
 <template>
     <template v-if="linkOf(action)">
-        <MenuItem :href="linkOf(action)" :only="action.only.length > 0 ? action.only : undefined">
+        <MenuItem :href="linkOf(action)" :download="action.isDownload" :only="action.only.length > 0 ? action.only : undefined">
             {{ action.label }}
         </MenuItem>
     </template>

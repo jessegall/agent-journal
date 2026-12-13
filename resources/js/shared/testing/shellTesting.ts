@@ -43,5 +43,6 @@ export const shell: ShellData = {
         only: [],
         method: "get",
         confirm: null,
+        isDownload: false,
     },
 };

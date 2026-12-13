@@ -28,3 +28,12 @@ it("takes no second press while it is pending, and shows its spinner", () => {
     expect(button.attributes()).toMatchObject({ type: "button", disabled: "", "aria-busy": "true" });
     expect(button.find("span").classes()).toContain("invisible");
 });
+
+it("saves the file at an address of the journal as a plain link", () => {
+    const href = `${window.location.origin}/instructions/01abc/download`;
+    const button = mount(BaseButton, { props: { href, download: true }, slots: { default: "Download" } });
+
+    expect(button.element.tagName).toBe("A");
+    expect(button.attributes("download")).toBeDefined();
+    expect(button.attributes("target")).toBeUndefined();
+});

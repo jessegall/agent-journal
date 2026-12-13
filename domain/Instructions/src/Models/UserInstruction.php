@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -161,6 +162,16 @@ final class UserInstruction extends RootModel implements ActionableRecord, Liste
     public function recordActions(): RecordActionsData
     {
         return UserInstructionActionsData::from($this);
+    }
+
+    /**
+     * The name of the Markdown file the piece downloads as.
+     */
+    public function fileName(): string
+    {
+        $slug = Str::slug($this->name);
+
+        return "{$slug}.md";
     }
 
     /**

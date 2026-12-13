@@ -39,6 +39,7 @@ return [
     'actions.disable' => 'Switch off',
     'actions.delete_question' => 'Delete these instructions? Agents stop reading them.',
     'actions.deleted' => 'Instructions deleted.',
+    'actions.download' => 'Download',
 
     // ----------[ State ]----------
 

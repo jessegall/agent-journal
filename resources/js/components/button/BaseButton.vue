@@ -23,6 +23,7 @@ const isOutside = computed(() => isDifferentSite(props.href));
 
 const tag = computed(() => {
     if (props.href === undefined) return "button";
+    if (props.download) return "a";
 
     return isOutside.value ? "a" : Link;
 });
@@ -32,6 +33,7 @@ const tag = computed(() => {
     <component
         :is="tag"
         :href="href"
+        :download="download || undefined"
         :target="isOutside ? '_blank' : undefined"
         :rel="isOutside ? 'noopener noreferrer' : undefined"
         :type="href === undefined ? type : undefined"
