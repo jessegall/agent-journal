@@ -42,6 +42,7 @@ final readonly class VolumeDiskReader
             'generationId' => self::PROBE,
             'purpose' => VolumePurpose::DiskProbe,
         ]);
+
         $probe = $this->docker->ensureVolume($reservation);
 
         return $this->disks->read($probe->name);

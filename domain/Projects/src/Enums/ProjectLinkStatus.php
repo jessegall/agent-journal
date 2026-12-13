@@ -13,6 +13,7 @@ use App\Http\Enums\StateTone;
 enum ProjectLinkStatus: string
 {
     case Waiting = 'waiting';
+    case Reported = 'reported';
     case Linked = 'linked';
 
     /**
@@ -22,6 +23,7 @@ enum ProjectLinkStatus: string
     {
         return match ($this) {
             self::Waiting => __('projects.link_status.label.waiting_for_its'),
+            self::Reported => __('projects.link_status.label.reported'),
             self::Linked => __('projects.link_status.label.linked'),
         };
     }
@@ -32,7 +34,7 @@ enum ProjectLinkStatus: string
     public function tone(): StateTone
     {
         return match ($this) {
-            self::Waiting => StateTone::Waiting,
+            self::Waiting, self::Reported => StateTone::Waiting,
             self::Linked => StateTone::Good,
         };
     }
@@ -43,7 +45,7 @@ enum ProjectLinkStatus: string
     public function markOn(ListPageItemData $item): ListPageItemData
     {
         return match ($this) {
-            self::Waiting => $item->withMark('busy', $this->label()),
+            self::Waiting, self::Reported => $item->withMark('busy', $this->label()),
             self::Linked => $item->withMark('done', $this->label()),
         };
     }

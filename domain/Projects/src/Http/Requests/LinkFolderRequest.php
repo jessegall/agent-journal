@@ -9,7 +9,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use PhpOption\Option;
 
 /**
- * The link script's report: the one-time code as the bearer value, the folder it ran in and that folder's git remote.
+ * The link script's report: the one-time code as the bearer value, the computer and folder it ran in and that folder's git remote.
  */
 final class LinkFolderRequest extends FormRequest
 {
@@ -21,6 +21,11 @@ final class LinkFolderRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'machine' => [
+                'required',
+                'string',
+                'max:255',
+            ],
             'folder' => [
                 'required',
                 'string',
@@ -49,6 +54,6 @@ final class LinkFolderRequest extends FormRequest
      */
     public function reported(): array
     {
-        return $this->safe()->only(['folder', 'remote']);
+        return $this->safe()->only(['machine', 'folder', 'remote']);
     }
 }

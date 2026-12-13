@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Concerns;
 
 use App\Engine\Actors\Contracts\Actor;
+use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Models\Project;
@@ -34,9 +35,12 @@ trait LinksFolders
 
         $projects->linkFolder($project->id, UpdateProjectLinkData::from([
             'code' => $code,
+            'machine' => 'laptop',
             'folder' => '/Users/someone/journal',
         ]));
 
-        return $project->findLink()->get()->key()->get();
+        $this->dispatch(new ConfirmProjectLinkCommand($project->id));
+
+        return $project->fresh()->findLink()->get()->key()->get();
     }
 }

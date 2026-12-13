@@ -14,20 +14,15 @@ use Domain\Projects\ProjectsApi;
 #[Tests(UpdateProjectLinkController::class)]
 final class UpdateProjectLinkControllerTest extends EngineTestCase
 {
-    public function test_the_report_links_the_project_and_returns_its_key_and_copy(): void
+    public function test_the_report_waits_for_the_owner(): void
     {
-        config(['journal.projects.host_folder' => '/Users/someone/agent-journal/projects']);
-
         [$project, $code] = $this->waitingProject();
 
         $response = $this->withHeader('Authorization', "Bearer {$code}")
-            ->post('/projects/link', ['folder' => '/Users/someone/journal']);
+            ->post('/projects/link', ['machine' => 'laptop', 'folder' => '/Users/someone/journal']);
 
-        $key = $project->findLink()->get()->key()->get();
-        $copy = "/Users/someone/agent-journal/projects/project-{$project->number}";
-        $expected = "key={$key}\ncopy={$copy}";
-
-        $response->assertOk()->assertSeeText($expected, false);
+        $response->assertAccepted()->assertSeeText('status=reported');
+        $this->assertTrue($project->fresh()->findLink()->get()->key()->isEmpty());
     }
 
     public function test_a_wrong_code_is_refused(): void
@@ -37,7 +32,7 @@ final class UpdateProjectLinkControllerTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $this->withHeader('Authorization', 'Bearer '.str_repeat('0', 64))
-            ->post('/projects/link', ['folder' => '/Users/someone/journal'])
+            ->post('/projects/link', ['machine' => 'laptop', 'folder' => '/Users/someone/journal'])
             ->assertForbidden();
     }
 

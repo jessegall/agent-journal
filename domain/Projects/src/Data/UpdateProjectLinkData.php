@@ -13,8 +13,8 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
 /**
- * What the link script reports: the one-time code it was started with, the folder it ran in and that folder's git
- * remote, when it has one.
+ * What the link script reports: the one-time code it was started with, the machine and the folder it ran in, and that
+ * folder's git remote, when it has one.
  */
 final class UpdateProjectLinkData extends JournalData
 {
@@ -23,6 +23,8 @@ final class UpdateProjectLinkData extends JournalData
      */
     public function __construct(
         public readonly string $code,
+        #[Max(255)]
+        public readonly string $machine,
         #[Max(1000)]
         public readonly string $folder,
         #[Max(1000)]

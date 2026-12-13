@@ -1,9 +1,10 @@
 #!/bin/sh
-# Links the folder it runs in to a journal project: reports the folder, keeps the journal's key, copies the project
-# where the journal's agents work, and adds the journal command that starts a chat here.
+# Links the folder it runs in to a journal project: reports the computer and folder, waits until the owner confirms them on
+# the project page, keeps the journal's key, copies the project and adds the journal command that starts a chat here.
 set -eu
 
 LINK_ADDRESS='{{ $linkAddress }}'
+STATUS_ADDRESS='{{ $statusAddress }}'
 JOURNAL_ADDRESS='{{ $journalAddress }}'
 CODE='{{ $code }}'
 SERVER='{{ $serverName }}'
@@ -13,7 +14,9 @@ main() {
     require_tools
     folder=$(pwd -P)
     remote=$(git_remote)
-    answer=$(report_folder "$folder" "$remote")
+    report_folder "$folder" "$remote"
+    printf 'Confirm this folder on the project page at %s.\n' "$JOURNAL_ADDRESS"
+    answer=$(wait_for_confirmation)
     key=$(value_of key "$answer")
     copy=$(value_of copy "$answer")
     keep_journal_files "$key"
@@ -34,15 +37,30 @@ git_remote() {
     git remote get-url origin 2> /dev/null || true
 }
 
-# Tells the journal which folder ran the script; the journal answers with the key and the copy's folder.
+# Tells the journal which computer and folder ran the script; nothing is linked before the owner confirms them.
 report_folder() {
-    local answer
+    local machine
+    machine=$(hostname)
     if [ -n "$2" ]; then
-        answer=$(curl -fsS -X POST -H "Authorization: Bearer $CODE" --data-urlencode "folder=$1" --data-urlencode "remote=$2" "$LINK_ADDRESS") || fail "the journal refused the link: make a new link line on the project's page"
+        curl -fsS -o /dev/null -X POST -H "Authorization: Bearer $CODE" --data-urlencode "machine=$machine" --data-urlencode "folder=$1" --data-urlencode "remote=$2" "$LINK_ADDRESS" || fail "the journal refused the link: make a new link line on the project's page"
     else
-        answer=$(curl -fsS -X POST -H "Authorization: Bearer $CODE" --data-urlencode "folder=$1" "$LINK_ADDRESS") || fail "the journal refused the link: make a new link line on the project's page"
+        curl -fsS -o /dev/null -X POST -H "Authorization: Bearer $CODE" --data-urlencode "machine=$machine" --data-urlencode "folder=$1" "$LINK_ADDRESS" || fail "the journal refused the link: make a new link line on the project's page"
     fi
-    printf '%s\n' "$answer"
+}
+
+# Asks every two seconds until the owner confirmed the folder; prints the journal's answer with the key and the copy's folder.
+wait_for_confirmation() {
+    local answer tries=0
+    while [ "$tries" -lt "${JOURNAL_LINK_TRIES:-300}" ]; do
+        answer=$(curl -fsS "$STATUS_ADDRESS") || fail "the folder was cancelled on the project page, or its link line ran out"
+        if [ "$(value_of status "$answer")" = confirmed ]; then
+            printf '%s\n' "$answer"
+            return 0
+        fi
+        sleep "${JOURNAL_LINK_WAIT:-2}"
+        tries=$((tries + 1))
+    done
+    fail "nobody confirmed the folder in time: make a new link line on the project's page"
 }
 
 # One value of the journal's answer, which holds one name=value a line; nothing when the answer has no such line.

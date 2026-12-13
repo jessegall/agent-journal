@@ -35,6 +35,10 @@ use PhpOption\Some;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Option<string> $key_digest
+ * @property Option<string> $report_machine
+ * @property Option<string> $report_folder
+ * @property Option<string> $report_remote
+ * @property Option<string> $key_issued_at
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -68,6 +72,10 @@ final class ProjectLink extends ChildModel
             'folder' => OptionCast::class,
             'remote' => OptionCast::class,
             'key_digest' => OptionCast::class,
+            'report_machine' => OptionCast::class,
+            'report_folder' => OptionCast::class,
+            'report_remote' => OptionCast::class,
+            'key_issued_at' => OptionCast::class,
         ];
     }
 
@@ -87,6 +95,10 @@ final class ProjectLink extends ChildModel
         $link->folder = None::create();
         $link->remote = None::create();
         $link->key_digest = None::create();
+        $link->report_machine = None::create();
+        $link->report_folder = None::create();
+        $link->report_remote = None::create();
+        $link->key_issued_at = None::create();
 
         $link->save();
 
@@ -98,15 +110,14 @@ final class ProjectLink extends ChildModel
     // ----------[ Mutations ]----------
 
     /**
-     * Waits on a new code, which replaces any code the link waited on and any folder it was linked to, and raises
-     * the event for it.
+     * Waits on a new code, which replaces any code the link waited on; the folder it is linked to keeps working until
+     * another one is confirmed. Raises the event for it.
      */
     public function waitOnNewCode(Project $project): void
     {
         $this->status = ProjectLinkStatus::Waiting;
         $this->code_expires_at = $this->newExpiry();
         $this->code_digest = Some::create(self::digestOf($this->codeValue()));
-        $this->key_digest = None::create();
 
         $this->save();
 
@@ -114,18 +125,57 @@ final class ProjectLink extends ChildModel
     }
 
     /**
-     * Links to the folder the script reported, once the code it came with holds, spends the code and raises the event
-     * for it.
+     * Keeps the machine and folder the script reported, once the code it came with holds, until the owner confirms them; the
+     * code proves this one report. Raises the event for it.
      */
     public function updateWith(Project $project, UpdateProjectLinkData $data): void
     {
         $this->assertAcceptsCode($data->code);
 
+        $this->status = ProjectLinkStatus::Reported;
+        $this->report_machine = Some::create($data->machine);
+        $this->report_folder = Some::create($data->folder);
+        $this->report_remote = $data->remote;
+
+        $this->save();
+
+        $this->raise(new ProjectLinkUpdated($project->id, $project->number));
+    }
+
+    /**
+     * Links to the reported folder with a new key, which the script fetches with its code. Raises the event for it.
+     */
+    public function confirm(Project $project): void
+    {
+        $this->assertReported();
+
         $this->status = ProjectLinkStatus::Linked;
-        $this->folder = Some::create($data->folder);
-        $this->remote = $data->remote;
-        $this->code_digest = None::create();
+        $this->folder = $this->report_folder;
+        $this->remote = $this->report_remote;
+        $this->key_issued_at = Some::create(now()->startOfSecond()->toIso8601String());
+        $this->report_machine = None::create();
+        $this->report_folder = None::create();
+        $this->report_remote = None::create();
         $this->key_digest = $this->key()->map(self::digestOf(...));
+
+        $this->save();
+
+        $this->raise(new ProjectLinkUpdated($project->id, $project->number));
+    }
+
+    /**
+     * Drops the report and spends its code, so the link is as it was before: its folder and key, or none. Raises the event for
+     * it.
+     */
+    public function cancel(Project $project): void
+    {
+        $this->assertReported();
+
+        $this->status = $this->folder->isDefined() ? ProjectLinkStatus::Linked : ProjectLinkStatus::Waiting;
+        $this->code_digest = None::create();
+        $this->report_machine = None::create();
+        $this->report_folder = None::create();
+        $this->report_remote = None::create();
 
         $this->save();
 
@@ -144,20 +194,13 @@ final class ProjectLink extends ChildModel
     }
 
     /**
-     * The key a linked folder keeps to reach the journal with, new for each code; none while the link waits.
+     * The key a linked folder keeps to reach the journal with, new for each confirmed folder; none before one is confirmed.
      *
      * @return Option<string>
      */
     public function key(): Option
     {
-        if ($this->status !== ProjectLinkStatus::Linked) {
-            return None::create();
-        }
-
-        $source = "{$this->id}|{$this->code_expires_at->getTimestamp()}|".self::KEY_PURPOSE;
-        $key = hash_hmac('sha256', $source, (string) config('app.key'));
-
-        return Some::create($key);
+        return $this->key_issued_at->map($this->keyIssuedAt(...));
     }
 
     // ----------[ Relations ]----------
@@ -185,6 +228,16 @@ final class ProjectLink extends ChildModel
         }
     }
 
+    /**
+     * Refuses a confirmation or a cancel of a link that holds no report.
+     */
+    private function assertReported(): void
+    {
+        if ($this->status !== ProjectLinkStatus::Reported) {
+            throw ProjectRefused::nothingReported();
+        }
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -199,6 +252,17 @@ final class ProjectLink extends ChildModel
         }
 
         return $expiry;
+    }
+
+    /**
+     * The key given out at that time.
+     */
+    private function keyIssuedAt(Carbon|string $issuedAt): string
+    {
+        $timestamp = Carbon::parse($issuedAt)->getTimestamp();
+        $source = "{$this->id}|{$timestamp}|".self::KEY_PURPOSE;
+
+        return hash_hmac('sha256', $source, (string) config('app.key'));
     }
 
     /**

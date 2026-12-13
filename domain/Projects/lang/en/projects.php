@@ -14,6 +14,10 @@ return [
     'actions.checking_files' => 'Checking the files.',
     'actions.make_place' => 'Make a place for its files',
     'actions.making_place' => 'Making a place for the files.',
+    'actions.confirm_folder' => 'Confirm',
+    'actions.cancel_folder' => 'Cancel',
+    'actions.folder_confirmed' => 'The folder is linked.',
+    'actions.folder_cancelled' => 'The folder was not linked.',
 
     // ----------[ Controllers ]----------
 
@@ -46,6 +50,7 @@ return [
 
     'link_status.label.linked' => 'Linked',
     'link_status.label.waiting_for_its' => 'Waiting for its folder',
+    'link_status.label.reported' => 'Waiting for your confirmation',
 
     // ----------[ Mcp ]----------
 
@@ -123,6 +128,7 @@ return [
     'refused.operation_ended' => 'This work on the files ended already.',
     'refused.disk_full' => ':missing more is needed on the disk with the agents’ volumes. Make room under Unused files.',
     'refused.holds_volumes' => 'This project keeps files in :volumes. They would be left without an owner, so deleting it comes in a later version.',
+    'refused.nothing_reported' => 'No folder waits for your confirmation.',
 
     // ----------[ Resource ]----------
 
@@ -156,6 +162,9 @@ return [
     'reader.storage_note' => ':status · :space',
     'reader.space' => ':free free of :total',
     'reader.space_unknown' => 'free space unknown',
+    'reader.reported_machine' => 'Computer',
+    'reader.reported_folder' => 'Reported folder',
+    'reader.reported_journal' => 'Journal',
 
     // ----------[ Unknown Volume ]----------
 

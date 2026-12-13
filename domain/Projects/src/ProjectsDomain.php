@@ -13,6 +13,8 @@ use App\Engine\Domains\ScheduledJob;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
+use Domain\Projects\Commands\CancelProjectLink\CancelProjectLinkCommand;
+use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
@@ -58,6 +60,8 @@ final readonly class ProjectsDomain implements Domain, ScheduledJobProvider, Set
             DeleteProjectCommand::class,
             CreateProjectLinkCommand::class,
             UpdateProjectLinkCommand::class,
+            ConfirmProjectLinkCommand::class,
+            CancelProjectLinkCommand::class,
             StartStorageInspectionCommand::class,
             RecordStorageInspectionCommand::class,
             StartInstallationInspectionCommand::class,

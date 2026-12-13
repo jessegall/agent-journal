@@ -6,7 +6,9 @@ namespace Domain\Projects\Data;
 
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
+use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;
 use Illuminate\Support\Number;
 
@@ -30,6 +32,8 @@ final class ProjectReaderData extends RecordReaderData
             ->withFieldWhenSet(__('projects.reader_linked_folder'), $linkedFolder);
 
         $reader = self::withFilesOf($project, $reader);
+
+        $reader = self::withReportOf($project, $reader);
 
         foreach ($project->linkStatus() as $status) {
             $reader = $reader->withState($status->label(), $status->tone());
@@ -82,5 +86,28 @@ final class ProjectReaderData extends RecordReaderData
             'free' => Number::fileSize($storage->free_bytes->get()),
             'total' => Number::fileSize($storage->total_bytes->get()),
         ]);
+    }
+
+    /**
+     * The reader with the machine, folder and journal a link script reported, while they wait for the owner.
+     */
+    private static function withReportOf(Project $project, RecordReaderData $reader): RecordReaderData
+    {
+        foreach ($project->findLink()->filter(self::isReported(...)) as $link) {
+            return $reader
+                ->withField(__('projects.reader.reported_machine'), $link->report_machine->getOrElse(''))
+                ->withField(__('projects.reader.reported_folder'), $link->report_folder->getOrElse(''))
+                ->withField(__('projects.reader.reported_journal'), url('/'));
+        }
+
+        return $reader;
+    }
+
+    /**
+     * Whether the link holds a report that waits for the owner.
+     */
+    private static function isReported(ProjectLink $link): bool
+    {
+        return $link->status === ProjectLinkStatus::Reported;
     }
 }

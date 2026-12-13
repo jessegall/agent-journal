@@ -46,4 +46,12 @@ final class ProjectRefused extends DomainRefusal
     {
         return new self('project.holds_volumes', __('projects.refused.holds_volumes', ['volumes' => implode(', ', $volumes)]));
     }
+
+    /**
+     * The refusal to confirm or cancel a link that waits for no report.
+     */
+    public static function nothingReported(): self
+    {
+        return new self('project.nothing_reported', __('projects.refused.nothing_reported'));
+    }
 }

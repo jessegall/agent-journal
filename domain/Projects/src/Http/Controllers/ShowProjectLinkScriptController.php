@@ -35,6 +35,7 @@ final readonly class ShowProjectLinkScriptController
 
         $data = [
             'linkAddress' => route('projects.link-folder'),
+            'statusAddress' => route('projects.link-status', $code),
             'journalAddress' => url('/'),
             'code' => $code,
             'serverName' => self::serverName(),

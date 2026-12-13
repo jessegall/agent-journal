@@ -7,9 +7,12 @@ namespace Domain\Projects\Data;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
+use Domain\Projects\Commands\CancelProjectLink\CancelProjectLinkCommand;
+use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
+use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Models\Project;
 
 /**
@@ -55,8 +58,24 @@ final class ProjectActionsData extends RecordActionsData
     {
         $hasStorage = $project->folderLocation()->isDefined() || $project->hasVolumeStorages();
 
+        $isReported = $project->linkStatus()->filter(static fn (ProjectLinkStatus $status): bool => $status === ProjectLinkStatus::Reported)->isDefined();
+
+        if ($isReported) {
+            return [
+                PageActionData::ofCommand(__('projects.actions.confirm_folder'), ConfirmProjectLinkCommand::class, $project->id, [
+                    'notice' => __('projects.actions.folder_confirmed'),
+                ]),
+                PageActionData::ofCommand(__('projects.actions.cancel_folder'), CancelProjectLinkCommand::class, $project->id, [
+                    'notice' => __('projects.actions.folder_cancelled'),
+                ]),
+                $inspection,
+            ];
+        }
+
         if ($hasStorage) {
-            return [$inspection];
+            return [
+                $inspection,
+            ];
         }
 
         return [

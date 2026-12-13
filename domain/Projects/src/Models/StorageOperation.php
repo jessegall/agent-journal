@@ -29,7 +29,6 @@ use Override;
  * @property StorageOperationStatus $status
  * @property string $outcome
  * @property int $reserved_bytes
- * @property string $agreed_files
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Project $root
