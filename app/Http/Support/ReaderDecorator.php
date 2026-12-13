@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\RecordReaderData;
+use App\Http\Menus\ContextMenuRegistry;
+use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\ReaderAddition;
 use App\Http\Pages\Contracts\ReaderAdditionProvider;
@@ -18,7 +21,12 @@ use Illuminate\Contracts\Container\Container;
  */
 final readonly class ReaderDecorator
 {
-    public function __construct(private DomainRegistry $domains, private Container $container) {}
+    public function __construct(
+        private DomainRegistry $domains,
+        private Container $container,
+        private ContextMenuRegistry $menus,
+        private CurrentActor $current,
+    ) {}
 
     /**
      * The record's reader with its menu, then every domain's part, in the order the domains are enabled.
@@ -27,7 +35,14 @@ final readonly class ReaderDecorator
     {
         $reference = RecordReference::of($record);
         $mark = RecordMenu::markOf($record);
-        $menu = RecordMenu::ofRecord($record);
+
+        $request = MenuRequest::from([
+            'key' => RecordMenu::KEY,
+            'subject' => $reference->toText(),
+            'actor' => $this->current->actor(),
+        ]);
+
+        $menu = $this->menus->withAdditions(RecordMenu::ofRecord($record), $request);
         $added = $reader->withContextMenu($mark, $menu);
 
         foreach ($this->additions() as $addition) {

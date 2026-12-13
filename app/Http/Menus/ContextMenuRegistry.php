@@ -9,6 +9,8 @@ use App\Engine\Domains\DomainRegistry;
 use App\Http\Menus\Contracts\ContextMenu;
 use App\Http\Menus\Contracts\ContextMenuProvider;
 use App\Http\Menus\Contracts\LazyMenu;
+use App\Http\Menus\Contracts\MenuAddition;
+use App\Http\Menus\Contracts\MenuAdditionProvider;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuReplyData;
 use App\Http\Menus\Exceptions\ContextMenuRefused;
@@ -18,7 +20,7 @@ use PhpOption\None;
 use PhpOption\Option;
 
 /**
- * Every menu by its key: the core's and those the enabled domains add.
+ * Every menu by its key, the core's and those the enabled domains add, with what the domains add to them.
  */
 final readonly class ContextMenuRegistry
 {
@@ -50,11 +52,25 @@ final readonly class ContextMenuRegistry
     {
         foreach ($this->get($request->key) as $menu) {
             if ($menu instanceof LazyMenu) {
-                return $menu->open($request);
+                return $menu->open($request)->map(fn (MenuData $opened): MenuData => $this->withAdditions($opened, $request));
             }
         }
 
         return None::create();
+    }
+
+    /**
+     * The menu with what the enabled domains add to menus of its key, each once.
+     */
+    public function withAdditions(MenuData $menu, MenuRequest $request): MenuData
+    {
+        $added = $menu;
+
+        foreach ($this->additionsTo($menu->key) as $addition) {
+            $added = $addition->addTo($added, $request);
+        }
+
+        return $added;
     }
 
     /**
@@ -134,5 +150,18 @@ final readonly class ContextMenuRegistry
         }
 
         return rawurldecode(Str::after($mark, '/'));
+    }
+
+    /**
+     * What the enabled domains add to menus of the key.
+     *
+     * @return list<MenuAddition>
+     */
+    private function additionsTo(string $key): array
+    {
+        $classes = $this->domains->classesOf(MenuAdditionProvider::class, static fn (MenuAdditionProvider $domain): array => $domain->menuAdditions());
+        $matching = array_filter($classes, static fn (string $class): bool => $class::menuKey() === $key);
+
+        return array_values(array_map(fn (string $class): MenuAddition => $this->container->make($class), $matching));
     }
 }
