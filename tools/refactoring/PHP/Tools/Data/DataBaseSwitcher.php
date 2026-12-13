@@ -108,6 +108,18 @@ final class DataBaseSwitcher extends RefactorTool
     }
 
     /**
+     * Whether the rule judges the file: code the journal runs, never a test or a tool, so a value class a test sends out
+     * keeps its base; the tools' own sample files count.
+     */
+    private static function isJudged(string $path): bool
+    {
+        $isSample = str_contains($path, '/tests/Fixtures/');
+        $isTestOrTool = preg_match('~/(tests|tools)/~', $path) === 1;
+
+        return $isSample || ! $isTestOrTool;
+    }
+
+    /**
      * @return array<string, array{base: string, needed: string}>
      */
     private function basesOf(CodebaseTree $tree): array
@@ -116,7 +128,9 @@ final class DataBaseSwitcher extends RefactorTool
         $facts = [];
 
         foreach ($tree->files() as $file) {
-            $facts[$file->path] = $scan->collect(ParsedFile::fromCode($file->path, $file->committedCode()));
+            if (self::isJudged($file->path)) {
+                $facts[$file->path] = $scan->collect(ParsedFile::fromCode($file->path, $file->committedCode()));
+            }
         }
 
         return DataExitValidator::basesOf($facts);
