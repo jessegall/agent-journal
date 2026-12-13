@@ -51,9 +51,11 @@ use Domain\Chat\Listeners\CloseAnsweredQuestion;
 use Domain\Chat\Listeners\CloseCancelledQuestion;
 use Domain\Chat\Listeners\CloseDeletedDocument;
 use Domain\Chat\Listeners\CloseDeletedQuestion;
+use Domain\Chat\Listeners\ClosePlanDock;
 use Domain\Chat\Listeners\CloseProjectDock;
 use Domain\Chat\Listeners\DockCreatedDocument;
 use Domain\Chat\Listeners\DockCreatedQuestion;
+use Domain\Chat\Listeners\DockPlan;
 use Domain\Chat\Listeners\DockProject;
 use Domain\Chat\Listeners\FlagAgentWait;
 use Domain\Chat\Listeners\LogAgentShellSegment;
@@ -77,6 +79,8 @@ use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Events\DocumentCreated;
 use Domain\Documents\Events\DocumentDeleted;
+use Domain\Plans\Events\PlanUpdated;
+use Domain\Plans\PlansDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Events\ProjectDeleted;
@@ -109,6 +113,7 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
                 QuestionsDomain::class,
                 ScriptsDomain::class,
                 DocumentsDomain::class,
+                PlansDomain::class,
             ],
         );
     }
@@ -199,6 +204,10 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
             ],
             DocumentDeleted::class => [
                 CloseDeletedDocument::class,
+            ],
+            PlanUpdated::class => [
+                DockPlan::class,
+                ClosePlanDock::class,
             ],
             ProjectCreated::class => [
                 DockProject::class,

@@ -125,9 +125,11 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Nu
      */
     public function updateWith(UpdatePlanData $data): void
     {
+        $previousStatus = $this->status->value;
+
         $this->fillFromData($data, $this->assertCanSet(...));
         $this->save();
-        $this->raise(new PlanUpdated($this->id, $this->status->value));
+        $this->raise(new PlanUpdated($this->id, $this->status->value, $previousStatus));
     }
 
     /**

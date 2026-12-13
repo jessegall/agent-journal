@@ -9,5 +9,5 @@ namespace Domain\Plans\Events;
  */
 final readonly class PlanUpdated implements PlanEvent
 {
-    public function __construct(public string $planId, public string $status) {}
+    public function __construct(public string $planId, public string $status, public string $previousStatus) {}
 }
