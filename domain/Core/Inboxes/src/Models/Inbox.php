@@ -61,6 +61,8 @@ use PhpOption\Option;
  * @property-read int $unread_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingMessage(string $messageId)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingUpload(string $uploadId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()

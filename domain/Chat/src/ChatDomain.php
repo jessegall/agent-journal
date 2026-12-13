@@ -18,11 +18,15 @@ use App\Engine\Sessions\Events\HookCallRefused;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Enums\Icon;
 use App\Http\Menus\Contracts\ContextMenuProvider;
+use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
+use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
+use Domain\Chat\Commands\PinDockItem\PinDockItemCommand;
 use Domain\Chat\Commands\StartSubjectChat\StartSubjectChatCommand;
+use Domain\Chat\Commands\UnpinDockItem\UnpinDockItemCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
 use Domain\Chat\Http\Menus\FileMenu;
@@ -99,6 +103,10 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain
             CreateChatMarkCommand::class,
             DeleteChatMarkCommand::class,
             UpdateChatMarkCommand::class,
+            CreateDockItemCommand::class,
+            PinDockItemCommand::class,
+            UnpinDockItemCommand::class,
+            CloseDockItemCommand::class,
         ];
     }
 

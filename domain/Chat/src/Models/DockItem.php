@@ -1,0 +1,323 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Models;
+
+use App\Casts\OptionCast;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\RootModel;
+use App\Engine\Records\RecordReference;
+use Domain\Chat\Data\CreateDockItemData;
+use Domain\Chat\Enums\DockItemCloser;
+use Domain\Chat\Events\DockItemClosed;
+use Domain\Chat\Events\DockItemCreated;
+use Domain\Chat\Events\DockItemUpdated;
+use Domain\Chat\Exceptions\DockItemRefused;
+use Domain\Chat\Resources\DockItemResource;
+use Domain\Core\Inboxes\Models\Inbox;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Override;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * A record docked above a chat's message box, as a card: a root of the Chat domain beside the chat marks.
+ *
+ * @property string $id
+ * @property string $inbox_id
+ * @property string $record
+ * @property bool $is_pinned
+ * @property bool $is_waiting
+ * @property Carbon $shown_at
+ * @property Option<string> $closed_at
+ * @property int $version
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofRecordIn(string $inboxId, \App\Engine\Records\RecordReference $record)
+ * @method static \App\Engine\Domains\ModelQuery<static> openIn(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
+ */
+#[Table('chat_dock_items')]
+final class DockItem extends RootModel
+{
+    /**
+     * The most cards a chat shows at once.
+     */
+    public const int MAX_OPEN = 6;
+
+    /**
+     * The record types that belong to the one chat holding their mark.
+     */
+    private const array CHAT_BOUND_TYPES = [
+        'question',
+        'process',
+    ];
+
+    /**
+     * {@inheritDoc}
+     */
+    protected $attributes = [
+        'is_pinned' => false,
+        'is_waiting' => false,
+        'version' => 1,
+    ];
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'is_pinned' => 'boolean',
+            'is_waiting' => 'boolean',
+            'shown_at' => 'datetime',
+            'closed_at' => OptionCast::class,
+            'version' => 'integer',
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * Docks the record in the inbox, making room among its open cards when six are there.
+     *
+     * @param  array<int, self>  $openItems  the inbox's open cards
+     * @param  array<int, string>  $markInboxIds  the inboxes that hold a mark of the record
+     * @return self
+     */
+    public static function create(Inbox $inbox, Actor $actor, CreateDockItemData $data, array $openItems, array $markInboxIds): self
+    {
+        $inbox->assertMember($actor);
+
+        $record = RecordReference::fromText($data->record);
+
+        self::assertBoundTo($record, $inbox->id, $markInboxIds);
+
+        self::closeOldestWhenFull($openItems);
+
+        $item = new self();
+
+        $item->fillFromData($data);
+
+        $item->inbox_id = $inbox->id;
+        $item->shown_at = now();
+
+        $item->save();
+
+        $item->raise(new DockItemCreated($item->inbox_id, $item->id));
+
+        return $item;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Shows a closed card again, making room among the inbox's open cards; a card that shows stays where it is.
+     *
+     * @param  array<int, self>  $openItems  the inbox's open cards
+     */
+    public function showAgain(Inbox $inbox, Actor $actor, CreateDockItemData $data, array $openItems): void
+    {
+        $inbox->assertMember($actor);
+
+        if ($this->closed_at->isEmpty()) {
+            return;
+        }
+
+        self::closeOldestWhenFull($openItems);
+
+        $this->is_waiting = $data->isWaiting;
+        $this->closed_at = None::create();
+        $this->shown_at = now();
+        $this->version++;
+
+        $this->save();
+
+        $this->raise(new DockItemCreated($this->inbox_id, $this->id));
+    }
+
+    /**
+     * Pins or unpins the card, unless it changed since the version the page showed.
+     */
+    public function pin(Inbox $inbox, Actor $actor, bool $isPinned, int $shownVersion): void
+    {
+        $inbox->assertMember($actor);
+        $this->assertIn($inbox);
+
+        $isStale = $this->version !== $shownVersion;
+
+        if ($isStale) {
+            return;
+        }
+
+        $this->is_pinned = $isPinned;
+        $this->version++;
+
+        $this->save();
+
+        $this->raise(new DockItemUpdated($this->inbox_id, $this->id));
+    }
+
+    /**
+     * Closes the card, unless it changed since the version the page showed; an agent may not close a pinned or waiting card.
+     */
+    public function close(Inbox $inbox, Actor $actor, DockItemCloser $closer, int $shownVersion): void
+    {
+        $inbox->assertMember($actor);
+        $this->assertIn($inbox);
+
+        $isStale = $this->version !== $shownVersion;
+
+        if ($isStale) {
+            return;
+        }
+
+        $this->assertClosableBy($closer);
+
+        $this->closed_at = new Some(now()->toIso8601String());
+        $this->version++;
+
+        $this->save();
+
+        $this->raise(new DockItemClosed($this->inbox_id, $this->id));
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): DockItemResource
+    {
+        return DockItemResource::from($this);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Fails for a record that belongs to the chats holding its mark, when this chat is not one of them.
+     *
+     * @param  array<int, string>  $markInboxIds
+     */
+    private static function assertBoundTo(RecordReference $record, string $inboxId, array $markInboxIds): void
+    {
+        $isBound = in_array($record->type, self::CHAT_BOUND_TYPES, true);
+
+        $isElsewhere = $isBound && ! in_array($inboxId, $markInboxIds, true);
+
+        if ($isElsewhere) {
+            throw DockItemRefused::wrongChat();
+        }
+    }
+
+    /**
+     * Fails for a card of another chat.
+     */
+    private function assertIn(Inbox $inbox): void
+    {
+        $isWrongInbox = $this->inbox_id !== $inbox->id;
+
+        if ($isWrongInbox) {
+            throw DockItemRefused::wrongChat();
+        }
+    }
+
+    /**
+     * Fails when an agent closes a pinned card or one that waits for the user.
+     */
+    private function assertClosableBy(DockItemCloser $closer): void
+    {
+        if ($closer !== DockItemCloser::Agent) {
+            return;
+        }
+
+        if ($this->is_pinned) {
+            throw DockItemRefused::pinned();
+        }
+
+        if ($this->is_waiting) {
+            throw DockItemRefused::waiting();
+        }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Closes the oldest open card that is neither pinned nor waiting when six are open; fails when none may go.
+     *
+     * @param  array<int, self>  $openItems
+     */
+    private static function closeOldestWhenFull(array $openItems): void
+    {
+        $hasSpace = count($openItems) < self::MAX_OPEN;
+
+        if ($hasSpace) {
+            return;
+        }
+
+        $leaving = array_filter($openItems, self::isLeavable(...));
+
+        usort($leaving, self::compareShownTimes(...));
+
+        $oldest = Option::fromValue($leaving[0] ?? null)->getOrThrow(DockItemRefused::chatFull());
+
+        $oldest->closed_at = new Some(now()->toIso8601String());
+        $oldest->version++;
+
+        $oldest->save();
+
+        $oldest->raise(new DockItemClosed($oldest->inbox_id, $oldest->id));
+    }
+
+    /**
+     * Whether the card may leave to make room: it is neither pinned nor waiting.
+     */
+    private static function isLeavable(self $item): bool
+    {
+        return ! $item->is_pinned && ! $item->is_waiting;
+    }
+
+    /**
+     * The order of two cards by when they were shown, the earliest first.
+     */
+    private static function compareShownTimes(self $first, self $second): int
+    {
+        return $first->shown_at <=> $second->shown_at;
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * The card of a record in one inbox, open or closed.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofRecordIn(Builder $query, string $inboxId, RecordReference $record): void
+    {
+        $query->where('inbox_id', $inboxId)->where('record', $record->toText());
+    }
+
+    /**
+     * The open cards of one inbox.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function openIn(Builder $query, string $inboxId): void
+    {
+        $query->where('inbox_id', $inboxId)->whereNull('closed_at');
+    }
+}

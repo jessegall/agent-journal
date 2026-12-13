@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Commands;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
+use Domain\Chat\Commands\PinDockItem\PinDockItemCommand;
+use Domain\Chat\Data\DockItemVersionData;
+use Domain\Chat\Enums\DockItemCloser;
+use Domain\Chat\Exceptions\DockItemRefused;
+use Domain\Chat\Tests\Support\SeedsDockItems;
+
+#[Tests(CloseDockItemCommand::class)]
+final class CloseDockItemTest extends EngineTestCase
+{
+    use SeedsDockItems;
+
+    public function test_the_user_closes_a_pinned_card(): void
+    {
+        $chatId = $this->dockChat();
+        $item = $this->dockTask($chatId);
+
+        $this->dispatch(new PinDockItemCommand($chatId, $item->id, DockItemVersionData::from(['version' => 1])));
+
+        $this->dispatch(new CloseDockItemCommand($chatId, $item->id, DockItemCloser::User, DockItemVersionData::from(['version' => 2])));
+
+        $closed = $this->storedDockItem($item->id);
+
+        $this->assertTrue($closed->closed_at->isDefined());
+    }
+
+    public function test_an_agent_is_refused_a_pinned_or_waiting_card(): void
+    {
+        $chatId = $this->dockChat();
+        $pinned = $this->dockTask($chatId);
+        $waiting = $this->dockTask($chatId, isWaiting: true);
+
+        $this->dispatch(new PinDockItemCommand($chatId, $pinned->id, DockItemVersionData::from(['version' => 1])));
+
+        $closingPinned = fn () => $this->dispatch(new CloseDockItemCommand($chatId, $pinned->id, DockItemCloser::Agent, DockItemVersionData::from(['version' => 2])));
+        $closingWaiting = fn () => $this->dispatch(new CloseDockItemCommand($chatId, $waiting->id, DockItemCloser::Agent, DockItemVersionData::from(['version' => 1])));
+
+        $this->assertThrows($closingPinned, DockItemRefused::class);
+        $this->assertThrows($closingWaiting, DockItemRefused::class);
+    }
+
+    public function test_an_old_version_leaves_the_card_open(): void
+    {
+        $chatId = $this->dockChat();
+        $item = $this->dockTask($chatId);
+
+        $this->dispatch(new PinDockItemCommand($chatId, $item->id, DockItemVersionData::from(['version' => 1])));
+
+        $this->dispatch(new CloseDockItemCommand($chatId, $item->id, DockItemCloser::User, DockItemVersionData::from(['version' => 1])));
+
+        $shown = $this->storedDockItem($item->id);
+
+        $this->assertTrue($shown->closed_at->isEmpty());
+    }
+}

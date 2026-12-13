@@ -3,6 +3,13 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Dock Item Refused ]----------
+
+    'dock_item_refused.gone' => 'This cannot be shown in this chat.',
+    'dock_item_refused.no_room' => 'This chat has no room for another card. Close or unpin one.',
+    'dock_item_refused.pinned' => 'This card is pinned. Ask the user to close it.',
+    'dock_item_refused.waiting' => 'This card waits for the user. It closes when they answer.',
+
     // ----------[ Actions ]----------
 
     'actions.label' => 'New chat',
