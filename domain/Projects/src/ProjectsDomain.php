@@ -26,6 +26,7 @@ use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Commands\CreateStorageOperation\CreateStorageOperationCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\KeepProjectLinkFiles\KeepProjectLinkFilesCommand;
+use Domain\Projects\Commands\MoveProjectStorage\MoveProjectStorageCommand;
 use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RecordUnknownVolumes\RecordUnknownVolumesCommand;
@@ -90,6 +91,7 @@ final readonly class ProjectsDomain implements Domain, ProjectChoiceSourceProvid
             CreateProjectCheckoutCommand::class,
             ConfirmProjectCheckoutCommand::class,
             CreateStorageOperationCommand::class,
+            MoveProjectStorageCommand::class,
         ];
     }
 

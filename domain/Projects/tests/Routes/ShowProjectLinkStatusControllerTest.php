@@ -16,7 +16,7 @@ final class ShowProjectLinkStatusControllerTest extends EngineTestCase
 {
     use SeedsLinks;
 
-    public function test_the_script_waits_until_the_folder_is_confirmed_and_then_gets_its_key_and_copy(): void
+    public function test_the_script_waits_until_the_folder_is_confirmed_and_then_gets_its_key(): void
     {
         config(['journal.projects.host_folder' => '/Users/someone/agent-journal/projects']);
 
@@ -29,11 +29,10 @@ final class ShowProjectLinkStatusControllerTest extends EngineTestCase
         $this->dispatch(new ConfirmProjectLinkCommand($project->id));
 
         $key = $this->linkOf($project)->key()->get();
-        $copy = "/Users/someone/agent-journal/projects/project-{$project->number}";
 
         $response = $this->get(route('projects.link-status', $code))->assertOk();
 
-        $response->assertSeeText('status=confirmed')->assertSeeText("key={$key}")->assertSeeText("copy={$copy}");
+        $response->assertSeeText('status=confirmed')->assertSeeText("key={$key}")->assertDontSeeText('copy=');
     }
 
     public function test_a_cancelled_folder_is_not_found(): void

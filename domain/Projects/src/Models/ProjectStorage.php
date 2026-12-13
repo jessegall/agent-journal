@@ -244,6 +244,20 @@ final class ProjectStorage extends ChildModel
     }
 
     /**
+     * Points the storage at the volume its folder was copied into; the folder stays where it is.
+     */
+    public function becomeVolume(Project $project): void
+    {
+        $this->type = StorageType::Volume;
+        $this->purpose = VolumePurpose::Repository;
+        $this->location = $this->volume->map(static fn (VolumeInspectionData $volume): string => $volume->name)->getOrElse($this->location);
+
+        $this->save();
+
+        $this->raise(new ProjectStorageUpdated($project->id, $project->number));
+    }
+
+    /**
      * Makes the storage ready once the work that filled it from outside ended well.
      */
     public function markFilled(Project $project): void

@@ -110,6 +110,7 @@ final class InspectFolderTest extends EngineTestCase
         symlink($folder, "{$home}/linked");
 
         $script = base_path('domain/Projects/resources/folder-check/check.sh');
+
         $environment = [
             'FOLDER' => "{$home}/linked",
             'SHOWN_FOLDER' => '/srv/work/atlas',

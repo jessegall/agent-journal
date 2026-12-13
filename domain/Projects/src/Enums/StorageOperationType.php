@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Enums;
 
+use Domain\Projects\Jobs\MoveFolderIntoVolume;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Jobs\PrepareProjectVolume;
 use Domain\Projects\Jobs\StorageJob;
@@ -21,6 +22,7 @@ enum StorageOperationType: string
     case PrepareCheckout = 'prepare-checkout';
     case Unlink = 'unlink';
     case Fill = 'fill';
+    case MoveIntoVolume = 'move-into-volume';
 
     /**
      * The job that does the work of the operation; none for one another domain does, such as filling a volume.
@@ -34,6 +36,7 @@ enum StorageOperationType: string
             self::PrepareCheckout => new Some(new PrepareProjectCheckout($projectId, $operationId)),
             self::Unlink => new Some(new UnlinkProjectFolder($projectId, $operationId)),
             self::Fill => None::create(),
+            self::MoveIntoVolume => new Some(new MoveFolderIntoVolume($projectId, $operationId)),
         };
     }
 

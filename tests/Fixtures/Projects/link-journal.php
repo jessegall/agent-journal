@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 /*
  * A journal answering the link script, for the script's scenario: it keeps what the script posted in the file REPORT_FILE
- * names, and answers its status with the outcome LINK_OUTCOME names: confirmed with a key and the copy's folder COPY_FOLDER
- * names, waiting, or cancelled.
+ * names, and answers its status with the outcome LINK_OUTCOME names: confirmed with a key, waiting, or cancelled.
  */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $report = ['authorization' => $_SERVER['HTTP_AUTHORIZATION'] ?? '', 'fields' => $_POST];
@@ -32,4 +31,4 @@ if ($outcome === 'waiting') {
     return;
 }
 
-echo "status=confirmed\nkey=a-key-for-the-test\ncopy=".getenv('COPY_FOLDER')."\n";
+echo "status=confirmed\nkey=a-key-for-the-test\n";

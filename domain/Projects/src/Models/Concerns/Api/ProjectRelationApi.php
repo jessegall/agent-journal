@@ -24,6 +24,8 @@ trait ProjectRelationApi
     use ProjectConcurrentWritersInApi;
     use ProjectCheckoutsOfOperationApi;
     use ProjectReadySourcesApi;
+    use ProjectRunningOperationsOnApi;
+    use ProjectWritersInApi;
     use ProjectRunningFillOfApi;
     use ProjectFoldersAtApi;
 }

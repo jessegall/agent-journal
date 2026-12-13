@@ -10,7 +10,7 @@ CODE='{{ $code }}'
 SERVER='{{ $serverName }}'
 
 main() {
-    local folder remote answer key copy
+    local folder remote answer key
     require_tools
     folder=$(pwd -P)
     remote=$(git_remote)
@@ -18,16 +18,14 @@ main() {
     printf 'Confirm this folder on the project page at %s.\n' "$JOURNAL_ADDRESS"
     answer=$(wait_for_confirmation)
     key=$(value_of key "$answer")
-    copy=$(value_of copy "$answer")
     keep_journal_files "$key"
     exclude_journal_files
-    copy_project "$folder" "$copy"
     install_project_command
     install_journal_command
     printf 'This folder is linked to the journal at %s.\n' "$JOURNAL_ADDRESS"
 }
 
-# curl reaches the journal and git copies the project.
+# curl reaches the journal.
 require_tools() {
     command -v curl > /dev/null 2>&1 || fail "curl is missing"
 }
@@ -48,7 +46,7 @@ report_folder() {
     fi
 }
 
-# Asks every two seconds until the owner confirmed the folder; prints the journal's answer with the key and the copy's folder.
+# Asks every two seconds until the owner confirmed the folder; prints the journal's answer with the key.
 wait_for_confirmation() {
     local answer tries=0
     while [ "$tries" -lt "${JOURNAL_LINK_TRIES:-300}" ]; do
@@ -81,14 +79,6 @@ keep_journal_files() {
 exclude_journal_files() {
     [ -d .git/info ] || return 0
     grep -qxF '.journal/' .git/info/exclude 2> /dev/null || printf '.journal/\n' >> .git/info/exclude
-}
-
-# The journal's agents work in their own copy, which this folder can pull from as its journal remote.
-copy_project() {
-    [ -n "$2" ] || return 0
-    [ -d .git ] || { printf 'This folder is no git repository, so the journal keeps no copy of it yet.\n'; return 0; }
-    [ -d "$2" ] || git clone --quiet "$1" "$2"
-    git remote get-url journal > /dev/null 2>&1 || git remote add journal "$2"
 }
 
 # The folder's own journal command downloads the journal's launcher and starts a chat in this folder.

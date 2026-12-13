@@ -283,6 +283,25 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
+     * Writes down the work that moves the folder into a volume of its own, keeping the room it needs; refused while work goes
+     * on in the folder or an agent writes in it.
+     */
+    public function moveStorageIntoVolume(string $storageId, DiskSpace $space, int $neededBytes): StorageOperation
+    {
+        $storage = $this->getStorage($storageId);
+
+        $this->assertIdle($storage);
+
+        self::assertCapacityFor($space, $neededBytes);
+
+        $operation = $this->createOperation($storage, StorageOperationType::MoveIntoVolume, $neededBytes);
+
+        $this->raise(new StorageOperationCreated($this->id, $this->number));
+
+        return $operation;
+    }
+
+    /**
      * Writes a new folder of the project down, not yet inspected.
      */
     public function connectFolder(string $folder): ProjectStorage
@@ -399,6 +418,12 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
             $this->getStorage($operation->storage_id)->markFilled($this);
         }
 
+        $isMoved = $operation->type === StorageOperationType::MoveIntoVolume && $data->status === StorageOperationStatus::Done;
+
+        if ($isMoved) {
+            $this->getStorage($operation->storage_id)->becomeVolume($this);
+        }
+
         if ($data->status === StorageOperationStatus::Failed) {
             foreach ($this->getCheckoutsOfOperation($operationId) as $checkout) {
                 $checkout->fail($this);
@@ -502,6 +527,18 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     {
         if (! $this->hasLink()) {
             throw ProjectRefused::linkCodeRefused();
+        }
+    }
+
+    /**
+     * Refuses to move a folder while other work goes on in it or an agent writes in it.
+     */
+    private function assertIdle(ProjectStorage $storage): void
+    {
+        $isBusy = $this->hasRunningOperationsOn($storage->id) || $this->hasWritersIn($storage->id);
+
+        if ($isBusy) {
+            throw ProjectRefused::folderBusy();
         }
     }
 
@@ -861,6 +898,29 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
             ->where('status', ProjectStorageStatus::Ready)
             ->where('purpose', VolumePurpose::Repository)
             ->orderBy('id');
+    }
+
+    /**
+     * The work still going on on the storage.
+     *
+     * @return HasMany<StorageOperation, $this>
+     */
+    public function runningOperationsOn(string $storageId): HasMany
+    {
+        return $this->hasMany(StorageOperation::class, 'project_id')->where('storage_id', $storageId)->where('status', StorageOperationStatus::Running);
+    }
+
+    /**
+     * The checkouts of agents that write in the storage itself.
+     *
+     * @return HasMany<ProjectCheckout, $this>
+     */
+    public function writersIn(string $storageId): HasMany
+    {
+        return $this->hasMany(ProjectCheckout::class, 'project_id')
+            ->where('storage_id', $storageId)
+            ->where('mode', FolderMode::ProjectFolder)
+            ->where('status', '<>', ProjectCheckoutStatus::Ended);
     }
 
     /**

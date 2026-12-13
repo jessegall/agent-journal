@@ -72,6 +72,30 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
+     * The refusal when the files could not all be copied into the volume.
+     */
+    public static function copyFailed(): self
+    {
+        return new self('project.copy_failed', __('projects.refused.copy_failed'));
+    }
+
+    /**
+     * The refusal when the volume does not hold the same files as the folder after the copy.
+     */
+    public static function copyDiffers(): self
+    {
+        return new self('project.copy_differs', __('projects.refused.copy_differs'));
+    }
+
+    /**
+     * The refusal to move a folder while work goes on in it.
+     */
+    public static function folderBusy(): self
+    {
+        return new self('project.folder_busy', __('projects.refused.folder_busy'));
+    }
+
+    /**
      * The refusal to fill a volume of a project that has none.
      */
     public static function noVolume(): self
