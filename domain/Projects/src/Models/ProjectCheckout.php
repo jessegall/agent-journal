@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Models;
 
 use App\Engine\Domains\ChildModel;
+use App\Engine\Projects\Enums\FolderMode;
 use Domain\Projects\Data\ConfirmProjectCheckoutData;
-use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Events\ProjectCheckoutConfirmed;
 use Domain\Projects\Events\ProjectCheckoutEnded;

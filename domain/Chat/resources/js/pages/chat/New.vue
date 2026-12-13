@@ -28,6 +28,7 @@ const values = useForm({
     label: "",
     profile: props.form.defaultProfile ?? "",
     project: "",
+    folder: "project-folder",
     account: FIRST_ACCOUNT?.id ?? "",
     model: FIRST_ACCOUNT?.models[0] ?? "",
     effort: FIRST_ACCOUNT?.efforts[0] ?? "",
@@ -130,6 +131,23 @@ function start(): void {
                             :disabled="values.processing"
                             :aria-labelledby="titleId"
                             data-new-chat-project
+                        />
+                    </SettingItem>
+                    <SettingItem
+                        v-if="values.project"
+                        v-slot="{ titleId }"
+                        compact
+                        width="medium"
+                        :title="form.folderLabel"
+                        class="py-2.5"
+                        data-new-chat-row="folder"
+                    >
+                        <Select
+                            v-model="values.folder"
+                            :options="form.folderOptions"
+                            :disabled="values.processing"
+                            :aria-labelledby="titleId"
+                            data-new-chat-folder
                         />
                     </SettingItem>
                     <NewChatAgent

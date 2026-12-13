@@ -8,6 +8,7 @@ use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
+use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatNewPage;
@@ -38,6 +39,16 @@ final class ChatNewPageTest extends EngineTestCase
             ->where('form.accounts.0.efforts', new ClaudeAccountProvider()->effortKeys())
             ->where('form.url', route('chats.store'))
             ->where('form.defaultProfile', null));
+    }
+
+    public function test_the_form_offers_the_project_folder_or_a_separate_copy(): void
+    {
+        $this->actor();
+
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('form.folderLabel', __('chat.pages.new.form_of.folder_label'))
+            ->where('form.folderOptions.0.value', FolderMode::ProjectFolder->value)
+            ->where('form.folderOptions.1.value', FolderMode::SeparateCopy->value));
     }
 
     public function test_without_projects_the_form_offers_no_project(): void

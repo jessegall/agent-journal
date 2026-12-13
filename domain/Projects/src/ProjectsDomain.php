@@ -15,6 +15,8 @@ use App\Enums\Icon;
 use App\Http\Pages\Contracts\ProjectChoiceSourceProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
+use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
 use Domain\Projects\Commands\CancelProjectLink\CancelProjectLinkCommand;
 use Domain\Projects\Commands\ConfirmProjectCheckout\ConfirmProjectCheckoutCommand;
@@ -42,6 +44,7 @@ use Domain\Projects\Http\Setups\FolderSetupOption;
 use Domain\Projects\Http\StoredProjectChoiceSource;
 use Domain\Projects\Jobs\ReadFolderAccess;
 use Domain\Projects\Jobs\ResumeStorageWork;
+use Domain\Projects\Listeners\CreateCheckoutOfNewAgent;
 use Domain\Projects\Mcp\Tools\CreateProjectCheckoutTool;
 use Domain\Projects\Mcp\Tools\CreateProjectTool;
 use Domain\Projects\Mcp\Tools\DeleteProjectTool;
@@ -57,7 +60,11 @@ final readonly class ProjectsDomain implements Domain, ProjectChoiceSourceProvid
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration();
+        return new DependencyDeclaration(
+            optional: [
+                AgentsDomain::class,
+            ],
+        );
     }
 
     #[Override]
@@ -109,7 +116,11 @@ final readonly class ProjectsDomain implements Domain, ProjectChoiceSourceProvid
     #[Override]
     public function listeners(): array
     {
-        return [];
+        return [
+            AgentCreated::class => [
+                CreateCheckoutOfNewAgent::class,
+            ],
+        ];
     }
 
     #[Override]

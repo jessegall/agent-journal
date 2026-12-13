@@ -1,4 +1,4 @@
-import { DriverMarkData, AccountSignInData, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, AccountLoginResource, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, SetupStepLayoutData, SetupHeaderData, PageActionData, CreationFormData, Icon } from '../core';
+import { DriverMarkData, AccountSignInData, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, AccountLoginResource, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, SetupStepLayoutData, SetupHeaderData, PageActionData, CreationFormData, Icon, FolderMode } from '../core';
 export type AccountProviderChoiceData = {
 readonly value: string,
 readonly mark: DriverMarkData,
@@ -170,6 +170,7 @@ readonly name?: string,
 readonly driver: string,
 readonly model: string,
 readonly effort: string,
+readonly folderMode: FolderMode,
 };
 export type PromptPayload = {
 readonly event: string,

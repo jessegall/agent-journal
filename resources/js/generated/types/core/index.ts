@@ -407,6 +407,7 @@ readonly label: string,
 readonly noMatchText: string,
 readonly failure: string | null,
 };
+export type FolderMode = 'project-folder' | 'separate-copy';
 export type HereDocument = {
 readonly delimiter: string,
 readonly isQuoted: boolean,

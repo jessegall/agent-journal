@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Requests;
 
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Projects\Enums\FolderMode;
 use App\Http\ProjectChoices\ProjectChoiceReader;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Domain\Chat\Data\CreateChatData;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Enum;
 use Illuminate\Validation\Rules\In;
 use PhpOption\Option;
 
@@ -23,7 +25,7 @@ final class CreateChatRequest extends FormRequest
     /**
      * The rules the new chat's choices follow.
      *
-     * @return array<string, list<string|In>>
+     * @return array<string, list<string|In|Enum>>
      */
     public function rules(): array
     {
@@ -47,6 +49,10 @@ final class CreateChatRequest extends FormRequest
                 'string',
                 'max:16',
             ],
+            'folder' => [
+                'nullable',
+                Rule::enum(FolderMode::class),
+            ],
             'project' => [
                 'nullable',
                 'string',
@@ -68,6 +74,7 @@ final class CreateChatRequest extends FormRequest
             'label' => $this->string('label')->toString(),
             'model' => $this->string('model')->toString(),
             'effort' => $this->string('effort')->toString(),
+            'folderMode' => $this->enum('folder', FolderMode::class) ?? FolderMode::ProjectFolder,
         ]);
     }
 

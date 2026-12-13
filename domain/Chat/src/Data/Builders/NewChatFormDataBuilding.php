@@ -30,6 +30,8 @@ final class NewChatFormDataBuilding extends ValueBuilding
         'projectLabel',
         'noProjectLabel',
         'projects',
+        'folderLabel',
+        'folderOptions',
         'agentLabel',
         'accounts',
         'modelLabel',
@@ -128,6 +130,25 @@ final class NewChatFormDataBuilding extends ValueBuilding
     public function projects(array $projects): self
     {
         return $this->with('projects', $projects);
+    }
+
+    /**
+     * The builder with the folder label set.
+     */
+    public function folderLabel(string $folderLabel): self
+    {
+        return $this->with('folderLabel', $folderLabel);
+    }
+
+    /**
+     * The builder with the folder options set.
+     *
+     * @param  array<mixed>  $folderOptions
+     * @return self
+     */
+    public function folderOptions(array $folderOptions): self
+    {
+        return $this->with('folderOptions', $folderOptions);
     }
 
     /**

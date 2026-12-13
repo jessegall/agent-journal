@@ -1,4 +1,4 @@
-import { Icon, DriverMarkData, ChildPageTabData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, CreationOptionData, RecordReaderData } from '../core';
+import { Icon, DriverMarkData, ChildPageTabData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, FolderMode, CreationOptionData, RecordReaderData } from '../core';
 import { ScriptVocabularyData, ScriptResource, ScriptCompilationData } from '../scripts';
 export type ChatActivityData = {
 readonly key: string,
@@ -314,6 +314,7 @@ export type CreateChatData = {
 readonly label: string,
 readonly model: string,
 readonly effort: string,
+readonly folderMode: FolderMode,
 };
 export type CreateChatMarkData = {
 readonly type: ChatMarkType,
@@ -393,6 +394,8 @@ readonly defaultProfile: string | null,
 readonly projectLabel: string,
 readonly noProjectLabel: string,
 readonly projects: CreationOptionData[],
+readonly folderLabel: string,
+readonly folderOptions: CreationOptionData[],
 readonly agentLabel: string,
 readonly accounts: NewChatAccountData[],
 readonly modelLabel: string,

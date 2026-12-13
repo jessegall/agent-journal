@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Resources;
 
 use App\Engine\Data\JournalResource;
-use Domain\Projects\Enums\FolderMode;
+use App\Engine\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 

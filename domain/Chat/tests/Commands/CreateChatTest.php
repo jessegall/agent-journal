@@ -9,6 +9,7 @@ use App\Drivers\Codex\Effort;
 use App\Drivers\Codex\Model;
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
+use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -57,6 +58,24 @@ final class CreateChatTest extends EngineTestCase
             $agent->model,
             $agent->effort,
         ]);
+    }
+
+    public function test_the_agent_keeps_the_folder_chosen_for_its_project(): void
+    {
+        $this->actor();
+
+        $this->account();
+
+        $data = CreateChatData::from([
+            'label' => self::LABEL,
+            'model' => 'gpt-6-luna',
+            'effort' => 'high',
+            'folderMode' => FolderMode::SeparateCopy,
+        ]);
+
+        $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create(), None::create(), None::create()));
+
+        $this->assertSame(FolderMode::SeparateCopy, Agent::query()->firstOrFail()->folder_mode);
     }
 
     public function test_a_chat_on_an_unknown_account_is_refused_and_creates_nothing(): void

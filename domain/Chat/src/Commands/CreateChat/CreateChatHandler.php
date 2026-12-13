@@ -80,6 +80,7 @@ final readonly class CreateChatHandler extends CommandHandler
             'driver' => $account->provider->agentDriver(),
             'model' => $data->model,
             'effort' => $data->effort,
+            'folderMode' => $data->folderMode,
         ]);
     }
 }

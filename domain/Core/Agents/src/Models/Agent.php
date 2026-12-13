@@ -21,6 +21,7 @@ use App\Engine\Drivers\Casts\DriverModelCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Sessions\SessionSettings;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -61,6 +62,7 @@ use PhpOption\Option;
  * @property Carbon|null $updated_at
  * @property DriverEffort $effort
  * @property Option<string> $project_id
+ * @property FolderMode $folder_mode
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -110,6 +112,7 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
             'model' => DriverModelCast::class,
             'effort' => DriverEffortCast::class,
             'project_id' => OptionCast::class,
+            'folder_mode' => FolderMode::class,
         ];
     }
 
@@ -140,7 +143,7 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
 
         $agent->save();
 
-        $agent->raise(new AgentCreated($agent->id, $agent->actor_id, $agent->number, $agent->name));
+        $agent->raise(new AgentCreated($agent->id, $agent->actor_id, $agent->number, $agent->name, $agent->project_id, $agent->folder_mode));
 
         return $agent;
     }

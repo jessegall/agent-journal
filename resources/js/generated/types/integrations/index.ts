@@ -1,4 +1,12 @@
 import { SetupHeaderData, SetupStepLayoutData, PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
+export type CloneAttempt = {
+readonly containerName: string,
+readonly repository: string,
+readonly branch: string,
+readonly commit: string,
+readonly volume: string,
+readonly cloneToken: string,
+};
 export type CreateIntegrationAccountData = {
 readonly provider: IntegrationProvider,
 readonly token: string | null,
@@ -55,7 +63,7 @@ readonly fullName: string,
 readonly line: string,
 };
 export type GithubRepositoryPreviewSetupPage = {
-preview: RepositoryPreviewData,
+preview?: RepositoryPreviewData,
 confirmHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
@@ -152,6 +160,9 @@ readonly accountId: string,
 readonly repository: string,
 readonly folder: string,
 readonly status: RepositoryImportStatus,
+readonly branch: string,
+readonly commit: string,
+readonly attempt: number,
 readonly projectId: string | null,
 };
 export type RepositoryImportStatus = 'waiting' | 'cloned' | 'failed';
@@ -168,10 +179,14 @@ export type SetupGithubData = {
 readonly accountId: string,
 readonly importId: string | null,
 };
+export type StartCloneAttemptData = {
+readonly tokenDigest: string,
+};
 export type UpdateIntegrationAccountData = {
 readonly code: string,
 readonly token: string,
 };
 export type UpdateRepositoryImportData = {
 readonly status: RepositoryImportStatus,
+readonly note: string,
 };

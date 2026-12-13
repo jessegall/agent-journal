@@ -8,6 +8,7 @@ use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Casts\DriverKeyCast;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Projects\Enums\FolderMode;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\WithCast;
@@ -32,5 +33,6 @@ final class CreateAgentData extends JournalData
         public readonly string $model,
         #[Max(16)]
         public readonly string $effort,
+        public readonly FolderMode $folderMode = FolderMode::ProjectFolder,
     ) {}
 }

@@ -27,6 +27,7 @@ final class NewChatFormData extends JournalData
      * @param  list<NewChatProfileData>  $profiles
      * @param  Option<string>  $defaultProfile  the profile chosen at first; none without the shipped default
      * @param  list<CreationOptionData>  $projects
+     * @param  list<CreationOptionData>  $folderOptions
      * @param  list<NewChatAccountData>  $accounts
      */
     public function __construct(
@@ -43,6 +44,9 @@ final class NewChatFormData extends JournalData
         public readonly string $noProjectLabel,
         #[DataCollectionOf(CreationOptionData::class)]
         public readonly array $projects,
+        public readonly string $folderLabel,
+        #[DataCollectionOf(CreationOptionData::class)]
+        public readonly array $folderOptions,
         public readonly string $agentLabel,
         #[DataCollectionOf(NewChatAccountData::class)]
         public readonly array $accounts,

@@ -6,6 +6,8 @@ namespace Domain\Chat\Http\Pages;
 
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Projects\Enums\FolderMode;
+use App\Http\Data\CreationOptionData;
 use App\Http\Pages\PageObject;
 use App\Http\ProjectChoices\ProjectChoiceReader;
 use Domain\Chat\Data\NewChatFormData;
@@ -61,6 +63,25 @@ final class ChatNewPage extends PageObject
     }
 
     /**
+     * The folders an agent on a project may work in: the project folder itself or a separate copy.
+     *
+     * @return list<CreationOptionData>
+     */
+    private static function folderOptions(): array
+    {
+        return [
+            CreationOptionData::from([
+                'value' => FolderMode::ProjectFolder->value,
+                'label' => __('chat.pages.new.form_of.project_folder'),
+            ]),
+            CreationOptionData::from([
+                'value' => FolderMode::SeparateCopy->value,
+                'label' => __('chat.pages.new.form_of.separate_copy'),
+            ]),
+        ];
+    }
+
+    /**
      * Builds the new chat form.
      */
     private function formOf(): NewChatFormData
@@ -84,6 +105,8 @@ final class ChatNewPage extends PageObject
             ->projectLabel(__('chat.pages.new.form_of.project_label'))
             ->noProjectLabel(__('chat.pages.new.form_of.no_project_label'))
             ->projects($projects)
+            ->folderLabel(__('chat.pages.new.form_of.folder_label'))
+            ->folderOptions(self::folderOptions())
             ->agentLabel(__('chat.pages.new.form_of.agent_label'))
             ->accounts(array_values($accounts))
             ->modelLabel(__('chat.pages.new.form_of.model_label'))
