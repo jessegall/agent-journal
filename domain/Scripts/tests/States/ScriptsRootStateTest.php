@@ -20,6 +20,7 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\ScriptsApi;
 use Domain\Scripts\States\ScriptsRootState;
+use Illuminate\Support\Facades\DB;
 use PhpOption\None;
 
 #[Tests(ScriptsRootState::class)]
@@ -188,6 +189,24 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->assertSame(HookDecision::Deny, $first->decision);
         $this->assertNotSame(HookDecision::Deny, $second->decision);
+    }
+
+    public function test_a_saved_script_with_a_mistake_does_not_run_and_others_still_do(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $good = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON PromptSubmitted\n  SEND \"Read the diff.\"\nEND\n";
+        $old = $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Old', 'source' => $good]));
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Good', 'source' => $good]));
+
+        DB::table('scripts')->where('id', $old->id)->update(['source' => "ON STOP\n  YIELD \"Old words.\"\nEND\n"]);
+
+        $call = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'go'], ToolType::Other, None::create());
+        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+
+        $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context);
     }
 
     /**

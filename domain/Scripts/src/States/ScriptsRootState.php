@@ -26,6 +26,7 @@ use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ParsedScript;
 use Domain\Scripts\Language\ScriptRunner;
+use Domain\Scripts\Language\ScriptValidator;
 use Domain\Scripts\Models\Script;
 use Override;
 use PhpOption\Option;
@@ -172,7 +173,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
 
     /**
      * Runs every saved script that waits for the source, for this actor when it is in the handler's scope; a script that
-     * does not wait for it reads nothing.
+     * does not wait for it reads nothing, and one with a mistake, such as one written in the old language, does not run.
      *
      * @return iterable<mixed>
      */
@@ -181,8 +182,9 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
         foreach (Script::query()->newestFirst()->get()->values()->all() as $script) {
             $parsed = ScriptParser::parse($script->source);
             $handlers = $parsed->handlersOf($source);
+            $isRunnable = $handlers !== [] && ScriptValidator::problemsOf($parsed) === [];
 
-            if ($handlers !== []) {
+            if ($isRunnable) {
                 yield from $this->runForActor($script, $parsed, $handlers, $occurrence);
             }
         }
