@@ -60,6 +60,18 @@ final class RecordCardRegistry
     }
 
     /**
+     * The record types that have a card now, by the names records are referred to by.
+     *
+     * @return list<string>
+     */
+    public function cardedTypes(): array
+    {
+        $recordClasses = array_keys($this->cards);
+
+        return array_map(self::typeOf(...), $recordClasses);
+    }
+
+    /**
      * The event groups that change what any card shows, each once.
      *
      * @return list<class-string>
@@ -78,5 +90,16 @@ final class RecordCardRegistry
         $uniqueGroups = array_unique($groups);
 
         return array_values($uniqueGroups);
+    }
+
+    /**
+     * The name records of the class are referred to by.
+     *
+     * @param  class-string<RootModel>  $recordClass
+     * @return string
+     */
+    private static function typeOf(string $recordClass): string
+    {
+        return new $recordClass()->getMorphClass();
     }
 }

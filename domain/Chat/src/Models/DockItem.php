@@ -401,6 +401,22 @@ final class DockItem extends RootModel
     }
 
     /**
+     * The cards of records whose type has a card now; those of a domain that is off are left out.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $types
+     */
+    #[Scope]
+    protected function ofCardedTypes(Builder $query, array $types): void
+    {
+        $query->where(static function (Builder $carded) use ($types): void {
+            foreach ($types as $type) {
+                $carded->orWhereLike('record', "{$type}:%");
+            }
+        });
+    }
+
+    /**
      * The open cards of one inbox.
      *
      * @param  Builder<self>  $query

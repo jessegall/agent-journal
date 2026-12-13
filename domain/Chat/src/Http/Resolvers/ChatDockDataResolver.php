@@ -8,6 +8,7 @@ use App\Engine\Records\RecordReference;
 use App\Http\Data\RecordCardData;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\RecordCards\RecordCardReader;
+use App\Http\RecordCards\RecordCardRegistry;
 use Domain\Chat\Data\ChatDockData;
 use Domain\Chat\Data\DockItemData;
 use Domain\Chat\Http\Requests\ChatRequest;
@@ -21,7 +22,7 @@ use Override;
  */
 final readonly class ChatDockDataResolver implements PageResolver
 {
-    public function __construct(private ChatRequest $request, private RecordCardReader $cards) {}
+    public function __construct(private ChatRequest $request, private RecordCardReader $cards, private RecordCardRegistry $recordCards) {}
 
     /**
      * {@inheritDoc}
@@ -29,7 +30,8 @@ final readonly class ChatDockDataResolver implements PageResolver
     #[Override]
     public function resolve(): ChatDockData
     {
-        $items = DockItem::query()->openIn($this->request->recordId())->inShownOrder()->get()->values()->all();
+        $openItems = DockItem::query()->openIn($this->request->recordId())->ofCardedTypes($this->recordCards->cardedTypes())->inShownOrder()->get()->values()->all();
+        $items = array_slice($openItems, -DockItem::MAX_OPEN);
         $references = array_map(self::referenceOf(...), $items);
         $cards = $this->cards->cardsOf($references);
 

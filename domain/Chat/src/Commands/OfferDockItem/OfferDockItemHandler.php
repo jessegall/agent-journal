@@ -7,6 +7,7 @@ namespace Domain\Chat\Commands\OfferDockItem;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Records\RecordReference;
+use App\Http\RecordCards\RecordCardRegistry;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Data\OfferDockItemData;
 use Domain\Chat\Models\ChatMark;
@@ -19,6 +20,8 @@ use PhpOption\Some;
 #[Handles(OfferDockItemCommand::class)]
 final readonly class OfferDockItemHandler extends CommandHandler
 {
+    public function __construct(private RecordCardRegistry $cards) {}
+
     /**
      * Docks the record when it fits, and gives back the new card, or none.
      *
@@ -28,10 +31,10 @@ final readonly class OfferDockItemHandler extends CommandHandler
     {
         $record = RecordReference::fromText($data->record);
         $existing = DockItem::query()->ofRecordIn($command->inboxId, $record)->option();
-        $openItems = DockItem::query()->openIn($command->inboxId)->get()->all();
+        $openItems = DockItem::query()->openIn($command->inboxId)->ofCardedTypes($this->cards->cardedTypes())->get()->all();
         $markInboxIds = ChatMark::query()->ofRecord($record)->get()->map(self::inboxIdOf(...))->all();
 
-        return self::offeredItem($inbox, $data, $existing, $openItems, $markInboxIds);
+        return self::offeredItem($command, $inbox, $existing, $openItems, $markInboxIds);
     }
 
     /**
@@ -42,13 +45,16 @@ final readonly class OfferDockItemHandler extends CommandHandler
      * @param  array<int, string>  $markInboxIds
      * @return Option<DockItem>
      */
-    private static function offeredItem(Inbox $inbox, OfferDockItemData $data, Option $existing, array $openItems, array $markInboxIds): Option
+    private static function offeredItem(OfferDockItemCommand $command, Inbox $inbox, Option $existing, array $openItems, array $markInboxIds): Option
     {
-        if (! DockItem::isOfferedIn($inbox->id, $data, $existing, $openItems, $markInboxIds)) {
+        if (! DockItem::isOfferedIn($command->inboxId, $command->data, $existing, $openItems, $markInboxIds)) {
             return None::create();
         }
 
-        $createDockItemData = CreateDockItemData::from(['record' => $data->record, 'isWaiting' => $data->isWaiting]);
+        $createDockItemData = CreateDockItemData::from([
+            'record' => $command->data->record,
+            'isWaiting' => $command->data->isWaiting,
+        ]);
 
         $created = DockItem::create($inbox, $createDockItemData, $openItems, $markInboxIds);
 

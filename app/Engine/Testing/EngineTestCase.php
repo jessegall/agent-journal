@@ -64,7 +64,7 @@ abstract class EngineTestCase extends TestCase
          */
         $app = require dirname(__DIR__, 3).'/bootstrap/app.php';
 
-        $app->afterBootstrapping(LoadConfiguration::class, $this->addExtraDomains(...));
+        $app->afterBootstrapping(LoadConfiguration::class, $this->setBootedDomains(...));
 
         $app->make(Kernel::class)->bootstrap();
 
@@ -72,7 +72,8 @@ abstract class EngineTestCase extends TestCase
     }
 
     /**
-     * The domains this test boots beside the enabled ones, such as a fixture domain; none by default.
+     * The domains this test boots beside the enabled ones, such as a fixture domain; none by default. A domain is never
+     * left out this way: the test database is migrated once for every test.
      *
      * @return list<class-string<Domain>>
      */
@@ -84,7 +85,7 @@ abstract class EngineTestCase extends TestCase
     /**
      * Adds the test's extra domains to the enabled ones once the configuration is loaded, before any domain is wired.
      */
-    private function addExtraDomains(Application $app): void
+    private function setBootedDomains(Application $app): void
     {
         $config = $app->make(Repository::class);
 

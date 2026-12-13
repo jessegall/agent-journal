@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Records\RecordReference;
+use App\Http\RecordCards\RecordCardRegistry;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
@@ -17,13 +18,15 @@ use PhpOption\Option;
 #[Handles(CreateDockItemCommand::class)]
 final readonly class CreateDockItemHandler extends CommandHandler
 {
+    public function __construct(private RecordCardRegistry $cards) {}
+
     /**
      * Docks the record in the chat, or shows its closed card again, and gives back the card.
      */
     public function handle(CreateDockItemCommand $command, Inbox $inbox, Actor $actor, CreateDockItemData $data): DockItem
     {
         $record = RecordReference::fromText($data->record);
-        $openItems = DockItem::query()->openIn($command->inboxId)->get()->all();
+        $openItems = DockItem::query()->openIn($command->inboxId)->ofCardedTypes($this->cards->cardedTypes())->get()->all();
         $existing = DockItem::query()->ofRecordIn($command->inboxId, $record)->option();
 
         return self::dockedItem($existing, $inbox, $actor, $data, $openItems);
