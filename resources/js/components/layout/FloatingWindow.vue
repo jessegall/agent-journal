@@ -3,7 +3,8 @@ import { computed, onMounted, ref, useTemplateRef } from "vue";
 
 /**
  * A window floating over every page, under dialogs and menus and with nothing greyed behind it: dragged by its title,
- * resized from its lower right corner and always kept inside the screen. Its position is a model, so its owner keeps it.
+ * resized from its lower right corner and always kept inside the screen. With the title focused, the arrows move it (8
+ * pixels, 32 with Shift, resizing with Alt), Enter keeps it and Escape undoes it; at the bottom it spans the screen. Its position is a model, so its owner keeps it.
  */
 
 // ----------[ Types ]----------
@@ -27,32 +28,50 @@ type Gesture = {
 const props = defineProps<{
     title: string;
     resizeLabel: string;
+    isAtBottom?: boolean;
 }>();
 
 const position = defineModel<WindowPosition>("position", { required: true });
 
 const MIN_WIDTH = 280;
 const MIN_HEIGHT = 140;
+const KEY_STEP = 8;
+const SHIFTED_KEY_STEP = 32;
+
+const ARROWS: Record<string, [number, number]> = {
+    ArrowLeft: [-1, 0],
+    ArrowRight: [1, 0],
+    ArrowUp: [0, -1],
+    ArrowDown: [0, 1],
+};
 
 // ----------[ State ]----------
 
 const root = useTemplateRef<HTMLElement>("root");
 const gesture = ref<Gesture | null>(null);
+const keyStart = ref<WindowPosition | null>(null);
+const titleBar = useTemplateRef<HTMLElement>("titleBar");
 
 // ----------[ Computed ]----------
 
-const style = computed(() => ({
-    left: `${position.value.left}px`,
-    top: `${position.value.top}px`,
-    width: `${position.value.width}px`,
-    height: `${position.value.height}px`,
-}));
+const style = computed(styleOfPosition);
 
 // ----------[ Lifecycle ]----------
 
 onMounted(() => (position.value = keptInView(position.value)));
 
 // ----------[ Methods ]----------
+
+function styleOfPosition(): Record<string, string> {
+    if (props.isAtBottom) return {};
+
+    return {
+        left: `${position.value.left}px`,
+        top: `${position.value.top}px`,
+        width: `${position.value.width}px`,
+        height: `${position.value.height}px`,
+    };
+}
 
 function startMove(event: PointerEvent): void {
     const target = event.target as HTMLElement;
@@ -87,6 +106,37 @@ function movedPosition(current: Gesture, event: PointerEvent): WindowPosition {
     return { ...current.start, width: current.start.width + movedX, height: current.start.height + movedY };
 }
 
+function followKey(event: KeyboardEvent): void {
+    const arrow = ARROWS[event.key];
+
+    if (arrow) return stepBy(event, arrow);
+    if (event.key === "Enter") keyStart.value = null;
+    if (event.key === "Escape" && keyStart.value) undoKeys(event);
+}
+
+function stepBy(event: KeyboardEvent, [x, y]: [number, number]): void {
+    event.preventDefault();
+    keyStart.value ??= { ...position.value };
+
+    const step = event.shiftKey ? SHIFTED_KEY_STEP : KEY_STEP;
+    const current = position.value;
+    const next = event.altKey
+        ? { ...current, width: current.width + x * step, height: current.height + y * step }
+        : { ...current, left: current.left + x * step, top: current.top + y * step };
+
+    position.value = keptInView(next);
+}
+
+function undoKeys(event: KeyboardEvent): void {
+    event.stopPropagation();
+    position.value = keyStart.value ?? position.value;
+    keyStart.value = null;
+}
+
+function focusTitle(): void {
+    titleBar.value?.focus();
+}
+
 function end(event: PointerEvent): void {
     if (root.value?.hasPointerCapture?.(event.pointerId)) root.value.releasePointerCapture(event.pointerId);
 
@@ -101,6 +151,12 @@ function keptInView(wanted: WindowPosition): WindowPosition {
 
     return { left, top, width, height };
 }
+
+// ----------[ Exports ]----------
+
+defineExpose({
+    focusTitle,
+});
 </script>
 
 <template>
@@ -108,8 +164,12 @@ function keptInView(wanted: WindowPosition): WindowPosition {
         ref="root"
         role="region"
         :aria-label="props.title"
-        class="fixed z-(--z-window) flex flex-col overflow-hidden rounded-field border border-line bg-bg-2 shadow-(--shadow-window)"
-        :class="{ 'select-none': gesture }"
+        class="fixed z-(--z-window) flex flex-col overflow-hidden border border-line bg-bg-2 shadow-(--shadow-window)"
+        :class="{
+            'select-none': gesture,
+            'inset-x-0 bottom-0 max-h-[50dvh]': isAtBottom,
+            'rounded-field': !isAtBottom,
+        }"
         :style="style"
         data-floating-window
         @pointermove="follow"
@@ -117,15 +177,19 @@ function keptInView(wanted: WindowPosition): WindowPosition {
         @pointercancel="end"
     >
         <header
+            ref="titleBar"
+            tabindex="0"
             class="flex cursor-move items-center gap-2 border-b border-line px-3 py-1.5"
             data-window-title
             @pointerdown="startMove"
+            @keydown="followKey"
         >
             <span class="min-w-0 flex-1 truncate text-small text-text-3" v-text="props.title" />
             <slot name="controls" />
         </header>
         <div class="min-h-0 flex-1 overflow-auto"><slot /></div>
         <div
+            v-if="!isAtBottom"
             role="separator"
             :aria-label="props.resizeLabel"
             class="absolute right-0 bottom-0 size-3 cursor-se-resize"

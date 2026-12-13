@@ -18,6 +18,8 @@ const POSITION_STEP = 24;
 
 const floating: Ref<FloatingDockItem[]> = ref(storedItems());
 
+const lastUndocked: Ref<string | null> = ref(null);
+
 /**
  * The docked cards this tab floats as windows, kept for this tab only and at most six: undock one, dock it back, and
  * move it.
@@ -25,6 +27,7 @@ const floating: Ref<FloatingDockItem[]> = ref(storedItems());
 export function useFloatingDockItems() {
     return {
         floating,
+        lastUndocked,
         isFloating,
         canUndock,
         undock,
@@ -47,6 +50,7 @@ function undock(key: string): void {
     const offset = floating.value.length * POSITION_STEP;
     const position = { ...FIRST_POSITION, left: FIRST_POSITION.left + offset, top: FIRST_POSITION.top + offset };
 
+    lastUndocked.value = key;
     keep([...floating.value, { key, position }]);
 }
 

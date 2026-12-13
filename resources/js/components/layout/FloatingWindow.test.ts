@@ -22,4 +22,47 @@ describe("FloatingWindow", () => {
         expect(shown.find("[data-control]").exists()).toBe(true);
         expect(placed.left).toBe(window.innerWidth - 360);
     });
+
+    it("moves with the arrows from its title, further with Shift, resizes with Alt, keeps on Enter and undoes on Escape", async () => {
+        const position = { left: 100, top: 100, width: 360, height: 260 };
+        const shown = mount(FloatingWindow, { props: { title: "From: Talk", resizeLabel: "Resize", position } });
+        const title = shown.get("[data-window-title]");
+        const latest = (): typeof position => shown.emitted("update:position")!.at(-1)![0] as typeof position;
+
+        await title.trigger("keydown", { key: "ArrowRight" });
+        expect(latest().left).toBe(108);
+
+        await shown.setProps({ position: latest() });
+        await title.trigger("keydown", { key: "ArrowDown", shiftKey: true });
+        expect(latest().top).toBe(132);
+
+        await shown.setProps({ position: latest() });
+        await title.trigger("keydown", { key: "ArrowRight", altKey: true });
+        expect(latest().width).toBe(368);
+
+        await shown.setProps({ position: latest() });
+        await title.trigger("keydown", { key: "Escape" });
+        expect(latest()).toEqual(position);
+
+        await shown.setProps({ position: latest() });
+        await title.trigger("keydown", { key: "ArrowLeft" });
+        await title.trigger("keydown", { key: "Enter" });
+        await shown.setProps({ position: latest() });
+        await title.trigger("keydown", { key: "Escape" });
+        expect(latest().left).toBe(92);
+    });
+
+    it("spans the bottom of a narrow screen without a corner to resize", () => {
+        const shown = mount(FloatingWindow, {
+            props: {
+                title: "From: Talk",
+                resizeLabel: "Resize",
+                position: { left: 0, top: 0, width: 360, height: 260 },
+                isAtBottom: true,
+            },
+        });
+
+        expect(shown.get("[data-floating-window]").classes()).toContain("bottom-0");
+        expect(shown.find("[data-window-resize]").exists()).toBe(false);
+    });
 });

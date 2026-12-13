@@ -29,7 +29,7 @@ const { undock, canUndock } = useFloatingDockItems();
 </script>
 
 <template>
-    <RecordCard :card="item.card" data-docked-card>
+    <RecordCard :card="item.card" :data-dock-key="item.key" data-docked-card>
         <template #controls>
             <PageActionIconButton :action="item.pin" icon="pin" :pressed="item.isPinned" data-dock-pin />
             <IconButton icon="chevron" size="xs" :label="openLabel" :href="item.card.href" data-dock-open />
