@@ -199,7 +199,8 @@ code. Read it before writing or changing a domain.
 - A domain that only has something extra for another one names it as `optional` in its `dependencies()`, and each class that needs it is
   marked `#[RequiresOptionalDomain(...)]`. The class stands in the ordinary list of its kind, and the engine leaves it out
   while that domain is off: a listener, a tool, a page with its tab, a controller with its route and a state on a stack.
-  Nobody asks in code whether a domain is on, and an optional domain's API is never used. A list of classes that domains give
+  Nobody asks in code whether a domain is on. A class marked for an optional domain may use that domain's API, as it only
+  runs while the domain is on; an unmarked class never uses an optional domain at all. A list of classes that domains give
   is read through `DomainRegistry::classesOf()`, which leaves those classes out.
 
 - A domain gives its records a card for the chat and its dock with three pieces, and Chat never names it: a `RecordCard`

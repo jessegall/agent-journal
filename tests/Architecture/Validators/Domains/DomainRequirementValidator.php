@@ -17,15 +17,14 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A domain uses only core and the domains its dependencies() require, directly or through a domain it requires. A class marked for
- * an optional domain uses that one and all it requires too, but never its API. Each fault is "path:line<TAB>Domain uses Other
- * without requiring it".
+ * an optional domain uses that one, its API included, and all it requires too, as it only runs while that domain is on. Each
+ * fault is "path:line<TAB>Domain uses Other without requiring it".
  *
  * @phpstan-type Fact array{
  *     type: 'requires'|'optional'|'uses',
  *     domain: string,
  *     named: list<string>,
  *     marks: list<string>,
- *     isApi: bool,
  *     location: string,
  * }
  *
@@ -82,7 +81,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
                 $usedDomain = self::domainOf($used);
 
                 if ($usedDomain !== '' && $usedDomain !== $domain) {
-                    $facts[] = self::fact('uses', $domain, [$usedDomain], $marks, str_ends_with($used, 'Api'), "{$relative}:{$name->getStartLine()}");
+                    $facts[] = self::fact('uses', $domain, [$usedDomain], $marks, "{$relative}:{$name->getStartLine()}");
                 }
             }
         }
@@ -126,8 +125,6 @@ final readonly class DomainRequirementValidator extends CodeValidator
 
             if (! in_array($used, $extra, true)) {
                 $faults[] = "{$use['location']}\t{$use['domain']} uses {$used} without requiring it";
-            } elseif ($use['isApi'] && in_array($used, $optional, true)) {
-                $faults[] = "{$use['location']}\t{$use['domain']} uses the API of {$used}, which is optional";
             }
         }
 
@@ -159,7 +156,6 @@ final readonly class DomainRequirementValidator extends CodeValidator
         string $domain,
         array $named,
         array $marks = [],
-        bool $isApi = false,
         string $location = '',
     ): array {
         return [
@@ -167,7 +163,6 @@ final readonly class DomainRequirementValidator extends CodeValidator
             'domain' => $domain,
             'named' => $named,
             'marks' => $marks,
-            'isApi' => $isApi,
             'location' => $location,
         ];
     }
@@ -250,13 +245,12 @@ final readonly class DomainRequirementValidator extends CodeValidator
                         ],
                     ),
                     new FixtureCase(
-                        'a class marked for an optional domain uses it, an unmarked one does not, and none uses its API',
+                        'a class marked for an optional domain uses it and its API, and an unmarked one uses neither',
                         [
                             'tests/Fixtures/OptionalRequirements',
                         ],
                         [
                             "tests/Fixtures/OptionalRequirements/Domains.php:26\tZebras uses Stables without requiring it",
-                            "tests/Fixtures/OptionalRequirements/Domains.php:41\tZebras uses the API of Stables, which is optional",
                         ],
                     ),
                 ];
