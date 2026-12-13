@@ -1,0 +1,102 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Menus;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Setups\Dtos\Setup;
+use App\Engine\Setups\Enums\SetupRunStatus;
+use App\Engine\Setups\Models\SetupRun;
+use App\Engine\Setups\SetupRegistry;
+use App\Http\Data\PageActionData;
+use App\Http\Menus\Contracts\ContextMenu;
+use App\Http\Menus\Contracts\LazyMenu;
+use App\Http\Menus\Data\MenuData;
+use App\Http\Menus\Data\MenuGroupData;
+use Override;
+use PhpOption\Option;
+
+/**
+ * The menu of one setup: Start, Continue or Restart for the actor's run through it, the same as its row's buttons; none
+ * for a setup that does not exist.
+ */
+final readonly class SetupMenu implements ContextMenu, LazyMenu
+{
+    public const string KEY = 'setup';
+
+    public function __construct(private SetupRegistry $setups) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function key(): string
+    {
+        return self::KEY;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function open(MenuRequest $request): Option
+    {
+        return $this->setups->find($request->subject)->map(static fn (Setup $setup): MenuData => self::ofSetup($setup, $request->actor));
+    }
+
+    /**
+     * The mark of the setup's menu.
+     */
+    public static function markOf(string $setupKey): string
+    {
+        return self::KEY.'/'.$setupKey;
+    }
+
+    /**
+     * The actor's run through the setup, or one not started yet.
+     */
+    public static function runOf(Setup $setup, Actor $actor): SetupRun
+    {
+        $actorId = (string) $actor->getKey();
+        $run = SetupRun::query()->ofActorAndSetup($actorId, $setup->key)->option();
+
+        return $run->getOrCall(static fn (): SetupRun => SetupRun::notStarted($actorId, $setup->key));
+    }
+
+    /**
+     * What the viewer can do with the setup: start or continue it, and restart it once started.
+     *
+     * @return list<PageActionData>
+     */
+    public static function actionsOf(Setup $setup, SetupRun $run): array
+    {
+        $restartHref = route('setups.update', ['setup' => $setup->key, 'change' => 'restart']);
+        $restart = PageActionData::post(__('core.pages.settings.setups_index.actions_of.label.restart'), $restartHref);
+        $start = PageActionData::visit(__('core.pages.settings.setups_index.actions_of.label.start'), $setup->hrefOf(1));
+        $continue = PageActionData::visit(__('core.pages.settings.setups_index.actions_of.label.continue'), $setup->hrefOf($run->stage));
+
+        return match ($run->status) {
+            SetupRunStatus::NotStarted => [$start],
+            SetupRunStatus::Completed => [$restart],
+            SetupRunStatus::Skipped => [
+                $start,
+                $restart,
+            ],
+            SetupRunStatus::InProgress, SetupRunStatus::Restarted => [
+                $continue,
+                $restart,
+            ],
+        };
+    }
+
+    /**
+     * The menu of the setup for the actor's run.
+     */
+    private static function ofSetup(Setup $setup, Actor $actor): MenuData
+    {
+        $actions = self::actionsOf($setup, self::runOf($setup, $actor));
+
+        return MenuData::forSubject(self::KEY, $setup->key, [MenuGroupData::ofActions('setup', $actions)]);
+    }
+}

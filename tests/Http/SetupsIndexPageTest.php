@@ -23,6 +23,7 @@ final class SetupsIndexPageTest extends EngineTestCase
             ->component('list/Index')
             ->where('results.items.0.key', 'welcome')
             ->where('results.items.0.mark', null)
+            ->where('results.items.0.contextMenu', 'setup/welcome')
             ->where('results.items.0.actions.0.href', route('setup.connect'))
             ->has('results.items.0.actions', 1));
     }

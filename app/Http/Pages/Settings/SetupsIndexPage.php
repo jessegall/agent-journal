@@ -12,9 +12,9 @@ use App\Engine\Setups\Models\SetupRun;
 use App\Engine\Setups\SetupRegistry;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
-use App\Http\Data\PageActionData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
+use App\Http\Menus\SetupMenu;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Override;
@@ -72,12 +72,12 @@ final class SetupsIndexPage extends ListPageLayout
     protected function itemOf(Model $record): ListPageItemData
     {
         $setup = $this->setups->find($record->setup)->get();
-        $actions = $this->actionsOf($setup, $record);
+        $actions = SetupMenu::actionsOf($setup, $record);
         $href = $setup->hrefOf($record->stage);
         $line = $this->lineOf($setup, $record);
         $mark = $this->markOf($record->status);
 
-        return ListPageItemData::from([
+        $item = ListPageItemData::from([
             'key' => $setup->key,
             'label' => $setup->title,
             'line' => $line,
@@ -87,6 +87,8 @@ final class SetupsIndexPage extends ListPageLayout
             'markLabel' => $record->status->label(),
             'actions' => $actions,
         ]);
+
+        return $item->withContextMenu(SetupMenu::markOf($setup->key));
     }
 
     /**
@@ -133,10 +135,7 @@ final class SetupsIndexPage extends ListPageLayout
      */
     private function runOf(Setup $setup): SetupRun
     {
-        $actorId = (string) $this->current->actor()->getKey();
-        $run = SetupRun::query()->ofActorAndSetup($actorId, $setup->key)->option();
-
-        return $run->getOrCall(static fn (): SetupRun => SetupRun::notStarted($actorId, $setup->key));
+        return SetupMenu::runOf($setup, $this->current->actor());
     }
 
     /**
@@ -159,32 +158,6 @@ final class SetupsIndexPage extends ListPageLayout
             SetupRunStatus::Skipped => __('core.pages.settings.setups_index.line_of.skipped_on', ['changed_on' => $changedOn]),
             SetupRunStatus::InProgress => __('core.pages.settings.setups_index.line_of.in_progress', ['progress' => $progress]),
             SetupRunStatus::Restarted => __('core.pages.settings.setups_index.line_of.restarted', ['last_completed' => $lastCompleted->getOrElse($progress)]),
-        };
-    }
-
-    /**
-     * What the viewer can do with the setup: start or continue it, and restart it once started.
-     *
-     * @return list<PageActionData>
-     */
-    private function actionsOf(Setup $setup, SetupRun $run): array
-    {
-        $restartHref = route('setups.update', ['setup' => $setup->key, 'change' => 'restart']);
-        $restart = PageActionData::post(__('core.pages.settings.setups_index.actions_of.label.restart'), $restartHref);
-        $start = PageActionData::visit(__('core.pages.settings.setups_index.actions_of.label.start'), $setup->hrefOf(1));
-        $continue = PageActionData::visit(__('core.pages.settings.setups_index.actions_of.label.continue'), $setup->hrefOf($run->stage));
-
-        return match ($run->status) {
-            SetupRunStatus::NotStarted => [$start],
-            SetupRunStatus::Completed => [$restart],
-            SetupRunStatus::Skipped => [
-                $start,
-                $restart,
-            ],
-            SetupRunStatus::InProgress, SetupRunStatus::Restarted => [
-                $continue,
-                $restart,
-            ],
         };
     }
 

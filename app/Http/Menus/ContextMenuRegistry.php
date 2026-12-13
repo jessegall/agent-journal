@@ -26,6 +26,7 @@ final readonly class ContextMenuRegistry
 {
     private const array CORE_MENUS = [
         RecordMenu::class,
+        SetupMenu::class,
     ];
 
     public function __construct(private DomainRegistry $domains, private Container $container) {}
