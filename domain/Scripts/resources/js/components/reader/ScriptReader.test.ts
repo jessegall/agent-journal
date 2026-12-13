@@ -8,6 +8,7 @@ const posts: string[] = [];
 const sent: unknown[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ props: {} }),
     router: {
         post: (url: string, data: unknown) => {
             posts.push(url);
@@ -19,6 +20,8 @@ vi.mock("@inertiajs/vue3", () => ({
     },
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
 }));
+
+const { menuHosted } = await import("@shared/testing/pageActionHost");
 
 const { default: ScriptReader } = await import("./ScriptReader.vue");
 
@@ -60,7 +63,7 @@ const panelFiles: Record<string, string> = {
 type Opened = { openKey?: string; test?: ScriptTestPanelData | null };
 
 async function editor(problems: { line: number; message: string }[] = [], opened: Opened = {}) {
-    const view = mount(ScriptReader, {
+    const view = mount(menuHosted(ScriptReader), {
         attachTo: document.body,
         attrs: { test: opened.test ?? null },
         props: {
@@ -73,6 +76,7 @@ async function editor(problems: { line: number; message: string }[] = [], opened
                 label: "Beside the script",
                 closeLabel: "Close",
                 widthLabel: "Resize",
+                menu: null,
                 openKey: opened.openKey ?? "check",
                 component: {
                     owner: "Scripts",

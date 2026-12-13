@@ -7,9 +7,12 @@ import type { PagePanelData } from "@/generated/types/core";
 const visit = vi.fn();
 
 vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ props: {} }),
     router: { visit: (...visited: unknown[]) => visit(...visited) },
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
 }));
+
+const { menuHosted } = await import("@shared/testing/pageActionHost");
 
 const { default: PagePanelLayout } = await import("./PagePanelLayout.vue");
 
@@ -22,11 +25,12 @@ const panel: PagePanelData = {
     ],
     closeLabel: "Close the panel",
     widthLabel: "Resize the panel",
+    menu: null,
 };
 const slots = { default: "<p>The page</p>", panel: "<p>The child page</p>" };
 
 function draw(given: Partial<PagePanelData> = {}, isPanelAlone = false) {
-    return mount(PagePanelLayout, { props: { panel: { ...panel, ...given }, isPanelAlone }, slots });
+    return mount(menuHosted(PagePanelLayout), { props: { panel: { ...panel, ...given }, isPanelAlone }, slots });
 }
 
 describe("PagePanelLayout", () => {
@@ -71,5 +75,13 @@ describe("PagePanelLayout", () => {
 
         expect(visit).toHaveBeenCalledWith("/pages/1", expect.objectContaining({ preserveState: true }));
         expect(draw({ openKey: "first" }).find('[aria-label="Close the panel"]').exists()).toBe(false);
+    });
+
+    it("marks its header with Close panel when it can close, and gives it dots named after the panel", () => {
+        const menu = { key: "panel", subject: "notes", forms: [], groups: [] };
+        const view = draw({ openKey: "activity", closeHref: "/notes/n1", menu });
+
+        expect(view.get("[data-page-panel] header").attributes("data-context-menu")).toMatch(/^instance\//);
+        expect(view.find("[data-page-panel] header [data-item-menu]").exists()).toBe(true);
     });
 });

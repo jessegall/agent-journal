@@ -6,6 +6,8 @@ namespace App\Http\ChildPages\Data;
 
 use App\Engine\Data\JournalData;
 use App\Http\Data\PageComponentData;
+use App\Http\Menus\Data\MenuData;
+use App\Http\Menus\PanelMenu;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
@@ -35,6 +37,14 @@ final class PagePanelData extends JournalData
     }
 
     /**
+     * The panel's menu with Close panel; none for a panel that cannot be closed.
+     */
+    #[Computed]
+    public MenuData|null $menu {
+        get => $this->menuOf();
+    }
+
+    /**
      * @param  list<ChildPageTabData>  $tabs
      */
     public function __construct(
@@ -46,4 +56,16 @@ final class PagePanelData extends JournalData
         public readonly PageComponentData|Optional $component = new Optional(),
         public readonly string|Optional $closeHref = new Optional(),
     ) {}
+
+    /**
+     * The panel's menu with Close panel; none for a panel that cannot be closed.
+     */
+    private function menuOf(): MenuData|null
+    {
+        if ($this->closeHref instanceof Optional) {
+            return null;
+        }
+
+        return PanelMenu::ofPanel($this->key, $this->closeLabel, $this->closeHref);
+    }
 }

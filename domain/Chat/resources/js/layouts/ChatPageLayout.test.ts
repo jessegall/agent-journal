@@ -7,8 +7,11 @@ import type { ChatLayoutData } from "@generated/types/chat";
 const visit = vi.fn();
 vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
+    usePage: () => ({ props: {} }),
     router: { visit, post: vi.fn() },
 }));
+
+const { menuHosted } = await import("@shared/testing/pageActionHost");
 
 const { default: ChatPageLayout } = await import("./ChatPageLayout.vue");
 
@@ -35,6 +38,7 @@ const layout: ChatLayoutData = {
         tabs: [],
         closeLabel: "Close the panel",
         widthLabel: "Resize the panel",
+        menu: null,
     },
     openPanel: null,
     inputLabel: "Input",
@@ -50,7 +54,7 @@ describe("ChatPageLayout", () => {
     beforeEach(() => visit.mockClear());
 
     it("draws the chat alone, its tab band offering no panel", () => {
-        const page = mount(ChatPageLayout, { props: { layout }, slots });
+        const page = mount(menuHosted(ChatPageLayout), { props: { layout }, slots });
 
         expect(page.text()).toContain("Talk");
         expect(page.find("[data-page-panel]").exists()).toBe(false);

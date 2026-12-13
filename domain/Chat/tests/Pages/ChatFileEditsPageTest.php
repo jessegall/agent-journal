@@ -40,6 +40,8 @@ final class ChatFileEditsPageTest extends EngineTestCase
 
         $this->get(route('chats.file-edits', ['inbox' => $chat->id]))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.panel.openKey', ChatFileEditsPage::key())
+            ->where('layout.panel.menu.key', 'panel')
+            ->where('layout.panel.menu.groups.0.items.0.action.page.href', route('chats.show', ['inbox' => $chat->id]))
             ->has('items', 1)
             ->where('items.0.change.path', 'notes.md')
             ->where('items.0.change.added', 1)

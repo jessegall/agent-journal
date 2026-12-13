@@ -745,6 +745,7 @@ export type PageObject = object;
 export type PagePanelData = {
 closeLabel: string,
 widthLabel: string,
+menu: MenuData | null,
 readonly key: string,
 readonly label: string,
 readonly tabs: ChildPageTabData[],
