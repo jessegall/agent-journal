@@ -1,5 +1,45 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/github/repositories/preview'
+*/
+export const preview = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: preview.url(options),
+    method: 'get',
+})
+
+preview.definition = {
+    methods: ["get","head"],
+    url: '/setup/github/repositories/preview',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/github/repositories/preview'
+*/
+preview.url = (options?: RouteQueryOptions) => {
+    return preview.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/github/repositories/preview'
+*/
+preview.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: preview.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/github/repositories/preview'
+*/
+preview.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: preview.url(options),
+    method: 'head',
+})
+
+/**
 * @see \Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController::__invoke
 * @route '/setup/github/repositories'
 */

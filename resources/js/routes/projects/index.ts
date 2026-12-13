@@ -41,6 +41,46 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/unused-files'
+*/
+export const unusedFiles = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: unusedFiles.url(options),
+    method: 'get',
+})
+
+unusedFiles.definition = {
+    methods: ["get","head"],
+    url: '/projects/unused-files',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/unused-files'
+*/
+unusedFiles.url = (options?: RouteQueryOptions) => {
+    return unusedFiles.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/unused-files'
+*/
+unusedFiles.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: unusedFiles.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/unused-files'
+*/
+unusedFiles.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: unusedFiles.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/projects/{project}'
 */
 export const show = (args: { project: string | number } | [project: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -205,6 +245,64 @@ linkScript.head = (args: { code: string | number } | [code: string | number ] | 
 })
 
 /**
+* @see \Domain\Projects\Http\Controllers\ShowProjectLinkStatusController::__invoke
+* @route '/projects/link/{code}/status'
+*/
+export const linkStatus = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: linkStatus.url(args, options),
+    method: 'get',
+})
+
+linkStatus.definition = {
+    methods: ["get","head"],
+    url: '/projects/link/{code}/status',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Projects\Http\Controllers\ShowProjectLinkStatusController::__invoke
+* @route '/projects/link/{code}/status'
+*/
+linkStatus.url = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { code: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            code: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        code: args.code,
+    }
+
+    return linkStatus.definition.url
+            .replace('{code}', parsedArgs.code.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Projects\Http\Controllers\ShowProjectLinkStatusController::__invoke
+* @route '/projects/link/{code}/status'
+*/
+linkStatus.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: linkStatus.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Projects\Http\Controllers\ShowProjectLinkStatusController::__invoke
+* @route '/projects/link/{code}/status'
+*/
+linkStatus.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: linkStatus.url(args, options),
+    method: 'head',
+})
+
+/**
 * @see \Domain\Projects\Http\Controllers\UpdateProjectLinkController::__invoke
 * @route '/projects/link'
 */
@@ -237,9 +335,11 @@ linkFolder.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 const projects = {
     index: Object.assign(index, index),
+    unusedFiles: Object.assign(unusedFiles, unusedFiles),
     show: Object.assign(show, show),
     link: Object.assign(link, link),
     linkScript: Object.assign(linkScript, linkScript),
+    linkStatus: Object.assign(linkStatus, linkStatus),
     linkFolder: Object.assign(linkFolder, linkFolder),
 }
 

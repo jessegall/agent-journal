@@ -1,4 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import imports from './imports'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/integrations'
@@ -190,6 +191,7 @@ const integrations = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
     script: Object.assign(script, script),
+    imports: Object.assign(imports, imports),
     connect: Object.assign(connect, connect),
 }
 

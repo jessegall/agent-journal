@@ -2,6 +2,7 @@ import Chat from './Chat'
 import Notifications from './Notifications'
 import Projects from './Projects'
 import Integrations from './Integrations'
+import Instructions from './Instructions'
 import Profiles from './Profiles'
 import Scripts from './Scripts'
 import Terminals from './Terminals'
@@ -12,6 +13,7 @@ const Domain = {
     Notifications: Object.assign(Notifications, Notifications),
     Projects: Object.assign(Projects, Projects),
     Integrations: Object.assign(Integrations, Integrations),
+    Instructions: Object.assign(Instructions, Instructions),
     Profiles: Object.assign(Profiles, Profiles),
     Scripts: Object.assign(Scripts, Scripts),
     Terminals: Object.assign(Terminals, Terminals),
