@@ -13,9 +13,12 @@ use App\Engine\Docker\Dtos\ContainerInspection;
 use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Docker\Dtos\ExecStart;
 use App\Engine\Docker\Dtos\ExecState;
+use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Docker\Dtos\VolumeReservation;
 use Closure;
 use Illuminate\Log\LogManager;
 use Override;
+use PhpOption\Option;
 
 /**
  * The Docker service the journal uses: it passes every call on and writes each to the docker log channel with its
@@ -124,6 +127,24 @@ final readonly class LoggingDockerService implements Contracts\DockerService
     public function volumes(string $installationId): array
     {
         return $this->logged('list volumes', 'daemon', fn () => $this->docker->volumes($installationId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function ensureVolume(VolumeReservation $reservation): VolumeInspection
+    {
+        return $this->logged('ensure volume', $reservation->name(), fn () => $this->docker->ensureVolume($reservation));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function inspectVolume(string $name): Option
+    {
+        return $this->logged('inspect volume', $name, fn () => $this->docker->inspectVolume($name));
     }
 
     /**

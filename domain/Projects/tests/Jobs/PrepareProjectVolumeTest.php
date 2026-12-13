@@ -1,0 +1,121 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Tests\Jobs;
+
+use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
+use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Enums\StorageOperationStatus;
+use Domain\Projects\Jobs\PrepareProjectVolume;
+use Domain\Projects\Jobs\ResumeStorageWork;
+use Domain\Projects\Models\Project;
+use Domain\Projects\Tests\Support\SeedsStorage;
+use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Queue;
+use Tests\Drivers\SeenDocker;
+
+#[Tests(PrepareProjectVolume::class)]
+final class PrepareProjectVolumeTest extends EngineTestCase
+{
+    use SeedsStorage;
+
+    private SeenDocker $docker;
+
+    public function test_the_volume_is_made_checked_and_kept_with_its_facts(): void
+    {
+        $project = $this->preparing();
+
+        $this->runJob($project);
+
+        $storage = $project->allVolumeStorages()->sole();
+
+        $this->assertSame(ProjectStorageStatus::Ready, $storage->status);
+        $this->assertSame($storage->location, $storage->volume->get()->name);
+        $this->assertSame(StorageOperationStatus::Done, $project->allOperations()->sole()->status);
+        $this->assertSame(1, $this->volumesNamed($storage->location));
+    }
+
+    public function test_a_job_that_stopped_after_its_first_step_goes_on_and_makes_no_second_volume(): void
+    {
+        $project = $this->preparing();
+        $storage = $project->allVolumeStorages()->sole();
+
+        $this->docker->ensureVolume($storage->reservation($this->installationId()));
+
+        $project->allOperations()->sole()->forceFill(['progress' => 1])->save();
+
+        $this->runJob($project);
+
+        $this->assertSame(1, $this->volumesNamed($storage->location));
+        $this->assertSame(StorageOperationStatus::Done, $project->allOperations()->sole()->status);
+    }
+
+    public function test_a_volume_of_that_name_with_wrong_labels_is_never_used_and_never_deleted(): void
+    {
+        $project = $this->preparing();
+        $storage = $project->allVolumeStorages()->sole();
+
+        $this->docker->volumes[] = new VolumeInspection($storage->location, '2026-12-09T09:24:16Z', ['journal.storage' => 'another']);
+
+        $this->runJob($project);
+
+        $operation = $project->allOperations()->sole();
+
+        $this->assertSame(StorageOperationStatus::Failed, $operation->status);
+        $this->assertStringContainsString($storage->location, $operation->outcome);
+        $this->assertSame(ProjectStorageStatus::NotChecked, $storage->fresh()->status);
+        $this->assertSame(1, $this->volumesNamed($storage->location));
+    }
+
+    public function test_work_still_running_after_a_restart_is_queued_again(): void
+    {
+        $project = $this->preparing();
+
+        Bus::fake([PrepareProjectVolume::class]);
+
+        $this->app->make(Dispatcher::class)->dispatchSync(new ResumeStorageWork());
+
+        Bus::assertDispatched(PrepareProjectVolume::class, static fn (PrepareProjectVolume $job): bool => $job->projectId === $project->id);
+    }
+
+    /**
+     * A project whose volume is written down and not made yet.
+     */
+    private function preparing(): Project
+    {
+        $this->actor();
+
+        $this->docker = $this->agentsDocker();
+
+        Queue::fake([PrepareProjectVolume::class]);
+
+        $project = $this->projectIn('');
+
+        $this->dispatch(new CreateProjectStorageCommand($project->id));
+
+        return $project;
+    }
+
+    /**
+     * @return void
+     */
+    private function runJob(Project $project): void
+    {
+        $operation = $project->allOperations()->sole();
+
+        $this->app->make(Dispatcher::class)->dispatchSync(new PrepareProjectVolume($project->id, $operation->id));
+    }
+
+    /**
+     * How many volumes of that name the agents' Docker holds.
+     */
+    private function volumesNamed(string $name): int
+    {
+        return count(array_filter($this->docker->volumes, static fn (VolumeInspection $volume): bool => $volume->name === $name));
+    }
+}

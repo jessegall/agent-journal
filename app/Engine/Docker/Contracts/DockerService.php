@@ -13,9 +13,12 @@ use App\Engine\Docker\Dtos\ContainerSummary;
 use App\Engine\Docker\Dtos\ExecStart;
 use App\Engine\Docker\Dtos\ExecState;
 use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Docker\Dtos\VolumeReservation;
 use App\Engine\Docker\Exceptions\ExecStreamFailed;
+use App\Engine\Docker\Exceptions\VolumeRefused;
 use App\Engine\Docker\ExecOutput;
 use Closure;
+use PhpOption\Option;
 
 /**
  * The journal's way to Docker: it builds the images agents run on, and starts and stops their containers.
@@ -147,4 +150,21 @@ interface DockerService
      * @return list<VolumeInspection>
      */
     public function volumes(string $installationId): array;
+
+    /**
+     * Makes the empty volume of a reservation, or returns the one it made before; a volume of that name that it did not make is
+     * refused.
+     *
+     * @return VolumeInspection
+     *
+     * @throws VolumeRefused
+     */
+    public function ensureVolume(VolumeReservation $reservation): VolumeInspection;
+
+    /**
+     * The facts Docker gives about a volume; none when it does not exist.
+     *
+     * @return Option<VolumeInspection>
+     */
+    public function inspectVolume(string $name): Option;
 }

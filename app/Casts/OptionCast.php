@@ -9,14 +9,16 @@ use Illuminate\Database\Eloquent\Model;
 use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Casts\Cast;
+use Spatie\LaravelData\Data;
 use Spatie\LaravelData\Support\Creation\CreationContext;
 use Spatie\LaravelData\Support\DataProperty;
+use Spatie\LaravelData\Support\EloquentCasts\DataEloquentCast;
 use Spatie\LaravelData\Support\Transformation\TransformationContext;
 use Spatie\LaravelData\Transformers\Transformer;
 
 /**
  * A value that may not be there yet, held as an Option: None while there is nothing. On a model it reads a nullable
- * column and writes an Option or a plain value; on a Data property it builds the Option and sends out its value, or null
+ * column and writes an Option or a plain value, a Data as JSON when the cast names its class; on a Data property it builds the Option and sends out its value, or null
  * for None.
  *
  * @implements CastsAttributes<Option<mixed>, Option<mixed>|mixed>
@@ -24,13 +26,24 @@ use Spatie\LaravelData\Transformers\Transformer;
 final class OptionCast implements Cast, CastsAttributes, Transformer
 {
     /**
+     * @param  class-string<Data>|null  $dataClass  the Data a model's JSON column holds, none for a plain value
+     */
+    public function __construct(private string|null $dataClass = null) {}
+
+    /**
      * @param  array<string, mixed>  $attributes
      * @return Option<mixed>
      */
     #[Override]
     public function get(Model $model, string $key, mixed $value, array $attributes): Option
     {
-        return Option::fromValue($value);
+        $option = Option::fromValue($value);
+
+        if ($this->dataClass === null) {
+            return $option;
+        }
+
+        return $option->map(fn (string $stored): mixed => new DataEloquentCast($this->dataClass)->get($model, $key, $stored, $attributes));
     }
 
     /**
@@ -40,7 +53,13 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
     #[Override]
     public function set(Model $model, string $key, mixed $value, array $attributes): mixed
     {
-        return self::plainValueOf($value);
+        $plain = self::plainValueOf($value);
+
+        if ($plain instanceof Data) {
+            return $plain->toJson();
+        }
+
+        return $plain;
     }
 
     /**

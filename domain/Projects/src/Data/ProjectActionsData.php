@@ -7,6 +7,7 @@ namespace Domain\Projects\Data;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
+use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
 use Domain\Projects\Models\Project;
@@ -30,8 +31,37 @@ final class ProjectActionsData extends RecordActionsData
             'notice' => __('projects.actions.checking_files'),
         ]);
 
-        return self::of([$inspection])
+        return self::of(self::filesActionsOf($project, $inspection))
             ->withForm(__('projects.actions.link'), $link)
             ->withDelete(DeleteProjectCommand::class, $project->id, __('projects.actions.delete_question'), __('projects.actions.deleted'));
+    }
+
+    /**
+     * Making a volume for the files of a project that has no folder.
+     */
+    private static function storageActionOf(Project $project): PageActionData
+    {
+        return PageActionData::ofCommand(__('projects.actions.make_place'), CreateProjectStorageCommand::class, $project->id, [
+            'notice' => __('projects.actions.making_place'),
+        ]);
+    }
+
+    /**
+     * The actions on the project's files: inspecting them, and making a volume for them while the project has no place for them.
+     *
+     * @return list<PageActionData>
+     */
+    private static function filesActionsOf(Project $project, PageActionData $inspection): array
+    {
+        $hasStorage = $project->folderLocation()->isDefined() || $project->hasVolumeStorages();
+
+        if ($hasStorage) {
+            return [$inspection];
+        }
+
+        return [
+            $inspection,
+            self::storageActionOf($project),
+        ];
     }
 }

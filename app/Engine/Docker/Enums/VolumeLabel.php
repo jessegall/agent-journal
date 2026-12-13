@@ -12,4 +12,5 @@ enum VolumeLabel: string
     case Installation = 'journal.installation';
     case Storage = 'journal.storage';
     case Generation = 'journal.generation';
+    case Purpose = 'journal.purpose';
 }

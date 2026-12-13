@@ -5,14 +5,17 @@ declare(strict_types=1);
 namespace Domain\Projects;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\ScheduledJob;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
+use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RecordUnknownVolumes\RecordUnknownVolumesCommand;
@@ -20,7 +23,9 @@ use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspec
 use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
+use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Http\Setups\FolderSetupOption;
+use Domain\Projects\Jobs\ResumeStorageWork;
 use Domain\Projects\Mcp\Tools\CreateProjectTool;
 use Domain\Projects\Mcp\Tools\DeleteProjectTool;
 use Domain\Projects\Mcp\Tools\UpdateProjectTool;
@@ -30,7 +35,7 @@ use Override;
 /**
  * The Projects domain: a codebase the journal works in: its name and the folder it lives in on the host.
  */
-final readonly class ProjectsDomain implements Domain, SetupOptionProvider
+final readonly class ProjectsDomain implements Domain, ScheduledJobProvider, SetupOptionProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -57,6 +62,8 @@ final readonly class ProjectsDomain implements Domain, SetupOptionProvider
             RecordStorageInspectionCommand::class,
             StartInstallationInspectionCommand::class,
             RecordUnknownVolumesCommand::class,
+            CreateProjectStorageCommand::class,
+            UpdateStorageOperationCommand::class,
         ];
     }
 
@@ -133,6 +140,14 @@ final readonly class ProjectsDomain implements Domain, SetupOptionProvider
     {
         return [
             FolderSetupOption::class,
+        ];
+    }
+
+    #[Override]
+    public function scheduledJobs(): array
+    {
+        return [
+            ScheduledJob::from(['job' => ResumeStorageWork::class, 'minutes' => 1]),
         ];
     }
 }

@@ -15,6 +15,7 @@ use App\Engine\Docker\Dtos\ExecStart;
 use App\Engine\Docker\Dtos\ExecState;
 use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Docker\Dtos\VolumeReservation;
 use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\ExecOutput;
 use Carbon\CarbonImmutable;
@@ -24,6 +25,7 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use LogicException;
 use Override;
+use PhpOption\Option;
 
 /**
  * A Docker that keeps the images it was asked to build and the containers it was asked to start, for a test that checks
@@ -196,6 +198,42 @@ final class SeenDocker implements DockerService
         $isOfInstallation = static fn (VolumeInspection $volume): bool => $volume->hasLabels($labels);
 
         return array_values(array_filter($this->volumes, $isOfInstallation));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function ensureVolume(VolumeReservation $reservation): VolumeInspection
+    {
+        $volume = $this->inspectVolume($reservation->name())->getOrCall(fn (): VolumeInspection => $this->madeVolume($reservation));
+
+        $reservation->assertMade($volume);
+
+        return $volume;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function inspectVolume(string $name): Option
+    {
+        $found = array_find($this->volumes, static fn (VolumeInspection $volume): bool => $volume->name === $name);
+
+        return Option::fromValue($found);
+    }
+
+    /**
+     * A new volume for the reservation, kept as Docker keeps it.
+     */
+    private function madeVolume(VolumeReservation $reservation): VolumeInspection
+    {
+        $volume = new VolumeInspection($reservation->name(), '2026-12-13T10:00:00Z', $reservation->labels());
+
+        $this->volumes[] = $volume;
+
+        return $volume;
     }
 
     /**

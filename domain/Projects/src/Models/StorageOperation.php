@@ -1,0 +1,148 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Models;
+
+use App\Engine\Domains\ChildModel;
+use Domain\Projects\Data\UpdateStorageOperationData;
+use Domain\Projects\Enums\StorageOperationStatus;
+use Domain\Projects\Enums\StorageOperationType;
+use Domain\Projects\Events\StorageOperationUpdated;
+use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Resources\StorageOperationResource;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+use Override;
+
+/**
+ * One piece of work on storage, written down before it does anything, so it can go on after a crash: what it does, for which
+ * generation, how far it came and how it ended.
+ *
+ * @property string $id
+ * @property string $project_id
+ * @property string $storage_id
+ * @property StorageOperationType $type
+ * @property string $generation
+ * @property int $progress
+ * @property StorageOperationStatus $status
+ * @property string $outcome
+ * @property int $reserved_bytes
+ * @property string $agreed_files
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Project $root
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
+ */
+#[Table('storage_operations')]
+final class StorageOperation extends ChildModel
+{
+    /**
+     * @return array<string, mixed>
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'type' => StorageOperationType::class,
+            'status' => StorageOperationStatus::class,
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * Made only by its project, for one storage, with the room on its disk it keeps while it runs.
+     */
+    public static function create(Project $project, ProjectStorage $storage, StorageOperationType $type, int $reservedBytes): self
+    {
+        $operation = new self();
+
+        $operation->project_id = $project->id;
+        $operation->storage_id = $storage->id;
+        $operation->type = $type;
+        $operation->generation = $storage->generation;
+        $operation->progress = 0;
+        $operation->status = StorageOperationStatus::Running;
+        $operation->outcome = '';
+        $operation->reserved_bytes = $reservedBytes;
+
+        $operation->save();
+
+        return $operation;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Keeps how far the work came, or how it ended; the same end again changes nothing.
+     */
+    public function updateWith(Project $project, UpdateStorageOperationData $data): void
+    {
+        $isSameEnd = $this->status === $data->status && ! $this->isRunning();
+
+        if ($isSameEnd) {
+            return;
+        }
+
+        $this->assertRunning();
+
+        $this->status = $data->status;
+        $this->progress = $data->progress;
+        $this->outcome = $data->outcome;
+
+        $this->save();
+
+        $this->raise(new StorageOperationUpdated($project->id, $project->number));
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the work still goes on.
+     */
+    public function isRunning(): bool
+    {
+        return $this->status === StorageOperationStatus::Running;
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): StorageOperationResource
+    {
+        return StorageOperationResource::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a change to work that ended already.
+     */
+    private function assertRunning(): void
+    {
+        if (! $this->isRunning()) {
+            throw ProjectRefused::operationEnded();
+        }
+    }
+}

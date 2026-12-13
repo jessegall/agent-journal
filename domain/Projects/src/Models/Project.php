@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Docker\Dtos\DiskSpace;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\NumberedRecord;
@@ -23,11 +24,15 @@ use Domain\Projects\Data\ProjectReaderData;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateProjectLinkData;
+use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Enums\ProjectLinkStatus;
+use Domain\Projects\Enums\StorageOperationStatus;
+use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Events\ProjectDeleted;
 use Domain\Projects\Events\ProjectUpdated;
+use Domain\Projects\Events\StorageOperationCreated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Concerns\Api\ProjectRelationApi;
 use Domain\Projects\Resources\ProjectResource;
@@ -52,8 +57,15 @@ use PhpOption\Option;
  * @property Carbon|null $updated_at
  * @property-read ProjectStorage|null $folderStorage
  * @property-read ProjectLink|null $link
+ * @property-read Collection<int, StorageOperation> $operations
+ * @property-read int|null $operations_count
+ * @property-read StorageOperation|null $preparingOperation
+ * @property-read Collection<int, StorageOperation> $runningOperations
+ * @property-read int|null $running_operations_count
  * @property-read Collection<int, ProjectStorage> $storages
  * @property-read int|null $storages_count
+ * @property-read Collection<int, ProjectStorage> $volumeStorages
+ * @property-read int|null $volume_storages_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> linkedByKeyDigest(string $digest)
@@ -179,11 +191,52 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     #[Override]
     public function delete(): bool
     {
+        $this->assertHoldsNoVolume();
+
         $deleted = (bool) parent::delete();
 
         $this->raise(new ProjectDeleted($this->id, $this->number));
 
         return $deleted;
+    }
+
+    /**
+     * Writes down a volume for the project's files and the work that makes it, keeping the room it needs on a disk with that
+     * space; the volume it has already when it asks again.
+     */
+    public function prepareVolume(string $installationId, DiskSpace $space, int $neededBytes): StorageOperation
+    {
+        $preparing = $this->findPreparingOperation();
+
+        if ($preparing->isDefined()) {
+            return $preparing->get();
+        }
+
+        self::assertCapacityFor($space, $neededBytes);
+
+        $storage = $this->createStorage(StorageType::Volume, '');
+
+        $storage->nameVolume($this, $installationId);
+
+        $operation = $this->createOperation($storage, StorageOperationType::PrepareVolume, $neededBytes);
+
+        $this->raise(new StorageOperationCreated($this->id, $this->number));
+
+        return $operation;
+    }
+
+    /**
+     * Keeps how far the work came, and the volume it made once it ends with one.
+     */
+    public function updateOperation(string $operationId, UpdateStorageOperationData $data): void
+    {
+        $operation = $this->getOperation($operationId);
+
+        $operation->updateWith($this, $data);
+
+        foreach ($data->volume as $volume) {
+            $this->getStorage($operation->storage_id)->recordVolume($this, $volume);
+        }
     }
 
     // ----------[ Predicates ]----------
@@ -274,6 +327,31 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     {
         if (! $this->hasLink()) {
             throw ProjectRefused::linkCodeRefused();
+        }
+    }
+
+    /**
+     * Refuses to delete a project whose volumes would be left without an owner; deleting them comes later.
+     */
+    private function assertHoldsNoVolume(): void
+    {
+        $volumes = $this->allVolumeStorages()->map(static fn (ProjectStorage $storage): string => $storage->location)->values()->all();
+
+        if ($volumes !== []) {
+            throw ProjectRefused::holdsVolumes($volumes);
+        }
+    }
+
+    /**
+     * Refuses new storage while the disk, less the room running work keeps, lacks the bytes it needs.
+     */
+    private static function assertCapacityFor(DiskSpace $space, int $neededBytes): void
+    {
+        $kept = (int) self::query()->withSum('runningOperations', 'reserved_bytes')->get()->sum('running_operations_sum_reserved_bytes');
+        $missing = $neededBytes - ($space->freeBytes - $kept);
+
+        if ($missing > 0) {
+            throw ProjectRefused::diskFull($missing);
         }
     }
 
@@ -417,6 +495,48 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     public function folderStorage(): HasOne
     {
         return $this->hasOne(ProjectStorage::class, 'project_id')->where('type', StorageType::Folder);
+    }
+
+    /**
+     * Every piece of work on the project's storage.
+     *
+     * @return HasMany<StorageOperation, $this>
+     */
+    public function operations(): HasMany
+    {
+        return $this->hasMany(StorageOperation::class, 'project_id');
+    }
+
+    /**
+     * The work on the project's storage that still goes on.
+     *
+     * @return HasMany<StorageOperation, $this>
+     */
+    public function runningOperations(): HasMany
+    {
+        return $this->hasMany(StorageOperation::class, 'project_id')->where('status', StorageOperationStatus::Running);
+    }
+
+    /**
+     * The work that prepares a volume for the project and did not fail.
+     *
+     * @return HasOne<StorageOperation, $this>
+     */
+    public function preparingOperation(): HasOne
+    {
+        return $this->hasOne(StorageOperation::class, 'project_id')
+            ->where('type', StorageOperationType::PrepareVolume)
+            ->where('status', '!=', StorageOperationStatus::Failed);
+    }
+
+    /**
+     * The volumes that hold files of the project.
+     *
+     * @return HasMany<ProjectStorage, $this>
+     */
+    public function volumeStorages(): HasMany
+    {
+        return $this->hasMany(ProjectStorage::class, 'project_id')->where('type', StorageType::Volume);
     }
 
     // ----------[ Scopes ]----------

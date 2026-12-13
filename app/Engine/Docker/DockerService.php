@@ -14,10 +14,13 @@ use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Docker\Dtos\ExecStart;
 use App\Engine\Docker\Dtos\ExecState;
 use App\Engine\Docker\Dtos\Mount;
+use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Docker\Dtos\VolumeReservation;
 use App\Engine\Docker\Exceptions\ExecStreamFailed;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\MountsRefused;
 use Override;
+use PhpOption\Option;
 
 /**
  * Docker for the journal: decides what to request from the Docker Engine API and sends it through the DockerClient.
@@ -138,6 +141,28 @@ final readonly class DockerService implements Contracts\DockerService
     public function volumes(string $installationId): array
     {
         return $this->client->listVolumes($installationId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function ensureVolume(VolumeReservation $reservation): VolumeInspection
+    {
+        $volume = $this->client->createVolume($reservation->name(), $reservation->labels());
+
+        $reservation->assertMade($volume);
+
+        return $volume;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function inspectVolume(string $name): Option
+    {
+        return $this->client->findVolume($name);
     }
 
     /**

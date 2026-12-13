@@ -12,6 +12,8 @@ return [
     'actions.link_submit' => 'Make the link line',
     'actions.check_files' => 'Check files',
     'actions.checking_files' => 'Checking the files.',
+    'actions.make_place' => 'Make a place for its files',
+    'actions.making_place' => 'Making a place for the files.',
 
     // ----------[ Controllers ]----------
 
@@ -118,6 +120,9 @@ return [
     // ----------[ Refused ]----------
 
     'refused.link_code_refused' => 'That link code is not waiting, or it ran out: make a new link line on the project\'s page.',
+    'refused.operation_ended' => 'This work on the files ended already.',
+    'refused.disk_full' => ':missing more is needed on the disk with the agents’ volumes. Make room under Unused files.',
+    'refused.holds_volumes' => 'This project keeps files in :volumes. They would be left without an owner, so deleting it comes in a later version.',
 
     // ----------[ Resource ]----------
 

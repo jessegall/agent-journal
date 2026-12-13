@@ -15,6 +15,7 @@ use App\Engine\Bus\Middleware\ResolveBindingsMiddleware;
 use App\Engine\Bus\Middleware\ValidateDataMiddleware;
 use App\Engine\Data\Validation\DataValidator;
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Events\AgentContainerStopped;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
@@ -156,6 +157,12 @@ final class EngineServiceProvider extends ServiceProvider
     {
         $schedule->call(SetStaleActorsOffline::class)->everyMinute()->name('set-stale-actors-offline');
         $schedule->call(AbandonedTurnCleaner::class)->everyMinute()->name('end-abandoned-turns');
+
+        foreach ($this->app->make(DomainRegistry::class)->providing(ScheduledJobProvider::class) as $domain) {
+            foreach ($domain->scheduledJobs() as $job) {
+                $schedule->job($job->job)->cron("*/{$job->minutes} * * * *")->name($job->job);
+            }
+        }
     }
 
     /**

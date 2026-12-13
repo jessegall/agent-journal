@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use Illuminate\Support\Number;
 
 /**
  * Thrown when a change to a project is refused.
@@ -17,5 +18,32 @@ final class ProjectRefused extends DomainRefusal
     public static function linkCodeRefused(): self
     {
         return new self('project.link_code_refused', __('projects.refused.link_code_refused'), 'code');
+    }
+
+    /**
+     * The refusal of a change to storage work that ended already.
+     */
+    public static function operationEnded(): self
+    {
+        return new self('project.operation_ended', __('projects.refused.operation_ended'));
+    }
+
+    /**
+     * The refusal of new storage while the disk lacks the bytes.
+     */
+    public static function diskFull(int $missingBytes): self
+    {
+        return new self('project.disk_full', __('projects.refused.disk_full', ['missing' => Number::fileSize($missingBytes)]));
+    }
+
+    /**
+     * The refusal to delete a project whose volumes would be left without an owner.
+     *
+     * @param  list<string>  $volumes
+     * @return self
+     */
+    public static function holdsVolumes(array $volumes): self
+    {
+        return new self('project.holds_volumes', __('projects.refused.holds_volumes', ['volumes' => implode(', ', $volumes)]));
     }
 }

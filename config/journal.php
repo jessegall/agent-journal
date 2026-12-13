@@ -206,6 +206,18 @@ return [
         */
 
         'host_folder' => env('JOURNAL_PROJECTS_FOLDER'),
+
+        /*
+        |--------------------------------------------------------------------------
+        | Room a new volume keeps
+        |--------------------------------------------------------------------------
+        |
+        | The bytes the disk of the agents' volumes must have free, beyond what
+        | running work keeps, before the journal makes a volume for a project.
+        |
+        */
+
+        'volume_bytes' => (int) env('JOURNAL_PROJECT_VOLUME_BYTES', 1024 ** 3),
     ],
 
     'web' => [

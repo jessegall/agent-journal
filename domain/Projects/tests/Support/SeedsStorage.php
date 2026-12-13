@@ -57,4 +57,12 @@ trait SeedsStorage
             ...$labels,
         ]);
     }
+
+    /**
+     * The id of this installation.
+     */
+    private function installationId(): string
+    {
+        return $this->app->make(InstallationId::class)->value();
+    }
 }

@@ -28,6 +28,9 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Str;
 use PharData;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The Docker Engine API on the agent daemon's socket: one method for each endpoint the journal calls, which builds the
@@ -204,6 +207,35 @@ final readonly class DockerClient
         $containers = array_map(ContainerSummary::from(...), $listed);
 
         return array_values($containers);
+    }
+
+    /**
+     * Makes the volume with the labels, or gives the one of that name Docker holds already, whatever its labels.
+     *
+     * @param  array<string, string>  $labels
+     * @return VolumeInspection
+     */
+    public function createVolume(string $name, array $labels): VolumeInspection
+    {
+        $made = $this->endpoint()->post('volumes/create', ['Name' => $name, 'Labels' => $labels])->throw()->json();
+
+        return VolumeInspection::from($made);
+    }
+
+    /**
+     * The volume of that name; none when Docker holds none.
+     *
+     * @return Option<VolumeInspection>
+     */
+    public function findVolume(string $name): Option
+    {
+        $response = $this->endpoint()->get("volumes/{$name}");
+
+        if ($response->notFound()) {
+            return None::create();
+        }
+
+        return new Some(VolumeInspection::from($response->throw()->json()));
     }
 
     /**

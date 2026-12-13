@@ -363,4 +363,10 @@ return [
     // ----------[ Types ]----------
 
     'types.owner_module.export_line_of' => 'export * from "./:owner";',
+
+    // ----------[ Docker ]----------
+
+    'docker.volume_refused.not_made_by' => 'The volume :name is not the one the journal made, so it is left as it is. Look at it under Unused files.',
+    'docker.volume_refused.gone' => 'The volume :name is gone.',
+    'docker.disk_unreachable' => 'The journal could not measure the disk of :source. Check that Docker runs.',
 ];

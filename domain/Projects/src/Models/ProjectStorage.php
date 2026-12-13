@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Domain\Projects\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Docker\Dtos\VolumeReservation;
 use App\Engine\Docker\Enums\VolumeLabel;
+use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Domains\ChildModel;
 use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Enums\ProjectStorageStatus;
@@ -37,6 +40,7 @@ use PhpOption\Some;
  * @property Option<string> $checked_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Option<VolumeInspectionData> $volume
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -49,6 +53,8 @@ use PhpOption\Some;
 final class ProjectStorage extends ChildModel
 {
     /**
+     * @column volume \PhpOption\Option<\App\Engine\Docker\Data\VolumeInspectionData>
+     *
      * @return array<string, mixed>
      */
     #[Override]
@@ -60,6 +66,7 @@ final class ProjectStorage extends ChildModel
             'free_bytes' => OptionCast::class,
             'total_bytes' => OptionCast::class,
             'checked_at' => OptionCast::class,
+            'volume' => OptionCast::class.':'.VolumeInspectionData::class,
         ];
     }
 
@@ -80,6 +87,7 @@ final class ProjectStorage extends ChildModel
         $storage->free_bytes = None::create();
         $storage->total_bytes = None::create();
         $storage->checked_at = None::create();
+        $storage->volume = None::create();
 
         $storage->save();
 
@@ -87,6 +95,18 @@ final class ProjectStorage extends ChildModel
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Names the volume this storage will hold its files in, for this storage alone.
+     */
+    public function nameVolume(Project $project, string $installationId): void
+    {
+        $this->location = $this->reservation($installationId)->name();
+
+        $this->save();
+
+        $this->raise(new ProjectStorageUpdated($project->id, $project->number));
+    }
 
     /**
      * Points to another place, as a new generation that was not checked yet.
@@ -120,6 +140,19 @@ final class ProjectStorage extends ChildModel
         $this->raise(new ProjectStorageUpdated($project->id, $project->number));
     }
 
+    /**
+     * Keeps the facts of the volume the journal made for this storage, which is ready from then on.
+     */
+    public function recordVolume(Project $project, VolumeInspectionData $volume): void
+    {
+        $this->volume = new Some($volume);
+        $this->status = ProjectStorageStatus::Ready;
+
+        $this->save();
+
+        $this->raise(new ProjectStorageUpdated($project->id, $project->number));
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -134,6 +167,19 @@ final class ProjectStorage extends ChildModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The reservation of the volume this storage holds files in.
+     */
+    public function reservation(string $installationId): VolumeReservation
+    {
+        return VolumeReservation::from([
+            'installationId' => $installationId,
+            'storageId' => $this->id,
+            'generationId' => $this->generation,
+            'purpose' => VolumePurpose::Repository,
+        ]);
+    }
 
     /**
      * {@inheritDoc}
