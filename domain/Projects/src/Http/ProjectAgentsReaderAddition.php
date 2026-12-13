@@ -78,7 +78,7 @@ final readonly class ProjectAgentsReaderAddition implements ReaderAddition
             $lines[] = ReaderLineData::from([
                 'text' => $name,
                 'note' => $note,
-                'action' => CheckoutChangesDialog::reviewActionOf($checkout),
+                'action' => CheckoutChangesDialog::openActionOf($checkout->id),
             ]);
         }
 

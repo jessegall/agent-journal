@@ -38,6 +38,7 @@ use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\CreateStorageOperation\CreateStorageOperationCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
+use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
 use Domain\Projects\Commands\KeepProjectLinkFiles\KeepProjectLinkFilesCommand;
 use Domain\Projects\Commands\MoveProjectStorage\MoveProjectStorageCommand;
@@ -133,6 +134,7 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
             ConfirmProjectBackupCommand::class,
             UpdateProjectBackupCommand::class,
             RestoreProjectBackupCommand::class,
+            DeleteProjectStorageCommand::class,
         ];
     }
 

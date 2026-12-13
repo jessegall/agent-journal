@@ -171,6 +171,22 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
+     * The refusal to delete a connected folder, or a volume whose files are not ready.
+     */
+    public static function storageNotDeletable(): self
+    {
+        return new self('project.storage_not_deletable', __('projects.refused.storage_not_deletable'));
+    }
+
+    /**
+     * The refusal to delete a storage whose contents changed since its owner looked at them.
+     */
+    public static function filesChangedSinceLooked(): self
+    {
+        return new self('project.files_changed_since_looked', __('projects.refused.files_changed_since_looked'));
+    }
+
+    /**
      * The refusal of a restore of a backup that cannot be opened whole.
      */
     public static function backupDamaged(): self

@@ -25,6 +25,7 @@ use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectListItemData;
 use Domain\Projects\Data\ProjectReaderData;
 use Domain\Projects\Data\RecordStorageInspectionData;
+use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Data\UpdateStorageOperationData;
@@ -36,6 +37,7 @@ use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Events\ProjectDeleted;
+use Domain\Projects\Events\ProjectStorageDeleted;
 use Domain\Projects\Events\ProjectStorageUpdated;
 use Domain\Projects\Events\ProjectUpdated;
 use Domain\Projects\Events\StorageOperationCreated;
@@ -66,12 +68,14 @@ use PhpOption\Option;
  * @property-read Collection<int, ProjectCheckout> $checkouts
  * @property-read int|null $checkouts_count
  * @property-read ProjectStorage|null $folderStorage
+ * @property-read ProjectBackup|null $lastBackup
  * @property-read ProjectLink|null $link
  * @property-read Collection<int, StorageOperation> $operations
  * @property-read int|null $operations_count
  * @property-read StorageOperation|null $preparingOperation
  * @property-read Collection<int, ProjectStorage> $readySources
  * @property-read int|null $ready_sources_count
+ * @property-read StorageOperation|null $runningBackup
  * @property-read Collection<int, StorageOperation> $runningOperations
  * @property-read int|null $running_operations_count
  * @property-read Collection<int, ProjectStorage> $storages
@@ -380,6 +384,34 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
+     * The work that deletes the copy or volume with the contents its owner agreed to lose; refused when they are not the
+     * contents it holds now. Asked again while it goes on, the same work.
+     */
+    public function startDeletionOf(
+        string $storageId,
+        StorageContentsData $contents,
+        string $agreedDigest,
+    ): StorageOperation {
+        $contents->assertAgreed($agreedDigest);
+
+        foreach ($this->firstRunningOperationsOn($storageId) as $running) {
+            return $running;
+        }
+
+        $storage = $this->getStorage($storageId);
+
+        $storage->startDeletion($this);
+
+        $operation = $this->createOperation($storage, StorageOperationType::Delete, 0);
+
+        $operation->agreeTo($this, $contents);
+
+        $this->raise(new StorageOperationCreated($this->id, $this->number));
+
+        return $operation;
+    }
+
+    /**
      * Takes the folder again after it went missing or changed: the same folder, or the one at its new path, inspected anew.
      */
     public function reconnectStorage(string $storageId, string $folder): ProjectStorage
@@ -466,12 +498,25 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
             $this->getStorage($operation->storage_id)->becomeVolume($this);
         }
 
+        $isDelete = $operation->type === StorageOperationType::Delete;
+        $isRefusedDelete = $isDelete && $data->status === StorageOperationStatus::Failed;
+
+        if ($isRefusedDelete) {
+            $this->getStorage($operation->storage_id)->cancelDeletion($this);
+        }
+
         $isRemoval = $data->status === StorageOperationStatus::Done && $operation->type->removesStorage();
 
         if ($isRemoval) {
             $this->getStorage($operation->storage_id)->delete();
 
             $this->raise(new ProjectStorageUpdated($this->id, $this->number));
+        }
+
+        $isDeleted = $isDelete && $data->status === StorageOperationStatus::Done;
+
+        if ($isDeleted) {
+            $this->raise(new ProjectStorageDeleted($this->id, $this->number));
         }
     }
 
@@ -995,6 +1040,18 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         return $this->hasOne(StorageOperation::class, 'project_id')
             ->where('type', StorageOperationType::Backup)
             ->where('status', StorageOperationStatus::Running);
+    }
+
+    /**
+     * The backups of the storage that came back whole when a restore of them was tested.
+     *
+     * @return HasMany<ProjectBackup, $this>
+     */
+    public function testedBackupsOf(string $storageId): HasMany
+    {
+        return $this->hasMany(ProjectBackup::class, 'project_id')
+            ->where('storage_id', $storageId)
+            ->where('is_restore_tested', true);
     }
 
     /**

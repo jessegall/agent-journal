@@ -171,6 +171,30 @@ final class ProjectStorage extends ChildModel
     }
 
     /**
+     * Writes down that no new work uses the copy or volume while it is deleted.
+     */
+    public function startDeletion(Project $project): void
+    {
+        $this->changeStatus($project, ProjectStorageStatus::Deleting);
+    }
+
+    /**
+     * Takes the copy or volume back into use after its delete was refused.
+     */
+    public function cancelDeletion(Project $project): void
+    {
+        $this->changeStatus($project, ProjectStorageStatus::Ready);
+    }
+
+    /**
+     * Whether the copy or volume can be deleted: a volume in use as it is, never a connected folder.
+     */
+    public function isDeletable(): bool
+    {
+        return $this->type === StorageType::Volume && $this->status === ProjectStorageStatus::Ready;
+    }
+
+    /**
      * Writes down that no new work uses the folder while the journal's access to it ends. Raises the event for it.
      */
     public function unlink(Project $project): void
@@ -187,11 +211,7 @@ final class ProjectStorage extends ChildModel
      */
     public function awaitAccess(Project $project): void
     {
-        $this->status = ProjectStorageStatus::WaitingForAccess;
-
-        $this->save();
-
-        $this->raise(new ProjectStorageUpdated($project->id, $project->number));
+        $this->changeStatus($project, ProjectStorageStatus::WaitingForAccess);
     }
 
     /**
@@ -223,11 +243,8 @@ final class ProjectStorage extends ChildModel
     public function recordVolume(Project $project, VolumeInspectionData $volume): void
     {
         $this->volume = new Some($volume);
-        $this->status = ProjectStorageStatus::Ready;
 
-        $this->save();
-
-        $this->raise(new ProjectStorageUpdated($project->id, $project->number));
+        $this->changeStatus($project, ProjectStorageStatus::Ready);
     }
 
     /**
@@ -262,11 +279,7 @@ final class ProjectStorage extends ChildModel
      */
     public function markFilled(Project $project): void
     {
-        $this->status = ProjectStorageStatus::Ready;
-
-        $this->save();
-
-        $this->raise(new ProjectStorageUpdated($project->id, $project->number));
+        $this->changeStatus($project, ProjectStorageStatus::Ready);
     }
 
     // ----------[ Predicates ]----------
@@ -323,6 +336,16 @@ final class ProjectStorage extends ChildModel
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses to delete a connected folder, or a volume whose files are not ready.
+     */
+    public function assertDeletable(): void
+    {
+        if (! $this->isDeletable()) {
+            throw ProjectRefused::storageNotDeletable();
+        }
+    }
+
+    /**
      * Refuses to forget a folder that was given already.
      */
     public function assertAwaitsAccess(): void
@@ -340,5 +363,19 @@ final class ProjectStorage extends ChildModel
         if (! $this->status->isReconnectable()) {
             throw ProjectRefused::notReconnectable();
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Sets the storage's status and raises the event for it.
+     */
+    private function changeStatus(Project $project, ProjectStorageStatus $status): void
+    {
+        $this->status = $status;
+
+        $this->save();
+
+        $this->raise(new ProjectStorageUpdated($project->id, $project->number));
     }
 }

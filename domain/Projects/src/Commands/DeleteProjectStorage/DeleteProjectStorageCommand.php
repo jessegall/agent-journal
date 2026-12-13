@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Commands\DeleteProjectStorage;
+
+use App\Engine\Bus\Attributes\Target;
+use Domain\Projects\Commands\ProjectCommand;
+use Domain\Projects\Data\DeleteProjectStorageData;
+use Domain\Projects\Models\Project;
+
+/**
+ * Deletes a separate copy or volume of a project, with exactly the contents its owner saw and agreed to lose.
+ */
+final readonly class DeleteProjectStorageCommand extends ProjectCommand
+{
+    public function __construct(
+        #[Target(Project::class)]
+        public string $projectId,
+        public string $storageId,
+        public DeleteProjectStorageData $data,
+    ) {}
+}

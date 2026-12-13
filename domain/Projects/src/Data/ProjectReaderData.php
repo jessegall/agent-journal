@@ -7,6 +7,7 @@ namespace Domain\Projects\Data;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use Domain\Projects\Enums\ProjectLinkStatus;
+use Domain\Projects\Http\StorageDeleteDialog;
 use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
@@ -159,6 +160,10 @@ final class ProjectReaderData extends RecordReaderData
 
         if ($storage->status->isReconnectable()) {
             $values['action'] = ProjectActionsData::reconnectActionOf($storage);
+        }
+
+        if ($storage->isDeletable()) {
+            $values['action'] = StorageDeleteDialog::openActionOf($storage->id);
         }
 
         return ReaderLineData::from($values);

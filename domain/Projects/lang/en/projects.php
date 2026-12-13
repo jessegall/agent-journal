@@ -17,6 +17,10 @@ return [
     'frontend.checkout.checkout_changes_dialog.nothing_changed' => 'Nothing changed since the last commit.',
     'frontend.checkout.checkout_changes_dialog.reading' => 'Reading the changed files',
     'frontend.checkout.checkout_changes_dialog.title' => 'Changed files',
+    'frontend.storage.storage_delete_dialog.title' => 'Delete this copy?',
+    'frontend.storage.storage_delete_dialog.line' => 'Everything below is lost with it. Delete agrees to lose exactly this; if anything changes first, nothing is deleted.',
+    'frontend.storage.storage_delete_dialog.reading' => 'Reading what is in the copy',
+    'frontend.storage.storage_delete_dialog.cancel' => 'Cancel',
 
     // ----------[ Checkout Changes Dialog ]----------
 
@@ -70,6 +74,8 @@ return [
     'refused.backup_running' => 'A backup of this folder is being made, and nothing writes in it until it is done. Try again in a moment.',
     'refused.backup_damaged' => 'This backup is damaged and cannot be restored. Make a new backup.',
     'refused.restore_key_missing' => 'The key that opens this backup cannot be read, so it cannot be restored.',
+    'refused.storage_not_deletable' => 'Only a separate copy or a volume whose files are ready can be deleted; a connected folder never is.',
+    'refused.files_changed_since_looked' => 'The files changed since you looked at them, so nothing was deleted. Look again before you delete.',
     'refused.backup_lfs' => ':path is a Git LFS file of which only the pointer is here, so a backup would not hold it. Fetch the file with git lfs pull, then try again.',
     'refused.backup_no_capacity' => ':missing more is needed on the disk with the backups. Make room there, then try again.',
     'refused.backup_submodule' => 'The submodule :path keeps its Git folder elsewhere, so a backup would not hold it. Absorb it with git submodule absorbgitdirs, then try again.',
@@ -85,6 +91,36 @@ return [
     'refused.access_given' => 'The server gave this folder already. Unlink it to take the access away.',
     'refused.not_reconnectable' => 'This folder is where it should be. Reconnect a folder that went missing or changed.',
     'refused.not_linked' => 'No folder on your computer is linked yet.',
+
+    // ----------[ Storage Delete Dialog ]----------
+
+    'storage_delete_dialog.delete' => 'Delete',
+    'storage_delete_dialog.deleting' => 'Deleting the copy once no agent writes in it.',
+    'storage_delete_dialog.nothing_lost' => 'Nothing is only in this copy.',
+    'storage_delete_dialog.files' => 'Files',
+    'storage_delete_dialog.staged' => 'Staged files',
+    'storage_delete_dialog.changed' => 'Changed files',
+    'storage_delete_dialog.new' => 'New files',
+    'storage_delete_dialog.ignored' => 'Ignored files',
+    'storage_delete_dialog.side' => 'Commits on other branches',
+    'storage_delete_dialog.stash' => 'Stash',
+    'storage_delete_dialog.reflog' => 'Commits only the reflog still lists',
+    'storage_delete_dialog.commits' => ':count commit|:count commits',
+    'storage_delete_dialog.backup' => 'Backup',
+    'storage_delete_dialog.tested_backup' => 'A tested backup of it exists.',
+    'storage_delete_dialog.no_tested_backup' => 'No tested backup of it exists.',
+
+    // ----------[ Storage Status ]----------
+
+    'storage_status.label.deleting' => 'Being deleted',
+    'storage_status.label.not_checked' => 'Not checked yet',
+    'storage_status.label.ready' => 'Ready',
+    'storage_status.label.missing' => 'This folder is gone',
+    'storage_status.label.changed' => 'This is not the folder you connected',
+    'storage_status.label.waiting_for_access' => 'Waiting for access on the server',
+    'storage_status.label.refused' => 'This folder cannot be used',
+    'storage_status.label.unlinking' => 'Being unlinked',
+    'storage_status.label.waiting_for_files' => 'Waiting for its files',
 
     // ----------[ Actions ]----------
 
@@ -285,17 +321,6 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Projects',
-
-    // ----------[ Storage Status ]----------
-
-    'storage_status.label.not_checked' => 'Not checked yet',
-    'storage_status.label.ready' => 'Ready',
-    'storage_status.label.missing' => 'This folder is gone',
-    'storage_status.label.changed' => 'This is not the folder you connected',
-    'storage_status.label.waiting_for_access' => 'Waiting for access on the server',
-    'storage_status.label.refused' => 'This folder cannot be used',
-    'storage_status.label.unlinking' => 'Being unlinked',
-    'storage_status.label.waiting_for_files' => 'Waiting for its files',
 
     // ----------[ Volume Fault ]----------
 

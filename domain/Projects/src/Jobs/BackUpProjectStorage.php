@@ -15,10 +15,8 @@ use Domain\Projects\Commands\UpdateProjectBackup\UpdateProjectBackupCommand;
 use Domain\Projects\Data\ConfirmProjectBackupData;
 use Domain\Projects\Data\UpdateProjectBackupData;
 use Domain\Projects\Exceptions\ProjectRefused;
-use Domain\Projects\Exceptions\StorageWorkWaiting;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
-use Domain\Projects\Models\StorageLock;
 use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Support\FolderSourceResolver;
 use Domain\Projects\Support\ProjectBackupRunner;
@@ -51,23 +49,6 @@ final class BackUpProjectStorage extends StorageJob
             $this->writeBackup(...),
             $this->testRestore(...),
         ];
-    }
-
-    /**
-     * Waits while an agent writes in the folder; once none does, no agent may start writing until the backup is done.
-     *
-     * @return Option<VolumeInspectionData>
-     */
-    private function waitForWriters(Project $project, StorageOperation $operation): Option
-    {
-        $storage = $project->getStorage($operation->storage_id);
-        $writer = StorageLock::query()->heldNear($storage->location, $storage->identity)->option();
-
-        foreach ($writer as $lock) {
-            throw StorageWorkWaiting::forWriter($lock->holder_name);
-        }
-
-        return None::create();
     }
 
     /**

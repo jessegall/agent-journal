@@ -22,4 +22,16 @@ final class PageDialogData extends JournalData
         public readonly PageComponentData $component,
         public readonly array $values = [],
     ) {}
+
+    /**
+     * The dialog of the page drawn by the component, a path from the page's own folder, given the values.
+     *
+     * @param  class-string  $page
+     * @param  array<string, string>  $values
+     * @return PageDialogData
+     */
+    public static function onPage(string $page, string $component, string $name, array $values): self
+    {
+        return new self($name, PageComponentData::ofPage($page, $component), $values);
+    }
 }

@@ -15,6 +15,7 @@ use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Exceptions\StorageWorkWaiting;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\StorageLock;
 use Domain\Projects\Models\StorageOperation;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -40,6 +41,23 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
      * @return list<Closure(Project, StorageOperation): Option<VolumeInspectionData>>
      */
     abstract protected function steps(): array;
+
+    /**
+     * Waits while an agent writes in the operation's storage; no new agent starts writing in it while the work runs.
+     *
+     * @return Option<VolumeInspectionData>
+     */
+    protected function waitForWriters(Project $project, StorageOperation $operation): Option
+    {
+        $storage = $project->getStorage($operation->storage_id);
+        $writer = StorageLock::query()->heldNear($storage->location, $storage->identity)->option();
+
+        foreach ($writer as $lock) {
+            throw StorageWorkWaiting::forWriter($lock->holder_name);
+        }
+
+        return None::create();
+    }
 
     /**
      * One run of the same operation at a time.

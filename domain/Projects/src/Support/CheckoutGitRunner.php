@@ -9,6 +9,7 @@ use App\Engine\Docker\Dtos\Container;
 use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Docker\ShortLivedContainerRunner;
 use Closure;
+use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Dtos\CheckoutStart;
 use Domain\Projects\Exceptions\ProjectRefused;
 
@@ -65,6 +66,29 @@ final readonly class CheckoutGitRunner
     public function changedFiles(string $source): array
     {
         return $this->run('status', $source, [], [], $this->changesOf(...));
+    }
+
+    /**
+     * What would be lost with the folder or volume: its changed, new and ignored files, other branches, stash and commits
+     * only the reflog still lists.
+     */
+    public function contentsOf(string $source): StorageContentsData
+    {
+        return $this->run('contents', $source, [], [], $this->contentsReportOf(...));
+    }
+
+    /**
+     * The contents the script printed; a refusal when Git failed.
+     */
+    private function contentsReportOf(Container $container): StorageContentsData
+    {
+        $exitCode = $this->docker->waitForExit($container->id, self::SECONDS_LIMIT);
+
+        if ($exitCode !== 0) {
+            throw ProjectRefused::changesUnread();
+        }
+
+        return StorageContentsData::fromPrinted($this->docker->outputOf($container->id));
     }
 
     /**

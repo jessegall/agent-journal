@@ -19,6 +19,7 @@ use Domain\Projects\Data\ConfirmProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateStorageLockData;
+use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Enums\BackupDisk;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Http\Pages\ProjectShowPage;
@@ -118,6 +119,28 @@ final class ProjectShowPageTest extends EngineTestCase
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->flatten()->contains(__('projects.actions.back_up'))));
     }
 
+    public function test_a_copy_offers_delete_whose_dialog_reads_what_would_be_lost_only_when_it_opens(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $docker = $this->agentsDocker();
+        $copy = $this->readyCopy($project, $docker);
+        $digest = StorageContentsData::fromPrinted('new 12 notes.txt')->digest();
+
+        $docker->output = 'new 12 notes.txt';
+
+        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.sections.0.lines', fn (Collection $lines): bool => $lines->contains(static fn (array $line): bool => $line['text'] === $copy->location
+                && $line['action']['dialog'] === "projects.delete.{$copy->id}"))
+            ->where('frame.dialogs', fn (Collection $dialogs): bool => $dialogs->contains('name', "projects.delete.{$copy->id}"))
+            ->missing('storageContents')
+            ->reloadOnly('storageContents', fn (AssertableInertia $reload) => $reload
+                ->where('storageContents.storages.0.storageId', $copy->id)
+                ->where('storageContents.storages.0.sections.0.lines.0.text', 'notes.txt')
+                ->where('storageContents.storages.0.deleteAction.href', fn (string $href): bool => str_contains($href, $digest))));
+    }
+
     public function test_a_backup_being_made_shows_how_far_it_came(): void
     {
         $this->actor();
@@ -180,7 +203,9 @@ final class ProjectShowPageTest extends EngineTestCase
         $folder = sys_get_temp_dir().'/status-'.Str::random(8);
 
         File::ensureDirectoryExists($folder);
+
         Process::path($folder)->run('git init -q && git -c user.name=t -c user.email=t@t commit -q --allow-empty -m start')->throw();
+
         File::put("{$folder}/new.txt", 'a');
 
         $script = base_path('domain/Projects/resources/checkout/prepare.sh');
@@ -192,6 +217,7 @@ final class ProjectShowPageTest extends EngineTestCase
     private function project(): ProjectResource
     {
         config(['journal.projects.host_folder' => '/Users/someone/projects']);
+
         Bus::fake([InspectFolder::class]);
 
         $this->actor();

@@ -194,6 +194,7 @@ readonly mounts: Mount[],
 readonly labels: Record<string, string>,
 readonly workingFolder: string | null,
 readonly limit: ContainerLimit | null,
+readonly isOffline: boolean,
 };
 export type ContainerState = {
 readonly isRunning: boolean,
@@ -439,6 +440,7 @@ readonly ExtraHosts: string[],
 readonly Mounts: MountConfigData[],
 readonly NanoCpus?: number,
 readonly Memory?: number,
+readonly NetworkMode?: string,
 };
 export type Icon = 'home' | 'speech' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'question' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records';
 export type InstallationData = {
@@ -1115,7 +1117,10 @@ readonly createdAt: string,
 readonly labels: Record<string, string>,
 };
 export type VolumeLabel = 'journal.installation' | 'journal.storage' | 'journal.generation' | 'journal.purpose';
-export type VolumePurpose = 'repository' | 'separate-copy' | 'scratch' | 'private-view' | 'disk-probe';
+export type VolumePurpose = 'repository' | 'separate-copy' | 'scratch' | 'private-view' | 'disk-probe' | 'restore-test' | 'restore';
+export type VolumeRemoval = {
+readonly volume: VolumeInspectionData,
+};
 export type VolumeReservation = {
 readonly installationId: string,
 readonly storageId: string,

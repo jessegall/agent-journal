@@ -1,4 +1,5 @@
 import { SetupHeaderData, SetupStepLayoutData, FolderMode, FolderListingData, FolderMatchesData, PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData, VolumeInspectionData } from '../core';
+export type BackupDisk = 'other' | 'same' | 'unknown';
 export type CheckoutChangesData = {
 readonly checkoutId: string,
 readonly files: string[],
@@ -6,6 +7,12 @@ readonly files: string[],
 export type CheckoutStart = {
 readonly commit: string,
 readonly branch: string,
+};
+export type ConfirmProjectBackupData = {
+readonly location: string,
+readonly digest: string,
+readonly keyReference: string,
+readonly disk: BackupDisk,
 };
 export type ConfirmProjectCheckoutData = {
 readonly commit: string,
@@ -27,6 +34,9 @@ readonly holderName: string,
 };
 export type CreateStorageOperationData = {
 readonly type: StorageOperationType,
+};
+export type DeleteProjectStorageData = {
+readonly agreedDigest: string,
 };
 export type FolderInspection = {
 readonly identity: string,
@@ -75,6 +85,19 @@ readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
+};
+export type ProjectBackupReport = {
+readonly values: Record<string, string>,
+};
+export type ProjectBackupResource = {
+readonly id: string,
+readonly projectId: string,
+readonly storageId: string,
+readonly location: string | null,
+readonly digest: string | null,
+readonly disk: BackupDisk,
+readonly isRestoreTested: boolean,
+readonly restoreFault: string | null,
 };
 export type ProjectCardData = {
 readonly label: string,
@@ -151,6 +174,7 @@ readonly name: string,
 export type ProjectShowPage = {
 reader?: RecordReaderData,
 changes?: ProjectChangesData,
+storageContents?: ProjectStorageContentsData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
@@ -158,6 +182,9 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
+};
+export type ProjectStorageContentsData = {
+readonly storages: StorageDeletionData[],
 };
 export type ProjectStorageResource = {
 readonly id: string,
@@ -167,7 +194,7 @@ readonly location: string,
 readonly generation: string,
 readonly status: ProjectStorageStatus,
 };
-export type ProjectStorageStatus = 'not-checked' | 'ready' | 'missing' | 'changed' | 'waiting-for-access' | 'refused' | 'unlinking' | 'waiting-for-files';
+export type ProjectStorageStatus = 'not-checked' | 'ready' | 'missing' | 'changed' | 'waiting-for-access' | 'refused' | 'unlinking' | 'waiting-for-files' | 'deleting';
 export type ProjectsConnectedSetupPage = {
 anotherLabel: string,
 projectNames?: string[],
@@ -214,6 +241,20 @@ readonly folder: string,
 export type SetupProjectData = {
 readonly projectId: string,
 };
+export type StorageContentsData = {
+readonly entries: StorageEntryData[],
+};
+export type StorageDeletionData = {
+readonly storageId: string,
+readonly sections: ReaderSectionData[],
+readonly deleteAction: PageActionData,
+};
+export type StorageEntryData = {
+readonly type: StorageEntryType,
+readonly name: string,
+readonly amount: number,
+};
+export type StorageEntryType = 'staged' | 'changed' | 'new' | 'ignored' | 'side' | 'stash' | 'reflog';
 export type StorageInspectionData = {
 readonly storageId: string,
 readonly status: ProjectStorageStatus,
@@ -240,7 +281,7 @@ readonly progress: number,
 readonly outcome: string,
 };
 export type StorageOperationStatus = 'running' | 'done' | 'failed';
-export type StorageOperationType = 'prepare-volume' | 'prepare-checkout' | 'unlink' | 'fill' | 'move-into-volume';
+export type StorageOperationType = 'prepare-volume' | 'prepare-checkout' | 'unlink' | 'fill' | 'move-into-volume' | 'backup' | 'restore' | 'delete';
 export type StorageType = 'folder' | 'volume';
 export type UnknownVolumeData = {
 readonly name: string,
@@ -272,6 +313,10 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
+};
+export type UpdateProjectBackupData = {
+readonly isRestoreTested: boolean,
+readonly restoreFault?: string,
 };
 export type UpdateProjectData = {
 readonly name?: string,

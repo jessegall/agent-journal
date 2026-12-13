@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Models;
 
+use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
+use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
@@ -15,6 +17,8 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * One piece of work on storage, written down before it does anything, so it can go on after a crash: what it does, for which
@@ -31,6 +35,7 @@ use Override;
  * @property int $reserved_bytes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Option<StorageContentsData> $agreed_files
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -43,6 +48,8 @@ use Override;
 final class StorageOperation extends ChildModel
 {
     /**
+     * @column agreed_files \PhpOption\Option<\Domain\Projects\Data\StorageContentsData>
+     *
      * @return array<string, mixed>
      */
     #[Override]
@@ -51,6 +58,7 @@ final class StorageOperation extends ChildModel
         return [
             'type' => StorageOperationType::class,
             'status' => StorageOperationStatus::class,
+            'agreed_files' => OptionCast::class.':'.StorageContentsData::class,
         ];
     }
 
@@ -78,6 +86,18 @@ final class StorageOperation extends ChildModel
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Keeps exactly what the owner agreed to lose with the storage this work deletes.
+     */
+    public function agreeTo(Project $project, StorageContentsData $contents): void
+    {
+        $this->agreed_files = new Some($contents);
+
+        $this->save();
+
+        $this->raise(new StorageOperationUpdated($project->id, $project->number));
+    }
 
     /**
      * Keeps how far the work came, or how it ended; the same end again changes nothing.

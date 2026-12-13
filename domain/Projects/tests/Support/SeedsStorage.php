@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Support;
 
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Settings\InstallationId;
 use App\Engine\Testing\FakeSecretStorage;
 use Domain\Projects\Commands\ConfirmProjectBackup\ConfirmProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
+use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Data\ConfirmProjectBackupData;
+use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\RequestFolderAccessData;
 use Domain\Projects\Data\UpdateStorageOperationData;
@@ -67,10 +71,7 @@ trait SeedsStorage
     {
         config(['journal.projects.host_folder' => '/projects']);
 
-        Bus::fake([
-            InspectFolder::class,
-            PrepareProjectCheckout::class,
-        ]);
+        Bus::fake([InspectFolder::class, PrepareProjectCheckout::class]);
 
         $this->agentsDocker();
 
@@ -96,6 +97,27 @@ trait SeedsStorage
     }
 
     /**
+     * A separate copy of the project for the acting actor, cloned into its volume of the Docker and ready.
+     */
+    private function readyCopy(Project $project, SeenDocker $docker): ProjectStorage
+    {
+        Bus::fake([PrepareProjectCheckout::class]);
+
+        $data = CreateProjectCheckoutData::from(['mode' => FolderMode::SeparateCopy]);
+        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
+        $checkout = $project->getCheckout($created->id);
+        $job = new PrepareProjectCheckout($project->id, $checkout->operation_id);
+
+        $docker->output = "commit 0123456789abcdef0123456789abcdef01234567\nbranch journal/copy\n";
+
+        $job->handle($this->app->make(CommandBus::class));
+
+        $docker->output = '';
+
+        return Project::query()->findOrFail($project->id)->getStorage($checkout->storage_id);
+    }
+
+    /**
      * A backup of the project's folder that was written and ended, its key sealed in the secrets.
      */
     private function writtenBackup(Project $project, FakeSecretStorage $secrets): ProjectBackup
@@ -103,6 +125,7 @@ trait SeedsStorage
         Bus::fake([BackUpProjectStorage::class, RestoreBackupIntoVolume::class]);
 
         $created = $this->dispatch(new CreateProjectBackupCommand($project->id));
+
         $data = ConfirmProjectBackupData::from([
             'location' => "{$created->id}.tar.age",
             'digest' => str_repeat('a', 64),
@@ -113,6 +136,7 @@ trait SeedsStorage
         $this->dispatch(new ConfirmProjectBackupCommand($project->id, $created->id, $data));
 
         $backup = ProjectBackup::query()->findOrFail($created->id);
+
         $done = UpdateStorageOperationData::from([
             'status' => StorageOperationStatus::Done,
             'progress' => 3,

@@ -9,10 +9,13 @@ use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use Domain\Projects\Data\ProjectChangesData;
+use Domain\Projects\Data\ProjectStorageContentsData;
 use Domain\Projects\Http\CheckoutChangesDialog;
 use Domain\Projects\Http\Layouts\ProjectsPageLayout;
 use Domain\Projects\Http\Requests\ProjectRequest;
 use Domain\Projects\Http\Resolvers\ProjectChangesResolver;
+use Domain\Projects\Http\Resolvers\ProjectStorageContentsResolver;
+use Domain\Projects\Http\StorageDeleteDialog;
 use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -41,6 +44,12 @@ final class ProjectShowPage extends ProjectsPageLayout
     public OptionalProp|ProjectChangesData $changes;
 
     /**
+     * What would be lost with each copy or volume that can be deleted, read only when its Delete opens.
+     */
+    #[DataResolver(ProjectStorageContentsResolver::class)]
+    public OptionalProp|ProjectStorageContentsData $storageContents;
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -50,7 +59,11 @@ final class ProjectShowPage extends ProjectsPageLayout
         $dialogs = [];
 
         foreach ($project->allWorkingCheckouts() as $checkout) {
-            $dialogs[] = CheckoutChangesDialog::of($checkout);
+            $dialogs[] = CheckoutChangesDialog::of($checkout->id);
+        }
+
+        foreach ($project->allStorages()->filter->isDeletable() as $storage) {
+            $dialogs[] = StorageDeleteDialog::of($storage->id);
         }
 
         return $dialogs;
