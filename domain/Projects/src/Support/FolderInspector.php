@@ -10,6 +10,7 @@ use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Docker\Dtos\DockerImage;
 use App\Engine\Docker\Dtos\Mount;
 use Domain\Projects\Dtos\FolderInspection;
+use Domain\Projects\Models\ProjectStorage;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Str;
 
@@ -26,13 +27,18 @@ final readonly class FolderInspector
 
     private const int SECONDS_LIMIT = 60;
 
-    public function __construct(private DockerService $docker) {}
+    public function __construct(
+        private DockerService $docker,
+        private FolderSourceResolver $folderSources,
+    ) {}
 
     /**
-     * What the inspection found in the folder Docker mounts from that source.
+     * What the inspection found in the connected folder, named in its findings by its place on the server.
      */
-    public function inspect(string $source): FolderInspection
+    public function inspect(ProjectStorage $storage): FolderInspection
     {
+        $source = $this->folderSources->sourceOf($storage);
+
         $this->docker->buildImage(new DockerImage(self::IMAGE, base_path(self::DOCKERFILE)));
 
         $start = ContainerStart::from([
@@ -41,6 +47,7 @@ final readonly class FolderInspector
             'command' => [],
             'environment' => [
                 'FOLDER' => self::MOUNTED_FOLDER,
+                'SHOWN_FOLDER' => $storage->location,
             ],
             'mounts' => [
                 Mount::from(['source' => $source, 'target' => self::MOUNTED_FOLDER, 'isReadOnly' => true]),

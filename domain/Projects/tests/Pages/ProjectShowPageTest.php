@@ -11,9 +11,11 @@ use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Http\Pages\ProjectShowPage;
+use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 
@@ -84,6 +86,9 @@ final class ProjectShowPageTest extends EngineTestCase
 
     private function project(): ProjectResource
     {
+        config(['journal.projects.host_folder' => '/Users/someone/projects']);
+        Bus::fake([InspectFolder::class]);
+
         $this->actor();
 
         return $this->domain(ProjectsApi::class)->create(CreateProjectData::from([

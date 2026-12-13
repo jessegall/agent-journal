@@ -19,4 +19,5 @@ trait ProjectRelationApi
     use ProjectRunningOperationsApi;
     use ProjectPreparingOperationApi;
     use ProjectVolumeStoragesApi;
+    use ProjectFoldersAtApi;
 }

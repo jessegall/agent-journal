@@ -143,6 +143,7 @@ return [
     'refused.disk_full' => ':missing more is needed on the disk with the agents’ volumes. Make room under Unused files.',
     'refused.holds_volumes' => 'This project keeps files in :volumes. They would be left without an owner, so deleting it comes in a later version.',
     'refused.nothing_reported' => 'No folder waits for your confirmation.',
+    'refused.folder_connected' => 'This project has this folder already.',
     'refused.access_given' => 'The server gave this folder already. Unlink it to take the access away.',
     'refused.not_reconnectable' => 'This folder is where it should be. Reconnect a folder that went missing or changed.',
     'refused.not_linked' => 'No folder on your computer is linked yet.',
@@ -168,7 +169,7 @@ return [
     'storage_status.label.missing' => 'This folder is gone',
     'storage_status.label.changed' => 'This is not the folder you connected',
     'storage_status.label.waiting_for_access' => 'Waiting for access on the server',
-    'storage_status.label.refused' => 'The server did not give this folder',
+    'storage_status.label.refused' => 'This folder cannot be used',
     'storage_status.label.unlinking' => 'Being unlinked',
 
     // ----------[ Volume Fault ]----------

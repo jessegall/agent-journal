@@ -13,9 +13,7 @@ use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Models\ProjectStorage;
-use Illuminate\Container\Attributes\Config;
 use PhpOption\None;
-use PhpOption\Option;
 use PhpOption\Some;
 
 /**
@@ -27,8 +25,8 @@ final readonly class StorageInspector
         private DockerService $docker,
         private DiskSpaceReader $disks,
         private InstallationId $installation,
-        #[Config('journal.projects.host_folder')]
-        private string|null $sharedFolder = null,
+        private SharedProjectsFolder $sharedFolder,
+        private FolderSourceResolver $folderSources,
     ) {}
 
     /**
@@ -44,12 +42,16 @@ final readonly class StorageInspector
 
     /**
      * A folder the agents' Docker reaches is ready. One it does not reach is gone when it lies in the shared projects folder, and
-     * not checked anywhere else.
+     * not checked anywhere else; one that waits for the server's access keeps waiting.
      */
     private function inspectFolder(ProjectStorage $storage): StorageInspectionData
     {
+        if ($storage->awaitsAccess()) {
+            return StorageInspectionData::of($storage, ProjectStorageStatus::WaitingForAccess, None::create());
+        }
+
         try {
-            $space = $this->disks->read($storage->location);
+            $space = $this->disks->read($this->folderSources->sourceOf($storage));
         } catch (DiskUnreachable) {
             return StorageInspectionData::of($storage, $this->unreachedStatusOf($storage), None::create());
         }
@@ -62,9 +64,7 @@ final readonly class StorageInspector
      */
     private function unreachedStatusOf(ProjectStorage $storage): ProjectStorageStatus
     {
-        $isShared = Option::fromValue($this->sharedFolder)->filter(static fn (string $folder): bool => str_starts_with($storage->location, "{$folder}/"))->isDefined();
-
-        if ($isShared) {
+        if ($this->sharedFolder->contains($storage->location)) {
             return ProjectStorageStatus::Missing;
         }
 

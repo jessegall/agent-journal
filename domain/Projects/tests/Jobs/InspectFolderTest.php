@@ -37,6 +37,7 @@ final class InspectFolderTest extends EngineTestCase
         $this->assertSame(ProjectStorageStatus::Ready, $storage->status);
         $this->assertSame('2049:131072', $storage->identity->get());
         $this->assertTrue($this->docker->startedContainers[0]->mounts[0]->isReadOnly);
+        $this->assertSame('/projects/atlas', $this->docker->startedContainers[0]->environment['SHOWN_FOLDER']);
     }
 
     public function test_each_fault_shows_the_sentence_of_its_type(): void
@@ -109,7 +110,12 @@ final class InspectFolderTest extends EngineTestCase
         symlink($folder, "{$home}/linked");
 
         $script = base_path('domain/Projects/resources/folder-check/check.sh');
-        $result = Process::env(['FOLDER' => "{$home}/linked"])->run(['sh', $script])->throw();
+        $environment = [
+            'FOLDER' => "{$home}/linked",
+            'SHOWN_FOLDER' => '/srv/work/atlas',
+        ];
+
+        $result = Process::env($environment)->run(['sh', $script])->throw();
 
         $this->assertStringContainsString(implode(' ', ['fault', 'link', realpath($folder)]), $result->output());
 
@@ -119,7 +125,7 @@ final class InspectFolderTest extends EngineTestCase
             '/elsewhere/.git/worktrees/atlas',
         ]), $result->output());
 
-        $this->assertStringContainsString(implode(' ', ['fault', 'name_clash']), $result->output());
+        $this->assertStringContainsString(implode(' ', ['fault', 'name_clash', '/srv/work/atlas/']), $result->output());
         $this->assertSame(['.git', 'README', 'Readme'], array_values(array_diff(scandir($folder), ['.', '..'])));
     }
 

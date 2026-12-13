@@ -9,6 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Data\RequestFolderAccessData;
 use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
@@ -39,6 +40,22 @@ final class RequestFolderAccessTest extends EngineTestCase
             $storage->id,
             self::FOLDER,
         ])."\n", file_get_contents("{$exports}/asked.list"));
+    }
+
+    public function test_a_folder_the_project_has_already_is_refused(): void
+    {
+        $this->actor();
+
+        $this->exportsFolder();
+
+        $project = $this->projectIn('');
+        $data = RequestFolderAccessData::from(['folder' => self::FOLDER]);
+
+        $this->dispatch(new RequestFolderAccessCommand($project->id, $data));
+
+        $this->expectExceptionObject(ProjectRefused::folderConnected());
+
+        $this->dispatch(new RequestFolderAccessCommand($project->id, $data));
     }
 
     public function test_a_folder_in_the_shared_projects_folder_is_inspected_without_a_request(): void

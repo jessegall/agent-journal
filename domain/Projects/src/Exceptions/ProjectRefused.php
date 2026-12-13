@@ -64,6 +64,14 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
+     * The refusal to connect a folder the project has already.
+     */
+    public static function folderConnected(): self
+    {
+        return new self('project.folder_connected', __('projects.refused.folder_connected'));
+    }
+
+    /**
      * A folder that is where it should be is reconnected.
      */
     public static function notReconnectable(): self

@@ -110,8 +110,6 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
 
         if ($data->folder === '') {
             $project->issueLinkCode();
-        } else {
-            $project->createStorage(StorageType::Folder, $data->folder);
         }
 
         return $project;
@@ -253,6 +251,8 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function connectFolder(string $folder): ProjectStorage
     {
+        $this->assertFolderNotConnected($folder);
+
         $storage = $this->createStorage(StorageType::Folder, $folder);
 
         $this->raise(new ProjectStorageUpdated($this->id, $this->number));
@@ -432,6 +432,16 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     {
         if (! $this->hasLink()) {
             throw ProjectRefused::linkCodeRefused();
+        }
+    }
+
+    /**
+     * Refuses a folder the project has already.
+     */
+    private function assertFolderNotConnected(string $folder): void
+    {
+        if ($this->hasFoldersAt($folder)) {
+            throw ProjectRefused::folderConnected();
         }
     }
 
@@ -642,6 +652,16 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     public function volumeStorages(): HasMany
     {
         return $this->hasMany(ProjectStorage::class, 'project_id')->where('type', StorageType::Volume);
+    }
+
+    /**
+     * The project's folders at that place on the server.
+     *
+     * @return HasMany<ProjectStorage, $this>
+     */
+    public function foldersAt(string $location): HasMany
+    {
+        return $this->hasMany(ProjectStorage::class, 'project_id')->where('type', StorageType::Folder)->where('location', $location);
     }
 
     // ----------[ Scopes ]----------

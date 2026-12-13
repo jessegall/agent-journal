@@ -7,8 +7,11 @@ namespace Domain\Projects\Tests\Support;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dtos\VolumeInspection;
 use App\Engine\Settings\InstallationId;
+use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Data\RequestFolderAccessData;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\ProjectsApi;
 use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
@@ -27,6 +30,16 @@ trait SeedsStorage
         $created = $projects->create(CreateProjectData::from(['name' => 'Atlas', 'folder' => $folder]));
 
         return $projects->findOrFail($created->id);
+    }
+
+    /**
+     * A folder of the project that waits for access.
+     */
+    private function waitingFolder(Project $project, string $folder): ProjectStorage
+    {
+        $this->dispatch(new RequestFolderAccessCommand($project->id, RequestFolderAccessData::from(['folder' => $folder])));
+
+        return $project->allStorages()->sole();
     }
 
     /**

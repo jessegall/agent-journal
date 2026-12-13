@@ -6,13 +6,9 @@ namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
-use Domain\Projects\Data\RequestFolderAccessData;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Jobs\ReadFolderAccess;
-use Domain\Projects\Models\Project;
-use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Bus;
@@ -58,16 +54,6 @@ final class ReadFolderAccessTest extends EngineTestCase
 
         $this->assertSame(ProjectStorageStatus::WaitingForAccess, $storage->fresh()->status);
         $this->assertSame(__('projects.access.waiting_for_agents'), $storage->fresh()->note);
-    }
-
-    /**
-     * A folder of the project that waits for access.
-     */
-    private function waitingFolder(Project $project, string $folder): ProjectStorage
-    {
-        $this->dispatch(new RequestFolderAccessCommand($project->id, RequestFolderAccessData::from(['folder' => $folder])));
-
-        return $project->allStorages()->sole();
     }
 
     /**
