@@ -22,10 +22,10 @@ final class WrappedSegmentData extends JournalData
     /**
      * This segment with the folders taken out of its text, so it reads as written inside them.
      *
-     * @param  list<string>  $folders
+     * @param  iterable<string>  $folders
      * @return self
      */
-    public function withoutFolders(array $folders): self
+    public function withoutFolders(iterable $folders): self
     {
         return new self($this->id, FolderRemover::remove($this->text, $folders));
     }

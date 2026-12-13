@@ -38,8 +38,8 @@ final readonly class ReplyToMessage implements ShouldQueue
     }
 
     /**
-     * Runs the turn on the waiting messages. The agent has then read every waiting message, also those from before it
-     * joined the inbox, so nothing holds its tools for them.
+     * Runs the turn on the waiting messages, which the agent has then all read, so nothing holds its tools for them. A
+     * turn its folder refuses leaves them unread for the next.
      */
     private function reply(
         InboxesApi $inboxes,
@@ -54,12 +54,14 @@ final readonly class ReplyToMessage implements ShouldQueue
             return;
         }
 
-        $inboxes->read($this->inboxId);
+        foreach ($runner->settingsOf($this->actorId, $this->inboxId) as $settings) {
+            $inboxes->read($this->inboxId);
 
-        $prompt = $this->promptOf($waitingIds, $inboxes, $writer);
-        $newestId = $waitingIds[array_key_last($waitingIds)];
+            $prompt = $this->promptOf($waitingIds, $inboxes, $writer);
+            $newestId = $waitingIds[array_key_last($waitingIds)];
 
-        $runner->run($this->actorId, $this->inboxId, $prompt, new Some($newestId));
+            $runner->run($this->actorId, $this->inboxId, $settings, $prompt, new Some($newestId));
+        }
     }
 
     /**

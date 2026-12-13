@@ -81,6 +81,7 @@ final class CommandCardTest extends EngineTestCase
             'status' => $status,
             'name' => $name,
             'exit_code' => None::create(),
+            'working_folder' => None::create(),
         ]);
     }
 }

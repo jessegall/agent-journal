@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
@@ -39,6 +40,7 @@ use PhpOption\Some;
  * @property Carbon|null $updated_at
  * @property Option<string> $name
  * @property Option<int> $exit_code
+ * @property Option<string> $working_folder
  *
  * @method static \App\Engine\Domains\ModelQuery<static> inBackgroundOf(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -77,20 +79,22 @@ final class Process extends RootModel
             'output' => OptionCast::class,
             'name' => OptionCast::class,
             'exit_code' => OptionCast::class,
+            'working_folder' => OptionCast::class,
         ];
     }
 
     // ----------[ Constructors ]----------
 
     /**
-     * Creates the process running the command.
+     * Creates the process running the command in the run.
      */
-    public static function create(Actor $actor, string $runId, ShellCall $call): self
+    public static function create(Actor $actor, DriverRun $run, ShellCall $call): self
     {
         $process = new self();
 
         $process->actor_id = $actor->getKey();
-        $process->run_id = $runId;
+        $process->run_id = $run->id;
+        $process->working_folder = $run->working_folder;
         $process->tool_call_id = $call->toolCallId;
         $process->command = $call->command;
 
@@ -104,7 +108,7 @@ final class Process extends RootModel
     /**
      * Creates a process that runs beside the agent's turns; its own id stands in for the tool call a shell command has.
      */
-    public static function createInBackground(Actor $actor, string $runId, CreateBackgroundProcessData $data): self
+    public static function createInBackground(Actor $actor, DriverRun $run, CreateBackgroundProcessData $data): self
     {
         $process = new self();
 
@@ -112,7 +116,8 @@ final class Process extends RootModel
 
         $process->id = $process->newUniqueId();
         $process->actor_id = $actor->getKey();
-        $process->run_id = $runId;
+        $process->run_id = $run->id;
+        $process->working_folder = $run->working_folder;
         $process->tool_call_id = $process->id;
 
         $process->save();
@@ -239,6 +244,7 @@ final class Process extends RootModel
             'status',
             'name',
             'exit_code',
+            'working_folder',
             'created_at',
             'updated_at',
             ProcessOutputColumn::end(),

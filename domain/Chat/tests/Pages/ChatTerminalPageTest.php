@@ -16,7 +16,6 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Enums\ChatTerminalPrompt;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Inertia\Testing\AssertableInertia;
@@ -30,10 +29,10 @@ final class ChatTerminalPageTest extends EngineTestCase
     {
         [$chatId, $runId] = $this->chatWithRun();
 
-        $this->useTool($runId, 'Bash', ToolType::Shell, 'ls '.Agent::WORKING_FOLDER.'/src');
+        $this->useTool($runId, 'Bash', ToolType::Shell, 'ls '.self::RUN_FOLDER.'/src');
         $this->useTool($runId, 'Task', ToolType::Subagent, 'Read the tests');
         $this->useTool($runId, 'ToolSearch', ToolType::Read, null);
-        $this->useTool($runId, 'Read', ToolType::Read, Agent::WORKING_FOLDER.'/src/A.php');
+        $this->useTool($runId, 'Read', ToolType::Read, self::RUN_FOLDER.'/src/A.php');
         $this->useTool($runId, 'mcp__journal__tasks_create', ToolType::Journal, 'Fix the socket');
         $this->useTool($runId, 'Bash', ToolType::Shell, 'journal task list');
 

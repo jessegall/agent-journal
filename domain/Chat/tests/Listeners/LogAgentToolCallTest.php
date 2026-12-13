@@ -16,7 +16,6 @@ use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Listeners\LogAgentToolCall;
 use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Agents\Models\Agent;
 use Illuminate\Support\Facades\Event;
 use PhpOption\None;
 use PhpOption\Option;
@@ -35,7 +34,7 @@ final class LogAgentToolCallTest extends EngineTestCase
 
         Event::fake([ChatAgentActivityShown::class]);
 
-        $this->requestTool($runId, 'Read', Agent::WORKING_FOLDER.'/src/A.php', None::create());
+        $this->requestTool($runId, 'Read', self::RUN_FOLDER.'/src/A.php', None::create());
 
         Event::assertDispatched(ChatAgentActivityShown::class, fn (ChatAgentActivityShown $shown) => $shown->recent[0]->key === 'toolu_1'
             && $shown->recent[0]->program === 'Read'

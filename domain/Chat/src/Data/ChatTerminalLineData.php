@@ -12,7 +12,6 @@ use App\Engine\Sessions\Dtos\DriverRunToolCall;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Engine\Shell\Support\FolderRemover;
 use Domain\Chat\Enums\ChatTerminalPrompt;
-use Domain\Core\Agents\Models\Agent;
 use PhpOption\None;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -49,7 +48,7 @@ final class ChatTerminalLineData extends JournalData implements Contextual
     public static function fromDriverRunToolCall(DriverRunToolCall $call): self
     {
         $request = $call->request;
-        $text = FolderRemover::remove($request->detail->getOrElse(''), [Agent::WORKING_FOLDER]);
+        $text = FolderRemover::remove($request->detail->getOrElse(''), $call->workingFolder);
         $prompt = ChatTerminalPrompt::of($request->toolType, $text);
         $output = $call->printed->filterNot(static fn (): bool => $request->toolType === ToolType::Read);
 
@@ -61,7 +60,7 @@ final class ChatTerminalLineData extends JournalData implements Contextual
      */
     public static function fromProcessResource(ProcessResource $process): self
     {
-        $text = FolderRemover::remove($process->command, [Agent::WORKING_FOLDER]);
+        $text = FolderRemover::remove($process->command, $process->workingFolder);
         $output = $process->output->filterNot(static fn (string $printed): bool => $printed === '');
 
         return new self($process->id, ChatTerminalPrompt::Shell, $text, $output, None::create());

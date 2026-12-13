@@ -28,8 +28,8 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\ShellLineRewrite;
 use App\Mcp\Tools\LearnShellClassificationTool;
 use Domain\Core\Actors\Models\Actor;
-use Domain\Core\Agents\Models\Agent;
 use Override;
+use PhpOption\Option;
 
 /**
  * Has each shell line an agent asks to run go through the segment wrapper, so every segment's start and stop reach
@@ -121,7 +121,7 @@ final class ShellLineState extends ActorState implements ToolUseCounter
     public function onToolRequested(HookCall $call): iterable
     {
         foreach ($call->shellCall as $shell) {
-            yield from $this->wrapped($shell, $call->workingFolder()->getOrElse(''));
+            yield from $this->wrapped($shell, $call->workingFolder());
 
             $this->keepUnclassified($shell);
         }
@@ -192,15 +192,16 @@ final class ShellLineState extends ActorState implements ToolUseCounter
      * The rewrite of a shell call's line and the command that keeps its segments, their texts as read in the agent's
      * working folder; nothing when no segment is wrapped.
      *
+     * @param  Option<string>  $folder
      * @return iterable<ShellLineRewrite|RecordShellSegmentsCommand>
      */
-    private function wrapped(ShellCall $shell, string $folder): iterable
+    private function wrapped(ShellCall $shell, Option $folder): iterable
     {
         $wrapped = $this->wrapper->wrapCommand($shell->command);
         $segments = [];
 
         foreach ($wrapped->segments as $segment) {
-            $segments[] = $segment->withoutFolders([$folder, Agent::WORKING_FOLDER]);
+            $segments[] = $segment->withoutFolders($folder);
         }
 
         if (! $wrapped->isWrapped()) {

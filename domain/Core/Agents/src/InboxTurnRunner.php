@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Agents;
 
 use App\Engine\Actors\ActorResolver;
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\SessionRunner;
 use App\Engine\Sessions\SessionSettings;
@@ -14,7 +14,9 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Runs an agent's turn in an inbox and writes the reply the turn ends with there.
@@ -30,34 +32,60 @@ final readonly class InboxTurnRunner
     ) {}
 
     /**
+     * How the agent runs its turn in the inbox: in the folder it works in, with that folder and its uploads mounted. None
+     * when its folder cannot be used now; the refusal is then written in the inbox as the agent's reply.
+     *
+     * @return Option<SessionSettings>
+     */
+    public function settingsOf(string $actorId, string $inboxId): Option
+    {
+        $actor = $this->actors->actorOf($actorId);
+        $agent = Agent::query()->ofActorIds([$actorId])->firstOrFail();
+
+        try {
+            $folder = $this->folders->folderOf($actor);
+        } catch (DomainRefusal $refusal) {
+            $this->reply($inboxId, $refusal->getMessage(), None::create());
+
+            return None::create();
+        }
+
+        $mounts = [
+            ...$this->uploads->mountsFor($actor),
+            ...$folder->mounts,
+        ];
+
+        return new Some($agent->sessionSettingsFor($inboxId, $folder->path, $mounts));
+    }
+
+    /**
      * Runs the turn on the prompt. A turn that ends without a reply, such as one that failed, writes nothing.
      *
      * @param  Option<string>  $repliedMessageId  the message the reply is to; none for a message on its own
      */
-    public function run(string $actorId, string $inboxId, string $prompt, Option $repliedMessageId): void
-    {
+    public function run(
+        string $actorId,
+        string $inboxId,
+        SessionSettings $settings,
+        string $prompt,
+        Option $repliedMessageId,
+    ): void {
         $actor = $this->actors->actorOf($actorId);
-        $settings = $this->settingsOf($actor, $inboxId);
-        $reply = $this->sessions->request($actor, $settings, $prompt);
 
-        foreach ($reply as $text) {
-            $data = CreateMessageData::from(['body' => $text]);
-
-            $this->commands->dispatch(new CreateMessageCommand($inboxId, $data, $repliedMessageId));
+        foreach ($this->sessions->request($actor, $settings, $prompt) as $text) {
+            $this->reply($inboxId, $text, $repliedMessageId);
         }
     }
 
     /**
-     * How the agent runs its turn in the inbox: in the folder it works in, with that folder and its uploads mounted.
+     * Writes the agent's reply in the inbox.
+     *
+     * @param  Option<string>  $repliedMessageId
      */
-    private function settingsOf(Actor $actor, string $inboxId): SessionSettings
+    private function reply(string $inboxId, string $text, Option $repliedMessageId): void
     {
-        $agent = Agent::query()->ofActorIds([$actor->getKey()])->firstOrFail();
-        $folder = $this->folders->folderOf($actor);
+        $data = CreateMessageData::from(['body' => $text]);
 
-        return $agent->sessionSettingsFor($inboxId, $folder->path, [
-            ...$this->uploads->mountsFor($actor),
-            ...$folder->mounts,
-        ]);
+        $this->commands->dispatch(new CreateMessageCommand($inboxId, $data, $repliedMessageId));
     }
 }

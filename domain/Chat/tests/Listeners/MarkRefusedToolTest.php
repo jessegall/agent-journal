@@ -26,7 +26,7 @@ final class MarkRefusedToolTest extends EngineTestCase
         $actorId = $this->actor()->getKey();
         $events = $this->app->make(Dispatcher::class);
 
-        $events->dispatch(new HookCalled('run', $actorId, self::INBOX, 'PreToolUse', 'Bash', None::create(), new Some('ls'), new Some('toolu_3'), None::create()));
+        $events->dispatch(new HookCalled('run', $actorId, self::INBOX, 'PreToolUse', 'Bash', None::create(), new Some('ls'), new Some('toolu_3'), None::create(), None::create()));
 
         $events->dispatch(new HookCallRefused('run', $actorId, self::INBOX, new Some('toolu_3'), self::REASON));
 

@@ -14,6 +14,7 @@ use App\Engine\Drivers\Contracts\TerminalConnection;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ProgramStartOptions;
+use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\RecordHookRefusal\RecordHookRefusalCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
@@ -26,7 +27,6 @@ use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
 use Closure;
-use Domain\Core\Agents\Models\Agent;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
@@ -69,7 +69,7 @@ final class SessionRunnerTest extends EngineTestCase
             '',
         ]));
 
-        $settings = new SessionSettings(StreamJsonDriver::class, $this->accountId(), Model::Haiku, Effort::Low, Agent::WORKING_FOLDER, 'inbox:chat');
+        $settings = new SessionSettings(StreamJsonDriver::class, $this->accountId(), Model::Haiku, Effort::Low, WorkingFolderReader::SCRATCH_FOLDER, 'inbox:chat');
 
         $reply = $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple');
 
@@ -85,7 +85,7 @@ final class SessionRunnerTest extends EngineTestCase
 
         $this->app->instance(ProgramLauncher::class, $this->launcherAfter($recording, $stopRun));
 
-        $settings = new SessionSettings(StreamJsonDriver::class, $this->accountId(), Model::Haiku, Effort::Low, Agent::WORKING_FOLDER, 'inbox:chat');
+        $settings = new SessionSettings(StreamJsonDriver::class, $this->accountId(), Model::Haiku, Effort::Low, WorkingFolderReader::SCRATCH_FOLDER, 'inbox:chat');
 
         $reply = $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple');
 

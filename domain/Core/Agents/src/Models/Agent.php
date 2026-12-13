@@ -93,11 +93,6 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
     private const string DEFAULT_NAME_PREFIX = 'Agent ';
 
     /**
-     * The folder the agent works in inside its container: the agent image's scratch folder.
-     */
-    public const string WORKING_FOLDER = '/projects/scratch';
-
-    /**
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
      * @column model \App\Engine\Drivers\Contracts\DriverModel
      * @column effort \App\Engine\Drivers\Contracts\DriverEffort

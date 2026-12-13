@@ -9,7 +9,6 @@ use App\Engine\Data\JournalData;
 use App\Engine\Drivers\JournalTool;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Shell\Support\FolderRemover;
-use Domain\Core\Agents\Models\Agent;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
@@ -52,16 +51,9 @@ final class ChatAgentActivityData extends JournalData
     public static function ofTool(string $key, HookCalled $call): self
     {
         $program = JournalTool::nameOf($call->toolName);
-        $arguments = $call->detail->map(self::withoutWorkingFolder(...));
+        $folder = $call->workingFolder;
+        $arguments = $call->detail->map(static fn (string $text): string => FolderRemover::remove($text, $folder));
 
         return new self($key, $call->actorId, $program, $arguments);
-    }
-
-    /**
-     * The text without the agents' working folder.
-     */
-    private static function withoutWorkingFolder(string $text): string
-    {
-        return FolderRemover::remove($text, [Agent::WORKING_FOLDER]);
     }
 }

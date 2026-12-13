@@ -13,6 +13,7 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Seeds a chat's agent run and the tools it used, for the chat pages' tests.
@@ -20,11 +21,16 @@ use PhpOption\Option;
 trait SeedsToolCalls
 {
     /**
-     * Starts a run of the chat's agent and gives its id.
+     * The folder the seeded runs work in.
+     */
+    protected const string RUN_FOLDER = '/projects/current';
+
+    /**
+     * Starts a run of the chat's agent in its folder and gives its id.
      */
     protected function startChatRun(Actor $actor, string $inboxId, string $token = 'token'): string
     {
-        $command = new CreateDriverRunCommand($actor->getKey(), "inbox:{$inboxId}", DriverRun::hashOf($token), driver: StreamJsonDriver::class, workingFolder: None::create());
+        $command = new CreateDriverRunCommand($actor->getKey(), "inbox:{$inboxId}", DriverRun::hashOf($token), driver: StreamJsonDriver::class, workingFolder: new Some(self::RUN_FOLDER));
 
         return $this->dispatch($command)->id;
     }

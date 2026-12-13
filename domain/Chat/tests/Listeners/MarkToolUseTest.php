@@ -25,7 +25,7 @@ final class MarkToolUseTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
 
-        $this->app->make(Dispatcher::class)->dispatch(new HookCalled('run', $actorId, 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', 'PreToolUse', 'Bash', None::create(), new Some('npm test'), None::create(), None::create()));
+        $this->app->make(Dispatcher::class)->dispatch(new HookCalled('run', $actorId, 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', 'PreToolUse', 'Bash', None::create(), new Some('npm test'), None::create(), None::create(), None::create()));
 
         $this->assertDatabaseHas('chat_marks', [
             'inbox_id' => '01JAAAAAAAAAAAAAAAAAAAAAAA',
@@ -37,9 +37,10 @@ final class MarkToolUseTest extends EngineTestCase
     public function test_a_shell_calls_mark_keeps_the_tool_call_it_shows(): void
     {
         $actorId = $this->actor()->getKey();
+        $runId = $this->workInRun($this->actor(), self::INBOX)->id;
         $shell = ShellCall::requested('toolu_7', 'npm test');
 
-        $this->app->make(Dispatcher::class)->dispatch(new HookCalled('run', $actorId, 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', 'PreToolUse', 'Bash', new Some($shell), new Some('npm test'), None::create(), None::create()));
+        $this->app->make(Dispatcher::class)->dispatch(new HookCalled($runId, $actorId, 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', 'PreToolUse', 'Bash', new Some($shell), new Some('npm test'), None::create(), None::create(), None::create()));
 
         $this->assertDatabaseHas('chat_marks', [
             'inbox_id' => '01JAAAAAAAAAAAAAAAAAAAAAAA',
@@ -51,8 +52,8 @@ final class MarkToolUseTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
         $events = $this->app->make(Dispatcher::class);
-        $requested = new HookCalled('run', $actorId, self::INBOX, 'PreToolUse', self::SEARCH, None::create(), None::create(), new Some('toolu_9'), None::create());
-        $finished = new HookCalled('run', $actorId, self::INBOX, 'PostToolUse', self::SEARCH, None::create(), None::create(), new Some('toolu_9'), new Some('[{"key":"task:1"},{"key":"doc:2"}]'));
+        $requested = new HookCalled('run', $actorId, self::INBOX, 'PreToolUse', self::SEARCH, None::create(), None::create(), new Some('toolu_9'), None::create(), None::create());
+        $finished = new HookCalled('run', $actorId, self::INBOX, 'PostToolUse', self::SEARCH, None::create(), None::create(), new Some('toolu_9'), new Some('[{"key":"task:1"},{"key":"doc:2"}]'), None::create());
 
         $events->dispatch($requested);
         $events->dispatch($finished);

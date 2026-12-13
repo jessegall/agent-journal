@@ -25,12 +25,18 @@ final readonly class ReplyToFinishedWait implements BusMessage, ShouldQueue
      */
     public function handle(InboxTurnRunner $runner, TurnQueue $turns): void
     {
+        $turns->run($this->actorId, $this, fn () => $this->reply($runner));
+    }
+
+    /**
+     * Runs the turn on the notice; a turn its folder refuses writes only the refusal.
+     */
+    private function reply(InboxTurnRunner $runner): void
+    {
         $repliedMessageId = None::create();
 
-        $turns->run(
-            $this->actorId,
-            $this,
-            fn () => $runner->run($this->actorId, $this->inboxId, $this->notice, $repliedMessageId),
-        );
+        foreach ($runner->settingsOf($this->actorId, $this->inboxId) as $settings) {
+            $runner->run($this->actorId, $this->inboxId, $settings, $this->notice, $repliedMessageId);
+        }
     }
 }

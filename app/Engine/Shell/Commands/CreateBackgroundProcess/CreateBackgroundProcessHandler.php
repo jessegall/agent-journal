@@ -34,7 +34,7 @@ final readonly class CreateBackgroundProcessHandler extends CommandHandler
             throw $refusal;
         }
 
-        $process = Process::createInBackground($actor, $run->id, $data);
+        $process = Process::createInBackground($actor, $run, $data);
 
         yield new StartProcessCommand($process->id);
 

@@ -12,10 +12,10 @@ final readonly class FolderRemover
     /**
      * The text without the folders, the longest first: a path inside one loses it, and the folder itself becomes a dot.
      *
-     * @param  list<string>  $folders
+     * @param  iterable<string>  $folders  the folders, such as a list or an option of one
      * @return string
      */
-    public static function remove(string $text, array $folders): string
+    public static function remove(string $text, iterable $folders): string
     {
         $names = self::longestFirst($folders);
 
@@ -25,12 +25,12 @@ final readonly class FolderRemover
     /**
      * The names of the folders without their last slash, the longest first; a blank one names no folder.
      *
-     * @param  list<string>  $folders
+     * @param  iterable<string>  $folders
      * @return list<string>
      */
-    private static function longestFirst(array $folders): array
+    private static function longestFirst(iterable $folders): array
     {
-        $names = array_map(static fn (string $folder): string => rtrim($folder, '/'), $folders);
+        $names = array_map(static fn (string $folder): string => rtrim($folder, '/'), [...$folders]);
         $named = array_filter($names, static fn (string $name): bool => $name !== '');
 
         usort($named, static fn (string $first, string $second): int => strlen($second) <=> strlen($first));

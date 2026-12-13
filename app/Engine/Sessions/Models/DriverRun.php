@@ -173,6 +173,7 @@ final class DriverRun extends RootModel
             $call->toolSummary,
             $call->toolUseId(),
             $call->responseText(),
+            $this->working_folder,
         ));
 
         return $hookCall;
@@ -395,6 +396,7 @@ final class DriverRun extends RootModel
                 'input' => $toolUse->input,
                 'output' => $finish->map(static fn (HookToolUse $finished): string => $finished->output),
                 'printed' => $finish->flatMap(static fn (HookToolUse $finished): Option => $finished->printed),
+                'workingFolder' => $this->working_folder,
             ]);
         }
 

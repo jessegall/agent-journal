@@ -9,8 +9,8 @@ use App\Engine\States\Enums\HookType;
 use PhpOption\Option;
 
 /**
- * A running program called one of its hooks: the run, its actor, the record it works for, the hook, its tool and the
- * shell command when the tool is the shell.
+ * A running program called one of its hooks: the run, its actor, the record it works for, the hook, its tool, the
+ * shell command when the tool is the shell, and the folder the run works in.
  */
 final readonly class HookCalled implements DriverRunEvent
 {
@@ -19,6 +19,7 @@ final readonly class HookCalled implements DriverRunEvent
      * @param  Option<string>  $detail  the few words of the tool's input that say what the call does
      * @param  Option<string>  $toolUseId  the id of the tool call, for any tool
      * @param  Option<string>  $response  the text the tool answered with, once it answered
+     * @param  Option<string>  $workingFolder  the folder the run works in, when it is known
      */
     public function __construct(
         public string $runId,
@@ -30,6 +31,7 @@ final readonly class HookCalled implements DriverRunEvent
         public Option $detail,
         public Option $toolUseId,
         public Option $response,
+        public Option $workingFolder,
     ) {}
 
     /**

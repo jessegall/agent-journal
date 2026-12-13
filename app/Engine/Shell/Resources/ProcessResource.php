@@ -24,6 +24,7 @@ final class ProcessResource extends JournalResource
      * @param  Option<string>  $output
      * @param  Option<string>  $name  none for a command of a shell line
      * @param  Option<int>  $exitCode  none while it runs, and for a command of a shell line
+     * @param  Option<string>  $workingFolder  the folder its run worked in, when it is known
      */
     public function __construct(
         #[Ulid]
@@ -40,6 +41,8 @@ final class ProcessResource extends JournalResource
         public readonly Option $name,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $exitCode,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $workingFolder,
     ) {}
 
     /**
