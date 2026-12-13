@@ -11,6 +11,8 @@ use Domain\Scripts\Http\Pages\ScriptCompilationPage;
 use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\ScriptsApi;
 use Inertia\Testing\AssertableInertia;
+use Override;
+use Tests\Engine\Fixtures\EchoWordsDomain;
 
 #[Tests(ScriptCompilationPage::class)]
 final class ScriptCompilationPageTest extends EngineTestCase
@@ -28,6 +30,16 @@ final class ScriptCompilationPageTest extends EngineTestCase
             ->where('script.source', "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n")
             ->where('vocabulary.keywords.0', 'ON')
             ->where('vocabulary.hooks.1', 'PromptSubmitted'));
+    }
+
+    public function test_the_editor_offers_the_words_every_enabled_domain_adds(): void
+    {
+        $script = $this->script();
+        $keywords = $this->get("/scripts/{$script->id}")->inertiaProps('vocabulary.keywords');
+
+        $this->assertContains('ECHO', $keywords);
+        $this->assertContains('ELSE', $keywords);
+        $this->assertNotContains('RUN', $keywords);
     }
 
     public function test_the_page_sends_the_flow_of_the_compiled_script(): void
@@ -79,6 +91,9 @@ final class ScriptCompilationPageTest extends EngineTestCase
         $this->get('/scripts/01JABCDEFGHJKMNPQRSTVWXYZ0')->assertNotFound();
     }
 
+    /**
+     * @return ScriptResource
+     */
     private function script(): ScriptResource
     {
         $this->actor();
@@ -87,5 +102,16 @@ final class ScriptCompilationPageTest extends EngineTestCase
             'name' => 'Review',
             'source' => "ON PromptSubmitted\n  YIELD \"Read the diff.\"\nEND\n",
         ]));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function extraDomains(): array
+    {
+        return [
+            EchoWordsDomain::class,
+        ];
     }
 }

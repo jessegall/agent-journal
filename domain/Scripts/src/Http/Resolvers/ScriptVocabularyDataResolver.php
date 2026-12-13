@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Resolvers;
 
+use App\Engine\Scripting\ScriptRegistry;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Scripts\Data\ScriptVocabularyData;
 use Override;
@@ -15,12 +16,14 @@ use Override;
  */
 final readonly class ScriptVocabularyDataResolver implements PageResolver
 {
+    public function __construct(private ScriptRegistry $registry) {}
+
     /**
      * The language as the parser reads it.
      */
     #[Override]
     public function resolve(): ScriptVocabularyData
     {
-        return ScriptVocabularyData::ofLanguage();
+        return ScriptVocabularyData::ofLanguage($this->registry);
     }
 }

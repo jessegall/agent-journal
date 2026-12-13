@@ -40,6 +40,6 @@ final readonly class EchoKeyword implements ScriptKeyword
     #[Override]
     public function help(): string
     {
-        return 'test';
+        return 'ECHO "text" gives its text back.';
     }
 }

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Scripting\Contracts\ScriptKeyword;
+use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\States\Enums\HookType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -16,18 +18,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ScriptVocabularyData extends JournalData
 {
     /**
-     * The statements and parts of a handler the parser reads.
+     * The words of a handler the parser reads before its statements.
      */
-    private const array KEYWORDS = [
+    private const array HANDLER_WORDS = [
         'ON',
         'EVENT',
-        'IF',
-        'ELSE',
-        'END',
-        'YIELD',
         'STOP',
-        'REQUIRE',
-        'DISPATCH',
+        'END',
     ];
 
     /**
@@ -40,13 +37,30 @@ final class ScriptVocabularyData extends JournalData
     ) {}
 
     /**
-     * The language as the parser reads it today.
+     * The language as the parser reads it, with the words the enabled domains add.
      */
-    public static function ofLanguage(): self
+    public static function ofLanguage(ScriptRegistry $registry): self
     {
         $hooks = array_map(self::nameOf(...), HookType::cases());
+        $keywordWords = array_map(self::wordsOf(...), $registry->keywords());
+        $words = array_merge(self::HANDLER_WORDS, ...$keywordWords);
+        $distinctWords = array_unique($words);
+        $keywords = array_values($distinctWords);
 
-        return self::from(['keywords' => self::KEYWORDS, 'hooks' => $hooks]);
+        return self::from(['keywords' => $keywords, 'hooks' => $hooks]);
+    }
+
+    /**
+     * The words of a keyword and those its syntax adds.
+     *
+     * @return list<string>
+     */
+    private static function wordsOf(ScriptKeyword $keyword): array
+    {
+        return [
+            $keyword::words(),
+            ...$keyword->syntax()->addedWords(),
+        ];
     }
 
     /**

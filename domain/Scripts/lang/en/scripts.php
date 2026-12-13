@@ -5,10 +5,10 @@ declare(strict_types=1);
 return [
     // ----------[ Keywords ]----------
 
-    'keywords.if_keyword.help' => 'Runs the statements below it when its condition holds, and those after ELSE when it does not.',
-    'keywords.yield_keyword.help' => 'Gives the agent a text to read.',
-    'keywords.require_keyword.help' => 'Refuses what the hook asks for unless its condition holds.',
-    'keywords.dispatch_keyword.help' => 'Runs a command as the agent, with its named values.',
+    'keywords.if_keyword.help' => 'IF condition, ELSE, END runs the statements below it when the condition holds, and those after ELSE when it does not. They nest four deep.',
+    'keywords.yield_keyword.help' => 'YIELD "text" gives the agent a line to read. At a stop it goes on with that line.',
+    'keywords.require_keyword.help' => 'REQUIRE condition ends the handler there when the condition does not hold.',
+    'keywords.dispatch_keyword.help' => 'DISPATCH Command(name: value, other: value) runs a command of the journal.',
 
     // ----------[ Language ]----------
 
@@ -31,7 +31,7 @@ return [
     'language.grammar.parsers.operand.literal.refuse' => ':token is not a value or a field.',
     'language.grammar.parsers.operand.parse.refuse' => 'Expected a value or a field.',
     'language.grammar.parsers.statement.parse.refuse' => 'Expected a statement.',
-    'language.guide.text' => "A script holds one or more handlers. A handler starts with ON and ends with END:\n\nON PromptSubmitted\n  IF hook.prompt.text == \"deploy\"\n    YIELD \"Read the rollout checklist first.\"\n  ELSE\n    YIELD \"Say what you are about to change.\"\n  END\nEND\n\nTriggers: a hook by its name, ON EVENT and the class of an event, or NativeHookObserved for every hook.\n\nStatements, one to a line:\n- YIELD \"text\" gives the agent a line to read. At a stop it goes on with that line.\n- IF condition, ELSE, END. They nest four deep.\n- REQUIRE condition ends the handler there when the condition does not hold.\n- DISPATCH Command(name: value, other: value) runs a command of the journal.\n\nConditions: == and != compare two values. AND, OR, NOT and parentheses join them. A field alone holds when it has a\nvalue. There is no operator for a part of a text.\n\nFields of a hook: hook.event, hook.tool, hook.prompt.text, hook.shell.command, hook.stop.closingWords and\nhook.stop.isAfterRefusedStop. Fields of an event: event. and the name of one of its values.\n\nA text stands in double quotes. A line that starts with # is a note.\n\nHooks: :hooks.",
+    'language.guide.text' => "A script holds one or more handlers. A handler starts with ON and ends with END:\n\nON PromptSubmitted\n  IF hook.prompt.text == \"deploy\"\n    YIELD \"Read the rollout checklist first.\"\n  ELSE\n    YIELD \"Say what you are about to change.\"\n  END\nEND\n\nTriggers: a hook by its name, ON EVENT and the class of an event, or NativeHookObserved for every hook.\n\nStatements, one to a line:\n:statements\n\nConditions: == and != compare two values. AND, OR, NOT and parentheses join them. A field alone holds when it has a\nvalue. There is no operator for a part of a text.\n\nFields of a hook: hook.event, hook.tool, hook.prompt.text, hook.shell.command, hook.stop.closingWords and\nhook.stop.isAfterRefusedStop. Fields of an event: event. and the name of one of its values.\n\nA text stands in double quotes. A line that starts with # is a note.\n\nHooks: :hooks.",
     'language.syntax_error' => 'Line :script_line: :reason',
     'language.validator.command.refuse' => 'No command :class exists.',
     'language.validator.event.refuse' => 'No event :class exists.',

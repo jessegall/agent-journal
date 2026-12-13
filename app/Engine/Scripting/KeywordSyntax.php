@@ -99,6 +99,31 @@ final readonly class KeywordSyntax
     }
 
     /**
+     * The words the syntax adds after the keyword's own: END for a block, ELSE for a block that may hold it.
+     *
+     * @return list<string>
+     */
+    public function addedWords(): array
+    {
+        if (! $this->isBlock) {
+            return [];
+        }
+
+        $hasElse = array_any($this->pieces, static fn (SyntaxPiece $piece): bool => $piece->type === SyntaxPieceType::Else);
+
+        if (! $hasElse) {
+            return [
+                'END',
+            ];
+        }
+
+        return [
+            'END',
+            'ELSE',
+        ];
+    }
+
+    /**
      * The syntax with one more piece at its end.
      */
     private function with(SyntaxPieceType $type, string $name): self
