@@ -111,6 +111,7 @@ final readonly class AuthenticatedActorValidator extends CodeValidator
      * Whether one of the names ends in the class name.
      *
      * @param  array<Name>  $names
+     * @return bool
      */
     private static function names(array $names, string $className): bool
     {

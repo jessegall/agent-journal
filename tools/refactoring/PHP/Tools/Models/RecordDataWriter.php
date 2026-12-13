@@ -280,6 +280,7 @@ final class RecordDataWriter extends RefactorTool
      * Whether a moved method holds a closure that uses $this, which the moved body could no longer reach.
      *
      * @param  list<ClassMethod>  $methods
+     * @return bool
      */
     private static function hasClosureOverObject(array $methods): bool
     {
@@ -298,6 +299,7 @@ final class RecordDataWriter extends RefactorTool
      * Whether the moved methods already use the local a clash with the model's variable would be renamed to.
      *
      * @param  list<ClassMethod>  $methods
+     * @return bool
      */
     private static function isLocalTaken(array $methods, string $renamed, string $variable): bool
     {
@@ -428,6 +430,7 @@ final class RecordDataWriter extends RefactorTool
      * Adds the members to the Data class, writing the class first when it does not exist.
      *
      * @param  list<Stmt>  $members
+     * @return TreeFile
      */
     private function writeDataClass(CodebaseTree $tree, string $folder, RecordDataContext $context, string $short, array $members): TreeFile
     {

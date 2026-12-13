@@ -10,6 +10,7 @@ export type ScriptActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
+readonly delete: PageActionData | null,
 };
 export type ScriptCompilationData = {
 readonly problems: ScriptProblemData[],

@@ -29,6 +29,7 @@ class RecordActionsData extends JournalData
         public readonly array $primaryActions = [],
         #[DataCollectionOf(CreationFormData::class)]
         public readonly array $forms = [],
+        public readonly PageActionData|null $delete = null,
     ) {}
 
     /**
@@ -68,14 +69,14 @@ class RecordActionsData extends JournalData
     }
 
     /**
-     * The actions with the record's delete at their end, which asks its question first.
+     * The actions with the record's delete, kept apart so whatever draws them draws it last; it asks its question first.
      *
      * @param  class-string<Command>  $command
      * @return static
      */
     public function withDelete(string $command, string $recordId, string $question, string $notice): static
     {
-        return $this->withAction(PageActionData::deleteThrough($command, $recordId, $question, $notice));
+        return clone ($this, ['delete' => PageActionData::deleteThrough($command, $recordId, $question, $notice)]);
     }
 
     /**

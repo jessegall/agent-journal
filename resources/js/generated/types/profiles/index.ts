@@ -23,6 +23,7 @@ export type ProfileActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
+readonly delete: PageActionData | null,
 };
 export type ProfileListItemData = {
 readonly key: string,

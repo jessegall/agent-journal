@@ -132,6 +132,7 @@ final class LineWrapperTest extends EngineTestCase
      * Runs the wrapper script with the folder's curl, origin file and a token.
      *
      * @param  list<string>  $arguments
+     * @return ProcessResult
      */
     private function runScript(string $folder, array $arguments): ProcessResult
     {

@@ -108,6 +108,7 @@ final readonly class MoveClassesStep implements RefactorStep
      * one it has.
      *
      * @param  array<string, string>  $moves
+     * @return string
      */
     private static function namespaceAfterMoves(TreeFile $file, array $moves): string
     {

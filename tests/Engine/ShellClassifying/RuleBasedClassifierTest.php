@@ -364,6 +364,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
      * Whether a case reads as a complete line.
      *
      * @param  array<string, mixed>  $case
+     * @return bool
      */
     private function isComplete(array $case): bool
     {

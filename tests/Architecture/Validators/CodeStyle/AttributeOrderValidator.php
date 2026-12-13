@@ -142,6 +142,7 @@ final readonly class AttributeOrderValidator extends CodeValidator
      * The run's text with its groups shortest first and the line breaks between them kept.
      *
      * @param  list<AttributeGroup>  $run
+     * @return string
      */
     private static function orderedTextOf(array $run, string $code): string
     {

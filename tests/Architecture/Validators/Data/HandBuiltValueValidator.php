@@ -194,6 +194,7 @@ final readonly class HandBuiltValueValidator extends CodeValidator
      * Whether the class stands on a value class base, through its parents.
      *
      * @param  array<string, string>  $parents
+     * @return bool
      */
     public static function isValueClass(string $name, array $parents): bool
     {
@@ -233,6 +234,7 @@ final readonly class HandBuiltValueValidator extends CodeValidator
      * Whether the attribute groups hold an attribute that transforms a value on its way in.
      *
      * @param  array<Node\AttributeGroup>  $groups
+     * @return bool
      */
     private static function holdsAny(array $groups): bool
     {

@@ -167,6 +167,7 @@ final class DataBuilderWriter extends CodeGenerator
      * The type as code, its class names short and imported.
      *
      * @param  list<string>  $imports
+     * @return string
      */
     private static function typeCode(Node|null $type, array &$imports): string
     {
@@ -204,6 +205,7 @@ final class DataBuilderWriter extends CodeGenerator
      * The setter of one value, with its doc comment type when the constructor states one.
      *
      * @param  list<string>  $imports
+     * @return string
      */
     private static function setterCode(string $name, string $type, string|null $documentType, TreeFile $file, array &$imports): string
     {
@@ -260,6 +262,7 @@ final class DataBuilderWriter extends CodeGenerator
      * @param  list<string>  $imports
      * @param  list<string>  $setters
      * @param  list<string>  $required
+     * @return string
      */
     private static function buildingCode(string $namespace, string $short, array $imports, array $setters, array $required): string
     {
@@ -284,6 +287,7 @@ final class DataBuilderWriter extends CodeGenerator
      * The use lines of the imports outside the namespace, each once and in order.
      *
      * @param  list<string>  $imports
+     * @return string
      */
     private static function importLines(string $namespace, array $imports): string
     {

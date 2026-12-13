@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Menus\Data;
+
+use App\Engine\Data\JournalData;
+use App\Http\Data\PageActionData;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * Items of a menu that belong together, drawn between lines.
+ */
+#[TypeScript]
+final class MenuGroupData extends JournalData
+{
+    public const string DELETE = 'delete';
+
+    /**
+     * @param  list<MenuItemData>  $items
+     */
+    public function __construct(
+        public readonly string $key,
+        #[DataCollectionOf(MenuItemData::class)]
+        public readonly array $items,
+    ) {}
+
+    /**
+     * A group of the items.
+     *
+     * @param  list<MenuItemData>  $items
+     * @return self
+     */
+    public static function items(string $key, array $items): self
+    {
+        return new self($key, $items);
+    }
+
+    /**
+     * A group of the page's actions.
+     *
+     * @param  list<PageActionData>  $actions
+     * @return self
+     */
+    public static function ofActions(string $key, array $actions): self
+    {
+        $items = MenuItemData::collect($actions);
+
+        return new self($key, array_values($items));
+    }
+
+    /**
+     * The group of the record's delete; empty for a record that has none.
+     */
+    public static function ofDelete(PageActionData|null $delete = null): self
+    {
+        $deletes = array_filter([$delete]);
+
+        $items = MenuItemData::collect($deletes);
+
+        return new self(self::DELETE, array_values($items));
+    }
+}

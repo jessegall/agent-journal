@@ -71,6 +71,7 @@ final class JournalReferenceRemover extends RefactorTool
      * The bracket without its references, or nothing when only references were in it.
      *
      * @param  array<int, string>  $match
+     * @return string
      */
     private static function bracketWithoutReferences(array $match): string
     {

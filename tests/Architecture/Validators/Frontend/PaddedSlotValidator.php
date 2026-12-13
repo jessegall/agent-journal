@@ -144,6 +144,7 @@ final readonly class PaddedSlotValidator extends CodeValidator
      * bar, which may have padding.
      *
      * @param  list<array{name: string, attributes: string}>  $elements
+     * @return string
      */
     private static function paddingAround(array $elements): string
     {
@@ -161,6 +162,7 @@ final readonly class PaddedSlotValidator extends CodeValidator
      * Whether the element holds a label or rows of its own.
      *
      * @param  array{name: string, attributes: string}  $element
+     * @return bool
      */
     private static function isLabelled(array $element): bool
     {

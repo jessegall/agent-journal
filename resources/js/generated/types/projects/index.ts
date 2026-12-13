@@ -53,6 +53,7 @@ export type ProjectActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
+readonly delete: PageActionData | null,
 };
 export type ProjectLinkResource = {
 readonly id: string,

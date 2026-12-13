@@ -77,6 +77,7 @@ final class LocalArgumentNamer
      * $loginSource and $sessionsSource).
      *
      * @param  list<string>  $group  every local filling a parameter of that name
+     * @return string
      */
     private static function sharedNameOf(string $local, string $parameter, array $group): string
     {

@@ -96,6 +96,7 @@ class RecordReaderData extends JournalData
             'secondaryActions' => [
                 ...$this->secondaryActions,
                 ...$actions->actions,
+                ...array_filter([$actions->delete]),
             ],
             'forms' => [
                 ...$actions->forms,

@@ -204,6 +204,10 @@ readonly cpuPercent: number | null,
 readonly memoryBytes: number,
 readonly memoryLimitBytes: number,
 };
+export type CopyTextMenuActionData = {
+readonly text: string,
+type: string,
+};
 export type CreateAccountData = {
 readonly provider: string,
 readonly label: string,
@@ -583,6 +587,29 @@ export type MachineCapacityData = {
 readonly cores: number,
 readonly memoryBytes: number,
 };
+export type MenuActionData = {
+type: string,
+};
+export type MenuData = {
+readonly key: string,
+readonly subject: string,
+readonly groups: MenuGroupData[],
+readonly forms: CreationFormData[],
+};
+export type MenuGroupData = {
+readonly key: string,
+readonly items: MenuItemData[],
+};
+export type MenuItemData = {
+readonly key: string,
+readonly label: string,
+readonly icon: Icon | null,
+readonly action: MenuActionData | null,
+readonly items: MenuItemData[],
+readonly disabledReason: string | null,
+readonly dangerous: boolean,
+readonly shortcut: string | null,
+};
 export type Mount = {
 readonly type: MountType,
 readonly source: string,
@@ -658,6 +685,9 @@ readonly only: string[],
 readonly method: PageActionMethod,
 readonly confirm: string | null,
 readonly isDownload: boolean,
+readonly isDangerous: boolean,
+readonly disabledReason: string | null,
+key: string | null,
 };
 export type PageActionMethod = 'get' | 'post';
 export type PageActionSetData = {
@@ -677,6 +707,10 @@ export type PageLinkData = {
 readonly label: string,
 readonly href: string,
 readonly isCurrent: boolean,
+};
+export type PageMenuActionData = {
+readonly page: PageActionData,
+type: string,
 };
 export type PageMenuData = {
 readonly label: string,
@@ -749,6 +783,7 @@ export type RecordActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
+readonly delete: PageActionData | null,
 };
 export type RecordCardData = {
 readonly label: string,

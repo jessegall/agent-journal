@@ -78,6 +78,9 @@ describe("ListPageLayout", () => {
                             method: "get" as const,
                             confirm: null,
                             isDownload: false,
+                            isDangerous: false,
+                            disabledReason: null,
+                            key: null,
                         },
                     ],
                     isDrafted: false,
@@ -86,6 +89,9 @@ describe("ListPageLayout", () => {
                     method: "get" as const,
                     confirm: null,
                     isDownload: false,
+                    isDangerous: false,
+                    disabledReason: null,
+                    key: null,
                 },
                 secondary: [],
                 menu: {
@@ -103,6 +109,9 @@ describe("ListPageLayout", () => {
                             method: "get" as const,
                             confirm: null,
                             isDownload: false,
+                            isDangerous: false,
+                            disabledReason: null,
+                            key: null,
                         },
                     ],
                 },
@@ -149,6 +158,9 @@ describe("ListPageLayout", () => {
             method: "get" as const,
             confirm: null,
             isDownload: false,
+            isDangerous: false,
+            disabledReason: null,
+            key: null,
         };
         const primary = {
             label: "Add agent",
@@ -162,6 +174,9 @@ describe("ListPageLayout", () => {
             method: "get" as const,
             confirm: null,
             isDownload: false,
+            isDangerous: false,
+            disabledReason: null,
+            key: null,
         };
         const actions = { primary, secondary: [] };
         const filters = [{ label: "Mine", href: "/agents?filter=mine", isCurrent: true }];
@@ -220,6 +235,9 @@ describe("ListPageLayout", () => {
             method: "get" as const,
             confirm: null,
             isDownload: false,
+            isDangerous: false,
+            disabledReason: null,
+            key: null,
         };
         const actions = { primary, secondary: [] };
         const view = mount(ListPage, { props: listPageLayout({ ...notices, actions, isBlank: true }) });
@@ -270,6 +288,9 @@ describe("ListPageLayout", () => {
             method: "get" as const,
             confirm: null,
             isDownload: false,
+            isDangerous: false,
+            disabledReason: null,
+            key: null,
         };
         const form: CreationFormData = {
             dialog: "notes.create",

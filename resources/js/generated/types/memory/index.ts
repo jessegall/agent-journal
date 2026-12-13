@@ -7,6 +7,7 @@ export type MemoryActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
+readonly delete: PageActionData | null,
 };
 export type MemoryIndexPage = {
 results?: ListResultsData,

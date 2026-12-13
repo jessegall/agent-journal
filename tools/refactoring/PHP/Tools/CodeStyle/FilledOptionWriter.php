@@ -233,6 +233,7 @@ final class FilledOptionWriter extends RefactorTool
      * The argument that fills the parameter: the one named for it, or the one in its place.
      *
      * @param  list<Arg>  $arguments
+     * @return Arg|null
      */
     private static function argumentAt(array $arguments, int $position, string $name): Arg|null
     {

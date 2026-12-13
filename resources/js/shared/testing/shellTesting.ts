@@ -44,5 +44,8 @@ export const shell: ShellData = {
         method: "get",
         confirm: null,
         isDownload: false,
+        isDangerous: false,
+        disabledReason: null,
+        key: null,
     },
 };

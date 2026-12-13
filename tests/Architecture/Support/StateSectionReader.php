@@ -83,6 +83,8 @@ final class StateSectionReader
      * The source with the state's methods in their sections, each section under its divider; a member below the first
      * method is refused, since it cannot move with the methods.
      *
+     * @return string
+     *
      * @throws RuntimeException
      */
     public static function sorted(string $source, Class_ $class): string

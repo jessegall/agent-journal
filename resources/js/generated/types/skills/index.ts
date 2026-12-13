@@ -9,6 +9,7 @@ export type SkillActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
+readonly delete: PageActionData | null,
 };
 export type SkillListItemData = {
 readonly key: string,

@@ -10,6 +10,7 @@ export type QuestionActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
+readonly delete: PageActionData | null,
 };
 export type QuestionCardData = {
 readonly context: string,

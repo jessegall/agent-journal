@@ -86,6 +86,7 @@ final readonly class HookAttributeValidator extends CodeValidator
      * The fault of one unmarked handler.
      *
      * @param  array{0: ClassMethod, 1: string}  $handler
+     * @return string
      */
     private static function unmarkedFaultOf(array $handler): string
     {
@@ -98,6 +99,7 @@ final readonly class HookAttributeValidator extends CodeValidator
      * The fault of one handler not named for the hook type it is marked with.
      *
      * @param  array{0: ClassMethod, 1: string}  $handler
+     * @return string
      */
     private static function misnamedFaultOf(array $handler): string
     {

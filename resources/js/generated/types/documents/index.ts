@@ -9,6 +9,7 @@ export type DocumentActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
+readonly delete: PageActionData | null,
 };
 export type DocumentListItemData = {
 readonly key: string,

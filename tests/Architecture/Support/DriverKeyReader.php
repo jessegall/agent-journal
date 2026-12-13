@@ -65,6 +65,7 @@ final class DriverKeyReader
      * Whether the text is a driver's key or a piece one is built from, such as '.terminal' or 'claude.'.
      *
      * @param  list<string>  $keys
+     * @return bool
      */
     public static function isKeyPiece(string $text, array $keys): bool
     {
@@ -104,6 +105,7 @@ final class DriverKeyReader
      * Whether the string lies inside one of the methods.
      *
      * @param  list<ClassMethod>  $methods
+     * @return bool
      */
     private static function isInside(String_ $string, array $methods): bool
     {

@@ -12,6 +12,7 @@ export type InboxActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
+readonly delete: PageActionData | null,
 };
 export type InboxListItemData = {
 readonly key: string,

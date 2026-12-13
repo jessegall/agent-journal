@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Menus\Data;
+
+use App\Engine\Data\JournalData;
+use App\Http\Data\CreationFormData;
+use App\Http\Data\PageActionData;
+use App\Http\Menus\Exceptions\MenuRefused;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A menu the server fills: its key, what it is about, its groups in order, and the forms its items open.
+ */
+#[TypeScript]
+final class MenuData extends JournalData
+{
+    /**
+     * @param  list<MenuGroupData>  $groups
+     * @param  list<CreationFormData>  $forms
+     */
+    public function __construct(
+        public readonly string $key,
+        public readonly string $subject,
+        #[DataCollectionOf(MenuGroupData::class)]
+        public readonly array $groups,
+        #[DataCollectionOf(CreationFormData::class)]
+        public readonly array $forms = [],
+    ) {}
+
+    /**
+     * A menu about the subject with its groups and forms.
+     *
+     * @param  list<MenuGroupData>  $groups
+     * @param  list<CreationFormData>  $forms
+     * @return self
+     */
+    public static function forSubject(string $key, string $subject, array $groups, array $forms = []): self
+    {
+        return new self($key, $subject, $groups, $forms);
+    }
+
+    /**
+     * The same menu under another key and subject.
+     */
+    public function forTarget(string $key, string $subject): self
+    {
+        return clone ($this, ['key' => $key, 'subject' => $subject]);
+    }
+
+    /**
+     * The menu with one more group, before the group of the delete, which stays last.
+     */
+    public function withGroup(MenuGroupData $group): self
+    {
+        return clone ($this, ['groups' => $this->groupsWith($group)]);
+    }
+
+    /**
+     * The menu with a group in front of every other.
+     */
+    public function withFirstGroup(MenuGroupData $group): self
+    {
+        return clone ($this, ['groups' => [$group, ...$this->groups]]);
+    }
+
+    /**
+     * The menu with an item that opens the form, in a group of its own before the delete; two forms of one dialog name are
+     * refused.
+     */
+    public function withForm(string $label, CreationFormData $form): self
+    {
+        foreach ($this->forms as $kept) {
+            $isSecondForm = $kept->dialog === $form->dialog && $kept != $form;
+
+            if ($isSecondForm) {
+                throw MenuRefused::twoForms($form->dialog);
+            }
+        }
+
+        $item = MenuItemData::fromPageActionData(PageActionData::dialog($label, $form->dialog));
+        $menu = $this->withGroup(MenuGroupData::items($form->dialog, [$item]));
+
+        return clone ($menu, ['forms' => [...$this->forms, $form]]);
+    }
+
+    /**
+     * The groups with one more before the group of the delete, which stays last.
+     *
+     * @return list<MenuGroupData>
+     */
+    private function groupsWith(MenuGroupData $group): array
+    {
+        $others = array_filter($this->groups, static fn (MenuGroupData $kept): bool => $kept->key !== MenuGroupData::DELETE);
+        $delete = array_filter($this->groups, static fn (MenuGroupData $kept): bool => $kept->key === MenuGroupData::DELETE);
+
+        return [
+            ...array_values($others),
+            $group,
+            ...array_values($delete),
+        ];
+    }
+}

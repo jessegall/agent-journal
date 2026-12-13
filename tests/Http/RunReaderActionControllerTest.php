@@ -233,8 +233,8 @@ final class RunReaderActionControllerTest extends EngineTestCase
      */
     private function deleteAddressOf(string $taskId): string
     {
-        $actions = Task::query()->findOrFail($taskId)->recordActions()->actions;
+        $delete = Task::query()->findOrFail($taskId)->recordActions()->delete;
 
-        return (string) array_last($actions)?->href;
+        return (string) $delete?->href;
     }
 }

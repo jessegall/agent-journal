@@ -75,6 +75,7 @@ final class CommandIdReadWriter extends RefactorTool
      * Rewrites one handler's id reads, by the property each handle() parameter is bound from.
      *
      * @param  array<string, string>  $properties  the command property, by the handle() parameter it binds
+     * @return bool
      */
     private static function rewriteHandler(Class_ $class, string $command, array $properties): bool
     {

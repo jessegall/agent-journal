@@ -25,6 +25,7 @@ export type PlanActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
+readonly delete: PageActionData | null,
 };
 export type PlanListItemData = {
 readonly key: string,

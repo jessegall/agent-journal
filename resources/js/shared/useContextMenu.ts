@@ -36,7 +36,9 @@ export function surfaceOf(event: Event): ContextSurface | null {
 
 /** A record's actions as its menu lists them: the leading ones first. */
 function inMenuOrder(offered: RecordActionsData | undefined): PageActionData[] {
-    return offered === undefined ? [] : [...offered.primaryActions, ...offered.actions];
+    if (offered === undefined) return [];
+
+    return [...offered.primaryActions, ...offered.actions, ...(offered.delete ? [offered.delete] : [])];
 }
 
 /**

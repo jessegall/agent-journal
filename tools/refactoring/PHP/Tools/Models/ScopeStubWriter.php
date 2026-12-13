@@ -164,6 +164,7 @@ final class ScopeStubWriter extends CodeGenerator
      * The text of the stubs file.
      *
      * @param  array<string, string>  $scopes
+     * @return string
      */
     private static function fileOf(array $scopes): string
     {

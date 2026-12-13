@@ -192,6 +192,7 @@ final readonly class OverrideAttributeValidator extends CodeValidator
      * Whether one of the classes or interfaces has the method, its own or inherited, for its subtypes to override.
      *
      * @param  list<string>  $ancestors
+     * @return bool
      */
     private static function isDeclaredByAny(array $ancestors, string $method): bool
     {

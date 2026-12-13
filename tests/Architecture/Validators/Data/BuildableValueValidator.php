@@ -224,6 +224,7 @@ final readonly class BuildableValueValidator extends CodeValidator
      * Whether one of the attribute groups holds an input name mapper.
      *
      * @param  array<Node\AttributeGroup>  $groups
+     * @return bool
      */
     private static function holdsNameMapper(array $groups): bool
     {

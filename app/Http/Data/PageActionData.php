@@ -10,6 +10,7 @@ use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Enums\PageActionMethod;
 use BackedEnum;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -37,7 +38,17 @@ final class PageActionData extends JournalData
         public readonly PageActionMethod $method = PageActionMethod::Get,
         public readonly string|null $confirm = null,
         public readonly bool $isDownload = false,
+        public readonly bool $isDangerous = false,
+        public readonly string|null $disabledReason = null,
     ) {}
+
+    /**
+     * The dialog the action opens, or else its address, by which it is found; never its label.
+     */
+    #[Computed]
+    public string|null $key {
+        get => $this->dialog ?? $this->href;
+    }
 
     /**
      * An action that saves the file at the address, such as a piece as Markdown.
@@ -130,7 +141,15 @@ final class PageActionData extends JournalData
      */
     public static function deleteThrough(string $command, string $recordId, string $confirm, string $notice): self
     {
-        return self::ofCommand(__('core.page_action.delete'), $command, $recordId, ['notice' => $notice])->withConfirm($confirm);
+        return self::ofCommand(__('core.page_action.delete'), $command, $recordId, ['notice' => $notice])->withConfirm($confirm)->asDangerous();
+    }
+
+    /**
+     * The action marked as one that cannot be undone.
+     */
+    public function asDangerous(): self
+    {
+        return clone ($this, ['isDangerous' => true]);
     }
 
     /**

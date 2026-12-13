@@ -3,6 +3,7 @@ export type CommentActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
+readonly delete: PageActionData | null,
 };
 export type CommentListItemData = {
 readonly key: string,
