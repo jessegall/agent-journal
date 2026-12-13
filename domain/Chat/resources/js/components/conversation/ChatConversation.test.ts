@@ -14,7 +14,7 @@ const reload = vi.fn();
 vi.mock("@inertiajs/vue3", () => ({
     InfiniteScroll: { name: "InfiniteScroll", template: "<div><slot /></div>" },
     Link: { template: "<a><slot /></a>" },
-    router: { visit, reload, post, optimistic },
+    router: { visit, reload, post, optimistic, on: () => () => undefined },
     useForm: (data: Record<string, unknown>) => reactive({ ...data, errors: {}, processing: false, submit }),
 }));
 

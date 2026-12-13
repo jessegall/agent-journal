@@ -6,6 +6,7 @@ import FloatingDockCard from "./FloatingDockCard.vue";
 import { useFloatingDockItems } from "../../composables/useFloatingDockItems";
 import type { DockItemData } from "@generated/types/chat";
 import { useMediaMatch } from "@shared/useMediaMatch";
+import { isRevealed } from "@shared/protectedView";
 
 /**
  * The docked cards this tab floats as windows over every page, each with where it comes from and Dock back.
@@ -24,16 +25,14 @@ const windows = ref<Record<string, InstanceType<typeof FloatingDockCard> | null>
 // ----------[ Composables ]----------
 
 const page = usePage<{ floatingDockItems?: DockItemData[] }>();
-const { floating, lastUndocked, dockBack, move } = useFloatingDockItems();
+const { floating, lastUndocked, keepOnly, dockBack, move } = useFloatingDockItems();
 const isPhoneScreen = useMediaMatch(PHONE_SCREEN);
 
 // ----------[ Computed ]----------
 
 const keys = computed(() => floating.value.map((item) => item.key).join(","));
-
-const shownItems = computed(() =>
-    (page.props.floatingDockItems ?? []).filter((item) => keys.value.split(",").includes(item.key)),
-);
+const repliedItems = computed(() => (isRevealed("floatingDockItems") ? (page.props.floatingDockItems ?? []) : []));
+const shownItems = computed(() => repliedItems.value.filter((item) => keys.value.split(",").includes(item.key)));
 
 const visibleItems = computed(() =>
     isPhoneScreen.value ? shownItems.value.filter(isChosen).slice(0, 1) : shownItems.value,
@@ -51,7 +50,13 @@ watch(shownItems, focusUndocked);
 function readItems(named: string): void {
     if (!named) return;
 
-    router.reload({ only: ["floatingDockItems"], headers: { [ITEMS_HEADER]: named } });
+    router.reload({ only: ["floatingDockItems"], headers: { [ITEMS_HEADER]: named }, onSuccess: dropGone });
+}
+
+function dropGone(): void {
+    const replied = (page.props.floatingDockItems ?? []).map((item) => item.key);
+
+    keepOnly(replied);
 }
 
 function isChosen(item: DockItemData): boolean {

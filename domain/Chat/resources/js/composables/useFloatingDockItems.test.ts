@@ -26,4 +26,27 @@ describe("useFloatingDockItems", () => {
 
         expect(reloaded.floating.value.map((item) => item.key)).toEqual(["1", "3", "4", "5", "6"]);
     });
+
+    it("forgets every window when the journal takes the view away, such as on signing out", async () => {
+        const { useFloatingDockItems } = await import("./useFloatingDockItems");
+        const { purge } = await import("@shared/protectedView");
+        const windows = useFloatingDockItems();
+
+        windows.undock("1");
+        purge();
+
+        expect(windows.floating.value).toEqual([]);
+        expect(sessionStorage.getItem("chat.floating-dock-items")).toBe("[]");
+    });
+
+    it("keeps only the windows whose cards are still there", async () => {
+        const { useFloatingDockItems } = await import("./useFloatingDockItems");
+        const windows = useFloatingDockItems();
+
+        windows.undock("1");
+        windows.undock("2");
+        windows.keepOnly(["2"]);
+
+        expect(windows.floating.value.map((item) => item.key)).toEqual(["2"]);
+    });
 });
