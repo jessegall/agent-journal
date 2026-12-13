@@ -245,7 +245,7 @@ final readonly class PageSelectionValidator extends CodeValidator
      * The props every page shares: the app context's and those of each class that gives shared props.
      *
      * @param  array<string, array<string, mixed>>  $classes
-     * @return array<string, array<string, mixed>>
+     * @return array<string, array{isLazy: bool, resolver: string|null, owner: string}>
      */
     private static function sharedPropsOf(array $classes): array
     {
