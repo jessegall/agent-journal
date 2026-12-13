@@ -1,4 +1,8 @@
 import { SetupHeaderData, SetupStepLayoutData, FolderMode, FolderListingData, FolderMatchesData, PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, DialogDraftData, VolumeInspectionData } from '../core';
+export type CheckoutChangesData = {
+readonly checkoutId: string,
+readonly files: string[],
+};
 export type CheckoutStart = {
 readonly commit: string,
 readonly branch: string,
@@ -17,6 +21,9 @@ readonly mode: FolderMode,
 export type CreateProjectData = {
 readonly name: string,
 readonly folder: string,
+};
+export type CreateStorageLockData = {
+readonly holderName: string,
 };
 export type CreateStorageOperationData = {
 readonly type: StorageOperationType,
@@ -79,6 +86,9 @@ readonly href: string,
 readonly body?: PageComponentData,
 readonly contextMenu: string | null,
 };
+export type ProjectChangesData = {
+readonly checkouts: CheckoutChangesData[],
+};
 export type ProjectCheckoutCardData = {
 readonly label: string,
 readonly title: string,
@@ -140,6 +150,7 @@ readonly name: string,
 };
 export type ProjectShowPage = {
 reader?: RecordReaderData,
+changes?: ProjectChangesData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
@@ -210,6 +221,15 @@ readonly freeBytes: number | null,
 readonly totalBytes: number | null,
 readonly note: string,
 readonly identity: string,
+};
+export type StorageLockResource = {
+readonly id: string,
+readonly projectId: string,
+readonly storageId: string,
+readonly actorId: string,
+readonly holderName: string,
+readonly location: string,
+readonly identity: string | null,
 };
 export type StorageOperationResource = {
 readonly id: string,

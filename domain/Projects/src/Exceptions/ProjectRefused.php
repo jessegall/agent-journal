@@ -128,6 +128,14 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
+     * The refusal when the changed files of a checkout could not be read.
+     */
+    public static function changesUnread(): self
+    {
+        return new self('project.changes_unread', __('projects.refused.changes_unread'));
+    }
+
+    /**
      * The refusal of a folder while another actor writes in it, in a folder around it or inside it.
      */
     public static function folderLockedBy(string $holderName): self

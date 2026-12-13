@@ -335,6 +335,7 @@ readonly request: DriverRunHookCallResource,
 readonly input: string,
 readonly output: string | null,
 readonly printed: string | null,
+readonly workingFolder: string | null,
 };
 export type DriverRunType = 'turn' | 'terminal';
 export type EmailSetupPage = {
@@ -732,6 +733,7 @@ readonly path: string,
 export type PageDialogData = {
 readonly name: string,
 readonly component: PageComponentData,
+readonly values: Record<string, string>,
 };
 export type PageLinkData = {
 readonly label: string,
@@ -789,6 +791,7 @@ readonly output: string | null,
 readonly status: ProcessStatus,
 readonly name: string | null,
 readonly exitCode: number | null,
+readonly workingFolder: string | null,
 };
 export type ProcessStatus = 'running' | 'finished' | 'stopped';
 export type ProgramRuleSetData = {
@@ -802,6 +805,7 @@ readonly value: string,
 export type ReaderLineData = {
 readonly text: string,
 readonly note?: string,
+readonly action?: PageActionData,
 };
 export type ReaderSectionData = {
 readonly title: string,
@@ -1104,6 +1108,10 @@ export type WelcomeSetupPage = {
 nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+};
+export type WorkingFolder = {
+readonly path: string,
+readonly mounts: Mount[],
 };
 export type WrappedLine = {
 readonly source: string,

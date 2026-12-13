@@ -9,6 +9,7 @@ use App\Engine\Docker\Dtos\Container;
 use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Docker\Dtos\DockerImage;
 use App\Engine\Docker\Dtos\Mount;
+use Closure;
 use Domain\Projects\Dtos\CheckoutStart;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Illuminate\Support\Str;
@@ -32,6 +33,8 @@ final readonly class CheckoutGitRunner
 
     private const int EXIT_NO_COMMIT = 4;
 
+    private const string CHANGED = 'changed ';
+
     public function __construct(private DockerService $docker) {}
 
     /**
@@ -39,9 +42,7 @@ final readonly class CheckoutGitRunner
      */
     public function read(string $source): CheckoutStart
     {
-        $start = $this->startOf('read', $source, [], []);
-
-        return $this->docker->withTemporaryContainer($start, $this->reportOf(...));
+        return $this->runOn($source, 'read', $this->reportOf(...));
     }
 
     /**
@@ -57,6 +58,31 @@ final readonly class CheckoutGitRunner
         $start = $this->startOf('copy', $source, $mounts, ['BRANCH' => $branch]);
 
         return $this->docker->withTemporaryContainer($start, $this->reportOf(...));
+    }
+
+    /**
+     * The files of the folder or volume that changed since its last commit, new ones included, by their paths in it.
+     *
+     * @return list<string>
+     */
+    public function changedFiles(string $source): array
+    {
+        return $this->runOn($source, 'status', $this->changesOf(...));
+    }
+
+    /**
+     * What the report gives of the script run in the mode on the source alone.
+     *
+     * @template TReport
+     *
+     * @param  Closure(Container): TReport  $report
+     * @return TReport
+     */
+    private function runOn(string $source, string $mode, Closure $report): mixed
+    {
+        $start = $this->startOf($mode, $source, [], []);
+
+        return $this->docker->withTemporaryContainer($start, $report);
     }
 
     /**
@@ -84,6 +110,27 @@ final readonly class CheckoutGitRunner
             ],
             'workingFolder' => '/',
         ]);
+    }
+
+    /**
+     * The changed files the script printed, one per line; a refusal when Git failed.
+     *
+     * @return list<string>
+     */
+    private function changesOf(Container $container): array
+    {
+        $exitCode = $this->docker->waitForExit($container->id, self::SECONDS_LIMIT);
+
+        if ($exitCode !== 0) {
+            throw ProjectRefused::changesUnread();
+        }
+
+        $lines = explode("\n", $this->docker->outputOf($container->id));
+        $changed = array_filter($lines, static fn (string $line): bool => str_starts_with($line, self::CHANGED));
+
+        $files = array_map(static fn (string $line): string => substr($line, strlen(self::CHANGED)), $changed);
+
+        return array_values($files);
     }
 
     /**

@@ -3,6 +3,25 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Agents Reader Addition ]----------
+
+    'agents_reader_addition.not_writing' => 'Not writing',
+    'agents_reader_addition.note' => ':folder :branch · :state',
+    'agents_reader_addition.section' => 'Agents working here',
+    'agents_reader_addition.unknown_agent' => 'An agent',
+    'agents_reader_addition.writing' => 'Writing now',
+
+    // ----------[ Frontend ]----------
+
+    'frontend.checkout.checkout_changes_dialog.close' => 'Close',
+    'frontend.checkout.checkout_changes_dialog.nothing_changed' => 'Nothing changed since the last commit.',
+    'frontend.checkout.checkout_changes_dialog.reading' => 'Reading the changed files',
+    'frontend.checkout.checkout_changes_dialog.title' => 'Changed files',
+
+    // ----------[ Checkout Changes Dialog ]----------
+
+    'checkout_changes_dialog.review' => 'Review',
+
     // ----------[ Checkout Card ]----------
 
     'checkout_card.label' => 'Folder in :name',
@@ -34,6 +53,7 @@ return [
     'refused.folder_busy' => 'Work goes on in this folder now, so it is moved later.',
     'refused.no_volume' => 'This project has no volume to fill yet.',
     'refused.source_unreachable' => 'This project has no folder the agents can reach yet. Connect one, or check its files, then try again.',
+    'refused.changes_unread' => 'The changed files of this folder could not be read. Try again.',
     'refused.folder_locked_by' => ':name writes in this folder now. Ask for a separate copy, or wait until it is done.',
     'refused.older_checkout_result' => 'This result is about an earlier preparation of the folder, so it was left out.',
     'refused.no_git' => 'This folder has no Git repository, so it cannot give a separate copy. Run git init and make a first commit in it, or work in the project folder.',

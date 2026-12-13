@@ -25,6 +25,13 @@ import { pageComponent, UndeclaredDialog } from "./pageComponents";
  * frame declares opens when an action names it.
  */
 
+// ----------[ Types ]----------
+
+type ShownDialog = {
+    component: Component;
+    values: Record<string, string>;
+};
+
 // ----------[ Setup ]----------
 
 const props = defineProps<{
@@ -48,7 +55,7 @@ const FILTERING_ONLY = ["results", "filters"];
 
 // ----------[ State ]----------
 
-const shownDialog = shallowRef<Component | null>(null);
+const shownDialog = shallowRef<ShownDialog | null>(null);
 const searchWords = ref(props.filters.search?.words ?? "");
 
 // ----------[ Composables ]----------
@@ -98,12 +105,12 @@ function closeDialog(): void {
     shownDialog.value = null;
 }
 
-function dialogNamed(name: string | null): Component {
+function dialogNamed(name: string | null): ShownDialog {
     const named = props.frame.dialogs.find((dialog) => dialog.name === name);
 
     if (named === undefined) throw UndeclaredDialog.named(name);
 
-    return pageComponent(named.component);
+    return { component: pageComponent(named.component), values: named.values };
 }
 
 function search(words: string): void {
@@ -183,6 +190,10 @@ function search(words: string): void {
         </ListReaderLayout>
     </template>
     <template v-if="shownDialog">
-        <component :is="shownDialog" v-bind="pageProps" @close="closeDialog" />
+        <component
+            :is="shownDialog.component"
+            v-bind="{ ...pageProps, ...shownDialog.values }"
+            @close="closeDialog"
+        />
     </template>
 </template>

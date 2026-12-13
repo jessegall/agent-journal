@@ -4,24 +4,39 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
+use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
+use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Actors\Data\UpdateActorData;
+use Domain\Projects\Commands\ConfirmProjectCheckout\ConfirmProjectCheckoutCommand;
+use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
+use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
+use Domain\Projects\Data\ConfirmProjectCheckoutData;
+use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Http\Pages\ProjectShowPage;
 use Domain\Projects\Jobs\InspectFolder;
+use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
+use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(ProjectShowPage::class)]
 final class ProjectShowPageTest extends EngineTestCase
 {
+    use SeedsStorage;
+
     public function test_the_project_shows_beside_the_list(): void
     {
         $project = $this->project();
@@ -82,6 +97,62 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.state.label', ProjectLinkStatus::Waiting->label()));
+    }
+
+    public function test_the_agents_working_here_show_their_folder_and_whether_they_write_and_review_reads_their_changes(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $actors = $this->domain(ActorsApi::class);
+        $writer = $actors->findOrFail($actors->create()->id);
+
+        $actors->update($writer->getKey(), UpdateActorData::from(['name' => 'Ada']));
+
+        $checkoutData = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
+        $checkout = $this->asActor($writer, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $checkoutData)));
+        $stored = ProjectCheckout::query()->findOrFail($checkout->id);
+        $confirmData = ConfirmProjectCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
+        $lockData = CreateStorageLockData::from(['holderName' => 'Ada']);
+
+        $this->dispatch(new ConfirmProjectCheckoutCommand($project->id, $stored->id, $stored->operation_id, $stored->generation, $confirmData));
+        $this->dispatch(new CreateStorageLockCommand($project->id, $stored->storage_id, $writer->getKey(), $lockData));
+
+        $docker = $this->agentsDocker();
+
+        $docker->output = "changed src/A.php\nchanged README.md\n";
+
+        $note = __('projects.agents_reader_addition.note', [
+            'folder' => __('projects.checkout_card.mode.project_folder'),
+            'branch' => 'main',
+            'state' => __('projects.agents_reader_addition.writing'),
+        ]);
+
+        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.sections', fn (Collection $sections): bool => $sections->contains(static fn (array $section): bool => $section['title'] === __('projects.agents_reader_addition.section')
+                && $section['lines'][0]['text'] === 'Ada'
+                && $section['lines'][0]['note'] === $note
+                && $section['lines'][0]['action']['dialog'] === "projects.changes.{$stored->id}"))
+            ->where('frame.dialogs.0.name', "projects.changes.{$stored->id}")
+            ->where('frame.dialogs.0.values.checkoutId', $stored->id)
+            ->missing('changes')
+            ->reloadOnly('changes', fn (AssertableInertia $reload) => $reload
+                ->where('changes.checkouts.0.checkoutId', $stored->id)
+                ->where('changes.checkouts.0.files', ['src/A.php', 'README.md'])));
+    }
+
+    public function test_the_checkout_script_lists_the_changed_and_new_files_of_a_folder(): void
+    {
+        $folder = sys_get_temp_dir().'/status-'.Str::random(8);
+
+        File::ensureDirectoryExists($folder);
+        Process::path($folder)->run('git init -q && git -c user.name=t -c user.email=t@t commit -q --allow-empty -m start')->throw();
+        File::put("{$folder}/new.txt", 'a');
+
+        $script = base_path('domain/Projects/resources/checkout/prepare.sh');
+        $result = Process::env(['MODE' => 'status', 'SOURCE' => $folder])->run(['sh', $script])->throw();
+
+        $this->assertSame(['changed', 'new.txt'], explode(' ', trim($result->output())));
     }
 
     private function project(): ProjectResource

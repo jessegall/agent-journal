@@ -120,6 +120,14 @@ final class ProjectActionsData extends RecordActionsData
     }
 
     /**
+     * Reconnect on the folder's line, which opens the form that takes the folder again.
+     */
+    public static function reconnectActionOf(ProjectStorage $storage): PageActionData
+    {
+        return PageActionData::dialog(__('projects.actions.reconnect'), self::RECONNECT_DIALOG.$storage->id);
+    }
+
+    /**
      * The form that takes a folder again, filled with the path it had.
      */
     private static function reconnectFormOf(Project $project, ProjectStorage $storage): CreationFormData

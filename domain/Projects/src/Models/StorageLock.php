@@ -35,6 +35,7 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> onStorage(string $storageId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
@@ -161,6 +162,17 @@ final class StorageLock extends RootModel
     protected function ofActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
+    }
+
+    /**
+     * Keeps the locks on the project's folders.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofProject(Builder $query, string $projectId): void
+    {
+        $query->where('project_id', $projectId);
     }
 
     /**

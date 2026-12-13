@@ -13,4 +13,17 @@ enum ProjectCheckoutStatus: string
     case Ready = 'ready';
     case Failed = 'failed';
     case Ended = 'ended';
+
+    /**
+     * What the checkout's status is called on a card and in the project's reader.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Preparing => __('projects.checkout_card.status.preparing'),
+            self::Ready => __('projects.checkout_card.status.ready'),
+            self::Failed => __('projects.checkout_card.status.failed'),
+            self::Ended => __('projects.checkout_card.status.ended'),
+        };
+    }
 }

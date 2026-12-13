@@ -1,7 +1,34 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
-import ReaderLines from "@components/reader/ReaderLines.vue";
+import { describe, expect, it, vi } from "vitest";
+import type { PageActionData } from "@/generated/types/core";
+import { hosted } from "@shared/testing/pageActionHost";
+
+vi.mock("@inertiajs/vue3", () => ({
+    Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
+    useProp: () => ({ value: { value: null } }),
+    usePage: () => ({ props: {} }),
+    router: { visit: () => undefined, on: () => () => undefined },
+}));
+
+const { default: ReaderLines } = await import("./ReaderLines.vue");
+
+const review: PageActionData = {
+    label: "Review",
+    icon: null,
+    href: null,
+    dialog: "changes",
+    options: [],
+    isDrafted: false,
+    optionsLabel: null,
+    only: [],
+    method: "get",
+    confirm: null,
+    isDownload: false,
+    isDangerous: false,
+    disabledReason: null,
+    key: "changes",
+};
 
 describe("ReaderLines", () => {
     it("draws each line with its note, and a line without one alone", () => {
@@ -10,5 +37,11 @@ describe("ReaderLines", () => {
 
         expect(items[0]?.text()).toBe("Started10:00");
         expect(items[1]?.findAll("span")).toHaveLength(1);
+    });
+
+    it("draws the action of a line as a button beside it", () => {
+        const view = mount(hosted(ReaderLines), { props: { lines: [{ text: "Ada", note: "Writing now", action: review }] } });
+
+        expect(view.get("li button").text()).toBe("Review");
     });
 });

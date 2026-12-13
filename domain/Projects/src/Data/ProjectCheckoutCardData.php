@@ -38,7 +38,7 @@ final class ProjectCheckoutCardData extends RecordCardData
         $project = $checkout->project;
 
         $badge = ReaderStateData::from([
-            'label' => self::statusLabelOf($checkout->status),
+            'label' => $checkout->status->label(),
             'tone' => self::toneOf($checkout->status),
         ]);
 
@@ -51,22 +51,9 @@ final class ProjectCheckoutCardData extends RecordCardData
     }
 
     /**
-     * What the badge says for the checkout's status.
-     */
-    private static function statusLabelOf(ProjectCheckoutStatus $status): string
-    {
-        return match ($status) {
-            ProjectCheckoutStatus::Preparing => __('projects.checkout_card.status.preparing'),
-            ProjectCheckoutStatus::Ready => __('projects.checkout_card.status.ready'),
-            ProjectCheckoutStatus::Failed => __('projects.checkout_card.status.failed'),
-            ProjectCheckoutStatus::Ended => __('projects.checkout_card.status.ended'),
-        };
-    }
-
-    /**
      * The name of the folder the agent chose.
      */
-    private static function modeLabelOf(FolderMode $mode): string
+    public static function modeLabelOf(FolderMode $mode): string
     {
         return match ($mode) {
             FolderMode::ProjectFolder => __('projects.checkout_card.mode.project_folder'),

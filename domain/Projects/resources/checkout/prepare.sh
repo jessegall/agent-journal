@@ -1,11 +1,15 @@
 #!/bin/sh
-# Reads the commit and branch of SOURCE (MODE read), or makes a separate copy of it in COPY on a branch of its own named from
-# BRANCH (MODE copy). Prints "commit <commit>" and "branch <branch>"; exits 3 for a folder without Git, 4 for no commit.
+# Reads the commit and branch of SOURCE (MODE read), makes a separate copy of it in COPY on a branch named from BRANCH (MODE
+# copy), or prints "changed <path>" per changed file of SOURCE (MODE status). Exits 3 for no Git, 4 for no commit.
 set -eu
 
 main() {
     local folder
     case "${MODE:-read}" in
+        status)
+            print_changes "$SOURCE"
+            return 0
+            ;;
         copy)
             require_commit "$SOURCE"
             make_copy
@@ -40,6 +44,14 @@ free_branch() {
         number=$((number + 1))
     done
     printf '%s' "$name"
+}
+
+# One line per changed, staged or new file of the folder, taking no lock; nothing for a folder without Git.
+print_changes() {
+    local line
+    git --no-optional-locks -C "$1" status --porcelain 2>/dev/null | while IFS= read -r line; do
+        echo "changed ${line#???}"
+    done
 }
 
 # The commit and branch of the folder; both empty for a folder without Git or without a commit.

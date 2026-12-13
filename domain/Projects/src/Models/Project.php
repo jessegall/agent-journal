@@ -61,6 +61,8 @@ use PhpOption\Option;
  * @property string $name
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Collection<int, ProjectCheckout> $activeCheckouts
+ * @property-read int|null $active_checkouts_count
  * @property-read Collection<int, ProjectCheckout> $checkouts
  * @property-read int|null $checkouts_count
  * @property-read ProjectStorage|null $folderStorage
@@ -841,6 +843,16 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     public function checkouts(): HasMany
     {
         return $this->hasMany(ProjectCheckout::class, 'project_id');
+    }
+
+    /**
+     * The checkouts that have not ended, the oldest first: who works in the project now.
+     *
+     * @return HasMany<ProjectCheckout, $this>
+     */
+    public function workingCheckouts(): HasMany
+    {
+        return $this->hasMany(ProjectCheckout::class, 'project_id')->where('status', '<>', ProjectCheckoutStatus::Ended)->oldest();
     }
 
     /**

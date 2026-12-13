@@ -120,7 +120,7 @@ describe("ListPageLayout", () => {
             },
             views: [{ label: "Agents", href: "/agents", isCurrent: true }],
             filters: [{ label: "Mine", href: "/agents?filter=mine", isCurrent: false }],
-            dialogs: [{ name: "agent", component: { owner: null, path: "components/feedback/EmptyState" } }],
+            dialogs: [{ name: "agent", component: { owner: null, path: "components/feedback/EmptyState" }, values: {} }],
             ...notices,
         });
         const view = mount(hosted(ListPage), {

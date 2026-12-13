@@ -35,4 +35,26 @@ final readonly class ActorResolver
 
         return $record;
     }
+
+    /**
+     * The actors of the ids that exist, actor records and users together, in one read of each.
+     *
+     * @param  list<string>  $ids
+     * @return list<Actor>
+     */
+    public function actorsOf(array $ids): array
+    {
+        $class = $this->records->classOf(self::ACTOR_TYPE);
+        $records = $class::query()->findMany($ids);
+        $users = User::query()->findMany($ids);
+        $actors = [];
+
+        foreach ($records->concat($users) as $record) {
+            if ($record instanceof Actor) {
+                $actors[] = $record;
+            }
+        }
+
+        return $actors;
+    }
 }

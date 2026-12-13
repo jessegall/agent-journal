@@ -17,6 +17,7 @@ use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
 use App\Http\Menus\Contracts\MenuAdditionProvider;
 use App\Http\Pages\Contracts\ProjectChoiceSourceProvider;
+use App\Http\Pages\Contracts\ReaderAdditionProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use Domain\Core\Agents\AgentsDomain;
@@ -46,6 +47,7 @@ use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Http\Menus\ProjectCheckoutMenuAddition;
+use Domain\Projects\Http\ProjectAgentsReaderAddition;
 use Domain\Projects\Http\ProjectCard;
 use Domain\Projects\Http\ProjectCheckoutCard;
 use Domain\Projects\Http\Setups\FolderSetupOption;
@@ -66,7 +68,7 @@ use Override;
 /**
  * The Projects domain: a codebase the journal works in: its name and the folder it lives in on the host.
  */
-final readonly class ProjectsDomain implements Domain, MenuAdditionProvider, ProjectChoiceSourceProvider, RecordCardProvider, ScheduledJobProvider, SetupOptionProvider, WorkingFolderSourceProvider
+final readonly class ProjectsDomain implements Domain, MenuAdditionProvider, ProjectChoiceSourceProvider, ReaderAdditionProvider, RecordCardProvider, ScheduledJobProvider, SetupOptionProvider, WorkingFolderSourceProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -200,6 +202,14 @@ final readonly class ProjectsDomain implements Domain, MenuAdditionProvider, Pro
     {
         return [
             FolderSetupOption::class,
+        ];
+    }
+
+    #[Override]
+    public function readerAdditions(): array
+    {
+        return [
+            ProjectAgentsReaderAddition::class,
         ];
     }
 

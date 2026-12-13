@@ -9,7 +9,8 @@ use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One line of a reader's section, such as a record's log line, with an optional note beside it, such as its time.
+ * One line of a reader's section, such as a record's log line, with an optional note beside it, such as its time, and an
+ * optional action on it, such as Review.
  */
 #[TypeScript]
 final class ReaderLineData extends JournalData
@@ -17,5 +18,6 @@ final class ReaderLineData extends JournalData
     public function __construct(
         public readonly string $text,
         public readonly string|Optional $note,
+        public readonly PageActionData|Optional $action = new Optional(),
     ) {}
 }

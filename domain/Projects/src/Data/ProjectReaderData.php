@@ -75,7 +75,8 @@ final class ProjectReaderData extends RecordReaderData
     }
 
     /**
-     * Where the storage is and on which machine, with what the last inspection found of it and of its disk.
+     * Where the storage is and on which machine, with what the last inspection found of it and of its disk, and
+     * Reconnect when it went missing, changed or was refused.
      *
      * @param  Option<ProjectLink>  $link
      * @return ReaderLineData
@@ -88,7 +89,16 @@ final class ProjectReaderData extends RecordReaderData
             'machine' => self::machineNameOf($storage, $link),
         ]);
 
-        return ReaderLineData::from(['text' => $storage->location, 'note' => trim("{$note} {$storage->note}")]);
+        $values = [
+            'text' => $storage->location,
+            'note' => trim("{$note} {$storage->note}"),
+        ];
+
+        if ($storage->status->isReconnectable()) {
+            $values['action'] = ProjectActionsData::reconnectActionOf($storage);
+        }
+
+        return ReaderLineData::from($values);
     }
 
     /**

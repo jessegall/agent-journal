@@ -415,10 +415,6 @@ readonly program: string,
 readonly model: string,
 readonly effort: string,
 };
-export type OfferDockItemData = {
-readonly record: string,
-readonly isWaiting: boolean,
-};
 export type QuoteMessageMenuActionData = {
 readonly messageId: string,
 type: string,

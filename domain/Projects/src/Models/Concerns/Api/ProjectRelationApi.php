@@ -20,6 +20,7 @@ trait ProjectRelationApi
     use ProjectPreparingOperationApi;
     use ProjectVolumeStoragesApi;
     use ProjectCheckoutsApi;
+    use ProjectWorkingCheckoutsApi;
     use ProjectActiveCheckoutsOfApi;
     use ProjectCheckoutsOfOperationApi;
     use ProjectReadySourcesApi;
