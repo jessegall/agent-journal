@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Contracts;
 
+use App\Engine\Drivers\Exceptions\ProgramStartRefused;
 use App\Engine\Drivers\ProgramStartOptions;
 use Carbon\CarbonImmutable;
 use PhpOption\Option;
@@ -35,4 +36,11 @@ interface ProgramLauncher
      * Stops the container the actor's turns run in, so what it left running there ends; nothing when it has none.
      */
     public function stopAgentContainer(string $actorId): void;
+
+    /**
+     * Refuses a start that would replace the actor's container while commands it started there still run.
+     *
+     * @throws ProgramStartRefused naming those commands
+     */
+    public function assertStartable(ProgramStartOptions $start): void;
 }

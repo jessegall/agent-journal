@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Engine\Docker\Contracts\DockerImage;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dtos\ContainerInspection;
 use App\Engine\Docker\Dtos\ContainerStart;
@@ -17,8 +18,11 @@ use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\TerminalConnection;
 use App\Engine\Drivers\Events\AgentContainerStopped;
+use App\Engine\Drivers\Exceptions\ProgramStartRefused;
 use App\Engine\Drivers\ProgramStartOptions;
 use App\Engine\Projects\ScratchVolumeResolver;
+use App\Engine\Shell\ProcessReader;
+use App\Engine\Shell\Resources\ProcessResource;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -85,6 +89,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         private Dispatcher $events,
         private ScratchVolumeResolver $scratchVolumeResolver,
         private ScratchFolderCopier $scratchCopier,
+        private ProcessReader $processes,
         #[Config('journal.accounts.driver_stdio_root')]
         private string $stdioRoot,
         #[Config('journal.docker.journal_address')]
@@ -135,6 +140,20 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function assertStartable(ProgramStartOptions $start): void
+    {
+        $image = $this->images->imageFor($this->providers->of($start->program));
+        $wanted = $this->wantedContainerOf($start, $image);
+        $name = new AgentContainer($start->actorId)->name();
+        $existing = Option::fromValue($this->docker->inspectNamed($name));
+
+        $this->assertReplaceable($start->actorId, $existing, $wanted);
+    }
+
+    /**
      * Starts the program in a terminal in a Docker container and gives the terminal connection to it.
      */
     #[Override]
@@ -159,20 +178,17 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
 
         $this->writeArgv($source, $start);
 
-        $containerStart = ContainerStart::from([
-            'image' => $image->name(),
-            'name' => self::CONTAINER_PREFIX.$startId,
-            'command' => self::TERMINAL_COMMAND,
-            'environment' => $start->environment,
-            'hosts' => [
-                self::JOURNAL_HOST => $this->journalAddress,
-            ],
-            'mounts' => [
-                Mount::from(['source' => $source, 'target' => Mount::DRIVER_STDIO_FOLDER, 'isReadOnly' => false]),
-                ...$this->loginMountsOf($start),
-            ],
-            'workingFolder' => $start->workingFolder,
-        ]);
+        $mounts = [
+            Mount::writable($source, Mount::DRIVER_STDIO_FOLDER),
+            ...$this->loginMountsOf($start),
+        ];
+
+        $name = self::CONTAINER_PREFIX.$startId;
+        $containerStart = $this->journalContainerOf($image, $name, self::TERMINAL_COMMAND, $mounts, $start);
+
+        foreach ($start->environment as $variable => $value) {
+            $containerStart = $containerStart->withEnvironmentEntry($variable, $value);
+        }
 
         $container = $this->docker->startContainer($containerStart);
 
@@ -191,42 +207,15 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
 
         $this->docker->buildImage($image);
 
-        $stdio = Mount::from([
-            'source' => new AgentContainer($start->actorId)->sharedFolderIn($this->stdioRoot),
-            'target' => Mount::DRIVER_STDIO_FOLDER,
-            'isReadOnly' => false,
-        ]);
+        $stdioSource = new AgentContainer($start->actorId)->sharedFolderIn($this->stdioRoot);
 
-        $this->files->ensureDirectoryExists($stdio->source);
+        $this->files->ensureDirectoryExists($stdioSource);
 
-        $this->files->chmod($stdio->source, self::SHARED_FOLDER_MODE);
+        $this->files->chmod($stdioSource, self::SHARED_FOLDER_MODE);
 
         $name = new AgentContainer($start->actorId)->name();
-
-        $scratch = Mount::from([
-            'source' => $this->scratchVolumeResolver->volumeOf($start->actorId),
-            'target' => ScratchFolderCopier::FOLDER,
-            'isReadOnly' => false,
-        ]);
-
-        $wanted = ContainerStart::from([
-            'image' => $image->name(),
-            'name' => $name,
-            'command' => self::IDLE_COMMAND,
-            'hosts' => [
-                self::JOURNAL_HOST => $this->journalAddress,
-            ],
-            'mounts' => [
-                $stdio,
-                ...$this->loginMountsOf($start),
-                $scratch,
-                ...$start->mounts,
-            ],
-            'labels' => [
-                self::IMAGE_LABEL => basename($image->contextFolder()),
-            ],
-            'workingFolder' => $start->workingFolder,
-        ])->withDigestLabel();
+        $wanted = $this->wantedContainerOf($start, $image);
+        $scratch = $this->scratchMountOf($start->actorId);
 
         $existing = Option::fromValue($this->docker->inspectNamed($name));
 
@@ -237,17 +226,113 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
             return $container->id;
         }
 
+        $this->assertReplaceable($start->actorId, $existing, $wanted);
+
         foreach ($existing as $replaced) {
-            $this->packScratchOf($replaced, $scratch, $stdio->source);
+            $this->packScratchOf($replaced, $scratch, $stdioSource);
         }
 
         $this->stopAgentContainer($start->actorId);
 
         $containerId = $this->docker->startContainer($wanted)->id;
 
-        $this->scratchCopier->unpack($containerId, $stdio->source);
+        $this->scratchCopier->unpack($containerId, $stdioSource);
 
         return $containerId;
+    }
+
+    /**
+     * The agent container a start asks for: its image, its folders and the folder it works in, with their digest.
+     */
+    private function wantedContainerOf(ProgramStartOptions $start, DockerImage $image): ContainerStart
+    {
+        $stdioSource = new AgentContainer($start->actorId)->sharedFolderIn($this->stdioRoot);
+        $stdio = Mount::writable($stdioSource, Mount::DRIVER_STDIO_FOLDER);
+
+        $name = new AgentContainer($start->actorId)->name();
+        $scratch = $this->scratchMountOf($start->actorId);
+
+        $mounts = [
+            $stdio,
+            ...$this->loginMountsOf($start),
+            $scratch,
+            ...$start->mounts,
+        ];
+
+        $labels = [
+            self::IMAGE_LABEL => basename($image->contextFolder()),
+        ];
+
+        $container = $this->journalContainerOf($image, $name, self::IDLE_COMMAND, $mounts, $start);
+
+        return $container->withLabels($labels)->withDigestLabel();
+    }
+
+    /**
+     * A container of the agent image that reaches the journal by its host name, with the folders it sees, working in the
+     * start's folder.
+     *
+     * @param  list<string>  $command
+     * @param  list<Mount>  $mounts
+     * @return ContainerStart
+     */
+    private function journalContainerOf(
+        DockerImage $image,
+        string $name,
+        array $command,
+        array $mounts,
+        ProgramStartOptions $start,
+    ): ContainerStart {
+        return ContainerStart::from([
+            'image' => $image->name(),
+            'name' => $name,
+            'command' => $command,
+            'hosts' => [
+                self::JOURNAL_HOST => $this->journalAddress,
+            ],
+            'mounts' => $mounts,
+            'workingFolder' => $start->workingFolder,
+        ]);
+    }
+
+    /**
+     * The actor's scratch volume, where its scratch folder is.
+     */
+    private function scratchMountOf(string $actorId): Mount
+    {
+        $volume = $this->scratchVolumeResolver->volumeOf($actorId);
+
+        return Mount::writable($volume, ScratchFolderCopier::FOLDER);
+    }
+
+    /**
+     * Refuses to replace the actor's running container while commands it started there in the background still run,
+     * so none is cut off; a container that does not run or stays as it is may go on.
+     *
+     * @param  Option<ContainerInspection>  $existing
+     */
+    private function assertReplaceable(string $actorId, Option $existing, ContainerStart $wanted): void
+    {
+        $isReplaced = $existing->filter(static fn (ContainerInspection $found): bool => $found->isRunning()
+            && ! $found->matchesStart($wanted->digest()))->isDefined();
+
+        if (! $isReplaced) {
+            return;
+        }
+
+        $running = $this->processes->runningInBackgroundOf($actorId);
+
+        if ($running !== []) {
+            throw ProgramStartRefused::commandsRunning(array_map(self::commandOf(...), $running));
+        }
+    }
+
+    /**
+     * The name a background command was started under.
+     */
+    private static function commandOf(ProcessResource $process): string
+    {
+        return $process->name->getOrElse($process->command);
     }
 
     /**

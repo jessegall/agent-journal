@@ -98,6 +98,12 @@ final class RecordedProgram implements ProgramLauncher
      * {@inheritDoc}
      */
     #[Override]
+    public function assertStartable(ProgramStartOptions $start): void {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function startTerminal(ProgramStartOptions $start): TerminalConnection
     {
         $entries = $this->nextStartOf($start);

@@ -16,6 +16,7 @@ use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
+use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
 use App\Http\Menus\Contracts\ContextMenuProvider;
 use Domain\Core\Actors\ActorsDomain;
@@ -28,6 +29,7 @@ use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
+use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
 use Domain\Core\Agents\Listeners\ReplyToNewMessage;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
@@ -104,6 +106,9 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
             ],
             AccountEvent::class => [
                 MoveAgentsWithoutAccount::class,
+            ],
+            ProcessFinished::class => [
+                ReplyAfterCommandsEnded::class,
             ],
         ];
     }

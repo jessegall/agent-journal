@@ -10,7 +10,11 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Docker\Enums\MountType;
+use App\Engine\Drivers\Exceptions\ProgramStartRefused;
 use App\Engine\Drivers\ProgramStartOptions;
+use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
+use App\Engine\Shell\Contracts\ProcessLauncher;
+use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\File;
@@ -84,6 +88,31 @@ final class DockerProgramLauncherTest extends EngineTestCase
 
         $this->assertCount(2, $docker->startedContainers);
         $this->assertSame(['container-1'], $docker->removedContainers);
+    }
+
+    public function test_a_turn_in_another_folder_waits_while_a_command_runs_in_the_background_of_the_container(): void
+    {
+        $docker = $this->dockerMock();
+        $actor = $this->actor();
+        $launcher = $this->app->make(DockerProgramLauncher::class);
+        $scratchStart = new ProgramStartOptions($actor->getKey(), 'claude', ['--print'], '/projects/scratch', None::create());
+
+        $launcher->start($scratchStart);
+
+        $this->workInRun($actor, 'box:x');
+        $this->mock(ProcessLauncher::class)->shouldIgnoreMissing()->shouldReceive('canStartFor')->andReturnTrue();
+
+        $processData = CreateBackgroundProcessData::from(['name' => 'server', 'command' => 'npm start']);
+
+        $this->dispatch(new CreateBackgroundProcessCommand($processData));
+
+        $siteStart = new ProgramStartOptions($actor->getKey(), 'claude', ['--print'], '/projects/site', None::create());
+
+        $launcher->assertStartable($scratchStart);
+
+        $this->assertThrows(fn () => $launcher->start($siteStart), ProgramStartRefused::class);
+        $this->assertCount(1, $docker->startedContainers);
+        $this->assertSame([], $docker->removedContainers);
     }
 
     public function test_an_agent_container_names_what_its_image_was_built_from_so_a_changed_image_replaces_it(): void

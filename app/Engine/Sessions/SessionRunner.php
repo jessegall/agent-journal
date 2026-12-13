@@ -6,7 +6,9 @@ namespace App\Engine\Sessions;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
@@ -28,7 +30,25 @@ final readonly class SessionRunner
 {
     private const int TOKEN_LENGTH = 40;
 
-    public function __construct(private DriverRegistry $drivers, private CommandBus $commands) {}
+    public function __construct(
+        private DriverRegistry $drivers,
+        private CommandBus $commands,
+        private ProgramLauncher $launcher,
+        private AccountProviderRegistry $providers,
+    ) {}
+
+    /**
+     * Refuses a turn whose start would cut off what the agent still runs, such as a command in the background of its
+     * container.
+     */
+    public function assertStartable(Actor $agent, SessionSettings $settings): void
+    {
+        foreach ($this->providers->ofAgentDriver($settings->driver) as $provider) {
+            $start = $this->driverStartFor($agent, $settings)->programStart($provider->key(), []);
+
+            $this->launcher->assertStartable($start);
+        }
+    }
 
     /**
      * Sends the agent the prompt and returns its reply, if it gave one, resuming its session on the driver when it has one.

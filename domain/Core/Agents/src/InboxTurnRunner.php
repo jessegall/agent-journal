@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents;
 
 use App\Engine\Actors\ActorResolver;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Projects\WorkingFolderReader;
@@ -33,7 +34,7 @@ final readonly class InboxTurnRunner
 
     /**
      * How the agent runs its turn in the inbox: in the folder it works in, with that folder and its uploads mounted. None
-     * when its folder cannot be used now; the refusal is then written in the inbox as the agent's reply.
+     * when the turn cannot start now; the refusal is then written in the inbox as the agent's reply.
      *
      * @return Option<SessionSettings>
      */
@@ -43,19 +44,14 @@ final readonly class InboxTurnRunner
         $agent = Agent::query()->ofActorIds([$actorId])->firstOrFail();
 
         try {
-            $folder = $this->folders->folderOf($actor);
+            $settings = $this->startableSettingsOf($actor, $agent, $inboxId);
         } catch (DomainRefusal $refusal) {
             $this->reply($inboxId, $refusal->getMessage(), None::create());
 
             return None::create();
         }
 
-        $mounts = [
-            ...$this->uploads->mountsFor($actor),
-            ...$folder->mounts,
-        ];
-
-        return new Some($agent->sessionSettingsFor($inboxId, $folder->path, $mounts));
+        return new Some($settings);
     }
 
     /**
@@ -75,6 +71,26 @@ final readonly class InboxTurnRunner
         foreach ($this->sessions->request($actor, $settings, $prompt) as $text) {
             $this->reply($inboxId, $text, $repliedMessageId);
         }
+    }
+
+    /**
+     * How the agent runs its turn in the inbox, refused when its folder cannot be used now or its start would cut off a
+     * command that still runs.
+     */
+    private function startableSettingsOf(Actor $actor, Agent $agent, string $inboxId): SessionSettings
+    {
+        $folder = $this->folders->folderOf($actor);
+
+        $mounts = [
+            ...$this->uploads->mountsFor($actor),
+            ...$folder->mounts,
+        ];
+
+        $settings = $agent->sessionSettingsFor($inboxId, $folder->path, $mounts);
+
+        $this->sessions->assertStartable($actor, $settings);
+
+        return $settings;
     }
 
     /**
