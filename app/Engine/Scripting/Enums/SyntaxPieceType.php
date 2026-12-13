@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Scripting\Enums;
+
+/**
+ * What one piece after a word of the script language holds.
+ */
+enum SyntaxPieceType: string
+{
+    case Text = 'text';
+    case Condition = 'condition';
+    case Name = 'name';
+    case Arguments = 'arguments';
+    case Else = 'else';
+
+    /**
+     * Whether the piece stands after the statements of a block, as ELSE does, rather than on the word's own line.
+     */
+    public function isAfterBlock(): bool
+    {
+        return $this === self::Else;
+    }
+
+    /**
+     * Whether the piece stands on the word's own line.
+     */
+    public function isOnLine(): bool
+    {
+        return $this !== self::Else;
+    }
+}

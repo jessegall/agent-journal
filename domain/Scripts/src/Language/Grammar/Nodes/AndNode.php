@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Nodes;
 
-use Domain\Scripts\Language\ScriptEvaluation;
+use App\Engine\Scripting\Contracts\ScriptRun;
 use Override;
 
 /**
@@ -13,8 +13,8 @@ use Override;
 final readonly class AndNode extends ConditionGroupNode
 {
     #[Override]
-    public function holds(ScriptEvaluation $evaluation): bool
+    public function holds(ScriptRun $run): bool
     {
-        return array_all($this->conditions, static fn (ConditionNode $node): bool => $node->holds($evaluation));
+        return array_all($this->conditions, static fn (ConditionNode $node): bool => $node->holds($run));
     }
 }

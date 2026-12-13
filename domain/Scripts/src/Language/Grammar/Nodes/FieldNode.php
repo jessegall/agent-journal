@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Nodes;
 
+use App\Engine\Scripting\Contracts\ScriptRun;
+use App\Engine\Scripting\Contracts\ScriptValidation;
 use Domain\Scripts\Language\Lexing\SourcePosition;
-use Domain\Scripts\Language\ScriptEvaluation;
-use Domain\Scripts\Language\ScriptValidator;
 use Override;
 
 /**
@@ -20,14 +20,14 @@ final readonly class FieldNode extends OperandNode
     public function __construct(public array $path, public SourcePosition $position) {}
 
     #[Override]
-    public function valueIn(ScriptEvaluation $evaluation): mixed
+    public function valueIn(ScriptRun $run): mixed
     {
-        return $evaluation->valueAt($this->path);
+        return $run->valueAt($this->path);
     }
 
     #[Override]
-    public function validate(ScriptValidator $validator): void
+    public function validate(ScriptValidation $validation): void
     {
-        $validator->field($this->path, $this->position);
+        $validation->field($this->path, $this->position->line);
     }
 }

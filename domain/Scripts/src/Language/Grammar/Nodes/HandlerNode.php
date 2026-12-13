@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Nodes;
 
+use App\Engine\Scripting\ScriptNode;
 use Domain\Scripts\Language\Lexing\SourcePosition;
 use Domain\Scripts\Language\ScriptValidator;
 
@@ -13,7 +14,7 @@ use Domain\Scripts\Language\ScriptValidator;
 final readonly class HandlerNode implements Node
 {
     /**
-     * @param  list<StatementNode>  $statements
+     * @param  list<ScriptNode>  $statements
      */
     public function __construct(
         public string $trigger,

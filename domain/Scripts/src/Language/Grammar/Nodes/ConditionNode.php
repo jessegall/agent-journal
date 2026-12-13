@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Nodes;
 
-use Domain\Scripts\Language\ScriptEvaluation;
-use Domain\Scripts\Language\ScriptValidator;
+use App\Engine\Scripting\Contracts\ScriptRun;
+use App\Engine\Scripting\Contracts\ScriptValidation;
 
 /**
  * A condition of a script.
@@ -15,10 +15,10 @@ interface ConditionNode
     /**
      * Whether the condition holds for what the script reads.
      */
-    public function holds(ScriptEvaluation $evaluation): bool;
+    public function holds(ScriptRun $run): bool;
 
     /**
      * Hands the validator what the condition names.
      */
-    public function validate(ScriptValidator $validator): void;
+    public function validate(ScriptValidation $validation): void;
 }

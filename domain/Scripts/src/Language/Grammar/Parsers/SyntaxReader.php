@@ -1,0 +1,183 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Language\Grammar\Parsers;
+
+use App\Engine\Scripting\Enums\SyntaxPieceType;
+use App\Engine\Scripting\ScriptNode;
+use App\Engine\Scripting\SyntaxPiece;
+use Domain\Scripts\Language\Grammar\Nodes\ArgumentNode;
+use Domain\Scripts\Language\Grammar\Nodes\LiteralNode;
+use Domain\Scripts\Language\Grammar\ParseCursor;
+use Domain\Scripts\Language\Lexing\ScriptTokenType;
+
+/**
+ * Reads the pieces that follow a word of the script language into the values of its node, each under its name.
+ */
+final readonly class SyntaxReader
+{
+    private const int TEXT_LIMIT = 4096;
+
+    /**
+     * The values of the pieces at the cursor, in their order.
+     *
+     * @param  list<SyntaxPiece>  $pieces
+     * @return array<string, mixed>
+     */
+    public function read(array $pieces, ParseCursor $cursor): array
+    {
+        $values = [];
+
+        foreach ($pieces as $piece) {
+            $values = [
+                ...$values,
+                ...$this->valuesOf($piece, $cursor),
+            ];
+        }
+
+        return $values;
+    }
+
+    /**
+     * The values one piece fills.
+     *
+     * @return array<string, mixed>
+     */
+    private function valuesOf(SyntaxPiece $piece, ParseCursor $cursor): array
+    {
+        return match ($piece->type) {
+            SyntaxPieceType::Text => [
+                $piece->name => $this->text($cursor),
+            ],
+            SyntaxPieceType::Condition => $this->condition($piece, $cursor),
+            SyntaxPieceType::Name => [
+                $piece->name => $this->name($cursor, __('scripts.language.grammar.parsers.syntax_reader.takes_name')),
+            ],
+            SyntaxPieceType::Arguments => [
+                $piece->name => $this->arguments($cursor),
+            ],
+            SyntaxPieceType::Else => [
+                $piece->name => $this->otherwise($cursor),
+            ],
+        };
+    }
+
+    /**
+     * The one quoted text at the cursor, alone on the rest of its line and at most the limit long.
+     */
+    private function text(ParseCursor $cursor): string
+    {
+        $reason = __('scripts.language.grammar.parsers.syntax_reader.takes_text');
+
+        if (! $cursor->isAtType(ScriptTokenType::Text)) {
+            $cursor->refuse($reason);
+        }
+
+        $position = $cursor->here();
+        $token = $cursor->next();
+
+        $cursor->expectLineEnd($reason);
+
+        if (! $token->isValue()) {
+            $cursor->refuse($reason);
+        }
+
+        $text = (string) LiteralNode::of($token, $position)->value;
+        $isTooLong = mb_strlen($text) > self::TEXT_LIMIT;
+
+        if ($isTooLong) {
+            $cursor->refuse(__('scripts.language.grammar.parsers.syntax_reader.text_too_long'));
+        }
+
+        return $text;
+    }
+
+    /**
+     * The condition at the cursor under the piece's name, and as written under the name with Text after it.
+     *
+     * @return array<string, mixed>
+     */
+    private function condition(SyntaxPiece $piece, ParseCursor $cursor): array
+    {
+        $text = $cursor->restOfLine();
+
+        return [
+            $piece->name => $cursor->condition(),
+            "{$piece->name}Text" => $text,
+        ];
+    }
+
+    /**
+     * The named values in parentheses, with a comma after each but the last, alone on the rest of the line.
+     *
+     * @return list<ArgumentNode>
+     */
+    private function arguments(ParseCursor $cursor): array
+    {
+        $reason = __('scripts.language.grammar.parsers.syntax_reader.takes_arguments');
+        $arguments = [];
+
+        $cursor->expect('(', $reason);
+
+        $cursor->skipLineBreaks();
+
+        while (! $cursor->isAt(')')) {
+            $arguments[] = $this->argument($cursor);
+
+            $cursor->skipLineBreaks();
+
+            if (! $cursor->accept(',')) {
+                break;
+            }
+
+            $cursor->skipLineBreaks();
+        }
+
+        $cursor->expect(')', $reason);
+        $cursor->expectLineEnd($reason);
+
+        return $arguments;
+    }
+
+    /**
+     * The value at the cursor with the name before it.
+     */
+    private function argument(ParseCursor $cursor): ArgumentNode
+    {
+        $position = $cursor->here();
+        $name = $this->name($cursor, __('scripts.language.grammar.parsers.syntax_reader.takes_named_value'));
+
+        $cursor->expect(':', __('scripts.language.grammar.parsers.syntax_reader.takes_named_value'));
+
+        return new ArgumentNode($name, $cursor->operand(), $position);
+    }
+
+    /**
+     * The statements after an ELSE; none without one.
+     *
+     * @return list<ScriptNode>
+     */
+    private function otherwise(ParseCursor $cursor): array
+    {
+        if (! $cursor->accept('ELSE')) {
+            return [];
+        }
+
+        $cursor->takeRestOfLine();
+
+        return $cursor->statements();
+    }
+
+    /**
+     * The name at the cursor, refusing anything else for the reason.
+     */
+    private function name(ParseCursor $cursor, string $reason): string
+    {
+        if (! $cursor->isAtType(ScriptTokenType::Name)) {
+            $cursor->refuse($reason);
+        }
+
+        return $cursor->next()->text;
+    }
+}

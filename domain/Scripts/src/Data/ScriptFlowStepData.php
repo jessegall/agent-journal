@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
-use Domain\Scripts\Language\Grammar\Nodes\IfNode;
-use Domain\Scripts\Language\Grammar\Nodes\StatementNode;
+use App\Engine\Scripting\ScriptNode;
+use Domain\Scripts\Nodes\IfNode;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -33,16 +33,16 @@ final class ScriptFlowStepData extends JournalData
     /**
      * The step of one statement, with its branches when it is an IF.
      */
-    public static function fromStatement(StatementNode $statement): self
+    public static function fromStatement(ScriptNode $statement): self
     {
         $step = [
             'keyword' => $statement->keyword(),
             'text' => $statement->summary(),
-            'line' => $statement->position->line,
+            'line' => $statement->line,
         ];
 
         if ($statement instanceof IfNode) {
-            $step['yes'] = $statement->then;
+            $step['yes'] = $statement->children;
             $step['no'] = $statement->otherwise;
         }
 

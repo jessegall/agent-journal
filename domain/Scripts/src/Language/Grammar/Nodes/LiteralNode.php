@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Scripts\Language\Grammar\Nodes;
 
 use App\Engine\Records\Attributes\DecodesAnyJson;
+use App\Engine\Scripting\Contracts\ScriptRun;
+use App\Engine\Scripting\Contracts\ScriptValidation;
 use Domain\Scripts\Language\Lexing\ScriptToken;
 use Domain\Scripts\Language\Lexing\SourcePosition;
-use Domain\Scripts\Language\ScriptEvaluation;
-use Domain\Scripts\Language\ScriptValidator;
 use Override;
 
 /**
@@ -31,7 +31,7 @@ final readonly class LiteralNode extends OperandNode
      * {@inheritDoc}
      */
     #[Override]
-    public function valueIn(ScriptEvaluation $evaluation): mixed
+    public function valueIn(ScriptRun $run): mixed
     {
         return $this->value;
     }
@@ -40,5 +40,5 @@ final readonly class LiteralNode extends OperandNode
      * {@inheritDoc}
      */
     #[Override]
-    public function validate(ScriptValidator $validator): void {}
+    public function validate(ScriptValidation $validation): void {}
 }

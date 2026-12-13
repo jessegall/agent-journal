@@ -4,40 +4,77 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Parsers;
 
-use Domain\Scripts\Language\Grammar\Nodes\StatementNode;
+use App\Engine\Scripting\Contracts\ScriptKeyword;
+use App\Engine\Scripting\ScriptNode;
+use App\Engine\Scripting\ScriptRegistry;
 use Domain\Scripts\Language\Grammar\ParseCursor;
+use Domain\Scripts\Language\Lexing\SourcePosition;
 
 /**
- * Parses a statement with the parser of its type, which its keyword names.
+ * Parses a statement: the registry names the keyword of its first word, and the keyword's syntax says what follows.
  */
 final readonly class StatementParser
 {
-    /**
-     * @var array<string, StatementTypeParser>
-     */
-    private array $types;
+    private SyntaxReader $syntax;
 
-    public function __construct()
+    public function __construct(private ScriptRegistry $keywords)
     {
-        $this->types = [
-            'IF' => new IfParser(),
-            'YIELD' => new YieldParser(),
-            'REQUIRE' => new RequireParser(),
-            'DISPATCH' => new DispatchParser(),
-            'RUN' => new RunParser(),
-        ];
+        $this->syntax = new SyntaxReader();
     }
 
     /**
      * Parses the statement at the cursor.
      */
-    public function parse(ParseCursor $cursor): StatementNode
+    public function parse(ParseCursor $cursor): ScriptNode
     {
         $position = $cursor->here();
-        $type = $this->types[$cursor->text()] ?? $cursor->refuse(__('scripts.language.grammar.parsers.statement.parse.refuse'));
+        $keyword = $this->keywordAt($cursor);
 
         $cursor->next();
 
-        return $type->parse($cursor, $position);
+        $values = $this->valuesOf($keyword, $cursor, $position);
+
+        $node = $keyword->node();
+
+        return new $node(...$values, line: $position->line);
+    }
+
+    /**
+     * The keyword of the word at the cursor, refusing a word no domain adds.
+     */
+    private function keywordAt(ParseCursor $cursor): ScriptKeyword
+    {
+        $refusal = __('scripts.language.grammar.parsers.statement.parse.refuse');
+
+        return $this->keywords->keywordOf($cursor->text())->getOrCall(static fn (): never => $cursor->refuse($refusal));
+    }
+
+    /**
+     * The node's values the keyword's syntax reads: the pieces on its line, and for a block its statements up to END
+     * with the pieces after them.
+     *
+     * @return array<string, mixed>
+     */
+    private function valuesOf(ScriptKeyword $keyword, ParseCursor $cursor, SourcePosition $position): array
+    {
+        $syntax = $keyword->syntax();
+
+        if (! $syntax->isBlock) {
+            return $this->syntax->read($syntax->piecesOnLine(), $cursor);
+        }
+
+        $cursor->enter();
+
+        $values = [
+            ...$this->syntax->read($syntax->piecesOnLine(), $cursor),
+            'children' => $cursor->statements(),
+            ...$this->syntax->read($syntax->piecesAfterBlock(), $cursor),
+        ];
+
+        $cursor->close($keyword::words(), $position);
+
+        $cursor->leave();
+
+        return $values;
     }
 }

@@ -26,7 +26,6 @@ final class ScriptVocabularyData extends JournalData
         'END',
         'YIELD',
         'STOP',
-        'RUN',
         'REQUIRE',
         'DISPATCH',
     ];

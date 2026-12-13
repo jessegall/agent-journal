@@ -6,9 +6,9 @@ namespace Domain\Scripts\Language\Grammar;
 
 use App\Engine\Parsing\SourceSpan;
 use App\Engine\Parsing\TokenCursor;
+use App\Engine\Scripting\ScriptNode;
 use Domain\Scripts\Language\Grammar\Nodes\ConditionNode;
 use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
-use Domain\Scripts\Language\Grammar\Nodes\StatementNode;
 use Domain\Scripts\Language\Lexing\ScriptSource;
 use Domain\Scripts\Language\Lexing\ScriptToken;
 use Domain\Scripts\Language\Lexing\ScriptTokenType;
@@ -44,7 +44,7 @@ final class ParseCursor extends TokenCursor
     /**
      * The statements at the cursor, up to the END or ELSE that closes them.
      *
-     * @return list<StatementNode>
+     * @return list<ScriptNode>
      */
     public function statements(): array
     {

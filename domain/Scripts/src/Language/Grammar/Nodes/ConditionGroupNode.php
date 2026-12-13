@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Nodes;
 
-use Domain\Scripts\Language\ScriptValidator;
+use App\Engine\Scripting\Contracts\ScriptValidation;
 use Override;
 
 /**
@@ -47,10 +47,10 @@ abstract readonly class ConditionGroupNode implements ConditionNode
      * {@inheritDoc}
      */
     #[Override]
-    final public function validate(ScriptValidator $validator): void
+    final public function validate(ScriptValidation $validation): void
     {
         foreach ($this->conditions as $condition) {
-            $condition->validate($validator);
+            $condition->validate($validation);
         }
     }
 }

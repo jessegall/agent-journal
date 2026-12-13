@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine\Fixtures;
+
+use App\Engine\Scripting\Contracts\ScriptRun;
+use App\Engine\Scripting\Contracts\ScriptValidation;
+use App\Engine\Scripting\ScriptNode;
+use Override;
+
+/**
+ * A test statement that gives its text back.
+ */
+final class EchoNode extends ScriptNode
+{
+    public function __construct(public readonly string $text, public readonly int $line) {}
+
+    #[Override]
+    public function keyword(): string
+    {
+        return EchoKeyword::words();
+    }
+
+    #[Override]
+    public function summary(): string
+    {
+        return $this->text;
+    }
+
+    #[Override]
+    public function run(ScriptRun $run): iterable
+    {
+        yield $run->lineOf($this->text);
+    }
+
+    #[Override]
+    public function validate(ScriptValidation $validation): void {}
+}

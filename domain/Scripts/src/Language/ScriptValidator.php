@@ -7,13 +7,15 @@ namespace Domain\Scripts\Language;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Reflection\Reflector;
+use App\Engine\Scripting\Contracts\ScriptValidation;
 use Domain\Scripts\Language\Lexing\SourcePosition;
+use Override;
 
 /**
  * Validates that a parsed script uses only events, commands and objects the journal has: each node hands it what it
  * names, and it gathers the problems.
  */
-final class ScriptValidator
+final class ScriptValidator implements ScriptValidation
 {
     /**
      * The objects a script reads.
@@ -62,37 +64,38 @@ final class ScriptValidator
     public function event(string $class, SourcePosition $position): void
     {
         if (! Reflector::matchesType($class, BusMessage::class)) {
-            $this->refuse($position, __('scripts.language.validator.event.refuse', ['class' => $class]));
+            $this->refuse($position->line, __('scripts.language.validator.event.refuse', ['class' => $class]));
         }
     }
 
     /**
-     * Adds a problem unless the field is read from an object a script has.
-     *
-     * @param  non-empty-list<string>  $path
+     * {@inheritDoc}
      */
-    public function field(array $path, SourcePosition $position): void
+    #[Override]
+    public function field(array $path, int $line): void
     {
         if (! in_array($path[0], self::OBJECTS, true)) {
-            $this->refuse($position, __('scripts.language.validator.field.refuse', ['path' => $path[0]]));
+            $this->refuse($line, __('scripts.language.validator.field.refuse', ['path' => $path[0]]));
         }
     }
 
     /**
-     * Adds a problem unless the command a statement names exists.
+     * {@inheritDoc}
      */
-    public function command(string $class, SourcePosition $position): void
+    #[Override]
+    public function command(string $class, int $line): void
     {
         if (! Reflector::isStrictSubtype($class, Command::class)) {
-            $this->refuse($position, __('scripts.language.validator.command.refuse', ['class' => $class]));
+            $this->refuse($line, __('scripts.language.validator.command.refuse', ['class' => $class]));
         }
     }
 
     /**
-     * Adds a problem at the position.
+     * {@inheritDoc}
      */
-    public function refuse(SourcePosition $position, string $reason): void
+    #[Override]
+    public function refuse(int $line, string $reason): void
     {
-        $this->problems[] = ScriptSyntaxError::at($position->line, $reason);
+        $this->problems[] = ScriptSyntaxError::at($line, $reason);
     }
 }

@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Scripting\Contracts\ScriptKeywordProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use Domain\Core\Actors\ActorsDomain;
@@ -18,6 +19,10 @@ use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
 use Domain\Scripts\Http\Pages\ScriptCompilationPage;
 use Domain\Scripts\Http\Pages\ScriptFlowPage;
 use Domain\Scripts\Http\Pages\ScriptTestPage;
+use Domain\Scripts\Keywords\DispatchKeyword;
+use Domain\Scripts\Keywords\IfKeyword;
+use Domain\Scripts\Keywords\RequireKeyword;
+use Domain\Scripts\Keywords\YieldKeyword;
 use Domain\Scripts\Mcp\Tools\CreateScriptTestRunTool;
 use Domain\Scripts\Mcp\Tools\CreateScriptTool;
 use Domain\Scripts\Mcp\Tools\DeleteScriptTool;
@@ -30,7 +35,7 @@ use Override;
 /**
  * The Scripts domain: scripts in the script language, run for every agent's hooks and events.
  */
-final readonly class ScriptsDomain implements Domain
+final readonly class ScriptsDomain implements Domain, ScriptKeywordProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -132,6 +137,17 @@ final readonly class ScriptsDomain implements Domain
             ScriptCompilationPage::class,
             ScriptFlowPage::class,
             ScriptTestPage::class,
+        ];
+    }
+
+    #[Override]
+    public function scriptKeywords(): array
+    {
+        return [
+            IfKeyword::class,
+            YieldKeyword::class,
+            RequireKeyword::class,
+            DispatchKeyword::class,
         ];
     }
 }

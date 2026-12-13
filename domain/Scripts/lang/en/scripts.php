@@ -3,6 +3,40 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Keywords ]----------
+
+    'keywords.if_keyword.help' => 'Runs the statements below it when its condition holds, and those after ELSE when it does not.',
+    'keywords.yield_keyword.help' => 'Gives the agent a text to read.',
+    'keywords.require_keyword.help' => 'Refuses what the hook asks for unless its condition holds.',
+    'keywords.dispatch_keyword.help' => 'Runs a command as the agent, with its named values.',
+
+    // ----------[ Language ]----------
+
+    'language.grammar.parsers.syntax_reader.takes_arguments' => 'Expected named values in parentheses.',
+    'language.grammar.parsers.syntax_reader.takes_name' => 'Expected a name, such as the name of a command.',
+    'language.grammar.parsers.syntax_reader.takes_named_value' => 'A value is written as name: value.',
+    'language.grammar.parsers.syntax_reader.takes_text' => 'Expected one quoted text.',
+    'language.grammar.parsers.syntax_reader.text_too_long' => 'A text holds 4096 characters at most.',
+    'language.evaluation.command_of.failure_of' => 'No command :class exists.',
+    'language.evaluation.failure_of.text' => 'The script could not dispatch :class: :reason',
+    'language.evaluation.refusal_of.reason' => 'Required: :condition_text',
+    'language.grammar.parse_cursor.close.reason' => ':keyword has no END.',
+    'language.grammar.parse_cursor.enter.refuse' => 'IF nests four deep at most.',
+    'language.grammar.parse_cursor.next.refuse.a_text_has' => 'A text has no closing quote.',
+    'language.grammar.parse_cursor.next.refuse.means_nothing_here' => ':text means nothing here.',
+    'language.grammar.parsers.condition.parse.refuse' => 'Unexpected :cursor in the condition.',
+    'language.grammar.parsers.condition.term.expect' => 'Expected ).',
+    'language.grammar.parsers.handler.begins_with_on' => 'A handler begins with ON and a trigger.',
+    'language.grammar.parsers.handler.hook.refuse' => 'Unknown trigger :name.',
+    'language.grammar.parsers.operand.literal.refuse' => ':token is not a value or a field.',
+    'language.grammar.parsers.operand.parse.refuse' => 'Expected a value or a field.',
+    'language.grammar.parsers.statement.parse.refuse' => 'Expected a statement.',
+    'language.guide.text' => "A script holds one or more handlers. A handler starts with ON and ends with END:\n\nON PromptSubmitted\n  IF hook.prompt.text == \"deploy\"\n    YIELD \"Read the rollout checklist first.\"\n  ELSE\n    YIELD \"Say what you are about to change.\"\n  END\nEND\n\nTriggers: a hook by its name, ON EVENT and the class of an event, or NativeHookObserved for every hook.\n\nStatements, one to a line:\n- YIELD \"text\" gives the agent a line to read. At a stop it goes on with that line.\n- IF condition, ELSE, END. They nest four deep.\n- REQUIRE condition ends the handler there when the condition does not hold.\n- DISPATCH Command(name: value, other: value) runs a command of the journal.\n\nConditions: == and != compare two values. AND, OR, NOT and parentheses join them. A field alone holds when it has a\nvalue. There is no operator for a part of a text.\n\nFields of a hook: hook.event, hook.tool, hook.prompt.text, hook.shell.command, hook.stop.closingWords and\nhook.stop.isAfterRefusedStop. Fields of an event: event. and the name of one of its values.\n\nA text stands in double quotes. A line that starts with # is a note.\n\nHooks: :hooks.",
+    'language.syntax_error' => 'Line :script_line: :reason',
+    'language.validator.command.refuse' => 'No command :class exists.',
+    'language.validator.event.refuse' => 'No event :class exists.',
+    'language.validator.field.refuse' => 'A script reads no :path.',
+
     // ----------[ Actions ]----------
 
     'actions.delete_question' => 'Delete this script?',
@@ -70,34 +104,6 @@ return [
     'frontend.reader.test_panel.test_run' => 'Test run',
     'frontend.reader.this_script_was_changed' => 'This script was changed while you were typing.',
     'frontend.reader.undo' => 'Undo',
-
-    // ----------[ Language ]----------
-
-    'language.evaluation.command_of.failure_of' => 'No command :class exists.',
-    'language.evaluation.failure_of.text' => 'The script could not dispatch :class: :reason',
-    'language.evaluation.refusal_of.reason' => 'Required: :condition_text',
-    'language.grammar.nodes.run.validate.refuse' => 'RUN is not available yet.',
-    'language.grammar.parse_cursor.close.reason' => ':keyword has no END.',
-    'language.grammar.parse_cursor.enter.refuse' => 'IF nests four deep at most.',
-    'language.grammar.parse_cursor.next.refuse.a_text_has' => 'A text has no closing quote.',
-    'language.grammar.parse_cursor.next.refuse.means_nothing_here' => ':text means nothing here.',
-    'language.grammar.parsers.condition.parse.refuse' => 'Unexpected :cursor in the condition.',
-    'language.grammar.parsers.condition.term.expect' => 'Expected ).',
-    'language.grammar.parsers.dispatch.takes_command' => 'DISPATCH takes a command and its values in parentheses.',
-    'language.grammar.parsers.dispatch.takes_named_value' => 'A value is written as name: value.',
-    'language.grammar.parsers.handler.begins_with_on' => 'A handler begins with ON and a trigger.',
-    'language.grammar.parsers.handler.hook.refuse' => 'Unknown trigger :name.',
-    'language.grammar.parsers.operand.literal.refuse' => ':token is not a value or a field.',
-    'language.grammar.parsers.operand.parse.refuse' => 'Expected a value or a field.',
-    'language.grammar.parsers.run.parse.refuse' => 'RUN takes the key of a command.',
-    'language.grammar.parsers.statement.parse.refuse' => 'Expected a statement.',
-    'language.grammar.parsers.yield.parse.refuse' => 'A text holds 4096 characters at most.',
-    'language.grammar.parsers.yield.takes_text' => 'YIELD takes one quoted text.',
-    'language.guide.text' => "A script holds one or more handlers. A handler starts with ON and ends with END:\n\nON PromptSubmitted\n  IF hook.prompt.text == \"deploy\"\n    YIELD \"Read the rollout checklist first.\"\n  ELSE\n    YIELD \"Say what you are about to change.\"\n  END\nEND\n\nTriggers: a hook by its name, ON EVENT and the class of an event, or NativeHookObserved for every hook.\n\nStatements, one to a line:\n- YIELD \"text\" gives the agent a line to read. At a stop it goes on with that line.\n- IF condition, ELSE, END. They nest four deep.\n- REQUIRE condition ends the handler there when the condition does not hold.\n- DISPATCH Command(name: value, other: value) runs a command of the journal.\n\nConditions: == and != compare two values. AND, OR, NOT and parentheses join them. A field alone holds when it has a\nvalue. There is no operator for a part of a text.\n\nFields of a hook: hook.event, hook.tool, hook.prompt.text, hook.shell.command, hook.stop.closingWords and\nhook.stop.isAfterRefusedStop. Fields of an event: event. and the name of one of its values.\n\nA text stands in double quotes. A line that starts with # is a note.\n\nHooks: :hooks.",
-    'language.syntax_error' => 'Line :script_line: :reason',
-    'language.validator.command.refuse' => 'No command :class exists.',
-    'language.validator.event.refuse' => 'No event :class exists.',
-    'language.validator.field.refuse' => 'A script reads no :path.',
 
     // ----------[ Mcp ]----------
 

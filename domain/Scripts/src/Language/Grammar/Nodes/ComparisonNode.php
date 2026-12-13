@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Nodes;
 
-use Domain\Scripts\Language\ScriptEvaluation;
-use Domain\Scripts\Language\ScriptValidator;
+use App\Engine\Scripting\Contracts\ScriptRun;
+use App\Engine\Scripting\Contracts\ScriptValidation;
 use Override;
 
 /**
@@ -16,17 +16,17 @@ final readonly class ComparisonNode implements ConditionNode
     public function __construct(public OperandNode $left, public bool $expectsEqual, public OperandNode $right) {}
 
     #[Override]
-    public function holds(ScriptEvaluation $evaluation): bool
+    public function holds(ScriptRun $run): bool
     {
-        $isSame = $this->left->valueIn($evaluation) === $this->right->valueIn($evaluation);
+        $isSame = $this->left->valueIn($run) === $this->right->valueIn($run);
 
         return $this->expectsEqual === $isSame;
     }
 
     #[Override]
-    public function validate(ScriptValidator $validator): void
+    public function validate(ScriptValidation $validation): void
     {
-        $this->left->validate($validator);
-        $this->right->validate($validator);
+        $this->left->validate($validation);
+        $this->right->validate($validation);
     }
 }

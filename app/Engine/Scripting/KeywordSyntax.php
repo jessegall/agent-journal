@@ -1,0 +1,108 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Scripting;
+
+use App\Engine\Scripting\Enums\SyntaxPieceType;
+
+/**
+ * How a word of the script language is written: the pieces that follow it, and whether it opens a block of statements
+ * that END closes. A block's statements fill the node's property children.
+ */
+final readonly class KeywordSyntax
+{
+    /**
+     * @param  list<SyntaxPiece>  $pieces
+     */
+    private function __construct(public bool $isBlock, public array $pieces) {}
+
+    /**
+     * A word that takes one line.
+     */
+    public static function line(): self
+    {
+        return new self(false, []);
+    }
+
+    /**
+     * A word that opens a block of statements, closed by END.
+     */
+    public static function block(): self
+    {
+        return new self(true, []);
+    }
+
+    /**
+     * Followed by one quoted text.
+     */
+    public function withText(string $name): self
+    {
+        return $this->with(SyntaxPieceType::Text, $name);
+    }
+
+    /**
+     * Followed by a condition that takes the rest of the line; the condition as written fills the property of the name
+     * with Text after it.
+     */
+    public function withCondition(string $name): self
+    {
+        return $this->with(SyntaxPieceType::Condition, $name);
+    }
+
+    /**
+     * Followed by a dotted name, such as the name of a command.
+     */
+    public function withName(string $name): self
+    {
+        return $this->with(SyntaxPieceType::Name, $name);
+    }
+
+    /**
+     * Followed by named values in parentheses, which may take several lines.
+     */
+    public function withArguments(string $name): self
+    {
+        return $this->with(SyntaxPieceType::Arguments, $name);
+    }
+
+    /**
+     * Its block may hold ELSE, with the statements after it.
+     */
+    public function withElse(string $name): self
+    {
+        return $this->with(SyntaxPieceType::Else, $name);
+    }
+
+    /**
+     * The pieces on the word's own line.
+     *
+     * @return list<SyntaxPiece>
+     */
+    public function piecesOnLine(): array
+    {
+        $onLine = array_filter($this->pieces, static fn (SyntaxPiece $piece): bool => $piece->type->isOnLine());
+
+        return array_values($onLine);
+    }
+
+    /**
+     * The pieces after the statements of the block.
+     *
+     * @return list<SyntaxPiece>
+     */
+    public function piecesAfterBlock(): array
+    {
+        $afterBlock = array_filter($this->pieces, static fn (SyntaxPiece $piece): bool => $piece->type->isAfterBlock());
+
+        return array_values($afterBlock);
+    }
+
+    /**
+     * The syntax with one more piece at its end.
+     */
+    private function with(SyntaxPieceType $type, string $name): self
+    {
+        return new self($this->isBlock, [...$this->pieces, new SyntaxPiece($type, $name)]);
+    }
+}

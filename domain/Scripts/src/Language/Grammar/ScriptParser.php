@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar;
 
+use App\Engine\Scripting\ScriptNode;
+use App\Engine\Scripting\ScriptRegistry;
 use Domain\Scripts\Language\Grammar\Nodes\ConditionNode;
 use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
-use Domain\Scripts\Language\Grammar\Nodes\StatementNode;
 use Domain\Scripts\Language\Grammar\Parsers\ConditionParser;
 use Domain\Scripts\Language\Grammar\Parsers\HandlerParser;
 use Domain\Scripts\Language\Grammar\Parsers\OperandParser;
@@ -14,6 +15,7 @@ use Domain\Scripts\Language\Grammar\Parsers\StatementParser;
 use Domain\Scripts\Language\Lexing\ScriptLexer;
 use Domain\Scripts\Language\Lexing\ScriptSource;
 use Domain\Scripts\Language\ParsedScript;
+use Illuminate\Container\Container;
 
 /**
  * Parses a script into its handlers. It holds the parser of each part; the cursor travels through the tokens and asks it
@@ -34,20 +36,22 @@ final readonly class ScriptParser
 
     private OperandParser $operands;
 
-    private function __construct()
+    private function __construct(ScriptRegistry $keywords)
     {
         $this->handlers = new HandlerParser();
-        $this->statements = new StatementParser();
+        $this->statements = new StatementParser($keywords);
         $this->conditions = new ConditionParser();
         $this->operands = new OperandParser();
     }
 
     /**
-     * The parsed script a source text writes.
+     * The parsed script a source text writes, read with the words the enabled domains add to the language.
      */
     public static function parse(string $text): ParsedScript
     {
-        return new self()->script(new ScriptSource($text));
+        $keywords = Container::getInstance()->make(ScriptRegistry::class);
+
+        return new self($keywords)->script(new ScriptSource($text));
     }
 
     /**
@@ -61,7 +65,7 @@ final readonly class ScriptParser
     /**
      * The statement at the cursor.
      */
-    public function statement(ParseCursor $cursor): StatementNode
+    public function statement(ParseCursor $cursor): ScriptNode
     {
         return $this->statements->parse($cursor);
     }

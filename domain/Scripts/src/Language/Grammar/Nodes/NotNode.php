@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Nodes;
 
-use Domain\Scripts\Language\ScriptEvaluation;
-use Domain\Scripts\Language\ScriptValidator;
+use App\Engine\Scripting\Contracts\ScriptRun;
+use App\Engine\Scripting\Contracts\ScriptValidation;
 use Override;
 
 /**
@@ -16,14 +16,14 @@ final readonly class NotNode implements ConditionNode
     public function __construct(public ConditionNode $condition) {}
 
     #[Override]
-    public function holds(ScriptEvaluation $evaluation): bool
+    public function holds(ScriptRun $run): bool
     {
-        return ! $this->condition->holds($evaluation);
+        return ! $this->condition->holds($run);
     }
 
     #[Override]
-    public function validate(ScriptValidator $validator): void
+    public function validate(ScriptValidation $validation): void
     {
-        $this->condition->validate($validator);
+        $this->condition->validate($validation);
     }
 }

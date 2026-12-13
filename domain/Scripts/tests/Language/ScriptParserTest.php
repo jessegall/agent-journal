@@ -9,13 +9,13 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Language\Grammar\Nodes\AndNode;
 use Domain\Scripts\Language\Grammar\Nodes\ComparisonNode;
 use Domain\Scripts\Language\Grammar\Nodes\ConditionNode;
-use Domain\Scripts\Language\Grammar\Nodes\DispatchNode;
-use Domain\Scripts\Language\Grammar\Nodes\IfNode;
 use Domain\Scripts\Language\Grammar\Nodes\NotNode;
 use Domain\Scripts\Language\Grammar\Nodes\OrNode;
 use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ScriptSyntaxError;
 use Domain\Scripts\Language\ScriptValidator;
+use Domain\Scripts\Nodes\DispatchNode;
+use Domain\Scripts\Nodes\IfNode;
 
 #[Tests(ScriptParser::class)]
 final class ScriptParserTest extends EngineTestCase
@@ -53,8 +53,8 @@ final class ScriptParserTest extends EngineTestCase
         $this->assertTrue($handler->isEvent);
         $this->assertSame('Domain\Core\Inboxes\Events\MessageCreated', $handler->trigger);
         $this->assertInstanceOf(IfNode::class, $branch);
-        $this->assertInstanceOf(DispatchNode::class, $branch->then[0]);
-        $this->assertSame(['inboxId', 'body'], array_column($branch->then[0]->arguments, 'name'));
+        $this->assertInstanceOf(DispatchNode::class, $branch->children[0]);
+        $this->assertSame(['inboxId', 'body'], array_column($branch->children[0]->arguments, 'name'));
         $this->assertCount(1, $branch->otherwise);
     }
 
@@ -92,10 +92,10 @@ final class ScriptParserTest extends EngineTestCase
 
     public function test_the_validator_gives_every_problem_with_its_line(): void
     {
-        $source = "ON EVENT No.Such.Event\n  IF task.id\n    RUN some.key\n  END\n  DISPATCH No.Command()\nEND";
+        $source = "ON EVENT No.Such.Event\n  IF task.id\n  END\n  DISPATCH No.Command()\nEND";
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
 
-        $this->assertSame([1, 2, 3, 5], array_column($problems, 'scriptLine'));
+        $this->assertSame([1, 2, 4], array_column($problems, 'scriptLine'));
     }
 
     public function test_the_classic_mistakes_are_refused_with_their_line(): void

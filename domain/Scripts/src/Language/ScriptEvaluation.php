@@ -7,8 +7,10 @@ namespace Domain\Scripts\Language;
 use App\Engine\Bus\Command;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\Reflector;
+use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\States\ContextLine;
 use App\Engine\States\StateResponse;
+use Override;
 use Spatie\LaravelData\Data;
 use Throwable;
 
@@ -17,7 +19,7 @@ use Throwable;
  *
  * @phpstan-type ScriptOutput ContextLine|StateResponse|Command
  */
-final readonly class ScriptEvaluation
+final readonly class ScriptEvaluation implements ScriptRun
 {
     /**
      * @param  array<string, mixed>  $objects
@@ -25,11 +27,9 @@ final readonly class ScriptEvaluation
     public function __construct(private array $objects) {}
 
     /**
-     * The value of the field at the path; a path nothing holds reads as null.
-     *
-     * @param  list<string>  $path
-     * @return mixed
+     * {@inheritDoc}
      */
+    #[Override]
     public function valueAt(array $path): mixed
     {
         $value = $this->objects;
@@ -42,27 +42,27 @@ final readonly class ScriptEvaluation
     }
 
     /**
-     * The text as a line the agent reads.
+     * {@inheritDoc}
      */
+    #[Override]
     public function lineOf(string $text): ContextLine
     {
         return new ContextLine($text);
     }
 
     /**
-     * The refusal of the hook for a condition that does not hold.
+     * {@inheritDoc}
      */
+    #[Override]
     public function refusalOf(string $conditionText): StateResponse
     {
         return StateResponse::deny(__('scripts.language.evaluation.refusal_of.reason', ['condition_text' => $conditionText]));
     }
 
     /**
-     * The command, which the agent runs, or a line saying why it could not be built.
-     *
-     * @param  array<string, mixed>  $values
-     * @return Command|ContextLine
+     * {@inheritDoc}
      */
+    #[Override]
     public function commandOf(string $class, array $values): Command|ContextLine
     {
         if (! Reflector::isStrictSubtype($class, Command::class)) {

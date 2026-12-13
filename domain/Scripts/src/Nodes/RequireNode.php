@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Nodes;
+
+use App\Engine\Scripting\Contracts\ScriptRun;
+use App\Engine\Scripting\Contracts\ScriptValidation;
+use App\Engine\Scripting\ScriptNode;
+use Domain\Scripts\Keywords\RequireKeyword;
+use Domain\Scripts\Language\Grammar\Nodes\ConditionNode;
+use Override;
+
+/**
+ * REQUIRE with the condition that must hold, and the condition as it was written: when it does not hold, the hook is
+ * refused.
+ */
+final class RequireNode extends ScriptNode
+{
+    public function __construct(public readonly ConditionNode $condition, public readonly string $conditionText, public readonly int $line) {}
+
+    #[Override]
+    public function keyword(): string
+    {
+        return RequireKeyword::words();
+    }
+
+    #[Override]
+    public function summary(): string
+    {
+        return $this->conditionText;
+    }
+
+    #[Override]
+    public function run(ScriptRun $run): iterable
+    {
+        if (! $this->condition->holds($run)) {
+            yield $run->refusalOf($this->conditionText);
+        }
+    }
+
+    #[Override]
+    public function validate(ScriptValidation $validation): void
+    {
+        $this->condition->validate($validation);
+    }
+}

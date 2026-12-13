@@ -27,7 +27,7 @@ final readonly class ScriptRunner
         foreach ($script->handlersOf($trigger) as $handler) {
             foreach ($handler->statements as $statement) {
                 foreach ($statement->run($evaluation) as $given) {
-                    yield $statement->position->line => $given;
+                    yield $statement->line => $given;
                 }
             }
         }
