@@ -8,7 +8,7 @@ PASTE_START=$(printf '\033[200~')
 PASTE_END=$(printf '\033[201~')
 
 main() {
-    local folder saved_mode program_pid
+    local folder saved_mode program_pid status
     folder=$(make_private_folder)
     saved_mode=$(stty -g < /dev/tty)
     trap 'restore_terminal "$saved_mode" "$folder"; exit 130' INT HUP TERM
@@ -19,9 +19,11 @@ main() {
     show_program "$folder"
     trap 'pass_window_size "$folder"' WINCH
     stty raw -echo min 1 time 0 < /dev/tty
+    watch_program_end "$program_pid" "$$" &
     read_keys "$folder" "$program_pid"
+    status=$(exit_status_of "$folder")
     restore_terminal "$saved_mode" "$folder"
-    exit "$(exit_status_of "$folder")"
+    exit "$status"
 }
 
 # Only the user may read the pipes and what the program wrote.
@@ -131,6 +133,14 @@ read_keys() {
             answer_second_screen "$folder"
         fi
     done
+}
+
+# The key loop waits for a key; once the program has ended this stops that wait, so the display ends with it.
+watch_program_end() {
+    while kill -0 "$1" 2>/dev/null; do
+        sleep 0.2
+    done
+    pkill -P "$2" -x dd 2>/dev/null
 }
 
 # Whether a paste is still open after the chunk: a paste's own text may hold the bytes of F12.

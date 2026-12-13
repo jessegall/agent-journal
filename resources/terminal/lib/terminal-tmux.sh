@@ -37,16 +37,15 @@ make_private_folder() {
     printf '%s' "$folder"
 }
 
-# A server of the journal's own, with none of the user's configuration, that keeps a finished program's status.
+# A server of the journal's own, with none of the user's configuration; the program's window keeps its status itself.
 start_server() {
-    local socket=$1 folder=$2 size
+    local socket=$1 folder=$2 size wrapper
     shift 2
     size=$(stty size < /dev/tty)
-    tmux -S "$socket" -f /dev/null new-session -d -s "$SESSION" -n program -x "${size#* }" -y "${size% *}" "$@"
+    wrapper="$(dirname "$0")/../run-in-tmux.sh"
+    tmux -S "$socket" -f /dev/null new-session -d -s "$SESSION" -n program -x "${size#* }" -y "${size% *}" sh "$wrapper" "$folder" "$SESSION" "$@"
     tmux -S "$socket" set-option -g status off
-    tmux -S "$socket" set-option -g remain-on-exit on
     tmux -S "$socket" set-option -g mouse off
-    tmux -S "$socket" set-hook -g pane-died "run-shell 'printf %s:%s \"#{pane_dead_status}\" \"#{pane_dead_signal}\" > $folder/status' ; kill-session -t $SESSION"
     printf '%s' "$socket" > "$folder/socket"
 }
 
@@ -59,31 +58,13 @@ bind_switch_keys() {
     tmux -S "$1" bind-key -n F12 if-shell -F '#{==:#{window_name},program}' 'select-window -t settings' 'select-window -t program'
 }
 
-# The program's exit status, which the pane-died hook wrote before it closed the session: 128 and the signal for a
-# program a signal ended, as a shell reports it; 0 when nothing was written.
+# The program's exit status, which its window wrote when it ended; 0 when nothing was written.
 exit_status_of() {
-    local status signal
-    IFS=: read -r status signal < "$1/status" 2>/dev/null
-    if [ -n "${signal:-}" ]; then
-        printf '%s' "$((128 + $(signal_number "$signal")))"
-        return
+    if [ -s "$1/status" ]; then
+        cat "$1/status"
+    else
+        printf '0'
     fi
-    printf '%s' "${status:-0}"
-}
-
-# The number of a signal tmux names, such as term; 127 for a name not in the list, so the status still shows a signal.
-signal_number() {
-    case "$1" in
-        hup) printf 1 ;;
-        int) printf 2 ;;
-        quit) printf 3 ;;
-        abrt) printf 6 ;;
-        kill) printf 9 ;;
-        segv) printf 11 ;;
-        pipe) printf 13 ;;
-        term) printf 15 ;;
-        *) printf 127 ;;
-    esac
 }
 
 stop_server() {
