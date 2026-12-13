@@ -7,13 +7,14 @@ namespace Domain\Integrations\Tests\Jobs;
 use App\Engine\Docker\Contracts\DockerImage;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dtos\Container;
+use App\Engine\Docker\Dtos\ContainerInspection;
 use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\FakeSecretStorage;
-use Closure;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Jobs\CloneRepository;
+use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Jobs\PrepareProjectVolume;
@@ -40,15 +41,25 @@ final class CloneRepositoryTest extends EngineTestCase
      */
     private array $started = [];
 
-    public function test_the_clone_script_clones_into_its_folder_and_keeps_no_token(): void
+    /**
+     * @var list<string>
+     */
+    private array $removed = [];
+
+    public function test_the_clone_script_clones_the_commit_on_its_branch_and_keeps_no_login(): void
     {
         $folder = $this->temporaryFolder();
-        $host = $this->repositoryHostWith('jessegall/journal');
+        [$host, $commit] = $this->repositoryHostWith('jessegall/journal', '');
 
-        $this->runCloneScript($host, 'jessegall/journal', $folder)->throw();
+        $this->runCloneScript($host, 'jessegall/journal', $commit, $folder)->throw();
+
+        $head = Process::path($folder)->run(['git', 'rev-parse', 'HEAD'])->output();
+        $branch = Process::path($folder)->run(['git', 'branch', '--show-current'])->output();
 
         $this->assertFileExists("{$folder}/README.md");
-        $this->assertStringNotContainsString(self::TOKEN, File::get("{$folder}/.git/config"));
+        $this->assertSame($commit, trim($head));
+        $this->assertSame('main', trim($branch));
+        $this->assertStringNotContainsString('credential', File::get("{$folder}/.git/config"));
     }
 
     public function test_the_clone_script_refuses_a_folder_that_is_not_empty(): void
@@ -57,12 +68,30 @@ final class CloneRepositoryTest extends EngineTestCase
 
         File::put("{$folder}/kept.txt", 'kept');
 
-        $host = $this->repositoryHostWith('jessegall/journal');
+        [$host, $commit] = $this->repositoryHostWith('jessegall/journal', '');
 
-        $result = $this->runCloneScript($host, 'jessegall/journal', $folder);
+        $result = $this->runCloneScript($host, 'jessegall/journal', $commit, $folder);
 
         $this->assertTrue($result->failed());
         $this->assertFileDoesNotExist("{$folder}/README.md");
+    }
+
+    public function test_the_clone_script_says_when_the_commit_is_gone(): void
+    {
+        [$host] = $this->repositoryHostWith('jessegall/journal', '');
+
+        $result = $this->runCloneScript($host, 'jessegall/journal', str_repeat('a', 40), $this->temporaryFolder());
+
+        $this->assertSame(3, $result->exitCode());
+    }
+
+    public function test_the_clone_script_does_not_pass_a_repository_with_git_lfs_for_a_whole_one(): void
+    {
+        [$host, $commit] = $this->repositoryHostWith('jessegall/journal', "*.psd filter=lfs diff=lfs merge=lfs -text\n");
+
+        $result = $this->runCloneScript($host, 'jessegall/journal', $commit, $this->temporaryFolder());
+
+        $this->assertSame(4, $result->exitCode());
     }
 
     public function test_a_clone_that_succeeds_marks_the_import_cloned_and_adds_no_second_project(): void
@@ -75,32 +104,56 @@ final class CloneRepositoryTest extends EngineTestCase
         $this->assertDatabaseCount('projects', 1);
     }
 
-    public function test_the_container_gets_the_token_as_an_environment_value_and_the_project_volume_mounted(): void
+    public function test_the_container_is_named_after_its_attempt_mounts_the_volume_and_holds_no_login(): void
     {
         $import = $this->waitingImport(exitCode: 0);
 
         $this->runJob($import);
 
-        $this->assertCount(1, $this->started);
-
         $start = $this->started[0];
-
-        $this->assertSame('fake-token-for-tests', $start->environment['GITHUB_TOKEN']);
-        $this->assertSame(self::READABLE_REPOSITORY, $start->environment['REPOSITORY']);
-
         $volume = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get())->allVolumeStorages()->sole()->location;
 
+        $this->assertSame("journal-clone-{$import->id}-1", $start->name);
         $this->assertSame($volume, $start->mounts[0]->source);
         $this->assertSame('/clone', $start->mounts[0]->target);
+        $this->assertSame(self::READABLE_COMMIT, $start->environment['COMMIT']);
+        $this->assertStringNotContainsString($this->githubToken(), serialize($start));
+        $this->assertSame(["journal-clone-{$import->id}-1"], $this->removed);
     }
 
-    public function test_a_clone_that_fails_marks_the_import_failed(): void
+    public function test_after_a_crash_the_container_of_the_attempt_is_read_before_a_new_one_starts(): void
     {
-        $import = $this->waitingImport(exitCode: 128);
+        $import = $this->waitingImport(exitCode: 0, hasLeftAttempt: true);
 
         $this->runJob($import);
 
-        $this->assertDatabaseHas('repository_imports', ['id' => $import->id, 'status' => 'failed']);
+        $this->assertSame([], $this->started);
+        $this->assertSame(["journal-clone-{$import->id}-1"], $this->removed);
+        $this->assertDatabaseHas('repository_imports', ['id' => $import->id, 'status' => 'cloned', 'attempt' => 1]);
+    }
+
+    public function test_an_attempt_whose_container_is_gone_is_followed_by_a_second_attempt(): void
+    {
+        $import = $this->waitingImport(exitCode: 0);
+
+        RepositoryImport::query()->whereKey($import->id)->update(['attempt' => 1]);
+
+        $this->runJob($import);
+
+        $this->assertSame("journal-clone-{$import->id}-2", $this->started[0]->name);
+    }
+
+    public function test_a_commit_that_is_gone_fails_the_import_and_says_to_choose_again(): void
+    {
+        $import = $this->waitingImport(exitCode: 3);
+
+        $this->runJob($import);
+
+        $this->assertDatabaseHas('repository_imports', [
+            'id' => $import->id,
+            'status' => 'failed',
+            'note' => __('integrations.clone.commit_gone'),
+        ]);
     }
 
     public function test_an_import_that_is_no_longer_waiting_is_not_cloned_again(): void
@@ -116,20 +169,8 @@ final class CloneRepositoryTest extends EngineTestCase
         $this->assertSame([], $this->started);
     }
 
-    public function test_an_unreadable_secret_fails_the_import_without_starting_a_container(): void
-    {
-        $import = $this->waitingImport(exitCode: 0);
-
-        $this->secrets->erase('k2-'.str_pad('1', 26, '0', STR_PAD_LEFT));
-
-        $this->runJob($import);
-
-        $this->assertSame([], $this->started);
-        $this->assertDatabaseHas('repository_imports', ['id' => $import->id, 'status' => 'failed']);
-    }
-
     /**
-     * @return void
+     * Runs the clone job of the import.
      */
     private function runJob(RepositoryImportResource $import): void
     {
@@ -137,51 +178,80 @@ final class CloneRepositoryTest extends EngineTestCase
     }
 
     /**
-     * A waiting import of a connected account, with a Docker whose clone ends with the exit code.
+     * A waiting import of a connected account whose volume is ready, with a Docker whose clone ends with the exit code; with
+     * a left attempt, the import's first attempt started before a crash and its container is still there.
      */
-    private function waitingImport(int $exitCode): RepositoryImportResource
+    private function waitingImport(int $exitCode, bool $hasLeftAttempt = false): RepositoryImportResource
     {
         $this->secrets = $this->fakeSecrets();
 
         $this->fakeGithub();
 
-        $actor = $this->actor();
-        $account = $this->connectedAccount($actor);
+        $account = $this->connectedAccount($this->actor());
 
         Queue::fake();
 
         $this->agentsDisk();
 
-        $data = $this->importData();
-        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $data));
+        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
         $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
         $preparing = new PrepareProjectVolume($project->id, $project->allOperations()->sole()->id);
 
         $this->app->make(Dispatcher::class)->dispatchSync($preparing);
 
-        $this->app->instance(DockerService::class, $this->dockerEndingWith($exitCode));
+        if ($hasLeftAttempt) {
+            RepositoryImport::query()->whereKey($import->id)->update(['attempt' => 1]);
+        }
+
+        $this->app->instance(DockerService::class, $this->dockerEndingWith($exitCode, $hasLeftAttempt));
 
         return $import;
     }
 
     /**
-     * @return DockerService
+     * A Docker whose clone containers end with the exit code, holding a container of a first attempt when one was left.
      */
-    private function dockerEndingWith(int $exitCode): DockerService
+    private function dockerEndingWith(int $exitCode, bool $hasLeftAttempt): DockerService
     {
         $docker = Mockery::mock(DockerService::class);
 
         $docker->shouldReceive('buildImage')->with(Mockery::type(DockerImage::class));
 
-        $docker->shouldReceive('withTemporaryContainer')->andReturnUsing(function (ContainerStart $start, Closure $work) {
+        $docker->shouldReceive('inspectNamed')->andReturnUsing(static fn (string $name): ContainerInspection|null => $hasLeftAttempt ? ContainerInspection::from([
+            'Id' => $name,
+            'State' => [
+                'Status' => 'exited',
+                'Running' => false,
+                'ExitCode' => $exitCode,
+                'StartedAt' => '2026-12-13T10:00:00Z',
+                'FinishedAt' => '2026-12-13T10:01:00Z',
+            ],
+            'Config' => [
+                'Image' => 'journal-git-clone',
+            ],
+        ]) : null);
+
+        $docker->shouldReceive('startContainer')->andReturnUsing(function (ContainerStart $start): Container {
             $this->started[] = $start;
 
-            return $work(Container::from(['id' => 'container-1', 'name' => $start->name]));
+            return Container::from(['id' => $start->name, 'name' => $start->name]);
         });
 
         $docker->shouldReceive('waitForExit')->andReturn($exitCode);
 
+        $docker->shouldReceive('removeContainer')->andReturnUsing(function (string $containerId): void {
+            $this->removed[] = $containerId;
+        });
+
         return $docker;
+    }
+
+    /**
+     * The GitHub token the account's secret holds.
+     */
+    private function githubToken(): string
+    {
+        return 'fake-token-for-tests';
     }
 
     /**
@@ -197,17 +267,24 @@ final class CloneRepositoryTest extends EngineTestCase
     }
 
     /**
-     * A local host serving one bare repository by its owner and name, holding one commit with a README.
+     * A local host serving one bare repository by its owner and name, holding one commit on main with a README and the
+     * attributes given, and that commit.
+     *
+     * @return array{string, string}
      */
-    private function repositoryHostWith(string $repository): string
+    private function repositoryHostWith(string $repository, string $attributes): array
     {
         $work = $this->temporaryFolder();
         $host = $this->temporaryFolder();
 
         File::put("{$work}/README.md", 'A repository to clone.');
 
-        Process::path($work)->run(['git', 'init', '--quiet'])->throw();
-        Process::path($work)->run(['git', 'add', 'README.md'])->throw();
+        if ($attributes !== '') {
+            File::put("{$work}/.gitattributes", $attributes);
+        }
+
+        Process::path($work)->run(['git', 'init', '--quiet', '-b', 'main'])->throw();
+        Process::path($work)->run(['git', 'add', '.'])->throw();
 
         Process::path($work)
             ->run([
@@ -223,23 +300,31 @@ final class CloneRepositoryTest extends EngineTestCase
             ])
             ->throw();
 
+        $commit = trim(Process::path($work)->run(['git', 'rev-parse', 'HEAD'])->throw()->output());
+
         Process::run(['git', 'clone', '--quiet', '--bare', $work, "{$host}/{$repository}.git"])->throw();
 
-        return "file://{$host}";
+        return [
+            "file://{$host}",
+            $commit,
+        ];
     }
 
     /**
      * Runs the clone image's script with the environment the image and the job give it.
      */
-    private function runCloneScript(string $host, string $repository, string $folder): ProcessResult
+    private function runCloneScript(string $host, string $repository, string $commit, string $folder): ProcessResult
     {
         $owner = getmyuid().':'.getmygid();
 
         $environment = [
             'GIT_HOST' => $host,
             'REPOSITORY' => $repository,
+            'BRANCH' => 'main',
+            'COMMIT' => $commit,
             'CLONE_FOLDER' => $folder,
-            'GITHUB_TOKEN' => self::TOKEN,
+            'CLONE_TOKEN' => self::TOKEN,
+            'CREDENTIAL_HELPER' => base_path('domain/Integrations/resources/git-clone/credential.sh'),
             'AGENT_OWNER' => $owner,
         ];
 

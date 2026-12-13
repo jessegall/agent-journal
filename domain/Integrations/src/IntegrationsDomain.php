@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Integrations;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\ScheduledJob;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Pages\Contracts\ReaderAdditionProvider;
@@ -16,10 +18,12 @@ use Domain\Core\Actors\ActorsDomain;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
+use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Http\RepositoryImportReaderAddition;
 use Domain\Integrations\Http\Setups\GithubSetupOption;
+use Domain\Integrations\Jobs\ResumeCloneWork;
 use Domain\Integrations\Mcp\Tools\CreateIntegrationAccountTool;
 use Domain\Integrations\Mcp\Tools\CreateRepositoryImportTool;
 use Domain\Integrations\Mcp\Tools\DeleteIntegrationAccountTool;
@@ -31,7 +35,7 @@ use Override;
  * The Integrations domain: an actor's accounts with outside services, GitHub first, and the repositories cloned into
  * projects through them.
  */
-final readonly class IntegrationsDomain implements Domain, ReaderAdditionProvider, SetupOptionProvider
+final readonly class IntegrationsDomain implements Domain, ReaderAdditionProvider, ScheduledJobProvider, SetupOptionProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -59,6 +63,7 @@ final readonly class IntegrationsDomain implements Domain, ReaderAdditionProvide
             DeleteIntegrationAccountCommand::class,
             CreateRepositoryImportCommand::class,
             UpdateRepositoryImportCommand::class,
+            StartCloneAttemptCommand::class,
         ];
     }
 
@@ -143,6 +148,14 @@ final readonly class IntegrationsDomain implements Domain, ReaderAdditionProvide
     {
         return [
             RepositoryImportReaderAddition::class,
+        ];
+    }
+
+    #[Override]
+    public function scheduledJobs(): array
+    {
+        return [
+            ScheduledJob::from(['job' => ResumeCloneWork::class, 'minutes' => 1]),
         ];
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Middleware\RecordSetupStep;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController;
 use Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController;
+use Domain\Integrations\Http\Controllers\ShowCloneCredentialsController;
 use Domain\Integrations\Http\Controllers\ShowConnectScriptController;
 use Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController;
 use Domain\Integrations\Http\Pages\IntegrationShowPage;
@@ -27,6 +28,11 @@ Route::get('/integrations/github/{code}.sh', ShowConnectScriptController::class)
     ->withoutMiddleware(['auth'])
     ->middleware('throttle:30,1')
     ->name('integrations.script');
+
+Route::post('/integrations/imports/credentials', ShowCloneCredentialsController::class)
+    ->withoutMiddleware(['auth', PreventRequestForgery::class])
+    ->middleware('throttle:60,1')
+    ->name('integrations.imports.credentials');
 
 Route::post('/integrations/github/connect', UpdateIntegrationAccountController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])

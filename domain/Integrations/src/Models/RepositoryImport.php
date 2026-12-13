@@ -11,6 +11,7 @@ use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
 use Domain\Integrations\Data\CreateRepositoryImportData;
+use Domain\Integrations\Data\StartCloneAttemptData;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Events\RepositoryImportCreated;
@@ -23,6 +24,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
+use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -42,14 +44,19 @@ use PhpOption\Some;
  * @property Carbon|null $updated_at
  * @property string $branch
  * @property string $commit
+ * @property int $attempt
+ * @property Option<string> $token_digest
+ * @property string $note
  * @property-read IntegrationAccount $account
  *
  * @method static \App\Engine\Domains\ModelQuery<static> cloningInto(string $projectId)
+ * @method static \App\Engine\Domains\ModelQuery<static> cloningWithToken(string $tokenDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> confirmedAs(string $accountId, string $repository, string $commit)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> waiting()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent
@@ -57,6 +64,14 @@ use PhpOption\Some;
 #[Table('repository_imports')]
 final class RepositoryImport extends RootModel implements NumberedRecord
 {
+    /**
+     * {@inheritDoc}
+     */
+    protected $attributes = [
+        'attempt' => 0,
+        'note' => '',
+    ];
+
     use MatchesNumber;
 
     /**
@@ -68,6 +83,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
         return [
             'status' => RepositoryImportStatus::class,
             'project_id' => OptionCast::class,
+            'token_digest' => OptionCast::class,
         ];
     }
 
@@ -101,13 +117,30 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     // ----------[ Mutations ]----------
 
     /**
-     * Marks the import cloned or failed.
+     * Marks the import cloned or failed; its attempt's token stops working.
      */
     public function updateWith(UpdateRepositoryImportData $data): void
     {
         $this->assertCanChangeTo($data);
 
         $this->fillFromData($data);
+
+        $this->token_digest = None::create();
+
+        $this->save();
+
+        $this->raise($this->updatedEvent());
+    }
+
+    /**
+     * Counts the next clone attempt and keeps the digest of the token it asks for its login with.
+     */
+    public function startAttempt(StartCloneAttemptData $data): void
+    {
+        $this->assertWaiting();
+
+        $this->attempt++;
+        $this->token_digest = new Some($data->tokenDigest);
 
         $this->save();
 
@@ -125,6 +158,14 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The name of the container of the import's current attempt, so a retry finds it.
+     */
+    public function containerName(): string
+    {
+        return "journal-clone-{$this->id}-{$this->attempt}";
+    }
 
     /**
      * {@inheritDoc}
@@ -161,6 +202,16 @@ final class RepositoryImport extends RootModel implements NumberedRecord
         }
     }
 
+    /**
+     * Refuses a new attempt for an import that ended.
+     */
+    private function assertWaiting(): void
+    {
+        if (! $this->isWaiting()) {
+            throw RepositoryImportRefused::notAllowed($this->number, $this->status->value);
+        }
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -191,6 +242,30 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     protected function confirmedAs(Builder $query, string $accountId, string $repository, string $commit): void
     {
         $query->where('account_id', $accountId)->where('repository', $repository)->where('commit', $commit);
+    }
+
+    /**
+     * Keeps the import that still clones with the token of that digest.
+     *
+     * @param  Builder<self>  $query
+     * @return void
+     */
+    #[Scope]
+    protected function cloningWithToken(Builder $query, string $tokenDigest): void
+    {
+        $query->where('token_digest', $tokenDigest)->where('status', RepositoryImportStatus::Waiting);
+    }
+
+    /**
+     * Keeps the imports that still wait to be cloned.
+     *
+     * @param  Builder<self>  $query
+     * @return void
+     */
+    #[Scope]
+    protected function waiting(Builder $query): void
+    {
+        $query->where('status', RepositoryImportStatus::Waiting);
     }
 
     /**

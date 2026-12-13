@@ -6,10 +6,11 @@ namespace Domain\Integrations\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Secrets\Contracts\SecretStorage;
-use App\Engine\Secrets\Exceptions\SecretUnreadable;
+use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
+use Domain\Integrations\Data\StartCloneAttemptData;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
+use Domain\Integrations\Dtos\CloneAttempt;
 use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\RepositoryCloner;
@@ -18,14 +19,18 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\ProjectsApi;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Support\Str;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
- * Clones a waiting import's repository into its project's volume once the volume is ready, and records how it ended.
+ * Clones a waiting import's repository into its project's volume once the volume is ready. An attempt is written down
+ * before its container starts, so after a crash the job finds that container and reads its result before it tries again.
  */
-final class CloneRepository implements BusMessage, ShouldQueue
+final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
 {
     use InteractsWithQueue;
     use Queueable;
@@ -34,12 +39,26 @@ final class CloneRepository implements BusMessage, ShouldQueue
 
     private const int VOLUME_WAIT_SECONDS = 5;
 
+    private const int EXIT_COMMIT_GONE = 3;
+
+    private const int EXIT_INCOMPLETE = 4;
+
+    private const int TOKEN_LENGTH = 48;
+
     public function __construct(public readonly string $importId) {}
+
+    /**
+     * One run of the same import at a time.
+     */
+    public function uniqueId(): string
+    {
+        return $this->importId;
+    }
 
     /**
      * Clones the import that still waits; one whose volume is not ready yet tries again in a few seconds.
      */
-    public function handle(SecretStorage $secrets, RepositoryCloner $cloner, CommandBus $commands, ProjectsApi $projects): void
+    public function handle(RepositoryCloner $cloner, CommandBus $commands, ProjectsApi $projects): void
     {
         foreach (RepositoryImport::findById($this->importId)->filter(self::isWaiting(...)) as $import) {
             $volume = self::volumeOf($import, $projects);
@@ -50,33 +69,75 @@ final class CloneRepository implements BusMessage, ShouldQueue
                 return;
             }
 
-            $this->clone($import, $volume->get(), $secrets, $cloner, $commands);
+            $exitCode = $this->runAttempt($import, $volume->get(), $cloner, $commands);
+
+            $commands->dispatch(new UpdateRepositoryImportCommand($import->id, self::outcomeOf($import, $exitCode)));
         }
     }
 
     /**
-     * Clones the import's repository into the volume and records how it ended.
+     * The exit code of the attempt's clone: of the container a crash left behind when Docker still holds it, else of a new
+     * attempt.
      */
-    private function clone(
-        RepositoryImport $import,
-        string $volume,
-        SecretStorage $secrets,
-        RepositoryCloner $cloner,
-        CommandBus $commands,
-    ): void {
-        $account = $import->account;
-
-        try {
-            $token = $secrets->open($account->secretReference(), $account->secretOwner());
-            $isCloned = $cloner->clone($token, $import->repository, $volume);
-        } catch (SecretUnreadable) {
-            $isCloned = false;
+    private function runAttempt(RepositoryImport $import, string $volume, RepositoryCloner $cloner, CommandBus $commands): int
+    {
+        foreach (self::leftContainerOf($import, $cloner) as $containerId) {
+            return $cloner->resultOf($containerId);
         }
 
-        $status = $isCloned ? RepositoryImportStatus::Cloned : RepositoryImportStatus::Failed;
-        $data = UpdateRepositoryImportData::from(['status' => $status]);
+        $token = Str::random(self::TOKEN_LENGTH);
+        $data = StartCloneAttemptData::from(['tokenDigest' => hash('sha256', $token)]);
 
-        $commands->dispatch(new UpdateRepositoryImportCommand($import->id, $data));
+        $commands->dispatch(new StartCloneAttemptCommand($import->id, $data));
+
+        $import->refresh();
+
+        $attempt = CloneAttempt::from([
+            'containerName' => $import->containerName(),
+            'repository' => $import->repository,
+            'branch' => $import->branch,
+            'commit' => $import->commit,
+            'volume' => $volume,
+            'cloneToken' => $token,
+        ]);
+
+        return $cloner->resultOf($cloner->start($attempt));
+    }
+
+    /**
+     * The container a crash left of the import's current attempt; none before its first attempt.
+     *
+     * @return Option<string>
+     */
+    private static function leftContainerOf(RepositoryImport $import, RepositoryCloner $cloner): Option
+    {
+        if ($import->attempt === 0) {
+            return None::create();
+        }
+
+        return $cloner->findAttempt($import->containerName());
+    }
+
+    /**
+     * How the import ended by the clone's exit code, with why when it failed.
+     */
+    private static function outcomeOf(RepositoryImport $import, int $exitCode): UpdateRepositoryImportData
+    {
+        return match ($exitCode) {
+            0 => UpdateRepositoryImportData::from(['status' => RepositoryImportStatus::Cloned]),
+            self::EXIT_COMMIT_GONE => UpdateRepositoryImportData::from([
+                'status' => RepositoryImportStatus::Failed,
+                'note' => __('integrations.clone.commit_gone'),
+            ]),
+            self::EXIT_INCOMPLETE => UpdateRepositoryImportData::from([
+                'status' => RepositoryImportStatus::Failed,
+                'note' => __('integrations.clone.incomplete', ['repository' => $import->repository]),
+            ]),
+            default => UpdateRepositoryImportData::from([
+                'status' => RepositoryImportStatus::Failed,
+                'note' => __('integrations.clone.failed'),
+            ]),
+        };
     }
 
     /**

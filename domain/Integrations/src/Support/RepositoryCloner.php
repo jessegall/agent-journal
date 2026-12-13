@@ -5,16 +5,17 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Dtos\Container;
+use App\Engine\Docker\Dtos\ContainerInspection;
 use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Docker\Dtos\DockerImage;
 use App\Engine\Docker\Dtos\Mount;
-use Illuminate\Support\Str;
-use SensitiveParameter;
+use Domain\Integrations\Dtos\CloneAttempt;
+use Illuminate\Container\Attributes\Config;
+use PhpOption\Option;
 
 /**
- * Clones a repository into a volume of the agents' Docker in a short-lived container, handing the token to the container
- * as an environment value.
+ * Clones a repository into a project's volume in a container named after its attempt, whose Git asks the journal for the
+ * login with a one-time token, so a retry after a crash finds the attempt that ran.
  */
 final readonly class RepositoryCloner
 {
@@ -22,50 +23,80 @@ final readonly class RepositoryCloner
 
     private const string DOCKERFILE = 'domain/Integrations/resources/git-clone/Dockerfile';
 
-    private const string CLONE_SCRIPT_PATH = '/opt/git-clone/clone.sh';
-
     private const string CONTAINER_CLONE_FOLDER = '/clone';
+
+    private const string JOURNAL_HOST = 'journal';
 
     private const int SECONDS_LIMIT = 900;
 
-    public function __construct(private DockerService $docker) {}
+    public function __construct(
+        private DockerService $docker,
+        #[Config('journal.docker.journal_address')]
+        private string $journalAddress,
+        #[Config('journal.docker.journal_origin')]
+        private string $journalOrigin,
+    ) {}
 
     /**
-     * Clones the repository into the volume and says whether the clone succeeded.
+     * The container of an attempt that started before, running or ended, if Docker holds it.
+     *
+     * @return Option<string>
      */
-    public function clone(#[SensitiveParameter] string $token, string $repository, string $volume): bool
+    public function findAttempt(string $containerName): Option
     {
-        $this->docker->buildImage(new DockerImage(self::CLONE_IMAGE, base_path(self::DOCKERFILE)));
-
-        $name = 'journal-git-clone-'.Str::lower((string) Str::ulid());
-
-        $environment = [
-            'GITHUB_TOKEN' => $token,
-            'REPOSITORY' => $repository,
-        ];
-
-        $mounts = [Mount::from(['source' => $volume, 'target' => self::CONTAINER_CLONE_FOLDER, 'isReadOnly' => false])];
-
-        $start = ContainerStart::from([
-            'image' => self::CLONE_IMAGE,
-            'name' => $name,
-            'command' => [
-                self::CLONE_SCRIPT_PATH,
-            ],
-            'environment' => $environment,
-            'mounts' => $mounts,
-        ]);
-
-        $exitCode = $this->docker->withTemporaryContainer($start, $this->waitForExit(...));
-
-        return $exitCode === 0;
+        return Option::fromValue($this->docker->inspectNamed($containerName))->map(self::idOf(...));
     }
 
     /**
-     * Waits for the container's clone to end and gives its exit code.
+     * Starts the attempt's container and gives its id.
      */
-    private function waitForExit(Container $container): int
+    public function start(CloneAttempt $attempt): string
     {
-        return $this->docker->waitForExit($container->id, self::SECONDS_LIMIT);
+        $this->docker->buildImage(new DockerImage(self::CLONE_IMAGE, base_path(self::DOCKERFILE)));
+
+        $start = ContainerStart::from([
+            'image' => self::CLONE_IMAGE,
+            'name' => $attempt->containerName,
+            'command' => [],
+            'environment' => [
+                'REPOSITORY' => $attempt->repository,
+                'BRANCH' => $attempt->branch,
+                'COMMIT' => $attempt->commit,
+                'CLONE_TOKEN' => $attempt->cloneToken,
+                'JOURNAL_ORIGIN' => $this->journalOrigin,
+            ],
+            'hosts' => [
+                self::JOURNAL_HOST => $this->journalAddress,
+            ],
+            'mounts' => [
+                Mount::from([
+                    'source' => $attempt->volume,
+                    'target' => self::CONTAINER_CLONE_FOLDER,
+                    'isReadOnly' => false,
+                ]),
+            ],
+        ]);
+
+        return $this->docker->startContainer($start)->id;
+    }
+
+    /**
+     * Waits for the attempt's container to end, gives its exit code and removes it.
+     */
+    public function resultOf(string $containerId): int
+    {
+        $exitCode = $this->docker->waitForExit($containerId, self::SECONDS_LIMIT);
+
+        $this->docker->removeContainer($containerId);
+
+        return $exitCode;
+    }
+
+    /**
+     * The id of a container.
+     */
+    private static function idOf(ContainerInspection $container): string
+    {
+        return $container->id;
     }
 }

@@ -116,6 +116,7 @@ return [
         */
 
         'journal_address' => env('JOURNAL_DOCKER_JOURNAL_ADDRESS', '172.30.209.10'),
+        'journal_origin' => env('JOURNAL_DOCKER_JOURNAL_ORIGIN', 'http://journal:54700'),
     ],
 
     /*

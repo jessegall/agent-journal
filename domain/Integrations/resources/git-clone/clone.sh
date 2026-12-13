@@ -1,10 +1,13 @@
 #!/bin/sh
-# Clones REPOSITORY from GIT_HOST into the empty CLONE_FOLDER with the token GITHUB_TOKEN, then hands it to the agents.
+# Clones REPOSITORY from GIT_HOST into the empty CLONE_FOLDER at COMMIT on BRANCH; Git asks the journal for the login.
+#   Exits 3 when COMMIT is gone, 4 when the repository needs Git LFS or submodules from elsewhere.
 set -eu
 
 main() {
     require_empty_folder
     clone_repository
+    switch_to_commit
+    require_whole_repository
     hand_folder_to_agents
 }
 
@@ -15,13 +18,26 @@ require_empty_folder() {
     exit 1
 }
 
-# The token reaches Git as a header through its environment, never in an argument or in the repository's settings.
+# Git finds the credential script only through a setting of this one command, so nothing of it is written into the clone.
 clone_repository() {
-    local header
-    header=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 | tr -d '\n')
-    export GIT_TERMINAL_PROMPT=0 GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader
-    export GIT_CONFIG_VALUE_0="Authorization: Basic ${header}"
-    git clone --quiet "${GIT_HOST}/${REPOSITORY}.git" "$CLONE_FOLDER"
+    export GIT_TERMINAL_PROMPT=0
+    git -c credential.helper= -c "credential.helper=$CREDENTIAL_HELPER" -c credential.useHttpPath=true \
+        clone --quiet --no-checkout "${GIT_HOST}/${REPOSITORY}.git" "$CLONE_FOLDER"
+}
+
+# The files are those of the commit the preview showed, on a branch of the name it showed.
+switch_to_commit() {
+    git -C "$CLONE_FOLDER" checkout --quiet -B "$BRANCH" "$COMMIT" 2> /dev/null && return 0
+    echo "The commit $COMMIT is no longer in $REPOSITORY." >&2
+    exit 3
+}
+
+# A clone that lacks files kept by Git LFS or in submodules elsewhere does not pass for a whole one.
+require_whole_repository() {
+    if [ -f "$CLONE_FOLDER/.gitmodules" ] || grep -qs 'filter=lfs' "$CLONE_FOLDER/.gitattributes"; then
+        echo "$REPOSITORY needs Git LFS or submodules from elsewhere." >&2
+        exit 4
+    fi
 }
 
 hand_folder_to_agents() {

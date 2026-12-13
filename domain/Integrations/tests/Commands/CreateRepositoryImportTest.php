@@ -80,7 +80,11 @@ final class CreateRepositoryImportTest extends EngineTestCase
 
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
-        $command = new CreateRepositoryImportCommand($account->id, CreateRepositoryImportData::from(['repository' => 'someone/private', 'branch' => self::READABLE_BRANCH, 'commit' => self::READABLE_COMMIT]));
+        $command = new CreateRepositoryImportCommand($account->id, CreateRepositoryImportData::from([
+            'repository' => 'someone/private',
+            'branch' => self::READABLE_BRANCH,
+            'commit' => self::READABLE_COMMIT,
+        ]));
 
         $this->assertThrows(fn () => $this->dispatch($command), RepositoryImportRefused::class);
         $this->assertDatabaseCount('repository_imports', 0);
@@ -95,7 +99,11 @@ final class CreateRepositoryImportTest extends EngineTestCase
 
         $actor = $this->actor();
         $account = $this->connectedAccount($actor);
-        $command = new CreateRepositoryImportCommand($account->id, CreateRepositoryImportData::from(['repository' => '../..', 'branch' => self::READABLE_BRANCH, 'commit' => self::READABLE_COMMIT]));
+        $command = new CreateRepositoryImportCommand($account->id, CreateRepositoryImportData::from([
+            'repository' => '../..',
+            'branch' => self::READABLE_BRANCH,
+            'commit' => self::READABLE_COMMIT,
+        ]));
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
     }

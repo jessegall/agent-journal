@@ -109,6 +109,12 @@ return [
     'pages.setups.github_token.token_hint' => 'A token with the repo scope, from GitHub > Settings > Developer settings.',
     'pages.setups.github_token.token_label' => 'Token',
 
+    // ----------[ Clone ]----------
+
+    'clone.commit_gone' => 'The commit you saw is no longer in the repository. Choose the repository again to see its newest commit.',
+    'clone.failed' => 'The repository could not be cloned. Try again.',
+    'clone.incomplete' => ':repository needs Git LFS or submodules from elsewhere, which the clone cannot bring yet, so it was not used.',
+
     // ----------[ Reader Addition ]----------
 
     'reader_addition.cloning' => 'Cloning',
