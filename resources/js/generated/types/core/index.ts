@@ -429,17 +429,17 @@ readonly isDevelopment: boolean,
 };
 export type Instruction = {
 readonly key: string,
-readonly part: InstructionPart,
+readonly section: InstructionSection,
 readonly text: string,
 };
-export type InstructionFilesData = {
+export type InstructionFileFormat = {
 readonly files: string[],
 readonly readsEveryFile: boolean,
 readonly importPrefix: string | null,
 readonly importDepth: number,
 readonly maxBytes: number | null,
 };
-export type InstructionPart = 1 | 2 | 3 | 4 | 5;
+export type InstructionSection = 1 | 2 | 3 | 4 | 5;
 export type Join = 'and' | 'or' | 'pipe' | 'pipe_with_errors' | 'sequence' | 'background' | 'end';
 export type JournalData = object;
 export type JournalDto = object;

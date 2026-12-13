@@ -6,6 +6,7 @@ export * from "./comments";
 export * from "./core";
 export * from "./documents";
 export * from "./inboxes";
+export * from "./instructions";
 export * from "./integrations";
 export * from "./memory";
 export * from "./notifications";

@@ -7,8 +7,10 @@ namespace Domain\Instructions;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
+use App\Engine\Domains\NavigationItem;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Enums\Icon;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
@@ -18,6 +20,7 @@ use Domain\Instructions\Instructions\UserInstructionSource;
 use Domain\Instructions\Mcp\Tools\CreateUserInstructionTool;
 use Domain\Instructions\Mcp\Tools\DeleteUserInstructionTool;
 use Domain\Instructions\Mcp\Tools\UpdateUserInstructionTool;
+use Domain\Instructions\Models\UserInstruction;
 use Override;
 
 /**
@@ -77,13 +80,17 @@ final readonly class InstructionsDomain implements Domain, InstructionSourceProv
     #[Override]
     public function routes(): array
     {
-        return [];
+        return [
+            dirname(__DIR__).'/routes/web.php',
+        ];
     }
 
     #[Override]
     public function recordTypes(): array
     {
-        return [];
+        return [
+            'instruction' => UserInstruction::class,
+        ];
     }
 
     #[Override]
@@ -107,7 +114,7 @@ final readonly class InstructionsDomain implements Domain, InstructionSourceProv
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of();
+        return Navigation::of(new NavigationItem('instructions.index', __('instructions.navigation.label'), Icon::Book));
     }
 
     #[Override]

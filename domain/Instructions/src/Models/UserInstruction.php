@@ -9,8 +9,17 @@ use App\Engine\Domains\Concerns\TracksText;
 use App\Engine\Domains\RootModel;
 use App\Engine\Instructions\Dtos\Instruction;
 use App\Engine\Instructions\Enums\InstructionSection;
+use App\Http\Data\ListPageItemData;
+use App\Http\Data\RecordActionsData;
+use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ActionableRecord;
+use App\Http\Pages\Contracts\ListedRecord;
+use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Instructions\Data\UpdateUserInstructionData;
+use Domain\Instructions\Data\UserInstructionActionsData;
+use Domain\Instructions\Data\UserInstructionListItemData;
+use Domain\Instructions\Data\UserInstructionReaderData;
 use Domain\Instructions\Events\UserInstructionCreated;
 use Domain\Instructions\Events\UserInstructionDeleted;
 use Domain\Instructions\Events\UserInstructionUpdated;
@@ -37,12 +46,13 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> enabled()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
  */
 #[Table('user_instructions')]
-final class UserInstruction extends RootModel
+final class UserInstruction extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
     use MatchesWords;
     use TracksText;
@@ -127,6 +137,45 @@ final class UserInstruction extends RootModel
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function toListItem(): ListPageItemData
+    {
+        return UserInstructionListItemData::from($this);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function toRecordReader(): RecordReaderData
+    {
+        return UserInstructionReaderData::from($this);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function recordActions(): RecordActionsData
+    {
+        return UserInstructionActionsData::from($this);
+    }
+
+    /**
+     * Whether agents read the piece, in words.
+     */
+    public function stateLabel(): string
+    {
+        if ($this->is_enabled) {
+            return __('instructions.state.enabled');
+        }
+
+        return __('instructions.state.disabled');
+    }
+
+    /**
      * The piece as the composer reads it: in the user part, keyed by its id, so two of one name stay two.
      */
     public function asInstruction(): Instruction
@@ -150,6 +199,17 @@ final class UserInstruction extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The pieces in the order the list shows them: the newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('created_at')->orderByDesc('id');
+    }
 
     /**
      * The pieces that are switched on.

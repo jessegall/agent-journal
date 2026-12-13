@@ -103,4 +103,5 @@ readonly effort?: string,
 readonly brief?: string,
 readonly access?: ProfileAccessData,
 readonly requirements?: ProfileRequirementData[],
+readonly excludedInstructions?: string[],
 };
