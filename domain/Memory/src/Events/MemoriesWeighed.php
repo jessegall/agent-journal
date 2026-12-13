@@ -38,9 +38,6 @@ final readonly class MemoriesWeighed implements ActorActivity, MemoryEvent
         return Icon::Bulb;
     }
 
-    /**
-     * @return array<string, string>
-     */
     #[Override]
     public function activityDetails(): array
     {

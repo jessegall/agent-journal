@@ -11,6 +11,9 @@ use RuntimeException;
  */
 final class TestMoveRefused extends RuntimeException
 {
+    /**
+     * @return self
+     */
     public static function noValidator(): self
     {
         return new self('it names no registered rule or tool to move into');
@@ -27,26 +30,41 @@ final class TestMoveRefused extends RuntimeException
         return new self("it names several registered rules or tools and none by its own name: {$named}");
     }
 
+    /**
+     * @return self
+     */
     public static function alreadyHolds(string $validator, string $method): self
     {
         return new self("{$validator} already holds {$method}()");
     }
 
+    /**
+     * @return self
+     */
     public static function wrongBase(string $base): self
     {
         return new self("it extends {$base}, not the architecture test case");
     }
 
+    /**
+     * @return self
+     */
     public static function needsTestCase(string $member): self
     {
         return new self("it uses {$member}, which only an application test case has");
     }
 
+    /**
+     * @return self
+     */
     public static function multiLineString(int $line): self
     {
         return new self("its string on line {$line} spans lines, which moving it would indent");
     }
 
+    /**
+     * @return self
+     */
     public static function importClash(string $short, string $class): self
     {
         return new self("the validator already imports another {$short} than {$class}");

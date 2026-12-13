@@ -29,6 +29,9 @@ final class StoreInterfaceWriter extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {

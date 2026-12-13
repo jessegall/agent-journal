@@ -25,6 +25,7 @@ use Tools\Refactoring\PHP\Tools\CodeGenerator;
  */
 final readonly class GeneratedCodeValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     /**
@@ -32,6 +33,9 @@ final readonly class GeneratedCodeValidator extends CodeValidator
      */
     private const string HAND_EDIT_WARNING = 'do not edit by hand';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
@@ -50,6 +54,9 @@ final readonly class GeneratedCodeValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -91,6 +98,9 @@ final readonly class GeneratedCodeValidator extends CodeValidator
         return $facts;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function validate(array $facts): array
     {
@@ -120,6 +130,9 @@ final readonly class GeneratedCodeValidator extends CodeValidator
         return $findings;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

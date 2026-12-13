@@ -34,6 +34,9 @@ final readonly class JournalReferenceValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
@@ -58,6 +61,9 @@ final readonly class JournalReferenceValidator extends CodeValidator
         return array_map(base_path(...), self::FOLDERS);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -78,12 +84,18 @@ final readonly class JournalReferenceValidator extends CodeValidator
         return array_merge([], ...array_values($judged));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
         return 'Say the reason in plain words instead of pointing at a journal record by number: the journal is not shipped with the project. Remove those in brackets of a Markdown file with php tools/refactor journal-references --apply.';
     }
 
+    /**
+     * @return bool
+     */
     private static function isJudged(string $path): bool
     {
         return ! array_any(self::NOT_JUDGED, fn (string $skipped) => str_contains($path, $skipped));

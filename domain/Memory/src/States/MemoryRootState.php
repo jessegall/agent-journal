@@ -58,6 +58,7 @@ final class MemoryRootState extends ActorState
     public function __construct(private readonly Settings $settings) {}
 
     // ----------[ Hooks ]----------
+
     /**
      * Shows the agent its heaviest active memories, at most the injected limit.
      *
@@ -130,6 +131,7 @@ final class MemoryRootState extends ActorState
     }
 
     // ----------[ Events ]----------
+
     /**
      * Starts the count again when the agent made a memory.
      *
@@ -157,6 +159,7 @@ final class MemoryRootState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
     /**
      * Whether the stop is the first one after enough work with no memory made or weighed.
      */

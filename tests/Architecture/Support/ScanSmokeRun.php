@@ -23,6 +23,9 @@ final readonly class ScanSmokeRun implements FileScan
 
     public function __construct(private ProjectRootList $roots) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
@@ -31,6 +34,9 @@ final readonly class ScanSmokeRun implements FileScan
         return 'scan-smoke-'.substr(sha1(implode('', $versions)), 0, 12);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {

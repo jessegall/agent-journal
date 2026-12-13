@@ -22,9 +22,6 @@ final readonly class PrintDriver implements Driver
 {
     public function __construct(private ProgramLauncher $launcher) {}
 
-    /**
-     * Starts a run of Claude Code that reports through its hooks.
-     */
     #[Override]
     public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
     {

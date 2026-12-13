@@ -42,6 +42,9 @@ abstract class FilesPageLayout extends ListPageLayout
         return 'Files';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function query(): ListQuery
     {
@@ -86,6 +89,9 @@ abstract class FilesPageLayout extends ListPageLayout
         ]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function listHref(): string
     {

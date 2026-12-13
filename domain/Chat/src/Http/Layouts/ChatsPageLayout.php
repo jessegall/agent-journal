@@ -44,6 +44,9 @@ abstract class ChatsPageLayout extends ListPageLayout
         return 'Chats';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function query(): ListQuery
     {
@@ -91,6 +94,9 @@ abstract class ChatsPageLayout extends ListPageLayout
         ]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function listHref(): string
     {

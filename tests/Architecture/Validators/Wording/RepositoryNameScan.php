@@ -21,14 +21,21 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class RepositoryNameScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'repository-names-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -38,11 +45,17 @@ final readonly class RepositoryNameScan extends CodeValidator
         return array_values(array_filter($names, self::isRepositoryName(...)));
     }
 
+    /**
+     * @return string
+     */
     private static function nameOf(ClassLike $declaration): string
     {
         return $declaration->name?->toString() ?? '';
     }
 
+    /**
+     * @return bool
+     */
     private static function isRepositoryName(string $name): bool
     {
         return str_ends_with($name, 'Repository');
@@ -112,6 +125,9 @@ final readonly class RepositoryNameScan extends CodeValidator
                 return $found;
             }
 
+            /**
+             * @return bool
+             */
             private static function namesGitRepository(string $path): bool
             {
                 return str_contains($path, '/Data/') || str_contains($path, '/Jobs/');

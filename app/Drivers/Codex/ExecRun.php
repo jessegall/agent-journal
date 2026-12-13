@@ -29,12 +29,18 @@ final class ExecRun extends OneShotRun
 
     private string $lastText = '';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function program(): string
     {
         return CodexAccountProvider::KEY;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function argumentsFor(): array
     {

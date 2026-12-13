@@ -27,108 +27,162 @@ final readonly class LoggingDockerService implements Contracts\DockerService
 
     public function __construct(private DockerService $docker, private LogManager $logs) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function buildImage(DockerImage $image): void
     {
         $this->logged('build image', $image->name(), fn () => $this->docker->buildImage($image));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function hasImage(string $name): bool
     {
         return $this->logged('find image', $name, fn () => $this->docker->hasImage($name));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function startContainer(ContainerStart $start): Container
     {
         return $this->logged('start container', $start->name, fn () => $this->docker->startContainer($start));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function inspectNamed(string $name): ContainerInspection|null
     {
         return $this->logged('find container', $name, fn () => $this->docker->inspectNamed($name));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function startCreated(string $containerId): void
     {
         $this->logged('start created container', $containerId, fn () => $this->docker->startCreated($containerId));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function isRunning(string $containerId): bool
     {
         return $this->logged('read whether running', $containerId, fn () => $this->docker->isRunning($containerId));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function stopContainer(string $containerId, int $graceSeconds): void
     {
         $this->logged('stop container', $containerId, $this->stopOf($containerId, $graceSeconds));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function killContainer(string $containerId): void
     {
         $this->logged('kill container', $containerId, fn () => $this->docker->killContainer($containerId));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function outputOf(string $containerId): string
     {
         return $this->logged('read output', $containerId, fn () => $this->docker->outputOf($containerId));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function containers(): array
     {
         return $this->logged('list containers', 'daemon', fn () => $this->docker->containers());
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function recentLogsOf(string $containerId, int $lineLimit): string
     {
         return $this->logged('read logs', $containerId, fn () => $this->docker->recentLogsOf($containerId, $lineLimit));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function waitForExit(string $containerId, int $seconds): int
     {
         return $this->logged('wait for exit', $containerId, fn () => $this->docker->waitForExit($containerId, $seconds));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function exitCodeOf(string $containerId): int|null
     {
         return $this->logged('read exit code', $containerId, fn () => $this->docker->exitCodeOf($containerId));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function removeContainer(string $containerId): void
     {
         $this->logged('remove container', $containerId, fn () => $this->docker->removeContainer($containerId));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function createExec(string $containerId, ExecStart $start): string
     {
         return $this->logged('create exec', $containerId, fn () => $this->docker->createExec($containerId, $start));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function streamExec(string $execId): ExecOutput
     {
         return $this->logged('stream exec', $execId, fn () => $this->docker->streamExec($execId));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function runDetachedExec(string $execId): void
     {
         $this->logged('run detached exec', $execId, fn () => $this->docker->runDetachedExec($execId));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function execState(string $execId): ExecState
     {
@@ -170,12 +224,18 @@ final readonly class LoggingDockerService implements Contracts\DockerService
         return $returned;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function containerUsage(string $containerId): ContainerUsageData
     {
         return $this->docker->containerUsage($containerId);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function machineCapacity(): MachineCapacityData
     {

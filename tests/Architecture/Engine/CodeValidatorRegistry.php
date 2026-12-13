@@ -50,6 +50,7 @@ use Tests\Architecture\Validators\CodeStyle\ImportAliasValidator;
 use Tests\Architecture\Validators\CodeStyle\InlineArgumentScan;
 use Tests\Architecture\Validators\CodeStyle\InlineLocalValidator;
 use Tests\Architecture\Validators\CodeStyle\MappedCollectionScan;
+use Tests\Architecture\Validators\CodeStyle\MixedDocumentationValidator;
 use Tests\Architecture\Validators\CodeStyle\NamedIfScan;
 use Tests\Architecture\Validators\CodeStyle\NegatedConditionScan;
 use Tests\Architecture\Validators\CodeStyle\NegatedFilterScan;
@@ -445,6 +446,7 @@ final class CodeValidatorRegistry
         UnusedCommandPropertyValidator::class,
         PropertyAttributeValidator::class,
         ReturnTagValidator::class,
+        MixedDocumentationValidator::class,
         CollectionValuesValidator::class,
         FindAttributeValidator::class,
         InlineLocalValidator::class,

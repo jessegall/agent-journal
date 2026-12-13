@@ -36,6 +36,9 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly array $moves, private readonly string $root) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function fromArguments(array $arguments): static
     {
@@ -63,6 +66,9 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
         return new self($moves, dirname(__DIR__, 5));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -72,6 +78,9 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
         ];
     }
 
+    /**
+     * @return void
+     */
     private function moveClasses(CodebaseTree $tree): void
     {
         $moves = [];

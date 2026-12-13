@@ -22,14 +22,21 @@ use Tests\Support\ScanCache\ParsedFile;
 /** @extends CodeValidator<int> */
 final readonly class OptionalInterfaceScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'optional-interface-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -45,11 +52,17 @@ final readonly class OptionalInterfaceScan extends CodeValidator
         return $findings;
     }
 
+    /**
+     * @return bool
+     */
     private static function isConditional(Node $node): bool
     {
         return $node instanceof Expr\Ternary || $node instanceof Stmt\If_;
     }
 
+    /**
+     * @return bool
+     */
     private static function hasDefault(Expr\Ternary|Stmt\If_ $node, Standard $printer): bool
     {
         $condition = $node->cond;
@@ -100,6 +113,9 @@ final readonly class OptionalInterfaceScan extends CodeValidator
         return [null, null];
     }
 
+    /**
+     * @return Node|null
+     */
     private static function nextStatement(Stmt\If_ $node): Node|null
     {
         $parent = $node->getAttribute('parent');
@@ -125,6 +141,9 @@ final readonly class OptionalInterfaceScan extends CodeValidator
         return null;
     }
 
+    /**
+     * @return bool
+     */
     private static function isDefault(Expr|null $value = null): bool
     {
         return match (true) {

@@ -53,12 +53,18 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
         private string $sharedRoot,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function canStartFor(string $actorId): bool
     {
         return $this->runningContainerOf($actorId)->isDefined();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function start(ProcessStartOptions $start): void
     {
@@ -77,12 +83,18 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
         $this->run($start->actorId, $exec);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function outputOf(string $actorId, string $processId): string
     {
         return $this->reader->read($this->outputFileOf($actorId, $processId), self::OUTPUT_BYTES_LIMIT);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function stop(string $actorId, string $processId): void
     {

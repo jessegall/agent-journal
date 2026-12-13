@@ -21,9 +21,6 @@ use Override;
  */
 abstract class ProfilesPageLayout extends ListPageLayout
 {
-    /**
-     * The heading of the profiles page.
-     */
     #[Override]
     final protected function title(): string
     {
@@ -36,9 +33,6 @@ abstract class ProfilesPageLayout extends ListPageLayout
         return new ListQuery(Profile::query()->offered()->mainAgentFirst()->newestNumberFirst());
     }
 
-    /**
-     * The notice shown while there are no profiles.
-     */
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {

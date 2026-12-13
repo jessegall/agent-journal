@@ -22,6 +22,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class FormattedDatesValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     #[Override]
@@ -61,9 +62,6 @@ final readonly class FormattedDatesValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * A Data, Dto or Resource is built with its dates as dates; the configured transformer writes their ISO text.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

@@ -27,6 +27,7 @@ use Tools\Refactoring\PHP\Support\TextCutter;
  */
 final class RemoveAttribute extends RefactorTool implements ArgumentReceiver
 {
+
     // ----------[ Steps ]----------
 
     /**
@@ -35,6 +36,9 @@ final class RemoveAttribute extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly array $attributes, private readonly string $folder = '') {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function fromArguments(array $arguments): static
     {
@@ -52,6 +56,9 @@ final class RemoveAttribute extends RefactorTool implements ArgumentReceiver
         return new self($attributes, $folder);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -60,6 +67,9 @@ final class RemoveAttribute extends RefactorTool implements ArgumentReceiver
         ];
     }
 
+    /**
+     * @return void
+     */
     private function removeAttributes(CodebaseTree $tree): void
     {
         foreach ($this->attributes as $attribute) {

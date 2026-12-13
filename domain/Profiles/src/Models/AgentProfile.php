@@ -54,6 +54,9 @@ final class AgentProfile extends ChildModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): AgentProfileResource
     {

@@ -12,6 +12,9 @@ use RuntimeException;
  */
 final class ClassMoveRefused extends RuntimeException
 {
+    /**
+     * @return self
+     */
     public static function notInCodebase(string $class): self
     {
         return new self("{$class} is not declared in the codebase, so it cannot move.");
@@ -28,6 +31,9 @@ final class ClassMoveRefused extends RuntimeException
         return new self("Name each class with its new name, in pairs: {$given}");
     }
 
+    /**
+     * @return self
+     */
     public static function noLocation(string $class): self
     {
         return new self("No PSR-4 prefix of the project holds {$class}, so it has no file to move to.");

@@ -69,12 +69,18 @@ final readonly class StoreContractValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'store-contract:2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -87,6 +93,9 @@ final readonly class StoreContractValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -95,6 +104,9 @@ final readonly class StoreContractValidator extends CodeValidator
             .'interface with php tools/refactor store-interfaces --apply; move any other method out of the class.';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

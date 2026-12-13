@@ -41,12 +41,18 @@ final readonly class OptionalInputReadScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'optional-input-reads-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -82,6 +88,9 @@ final readonly class OptionalInputReadScan extends CodeValidator
         return self::isPresenceValidation($validation->cond) || self::isEmptyInputValidation($validation->cond, $inputVariables);
     }
 
+    /**
+     * @return bool
+     */
     private static function returnsOnlyNull(If_ $validation): bool
     {
         if ($validation->else !== null || $validation->elseifs !== [] || count($validation->stmts) !== 1) {
@@ -95,6 +104,9 @@ final readonly class OptionalInputReadScan extends CodeValidator
             && $statement->expr->name->toLowerString() === 'null';
     }
 
+    /**
+     * @return bool
+     */
     private static function isPresenceValidation(Node $condition): bool
     {
         if ($condition instanceof BooleanNot) {
@@ -125,6 +137,9 @@ final readonly class OptionalInputReadScan extends CodeValidator
         return self::readsInput($readSide) || self::isVariableIn($readSide, $inputVariables);
     }
 
+    /**
+     * @return bool
+     */
     private static function isEmptyString(Node $node): bool
     {
         return $node instanceof String_ && $node->value === '';
@@ -157,11 +172,17 @@ final readonly class OptionalInputReadScan extends CodeValidator
         return $names;
     }
 
+    /**
+     * @return bool
+     */
     private static function readsInput(Node $expression): bool
     {
         return NodeIndex::findFirst($expression, self::isInputRead(...)) !== null;
     }
 
+    /**
+     * @return bool
+     */
     private static function isInputRead(Node $node): bool
     {
         return self::isCurrentCall($node, self::INPUT_READS);

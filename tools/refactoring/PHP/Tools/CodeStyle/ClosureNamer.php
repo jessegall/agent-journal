@@ -37,6 +37,7 @@ use Tools\Refactoring\PHP\Support\TreeTypeReader;
  */
 final class ClosureNamer extends RefactorTool implements ArgumentReceiver
 {
+
     // ----------[ Steps ]----------
 
     /**
@@ -49,6 +50,9 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
         private readonly string $root,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function fromArguments(array $arguments): static
     {
@@ -69,6 +73,9 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
         return new self($locations, $names, dirname(__DIR__, 5));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -77,6 +84,9 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
         ];
     }
 
+    /**
+     * @return void
+     */
     private function nameClosures(CodebaseTree $tree): void
     {
         foreach ($this->flaggedFiles($tree) as $file) {
@@ -238,6 +248,9 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
         return null;
     }
 
+    /**
+     * @return bool
+     */
     private static function takesClosure(Expr\CallLike $call): bool
     {
         return ! $call->isFirstClassCallable() && array_any(
@@ -271,6 +284,9 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
         return array_values(array_diff(MethodExtraction::variablesIn($node), $parameterNames, $assigned));
     }
 
+    /**
+     * @return bool
+     */
     private static function isByReference(Node $node): bool
     {
         $uses = $node instanceof Closure ? $node->uses : [];

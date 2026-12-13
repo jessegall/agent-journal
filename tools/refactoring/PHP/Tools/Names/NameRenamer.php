@@ -61,6 +61,9 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
         private readonly string $root,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function fromArguments(array $arguments): static
     {
@@ -93,6 +96,9 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
         );
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -104,6 +110,9 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
         ];
     }
 
+    /**
+     * @return void
+     */
     private function renameMembers(CodebaseTree $tree): void
     {
         $plan = $this->plan();
@@ -125,6 +134,9 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
         }
     }
 
+    /**
+     * @return void
+     */
     private function renameFrontend(CodebaseTree $tree): void
     {
         $texts = new FrontendNameText($tree, $this->root)->editedTexts($this->plan()['frontend']);
@@ -134,6 +146,9 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
         }
     }
 
+    /**
+     * @return void
+     */
     private function renameClasses(CodebaseTree $tree): void
     {
         $moves = $this->plan()['types'];
@@ -475,6 +490,9 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
                 $this->assertContains(['ledgerToCheck', 'accountToCheck'], $renames);
             }
 
+            /**
+             * @return string
+             */
             private function listingOfRun(string $map): string
             {
                 $paths = DomainFileReader::in([base_path(self::FIXTURE)]);

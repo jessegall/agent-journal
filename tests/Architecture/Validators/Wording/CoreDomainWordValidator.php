@@ -63,12 +63,18 @@ final readonly class CoreDomainWordValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'core-domain-word:4:'.sha1(implode(',', $this->words()));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
@@ -80,6 +86,9 @@ final readonly class CoreDomainWordValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
@@ -93,6 +102,9 @@ final readonly class CoreDomainWordValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -124,6 +136,9 @@ final readonly class CoreDomainWordValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

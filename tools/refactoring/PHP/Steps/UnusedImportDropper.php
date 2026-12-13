@@ -20,6 +20,9 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final readonly class UnusedImportDropper implements RefactorStep
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function __invoke(CodebaseTree $tree): void
     {
@@ -28,6 +31,9 @@ final readonly class UnusedImportDropper implements RefactorStep
         }
     }
 
+    /**
+     * @return void
+     */
     private function dropUnusedIn(TreeFile $file): void
     {
         $used = self::usedFirstSegments($file);
@@ -128,6 +134,9 @@ final readonly class UnusedImportDropper implements RefactorStep
         return false;
     }
 
+    /**
+     * @return bool
+     */
     private static function isNameSegment(string $character): bool
     {
         return ctype_alnum($character) || $character === '_' || $character === '\\';

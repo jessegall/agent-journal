@@ -57,6 +57,9 @@ final class DocblockScan extends NodeVisitorAbstract
         return array_merge(...array_values($docblockScan->usesByDocblock));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function enterNode(Node $node): null
     {

@@ -40,6 +40,9 @@ final class CommandBus implements Contracts\CommandBus
         private readonly array $middleware,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function dispatchAfterCommit(Command $command): void
     {

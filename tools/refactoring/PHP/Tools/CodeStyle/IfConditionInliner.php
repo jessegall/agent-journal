@@ -23,8 +23,12 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class IfConditionInliner extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -33,6 +37,9 @@ final class IfConditionInliner extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function fold(CodebaseTree $tree): void
     {
         foreach ($tree->nodesOf(FunctionLike::class, 'if (', self::hasStatements(...)) as [$file, $function]) {
@@ -42,6 +49,9 @@ final class IfConditionInliner extends RefactorTool
         }
     }
 
+    /**
+     * @return bool
+     */
     private static function hasStatements(FunctionLike $function): bool
     {
         return $function->getStmts() !== null;
@@ -62,6 +72,9 @@ final class IfConditionInliner extends RefactorTool
         ];
     }
 
+    /**
+     * @return bool
+     */
     private static function holdsStatements(Node $node): bool
     {
         return $node instanceof Stmt\If_ || $node instanceof Stmt\ElseIf_ || $node instanceof Stmt\Else_
@@ -70,6 +83,9 @@ final class IfConditionInliner extends RefactorTool
             || $node instanceof Stmt\Finally_ || $node instanceof Stmt\Case_ || $node instanceof Stmt\Block;
     }
 
+    /**
+     * @return bool
+     */
     private static function isInside(Node $node, FunctionLike $function): bool
     {
         $parent = $node->getAttribute('parent');
@@ -182,6 +198,9 @@ final class IfConditionInliner extends RefactorTool
         return count($calls) <= 1 && ! array_any($calls, self::isClosureOrItsCall(...));
     }
 
+    /**
+     * @return bool
+     */
     private static function isCallOrClosure(Node $node): bool
     {
         return $node instanceof Expr\FuncCall || $node instanceof Expr\MethodCall
@@ -189,6 +208,9 @@ final class IfConditionInliner extends RefactorTool
             || $node instanceof Expr\New_ || $node instanceof Expr\Closure || $node instanceof Expr\ArrowFunction;
     }
 
+    /**
+     * @return bool
+     */
     private static function isClosureOrItsCall(Node $node): bool
     {
         $isClosureCall = $node instanceof Expr\FuncCall && ! $node->name instanceof Node\Name;
@@ -196,6 +218,9 @@ final class IfConditionInliner extends RefactorTool
         return $isClosureCall || $node instanceof Expr\Closure || $node instanceof Expr\ArrowFunction;
     }
 
+    /**
+     * @return int
+     */
     private static function usesOf(FunctionLike $function, string $name): int
     {
         $isUse = static fn (Node $node): bool => $node instanceof Expr\Variable && $node->name === $name;

@@ -84,11 +84,17 @@ enum ScriptSection: string
         return array_values(array_unique(array_map(static fn (self $section): string => $section->title(), self::cases())));
     }
 
+    /**
+     * @return string
+     */
     public function divider(): string
     {
         return "// ----------[ {$this->title()} ]----------";
     }
 
+    /**
+     * @return int
+     */
     public function position(): int
     {
         return (int) array_search($this, self::cases(), true);

@@ -112,6 +112,9 @@ final class ScriptTypeReader
         return new ScriptType($written, (string) $path);
     }
 
+    /**
+     * @return string|null
+     */
     private function bodyOf(string $name, VueFile $file): string|null
     {
         $isFound = preg_match("/\\b(?:type {$name} = |interface {$name} )/", $file->code, $match, PREG_OFFSET_CAPTURE) === 1;
@@ -129,6 +132,9 @@ final class ScriptTypeReader
         return ScriptText::split($body, ';')[0];
     }
 
+    /**
+     * @return VueFile
+     */
     private function file(string $path): VueFile
     {
         return $this->files[$path] ??= new VueFile($path, $this->codeAt($path));

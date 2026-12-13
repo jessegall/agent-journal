@@ -72,6 +72,9 @@ final class ParsedFile
         public readonly string $code,
     ) {}
 
+    /**
+     * @return self
+     */
     public static function fromPath(string $path): self
     {
         $code = file_get_contents($path);
@@ -83,6 +86,9 @@ final class ParsedFile
         return self::fromCode($path, $code);
     }
 
+    /**
+     * @return self
+     */
     public static function fromCode(string $path, string $code): self
     {
         return new self($path, $code);
@@ -229,11 +235,17 @@ final class ParsedFile
         return self::$listings[$pattern] ??= DomainFileReader::pathsMatching($pattern);
     }
 
+    /**
+     * @return bool
+     */
     private static function isNamed(ClassLike $declaration): bool
     {
         return $declaration->namespacedName !== null;
     }
 
+    /**
+     * @return string
+     */
     private static function nameOf(ClassLike $declaration): string
     {
         return $declaration->namespacedName->toString();

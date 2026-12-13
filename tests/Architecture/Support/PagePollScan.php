@@ -86,6 +86,9 @@ final readonly class PagePollScan
         return $script;
     }
 
+    /**
+     * @return string
+     */
     private function code(string $source): string
     {
         return (string) preg_replace_callback(
@@ -97,6 +100,9 @@ final readonly class PagePollScan
         );
     }
 
+    /**
+     * @return string
+     */
     private static function blank(string $text): string
     {
         return (string) preg_replace('/[^\n]/', ' ', $text);

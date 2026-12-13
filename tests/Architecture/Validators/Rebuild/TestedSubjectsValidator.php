@@ -30,20 +30,30 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class TestedSubjectsValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'tested-subjects:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
         return [...parent::paths(), ...self::domainFolders('tests')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -109,6 +119,9 @@ final readonly class TestedSubjectsValidator extends CodeValidator
         return $findings;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -129,6 +142,9 @@ final readonly class TestedSubjectsValidator extends CodeValidator
             || str_contains($path, '/Mcp/Tools/');
     }
 
+    /**
+     * @return string|null
+     */
     private static function testedClassOf(Attribute $attribute): string|null
     {
         if ($attribute->name->toString() !== Tests::class || $attribute->args === []) {

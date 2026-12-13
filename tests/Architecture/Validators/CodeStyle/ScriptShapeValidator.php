@@ -55,18 +55,27 @@ final readonly class ScriptShapeValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'script-shapes:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
         return ['*.vue', 'use*.ts'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
@@ -76,6 +85,9 @@ final readonly class ScriptShapeValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -116,12 +128,18 @@ final readonly class ScriptShapeValidator extends CodeValidator
         return array_values(array_map(array_values(...), $shared));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
         return 'Move the statements that several frontend files repeat into one composable.';
     }
 
+    /**
+     * @return bool
+     */
     private static function isLeftOut(string $path): bool
     {
         if (str_ends_with($path, '.test.ts') || str_ends_with($path, '.d.ts')) {
@@ -136,6 +154,9 @@ final readonly class ScriptShapeValidator extends CodeValidator
         return array_intersect($folders, self::LEFT_OUT) !== [];
     }
 
+    /**
+     * @return string
+     */
     private static function relative(string $path): string
     {
         $prefix = base_path().'/';
@@ -230,6 +251,9 @@ final readonly class ScriptShapeValidator extends CodeValidator
         };
     }
 
+    /**
+     * @return string
+     */
     private static function identifierWord(string $raw): string
     {
         return in_array($raw, self::KEYWORDS, true) ? $raw : 'I';

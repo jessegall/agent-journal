@@ -23,6 +23,9 @@ final class UnixSocket implements ProgramSocket
 
     public function __construct(private readonly string $socketPath) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function stream()
     {
@@ -33,6 +36,9 @@ final class UnixSocket implements ProgramSocket
         return $this->stream = $this->connect();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function close(): void
     {

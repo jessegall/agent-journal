@@ -25,20 +25,30 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class TableModelValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'table-models:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
         return array_map(base_path(...), ['app', 'domain']);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -62,6 +72,9 @@ final readonly class TableModelValidator extends CodeValidator
         return $isConcreteModel ? [['kind' => 'model', 'value' => $names[0]]] : [];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

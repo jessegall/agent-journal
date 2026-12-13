@@ -90,11 +90,17 @@ final class FrontendTextScan
         return str_contains($words, ' ') || preg_match('/[._\/:()=]|^[a-z]+[A-Z]|^[a-z]+-[a-z-]+$/', $words) !== 1;
     }
 
+    /**
+     * @return string
+     */
     public static function oneLine(string $text): string
     {
         return trim((string) preg_replace('/\s+/', ' ', $text));
     }
 
+    /**
+     * @return ScreenText|null
+     */
     private static function textAt(string $text, string $path, string $source, int $offset): ScreenText|null
     {
         $leading = strlen($text) - strlen(ltrim($text));

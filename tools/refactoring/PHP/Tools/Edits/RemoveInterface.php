@@ -26,6 +26,7 @@ use Tools\Refactoring\PHP\Support\TextCutter;
  */
 final class RemoveInterface extends RefactorTool implements ArgumentReceiver
 {
+
     // ----------[ Steps ]----------
 
     /**
@@ -33,6 +34,9 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly array $interfaces) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function fromArguments(array $arguments): static
     {
@@ -41,6 +45,9 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
         return new self(array_values(array_filter($interfaces)));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -49,6 +56,9 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
         ];
     }
 
+    /**
+     * @return void
+     */
     private function removeInterfaces(CodebaseTree $tree): void
     {
         foreach ($this->interfaces as $interface) {

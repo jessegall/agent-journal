@@ -45,6 +45,9 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly array $renames) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function fromArguments(array $arguments): static
     {
@@ -65,6 +68,9 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
         return new self($renames);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -73,6 +79,9 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
         ];
     }
 
+    /**
+     * @return void
+     */
     private function renameKeys(CodebaseTree $tree): void
     {
         $words = array_map(ClassNameText::shortName(...), array_keys($this->renames));
@@ -98,6 +107,9 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
         }
     }
 
+    /**
+     * @return string|null
+     */
     private static function calledClass(StaticCall $call): string|null
     {
         if (! $call->class instanceof Node\Name) {

@@ -28,6 +28,9 @@ final readonly class PruningThroughModelScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
@@ -46,6 +49,9 @@ final readonly class PruningThroughModelScan extends CodeValidator
         return array_values(array_map(static fn (Class_ $class) => (string) $class->name, $pruners));
     }
 
+    /**
+     * @return bool
+     */
     private static function isPruner(Class_ $class): bool
     {
         $name = (string) $class->name;
@@ -55,6 +61,9 @@ final readonly class PruningThroughModelScan extends CodeValidator
         return $isKeepingClass || $isPruneCommand;
     }
 
+    /**
+     * @return bool
+     */
     private static function deletes(Class_ $class): bool
     {
         $calls = NodeIndex::findInstanceOf($class->stmts, Expr\MethodCall::class);
@@ -62,6 +71,9 @@ final readonly class PruningThroughModelScan extends CodeValidator
         return array_any($calls, self::isDelete(...));
     }
 
+    /**
+     * @return bool
+     */
     private static function isDelete(Expr\MethodCall $call): bool
     {
         return $call->name instanceof Node\Identifier && $call->name->toString() === 'delete';

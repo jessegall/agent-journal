@@ -42,6 +42,9 @@ final readonly class HookProtocol extends JsonHookProtocol
         return CodexPatch::of($hook)->paths();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function outputOf(HookPayload $hook): string
     {

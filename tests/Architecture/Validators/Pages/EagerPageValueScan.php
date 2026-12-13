@@ -49,12 +49,18 @@ final readonly class EagerPageValueScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'eager-page-values-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -111,6 +117,9 @@ final readonly class EagerPageValueScan extends CodeValidator
         return $property->isPublic() && ! $isStatic && ! self::isHidden($property);
     }
 
+    /**
+     * @return bool
+     */
     private static function isHidden(Param|Property $property): bool
     {
         foreach ($property->attrGroups as $group) {
@@ -124,6 +133,9 @@ final readonly class EagerPageValueScan extends CodeValidator
         return false;
     }
 
+    /**
+     * @return bool
+     */
     private static function isLazyOrScalar(Node|null $type = null): bool
     {
         $members = self::membersOf($type);
@@ -132,6 +144,9 @@ final readonly class EagerPageValueScan extends CodeValidator
         return $isScalar || array_intersect($members, self::LAZY_TYPES) !== [];
     }
 
+    /**
+     * @return string
+     */
     private static function faultOf(Node|null $type = null): string
     {
         if (in_array('Lazy', self::membersOf($type), true)) {
@@ -171,6 +186,9 @@ final readonly class EagerPageValueScan extends CodeValidator
         return array_values(array_filter($constructor->params, self::isPromoted(...)));
     }
 
+    /**
+     * @return bool
+     */
     private static function isPromoted(Param $parameter): bool
     {
         return $parameter->flags !== 0;

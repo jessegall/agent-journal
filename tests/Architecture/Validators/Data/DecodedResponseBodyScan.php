@@ -24,12 +24,18 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class DecodedResponseBodyScan extends CodeValidator
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'decoded-response-body-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -85,6 +91,9 @@ final readonly class DecodedResponseBodyScan extends CodeValidator
         return $names;
     }
 
+    /**
+     * @return bool
+     */
     private static function readsBody(Node\Expr $value): bool
     {
         $calls = NodeIndex::findInstanceOf([$value], MethodCall::class);
@@ -92,6 +101,9 @@ final readonly class DecodedResponseBodyScan extends CodeValidator
         return array_any($calls, self::isBodyRead(...));
     }
 
+    /**
+     * @return bool
+     */
     private static function isBodyRead(MethodCall $call): bool
     {
         return $call->name instanceof Node\Identifier && $call->name->toString() === 'body' && $call->getArgs() === [];

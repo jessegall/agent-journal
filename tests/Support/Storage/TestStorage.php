@@ -89,11 +89,17 @@ final class TestStorage
         self::pruneLeftovers("{$root}/".self::TEST_FILES, time() - self::LEFTOVER_SECONDS);
     }
 
+    /**
+     * @return string
+     */
     private static function testFolder(): string
     {
         return self::FOLDER.'/'.self::TEST_FILES.'/'.getmypid();
     }
 
+    /**
+     * @return bool
+     */
     private static function isDue(string $marker): bool
     {
         if (! is_dir(dirname($marker))) {
@@ -123,6 +129,9 @@ final class TestStorage
         }
     }
 
+    /**
+     * @return int
+     */
     private static function lastTouched(string $folder): int
     {
         $times = array_map(self::modifiedTime(...), self::entriesOf($folder));
@@ -130,6 +139,9 @@ final class TestStorage
         return max([0, ...$times]);
     }
 
+    /**
+     * @return int
+     */
     private static function modifiedTime(SplFileInfo $entry): int
     {
         return (int) $entry->getMTime();
@@ -172,6 +184,9 @@ final class TestStorage
         return $entries;
     }
 
+    /**
+     * @return void
+     */
     private static function remove(string $path): void
     {
         if (is_file($path) || is_link($path)) {

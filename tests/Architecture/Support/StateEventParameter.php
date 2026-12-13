@@ -18,6 +18,9 @@ use PhpParser\Node\Stmt\ClassMethod;
  */
 final class StateEventParameter
 {
+    /**
+     * @return bool
+     */
     public static function matches(Param $parameter): bool
     {
         if (! $parameter->type instanceof Name || ! self::isEvent($parameter->type->toString())) {

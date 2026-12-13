@@ -32,12 +32,18 @@ final readonly class ArrayCastValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'array-casts:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -67,6 +73,9 @@ final readonly class ArrayCastValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -134,6 +143,9 @@ final readonly class ArrayCastValidator extends CodeValidator
                 $this->assertStringNotContainsString(self::COUNTS, $output);
             }
 
+            /**
+             * @return string
+             */
             private function validateOutput(string ...$paths): string
             {
                 return self::validatorFaults(ArrayCastValidator::class, ...$paths);

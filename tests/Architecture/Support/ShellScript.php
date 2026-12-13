@@ -220,6 +220,9 @@ final class ShellScript
         return $faults;
     }
 
+    /**
+     * @return bool
+     */
     private static function pipesGitIntoQuietGrep(string $command): bool
     {
         $code = self::withoutQuotes($command);
@@ -229,6 +232,9 @@ final class ShellScript
         return preg_match('~'.$gitPipe.$quiet.'~', $code) === 1;
     }
 
+    /**
+     * @return bool
+     */
     private static function substitutesJson(string $command): bool
     {
         $template = <<<'PATTERN'
@@ -362,6 +368,9 @@ PATTERN;
         return array_values(array_unique(array_diff($names, ['do', 'IFS'])));
     }
 
+    /**
+     * @return string
+     */
     private static function withoutQuotes(string $line): string
     {
         return (string) preg_replace('/"(?:[^"\\\\]|\\\\.)*"|\'[^\']*\'/', '""', $line);
@@ -390,11 +399,17 @@ PATTERN;
         return preg_match('/^#!.*\b(sh|bash)\b/', $firstLine) === 1;
     }
 
+    /**
+     * @return self
+     */
     private static function fromCode(string $path, string $code): self
     {
         return new self($path, explode("\n", rtrim($code, "\n")));
     }
 
+    /**
+     * @return bool
+     */
     private function isLibrary(): bool
     {
         return str_contains($this->path, '/lib/');

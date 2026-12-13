@@ -28,14 +28,21 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\TernaryNamer;
  */
 final readonly class TernaryWorkScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'ternary-work-2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {

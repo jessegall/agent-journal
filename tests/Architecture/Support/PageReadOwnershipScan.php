@@ -24,18 +24,27 @@ final class PageReadOwnershipScan implements DependentFileScan
     /** @param list<string> $files */
     public function __construct(private readonly array $files) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'page-read-ownership';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function dependenciesOf(string $path): array
     {
         return [base_path(self::SCANNER)];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {

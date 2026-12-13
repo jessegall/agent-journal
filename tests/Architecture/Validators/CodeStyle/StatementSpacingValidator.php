@@ -21,6 +21,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\StatementSpacer;
  */
 final readonly class StatementSpacingValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     #[Override]
@@ -60,10 +61,6 @@ final readonly class StatementSpacingValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * Statements of another sort, two calls of different verbs and a statement of several lines are found; every group that
-     * belongs together is not.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

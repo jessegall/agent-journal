@@ -29,9 +29,6 @@ abstract class NotificationsPageLayout extends ListPageLayout
      */
     private const string READ_ALL = 'notifications.read-all';
 
-    /**
-     * The heading of the notifications page.
-     */
     #[Override]
     final protected function title(): string
     {
@@ -44,9 +41,6 @@ abstract class NotificationsPageLayout extends ListPageLayout
         return new ListQuery(Notification::query()->newestNumberFirst());
     }
 
-    /**
-     * The notice shown while there are no notifications.
-     */
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {

@@ -464,9 +464,28 @@ final class ModelSectionReader
         };
 
         return [
-            ...SectionFaultFinder::of($source, $class, self::SECTIONS, $validation),
+            ...(self::needsNoSections($source, $class) ? [] : SectionFaultFinder::of($source, $class, self::SECTIONS, $validation)),
             ...self::assertFaultsOf($class),
         ];
+    }
+
+    /**
+     * Whether the model has no dividers and needs none, as all its methods belong in one section.
+     */
+    private static function needsNoSections(string $source, Class_ $class): bool
+    {
+        $sections = [];
+
+        foreach ($class->getMethods() as $method) {
+            if (! self::isPreamble($method)) {
+                $start = self::startOf($method);
+                $body = substr($source, $start, $method->getEndFilePos() + 1 - $start);
+
+                $sections[self::placedSection([], $method, $body)] = true;
+            }
+        }
+
+        return self::markedSections($source) === [] && count($sections) < 2;
     }
 
     /**
@@ -590,8 +609,11 @@ final class ModelSectionReader
 
         $pieces = $preamble;
 
-        foreach (array_filter($sections) as $name => $texts) {
-            $pieces[] = "    // ----------[ {$name} ]----------\n\n".implode("\n\n", $texts);
+        $used = array_filter($sections);
+
+        foreach ($used as $name => $texts) {
+            $divider = count($used) > 1 ? "    // ----------[ {$name} ]----------\n\n" : '';
+            $pieces[] = $divider.implode("\n\n", $texts);
         }
 
         $first = self::startOf($methods[0]);

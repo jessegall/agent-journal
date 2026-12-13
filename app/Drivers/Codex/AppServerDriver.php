@@ -27,9 +27,6 @@ final readonly class AppServerDriver implements Driver
 
     public function __construct(private ProgramLauncher $launcher) {}
 
-    /**
-     * Starts a run of the Codex app server.
-     */
     #[Override]
     public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
     {

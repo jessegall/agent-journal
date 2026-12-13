@@ -125,6 +125,9 @@ final class CloneRepositoryTest extends EngineTestCase
         $this->assertDatabaseHas('repository_imports', ['id' => $import->id, 'status' => 'failed']);
     }
 
+    /**
+     * @return void
+     */
     private function runJob(RepositoryImportResource $import): void
     {
         $this->app->make(Dispatcher::class)->dispatchSync(new CloneRepository($import->id));
@@ -152,6 +155,9 @@ final class CloneRepositoryTest extends EngineTestCase
         return $import;
     }
 
+    /**
+     * @return DockerService
+     */
     private function dockerEndingWith(int $exitCode): DockerService
     {
         $docker = Mockery::mock(DockerService::class);

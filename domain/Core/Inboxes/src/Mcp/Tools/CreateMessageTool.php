@@ -24,9 +24,6 @@ final class CreateMessageTool extends CommandTool implements LabelledTool
         return 'Wrote a message';
     }
 
-    /**
-     * The input the tool takes.
-     */
     #[Override]
     public function schema(JsonSchema $schema): array
     {

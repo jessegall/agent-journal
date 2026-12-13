@@ -18,9 +18,6 @@ use Override;
  */
 abstract class PlansPageLayout extends ListPageLayout
 {
-    /**
-     * The title of the plans list.
-     */
     #[Override]
     final protected function title(): string
     {
@@ -33,9 +30,6 @@ abstract class PlansPageLayout extends ListPageLayout
         return new ListQuery(Plan::query()->newestNumberFirst()->withTaskProgress());
     }
 
-    /**
-     * The notice shown while there are no plans.
-     */
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {

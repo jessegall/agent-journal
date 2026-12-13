@@ -25,11 +25,17 @@ final readonly class SourceEdit
         return new self($node->getStartFilePos(), $node->getEndFilePos() + 1, $text);
     }
 
+    /**
+     * @return self
+     */
     public static function between(int $start, int $end, string $text): self
     {
         return new self($start, $end, $text);
     }
 
+    /**
+     * @return self
+     */
     public static function inserting(int $position, string $text): self
     {
         return new self($position, $position, $text);
@@ -61,6 +67,9 @@ final readonly class SourceEdit
         return new self($lines->start, $hasBlankLineAfter ? $lines->end + 1 : $lines->end, '');
     }
 
+    /**
+     * @return bool
+     */
     public function overlaps(self $other): bool
     {
         return $this->start < $other->end && $other->start < $this->end;

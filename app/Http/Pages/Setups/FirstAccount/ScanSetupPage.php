@@ -70,25 +70,32 @@ final class ScanSetupPage extends SetupStepPageLayout
         return 'setups/Scan';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function title(): string
     {
         return 'Scan this code with your phone';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function line(): string
     {
         return 'Use an authenticator app, then type the six-digit code it shows.';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function primary(): Option
     {
         return new Some(SetupActionData::from(['label' => 'Turn on']));
     }
-
-    // ----------[ Internals ]----------
 
     /**
      * The signed-in user turning two-step sign-in on.

@@ -33,6 +33,7 @@ use Tools\Refactoring\PHP\Tools\Data\BuildableValueWriter;
  */
 final readonly class BuildableValueValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     /**
@@ -53,12 +54,18 @@ final readonly class BuildableValueValidator extends CodeValidator
         'MapName',
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'buildable-values:2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -91,6 +98,9 @@ final readonly class BuildableValueValidator extends CodeValidator
         return $facts;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function validate(array $facts): array
     {
@@ -132,12 +142,18 @@ final readonly class BuildableValueValidator extends CodeValidator
         return $findings;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
         return 'Build it through its builder. Fix them all with php tools/refactor buildable-values data-builder --apply';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

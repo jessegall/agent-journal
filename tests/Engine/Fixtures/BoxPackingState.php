@@ -15,8 +15,6 @@ use Override;
 #[State(Actor::class, 'boxes.packing')]
 final class BoxPackingState extends ActorState
 {
-    // ----------[ Lifecycle ]----------
-
     /**
      * @return iterable<ActorState>
      */

@@ -44,6 +44,9 @@ use Spatie\LaravelData\DataCollection;
 #[Table('driver_run_file_changes')]
 final class DriverRunFileChange extends ChildModel
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function casts(): array
     {
@@ -78,6 +81,9 @@ final class DriverRunFileChange extends ChildModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): DriverRunFileChangeResource
     {

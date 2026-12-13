@@ -25,6 +25,9 @@ final readonly class ComposeEnvironmentValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
@@ -49,6 +52,9 @@ final readonly class ComposeEnvironmentValidator extends CodeValidator
         return [base_path('compose.yaml')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -67,6 +73,9 @@ final readonly class ComposeEnvironmentValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

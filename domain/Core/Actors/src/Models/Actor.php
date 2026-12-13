@@ -70,18 +70,27 @@ final class Actor extends RootModel implements Contracts\Actor
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function getKey(): string
     {
         return (string) parent::getKey();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function name(): string
     {
         return $this->name;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): ActorResource
     {

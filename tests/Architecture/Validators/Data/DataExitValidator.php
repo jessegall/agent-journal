@@ -34,14 +34,21 @@ use Tools\Refactoring\PHP\Tools\Data\DataBaseSwitcher;
  */
 final readonly class DataExitValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'data-exits:3';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -74,6 +81,9 @@ final readonly class DataExitValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

@@ -19,8 +19,12 @@ use Override;
 #[Table('engine_books')]
 final class Book extends ChildModel
 {
+
     // ----------[ Constructors ]----------
 
+    /**
+     * @return self
+     */
     public static function create(Box $box, string $title): self
     {
         $book = new self();
@@ -35,6 +39,9 @@ final class Book extends ChildModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): BoxResource
     {

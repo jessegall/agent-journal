@@ -46,6 +46,9 @@ final class InboxMember extends ChildModel
         'is_hidden' => false,
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function casts(): array
     {
@@ -95,6 +98,9 @@ final class InboxMember extends ChildModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): InboxMemberResource
     {
@@ -113,4 +119,5 @@ final class InboxMember extends ChildModel
     }
 
     // ----------[ Scopes ]----------
+
 }

@@ -61,8 +61,6 @@ final readonly class RepositoryCloner
         return $exitCode === 0;
     }
 
-    // ----------[ Internals ]----------
-
     /**
      * Waits for the container's clone to end and gives its exit code.
      */

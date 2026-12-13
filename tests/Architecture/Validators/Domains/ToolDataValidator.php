@@ -46,12 +46,18 @@ final readonly class ToolDataValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'tool-data:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -78,6 +84,9 @@ final readonly class ToolDataValidator extends CodeValidator
         return array_merge([], ...array_values($facts));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -163,6 +172,9 @@ final readonly class ToolDataValidator extends CodeValidator
         return $given instanceof Variable && $given->name === $request;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

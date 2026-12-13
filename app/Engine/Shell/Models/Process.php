@@ -153,6 +153,9 @@ final class Process extends RootModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): ProcessResource
     {

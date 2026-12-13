@@ -792,12 +792,18 @@ final class Reflector implements Contracts\Reflector
         return $property;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function hasMethod(string $name): bool
     {
         return $this->type->hasMethod($name);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function hasPublicInstanceMethod(string $name): bool
     {
@@ -808,6 +814,9 @@ final class Reflector implements Contracts\Reflector
         return $this->method($name)->isPublicInstance();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function invokeMethod(string $name, object $target, mixed ...$arguments): mixed
     {

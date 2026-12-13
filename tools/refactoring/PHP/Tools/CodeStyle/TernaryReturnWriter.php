@@ -24,8 +24,12 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class TernaryReturnWriter extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -34,6 +38,9 @@ final class TernaryReturnWriter extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function splitReturns(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {

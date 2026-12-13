@@ -24,14 +24,21 @@ use Tests\Support\ScanCache\ParsedFile;
 /** @extends CodeValidator<int> */
 final readonly class NegatedFilterScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return self::class;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -41,6 +48,9 @@ final readonly class NegatedFilterScan extends CodeValidator
         return array_values(array_map(fn (CallLike $call) => $call->getStartLine(), $findings));
     }
 
+    /**
+     * @return bool
+     */
     private static function negates(CallLike $call): bool
     {
         if ($call->isFirstClassCallable()) {
@@ -60,6 +70,9 @@ final readonly class NegatedFilterScan extends CodeValidator
             && $argument->stmts[0]->expr instanceof BooleanNot;
     }
 
+    /**
+     * @return int
+     */
     private static function predicatePosition(CallLike $call): int
     {
         if ($call instanceof FuncCall && $call->name instanceof Name && $call->name->toLowerString() === 'array_filter') {

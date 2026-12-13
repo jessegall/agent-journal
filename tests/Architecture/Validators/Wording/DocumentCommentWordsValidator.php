@@ -54,12 +54,18 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'doc-comment-words:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -102,6 +108,9 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
         return $findings;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

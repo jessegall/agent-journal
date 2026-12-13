@@ -41,6 +41,9 @@ final class ModelResourceWriter extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -49,6 +52,9 @@ final class ModelResourceWriter extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function writeFromModels(CodebaseTree $tree): void
     {
         $resources = [];
@@ -115,6 +121,9 @@ final class ModelResourceWriter extends RefactorTool
         return "{$namespace->toString()}\\{$shortName}";
     }
 
+    /**
+     * @return Return_|null
+     */
     private function returnedNew(Class_ $class, ClassMethod|null $method = null): Return_|null
     {
         $isModel = $class->extends !== null && in_array($class->extends->getLast(), self::MODEL_BASES, true);
@@ -219,6 +228,9 @@ final class ModelResourceWriter extends RefactorTool
         return $withoutDataImport;
     }
 
+    /**
+     * @return string
+     */
     private static function camelOf(string $column): string
     {
         return lcfirst(str_replace('_', '', ucwords($column, '_')));

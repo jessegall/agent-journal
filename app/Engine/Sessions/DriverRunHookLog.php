@@ -16,6 +16,9 @@ final readonly class DriverRunHookLog implements HookLog
 {
     public function __construct(private DriverRunStore $runs) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function callsAfter(string $token, int $number): array
     {

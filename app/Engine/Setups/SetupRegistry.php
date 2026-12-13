@@ -75,8 +75,6 @@ final readonly class SetupRegistry
         return None::create();
     }
 
-    // ----------[ Internals ]----------
-
     /**
      * Every setup with the stages whose routes are served, without one that has no stage or no last page.
      *

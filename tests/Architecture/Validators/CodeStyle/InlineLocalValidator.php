@@ -45,18 +45,25 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\LocalInliner;
  */
 final readonly class InlineLocalValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     private const int WIDEST_LINE = 120;
 
     private const string RECORD_READ = '/^(find|first|option)/';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'inline-local:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -73,6 +80,9 @@ final readonly class InlineLocalValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -80,6 +90,9 @@ final readonly class InlineLocalValidator extends CodeValidator
             .'inline-locals --apply';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

@@ -35,14 +35,21 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class StaticCacheScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'static-cache-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -59,6 +66,9 @@ final readonly class StaticCacheScan extends CodeValidator
         return $results;
     }
 
+    /**
+     * @return bool
+     */
     private static function writesStaticProperty(Node $node): bool
     {
         $target = match (true) {

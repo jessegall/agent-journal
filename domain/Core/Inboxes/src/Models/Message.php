@@ -251,6 +251,9 @@ final class Message extends ChildModel
         return $this->replies_to_message_id->map($this->root->getMessage(...));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): MessageResource
     {

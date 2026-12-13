@@ -19,12 +19,18 @@ final readonly class ScriptToken implements Token
         private SourceSpan $span,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function span(): SourceSpan
     {
         return $this->span;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function isSyntax(): bool
     {

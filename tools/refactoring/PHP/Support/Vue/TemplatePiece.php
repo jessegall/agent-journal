@@ -22,21 +22,33 @@ final readonly class TemplatePiece
         public array $around,
     ) {}
 
+    /**
+     * @return string
+     */
     public function location(): string
     {
         return "{$this->file->path}:{$this->nodes[0]->line}";
     }
 
+    /**
+     * @return int
+     */
     public function start(): int
     {
         return $this->nodes[0]->start;
     }
 
+    /**
+     * @return int
+     */
     public function end(): int
     {
         return array_last($this->nodes)->end;
     }
 
+    /**
+     * @return string
+     */
     public function source(): string
     {
         return substr($this->file->code, $this->start(), $this->end() - $this->start());
@@ -50,6 +62,9 @@ final readonly class TemplatePiece
         return TemplateDepth::levelsOf($this->nodes) <= TemplateDepth::LIMIT;
     }
 
+    /**
+     * @return bool
+     */
     public function holds(VueElement $element): bool
     {
         return $this->start() <= $element->start && $element->end <= $this->end();

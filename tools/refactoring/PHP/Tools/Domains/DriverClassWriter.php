@@ -29,6 +29,9 @@ final class DriverClassWriter extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly array $keyLocations = []) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function fromArguments(array $arguments): static
     {
@@ -39,6 +42,9 @@ final class DriverClassWriter extends RefactorTool implements ArgumentReceiver
 
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {

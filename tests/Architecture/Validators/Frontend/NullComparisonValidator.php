@@ -22,6 +22,7 @@ use Tools\Refactoring\PHP\Tools\Frontend\NullComparisonShortener;
  */
 final readonly class NullComparisonValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     #[Override]

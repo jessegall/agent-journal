@@ -33,8 +33,6 @@ use Override;
  */
 final readonly class ProfilesDomain implements Domain
 {
-    // ----------[ Registration ]----------
-
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
@@ -127,9 +125,6 @@ final readonly class ProfilesDomain implements Domain
         ];
     }
 
-    /**
-     * The domain's pages in the side navigation.
-     */
     #[Override]
     public function navigation(): Navigation
     {

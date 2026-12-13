@@ -774,6 +774,9 @@ final readonly class ComponentDrafter
             && array_all($attributes, $isPlain);
     }
 
+    /**
+     * @return ComponentDraft
+     */
     private function withFixedContent(VueElement $element, ComponentDraft $draft): ComponentDraft
     {
         foreach (array_slice($element->withDescendants(), 1) as $inner) {
@@ -909,6 +912,9 @@ final readonly class ComponentDrafter
         };
     }
 
+    /**
+     * @return string
+     */
     private static function camel(string $name): string
     {
         return lcfirst(str_replace(' ', '', ucwords(str_replace('-', ' ', $name))));

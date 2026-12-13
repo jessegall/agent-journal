@@ -40,6 +40,9 @@ final class ModelCallList
         return $class !== null && Reflector::isStrictSubtype($class, Model::class) ? $class : null;
     }
 
+    /**
+     * @return string|null
+     */
     public static function classOf(Node $node, Name $name): string|null
     {
         if (! $name->isSpecialClassName()) {
@@ -61,6 +64,9 @@ final class ModelCallList
         return $class?->toString();
     }
 
+    /**
+     * @return bool
+     */
     public static function isConstructor(StaticCall $call): bool
     {
         $model = self::modelOf($call);
@@ -78,6 +84,9 @@ final class ModelCallList
         return self::startsWith($name, self::CONSTRUCTOR_PREFIXES) && self::returnsInstance($model, $name);
     }
 
+    /**
+     * @return bool
+     */
     public static function isNamedConstructor(StaticCall $call): bool
     {
         if (self::isConstructor($call)) {
@@ -96,6 +105,9 @@ final class ModelCallList
             && self::returnsInstance($class, $name);
     }
 
+    /**
+     * @return bool
+     */
     public static function isRead(StaticCall $call): bool
     {
         return self::modelOf($call) !== null

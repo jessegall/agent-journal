@@ -63,24 +63,36 @@ final readonly class PaddedSlotValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'padded-slots:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
         return ['*.vue'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
         return [base_path('resources/js'), base_path('domain')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -118,6 +130,9 @@ final readonly class PaddedSlotValidator extends CodeValidator
         return $findings;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

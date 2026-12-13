@@ -142,6 +142,9 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function delete(): bool
     {
@@ -164,6 +167,9 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): ProjectResource
     {

@@ -50,6 +50,9 @@ abstract class EngineTestCase extends TestCase
         $this->withoutVite();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function createApplication(): Application
     {

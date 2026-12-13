@@ -218,6 +218,7 @@ final readonly class InboxesApi implements DomainApi
     }
 
     // ----------[ Writes ]----------
+
     /**
      * Creates an inbox with the actor and the given members.
      *

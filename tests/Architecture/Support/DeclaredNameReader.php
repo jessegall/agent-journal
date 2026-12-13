@@ -208,6 +208,9 @@ final class DeclaredNameReader
         };
     }
 
+    /**
+     * @return string
+     */
     private static function declarationTypeOf(ClassLike $type): string
     {
         return match (true) {

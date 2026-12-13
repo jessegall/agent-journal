@@ -55,6 +55,9 @@ final class AgentSession extends RootModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): AgentSessionResource
     {

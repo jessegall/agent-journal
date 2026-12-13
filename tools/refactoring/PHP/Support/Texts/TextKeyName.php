@@ -175,16 +175,25 @@ final class TextKeyName
         return $kept;
     }
 
+    /**
+     * @return bool
+     */
     private static function saysSomething(string $folder): bool
     {
         return ! in_array($folder, self::SILENT_FOLDERS, true);
     }
 
+    /**
+     * @return string
+     */
     private static function singular(string $word): string
     {
         return rtrim($word, 's');
     }
 
+    /**
+     * @return string
+     */
     private static function snake(string $name): string
     {
         return implode('_', NameWordSplitter::of(str_replace('-', '_', $name)));

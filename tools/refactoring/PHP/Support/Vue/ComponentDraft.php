@@ -46,11 +46,17 @@ final readonly class ComponentDraft
         return self::markOf('value', count($this->values));
     }
 
+    /**
+     * @return self
+     */
     public function withValue(ComponentValue $value, SourceEdit $edit): self
     {
         return $this->with(values: [...$this->values, $value], edits: [...$this->edits, $edit]);
     }
 
+    /**
+     * @return self
+     */
     public function withSlot(ComponentSlot $slot): self
     {
         [$start, $end] = $slot->ranges[0];
@@ -60,6 +66,9 @@ final readonly class ComponentDraft
         return $this->with(slots: [...$this->slots, $slot], edits: [...$this->edits, $edit]);
     }
 
+    /**
+     * @return self
+     */
     public function withEdit(SourceEdit $edit): self
     {
         return $this->with(edits: [...$this->edits, $edit]);
@@ -92,6 +101,9 @@ final readonly class ComponentDraft
         return array_values(array_filter($this->values, static fn (ComponentValue $value): bool => $value->role === $role));
     }
 
+    /**
+     * @return self
+     */
     private function with(mixed ...$changes): self
     {
         return new self(...[...get_object_vars($this), ...$changes]);

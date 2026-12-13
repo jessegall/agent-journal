@@ -53,12 +53,18 @@ final class BoxValidationState extends ActorState
         return "No {$toolName}";
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function behaviours(): array
     {
         return [new DeniesStop(self::STOP_REFUSAL)];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function isFinished(): bool
     {
@@ -77,6 +83,7 @@ final class BoxValidationState extends ActorState
     }
 
     // ----------[ Hooks ]----------
+
     /**
      * @return iterable<ContextLine|StateResponse>
      */
@@ -101,6 +108,9 @@ final class BoxValidationState extends ActorState
         yield new BoxNoteState();
     }
 
+    /**
+     * @return iterable
+     */
     #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): iterable
     {

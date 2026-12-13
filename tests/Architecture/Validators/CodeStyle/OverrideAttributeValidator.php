@@ -31,12 +31,18 @@ final readonly class OverrideAttributeValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'override-attribute:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -82,12 +88,18 @@ final readonly class OverrideAttributeValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
         return 'Mark each method that overrides another with #[Override]: php tools/refactor override-attributes --apply';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {
@@ -128,9 +140,29 @@ final readonly class OverrideAttributeValidator extends CodeValidator
     }
 
     /**
+     * The doc comments of the methods of that name in the class's parent and interfaces.
+     *
+     * @return list<string>
+     */
+    public static function overriddenCommentsOf(ClassLike $class, string $method): array
+    {
+        $comments = [];
+
+        foreach (array_filter(self::ancestorsOf($class), ParsedFile::isLoadable(...)) as $ancestor) {
+            $reflector = ParsedFile::reflectionOf($ancestor);
+
+            if ($reflector->hasMethod($method)) {
+                $comments[] = $reflector->method($method)->documentationComment()->getOrElse('');
+            }
+        }
+
+        return $comments;
+    }
+
+    /**
      * Whether the method carries #[Override].
      */
-    private static function isMarked(ClassMethod $method): bool
+    public static function isMarked(ClassMethod $method): bool
     {
         foreach ($method->attrGroups as $group) {
             foreach ($group->attrs as $attribute) {

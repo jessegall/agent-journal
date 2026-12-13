@@ -26,8 +26,6 @@ use Override;
  */
 final readonly class NotificationsDomain implements Domain, SharedPropsProvider
 {
-    // ----------[ Registration ]----------
-
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
@@ -106,18 +104,12 @@ final readonly class NotificationsDomain implements Domain, SharedPropsProvider
         return [];
     }
 
-    /**
-     * The domain's pages in the side navigation.
-     */
     #[Override]
     public function navigation(): Navigation
     {
         return Navigation::of(new NavigationItem('notifications.index', 'Notifications', Icon::Records));
     }
 
-    /**
-     * The bell's props: its texts and address, and the unread count that follows the notification events.
-     */
     #[Override]
     public function sharedProps(): array
     {

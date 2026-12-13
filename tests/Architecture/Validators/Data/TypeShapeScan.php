@@ -25,14 +25,21 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class TypeShapeScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'type-shapes-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -62,6 +69,9 @@ final readonly class TypeShapeScan extends CodeValidator
         return $shapes;
     }
 
+    /**
+     * @return string
+     */
     private static function typeOf(ClassLike $type): string
     {
         return match (true) {

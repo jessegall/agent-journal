@@ -6,7 +6,6 @@ namespace Domain\Tasks\Http\Filters;
 
 use App\Http\Filters\Contracts\ListFilter;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use Override;
 
 /**
@@ -28,9 +27,6 @@ enum TaskListFilter: string implements ListFilter
         };
     }
 
-    /**
-     * @param  Builder<covariant Model>  $query
-     */
     #[Override]
     public function filter(Builder $query): void
     {

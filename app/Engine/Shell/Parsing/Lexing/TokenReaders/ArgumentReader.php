@@ -38,12 +38,18 @@ final readonly class ArgumentReader implements TokenReader
         private LiteralReader $literals,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function reads(LexingCursor $cursor): bool
     {
         return ! $cursor->isAtBoundary() || $cursor->startsProcessSubstitution();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function read(LexingCursor $cursor): Token
     {

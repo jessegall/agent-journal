@@ -42,12 +42,18 @@ final readonly class BindingRulesValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'binding-rules:2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function codeFiles(): array
     {
@@ -57,6 +63,9 @@ final readonly class BindingRulesValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -121,6 +130,9 @@ final readonly class BindingRulesValidator extends CodeValidator
         return $violations;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -265,6 +277,9 @@ final readonly class BindingRulesValidator extends CodeValidator
         return null;
     }
 
+    /**
+     * @return string|null
+     */
     private static function bindTargetOf(string $name): string|null
     {
         if (! self::exists($name)) {
@@ -276,6 +291,9 @@ final readonly class BindingRulesValidator extends CodeValidator
             ->getOrElse(null);
     }
 
+    /**
+     * @return bool
+     */
     private static function isScopedClass(string $name): bool
     {
         return self::exists($name) && ParsedFile::reflectionOf($name)->hasAttribute(Scoped::class);

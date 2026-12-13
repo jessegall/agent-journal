@@ -86,6 +86,7 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
     }
 
     // ----------[ Hooks ]----------
+
     /**
      * Forgets what the agent read and gives one context line per skill it must read.
      *
@@ -103,6 +104,7 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
     }
 
     // ----------[ Events ]----------
+
     /**
      * Keeps a skill the agent read, and starts the count again once none waits.
      *
@@ -124,6 +126,7 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
     }
 
     // ----------[ Internals ]----------
+
     /**
      * The skills that must be read and are not read yet in this session.
      *

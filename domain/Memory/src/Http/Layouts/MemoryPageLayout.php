@@ -29,9 +29,6 @@ abstract class MemoryPageLayout extends ListPageLayout
      */
     private const int NEW_MEMORY_WEIGHT = 5;
 
-    /**
-     * The heading of the memories page.
-     */
     #[Override]
     final protected function title(): string
     {
@@ -44,9 +41,6 @@ abstract class MemoryPageLayout extends ListPageLayout
         return new ListQuery(Memory::query()->newestNumberFirst());
     }
 
-    /**
-     * The notice shown while there are no memories.
-     */
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {

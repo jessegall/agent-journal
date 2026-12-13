@@ -18,6 +18,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class BindingDefinitionScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     #[Override]
@@ -34,9 +35,6 @@ final readonly class BindingDefinitionScan extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * Its own tests, for what its fixtures cannot say: none written yet.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

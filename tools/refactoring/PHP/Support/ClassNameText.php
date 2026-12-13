@@ -64,16 +64,25 @@ final class ClassNameText
         return array_values(array_unique($matches[0]));
     }
 
+    /**
+     * @return bool
+     */
     public static function isNameSegment(string $character): bool
     {
         return $character !== '' && (ctype_alnum($character) || $character === '_' || $character === '\\');
     }
 
+    /**
+     * @return string
+     */
     public static function shortName(string $class): string
     {
         return substr($class, (int) strrpos('\\'.$class, '\\'));
     }
 
+    /**
+     * @return string
+     */
     public static function namespaceOf(string $class): string
     {
         $at = strrpos($class, '\\');

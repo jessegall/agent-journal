@@ -29,6 +29,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     public function __construct(private readonly ScriptRunner $runner) {}
 
     // ----------[ Hooks ]----------
+
     /**
      * Runs the scripts that handle the hook when a session starts.
      *
@@ -96,6 +97,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     }
 
     // ----------[ Events ]----------
+
     /**
      * Runs the scripts that handle the event.
      *
@@ -108,6 +110,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     }
 
     // ----------[ Internals ]----------
+
     /**
      * Runs the scripts for the hook moment and for any hook.
      *

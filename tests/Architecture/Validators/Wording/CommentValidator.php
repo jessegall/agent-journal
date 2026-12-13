@@ -27,18 +27,27 @@ final readonly class CommentValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'comments:2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
         return array_map(base_path(...), ['app', 'domain', 'tests', 'database', 'config', 'routes', 'bootstrap', 'tools']);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function codeFiles(): array
     {
@@ -49,6 +58,9 @@ final readonly class CommentValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -74,6 +86,9 @@ final readonly class CommentValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -142,6 +157,9 @@ final readonly class CommentValidator extends CodeValidator
         return array_values($byPosition);
     }
 
+    /**
+     * @return bool
+     */
     private static function hasComments(Node $node): bool
     {
         return $node->getComments() !== [];

@@ -75,6 +75,9 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
         'status' => NotificationStatus::Unread->value,
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function casts(): array
     {
@@ -116,6 +119,9 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
         $this->raise(new NotificationUpdated($this->id, $this->number));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function delete(): bool
     {
@@ -128,6 +134,9 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): NotificationResource
     {

@@ -46,6 +46,9 @@ final class MethodExtraction
         return $type !== null && class_exists($type) && method_exists($type, $name);
     }
 
+    /**
+     * @return Stmt\Class_|Stmt\Trait_|Stmt\Enum_|null
+     */
     public static function classOf(Node $node): Stmt\Class_|Stmt\Trait_|Stmt\Enum_|null
     {
         for ($parent = $node->getAttribute('parent'); $parent !== null; $parent = $parent->getAttribute('parent')) {
@@ -57,6 +60,9 @@ final class MethodExtraction
         return null;
     }
 
+    /**
+     * @return Stmt\ClassMethod|null
+     */
     public static function enclosingMethodOf(Node $node): Stmt\ClassMethod|null
     {
         for ($parent = $node->getAttribute('parent'); $parent !== null; $parent = $parent->getAttribute('parent')) {
@@ -68,6 +74,9 @@ final class MethodExtraction
         return null;
     }
 
+    /**
+     * @return bool
+     */
     public static function isInStaticClosure(Node $node): bool
     {
         for ($parent = $node->getAttribute('parent'); $parent !== null; $parent = $parent->getAttribute('parent')) {
@@ -115,6 +124,9 @@ final class MethodExtraction
         return false;
     }
 
+    /**
+     * @return string
+     */
     public static function indentAt(string $code, int $position): string
     {
         $lineStart = (int) strrpos(substr($code, 0, $position), "\n") + 1;
@@ -122,6 +134,9 @@ final class MethodExtraction
         return (string) preg_replace('/\S.*$/s', '', substr($code, $lineStart, $position - $lineStart));
     }
 
+    /**
+     * @return string
+     */
     public static function textOf(string $code, Node $node): string
     {
         return substr($code, $node->getStartFilePos(), $node->getEndFilePos() - $node->getStartFilePos() + 1);
@@ -257,6 +272,9 @@ final class MethodExtraction
         return (string) preg_replace_callback('/\\\\?[A-Z][A-Za-z0-9_]*(\\\\[A-Za-z0-9_]+)+/', fn (array $match) => self::shortName($match[0]), $described);
     }
 
+    /**
+     * @return string
+     */
     private static function shortName(string $class): string
     {
         $pieces = explode('\\', $class);

@@ -54,6 +54,9 @@ final class TemplateFlattener extends RefactorTool implements ArgumentReceiver
         private readonly array $types = [],
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function fromArguments(array $arguments): static
     {
@@ -76,6 +79,9 @@ final class TemplateFlattener extends RefactorTool implements ArgumentReceiver
         return new self($names, $types);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -84,6 +90,9 @@ final class TemplateFlattener extends RefactorTool implements ArgumentReceiver
         ];
     }
 
+    /**
+     * @return void
+     */
     private function flattenTemplates(CodebaseTree $tree): void
     {
         $files = VueTree::of($tree);
@@ -324,6 +333,9 @@ final class TemplateFlattener extends RefactorTool implements ArgumentReceiver
 
     // ----------[ Tests ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function tests(): RefactorToolTestCase
     {

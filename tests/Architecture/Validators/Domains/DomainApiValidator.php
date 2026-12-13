@@ -29,18 +29,27 @@ final readonly class DomainApiValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'domain-api:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
         return [base_path('domain')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -69,6 +78,9 @@ final readonly class DomainApiValidator extends CodeValidator
         return $facts;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function validate(array $facts): array
     {
@@ -96,6 +108,9 @@ final readonly class DomainApiValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

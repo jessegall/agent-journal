@@ -32,9 +32,6 @@ final class PasswordSetupPage extends SetupStepPageLayout
         get => route('setup.store');
     }
 
-    /**
-     * The step under the app's setup pages.
-     */
     #[Override]
     public function component(): string
     {

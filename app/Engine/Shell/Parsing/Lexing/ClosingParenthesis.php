@@ -18,6 +18,9 @@ final class ClosingParenthesis implements TokenListEnd
 
     public function __construct(private readonly int $opening) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function isReachedBy(Token $token): bool
     {
@@ -38,6 +41,9 @@ final class ClosingParenthesis implements TokenListEnd
         return false;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function assertCanEndAt(LexingCursor $cursor): void
     {

@@ -41,12 +41,18 @@ final readonly class DomainRequirementValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'domain-requirement:3';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -132,6 +138,9 @@ final readonly class DomainRequirementValidator extends CodeValidator
         return $unique;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

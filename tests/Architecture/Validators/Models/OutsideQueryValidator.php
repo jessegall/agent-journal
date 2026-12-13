@@ -127,12 +127,18 @@ final readonly class OutsideQueryValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'outside-queries:2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -190,6 +196,9 @@ final readonly class OutsideQueryValidator extends CodeValidator
         return $facts;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -521,6 +530,9 @@ final readonly class OutsideQueryValidator extends CodeValidator
                 $this->assertSame(['where', 'orderBy'], $listed[1]);
             }
 
+            /**
+             * @return string
+             */
             private function validateOutput(string ...$paths): string
             {
                 $facts = self::validatorFindings(OutsideQueryValidator::class, array_values($paths));

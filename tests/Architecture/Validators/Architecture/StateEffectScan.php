@@ -53,12 +53,18 @@ final readonly class StateEffectScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'state-effects-3';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -93,6 +99,9 @@ final readonly class StateEffectScan extends CodeValidator
             && ParsedFile::matchesType($node->extends->toString(), self::PARTICIPANT);
     }
 
+    /**
+     * @return bool
+     */
     private static function isEffect(Node $node): bool
     {
         if ($node instanceof Expr\FuncCall) {
@@ -113,6 +122,9 @@ final readonly class StateEffectScan extends CodeValidator
         return $call->class instanceof Name && in_array($call->class->toString(), self::VALUE_CLASSES, true);
     }
 
+    /**
+     * @return string
+     */
     private static function callOf(Node $call): string
     {
         if ($call instanceof Expr\FuncCall && $call->name instanceof Name) {
@@ -125,6 +137,9 @@ final readonly class StateEffectScan extends CodeValidator
         return 'calls '.$class.self::identifier($call->name);
     }
 
+    /**
+     * @return string
+     */
     private static function identifier(Expr|Node\Identifier $name): string
     {
         return $name instanceof Node\Identifier ? $name->toString() : '';

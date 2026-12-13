@@ -109,6 +109,9 @@ abstract readonly class CodeValidator implements CodeDependentScan, FileScan
         return '';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {

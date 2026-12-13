@@ -23,6 +23,7 @@ use Tools\Refactoring\PHP\Tools\Domains\StateSectionSorter;
  */
 final readonly class StateSectionValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     #[Override]
@@ -59,9 +60,6 @@ final readonly class StateSectionValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * A hook among the internals and an event handler above the hooks are found; a state in order passes.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

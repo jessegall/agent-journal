@@ -40,8 +40,6 @@ final class CloneRepository implements BusMessage, ShouldQueue
         }
     }
 
-    // ----------[ Internals ]----------
-
     /**
      * Clones the import's repository and records how it ended.
      */

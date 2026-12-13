@@ -86,12 +86,18 @@ final readonly class ScopeIndexValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'scope-indexes:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -109,6 +115,9 @@ final readonly class ScopeIndexValidator extends CodeValidator
         return [...$this->traitFacts($file), ...$this->modelFacts($file), ...$this->queryFacts($file)];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

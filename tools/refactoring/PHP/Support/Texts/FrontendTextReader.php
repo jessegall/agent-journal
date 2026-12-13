@@ -130,6 +130,9 @@ final class FrontendTextReader
         return $hasWord && ! $isStyle && ! $isCode;
     }
 
+    /**
+     * @return string
+     */
     private function withArguments(string $written): string
     {
         $words = preg_replace_callback(
@@ -141,6 +144,9 @@ final class FrontendTextReader
         return FrontendTextScan::oneLine((string) $words);
     }
 
+    /**
+     * @return string
+     */
     private function argumentName(string $expression): string
     {
         $isPath = preg_match('/^[\w.]*?(\w+)(?:\.value)?$/', $expression, $name) === 1;

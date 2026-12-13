@@ -39,18 +39,27 @@ final readonly class ModelClauseValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'model-clauses:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
         return array_merge([], ...array_map(self::clauseFaultsOf(...), ModelClassReader::in($file)));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -162,6 +171,9 @@ final readonly class ModelClauseValidator extends CodeValidator
                 $this->assertStringNotContainsString(self::FIXTURE.':31', $output);
             }
 
+            /**
+             * @return string
+             */
             private function validateOutput(string ...$paths): string
             {
                 return self::validatorFaults(ModelClauseValidator::class, ...$paths);

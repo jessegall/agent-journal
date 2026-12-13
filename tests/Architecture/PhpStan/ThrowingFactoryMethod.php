@@ -67,9 +67,6 @@ final readonly class ThrowingFactoryMethod implements MethodReflection
         return $this;
     }
 
-    /**
-     * @return list<ParametersAcceptor>
-     */
     #[Override]
     public function getVariants(): array
     {

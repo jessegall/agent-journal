@@ -24,9 +24,6 @@ final class CreateTaskLogTool extends CommandTool implements LabelledTool
         return 'Logged on a task';
     }
 
-    /**
-     * The arguments the tool takes.
-     */
     #[Override]
     public function schema(JsonSchema $schema): array
     {

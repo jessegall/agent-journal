@@ -125,12 +125,18 @@ final readonly class RawReflectionScan extends CodeValidator
             : (isset(self::NATIVE_REPLIES[$method]) ? [self::NATIVE_REPLIES[$method]] : []));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'raw-reflection-3-'.md5(implode(',', $this->wrapperFiles));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {

@@ -99,12 +99,18 @@ final readonly class ModelReadValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'model-read:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -135,6 +141,9 @@ final readonly class ModelReadValidator extends CodeValidator
         return array_merge([], ...array_values($facts));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -264,6 +273,9 @@ final readonly class ModelReadValidator extends CodeValidator
         return $type instanceof Name && in_array($type->getLast(), self::RELATION_TYPES, true);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

@@ -25,14 +25,21 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\FindAttribute;
  */
 final readonly class FindAttributeValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'find-attribute:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -45,6 +52,9 @@ final readonly class FindAttributeValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -52,6 +62,9 @@ final readonly class FindAttributeValidator extends CodeValidator
             .'--apply';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

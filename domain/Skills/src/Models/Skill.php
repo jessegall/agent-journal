@@ -80,6 +80,9 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
         'is_required' => false,
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function casts(): array
     {
@@ -135,6 +138,9 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
         $this->raise(new SkillRead($this->id, $actor->getKey(), $this->name));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function delete(): bool
     {
@@ -157,6 +163,9 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): SkillResource
     {

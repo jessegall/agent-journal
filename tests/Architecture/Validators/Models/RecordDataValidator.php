@@ -28,6 +28,7 @@ use Tools\Refactoring\PHP\Tools\Models\RecordDataWriter;
  */
 final readonly class RecordDataValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     /**
@@ -48,12 +49,18 @@ final readonly class RecordDataValidator extends CodeValidator
         'ActionableRecord',
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'record-data:2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -76,12 +83,18 @@ final readonly class RecordDataValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
         return 'Build the reader or list item in its Data class. Move them all with php tools/refactor record-data --apply';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

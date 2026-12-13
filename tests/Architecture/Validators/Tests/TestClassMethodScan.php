@@ -24,14 +24,21 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class TestClassMethodScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'test-class-methods';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {

@@ -40,8 +40,12 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class PrivateStepInliner extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {

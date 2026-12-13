@@ -36,12 +36,18 @@ final readonly class ModelFieldScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'model-field-2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -96,11 +102,17 @@ final readonly class ModelFieldScan extends CodeValidator
         return $models;
     }
 
+    /**
+     * @return string|null
+     */
     private static function nameOf(Param $parameter): string|null
     {
         return $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : null;
     }
 
+    /**
+     * @return Node
+     */
     private static function bodyOf(FunctionLike $function): Node
     {
         return $function instanceof Expr\ArrowFunction ? $function->expr : new Node\Stmt\Nop();
@@ -159,6 +171,9 @@ final readonly class ModelFieldScan extends CodeValidator
         return $reads;
     }
 
+    /**
+     * @return Expr\Assign|null
+     */
     private static function assignedBefore(Node $build, Variable $variable, int $before): Expr\Assign|null
     {
         $scope = $build->getAttribute('parent');
@@ -198,6 +213,9 @@ final readonly class ModelFieldScan extends CodeValidator
         return $value instanceof Variable && is_string($value->name) ? $models[$value->name] ?? null : null;
     }
 
+    /**
+     * @return bool
+     */
     private static function isBuild(Node $node): bool
     {
         if ($node instanceof New_) {

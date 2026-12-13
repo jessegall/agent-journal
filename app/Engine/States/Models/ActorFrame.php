@@ -68,6 +68,9 @@ final class ActorFrame extends RootModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): ActorFrameResource
     {

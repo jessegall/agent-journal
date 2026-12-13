@@ -24,14 +24,21 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class UnusedParameterValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'unused-parameter:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -62,6 +69,9 @@ final readonly class UnusedParameterValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

@@ -27,14 +27,21 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ConstructorThrowScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'constructor-throws-2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -54,6 +61,9 @@ final readonly class ConstructorThrowScan extends CodeValidator
         return $findings;
     }
 
+    /**
+     * @return bool
+     */
     private static function throwsIn(ClassLike $declared, ClassMethod $constructor): bool
     {
         $body = $constructor->stmts ?? [];
@@ -103,6 +113,9 @@ final readonly class ConstructorThrowScan extends CodeValidator
         return str_starts_with(self::calledName($node), 'assert');
     }
 
+    /**
+     * @return string
+     */
     private static function calledName(MethodCall|StaticCall $call): string
     {
         return $call->name instanceof Identifier ? $call->name->toString() : '';

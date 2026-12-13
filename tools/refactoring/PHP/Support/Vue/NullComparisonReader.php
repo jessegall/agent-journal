@@ -99,6 +99,9 @@ final readonly class NullComparisonReader
         return $found;
     }
 
+    /**
+     * @return bool
+     */
     private static function isCounted(ScriptType $type): bool
     {
         return array_intersect(ScriptText::split($type->present()->written, '|'), self::COUNTED) !== [];

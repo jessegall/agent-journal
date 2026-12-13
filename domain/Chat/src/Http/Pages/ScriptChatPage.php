@@ -59,18 +59,27 @@ final class ScriptChatPage extends ScriptPanelPageLayout
     #[DataResolver(ChatAgentActivityDataResolver::class, invalidatedBy: [ChatAgentActivityShown::class], throttle: 0)]
     public LiveProp|array $agentActivity;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function key(): string
     {
         return 'chat';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function label(): string
     {
         return 'Chat';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function icon(): Icon
     {
@@ -86,12 +95,18 @@ final class ScriptChatPage extends ScriptPanelPageLayout
         return 'scripts.chat';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function position(): int
     {
         return 30;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function panelComponent(): PageComponentData
     {

@@ -10,6 +10,9 @@ namespace Tests\Support\ScanCache;
  */
 final class FileFingerprint
 {
+    /**
+     * @return string
+     */
     public static function of(string $code): string
     {
         return sha1($code);

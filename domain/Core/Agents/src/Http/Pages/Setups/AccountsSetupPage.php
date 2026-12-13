@@ -77,6 +77,9 @@ final class AccountsSetupPage extends SetupStepPageLayout
         get => $this->stageAfter();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function component(): string
     {
@@ -92,25 +95,32 @@ final class AccountsSetupPage extends SetupStepPageLayout
         return false;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function back(): Option
     {
         return $this->stageBefore();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function title(): string
     {
         return 'Connect an account';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function line(): string
     {
         return 'Optional. Lets agents run on the server while your machine is off.';
     }
-
-    // ----------[ Internals ]----------
 
     /**
      * The step that shows the accounts connected.

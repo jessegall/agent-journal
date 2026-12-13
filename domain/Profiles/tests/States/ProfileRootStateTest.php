@@ -45,6 +45,9 @@ final class ProfileRootStateTest extends EngineTestCase
 
     private Actor $agent;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

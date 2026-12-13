@@ -117,6 +117,9 @@ final class NameScan
         return ! $name->isSpecialClassName();
     }
 
+    /**
+     * @return NameType
+     */
     private static function typeOf(Name $name): NameType
     {
         $parent = $name->getAttribute('parent');
@@ -134,6 +137,9 @@ final class NameScan
         };
     }
 
+    /**
+     * @return NameType
+     */
     private static function classConstantType(Expr\ClassConstFetch $constantAccess): NameType
     {
         if ($constantAccess->name instanceof Identifier && $constantAccess->name->toLowerString() === 'class') {
@@ -143,6 +149,9 @@ final class NameScan
         return NameType::StaticAccess;
     }
 
+    /**
+     * @return bool
+     */
     public static function declaresOptionalRequirement(Expr\ClassConstFetch $constantAccess): bool
     {
         $item = $constantAccess->getAttribute('parent');
@@ -168,11 +177,17 @@ final class NameScan
         return NameType::Other;
     }
 
+    /**
+     * @return Node|null
+     */
     private static function returnTypeOf(FunctionLike $function): Node|null
     {
         return $function->getReturnType();
     }
 
+    /**
+     * @return bool
+     */
     private static function isType(mixed $parent, Name $name): bool
     {
         return match (true) {
@@ -184,6 +199,9 @@ final class NameScan
         };
     }
 
+    /**
+     * @return bool
+     */
     private static function isStateEventParameter(mixed $parent, Name $name): bool
     {
         return $parent instanceof Param && $parent->type === $name && StateEventParameter::matches($parent);

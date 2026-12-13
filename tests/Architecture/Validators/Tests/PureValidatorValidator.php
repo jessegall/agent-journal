@@ -70,18 +70,27 @@ final readonly class PureValidatorValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'pure-validator:3';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
         return [base_path('tests/Architecture'), base_path('tools/refactoring/PHP/Tools'), base_path('tools/refactoring/PHP/Steps')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -111,6 +120,9 @@ final readonly class PureValidatorValidator extends CodeValidator
         return ! $member instanceof ClassMethod || $member->name->toString() !== 'tests';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -130,11 +142,17 @@ final readonly class PureValidatorValidator extends CodeValidator
             || in_array(RefactorStep::class, $contracts, true);
     }
 
+    /**
+     * @return string
+     */
     private static function contractNameOf(Name $contract): string
     {
         return $contract->toString();
     }
 
+    /**
+     * @return bool
+     */
     private static function isForbidden(Node $node): bool
     {
         return match (true) {
@@ -177,6 +195,9 @@ final readonly class PureValidatorValidator extends CodeValidator
         return false;
     }
 
+    /**
+     * @return FunctionLike|null
+     */
     private static function enclosingFunctionOf(Node $node): FunctionLike|null
     {
         $parent = $node->getAttribute('parent');
@@ -199,6 +220,9 @@ final readonly class PureValidatorValidator extends CodeValidator
         return strtolower(end($segments));
     }
 
+    /**
+     * @return bool
+     */
     private static function isForbiddenStatic(string $class, Node $method): bool
     {
         $isParsedFileReader = $class === ParsedFile::class
@@ -208,6 +232,9 @@ final readonly class PureValidatorValidator extends CodeValidator
         return $isParsedFileReader || in_array(ltrim($class, '\\'), self::FORBIDDEN_STATIC_CLASSES, true);
     }
 
+    /**
+     * @return string
+     */
     private static function nameOf(Node $node): string
     {
         return match (true) {
@@ -277,6 +304,9 @@ final readonly class PureValidatorValidator extends CodeValidator
                 $this->assertSame([], $pure);
             }
 
+            /**
+             * @return string
+             */
             private static function faultOf(string $finding): string
             {
                 return explode(' ', $finding, 2)[1];

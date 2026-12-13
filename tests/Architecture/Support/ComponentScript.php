@@ -147,6 +147,9 @@ final readonly class ComponentScript
         );
     }
 
+    /**
+     * @return bool
+     */
     private static function isImport(ScriptStatement $statement): bool
     {
         return str_starts_with($statement->code, 'import ');

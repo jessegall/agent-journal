@@ -23,6 +23,7 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class EnumCaseReplacer extends RefactorTool implements ArgumentReceiver
 {
+
     // ----------[ Steps ]----------
 
     /**
@@ -30,6 +31,9 @@ final class EnumCaseReplacer extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly string $enum, private readonly array $cases) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function fromArguments(array $arguments): static
     {
@@ -47,6 +51,9 @@ final class EnumCaseReplacer extends RefactorTool implements ArgumentReceiver
         return new self(ltrim($words[0] ?? '', '\\'), $cases);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -55,6 +62,9 @@ final class EnumCaseReplacer extends RefactorTool implements ArgumentReceiver
         ];
     }
 
+    /**
+     * @return void
+     */
     private function replaceCases(CodebaseTree $tree): void
     {
         $short = ClassNameText::shortName($this->enum);

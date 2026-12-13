@@ -85,9 +85,6 @@ final class MarkJournalActionTest extends EngineTestCase
                 return Icon::Bulb;
             }
 
-            /**
-             * @return array<string, string>
-             */
             #[Override]
             public function activityDetails(): array
             {

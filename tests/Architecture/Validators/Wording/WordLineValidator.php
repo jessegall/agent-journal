@@ -73,6 +73,9 @@ readonly class WordLineValidator extends CodeValidator
         private string|null $exemptLine = null,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
@@ -81,12 +84,18 @@ readonly class WordLineValidator extends CodeValidator
         return 'word-lines:1:'.hash('sha1', serialize($settings));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
         return $this->names;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -138,12 +147,18 @@ readonly class WordLineValidator extends CodeValidator
         return $locations;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
         return 'Replace each forbidden word on the lines named.';
     }
 
+    /**
+     * @return bool
+     */
     private function isLeftOut(string $path, string $relative): bool
     {
         $isSkipped = array_any($this->skipped, fn (string $piece) => str_contains($path, $piece));
@@ -151,6 +166,9 @@ readonly class WordLineValidator extends CodeValidator
         return $isSkipped || in_array($relative, $this->exemptFiles, true);
     }
 
+    /**
+     * @return bool
+     */
     private function isExempt(string $line): bool
     {
         return $this->exemptLine !== null && self::regexMatch($this->exemptLine, $line) === 1;

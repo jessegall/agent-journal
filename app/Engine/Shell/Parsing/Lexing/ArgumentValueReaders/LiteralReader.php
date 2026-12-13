@@ -17,12 +17,18 @@ final readonly class LiteralReader implements ArgumentValueReader
 {
     private const string STOPS = "\\'\"\$`";
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function reads(LexingCursor $cursor): bool
     {
         return ! $cursor->isAtEnd();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function read(LexingCursor $cursor): ArgumentValue
     {

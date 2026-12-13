@@ -28,18 +28,12 @@ final readonly class ListPageLayoutValidator extends CodeValidator
         return 'list-page-layout:1';
     }
 
-    /**
-     * @return non-empty-list<string>
-     */
     #[Override]
     public function fileNames(): array
     {
         return ['*.vue'];
     }
 
-    /**
-     * @return list<string>
-     */
     #[Override]
     public function paths(): array
     {
@@ -70,9 +64,6 @@ final readonly class ListPageLayoutValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * Its own tests, for what its fixtures cannot say: none written yet.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

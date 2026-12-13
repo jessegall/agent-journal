@@ -134,6 +134,9 @@ final class ProjectLink extends ChildModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): ProjectLinkResource
     {

@@ -24,6 +24,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class PropertyAttributeValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     private const array ATTRIBUTE_READS = [
@@ -31,12 +32,18 @@ final readonly class PropertyAttributeValidator extends CodeValidator
         'findAttribute',
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'property-attribute:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -57,6 +64,9 @@ final readonly class PropertyAttributeValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

@@ -38,15 +38,29 @@ final class SectionDividerSyntax
 
         foreach (NodeIndex::findInstanceOf($statements, ClassLike::class) as $class) {
             foreach ($class->stmts as $member) {
-                foreach (array_filter($member->getComments(), self::isLineComment(...)) as $comment) {
-                    $dividers[$comment->getStartLine()] = trim($comment->getText());
-                }
+                $dividers += self::lineCommentsOf($member);
             }
         }
 
         ksort($dividers);
 
         return $dividers;
+    }
+
+    /**
+     * The lines of the line comments between the members of the class itself.
+     *
+     * @return list<int>
+     */
+    public static function commentLinesOf(ClassLike $class): array
+    {
+        $lines = [];
+
+        foreach ($class->stmts as $member) {
+            array_push($lines, ...array_keys(self::lineCommentsOf($member)));
+        }
+
+        return $lines;
     }
 
     /**
@@ -91,6 +105,22 @@ final class SectionDividerSyntax
     public static function isShortName(string $name): bool
     {
         return count(preg_split('/\s+/', trim($name)) ?: []) <= self::NAME_WORD_LIMIT;
+    }
+
+    /**
+     * The line comments above the member, by line.
+     *
+     * @return array<int, string>
+     */
+    private static function lineCommentsOf(Node $member): array
+    {
+        $comments = [];
+
+        foreach (array_filter($member->getComments(), self::isLineComment(...)) as $comment) {
+            $comments[$comment->getStartLine()] = trim($comment->getText());
+        }
+
+        return $comments;
     }
 
     /**

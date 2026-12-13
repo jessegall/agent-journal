@@ -51,24 +51,36 @@ final readonly class ArchitectureTestValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'architecture-test:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
         return ['*Test.php'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
         return [base_path('tests/Architecture')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -83,12 +95,18 @@ final readonly class ArchitectureTestValidator extends CodeValidator
         return array_map(self::findingOf(...), $judging);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
         return 'An architecture test only asks a validator for its findings: move the judging into a validator.';
     }
 
+    /**
+     * @return bool
+     */
     private static function isJudging(Node $node): bool
     {
         return match (true) {
@@ -103,6 +121,9 @@ final readonly class ArchitectureTestValidator extends CodeValidator
         };
     }
 
+    /**
+     * @return bool
+     */
     private static function isJudgingFunction(Name $name): bool
     {
         $function = strtolower(self::shortNameOf($name));
@@ -135,6 +156,9 @@ final readonly class ArchitectureTestValidator extends CodeValidator
         return $code instanceof String_;
     }
 
+    /**
+     * @return string
+     */
     private static function shortNameOf(Name $name): string
     {
         $segments = explode('\\', $name->toString());
@@ -142,11 +166,17 @@ final readonly class ArchitectureTestValidator extends CodeValidator
         return end($segments);
     }
 
+    /**
+     * @return string
+     */
     private static function findingOf(Node $node): string
     {
         return $node->getStartLine()."\t".self::describe($node);
     }
 
+    /**
+     * @return string
+     */
     private static function describe(Node $node): string
     {
         return match (true) {

@@ -45,6 +45,9 @@ final class TextKeyWriter extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -53,6 +56,9 @@ final class TextKeyWriter extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function printKeys(CodebaseTree $tree): void
     {
         $texts = [

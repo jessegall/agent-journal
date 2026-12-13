@@ -37,14 +37,21 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ModelCreateThenReadScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'model-create-then-read';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -116,6 +123,9 @@ final readonly class ModelCreateThenReadScan extends CodeValidator
         return $faults;
     }
 
+    /**
+     * @return Stmt|null
+     */
     private static function statementOf(Node $node): Stmt|null
     {
         $parent = $node->getAttribute('parent');

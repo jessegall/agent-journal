@@ -68,10 +68,6 @@ final readonly class NegatedConditionScan extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * No condition is negated where it can be written plainly: a comparison takes its opposite operator, and an && or
-     * || has the negation moved inside, each side negated and the operator swapped.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

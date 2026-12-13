@@ -30,12 +30,18 @@ final readonly class PageComponentLoadScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'page-component-loads-4';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -60,6 +66,9 @@ final readonly class PageComponentLoadScan extends CodeValidator
         return $results;
     }
 
+    /**
+     * @return bool
+     */
     public static function isComponentPath(String_ $node): bool
     {
         if (str_contains($node->value, ' ')) {

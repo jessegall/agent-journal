@@ -109,6 +109,9 @@ final class MethodTypeReader
         }
     }
 
+    /**
+     * @return string|null
+     */
     public function typeOf(Expr $expression, int $depth = 0): string|null
     {
         $id = spl_object_id($expression);
@@ -124,6 +127,9 @@ final class MethodTypeReader
         return $this->typesByExpression[$id] = $this->workedOutTypeOf($expression, $depth + 1);
     }
 
+    /**
+     * @return string|null
+     */
     private function workedOutTypeOf(Expr $expression, int $next): string|null
     {
         return match (true) {
@@ -154,13 +160,17 @@ final class MethodTypeReader
         };
     }
 
+    /**
+     * @return bool
+     */
     public static function isList(string $type): bool
     {
         return str_ends_with($type, '[]');
     }
 
-    // ----------[ Internals ]----------
-
+    /**
+     * @return void
+     */
     private function addParameter(Node\Param $parameter): void
     {
         $type = $parameter->type === null ? null : self::declaredClassOf($parameter->type);
@@ -206,16 +216,25 @@ final class MethodTypeReader
         }
     }
 
+    /**
+     * @return string
+     */
     private function fileOfClass(): string
     {
         return Reflector::exists($this->class) ? Reflector::of($this->class)->fileName()->getOrElse('') : '';
     }
 
+    /**
+     * @return bool
+     */
     private static function hasCommentBlock(Node $node): bool
     {
         return $node instanceof Stmt && $node->getDocComment() !== null;
     }
 
+    /**
+     * @return void
+     */
     private function addAssignment(Expr $variable, Expr $value, bool $isLoop): void
     {
         if ($variable instanceof Expr\Variable && is_string($variable->name)) {
@@ -223,6 +242,9 @@ final class MethodTypeReader
         }
     }
 
+    /**
+     * @return string|null
+     */
     private static function declaredClassOf(Node $type): string|null
     {
         $types = $type instanceof Node\UnionType ? $type->types : [$type];
@@ -238,6 +260,9 @@ final class MethodTypeReader
         return null;
     }
 
+    /**
+     * @return string|null
+     */
     private function variableTypeOf(Expr\Variable $variable, int $depth): string|null
     {
         $name = $variable->name;
@@ -279,6 +304,9 @@ final class MethodTypeReader
         return $found;
     }
 
+    /**
+     * @return string|null
+     */
     private function propertyFetchTypeOf(Expr\PropertyFetch|Expr\NullsafePropertyFetch $fetch, int $depth): string|null
     {
         $owner = $this->typeOf($fetch->var, $depth);
@@ -290,6 +318,9 @@ final class MethodTypeReader
         return self::propertyTypeOf($owner, $fetch->name->toString());
     }
 
+    /**
+     * @return string|null
+     */
     private function methodCallTypeOf(Expr\MethodCall|Expr\NullsafeMethodCall $call, int $depth): string|null
     {
         $receiver = $this->typeOf($call->var, $depth);
@@ -361,6 +392,9 @@ final class MethodTypeReader
         return $this->typeOf($first, $depth);
     }
 
+    /**
+     * @return string|null
+     */
     private function staticCallTypeOf(Expr\StaticCall $call, int $depth): string|null
     {
         $class = $this->classNameOf($call->class);
@@ -413,6 +447,9 @@ final class MethodTypeReader
         return $isOption && $call->name->toString() === 'fromValue' && $call->getArgs() !== [];
     }
 
+    /**
+     * @return string|null
+     */
     private function optionOf(Expr $value, int $depth): string|null
     {
         $type = $this->typeOf($value, $depth);
@@ -420,6 +457,9 @@ final class MethodTypeReader
         return $type === null || self::isList($type) ? null : "{$type}[]";
     }
 
+    /**
+     * @return string|null
+     */
     private function classNameOf(Node $class): string|null
     {
         if (! $class instanceof Node\Name) {
@@ -431,6 +471,9 @@ final class MethodTypeReader
         return in_array(strtolower($name), ['self', 'static'], true) ? $this->class : $name;
     }
 
+    /**
+     * @return string
+     */
     private static function itemOf(string $list): string
     {
         return substr($list, 0, -2);
@@ -451,6 +494,9 @@ final class MethodTypeReader
         return self::$memberTypes[$key] = self::readPropertyTypeOf($owner, $name);
     }
 
+    /**
+     * @return string|null
+     */
     private static function readPropertyTypeOf(string $owner, string $name): string|null
     {
         if (! Reflector::exists($owner)) {
@@ -542,6 +588,9 @@ final class MethodTypeReader
         return self::$memberTypes[$key] = self::readReturnTypeOf($class, $method);
     }
 
+    /**
+     * @return string|null
+     */
     private static function readReturnTypeOf(string $class, string $method): string|null
     {
         if (! Reflector::exists($class) || ! Reflector::of($class)->hasMethod($method)) {
@@ -571,12 +620,18 @@ final class MethodTypeReader
         return $named[0] ?? null;
     }
 
+    /**
+     * @return bool
+     */
     private static function isContainer(string $type): bool
     {
         return in_array($type, ['array', 'list', 'iterable', 'Generator'], true) || str_starts_with($type, 'PhpOption\\')
             || str_ends_with($type, 'Collection') || str_ends_with($type, 'Paginator');
     }
 
+    /**
+     * @return string|null
+     */
     private static function containedOf(ReflectedMethod $method, string $receiver): string|null
     {
         $item = self::documentedItemOf($method);
@@ -623,6 +678,9 @@ final class MethodTypeReader
         return $found === [] ? null : ltrim($found[0], '\\\\');
     }
 
+    /**
+     * @return bool
+     */
     private static function isClassName(string $argument): bool
     {
         return preg_match('/^\\\\?[A-Z][\\\\\w]*$/', $argument) === 1;

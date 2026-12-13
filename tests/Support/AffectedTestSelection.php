@@ -63,6 +63,9 @@ final readonly class AffectedTestSelection
         return new self($taken, $leftOut, $reach);
     }
 
+    /**
+     * @return int
+     */
     public function methodCount(): int
     {
         return array_sum(array_map(fn (array $test) => count($test['methods']), $this->testsByFile));

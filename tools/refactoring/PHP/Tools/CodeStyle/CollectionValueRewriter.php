@@ -19,8 +19,12 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class CollectionValueRewriter extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {

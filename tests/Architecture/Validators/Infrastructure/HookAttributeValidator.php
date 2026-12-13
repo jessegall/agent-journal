@@ -22,26 +22,39 @@ use Tools\Refactoring\PHP\Tools\Domains\HookAttributeWriter;
  */
 final readonly class HookAttributeValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'hook-attribute:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
         return [...parent::paths(), base_path('tests/Engine')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function codeFiles(): array
     {
         return [base_path('tests/Architecture/Support/HookHandlerReader.php')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -51,12 +64,18 @@ final readonly class HookAttributeValidator extends CodeValidator
         return [...$unmarked, ...$misnamed];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
         return 'Mark each hook handler with #[Hook(HookType::...)]: php tools/refactor hook-attributes --apply';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

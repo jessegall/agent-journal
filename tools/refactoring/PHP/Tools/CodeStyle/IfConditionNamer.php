@@ -45,6 +45,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
 {
+
     // ----------[ Steps ]----------
 
     /**
@@ -52,6 +53,9 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly array $accepted = []) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function fromArguments(array $arguments): static
     {
@@ -66,6 +70,9 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
         return new self($accepted);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -74,6 +81,9 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
         ];
     }
 
+    /**
+     * @return void
+     */
     private function printPlan(CodebaseTree $tree): void
     {
         foreach (self::unnamedConditions($tree, 'if') as [$file, $condition]) {
@@ -101,6 +111,9 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
         }
     }
 
+    /**
+     * @return void
+     */
     private function applyPlan(CodebaseTree $tree): void
     {
         $planned = [];
@@ -208,6 +221,9 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
         return $found;
     }
 
+    /**
+     * @return string
+     */
     private static function textOf(TreeFile $file, Expr $condition): string
     {
         $start = $condition->getStartFilePos();
@@ -215,6 +231,9 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
         return substr($file->code, $start, $condition->getEndFilePos() + 1 - $start);
     }
 
+    /**
+     * @return bool
+     */
     private static function isAvailableName(string $name, ClassLike $class): bool
     {
         if (preg_match('/^[a-z][A-Za-z0-9]*$/D', $name) !== 1 || $class->getMethod($name) !== null) {
@@ -226,6 +245,9 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
         return $className === null || ! Reflector::exists($className) || ! Reflector::of($className)->hasMethod($name);
     }
 
+    /**
+     * @return Expr
+     */
     private static function callOf(string $name, IfQuestionScope $scope): Expr
     {
         $arguments = array_map(static fn (string $variable) => new Arg(new Variable($variable)), array_keys($scope->parameters));
@@ -296,6 +318,9 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
         return $method;
     }
 
+    /**
+     * @return string
+     */
     private static function nativeParameterType(string $type): string
     {
         if (in_array('resource', explode('|', ltrim($type, '?')), true)) {
@@ -305,6 +330,9 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
         return $type;
     }
 
+    /**
+     * @return Expr
+     */
     private static function oppositeOf(Expr $expression): Expr
     {
         return match (true) {
@@ -346,6 +374,9 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
         return $defaults;
     }
 
+    /**
+     * @return bool
+     */
     private static function returnsBoolean(Expr $expression): bool
     {
         if ($expression instanceof BinaryOp) {

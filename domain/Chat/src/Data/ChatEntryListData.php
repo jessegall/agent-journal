@@ -54,6 +54,9 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
         return new self($chatKey, $items, $position->getOrElse(null), ! $page->hasNewer);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function scroll(): ProvidesScrollMetadata
     {

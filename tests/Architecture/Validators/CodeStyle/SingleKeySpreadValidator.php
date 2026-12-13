@@ -37,14 +37,21 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class SingleKeySpreadValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'single-key-spreads:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -59,6 +66,9 @@ final readonly class SingleKeySpreadValidator extends CodeValidator
         return $facts;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -355,6 +365,9 @@ final readonly class SingleKeySpreadValidator extends CodeValidator
                 $this->assertStringNotContainsString(self::FIXTURE.':17', $output);
             }
 
+            /**
+             * @return string
+             */
             private function validateOutput(string ...$paths): string
             {
                 $facts = self::validatorFindings(SingleKeySpreadValidator::class, array_values($paths));

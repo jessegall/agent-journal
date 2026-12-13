@@ -17,8 +17,12 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class ReturnedCallWriter extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {

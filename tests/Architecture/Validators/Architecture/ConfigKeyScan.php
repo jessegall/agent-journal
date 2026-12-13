@@ -39,10 +39,6 @@ final readonly class ConfigKeyScan extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * Every configuration key the code names exists: each #[Config('...')] attribute and each config('...') read under
-     * app and the domains names a key the loaded configuration holds, so a key moved or misspelt fails here, not at boot.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

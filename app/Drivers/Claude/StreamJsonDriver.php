@@ -67,24 +67,36 @@ final readonly class StreamJsonDriver implements Driver
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function key(): string
     {
         return 'claude.stream-json';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function provider(): string
     {
         return ClaudeAccountProvider::class;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function mark(): DriverMarkData
     {
         return new ClaudeAccountProvider()->mark();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileWatcher(): FileWatcher
     {

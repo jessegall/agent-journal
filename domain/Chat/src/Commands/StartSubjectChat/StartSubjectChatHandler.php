@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Commands\StartRecordChat;
+namespace Domain\Chat\Commands\StartSubjectChat;
 
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Attributes\Handles;
@@ -16,15 +16,15 @@ use Generator;
 use PhpOption\None;
 use PhpOption\Some;
 
-#[Handles(StartRecordChatCommand::class)]
-final readonly class StartRecordChatHandler extends CommandHandler
+#[Handles(StartSubjectChatCommand::class)]
+final readonly class StartSubjectChatHandler extends CommandHandler
 {
     /**
      * Starts the chat and writes its first message, and gives back the inbox.
      *
      * @return Generator<int, AtomicCommandBatch, InboxResource, InboxResource>
      */
-    public function handle(StartRecordChatCommand $command): Generator
+    public function handle(StartSubjectChatCommand $command): Generator
     {
         return yield $this->atomic(self::stepsOf($command));
     }
@@ -34,7 +34,7 @@ final readonly class StartRecordChatHandler extends CommandHandler
      *
      * @return Generator<int, BusMessage, mixed, InboxResource>
      */
-    private static function stepsOf(StartRecordChatCommand $command): Generator
+    private static function stepsOf(StartSubjectChatCommand $command): Generator
     {
         $profile = yield new CreateHiddenProfileCommand($command->profileKey, $command->profile);
 

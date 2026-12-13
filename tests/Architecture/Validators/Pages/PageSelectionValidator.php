@@ -86,12 +86,18 @@ final readonly class PageSelectionValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'page-selections:2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
@@ -102,6 +108,9 @@ final readonly class PageSelectionValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
@@ -113,6 +122,9 @@ final readonly class PageSelectionValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -120,6 +132,9 @@ final readonly class PageSelectionValidator extends CodeValidator
             .'root rather than a dotted key, and load beside it only what the same files read.';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {

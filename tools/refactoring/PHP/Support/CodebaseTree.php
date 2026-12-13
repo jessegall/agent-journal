@@ -416,6 +416,9 @@ final class CodebaseTree
         return ! DeprecatedFile::is($path);
     }
 
+    /**
+     * @return bool
+     */
     private static function isNoFixture(string $path): bool
     {
         return ! str_contains($path, self::FIXTURES);
@@ -450,6 +453,9 @@ final class CodebaseTree
         }
     }
 
+    /**
+     * @return void
+     */
     private function keepWhenTouched(TreeFile $file): void
     {
         if ($file->isTouched()) {

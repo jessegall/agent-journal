@@ -34,12 +34,18 @@ final readonly class ReadTimeTypeTestScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'read-time-type-check-3';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -58,6 +64,9 @@ final readonly class ReadTimeTypeTestScan extends CodeValidator
         return $results;
     }
 
+    /**
+     * @return bool
+     */
     private static function skipsOnType(If_ $validation, Variable $entry): bool
     {
         $skips = count($validation->stmts) === 1 && $validation->stmts[0] instanceof Continue_;
@@ -66,6 +75,9 @@ final readonly class ReadTimeTypeTestScan extends CodeValidator
         return $skips && self::validatesTypeOf($condition, $entry);
     }
 
+    /**
+     * @return bool
+     */
     private static function validatesTypeOf(Node $condition, Variable $entry): bool
     {
         if (! $condition instanceof FuncCall && ! $condition instanceof StaticCall) {
@@ -77,6 +89,9 @@ final readonly class ReadTimeTypeTestScan extends CodeValidator
         return $checked instanceof Variable && $checked->name === $entry->name && self::isTypeValidation($condition);
     }
 
+    /**
+     * @return bool
+     */
     private static function isTypeValidation(FuncCall|StaticCall $condition): bool
     {
         if ($condition instanceof FuncCall) {

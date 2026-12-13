@@ -52,6 +52,9 @@ abstract class AgentsPageLayout extends ListPageLayout
         return 'Agents';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function query(): ListQuery
     {
@@ -71,6 +74,9 @@ abstract class AgentsPageLayout extends ListPageLayout
         ]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function listHref(): string
     {

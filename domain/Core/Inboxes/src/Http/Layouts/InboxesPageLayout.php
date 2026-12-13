@@ -24,9 +24,6 @@ abstract class InboxesPageLayout extends ListPageLayout
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
 
-    /**
-     * The title of the inboxes list.
-     */
     #[Override]
     final protected function title(): string
     {
@@ -41,9 +38,6 @@ abstract class InboxesPageLayout extends ListPageLayout
         return new ListQuery(Inbox::query()->withMember($actor)->newestFirst()->withUnreadCount($actor));
     }
 
-    /**
-     * The notice shown while there are no inboxes.
-     */
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {

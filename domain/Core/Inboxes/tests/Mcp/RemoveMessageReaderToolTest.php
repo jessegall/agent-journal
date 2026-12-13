@@ -33,6 +33,9 @@ final class RemoveMessageReaderToolTest extends EngineTestCase
         $this->assertDatabaseCount('message_readers', 0);
     }
 
+    /**
+     * @return InboxResource
+     */
     private function inboxWith(Actor $creator, Actor ...$others): InboxResource
     {
         return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), [

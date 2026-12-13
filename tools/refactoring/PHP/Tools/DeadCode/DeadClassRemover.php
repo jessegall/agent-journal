@@ -27,6 +27,9 @@ final class DeadClassRemover extends RefactorTool
         $this->root = dirname(__DIR__, 5);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -35,6 +38,9 @@ final class DeadClassRemover extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function deleteDeadClasses(CodebaseTree $tree): void
     {
         $findings = DeadCode::of($this->root);

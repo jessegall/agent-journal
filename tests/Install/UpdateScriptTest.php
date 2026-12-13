@@ -42,6 +42,9 @@ final class UpdateScriptTest extends TestCase
 
     private string $installedCommit = '';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function tearDown(): void
     {
@@ -238,8 +241,6 @@ final class UpdateScriptTest extends TestCase
         $this->assertContains(self::SAMPLE_TAG_JOURNAL_FAKE, $this->docker()->calls());
     }
 
-    // ----------[ Support methods ]----------
-
     /**
      * Installs the fixture release with install.sh; the given recordings change the answers of the update after it.
      */
@@ -298,11 +299,17 @@ final class UpdateScriptTest extends TestCase
         return ['JOURNAL_REPOSITORY' => $this->repository()->address(), 'JOURNAL_BRANCH' => 'version-6'];
     }
 
+    /**
+     * @return RecordedDocker
+     */
     private function docker(): RecordedDocker
     {
         return $this->docker ?? throw new \LogicException('The installation is not made.');
     }
 
+    /**
+     * @return ReleaseRepository
+     */
     private function repository(): ReleaseRepository
     {
         return $this->repository ?? throw new \LogicException('The installation is not made.');

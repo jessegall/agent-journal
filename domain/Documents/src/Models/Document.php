@@ -87,6 +87,9 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
         'status' => DocumentStatus::Open->value,
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function casts(): array
     {
@@ -136,6 +139,9 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
         $this->raise(new DocumentUpdated($this->id, $this->number));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function delete(): bool
     {
@@ -148,6 +154,9 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): DocumentResource
     {

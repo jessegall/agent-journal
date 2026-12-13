@@ -39,14 +39,21 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ComparedValueScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'compared-values-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -97,6 +104,9 @@ final readonly class ComparedValueScan extends CodeValidator
         return array_values(array_map(fn (ArrayItem $item) => $item->value, $list->value->items));
     }
 
+    /**
+     * @return string|null
+     */
     private static function valueOf(Node $operand): string|null
     {
         return match (true) {

@@ -46,12 +46,18 @@ final readonly class TestOverlapValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'test-doesOverlap:7';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -76,6 +82,9 @@ final readonly class TestOverlapValidator extends CodeValidator
         return $tests;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -253,11 +262,17 @@ final readonly class TestOverlapValidator extends CodeValidator
         return array_diff($firstClasses, $secondClasses) === [] && array_diff($secondClasses, $firstClasses) === [];
     }
 
+    /**
+     * @return bool
+     */
     private static function namesAClass(string $fact): bool
     {
         return str_starts_with($fact, 'runs ') || str_starts_with($fact, 'makes ') || str_starts_with($fact, 'uses ');
     }
 
+    /**
+     * @return bool
+     */
     private static function isCommandTest(string $name): bool
     {
         return preg_match('#(^|/)Commands/[^/]+Test\.php::#', $name) === 1;
@@ -409,6 +424,9 @@ final readonly class TestOverlapValidator extends CodeValidator
                 return TestOverlapValidator::overlapLines($tests, TestOverlapValidator::OVERLAP_THRESHOLD);
             }
 
+            /**
+             * @return string
+             */
             private static function method(string $test): string
             {
                 return substr($test, strrpos($test, '::') + 2);

@@ -37,6 +37,9 @@ final class StateAttributeWriter extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {

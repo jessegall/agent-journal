@@ -36,9 +36,6 @@ final class ExtraSecuritySetupPage extends SetupStepPageLayout
         get => route('setup.security.store');
     }
 
-    /**
-     * The step under the app's setup pages.
-     */
     #[Override]
     public function component(): string
     {

@@ -47,6 +47,9 @@ final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
         private RuleCallClassifier $ruleCalls,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function classify(ShellLine $line): LineClassification
     {

@@ -32,8 +32,6 @@ use Override;
  */
 final readonly class IntegrationsDomain implements Domain, SetupOptionProvider
 {
-    // ----------[ Registration ]----------
-
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
@@ -120,9 +118,6 @@ final readonly class IntegrationsDomain implements Domain, SetupOptionProvider
         return [];
     }
 
-    /**
-     * The domain's pages in the side navigation.
-     */
     #[Override]
     public function navigation(): Navigation
     {

@@ -95,11 +95,17 @@ final class TrailingNullEdit
         return $exact && self::isProjectCode($method->fileName()->getOrElse('')) ? $method->parameters() : [];
     }
 
+    /**
+     * @return bool
+     */
     private static function defaultsToNull(ReflectedParameter $parameter): bool
     {
         return $parameter->hasDefaultValue() && $parameter->defaultValue() === null;
     }
 
+    /**
+     * @return bool
+     */
     private static function isProjectCode(string $file): bool
     {
         $root = dirname(__DIR__, 3).DIRECTORY_SEPARATOR;

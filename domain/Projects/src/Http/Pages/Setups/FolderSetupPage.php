@@ -111,9 +111,6 @@ final class FolderSetupPage extends SetupStepPageLayout
         get => route('setup.connect.local.store');
     }
 
-    /**
-     * The step under the Projects domain's setup pages.
-     */
     #[Override]
     public function component(): string
     {

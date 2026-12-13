@@ -24,6 +24,9 @@ final class SearchTool extends Tool implements LabelledTool, SummarizedTool
 
     protected string $name = 'search';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function label(): string
     {

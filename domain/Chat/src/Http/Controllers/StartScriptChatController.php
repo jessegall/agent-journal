@@ -7,7 +7,7 @@ namespace Domain\Chat\Http\Controllers;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
-use Domain\Chat\Commands\StartRecordChat\StartRecordChatCommand;
+use Domain\Chat\Commands\StartSubjectChat\StartSubjectChatCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\CreateChatMessageData;
 use Domain\Chat\Http\Requests\WriteChatMessageRequest;
@@ -44,7 +44,7 @@ final readonly class StartScriptChatController
     /**
      * The command that starts the chat of the script on the account its profile runs on.
      */
-    private function startOf(Script $script, CreateChatMessageData $message): StartRecordChatCommand
+    private function startOf(Script $script, CreateChatMessageData $message): StartSubjectChatCommand
     {
         $profile = CreateProfileData::from(ScriptEditorProfile::VALUES);
         $chosen = $this->accounts->resolve($profile);
@@ -56,7 +56,7 @@ final readonly class StartScriptChatController
             'effort' => $chosen->effort,
         ]);
 
-        return new StartRecordChatCommand(
+        return new StartSubjectChatCommand(
             $chosen->accountId,
             $subject,
             ScriptEditorProfile::KEY,

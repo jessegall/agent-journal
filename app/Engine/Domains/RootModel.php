@@ -13,8 +13,6 @@ use PhpOption\Option;
  */
 abstract class RootModel extends DomainModel
 {
-    // ----------[ Queries ]----------
-
     /**
      * The root with this id, locked for the running command; refused when there is none.
      */

@@ -21,8 +21,6 @@ use Override;
  */
 final readonly class TerminalsDomain implements Domain
 {
-    // ----------[ Registration ]----------
-
     #[Override]
     public function dependencies(): DependencyDeclaration
     {

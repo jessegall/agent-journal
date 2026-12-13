@@ -23,6 +23,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ForeignCommandValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     private const string DOMAIN = '/^(Domain\\\\(?:Core\\\\)?\w+|Tests\\\\Fixtures\\\\\w+\\\\\w+)\\\\/';
@@ -32,12 +33,18 @@ final readonly class ForeignCommandValidator extends CodeValidator
      */
     private const string CREATING_HANDLER = '/^(Create|Start)/';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'foreign-command:2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -67,6 +74,9 @@ final readonly class ForeignCommandValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

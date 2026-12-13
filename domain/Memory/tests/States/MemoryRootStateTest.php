@@ -157,6 +157,9 @@ final class MemoryRootStateTest extends EngineTestCase
         $this->assertNotSame(HookDecision::Deny, $afterWeighing);
     }
 
+    /**
+     * @return Actor
+     */
     private function agent(): Actor
     {
         $this->actor();
@@ -166,6 +169,9 @@ final class MemoryRootStateTest extends EngineTestCase
         return $this->domain(ActorsApi::class)->findOrFail($created->id);
     }
 
+    /**
+     * @return MemoryResource
+     */
     private function remember(Actor $agent, string $text, int $weight): MemoryResource
     {
         return $this->asActor($agent, fn () => $this->domain(MemoryApi::class)->create(CreateMemoryData::from([
@@ -174,6 +180,9 @@ final class MemoryRootStateTest extends EngineTestCase
         ])));
     }
 
+    /**
+     * @return void
+     */
     private function useTools(Actor $agent, int $count): void
     {
         for ($use = 0; $use < $count; $use++) {

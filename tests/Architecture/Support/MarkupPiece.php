@@ -78,21 +78,33 @@ final readonly class MarkupPiece
         return $pieces;
     }
 
+    /**
+     * @return int
+     */
     public function line(): int
     {
         return $this->elements[0]['line'];
     }
 
+    /**
+     * @return int
+     */
     public function start(): int
     {
         return $this->elements[0]['start'];
     }
 
+    /**
+     * @return int
+     */
     public function size(): int
     {
         return count($this->elements);
     }
 
+    /**
+     * @return string
+     */
     public function location(): string
     {
         return "{$this->path}:{$this->line()}";

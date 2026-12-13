@@ -34,6 +34,9 @@ final readonly class DeclaredName
         return explode(' ', $this->wordList);
     }
 
+    /**
+     * @return string
+     */
     public function firstWord(): string
     {
         return substr($this->wordList, 0, strcspn($this->wordList, ' '));

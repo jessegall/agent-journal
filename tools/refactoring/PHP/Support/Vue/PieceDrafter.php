@@ -477,6 +477,9 @@ final class PieceDrafter
         return new PieceListener($name, array_slice($value->parameters, 0, $count), self::emitting($name, $given), $name);
     }
 
+    /**
+     * @return string
+     */
     private static function emitting(string $event, string $given): string
     {
         if ($given === '') {

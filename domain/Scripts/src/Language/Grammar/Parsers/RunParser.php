@@ -20,6 +20,9 @@ final readonly class RunParser implements StatementTypeParser
      */
     private const string NO_KEY = " \t\"()=!,";
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function parse(ParseCursor $cursor, SourcePosition $position): StatementNode
     {

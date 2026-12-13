@@ -30,24 +30,36 @@ final readonly class PageTextValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'page-texts:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
         return ['*.vue'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
         return [base_path('resources/js'), base_path('domain')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -60,6 +72,9 @@ final readonly class PageTextValidator extends CodeValidator
         return array_map(fn (array $text) => "{$text[1]}\twrites \"{$text[0]}\"", $texts);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

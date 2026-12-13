@@ -19,6 +19,9 @@ final class YieldedCommandLayout
 {
     private const int MOST_ARGUMENTS_ON_ONE_LINE = 3;
 
+    /**
+     * @return string
+     */
     public static function wrapped(string $code): string
     {
         if (! str_contains($code, 'yield ')) {
@@ -38,6 +41,9 @@ final class YieldedCommandLayout
         return $code;
     }
 
+    /**
+     * @return string
+     */
     private static function withArgumentsOnLines(string $code, New_ $command): string
     {
         $first = $command->args[0]->getStartFilePos();
@@ -61,11 +67,17 @@ final class YieldedCommandLayout
         return count($command->args) > self::MOST_ARGUMENTS_ON_ONE_LINE && $command->getStartLine() === $command->getEndLine();
     }
 
+    /**
+     * @return bool
+     */
     private static function yields(Expression $statement): bool
     {
         return NodeIndex::findFirst([$statement], self::isYield(...)) !== null;
     }
 
+    /**
+     * @return bool
+     */
     private static function isYield(Node $node): bool
     {
         return $node instanceof Yield_ || $node instanceof YieldFrom;

@@ -44,31 +44,41 @@ final class DoneSetupPage extends SetupStepPageLayout
         return 'setups/Done';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function title(): string
     {
         return "You're all set, {$this->firstName()}";
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function line(): string
     {
         return 'Next, connect a project to start working.';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function primary(): Option
     {
         return new Some(SetupActionData::from(['label' => 'Connect a project']));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function isCentred(): bool
     {
         return true;
     }
-
-    // ----------[ Internals ]----------
 
     /**
      * The first stage of the welcome setup; home while it is not offered.

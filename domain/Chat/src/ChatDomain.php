@@ -21,7 +21,7 @@ use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
-use Domain\Chat\Commands\StartRecordChat\StartRecordChatCommand;
+use Domain\Chat\Commands\StartSubjectChat\StartSubjectChatCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Http\Pages\ChatActivityPage;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
@@ -59,8 +59,6 @@ use Override;
  */
 final readonly class ChatDomain implements Domain
 {
-    // ----------[ Registration ]----------
-
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
@@ -91,7 +89,7 @@ final readonly class ChatDomain implements Domain
         return [
             CreateChatCommand::class,
             CreateChatMessageCommand::class,
-            StartRecordChatCommand::class,
+            StartSubjectChatCommand::class,
             CreateChatMarkCommand::class,
             DeleteChatMarkCommand::class,
             UpdateChatMarkCommand::class,
@@ -183,9 +181,6 @@ final readonly class ChatDomain implements Domain
         return [];
     }
 
-    /**
-     * The domain's pages in the side navigation.
-     */
     #[Override]
     public function navigation(): Navigation
     {

@@ -89,6 +89,9 @@ final readonly class LibraryReuseValidator extends CodeValidator
      */
     public function __construct(private string $root = '') {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
@@ -99,12 +102,18 @@ final readonly class LibraryReuseValidator extends CodeValidator
         return 'library-reuse:1:'.hash('sha1', $this->root);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
         return ['*.vue'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
@@ -123,6 +132,9 @@ final readonly class LibraryReuseValidator extends CodeValidator
         return array_keys($this->offendersOf($facts));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -153,6 +165,9 @@ final readonly class LibraryReuseValidator extends CodeValidator
         return array_values($found);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -250,11 +265,17 @@ final readonly class LibraryReuseValidator extends CodeValidator
         ];
     }
 
+    /**
+     * @return string
+     */
     private function rootFolder(): string
     {
         return $this->root === '' ? base_path() : $this->root;
     }
 
+    /**
+     * @return bool
+     */
     private static function isSkipped(string $path): bool
     {
         $isKit = str_starts_with($path, 'resources/js/components/');

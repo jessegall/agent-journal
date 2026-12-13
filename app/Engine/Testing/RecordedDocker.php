@@ -168,8 +168,6 @@ final class RecordedDocker
         return array_values(array_filter($lines));
     }
 
-    // ----------[ Setup ]----------
-
     /**
      * Makes the folder this world lives in.
      */

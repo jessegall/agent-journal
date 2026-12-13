@@ -21,9 +21,6 @@ final readonly class TerminalDriver implements Driver
 {
     public function __construct(private ProgramLauncher $launcher, private HookLog $hookLog) {}
 
-    /**
-     * Starts a run of Codex in a terminal.
-     */
     #[Override]
     public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
     {

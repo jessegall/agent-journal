@@ -22,20 +22,30 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class StatusNamedStateScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'status-named-state-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
         return self::namesStatusState($file) ? [$file->path] : [];
     }
 
+    /**
+     * @return bool
+     */
     private static function namesStatusState(ParsedFile $file): bool
     {
         $properties = NodeIndex::find($file->statements, fn (Node $node) => $node instanceof Node\Stmt\Property
@@ -50,6 +60,9 @@ final readonly class StatusNamedStateScan extends CodeValidator
         return $properties !== [] || $parameters !== [];
     }
 
+    /**
+     * @return bool
+     */
     private static function isStatus(Node|null $type = null): bool
     {
         return match (true) {

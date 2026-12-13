@@ -24,12 +24,18 @@ final readonly class SymbolReader implements TokenReader
         ':',
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function reads(ScriptCursor $cursor): bool
     {
         return $this->symbolAt($cursor)->isDefined();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function read(ScriptCursor $cursor): ScriptToken
     {

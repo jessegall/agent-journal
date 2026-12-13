@@ -29,14 +29,21 @@ use Tools\Refactoring\PHP\Tools\CodeGenerator;
  */
 final class RelationApi extends CodeGenerator
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function key(): string
     {
         return 'model-api';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {

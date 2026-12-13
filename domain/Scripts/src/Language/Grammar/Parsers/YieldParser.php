@@ -21,6 +21,9 @@ final readonly class YieldParser implements StatementTypeParser
 
     private const string TAKES_TEXT = 'YIELD takes one quoted text.';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function parse(ParseCursor $cursor, SourcePosition $position): StatementNode
     {

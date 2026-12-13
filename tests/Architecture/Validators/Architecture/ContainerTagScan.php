@@ -29,14 +29,21 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class ContainerTagScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'container-tags-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -49,6 +56,9 @@ final readonly class ContainerTagScan extends CodeValidator
         return $results;
     }
 
+    /**
+     * @return bool
+     */
     private static function isTagCall(Node $node): bool
     {
         return $node instanceof MethodCall
@@ -70,6 +80,9 @@ final readonly class ContainerTagScan extends CodeValidator
         return ['line' => $call->getStartLine(), 'use' => $use, 'tag' => self::tagOf($argument)];
     }
 
+    /**
+     * @return string
+     */
     private static function tagOf(mixed $argument): string
     {
         if (! $argument instanceof Arg) {

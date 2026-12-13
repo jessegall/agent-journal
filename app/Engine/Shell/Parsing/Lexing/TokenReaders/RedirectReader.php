@@ -18,12 +18,18 @@ use PhpOption\Some;
  */
 final readonly class RedirectReader implements TokenReader
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function reads(LexingCursor $cursor): bool
     {
         return ! $cursor->startsProcessSubstitution() && $this->redirectAt($cursor)->isDefined();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function read(LexingCursor $cursor): Token
     {

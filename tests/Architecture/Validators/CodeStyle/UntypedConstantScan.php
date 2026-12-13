@@ -22,6 +22,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\ClassConstantTypeWriter;
  */
 final readonly class UntypedConstantScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     #[Override]
@@ -62,9 +63,6 @@ final readonly class UntypedConstantScan extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * Every class constant declares its type: `public const string NAME = 'x';`, never `const NAME`.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

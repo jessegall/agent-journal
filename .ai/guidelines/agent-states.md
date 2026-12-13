@@ -4,7 +4,7 @@
 - No column, table, listener or service outside the stack keeps a count, flag or list for a state, and nothing outside a state works one out for it. One builder makes every state from its saved values; there are no state factories.
 - A fact reaches every active stack that holds a state listening for it; nothing addresses or tells stacks a fact.
 - A state or behavior answers a hook through a method marked `#[Hook(HookType::ToolRequested)]`; the stack walk finds it by the attribute, never by its name (`HookAttributeValidator`, `php tools/refactor hook-attributes --apply`).
-- A state's methods are laid out in order: constructor, reference makers and own answers unmarked, then Lifecycle (`onEnter`, `onExit`), Hooks (the `#[Hook]` methods), Events (the `on...` methods taking one event), Internals (private and protected); `StateSectionValidator` lists every fault and `php tools/refactor state-sections --apply` sorts them.
+- A state's methods are laid out in order: constructor, reference makers and own answers unmarked, then Lifecycle (`onEnter`, `onExit`), Hooks (the `#[Hook]` methods), Events (the `on...` methods taking one event), Internals (private and protected); a state whose methods all belong in one section has no divider; `StateSectionValidator` lists every fault and `php tools/refactor state-sections --apply` sorts them.
 - Nothing outside a state tells, reminds or steers an agent: text the journal gives an agent at a session start, after a compaction or on any hook call is the answer of a state on its stack that answers that hook type, never of a handler, pipe, listener or service.
 - An architecture test fails on a state handed a worked-out flag, count or list.
 

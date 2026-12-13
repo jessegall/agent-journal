@@ -147,6 +147,9 @@ final class FrontendNameText
         return $this->imports;
     }
 
+    /**
+     * @return string
+     */
     private function textOf(string $path): string
     {
         return $this->scriptTexts()[$path] ?? $this->tree->textFile($path)->committedCode();
@@ -176,6 +179,9 @@ final class FrontendNameText
         return $this->texts;
     }
 
+    /**
+     * @return bool
+     */
     private static function isLeftOut(string $inside): bool
     {
         return array_intersect(explode('/', $inside), self::LEFT_OUT_FOLDERS) !== [];
@@ -243,6 +249,9 @@ final class FrontendNameText
         return null;
     }
 
+    /**
+     * @return string|null
+     */
     private function unaliased(string $specifier): string|null
     {
         $aliases = array_keys($this->aliasFolders());
@@ -392,6 +401,9 @@ final class FrontendNameText
         return $stop;
     }
 
+    /**
+     * @return int
+     */
     private static function maskedUntil(string $text, string &$masked, int $at, string $end, bool $isIncluded): int
     {
         $close = strpos($text, $end, $at);
@@ -422,6 +434,9 @@ final class FrontendNameText
         return $stop;
     }
 
+    /**
+     * @return void
+     */
     private static function blank(string &$masked, int $at, int $length): void
     {
         for ($location = $at; $location < $at + $length && $location < strlen($masked); $location++) {

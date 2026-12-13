@@ -46,31 +46,41 @@ final class EmailSetupPage extends SetupStepPageLayout
         return 'setups/Email';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function title(): string
     {
         return "Nice to meet you, {$this->draft()->firstName}";
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function line(): string
     {
         return "What's your email address? You'll use it to sign in.";
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function back(): Option
     {
         return $this->stageBefore();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function primary(): Option
     {
         return new Some(SetupActionData::from(['label' => 'Continue']));
     }
-
-    // ----------[ Internals ]----------
 
     /**
      * What the setup has been given so far.

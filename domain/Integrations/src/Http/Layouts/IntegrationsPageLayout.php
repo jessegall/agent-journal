@@ -20,9 +20,6 @@ use Override;
  */
 abstract class IntegrationsPageLayout extends ListPageLayout
 {
-    /**
-     * The heading of the integrations page.
-     */
     #[Override]
     final protected function title(): string
     {
@@ -35,9 +32,6 @@ abstract class IntegrationsPageLayout extends ListPageLayout
         return new ListQuery(IntegrationAccount::query()->newestNumberFirst());
     }
 
-    /**
-     * The notice shown while there are no accounts.
-     */
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {

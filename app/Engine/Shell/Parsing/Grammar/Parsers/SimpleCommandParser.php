@@ -20,12 +20,18 @@ use Override;
  */
 final readonly class SimpleCommandParser implements CommandTypeParser
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function starts(ParseCursor $cursor): bool
     {
         return $cursor->isAtArgument() || $cursor->isAtRedirect();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function parse(ParseCursor $cursor): Node
     {

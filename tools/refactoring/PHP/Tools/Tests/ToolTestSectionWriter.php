@@ -16,6 +16,7 @@ use Tools\Refactoring\PHP\Support\TestHome;
  */
 final class ToolTestSectionWriter extends TestSectionWriter
 {
+
     // ----------[ Steps ]----------
 
     #[Override]
@@ -26,10 +27,6 @@ final class ToolTestSectionWriter extends TestSectionWriter
 
     // ----------[ Tests ]----------
 
-    /**
-     * Its own tests: a tiny project whose tool folder holds a listed tool, an unlisted tool, an abstract tool and a
-     * class that is no tool.
-     */
     #[Override]
     public static function tests(): RefactorToolTestCase
     {

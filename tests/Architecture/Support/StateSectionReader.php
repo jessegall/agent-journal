@@ -59,10 +59,12 @@ final class StateSectionReader
         $faults = [];
         $current = '';
         $reached = -1;
+        $used = array_unique(array_filter(array_map(self::sectionOf(...), $class->getMethods())));
+        $hasSections = count($used) > 1;
 
         foreach ($class->getMethods() as $method) {
             $current = self::dividerAbove($method) ?? $current;
-            $wanted = self::sectionOf($method);
+            $wanted = $hasSections ? self::sectionOf($method) : '';
             $position = $wanted === '' ? -1 : (int) array_search($wanted, self::SECTIONS, true);
 
             if ($wanted !== $current) {
@@ -113,8 +115,11 @@ final class StateSectionReader
 
         $pieces = $top;
 
-        foreach (array_filter($sections) as $name => $texts) {
-            $pieces[] = "    // ----------[ {$name} ]----------\n\n".implode("\n\n", $texts);
+        $used = array_filter($sections);
+
+        foreach ($used as $name => $texts) {
+            $divider = count($used) > 1 ? "    // ----------[ {$name} ]----------\n\n" : '';
+            $pieces[] = $divider.implode("\n\n", $texts);
         }
 
         $first = self::startOf($methods[0], true);

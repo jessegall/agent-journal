@@ -21,9 +21,6 @@ final class ConnectProjectSetupPage extends SetupStepPageLayout
     #[Hidden, FromContainer(SetupOptionReader::class)]
     public SetupOptionReader $ways;
 
-    /**
-     * The step under the domain's setup pages.
-     */
     #[Override]
     public function component(): string
     {

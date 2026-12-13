@@ -34,24 +34,36 @@ final readonly class NameGrammarValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'name-grammar:2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
         return ['*.php', '*.ts', '*.vue', '*.sh'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
         return array_map(base_path(...), ProjectNameReader::PROJECT_FOLDERS);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function codeFiles(): array
     {
@@ -63,6 +75,9 @@ final readonly class NameGrammarValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -73,6 +88,9 @@ final readonly class NameGrammarValidator extends CodeValidator
         };
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function validate(array $facts): array
     {
@@ -97,6 +115,9 @@ final readonly class NameGrammarValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

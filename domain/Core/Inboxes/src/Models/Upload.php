@@ -198,6 +198,9 @@ final class Upload extends ChildModel
         return Storage::disk(self::DISK)->download($this->stored_path, $this->name);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): UploadResource
     {

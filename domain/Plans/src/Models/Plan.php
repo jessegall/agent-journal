@@ -84,6 +84,9 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Nu
         'status' => PlanStatus::Draft->value,
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function casts(): array
     {
@@ -162,6 +165,9 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Nu
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): PlanResource
     {

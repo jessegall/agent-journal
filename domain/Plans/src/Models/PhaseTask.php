@@ -40,6 +40,7 @@ use Override;
 #[Table('plan_phase_tasks')]
 final class PhaseTask extends ChildModel
 {
+
     // ----------[ Constructors ]----------
 
     /**
@@ -61,6 +62,9 @@ final class PhaseTask extends ChildModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): PhaseTaskResource
     {

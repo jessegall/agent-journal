@@ -46,6 +46,9 @@ final class ConstructorsAlwaysMake extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -55,6 +58,9 @@ final class ConstructorsAlwaysMake extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function rewriteConstructors(CodebaseTree $tree): void
     {
         $this->constructors = $this->constructorsFound($tree);
@@ -101,6 +107,9 @@ final class ConstructorsAlwaysMake extends RefactorTool
 
     // ----------[ Constructors ]----------
 
+    /**
+     * @return void
+     */
     private function rewriteClass(TreeFile $file, Stmt\Class_ $class): void
     {
         $name = $class->namespacedName?->toString() ?? '';
@@ -114,6 +123,9 @@ final class ConstructorsAlwaysMake extends RefactorTool
         $this->dropTrait($file, $class);
     }
 
+    /**
+     * @return void
+     */
     private function rewriteConstructor(TreeFile $file, string $class, Stmt\ClassMethod $method): void
     {
         $save = method_exists($class, 'saveAndAssert') ? 'saveAndAssert' : 'save';
@@ -300,6 +312,9 @@ final class ConstructorsAlwaysMake extends RefactorTool
         }
     }
 
+    /**
+     * @return bool
+     */
     private static function isNamedCall(Node $node): bool
     {
         return ($node instanceof Expr\StaticCall || $node instanceof Expr\MethodCall) && $node->name instanceof Identifier;
@@ -307,6 +322,9 @@ final class ConstructorsAlwaysMake extends RefactorTool
 
     // ----------[ Shapes ]----------
 
+    /**
+     * @return bool
+     */
     private static function holdsInsertIfAbsent(Node $node): bool
     {
         return $node instanceof Stmt
@@ -328,6 +346,9 @@ final class ConstructorsAlwaysMake extends RefactorTool
         };
     }
 
+    /**
+     * @return bool
+     */
     private static function isInsertIfAbsent(Node $node): bool
     {
         return $node instanceof Expr\MethodCall
@@ -335,6 +356,9 @@ final class ConstructorsAlwaysMake extends RefactorTool
             && $node->name->toString() === 'insertIfAbsent';
     }
 
+    /**
+     * @return bool
+     */
     private static function isStaticReadOfClass(Node $node): bool
     {
         return $node instanceof Expr\StaticCall
@@ -393,6 +417,9 @@ final class ConstructorsAlwaysMake extends RefactorTool
         };
     }
 
+    /**
+     * @return void
+     */
     private static function note(TreeFile $file, string $message): void
     {
         fwrite(STDERR, "{$file->path}: {$message}\n");

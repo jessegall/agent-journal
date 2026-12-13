@@ -58,25 +58,32 @@ final class ProjectsConnectedSetupPage extends SetupStepPageLayout
         return 'setups/Connected';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function title(): string
     {
         return 'Project connected';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function line(): string
     {
         return 'Agents can now work on it.';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function primary(): Option
     {
         return new Some(SetupActionData::from(['label' => 'Continue']));
     }
-
-    // ----------[ Internals ]----------
 
     /**
      * The names of every project, newest last.

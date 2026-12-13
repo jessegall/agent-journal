@@ -49,8 +49,6 @@ use Override;
  */
 final readonly class InboxesDomain implements Domain
 {
-    // ----------[ Registration ]----------
-
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
@@ -157,9 +155,6 @@ final readonly class InboxesDomain implements Domain
         return [];
     }
 
-    /**
-     * The domain's pages in the side navigation.
-     */
     #[Override]
     public function navigation(): Navigation
     {

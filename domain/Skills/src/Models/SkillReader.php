@@ -56,6 +56,9 @@ final class SkillReader extends ChildModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): SkillReaderResource
     {

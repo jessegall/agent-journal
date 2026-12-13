@@ -17,8 +17,12 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class ArrayLineWriter extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -27,6 +31,9 @@ final class ArrayLineWriter extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function layOutArrays(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {

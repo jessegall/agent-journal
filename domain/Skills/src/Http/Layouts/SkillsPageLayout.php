@@ -24,9 +24,6 @@ use Override;
  */
 abstract class SkillsPageLayout extends ListPageLayout
 {
-    /**
-     * The heading of the skills page.
-     */
     #[Override]
     final protected function title(): string
     {
@@ -39,9 +36,6 @@ abstract class SkillsPageLayout extends ListPageLayout
         return new ListQuery(Skill::query()->newestNumberFirst());
     }
 
-    /**
-     * The notice shown while there are no skills.
-     */
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {

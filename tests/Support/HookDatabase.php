@@ -37,6 +37,9 @@ final class HookDatabase
      */
     private static array $worktreeBasesSeen = [];
 
+    /**
+     * @return void
+     */
     public static function select(Application $app): void
     {
         if (! $app->environment('testing')) {
@@ -116,6 +119,9 @@ final class HookDatabase
         )));
     }
 
+    /**
+     * @return bool
+     */
     public static function isParallelWorker(Application $app): bool
     {
         return $app->make(ParallelTesting::class)->token() !== false;

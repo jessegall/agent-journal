@@ -551,6 +551,9 @@ final class DeadCode
         return DomainFileReader::in(array_keys($packages));
     }
 
+    /**
+     * @return bool
+     */
     private static function isReferenceFile(string $file): bool
     {
         $name = basename($file);

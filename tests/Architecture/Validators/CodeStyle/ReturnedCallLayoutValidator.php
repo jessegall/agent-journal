@@ -21,6 +21,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\ReturnedCallWriter;
  */
 final readonly class ReturnedCallLayoutValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     #[Override]
@@ -67,10 +68,6 @@ final readonly class ReturnedCallLayoutValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * Calls wrapped without a reason and calls of many arguments on one line are found; a call that is too wide, a chain
-     * and a call with an array are not.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

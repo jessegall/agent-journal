@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Commands\StartRecordChat;
+namespace Domain\Chat\Commands\StartSubjectChat;
 
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Drivers\Accounts\Models\Account;
@@ -15,7 +15,7 @@ use Domain\Profiles\Data\CreateProfileData;
 /**
  * Starts a chat about a record with its first message, with an agent on a hidden profile.
  */
-final readonly class StartRecordChatCommand extends ChatCommand
+final readonly class StartSubjectChatCommand extends ChatCommand
 {
     public function __construct(
         #[Target(Account::class)]

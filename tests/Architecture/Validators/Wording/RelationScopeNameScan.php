@@ -23,8 +23,12 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class RelationScopeNameScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
@@ -63,6 +67,9 @@ final readonly class RelationScopeNameScan extends CodeValidator
         return $found;
     }
 
+    /**
+     * @return bool
+     */
     private static function isNamedForRelation(Class_ $class, ClassMethod $method): bool
     {
         $name = $method->name->toString();
@@ -71,6 +78,9 @@ final readonly class RelationScopeNameScan extends CodeValidator
         return self::isScope($method) && str_starts_with($name, 'with') && $relation !== '' && $class->getMethod($relation) !== null;
     }
 
+    /**
+     * @return bool
+     */
     private static function isScope(ClassMethod $method): bool
     {
         foreach ($method->attrGroups as $group) {

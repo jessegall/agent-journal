@@ -42,12 +42,18 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'required-domain-use:2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function codeFiles(): array
     {
@@ -56,12 +62,18 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
         return self::domainFolders('src');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -127,6 +139,9 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
         return $findings;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -169,6 +184,9 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
         return [];
     }
 
+    /**
+     * @return string
+     */
     private static function domainOf(string $class): string
     {
         if (self::regexMatch(self::DOMAIN, $class, $matches) === 1) {
@@ -180,6 +198,9 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

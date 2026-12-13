@@ -18,6 +18,7 @@ use Tools\Refactoring\PHP\Support\Vue\VueTree;
  */
 final class ConstantRenamer extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
     #[Override]

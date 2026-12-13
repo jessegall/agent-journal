@@ -26,16 +26,23 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class HandlerReturnsRecordValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     private const string ID_NAME = '/^id$|Id$/';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'handler-returns-record:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -54,6 +61,9 @@ final readonly class HandlerReturnsRecordValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

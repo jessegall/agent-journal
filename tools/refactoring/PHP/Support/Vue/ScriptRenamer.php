@@ -66,6 +66,9 @@ final readonly class ScriptRenamer
         return array_map(fn (array $value): SourceEdit => $this->edit($value[0], $text->start + $value[1]), $values[1]);
     }
 
+    /**
+     * @return SourceEdit
+     */
     private function edit(string $code, int $start): SourceEdit
     {
         return SourceEdit::between($start, $start + strlen($code), $this->renamedIn($code));

@@ -22,14 +22,21 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class StringLiteralScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'string-literals-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -38,6 +45,9 @@ final readonly class StringLiteralScan extends CodeValidator
         return array_values(array_map(self::literalOf(...), $strings));
     }
 
+    /**
+     * @return bool
+     */
     private static function isStringLiteral(PhpToken $token): bool
     {
         return $token->is(T_CONSTANT_ENCAPSED_STRING);

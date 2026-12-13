@@ -37,12 +37,18 @@ final readonly class DeprecatedUseValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'deprecated-use:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -105,6 +111,9 @@ final readonly class DeprecatedUseValidator extends CodeValidator
         return $found;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -131,6 +140,9 @@ final readonly class DeprecatedUseValidator extends CodeValidator
         return $comment->map(static fn (string $text): bool => str_contains($text, '@deprecated'))->getOrElse(false);
     }
 
+    /**
+     * @return bool
+     */
     private static function isDomainClass(ClassLike $type): bool
     {
         if (! $type instanceof Class_) {
@@ -140,6 +152,9 @@ final readonly class DeprecatedUseValidator extends CodeValidator
         return array_any($type->implements, static fn (Name $contract) => $contract->toString() === self::DOMAIN_CONTRACT);
     }
 
+    /**
+     * @return string
+     */
     private static function relativeOf(string $path): string
     {
         return ltrim(substr($path, strlen(base_path())), '/');

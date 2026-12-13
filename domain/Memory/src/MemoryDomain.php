@@ -31,8 +31,6 @@ use Override;
  */
 final readonly class MemoryDomain implements Domain
 {
-    // ----------[ Registration ]----------
-
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
@@ -124,9 +122,6 @@ final readonly class MemoryDomain implements Domain
         ];
     }
 
-    /**
-     * The domain's pages in the side navigation.
-     */
     #[Override]
     public function navigation(): Navigation
     {

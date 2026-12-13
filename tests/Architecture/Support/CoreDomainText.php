@@ -97,6 +97,9 @@ final class CoreDomainText
         return null;
     }
 
+    /**
+     * @return bool
+     */
     private static function isRead(string $relative): bool
     {
         $isGenerated = $relative === self::GENERATED_TYPE_MANIFEST || preg_match(self::GENERATED_FOLDERS, $relative) === 1;

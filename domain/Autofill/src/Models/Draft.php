@@ -77,6 +77,9 @@ final class Draft extends RootModel
         'values' => '[]',
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function casts(): array
     {

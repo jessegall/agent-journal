@@ -24,6 +24,9 @@ trait RefreshHookDatabase
      */
     private static string|null $checkedDatabase = null;
 
+    /**
+     * @return void
+     */
     public function beginDatabaseTransaction(): void
     {
         HookDatabase::select($this->app);

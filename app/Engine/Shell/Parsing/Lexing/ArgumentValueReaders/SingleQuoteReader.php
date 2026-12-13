@@ -14,12 +14,18 @@ use Override;
  */
 final readonly class SingleQuoteReader implements ArgumentValueReader
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function reads(LexingCursor $cursor): bool
     {
         return $cursor->peek() === "'" || $cursor->startsWith("\$'");
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function read(LexingCursor $cursor): ArgumentValue
     {

@@ -45,12 +45,18 @@ final readonly class LiveValueScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'live-values-8';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -122,6 +128,9 @@ final readonly class LiveValueScan extends CodeValidator
         return $class->extends !== null && ParsedFile::matchesType($class->extends->toString(), PageObject::class);
     }
 
+    /**
+     * @return bool
+     */
     private static function isPageResolver(Class_ $class): bool
     {
         return $class->extends !== null
@@ -156,6 +165,9 @@ final readonly class LiveValueScan extends CodeValidator
             );
     }
 
+    /**
+     * @return bool
+     */
     private static function isHandBuiltCall(Node $node): bool
     {
         return $node instanceof MethodCall
@@ -163,6 +175,9 @@ final readonly class LiveValueScan extends CodeValidator
             && in_array($node->name->toString(), self::HAND_BUILT_CALLS, true);
     }
 
+    /**
+     * @return bool
+     */
     private static function isLiveValueMade(Node $node): bool
     {
         return $node instanceof New_ && $node->class instanceof Node\Name && $node->class->getLast() === 'LiveProp';
@@ -178,6 +193,9 @@ final readonly class LiveValueScan extends CodeValidator
         return $parent === 'PageObject' || str_ends_with($parent, 'Layout') || str_ends_with($parent, 'Page');
     }
 
+    /**
+     * @return bool
+     */
     private static function isLiveTyped(Param|Property $property): bool
     {
         $type = $property->type;
@@ -214,6 +232,9 @@ final readonly class LiveValueScan extends CodeValidator
         return false;
     }
 
+    /**
+     * @return bool
+     */
     private static function isLiveArgument(Arg $argument): bool
     {
         return $argument->name?->toString() === 'invalidatedBy';
@@ -233,6 +254,9 @@ final readonly class LiveValueScan extends CodeValidator
         return array_values(array_filter($constructor->params, self::isPromoted(...)));
     }
 
+    /**
+     * @return bool
+     */
     private static function isPromoted(Param $parameter): bool
     {
         return $parameter->flags !== 0;

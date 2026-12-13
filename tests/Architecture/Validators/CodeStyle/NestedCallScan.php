@@ -38,12 +38,18 @@ final readonly class NestedCallScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'nested-calls-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -118,12 +124,18 @@ final readonly class NestedCallScan extends CodeValidator
             && (self::isModelFinder($node) || self::startsAtQuery($node));
     }
 
+    /**
+     * @return bool
+     */
     private static function isNamedCall(Node $node, string $pattern): bool
     {
         return self::isCall($node) && $node->name instanceof Node\Identifier
             && self::regexMatch($pattern, $node->name->toString()) === 1;
     }
 
+    /**
+     * @return bool
+     */
     private static function isOptionCall(MethodCall $call): bool
     {
         return $call->name instanceof Node\Identifier && self::regexMatch(self::OPTION_METHODS, $call->name->toString()) === 1;

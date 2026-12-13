@@ -24,14 +24,21 @@ use Tools\Refactoring\PHP\Tools\Frontend\DerivedPropertyMover;
  */
 final readonly class DerivedPropertyValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'derived-properties:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function codeFiles(): array
     {
@@ -46,6 +53,9 @@ final readonly class DerivedPropertyValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
@@ -54,6 +64,9 @@ final readonly class DerivedPropertyValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
@@ -63,6 +76,9 @@ final readonly class DerivedPropertyValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -113,6 +129,9 @@ final readonly class DerivedPropertyValidator extends CodeValidator
         return $findings;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -120,6 +139,9 @@ final readonly class DerivedPropertyValidator extends CodeValidator
             .'parent needs it too, both call one function of a shared module';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {
@@ -128,6 +150,9 @@ final readonly class DerivedPropertyValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

@@ -21,9 +21,6 @@ final readonly class ExecDriver implements Driver
 {
     public function __construct(private ProgramLauncher $launcher) {}
 
-    /**
-     * Starts a run of Codex that executes one call.
-     */
     #[Override]
     public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
     {

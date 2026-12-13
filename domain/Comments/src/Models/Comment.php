@@ -113,6 +113,9 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
         $this->raise(new CommentUpdated($this->id, $this->number));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function delete(): bool
     {
@@ -125,6 +128,9 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): CommentResource
     {

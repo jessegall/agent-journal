@@ -18,12 +18,18 @@ use PhpOption\Some;
  */
 final readonly class OperatorReader implements TokenReader
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function reads(LexingCursor $cursor): bool
     {
         return $this->operatorAt($cursor)->isDefined();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function read(LexingCursor $cursor): Token
     {

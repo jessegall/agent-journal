@@ -94,6 +94,9 @@ final readonly class IfQuestionScope
         return $state !== null && is_a($state, ActorState::class, true) && is_a($first, BusMessage::class, true);
     }
 
+    /**
+     * @return string|null
+     */
     private static function checkedType(string $type): string|null
     {
         $allowed = '/^\??[A-Za-z_\\\\][A-Za-z_0-9\\\\]*(?:[|&][A-Za-z_\\\\][A-Za-z_0-9\\\\]*)*$/D';
@@ -105,6 +108,9 @@ final readonly class IfQuestionScope
         return null;
     }
 
+    /**
+     * @return string|null
+     */
     private static function typeOf(Expr\Variable $variable, FunctionLike $function): string|null
     {
         $name = $variable->name;
@@ -138,6 +144,9 @@ final readonly class IfQuestionScope
         return $type;
     }
 
+    /**
+     * @return bool
+     */
     private static function rejectsNull(Stmt\If_ $guard, string $variable): bool
     {
         $condition = $guard->cond;
@@ -152,6 +161,9 @@ final readonly class IfQuestionScope
             && $condition->right->name->toLowerString() === 'null';
     }
 
+    /**
+     * @return string
+     */
     private static function withoutNull(string $type): string
     {
         if (str_starts_with($type, '?')) {
@@ -161,6 +173,9 @@ final readonly class IfQuestionScope
         return implode('|', array_diff(explode('|', $type), ['null']));
     }
 
+    /**
+     * @return string|null
+     */
     private static function assignedType(Expr $value): string|null
     {
         if ($value instanceof Expr\BinaryOp\Coalesce && $value->right instanceof Expr\Throw_) {
@@ -209,6 +224,9 @@ final readonly class IfQuestionScope
         };
     }
 
+    /**
+     * @return string|null
+     */
     private static function replyType(Expr $value): string|null
     {
         if ((! $value instanceof Expr\MethodCall && ! $value instanceof Expr\StaticCall)
@@ -239,6 +257,9 @@ final readonly class IfQuestionScope
         return self::typeCode($reply, $class);
     }
 
+    /**
+     * @return string|null
+     */
     private static function receiverClass(Node $receiver): string|null
     {
         $class = DeclaredTypeReader::enclosing($receiver, Stmt\ClassLike::class);
@@ -271,6 +292,9 @@ final readonly class IfQuestionScope
         return null;
     }
 
+    /**
+     * @return string|null
+     */
     private static function typeCode(DeclaredType $type, string $receiver): string|null
     {
         $native = preg_replace_callback('/[A-Za-z_][A-Za-z0-9_\\\\]*/', static function (array $token) use ($receiver): string {
@@ -294,6 +318,9 @@ final readonly class IfQuestionScope
         return $native;
     }
 
+    /**
+     * @return bool
+     */
     private static function acceptsAnyValue(Expr\Variable $variable): bool
     {
         $expression = $variable->getAttribute('parent');
@@ -312,6 +339,9 @@ final readonly class IfQuestionScope
         return $call instanceof Expr\FuncCall && $call->name instanceof Name && str_starts_with($call->name->getLast(), 'is_');
     }
 
+    /**
+     * @return bool
+     */
     private static function hasDefinedInput(Expr\Variable $variable, FunctionLike $function): bool
     {
         foreach ($function->getParams() as $parameter) {
@@ -349,11 +379,17 @@ final readonly class IfQuestionScope
         return false;
     }
 
+    /**
+     * @return bool
+     */
     private static function hasNamedVariable(Expr|null $bound, Expr\Variable $variable): bool
     {
         return $bound instanceof Expr\Variable && $bound->name === $variable->name;
     }
 
+    /**
+     * @return bool
+     */
     private static function isStatic(Expr $condition, Stmt\ClassMethod $method): bool
     {
         for ($enclosing = $condition->getAttribute('parent'); $enclosing instanceof Node; $enclosing = $enclosing->getAttribute('parent')) {
@@ -369,11 +405,17 @@ final readonly class IfQuestionScope
         return false;
     }
 
+    /**
+     * @return bool
+     */
     private static function dependsOnScope(Expr $condition): bool
     {
         return new NodeFinder()->findFirst([$condition], self::isScopeSensitive(...)) !== null;
     }
 
+    /**
+     * @return bool
+     */
     private static function isScopeSensitive(Node $node): bool
     {
         return $node instanceof Expr\Assign
@@ -393,6 +435,9 @@ final readonly class IfQuestionScope
             || ($node instanceof Expr\FuncCall && self::hasScopeSensitiveArguments($node));
     }
 
+    /**
+     * @return bool
+     */
     private static function hasScopeSensitiveArguments(Expr\FuncCall $call): bool
     {
         if (! $call->name instanceof Name) {
@@ -428,6 +473,9 @@ final readonly class IfQuestionScope
         return false;
     }
 
+    /**
+     * @return string|null
+     */
     private static function knownFunction(Name $name): string|null
     {
         $resolved = $name->getAttribute('namespacedName', $name)->toString();

@@ -31,12 +31,18 @@ final readonly class TransactionSqlScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'transaction-sql-2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -55,11 +61,17 @@ final readonly class TransactionSqlScan extends CodeValidator
         return $found;
     }
 
+    /**
+     * @return bool
+     */
     private static function isText(Node $node): bool
     {
         return $node instanceof String_ || $node instanceof InterpolatedStringPart;
     }
 
+    /**
+     * @return string
+     */
     private static function textOf(Node $text): string
     {
         return $text instanceof String_ ? $text->value : ($text instanceof InterpolatedStringPart ? $text->value : '');

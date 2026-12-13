@@ -28,12 +28,18 @@ final readonly class SwallowedFailureScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'swallowed-failures-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -53,6 +59,9 @@ final readonly class SwallowedFailureScan extends CodeValidator
         return $findings;
     }
 
+    /**
+     * @return bool
+     */
     private static function dropsFailure(Stmt\Catch_ $catch): bool
     {
         if ($catch->stmts === []) {
@@ -69,6 +78,9 @@ final readonly class SwallowedFailureScan extends CodeValidator
             || ($statement instanceof Stmt\Return_ && self::isDefault($statement->expr));
     }
 
+    /**
+     * @return bool
+     */
     private static function isDefault(Expr|null $expression = null): bool
     {
         return match (true) {
@@ -84,6 +96,9 @@ final readonly class SwallowedFailureScan extends CodeValidator
         };
     }
 
+    /**
+     * @return bool
+     */
     private static function isDefaultFactory(Expr\StaticCall $call): bool
     {
         return $call->class instanceof Name && $call->name instanceof Identifier
@@ -91,6 +106,9 @@ final readonly class SwallowedFailureScan extends CodeValidator
                 || (in_array($call->class->getLast(), ['None', 'Optional'], true) && $call->name->toString() === 'create'));
     }
 
+    /**
+     * @return bool
+     */
     private static function guardsInput(Stmt\Catch_ $catch): bool
     {
         $attempt = $catch->getAttribute('parent');
@@ -105,6 +123,9 @@ final readonly class SwallowedFailureScan extends CodeValidator
             && NodeIndex::findFirst($attempt->stmts, self::decodesJson(...)) !== null;
     }
 
+    /**
+     * @return bool
+     */
     private static function decodesJson(Node $node): bool
     {
         return $node instanceof Expr\FuncCall && $node->name instanceof Name && $node->name->toLowerString() === 'json_decode';

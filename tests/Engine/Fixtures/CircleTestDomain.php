@@ -24,6 +24,9 @@ abstract readonly class CircleTestDomain implements Domain
         return TestDomainApi::class;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function commands(): array
     {
@@ -111,6 +114,9 @@ abstract readonly class CircleTestDomain implements Domain
         return Navigation::none();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function pages(): array
     {

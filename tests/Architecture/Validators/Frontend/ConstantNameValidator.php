@@ -20,6 +20,7 @@ use Tools\Refactoring\PHP\Tools\Frontend\ConstantRenamer;
  */
 final readonly class ConstantNameValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     #[Override]

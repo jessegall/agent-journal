@@ -35,6 +35,9 @@ final readonly class MoveClassesStep implements RefactorStep
      */
     public function __construct(private array $moves, private string $root) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function __invoke(CodebaseTree $tree): void
     {
@@ -279,6 +282,9 @@ final readonly class MoveClassesStep implements RefactorStep
         $file->markChanged();
     }
 
+    /**
+     * @return Comment
+     */
     private static function commentLike(Comment $comment, string $text): Comment
     {
         $location = [
@@ -420,6 +426,9 @@ final readonly class MoveClassesStep implements RefactorStep
         return '/'.implode('/', $segments);
     }
 
+    /**
+     * @return string
+     */
     private function relative(string $path): string
     {
         if (str_starts_with($path, $this->root.'/')) {

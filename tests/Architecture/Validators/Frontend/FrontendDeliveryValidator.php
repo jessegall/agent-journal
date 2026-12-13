@@ -69,18 +69,27 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'frontend-delivery:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
         return ['*.js', '*.ts', '*.vue'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
@@ -90,6 +99,9 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -128,12 +140,18 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
         return $findings;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
         return 'Send page requests through Inertia, read page data from named props and keep Inertia\'s router reload.';
     }
 
+    /**
+     * @return bool
+     */
     private static function isLeftOut(string $path): bool
     {
         $normal = str_replace('\\', '/', $path);
@@ -151,6 +169,9 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
         return array_intersect($folders, self::LEFT_OUT) !== [];
     }
 
+    /**
+     * @return string
+     */
     private static function relative(string $path): string
     {
         $prefix = base_path().'/';
@@ -252,6 +273,9 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
         return [...$faults, ...$others];
     }
 
+    /**
+     * @return bool
+     */
     private static function isFetchAllowed(string $path): bool
     {
         $normal = str_replace('\\', '/', $path);
@@ -303,6 +327,9 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
         return array_map(fn (int $offset) => [$offset, 'page reads use named props'], $offsets);
     }
 
+    /**
+     * @return bool
+     */
     private static function doesPathEndWith(string $path, string $ending): bool
     {
         return str_ends_with(str_replace('\\', '/', $path), $ending);
@@ -371,6 +398,9 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * @return bool
+     */
     private static function spreadsReply(string $elements): bool
     {
         self::regexMatchAll('~(?:^|,)\s*\.\.\.\s*([\w$]+)~', $elements, $spreads);
@@ -460,6 +490,9 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * @return bool
+     */
     private static function isTopLevel(string $bare, int $offset): bool
     {
         $before = substr($bare, 0, $offset);
@@ -593,6 +626,9 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
         return array_keys($names);
     }
 
+    /**
+     * @return bool
+     */
     private static function isDeclaration(string $bare, int $offset): bool
     {
         $before = substr($bare, max(0, $offset - 12), min(12, $offset));
@@ -644,6 +680,9 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
         );
     }
 
+    /**
+     * @return int
+     */
     private static function closing(string $text, int $open): int
     {
         $depth = 0;

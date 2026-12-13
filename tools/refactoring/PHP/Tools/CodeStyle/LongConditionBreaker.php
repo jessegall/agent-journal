@@ -33,6 +33,9 @@ final class LongConditionBreaker extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -41,6 +44,9 @@ final class LongConditionBreaker extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function breakLines(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {
@@ -48,6 +54,9 @@ final class LongConditionBreaker extends RefactorTool
         }
     }
 
+    /**
+     * @return void
+     */
     private function breakIn(TreeFile $file): void
     {
         $source = $file->committedCode();

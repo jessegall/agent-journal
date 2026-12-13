@@ -170,11 +170,17 @@ trait ArchitectureAssertions
         ]);
     }
 
+    /**
+     * @return bool
+     */
     private static function isPhp(string $path): bool
     {
         return str_ends_with($path, '.php');
     }
 
+    /**
+     * @return string
+     */
     private static function relativePath(string $path): string
     {
         $prefix = base_path().'/';

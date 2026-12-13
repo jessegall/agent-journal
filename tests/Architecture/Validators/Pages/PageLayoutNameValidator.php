@@ -24,6 +24,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class PageLayoutNameValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     #[Override]
@@ -64,10 +65,6 @@ final readonly class PageLayoutNameValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * Every abstract page object is a layout: its name ends in Layout and it lives in a Layouts folder (app/Http/Layouts, a
-     * domain's src/Http/Layouts); only the root PageObject does not.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {
@@ -125,11 +122,17 @@ final readonly class PageLayoutNameValidator extends CodeValidator
                 return $texts;
             }
 
+            /**
+             * @return string
+             */
             private function misnamedFault(string $page): string
             {
                 return "{$page} is not named a layout";
             }
 
+            /**
+             * @return string
+             */
             private function misplacedFault(string $page): string
             {
                 return "{$page} is not in a Layouts folder";

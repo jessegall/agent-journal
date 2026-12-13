@@ -18,8 +18,12 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class HandlerCommandFirst extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {

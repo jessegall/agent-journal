@@ -46,12 +46,18 @@ final readonly class HttpRequestScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'http-requests-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -139,11 +145,17 @@ final readonly class HttpRequestScan extends CodeValidator
         return true;
     }
 
+    /**
+     * @return bool
+     */
     private static function isSend(Expr\MethodCall|Expr\StaticCall $call): bool
     {
         return $call->name instanceof Node\Identifier && in_array($call->name->toLowerString(), self::SEND_VERBS, true);
     }
 
+    /**
+     * @return bool
+     */
     private static function isFacade(Expr\StaticCall $call): bool
     {
         return $call->class instanceof Node\Name && $call->class->toString() === self::FACADE;
@@ -219,6 +231,9 @@ final readonly class HttpRequestScan extends CodeValidator
         return $names;
     }
 
+    /**
+     * @return bool
+     */
     private static function isClientType(Node\Identifier|Node\Name|Node\ComplexType $type): bool
     {
         return array_intersect(DeclaredTypeReader::namesIn($type), self::CLIENT_TYPES) !== [];

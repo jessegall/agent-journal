@@ -229,6 +229,9 @@ final class CommentProse
         ));
     }
 
+    /**
+     * @return string
+     */
     private static function unmarked(string $line): string
     {
         $withoutEnd = str_replace('*/', '', $line);

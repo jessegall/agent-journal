@@ -54,6 +54,9 @@ final readonly class RenameMembersStep implements RefactorStep
         private string $root,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function __invoke(CodebaseTree $tree): void
     {
@@ -225,6 +228,9 @@ final readonly class RenameMembersStep implements RefactorStep
         return $paths;
     }
 
+    /**
+     * @return bool
+     */
     private static function isSearched(string $path): bool
     {
         return in_array(explode('/', $path)[0], self::SEARCHED, true);
@@ -363,6 +369,9 @@ final readonly class RenameMembersStep implements RefactorStep
         return array_filter($all, $isUnder, ARRAY_FILTER_USE_KEY);
     }
 
+    /**
+     * @return RuntimeException
+     */
     private static function malformed(): RuntimeException
     {
         return new RuntimeException(
@@ -370,6 +379,9 @@ final readonly class RenameMembersStep implements RefactorStep
         );
     }
 
+    /**
+     * @return RuntimeException
+     */
     private static function parameterMissing(string $path, int $line, string $parameter): RuntimeException
     {
         return new RuntimeException(sprintf(
@@ -380,16 +392,25 @@ final readonly class RenameMembersStep implements RefactorStep
         ));
     }
 
+    /**
+     * @return RuntimeException
+     */
     private static function undeclaredClass(string $class): RuntimeException
     {
         return new RuntimeException(sprintf('%s is not declared in the project', $class));
     }
 
+    /**
+     * @return RuntimeException
+     */
     private static function noMember(string $class, string $what, string $old): RuntimeException
     {
         return new RuntimeException(sprintf('%s declares no %s %s', $class, $what, $old));
     }
 
+    /**
+     * @return RuntimeException
+     */
     private static function nameTaken(string $type, string $what, string $new): RuntimeException
     {
         return new RuntimeException(sprintf('%s already declares a %s %s', $type, $what, $new));
@@ -867,6 +888,9 @@ final readonly class RenameMembersStep implements RefactorStep
         return $name->toString();
     }
 
+    /**
+     * @return string|null
+     */
     private static function classTypeName(Node\Name|Node\Identifier $type): string|null
     {
         if ($type instanceof Node\Name) {
@@ -892,6 +916,9 @@ final readonly class RenameMembersStep implements RefactorStep
         return $class !== null && isset($family[$class]);
     }
 
+    /**
+     * @return string|null
+     */
     private static function enclosingClass(Node $node): string|null
     {
         return self::enclosing($node, Node\Stmt\ClassLike::class)?->namespacedName?->toString();

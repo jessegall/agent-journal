@@ -20,6 +20,9 @@ use Override;
  */
 final readonly class ClaudeHookWatcher implements FileWatcher
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function changesOf(HookCall $call): array
     {

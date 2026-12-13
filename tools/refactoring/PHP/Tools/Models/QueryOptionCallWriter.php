@@ -29,8 +29,12 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class QueryOptionCallWriter extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {

@@ -24,6 +24,7 @@ use Tools\Refactoring\PHP\Tools\CodeGenerator;
  */
 final class ScopeStubWriter extends CodeGenerator
 {
+
     // ----------[ Steps ]----------
 
     /**
@@ -35,12 +36,18 @@ final class ScopeStubWriter extends CodeGenerator
 
     private const string SCOPE = 'Illuminate\Database\Eloquent\Attributes\Scope';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function key(): string
     {
         return 'scope-stubs';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {

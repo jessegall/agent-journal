@@ -116,6 +116,9 @@ final readonly class PieceComponent
         return '    '.SourceLayout::moved($markup, $this->indent(), '    ');
     }
 
+    /**
+     * @return string
+     */
     private function indent(): string
     {
         $before = substr($this->draft->piece->file->code, 0, $this->draft->piece->start());
@@ -190,6 +193,9 @@ final readonly class PieceComponent
         return array_map(static fn (array $given): array => array_values($given), $names);
     }
 
+    /**
+     * @return string
+     */
     private function specifierOf(string $path): string
     {
         if (str_contains($path, 'resources/js/')) {

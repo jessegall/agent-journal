@@ -20,7 +20,9 @@ use Domain\Tasks\Models\Task;
 #[State(Actor::class, 'tasks.root', isRoot: true)]
 final class TasksRootState extends ActorState
 {
+
     // ----------[ Hooks ]----------
+
     /**
      * Refuses the stop while the agent has a task started, unless it was refused just before.
      *
@@ -41,6 +43,7 @@ final class TasksRootState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
     /**
      * What the agent reads when its stop is refused: the tasks still started, and what to do with each.
      *

@@ -66,6 +66,9 @@ final class ChatMark extends RootModel
      */
     public const string REFUSAL_LABEL = 'Refused';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function casts(): array
     {
@@ -132,6 +135,9 @@ final class ChatMark extends RootModel
         return in_array(self::REFUSAL_LABEL, $labels, true);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function delete(): bool
     {
@@ -144,6 +150,9 @@ final class ChatMark extends RootModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): ChatMarkResource
     {

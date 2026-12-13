@@ -39,12 +39,18 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class DeadCodeValidator extends CodeValidator
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'dead-code:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -148,16 +154,25 @@ final readonly class DeadCodeValidator extends CodeValidator
         return array_values(array_unique($names));
     }
 
+    /**
+     * @return bool
+     */
     private static function isNotEmpty(string $name): bool
     {
         return $name !== '';
     }
 
+    /**
+     * @return string
+     */
     private static function valueOf(String_ $string): string
     {
         return $string->value;
     }
 
+    /**
+     * @return string
+     */
     private static function fullNameOf(Name $name): string
     {
         $resolved = $name->getAttribute('resolvedName');
@@ -210,6 +225,9 @@ final readonly class DeadCodeValidator extends CodeValidator
         return $names;
     }
 
+    /**
+     * @return bool
+     */
     private static function hasDocumentComment(Node $node): bool
     {
         return $node->getDocComment() !== null;
@@ -273,12 +291,18 @@ final readonly class DeadCodeValidator extends CodeValidator
         return $names;
     }
 
+    /**
+     * @return bool
+     */
     private static function encloses(Closure $closure, Node $call): bool
     {
         return $closure->getStartTokenPos() < $call->getStartTokenPos()
             && $call->getEndTokenPos() < $closure->getEndTokenPos();
     }
 
+    /**
+     * @return bool
+     */
     private static function calls(MethodCall|StaticCall $call, string $method): bool
     {
         $isNamed = $call->name instanceof Identifier && $call->name->toString() === $method;

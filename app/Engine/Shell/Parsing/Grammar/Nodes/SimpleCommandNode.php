@@ -23,6 +23,9 @@ final class SimpleCommandNode extends JournalDto implements Node
         public readonly array $substitutions,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function segments(Join $after): array
     {
@@ -37,6 +40,9 @@ final class SimpleCommandNode extends JournalDto implements Node
         return $segments;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function compoundRedirects(): array
     {
@@ -49,6 +55,9 @@ final class SimpleCommandNode extends JournalDto implements Node
         return $redirects;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function isSupported(): bool
     {

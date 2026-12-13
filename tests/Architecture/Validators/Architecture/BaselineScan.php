@@ -57,10 +57,6 @@ final readonly class BaselineScan extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * No architecture test keeps a baseline: a list of known faults written down as allowed is wrong code kept, so every
-     * test fails on every place it finds. It fails on any test code that names a baseline file.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

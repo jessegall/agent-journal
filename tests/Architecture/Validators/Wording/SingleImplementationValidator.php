@@ -34,12 +34,18 @@ final readonly class SingleImplementationValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'single-implementations:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -62,6 +68,9 @@ final readonly class SingleImplementationValidator extends CodeValidator
         return $declarations;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -170,6 +179,9 @@ final readonly class SingleImplementationValidator extends CodeValidator
         return substr($contract, 0, (int) strpos($contract, '\\Contracts\\') + 1);
     }
 
+    /**
+     * @return string
+     */
     private static function shortName(string $name): string
     {
         $pieces = explode('\\', $name);
@@ -216,6 +228,9 @@ final readonly class SingleImplementationValidator extends CodeValidator
                 $this->assertSame(['DatabaseClock'], $listed[1]);
             }
 
+            /**
+             * @return string
+             */
             private function validateOutput(string ...$paths): string
             {
                 $declarationsByFile = self::validatorFindings(SingleImplementationValidator::class, array_values($paths));

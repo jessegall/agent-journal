@@ -27,8 +27,12 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\TernaryReturnWriter;
  */
 final readonly class TernaryReturnValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
@@ -48,6 +52,9 @@ final readonly class TernaryReturnValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -60,12 +67,18 @@ final readonly class TernaryReturnValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
         return 'Return the first branch early in an if. Fix them all with php tools/refactor ternary-returns --apply';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

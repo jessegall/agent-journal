@@ -32,6 +32,9 @@ final class UpdateMessageToolTest extends EngineTestCase
         $this->assertDatabaseHas('messages', ['id' => $message->id, 'body' => 'Changed']);
     }
 
+    /**
+     * @return InboxResource
+     */
     private function inboxWith(Actor $creator, Actor ...$others): InboxResource
     {
         return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), [

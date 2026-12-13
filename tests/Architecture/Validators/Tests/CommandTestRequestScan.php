@@ -71,12 +71,18 @@ final readonly class CommandTestRequestScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'command-test-requests-2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -88,11 +94,17 @@ final readonly class CommandTestRequestScan extends CodeValidator
         return $lines;
     }
 
+    /**
+     * @return bool
+     */
     private static function sendsRequestCall(Node $node): bool
     {
         return $node instanceof Expr\MethodCall && self::sendsRequest($node);
     }
 
+    /**
+     * @return int
+     */
     private static function lineOf(Node $call): int
     {
         return $call->getStartLine();

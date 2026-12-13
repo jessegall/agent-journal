@@ -34,14 +34,21 @@ use Tools\Refactoring\PHP\Tools\Domains\CommandIdReadWriter;
  */
 final readonly class CommandIdReadValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'command-id-read:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -67,6 +74,9 @@ final readonly class CommandIdReadValidator extends CodeValidator
         return $facts;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function validate(array $facts): array
     {
@@ -98,6 +108,9 @@ final readonly class CommandIdReadValidator extends CodeValidator
         return $findings;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -105,6 +118,9 @@ final readonly class CommandIdReadValidator extends CodeValidator
             .'--apply';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

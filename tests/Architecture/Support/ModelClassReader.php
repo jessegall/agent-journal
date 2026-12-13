@@ -34,7 +34,7 @@ final class ModelClassReader
     /**
      * What a static model method's body does when it makes a row.
      */
-    public const string ITEM_MAKES = '/(self|static)::(create|forceCreate|firstOrCreate|updateOrCreate|insert)\(|->(save|create)\(|new (self|static)\b/';
+    public const string ITEM_MAKES = '/(self|static)::(create|forceCreate|firstOrCreate|updateOrCreate|insert)\(|->(save|create)\(|new (self|static)\b(?!\(\)->newQuery)/';
 
     /**
      * What a body does when it saves one new row of its own model: builds it, itself or through a builder of its own,
@@ -59,6 +59,9 @@ final class ModelClassReader
         return array_values(array_filter(NodeIndex::findInstanceOf($file->statements, Class_::class), self::isModel(...)));
     }
 
+    /**
+     * @return bool
+     */
     public static function isModel(Class_ $class): bool
     {
         $name = $class->namespacedName?->toString();

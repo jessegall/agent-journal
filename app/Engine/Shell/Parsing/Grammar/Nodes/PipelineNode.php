@@ -32,18 +32,27 @@ final class PipelineNode extends JournalDto implements Node
         return new self($items, $isNegated);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function segments(Join $after): array
     {
         return $this->items->segments($after);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function compoundRedirects(): array
     {
         return $this->items->compoundRedirects();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function isSupported(): bool
     {

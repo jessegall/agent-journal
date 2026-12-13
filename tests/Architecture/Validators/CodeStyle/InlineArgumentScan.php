@@ -38,12 +38,18 @@ final readonly class InlineArgumentScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'inline-arguments-4';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -87,6 +93,9 @@ final readonly class InlineArgumentScan extends CodeValidator
         return $found;
     }
 
+    /**
+     * @return string|null
+     */
     private static function faultOf(Expr $value, bool $isInSpreadCall): string|null
     {
         if (self::isConstant($value)) {
@@ -171,6 +180,9 @@ final readonly class InlineArgumentScan extends CodeValidator
         };
     }
 
+    /**
+     * @return bool
+     */
     private static function isCurrent(Expr $value): bool
     {
         return $value instanceof Expr\Variable && $value->name === 'this';
@@ -202,6 +214,9 @@ final readonly class InlineArgumentScan extends CodeValidator
         return $calls;
     }
 
+    /**
+     * @return bool
+     */
     private static function isException(Node\Stmt\Class_ $class): bool
     {
         $parent = $class->extends?->getLast() ?? '';
@@ -251,6 +266,9 @@ final readonly class InlineArgumentScan extends CodeValidator
             || $value instanceof StaticCall;
     }
 
+    /**
+     * @return bool
+     */
     private static function buildsString(FuncCall|MethodCall|NullsafeMethodCall|StaticCall $call): bool
     {
         if ($call->isFirstClassCallable()) {

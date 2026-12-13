@@ -47,18 +47,27 @@ final readonly class AddressQueryReadValidator extends CodeValidator
      */
     public function __construct(private string|null $root = null) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'address-query-reads:2:'.hash('sha1', $this->rootFolder());
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
         return ['*.js', '*.ts', '*.vue'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
@@ -67,6 +76,9 @@ final readonly class AddressQueryReadValidator extends CodeValidator
         return [$root.'/resources/js', ...self::pathsMatching($root.'/domain/*/resources/js')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -87,6 +99,9 @@ final readonly class AddressQueryReadValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -117,11 +132,17 @@ final readonly class AddressQueryReadValidator extends CodeValidator
         return $locations;
     }
 
+    /**
+     * @return string
+     */
     private function rootFolder(): string
     {
         return $this->root ?? base_path();
     }
 
+    /**
+     * @return bool
+     */
     private static function isJudged(string $path): bool
     {
         $isTest = str_contains($path, '.test.');

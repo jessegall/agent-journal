@@ -47,6 +47,9 @@ final class FilledOptionWriter extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -56,6 +59,9 @@ final class FilledOptionWriter extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function writePlainValues(CodebaseTree $tree): void
     {
         $facts = [];

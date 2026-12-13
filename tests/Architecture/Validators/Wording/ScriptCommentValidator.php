@@ -24,18 +24,27 @@ final readonly class ScriptCommentValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'script-comments:2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
         return ['*.ts', '*.vue', '*.go', '*.sh'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
@@ -44,6 +53,9 @@ final readonly class ScriptCommentValidator extends CodeValidator
         return array_map(base_path(...), [...$folders, 'scripts', '.docker', 'bin']);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function codeFiles(): array
     {
@@ -54,6 +66,9 @@ final readonly class ScriptCommentValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -79,6 +94,9 @@ final readonly class ScriptCommentValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

@@ -24,6 +24,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\LocalInliner;
 use Tools\Refactoring\PHP\Tools\CodeStyle\LongCallBreaker;
 use Tools\Refactoring\PHP\Tools\CodeStyle\LongConditionBreaker;
 use Tools\Refactoring\PHP\Tools\CodeStyle\LongStringSplitter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\MethodDocumentationWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\NamespaceImporter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ObjectParameterWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\OverrideAttributeWriter;
@@ -138,6 +139,7 @@ final class RefactorToolRegistry
         'local-argument-renames' => LocalArgumentRenamer::class,
         'namespace-imports' => NamespaceImporter::class,
         'return-tags' => ReturnTagWriter::class,
+        'doc-blocks' => MethodDocumentationWriter::class,
         'split-long-strings' => LongStringSplitter::class,
         'trailing-nulls' => TrailingNullRemover::class,
         'add-call-arguments' => CallArgumentAdder::class,

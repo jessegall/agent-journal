@@ -58,6 +58,9 @@ final class RecordedHookLog implements HookLog
         $this->stopRefusals[$number] = $reason;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function callsAfter(string $token, int $number): array
     {

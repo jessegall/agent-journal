@@ -39,12 +39,18 @@ final readonly class RelationQueryScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'relation-queries-2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -187,6 +193,9 @@ final readonly class RelationQueryScan extends CodeValidator
                 return $relations;
             }
 
+            /**
+             * @return string
+             */
             private static function relativeOf(string $path): string
             {
                 $root = base_path().'/';

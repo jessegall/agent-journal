@@ -35,6 +35,9 @@ final readonly class CommandIdScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
@@ -88,6 +91,9 @@ final readonly class CommandIdScan extends CodeValidator
         return $scopes;
     }
 
+    /**
+     * @return bool
+     */
     private static function isScope(ClassMethod $method): bool
     {
         foreach ($method->attrGroups as $group) {
@@ -101,11 +107,17 @@ final readonly class CommandIdScan extends CodeValidator
         return false;
     }
 
+    /**
+     * @return string
+     */
     private static function nameOf(Param $parameter): string
     {
         return $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
     }
 
+    /**
+     * @return bool
+     */
     private static function isIdName(string $name): bool
     {
         return self::regexMatch(self::ID_NAME, $name) === 1;
@@ -137,6 +149,9 @@ final readonly class CommandIdScan extends CodeValidator
         return $ids;
     }
 
+    /**
+     * @return bool
+     */
     private static function isStackTarget(Param $parameter): bool
     {
         return $parameter->flags !== 0

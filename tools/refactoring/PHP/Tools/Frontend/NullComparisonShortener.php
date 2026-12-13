@@ -20,6 +20,7 @@ use Tools\Refactoring\PHP\Support\Vue\VueTree;
  */
 final class NullComparisonShortener extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
     #[Override]

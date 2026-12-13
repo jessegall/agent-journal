@@ -29,6 +29,9 @@ final class NameWordPrinter extends RefactorTool implements ArgumentReceiver
 
     public function __construct(private readonly string $since, private readonly string $type) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function fromArguments(array $arguments): static
     {
@@ -43,6 +46,9 @@ final class NameWordPrinter extends RefactorTool implements ArgumentReceiver
         return new self($options['since'] ?? '', $options['type'] ?? '');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -51,6 +57,9 @@ final class NameWordPrinter extends RefactorTool implements ArgumentReceiver
         ];
     }
 
+    /**
+     * @return void
+     */
     private function printWords(): void
     {
         $paths = ProjectNameReader::PROJECT_FOLDERS;
@@ -75,6 +84,9 @@ final class NameWordPrinter extends RefactorTool implements ArgumentReceiver
         }
     }
 
+    /**
+     * @return bool
+     */
     private function isOfType(DeclaredName $declared): bool
     {
         return $this->type === '' || $declared->declarationType === $this->type;

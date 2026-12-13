@@ -22,6 +22,9 @@ final readonly class DispatchParser implements StatementTypeParser
 
     private const string TAKES_NAMED_VALUE = 'A value is written as name: value.';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function parse(ParseCursor $cursor, SourcePosition $position): StatementNode
     {

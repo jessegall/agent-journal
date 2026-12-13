@@ -42,18 +42,27 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'frontend-invented-values:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
         return ['*.ts', '*.vue'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
@@ -63,6 +72,9 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -83,6 +95,9 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
         return array_map(fn (array $fault) => self::lineOf($file->code, $fault[0])."\t".$fault[1], $faults);
     }
 
+    /**
+     * @return int
+     */
     private static function lineOf(string $code, int $offset): int
     {
         return 1 + substr_count($code, "\n", 0, $offset);
@@ -106,12 +121,18 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
         return $findings;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
         return 'Read server data through its generated type and leave out the literal that stands in for it.';
     }
 
+    /**
+     * @return bool
+     */
     private static function isLeftOut(string $path): bool
     {
         $normal = str_replace('\\', '/', $path);
@@ -129,6 +150,9 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
         return array_intersect($folders, self::LEFT_OUT) !== [];
     }
 
+    /**
+     * @return string
+     */
     private static function relative(string $path): string
     {
         $prefix = base_path().'/';
@@ -285,6 +309,9 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
         return $known;
     }
 
+    /**
+     * @return string
+     */
     private static function initialPattern(): string
     {
         $ends = '(?:[;,)\]}]|\r?\n\s*(?![.?+\-*/%<>=&|(\[:])|$)';
@@ -520,6 +547,9 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
         return null;
     }
 
+    /**
+     * @return int
+     */
     private static function closerOf(string $text, int $open): int
     {
         $depth = 0;

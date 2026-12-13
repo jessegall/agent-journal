@@ -87,8 +87,6 @@ final readonly class GithubClient
         return array_values($repositories);
     }
 
-    // ----------[ Internals ]----------
-
     /**
      * Whether a repository's full name holds the words, in any case; every repository for no words.
      *

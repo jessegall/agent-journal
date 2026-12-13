@@ -74,6 +74,9 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
         'status' => QuestionStatus::Open->value,
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function casts(): array
     {
@@ -132,6 +135,9 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
         $this->raise(new QuestionAnswered($this->id, $this->number, $data->answer));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function delete(): bool
     {
@@ -144,6 +150,9 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): QuestionResource
     {

@@ -101,6 +101,9 @@ final class SetupRun extends RootModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): SetupRunResource
     {

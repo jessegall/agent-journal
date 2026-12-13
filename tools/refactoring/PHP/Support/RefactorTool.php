@@ -30,6 +30,9 @@ abstract class RefactorTool
      */
     abstract public static function tests(): RefactorToolTestCase;
 
+    /**
+     * @return void
+     */
     final public function run(CodebaseTree $tree, Committer $committer, Container $container): void
     {
         foreach ($this->steps() as $step) {

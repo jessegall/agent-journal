@@ -21,6 +21,9 @@ final class ShellServiceProvider extends ServiceProvider
      */
     private const string PROGRAM_RULES = 'shell/classification-rules.json';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function register(): void
     {

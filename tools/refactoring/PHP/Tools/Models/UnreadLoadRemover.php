@@ -33,12 +33,18 @@ final class UnreadLoadRemover extends RefactorTool implements ArgumentReceiver
         $this->folder = dirname(__DIR__, 5).'/'.self::USAGE_FOLDER;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function fromArguments(array $arguments): static
     {
         return new self(in_array('--clear', $arguments, true));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -64,6 +70,9 @@ final class UnreadLoadRemover extends RefactorTool implements ArgumentReceiver
         fwrite(STDERR, count($usage).' loads seen, '.count($unread)." never read\n");
     }
 
+    /**
+     * @return void
+     */
     private function clearUsage(CodebaseTree $tree): void
     {
         foreach ($tree->textFilesUnder($this->folder, ['*.txt']) as $file) {

@@ -16,6 +16,7 @@ use Tools\Refactoring\PHP\Support\TestHome;
  */
 final class RuleTestSectionWriter extends TestSectionWriter
 {
+
     // ----------[ Steps ]----------
 
     #[Override]
@@ -26,10 +27,6 @@ final class RuleTestSectionWriter extends TestSectionWriter
 
     // ----------[ Tests ]----------
 
-    /**
-     * Its own tests: a tiny project whose rule folder holds a listed rule, an unlisted rule, an abstract rule and a
-     * class that is no rule.
-     */
     #[Override]
     public static function tests(): RefactorToolTestCase
     {

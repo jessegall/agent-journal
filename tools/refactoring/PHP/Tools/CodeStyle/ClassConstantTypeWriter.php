@@ -25,8 +25,12 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class ClassConstantTypeWriter extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -35,6 +39,9 @@ final class ClassConstantTypeWriter extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function typeConstants(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {

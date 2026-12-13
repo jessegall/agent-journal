@@ -18,6 +18,9 @@ use Override;
  */
 final readonly class ReminderSearch extends RecordSearch
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function matching(string $words): ModelQuery
     {

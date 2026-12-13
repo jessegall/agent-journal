@@ -27,8 +27,12 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class ValueFromWriter extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -37,6 +41,9 @@ final class ValueFromWriter extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function buildWithFrom(CodebaseTree $tree): void
     {
         $parents = [];

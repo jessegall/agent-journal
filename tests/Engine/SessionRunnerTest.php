@@ -138,6 +138,9 @@ final class SessionRunnerTest extends EngineTestCase
         };
     }
 
+    /**
+     * @return void
+     */
     private function refuseStop(string $words): void
     {
         $runId = DriverRun::query()->firstOrFail()->id;
@@ -148,6 +151,9 @@ final class SessionRunnerTest extends EngineTestCase
         $this->dispatch(new RecordHookRefusalCommand($runId, $recorded->id, 'Later.'));
     }
 
+    /**
+     * @return ProgramLauncher
+     */
     private function launcherFailingWith(RuntimeException $failure): ProgramLauncher
     {
         return new readonly class($failure) implements ProgramLauncher

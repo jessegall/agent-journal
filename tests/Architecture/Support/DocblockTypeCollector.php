@@ -29,6 +29,9 @@ final class DocblockTypeCollector extends AbstractNodeVisitor
         private readonly NameContext $nameContext,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function enterNode(Node $node): null
     {
@@ -56,6 +59,9 @@ final class DocblockTypeCollector extends AbstractNodeVisitor
         return str_contains($identifier, '\\') || ctype_upper($identifier[0]);
     }
 
+    /**
+     * @return string
+     */
     private function resolved(string $identifier): string
     {
         if (str_starts_with($identifier, '\\')) {
@@ -65,6 +71,9 @@ final class DocblockTypeCollector extends AbstractNodeVisitor
         return $this->nameContext->getResolvedClassName(new Name($identifier))->toString();
     }
 
+    /**
+     * @return int
+     */
     private function lineOf(Node $node): int
     {
         return $this->docblockLine + $node->getAttribute('startLine') - 1;

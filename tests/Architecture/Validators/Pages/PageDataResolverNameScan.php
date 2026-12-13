@@ -28,6 +28,9 @@ final readonly class PageDataResolverNameScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
@@ -61,6 +64,9 @@ final readonly class PageDataResolverNameScan extends CodeValidator
         return $stem.self::SUFFIX;
     }
 
+    /**
+     * @return bool
+     */
     private static function isMisnamed(Class_ $class): bool
     {
         $isPageDataResolver = $class->extends?->getLast() === self::BASE;

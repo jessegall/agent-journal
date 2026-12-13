@@ -48,24 +48,36 @@ final readonly class ImageInstructionValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'image-instructions:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
         return ['Dockerfile', '*.sh'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
         return array_map(base_path(...), ['.docker', 'app/Drivers']);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -99,6 +111,9 @@ final readonly class ImageInstructionValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -133,6 +148,9 @@ final readonly class ImageInstructionValidator extends CodeValidator
         return $sources !== [] && count($settings) === count($sources);
     }
 
+    /**
+     * @return bool
+     */
     private static function isPhpSettingsFile(string $source): bool
     {
         $isInFolder = str_starts_with($source, self::PHP_SETTINGS_FOLDER) && ! str_contains($source, '..');

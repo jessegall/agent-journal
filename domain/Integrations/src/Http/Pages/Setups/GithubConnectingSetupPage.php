@@ -64,25 +64,32 @@ final class GithubConnectingSetupPage extends SetupStepPageLayout
         return 'setups/GithubConnecting';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function title(): string
     {
         return 'Connecting';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function line(): string
     {
         return $this->setup->import()->repository;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function isCentred(): bool
     {
         return true;
     }
-
-    // ----------[ Internals ]----------
 
     /**
      * The import's status as the page reads it.

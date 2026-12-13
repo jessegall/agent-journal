@@ -37,6 +37,9 @@ final class CrashTolerantRunner implements RunnerInterface
         $this->runner = new WrapperRunner($options, $output);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function run(): int
     {

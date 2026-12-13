@@ -31,6 +31,9 @@ final readonly class EmbeddingClassifier implements Contracts\CommandClassifier
         private LineSyntax $syntax,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function classify(ShellLine $line): LineClassification
     {

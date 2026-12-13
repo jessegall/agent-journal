@@ -25,14 +25,21 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class HttpContainerAccessScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'http-container-access-2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -45,6 +52,9 @@ final readonly class HttpContainerAccessScan extends CodeValidator
         return array_map(fn ($call) => $call->getStartLine()."\tInject the dependency.", $calls);
     }
 
+    /**
+     * @return bool
+     */
     private static function callsContainer(mixed $node): bool
     {
         if ($node instanceof FuncCall && $node->name instanceof Name) {

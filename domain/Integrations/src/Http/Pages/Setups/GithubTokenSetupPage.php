@@ -32,9 +32,6 @@ final class GithubTokenSetupPage extends SetupStepPageLayout
         get => route('setup.connect.github.account.store');
     }
 
-    /**
-     * The step under the Integrations domain's setup pages.
-     */
     #[Override]
     public function component(): string
     {

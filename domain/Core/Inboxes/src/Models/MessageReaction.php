@@ -38,6 +38,9 @@ final class MessageReaction extends ChildModel
 {
     public const string|null UPDATED_AT = null;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function casts(): array
     {
@@ -66,6 +69,9 @@ final class MessageReaction extends ChildModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): MessageReactionResource
     {

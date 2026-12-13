@@ -66,6 +66,9 @@ final class DocumentRevision extends ChildModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): DocumentRevisionResource
     {

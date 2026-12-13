@@ -29,6 +29,9 @@ final readonly class CommentsReaderAddition implements ReaderAddition
 
     private const string SECTION = 'Comments';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function addTo(RecordReaderData $reader, RecordReference $record): RecordReaderData
     {

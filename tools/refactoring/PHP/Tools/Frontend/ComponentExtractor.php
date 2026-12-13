@@ -73,6 +73,9 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
         private readonly array $folders = [],
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function fromArguments(array $arguments): static
     {
@@ -93,6 +96,9 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
         return new self($names, $folders);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -101,6 +107,9 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
         ];
     }
 
+    /**
+     * @return void
+     */
     private function extractComponents(CodebaseTree $tree): void
     {
         $files = $this->filesOf($tree);

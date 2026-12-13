@@ -27,6 +27,9 @@ abstract class AgentContainerTestCase extends EngineTestCase
 {
     protected SeenDocker $docker;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

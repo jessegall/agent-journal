@@ -19,8 +19,12 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class JournalBaseSwitcher extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -30,6 +34,9 @@ final class JournalBaseSwitcher extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function switchBases(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {

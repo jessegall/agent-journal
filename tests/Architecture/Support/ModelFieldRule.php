@@ -92,6 +92,9 @@ final class ModelFieldRule
         )->getOrElse(null);
     }
 
+    /**
+     * @return string
+     */
     private static function locationOf(string $finding): string
     {
         return explode('|', $finding, 4)[3];

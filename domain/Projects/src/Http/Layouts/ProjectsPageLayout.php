@@ -33,6 +33,9 @@ abstract class ProjectsPageLayout extends ListPageLayout
         return 'Projects';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function query(): ListQuery
     {
@@ -82,6 +85,9 @@ abstract class ProjectsPageLayout extends ListPageLayout
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function listHref(): string
     {

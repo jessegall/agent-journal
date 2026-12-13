@@ -30,12 +30,18 @@ final readonly class ParameterCommentScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'parameter-comments-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -62,6 +68,9 @@ final readonly class ParameterCommentScan extends CodeValidator
         return $found;
     }
 
+    /**
+     * @return bool
+     */
     private function isComment(string $line): bool
     {
         $isComment = self::regexMatch(self::COMMENT, $line) === 1;

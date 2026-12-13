@@ -51,6 +51,9 @@ final class RecordedTerminal implements TerminalConnection
         Assert::assertSame($expected, $text, 'Text was typed that the recording does not hold.');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function readScreen(float $seconds): Option
     {

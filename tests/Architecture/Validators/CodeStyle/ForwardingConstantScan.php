@@ -23,14 +23,21 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ForwardingConstantScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'forwarding-constant-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -119,6 +126,9 @@ final readonly class ForwardingConstantScan extends CodeValidator
                 return $found;
             }
 
+            /**
+             * @return string
+             */
             private function findingOf(string $file, int $line, string $name): string
             {
                 return "{$file}:{$line} {$name}";

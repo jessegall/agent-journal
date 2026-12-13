@@ -50,6 +50,9 @@ final class SettingValue extends RootModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): SettingValueResource
     {

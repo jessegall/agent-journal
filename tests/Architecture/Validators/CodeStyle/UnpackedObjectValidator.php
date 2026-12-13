@@ -31,14 +31,21 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\ObjectParameterWriter;
  */
 final readonly class UnpackedObjectValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'unpacked-object:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -53,6 +60,9 @@ final readonly class UnpackedObjectValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -60,6 +70,9 @@ final readonly class UnpackedObjectValidator extends CodeValidator
             .'object-parameters --apply';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

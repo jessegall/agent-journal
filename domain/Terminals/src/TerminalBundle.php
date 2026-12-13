@@ -64,8 +64,6 @@ final readonly class TerminalBundle
         return $path;
     }
 
-    // ----------[ Internals ]----------
-
     /**
      * Every file of the bundle: its path in the bundle and its text.
      *

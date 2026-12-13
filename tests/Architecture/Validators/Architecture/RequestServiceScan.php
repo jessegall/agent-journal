@@ -37,12 +37,18 @@ final readonly class RequestServiceScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'request-services-3';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -85,11 +91,17 @@ final readonly class RequestServiceScan extends CodeValidator
         return $services;
     }
 
+    /**
+     * @return bool
+     */
     private static function isService(string $class): bool
     {
         return array_any(self::SERVICE_ENDINGS, fn (string $ending): bool => str_ends_with($class, $ending));
     }
 
+    /**
+     * @return bool
+     */
     private static function isValueFile(string $path): bool
     {
         return array_any(self::VALUE_FOLDERS, static fn (string $folder) => str_contains($path, $folder));

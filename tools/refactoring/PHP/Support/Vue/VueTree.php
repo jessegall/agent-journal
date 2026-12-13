@@ -36,6 +36,9 @@ final readonly class VueTree
         private array $files,
     ) {}
 
+    /**
+     * @return self
+     */
     public static function of(CodebaseTree $tree): self
     {
         $project = '';
@@ -85,6 +88,9 @@ final readonly class VueTree
         return $this->tree->textFile($this->project.$path)->committedCode();
     }
 
+    /**
+     * @return void
+     */
     public function write(string $path, string $code): void
     {
         $this->tree->textFile($this->project.$path)->rewriteText($code);

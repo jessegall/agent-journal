@@ -157,6 +157,9 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
         $this->raise(new IntegrationAccountUpdated($this->id, $this->number, $this->actor_id));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function delete(): bool
     {
@@ -169,6 +172,9 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): IntegrationAccountResource
     {

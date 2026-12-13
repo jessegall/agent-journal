@@ -22,6 +22,9 @@ final class LongStringSplitter extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -30,6 +33,9 @@ final class LongStringSplitter extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function splitStrings(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {
@@ -37,6 +43,9 @@ final class LongStringSplitter extends RefactorTool
         }
     }
 
+    /**
+     * @return void
+     */
     private function splitIn(TreeFile $file): void
     {
         $source = $file->committedCode();

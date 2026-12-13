@@ -30,14 +30,21 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class ListItemScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'list-items-3';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -75,6 +82,9 @@ final readonly class ListItemScan extends CodeValidator
         return $results;
     }
 
+    /**
+     * @return string
+     */
     private static function nameOf(Param|Property $holder): string
     {
         if ($holder instanceof Property) {
@@ -102,6 +112,9 @@ final readonly class ListItemScan extends CodeValidator
         return '';
     }
 
+    /**
+     * @return string
+     */
     private static function firstClassOf(Attribute $attribute): string
     {
         $first = $attribute->args[0] ?? null;

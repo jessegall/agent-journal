@@ -144,19 +144,12 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         ];
     }
 
-    /**
-     * Claude's login file holds its tokens only, so it never names whoever signed in.
-     */
     #[Override]
     public function accountNameIn(string $login): Option
     {
         return None::create();
     }
 
-    /**
-     * Claude's login reads the pasted code from its terminal, so the code, then Enter, is fed to it once the reply file
-     * holds it.
-     */
     #[Override]
     public function loginCommand(): array
     {

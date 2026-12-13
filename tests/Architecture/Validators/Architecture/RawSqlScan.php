@@ -46,12 +46,18 @@ final readonly class RawSqlScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'raw-sql-3';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -63,6 +69,9 @@ final readonly class RawSqlScan extends CodeValidator
         return $lines;
     }
 
+    /**
+     * @return bool
+     */
     private static function isRawSql(Node $node): bool
     {
         $isText = $node instanceof Scalar\String_ || $node instanceof Scalar\InterpolatedString;
@@ -90,11 +99,17 @@ final readonly class RawSqlScan extends CodeValidator
         return $isFacadeCall || ($isStatement && self::isGivenText($node));
     }
 
+    /**
+     * @return bool
+     */
     private static function isDatabaseFacade(Expr\MethodCall|Expr\NullsafeMethodCall|Expr\StaticCall $call): bool
     {
         return $call instanceof Expr\StaticCall && $call->class instanceof Name && $call->class->getLast() === 'DB';
     }
 
+    /**
+     * @return bool
+     */
     private static function isGivenText(Expr\MethodCall|Expr\NullsafeMethodCall|Expr\StaticCall $call): bool
     {
         $first = $call->getArgs()[0]->value ?? null;
@@ -102,6 +117,9 @@ final readonly class RawSqlScan extends CodeValidator
         return $first instanceof Scalar\String_ || $first instanceof Scalar\InterpolatedString;
     }
 
+    /**
+     * @return int
+     */
     private static function lineOf(Node $node): int
     {
         return $node->getStartLine();
@@ -154,6 +172,9 @@ final readonly class RawSqlScan extends CodeValidator
                 $this->assertNoResults($found, self::FIX."\n".implode("\n", $found));
             }
 
+            /**
+             * @return string
+             */
             private static function relativeOf(string $path): string
             {
                 $root = base_path().'/';

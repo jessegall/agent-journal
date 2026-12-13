@@ -24,14 +24,21 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class CommandHandlerPairValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'command-handler-pair:2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -96,6 +103,9 @@ final readonly class CommandHandlerPairValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

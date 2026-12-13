@@ -46,12 +46,18 @@ final readonly class OldCodeWordsValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'old-code-words:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -74,6 +80,9 @@ final readonly class OldCodeWordsValidator extends CodeValidator
         return array_values($lines);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

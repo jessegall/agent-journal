@@ -40,12 +40,18 @@ final readonly class SilentMutationScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'silent-mutations-2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -116,6 +122,9 @@ final readonly class SilentMutationScan extends CodeValidator
         return false;
     }
 
+    /**
+     * @return bool
+     */
     private function isSelfCall(Node $node): bool
     {
         if ($node instanceof MethodCall) {
@@ -126,6 +135,9 @@ final readonly class SilentMutationScan extends CodeValidator
             && in_array($node->class->toLowerString(), ['static', 'self'], true);
     }
 
+    /**
+     * @return bool
+     */
     private function writesItsRecord(Node $call): bool
     {
         $name = $this->calledName($call);
@@ -133,11 +145,17 @@ final readonly class SilentMutationScan extends CodeValidator
         return ModelWriteScan::isWrite($name) || in_array($name, self::SELF_WRITES, true);
     }
 
+    /**
+     * @return bool
+     */
     private function raises(Node $call): bool
     {
         return $this->calledName($call) === self::RAISE;
     }
 
+    /**
+     * @return string
+     */
     private function calledName(Node $call): string
     {
         return ($call instanceof MethodCall || $call instanceof StaticCall) && $call->name instanceof Identifier

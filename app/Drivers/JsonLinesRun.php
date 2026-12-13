@@ -32,6 +32,9 @@ abstract class JsonLinesRun implements RunningDriver
         $this->sessionId = None::create();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final public function stop(): void
     {

@@ -16,6 +16,9 @@ final readonly class MarkupOccurrence
         public VueElement $element,
     ) {}
 
+    /**
+     * @return string
+     */
     public function location(): string
     {
         return "{$this->file->path}:{$this->element->line}";

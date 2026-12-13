@@ -37,6 +37,9 @@ enum RuleAction: string implements RecordAction
         };
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function addTo(RecordActionsData $actions, string $recordId): RecordActionsData
     {

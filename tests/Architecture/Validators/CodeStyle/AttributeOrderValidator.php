@@ -24,14 +24,21 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\AttributeOrderWriter;
  */
 final readonly class AttributeOrderValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'attribute-order:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -44,12 +51,18 @@ final readonly class AttributeOrderValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
         return 'Stack the attributes shortest first. Fix them all with php tools/refactor attribute-order --apply';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

@@ -37,12 +37,18 @@ final readonly class WrapperCallClassifier implements CallClassifier
         private AssignmentClassifier $assignments,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function classifies(ProgramCall $call): bool
     {
         return $this->rules->wrapperOf($call->program)->isDefined();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function classify(ProgramCall $call): SegmentClassification
     {

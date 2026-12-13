@@ -23,6 +23,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class CommandDataIdsValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     private const string ID_NAME = '/^id$|Ids?$/';
@@ -31,6 +32,9 @@ final readonly class CommandDataIdsValidator extends CodeValidator
 
     private const string HOLDS_ID = 'id';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
@@ -98,6 +102,9 @@ final readonly class CommandDataIdsValidator extends CodeValidator
         return $findings;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

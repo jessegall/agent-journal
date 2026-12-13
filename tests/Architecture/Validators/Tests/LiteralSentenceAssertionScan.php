@@ -30,14 +30,21 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class LiteralSentenceAssertionScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'literal-sentence-assertions-7';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -62,6 +69,9 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
         return $results;
     }
 
+    /**
+     * @return bool
+     */
     private static function isAssertion(Expr\MethodCall|Expr\StaticCall $node): bool
     {
         return $node->name instanceof Node\Identifier

@@ -20,14 +20,21 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class RulesMethodScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'rules-methods-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -47,6 +54,9 @@ final readonly class RulesMethodScan extends CodeValidator
         return $findings;
     }
 
+    /**
+     * @return bool
+     */
     private static function isRulesMethod(ClassMethod $method): bool
     {
         return $method->isStatic() && $method->name->toLowerString() === 'rules';

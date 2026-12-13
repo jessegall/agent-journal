@@ -20,26 +20,39 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class CoreNamesDomainValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'core-names-domain:1:'.sha1(implode(',', $this->domains()));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
         return CoreDomainText::coreFiles(base_path());
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function codeFiles(): array
     {
         return [base_path('tests/Architecture/Support/CoreDomainText.php')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -59,6 +72,9 @@ final readonly class CoreNamesDomainValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

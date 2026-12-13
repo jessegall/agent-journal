@@ -26,14 +26,21 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\CollectionValueRewriter;
  */
 final readonly class CollectionValuesValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'collection-values:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -46,6 +53,9 @@ final readonly class CollectionValuesValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -53,6 +63,9 @@ final readonly class CollectionValuesValidator extends CodeValidator
             .'php tools/refactor collection-values --apply';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

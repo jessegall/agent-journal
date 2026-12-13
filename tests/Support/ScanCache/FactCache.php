@@ -270,6 +270,9 @@ final class FactCache
         return dirname(__DIR__, 3);
     }
 
+    /**
+     * @return Repository
+     */
     private static function redisOrMemory(): Repository
     {
         if (Facade::getFacadeApplication() === null) {

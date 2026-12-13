@@ -124,6 +124,9 @@ abstract class SelfTestCase extends Assert
         return array_values(array_filter($methods, self::isTest(...)));
     }
 
+    /**
+     * @return bool
+     */
     private static function isTest(ReflectionMethod $method): bool
     {
         return str_starts_with($method->getName(), 'test_');

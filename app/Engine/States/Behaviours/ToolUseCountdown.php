@@ -23,7 +23,6 @@ final class ToolUseCountdown extends Behaviour
         private readonly string $reason,
     ) {}
 
-    // ----------[ Hooks ]----------
     /**
      * Counts the tool use, or refuses it once the allowed uses are spent.
      *

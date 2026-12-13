@@ -296,6 +296,9 @@ final readonly class ExtractedComponent
         return ucfirst($article)." {$words}".($shown === [] ? '' : ' with '.self::listed($shown)).'.';
     }
 
+    /**
+     * @return string
+     */
     private static function articleOf(string $words): string
     {
         if (preg_match('/^[aeiou]/', $words) === 1) {
@@ -320,6 +323,9 @@ final readonly class ExtractedComponent
         return implode(', ', $words)." and {$last}";
     }
 
+    /**
+     * @return string
+     */
     private function declarations(): string
     {
         $properties = [];

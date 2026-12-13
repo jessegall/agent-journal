@@ -30,6 +30,9 @@ final class DeleteMessageToolTest extends EngineTestCase
         $this->assertDatabaseMissing('messages', ['id' => $message->id]);
     }
 
+    /**
+     * @return InboxResource
+     */
     private function inboxWith(Actor $creator, Actor ...$others): InboxResource
     {
         return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), [

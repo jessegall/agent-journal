@@ -38,14 +38,21 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\TrailingNullRemover;
  */
 final readonly class TrailingNullScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'trailing-null';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -113,6 +120,9 @@ final readonly class TrailingNullScan extends CodeValidator
         return $findings;
     }
 
+    /**
+     * @return bool
+     */
     private static function canDefaultToNull(Param $parameter): bool
     {
         if ($parameter->variadic || ($parameter->default !== null && ! self::isNull($parameter->default))) {
@@ -178,11 +188,17 @@ final readonly class TrailingNullScan extends CodeValidator
         return self::regexMatch('/^\s*,/', $trailing, $comma) ? $end + strlen($comma[0]) : $end;
     }
 
+    /**
+     * @return bool
+     */
     private static function containsComment(string $source): bool
     {
         return str_contains($source, '/*') || str_contains($source, '//') || str_contains($source, '#');
     }
 
+    /**
+     * @return bool
+     */
     private static function isNull(Expr $expression): bool
     {
         return $expression instanceof Expr\ConstFetch && $expression->name->toLowerString() === 'null';
@@ -233,6 +249,9 @@ final readonly class TrailingNullScan extends CodeValidator
         ];
     }
 
+    /**
+     * @return string|null
+     */
     private static function receiverClass(Expr $receiver): string|null
     {
         if ($receiver instanceof Expr\New_ && $receiver->class instanceof Name) {
@@ -258,6 +277,9 @@ final readonly class TrailingNullScan extends CodeValidator
         return null;
     }
 
+    /**
+     * @return string|null
+     */
     private static function variableClass(Expr\Variable $receiver): string|null
     {
         $function = DeclaredTypeReader::enclosing($receiver, FunctionLike::class);
@@ -292,6 +314,9 @@ final readonly class TrailingNullScan extends CodeValidator
         return null;
     }
 
+    /**
+     * @return string|null
+     */
     private static function className(Name $name, Node $site): string|null
     {
         $class = DeclaredTypeReader::enclosing($site, ClassLike::class);
@@ -303,6 +328,9 @@ final readonly class TrailingNullScan extends CodeValidator
         };
     }
 
+    /**
+     * @return bool
+     */
     private static function isCurrent(Expr $expression): bool
     {
         return $expression instanceof Expr\Variable && $expression->name === 'this';
@@ -310,6 +338,9 @@ final readonly class TrailingNullScan extends CodeValidator
 
     // ----------[ Tests ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

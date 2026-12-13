@@ -19,12 +19,18 @@ use Override;
  */
 final readonly class UnsupportedConstructParser implements CommandTypeParser
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function starts(ParseCursor $cursor): bool
     {
         return $cursor->unsupportedConstruct()->isDefined();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function parse(ParseCursor $cursor): Node
     {

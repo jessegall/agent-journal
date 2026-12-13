@@ -22,6 +22,7 @@ use Tools\Refactoring\PHP\Tools\Frontend\TemplateFlattener;
  */
 final readonly class TemplateDepthValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     #[Override]
@@ -86,9 +87,6 @@ final readonly class TemplateDepthValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * A seventh level is found, an inner template counts as one, and six levels are fine.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

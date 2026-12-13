@@ -44,18 +44,12 @@ final readonly class WireTestsValidator extends CodeValidator
         return 'wire-tests:1';
     }
 
-    /**
-     * @return non-empty-list<string>
-     */
     #[Override]
     public function fileNames(): array
     {
         return ['*'];
     }
 
-    /**
-     * @return list<string>
-     */
     #[Override]
     public function paths(): array
     {
@@ -99,10 +93,6 @@ final readonly class WireTestsValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * A test of what crosses the wire lives in tests/Wire, the suite composer test leaves out, and says so with
-     * #[OverTheWire]; every test there says so too. No test file still calls a mock by its old name.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

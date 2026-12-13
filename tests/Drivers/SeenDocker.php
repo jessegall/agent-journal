@@ -60,12 +60,18 @@ final class SeenDocker implements DockerService
      */
     private array $kept = [];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function buildImage(DockerImage $image): void
     {
         $this->builtImages[] = $image;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function startContainer(ContainerStart $start): Container
     {
@@ -78,9 +84,15 @@ final class SeenDocker implements DockerService
         return new Container($id, $start->name);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function stopContainer(string $containerId, int $graceSeconds): void {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function removeContainer(string $containerId): void
     {
@@ -89,72 +101,108 @@ final class SeenDocker implements DockerService
         $this->kept = array_filter($this->kept, static fn (ContainerInspection $kept): bool => $kept->id !== $containerId);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function hasImage(string $name): bool
     {
         throw self::notMade(__FUNCTION__);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function withTemporaryContainer(ContainerStart $start, Closure $work): mixed
     {
         throw self::notMade(__FUNCTION__);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function inspectNamed(string $name): ContainerInspection|null
     {
         return $this->kept[$name] ?? null;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function startCreated(string $containerId): void
     {
         throw self::notMade(__FUNCTION__);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function containers(): array
     {
         throw self::notMade(__FUNCTION__);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function recentLogsOf(string $containerId, int $lineLimit): string
     {
         throw self::notMade(__FUNCTION__);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function isRunning(string $containerId): bool
     {
         return false;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function killContainer(string $containerId): void
     {
         throw self::notMade(__FUNCTION__);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function outputOf(string $containerId): string
     {
         return $this->output;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function waitForExit(string $containerId, int $seconds): int
     {
         throw self::notMade(__FUNCTION__);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function exitCodeOf(string $containerId): int|null
     {
         throw self::notMade(__FUNCTION__);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function createExec(string $containerId, ExecStart $start): string
     {
@@ -166,27 +214,42 @@ final class SeenDocker implements DockerService
         return 'exec-'.count($this->execs);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function streamExec(string $execId): ExecOutput
     {
         throw self::notMade(__FUNCTION__);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function runDetachedExec(string $execId): void {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function execState(string $execId): ExecState
     {
         throw self::notMade(__FUNCTION__);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function containerUsage(string $containerId): ContainerUsageData
     {
         throw self::notMade(__FUNCTION__);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function machineCapacity(): MachineCapacityData
     {
@@ -239,6 +302,9 @@ final class SeenDocker implements DockerService
         ];
     }
 
+    /**
+     * @return LogicException
+     */
     private static function notMade(string $call): LogicException
     {
         return new LogicException("A launch makes no {$call} call.");

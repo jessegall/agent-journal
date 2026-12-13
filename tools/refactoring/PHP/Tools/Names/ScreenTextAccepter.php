@@ -28,6 +28,9 @@ final class ScreenTextAccepter extends RefactorTool
      */
     public function __construct(private readonly string $listPath = '', private readonly array $folders = []) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -36,6 +39,9 @@ final class ScreenTextAccepter extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function recordTexts(CodebaseTree $tree): void
     {
         $validator = new ScreenTextValidator();
@@ -66,6 +72,9 @@ final class ScreenTextAccepter extends RefactorTool
 
             private string $folder;
 
+            /**
+             * {@inheritDoc}
+             */
             #[Override]
             protected function setUp(): void
             {
@@ -85,6 +94,9 @@ final class ScreenTextAccepter extends RefactorTool
                     VUE);
             }
 
+            /**
+             * {@inheritDoc}
+             */
             #[Override]
             protected function tearDown(): void
             {

@@ -19,8 +19,12 @@ use Override;
 #[Table('engine_boxes')]
 final class Box extends RootModel
 {
+
     // ----------[ Constructors ]----------
 
+    /**
+     * @return self
+     */
     public static function create(string $label): self
     {
         $box = new self();
@@ -36,6 +40,9 @@ final class Box extends RootModel
 
     // ----------[ Mutations ]----------
 
+    /**
+     * @return void
+     */
     public function updateWith(LabelBoxData $data): void
     {
         $this->setFrom($data);
@@ -53,6 +60,9 @@ final class Box extends RootModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): BoxResource
     {

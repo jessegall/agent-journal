@@ -22,6 +22,9 @@ final readonly class ToolCommandInput implements CommandInput
 
     public function __construct(private Request $request) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function valueFor(ReflectedParameter $parameter): mixed
     {
@@ -30,6 +33,9 @@ final readonly class ToolCommandInput implements CommandInput
         return $arguments[self::argumentOf($parameter->name())] ?? null;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function dataOf(string $class): Data
     {

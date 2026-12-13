@@ -28,12 +28,18 @@ final readonly class HandBuiltRequestScan extends CodeValidator
 
     private const string REQUEST_LINE = '#^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS) \S+ HTTP/\d#';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'hand-built-request-2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -80,6 +86,9 @@ final readonly class HandBuiltRequestScan extends CodeValidator
         return $call->name instanceof Node\Name && in_array(strtolower($call->name->getLast()), $names, true);
     }
 
+    /**
+     * @return bool
+     */
     private static function holdsRequestLine(Node $node): bool
     {
         $text = match (true) {

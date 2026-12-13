@@ -27,6 +27,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
 {
+
     // ----------[ Steps ]----------
 
     /**
@@ -34,6 +35,9 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly array $names) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function fromArguments(array $arguments): static
     {
@@ -50,6 +54,9 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
         return new self($names);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -58,6 +65,9 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
         ];
     }
 
+    /**
+     * @return void
+     */
     private function writeLocals(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {

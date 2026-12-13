@@ -32,14 +32,21 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class AccessorReadValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'accessor-reads:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -62,6 +69,9 @@ final readonly class AccessorReadValidator extends CodeValidator
         return $facts;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -246,6 +256,9 @@ final readonly class AccessorReadValidator extends CodeValidator
                 );
             }
 
+            /**
+             * @return string
+             */
             private function validateOutput(string ...$paths): string
             {
                 $facts = self::validatorFindings(AccessorReadValidator::class, array_values($paths));

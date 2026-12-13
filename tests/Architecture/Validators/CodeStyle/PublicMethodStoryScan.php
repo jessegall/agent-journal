@@ -128,12 +128,18 @@ final readonly class PublicMethodStoryScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'public-method-stories-9';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -195,6 +201,9 @@ final readonly class PublicMethodStoryScan extends CodeValidator
         return array_values(array_filter($faults, static fn (array $fault): bool => $fault['fault'] !== self::LONG_METHOD));
     }
 
+    /**
+     * @return bool
+     */
     private static function isPublicStory(ClassMethod $method): bool
     {
         return $method->isPublic() && $method->stmts !== null;
@@ -314,6 +323,9 @@ final readonly class PublicMethodStoryScan extends CodeValidator
         return $isCall && $call->name instanceof Identifier && str_starts_with($call->name->toString(), 'assert');
     }
 
+    /**
+     * @return bool
+     */
     private static function isCountedStatement(Stmt $statement): bool
     {
         return ! in_array($statement::class, self::UNCOUNTED_STATEMENTS, true) && ! self::yieldsChildDirectly($statement);
@@ -338,6 +350,9 @@ final readonly class PublicMethodStoryScan extends CodeValidator
         return NodeIndex::findFirst([$statement], static fn (Node $node) => $node instanceof Yield_ || $node instanceof YieldFrom) !== null;
     }
 
+    /**
+     * @return bool
+     */
     private static function handsOnToMethod(YieldFrom $yielded): bool
     {
         $call = $yielded->expr;
@@ -368,6 +383,9 @@ final readonly class PublicMethodStoryScan extends CodeValidator
         return $faults;
     }
 
+    /**
+     * @return bool
+     */
     private static function holdsListOrTextCall(FuncCall $call): bool
     {
         if (! self::isListOrTextCall($call)) {
@@ -377,11 +395,17 @@ final readonly class PublicMethodStoryScan extends CodeValidator
         return array_any($call->getArgs(), self::isListOrTextArgument(...));
     }
 
+    /**
+     * @return bool
+     */
     private static function isListOrTextArgument(Arg $argument): bool
     {
         return $argument->value instanceof FuncCall && self::isListOrTextCall($argument->value);
     }
 
+    /**
+     * @return bool
+     */
     private static function isListOrTextCall(FuncCall $call): bool
     {
         if (! $call->name instanceof Name || $call->isFirstClassCallable()) {
@@ -393,6 +417,9 @@ final readonly class PublicMethodStoryScan extends CodeValidator
         return in_array($name, self::LIST_AND_TEXT_FUNCTIONS, true) || self::startsLikeListOrTextFunction($name);
     }
 
+    /**
+     * @return bool
+     */
     private static function startsLikeListOrTextFunction(string $name): bool
     {
         foreach (self::LIST_AND_TEXT_FUNCTION_STARTS as $start) {
@@ -404,6 +431,9 @@ final readonly class PublicMethodStoryScan extends CodeValidator
         return false;
     }
 
+    /**
+     * @return bool
+     */
     private static function spreadsTwoCalls(Array_ $array): bool
     {
         $spreadCalls = array_filter($array->items, self::isSpreadCall(...));
@@ -411,11 +441,17 @@ final readonly class PublicMethodStoryScan extends CodeValidator
         return count($spreadCalls) >= 2;
     }
 
+    /**
+     * @return bool
+     */
     private static function isSpreadCall(ArrayItem $item): bool
     {
         return $item->unpack && $item->value instanceof CallLike;
     }
 
+    /**
+     * @return bool
+     */
     private static function choosesBetweenCalls(Ternary $ternary): bool
     {
         return $ternary->if instanceof CallLike && $ternary->else instanceof CallLike;
@@ -529,6 +565,9 @@ final readonly class PublicMethodStoryScan extends CodeValidator
                 ], $locations);
             }
 
+            /**
+             * @return bool
+             */
             private static function isShortMethodFault(string $fault): bool
             {
                 return ! str_ends_with($fault, PublicMethodStoryScan::LONG_METHOD);

@@ -58,6 +58,9 @@ final readonly class StyledPiece
         return new self($piece, $elements, $settings);
     }
 
+    /**
+     * @return int
+     */
     public function settingCount(): int
     {
         return array_sum(array_map(count(...), $this->settings));
@@ -171,6 +174,9 @@ final readonly class StyledPiece
         return $children;
     }
 
+    /**
+     * @return string
+     */
     private static function typeOf(string $tag): string
     {
         return match (true) {

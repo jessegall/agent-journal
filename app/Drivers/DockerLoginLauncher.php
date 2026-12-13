@@ -46,6 +46,9 @@ final readonly class DockerLoginLauncher implements LoginLauncher
         private string $root,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function start(string $loginId, AccountProvider $provider): string
     {
@@ -58,18 +61,27 @@ final readonly class DockerLoginLauncher implements LoginLauncher
         return $this->docker->startContainer($start)->id;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function outputOf(string $containerId): string
     {
         return $this->docker->outputOf($containerId);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function isRunning(string $containerId): bool
     {
         return $this->docker->isRunning($containerId);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function submitCode(string $loginId, #[\SensitiveParameter] string $code): void
     {
@@ -79,6 +91,9 @@ final readonly class DockerLoginLauncher implements LoginLauncher
         $this->files->put($path, trim($code));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function finish(string $loginId, AccountProvider $provider, string $containerId): Option
     {

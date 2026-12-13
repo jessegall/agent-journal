@@ -105,6 +105,9 @@ final class ProcessScriptTest extends EngineTestCase
         return $folder;
     }
 
+    /**
+     * @return void
+     */
     private function runCommand(string $folder, string $command): void
     {
         Process::env($this->environmentIn($folder))->run([

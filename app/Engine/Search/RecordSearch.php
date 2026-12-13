@@ -17,6 +17,9 @@ use Override;
  */
 abstract readonly class RecordSearch implements SearchProvider
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final public function search(string $words, int $limit): array
     {

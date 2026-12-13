@@ -85,6 +85,9 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Nu
         'status' => TaskStatus::Open->value,
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function casts(): array
     {
@@ -142,6 +145,9 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Nu
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): TaskResource
     {

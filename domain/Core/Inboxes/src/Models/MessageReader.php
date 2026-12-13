@@ -55,6 +55,9 @@ final class MessageReader extends ChildModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): MessageReaderResource
     {
@@ -73,4 +76,5 @@ final class MessageReader extends ChildModel
     }
 
     // ----------[ Scopes ]----------
+
 }

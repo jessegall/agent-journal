@@ -25,14 +25,21 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class NamedIfScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'named-if-v4';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -62,11 +69,17 @@ final readonly class NamedIfScan extends CodeValidator
         }
     }
 
+    /**
+     * @return bool
+     */
     private static function isConditional(Node $node): bool
     {
         return $node instanceof Stmt\If_ || $node instanceof Stmt\ElseIf_;
     }
 
+    /**
+     * @return bool
+     */
     public static function isNamedQuestion(Expr $condition): bool
     {
         $question = $condition instanceof Expr\BooleanNot ? $condition->expr : $condition;
@@ -107,6 +120,9 @@ final readonly class NamedIfScan extends CodeValidator
             || $node instanceof Expr\BinaryOp\LogicalXor) !== null;
     }
 
+    /**
+     * @return bool
+     */
     private static function comparesWithConstant(Expr $expression): bool
     {
         if (! $expression instanceof Expr\BinaryOp) {
@@ -118,6 +134,9 @@ final readonly class NamedIfScan extends CodeValidator
         return $compares && (self::isConstant($expression->left) || self::isConstant($expression->right));
     }
 
+    /**
+     * @return bool
+     */
     private static function isConstant(Expr $value): bool
     {
         return $value instanceof Expr\ConstFetch

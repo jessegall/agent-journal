@@ -40,9 +40,6 @@ final class PrintRun extends OneShotRun
         ];
     }
 
-    /**
-     * The whole printed answer is the turn's text; a call that printed nothing failed.
-     */
     #[Override]
     protected function readTurn(ProgramConnection $connection): void
     {

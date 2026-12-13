@@ -94,6 +94,9 @@ final readonly class EagerSharedRead
         return array_values($scopes);
     }
 
+    /**
+     * @return bool
+     */
     private static function isInertiaShare(StaticCall $call): bool
     {
         return $call->class instanceof Name
@@ -102,6 +105,9 @@ final readonly class EagerSharedRead
             && $call->name->toString() === 'share';
     }
 
+    /**
+     * @return bool
+     */
     private static function isPageLike(Class_ $class): bool
     {
         $parent = $class->extends?->getLast() ?? '';
@@ -119,6 +125,9 @@ final readonly class EagerSharedRead
         return array_values(array_filter($methods, fn (ClassMethod|null $method = null) => $method instanceof ClassMethod));
     }
 
+    /**
+     * @return bool
+     */
     private static function isInsideClosure(Node $read, Node $scope): bool
     {
         $node = $read->getAttribute('parent');
@@ -134,6 +143,9 @@ final readonly class EagerSharedRead
         return false;
     }
 
+    /**
+     * @return bool
+     */
     private static function isRead(Node $node): bool
     {
         return match (true) {
@@ -143,6 +155,9 @@ final readonly class EagerSharedRead
         };
     }
 
+    /**
+     * @return bool
+     */
     private static function isStaticRead(StaticCall $call): bool
     {
         if (! $call->class instanceof Name || ! $call->name instanceof Identifier) {
@@ -157,6 +172,9 @@ final readonly class EagerSharedRead
             && ! in_array($call->class->getLast(), self::NOT_MODELS, true);
     }
 
+    /**
+     * @return bool
+     */
     private static function isBuilderTerminal(MethodCall $call): bool
     {
         $isTerminal = $call->name instanceof Identifier
@@ -179,6 +197,9 @@ final readonly class EagerSharedRead
         return $link instanceof StaticCall && self::startsBuilder($link);
     }
 
+    /**
+     * @return bool
+     */
     private static function startsBuilder(StaticCall $call): bool
     {
         $isBuilderStart = $call->name instanceof Identifier
@@ -207,6 +228,9 @@ final readonly class EagerSharedRead
         };
     }
 
+    /**
+     * @return bool
+     */
     private static function hasRole(mixed $name): bool
     {
         $text = match (true) {

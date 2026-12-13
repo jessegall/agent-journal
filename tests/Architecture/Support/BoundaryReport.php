@@ -32,6 +32,9 @@ final class BoundaryReport
         REPORT;
     }
 
+    /**
+     * @return string
+     */
     private static function relative(string $path, string $projectRoot): string
     {
         if (! str_starts_with($path, $projectRoot.'/')) {

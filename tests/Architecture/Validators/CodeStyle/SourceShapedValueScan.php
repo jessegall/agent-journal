@@ -36,14 +36,21 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class SourceShapedValueScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'source-shaped-values';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -147,6 +154,9 @@ final readonly class SourceShapedValueScan extends CodeValidator
         return $expression instanceof MethodCall || $expression instanceof NullsafeMethodCall;
     }
 
+    /**
+     * @return bool
+     */
     private static function isEmptyValue(Expr $expression): bool
     {
         return match (true) {
@@ -158,6 +168,9 @@ final readonly class SourceShapedValueScan extends CodeValidator
         };
     }
 
+    /**
+     * @return bool
+     */
     private static function isSame(Expr $left, Expr $right): bool
     {
         $printer = new Standard();

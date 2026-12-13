@@ -27,6 +27,9 @@ final class StreamJsonRun extends JsonLinesRun
         $this->readUntil(StreamJsonEventType::ControlResponse);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function send(string $prompt): void
     {

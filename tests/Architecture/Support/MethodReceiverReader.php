@@ -119,6 +119,9 @@ final readonly class MethodReceiverReader
         return false;
     }
 
+    /**
+     * @return bool
+     */
     public function isSameClass(string $class): bool
     {
         return in_array(strtolower($class), ['self', 'static', strtolower($this->type)], true);
@@ -148,6 +151,9 @@ final readonly class MethodReceiverReader
         return $value instanceof Expr ? $this->valueOf($value) : $expression;
     }
 
+    /**
+     * @return Receiver
+     */
     public function receiverOf(Expr $expression): Receiver
     {
         return match (true) {
@@ -164,16 +170,25 @@ final readonly class MethodReceiverReader
         };
     }
 
+    /**
+     * @return string|null
+     */
     private static function nameOf(Expr|null $variable = null): string|null
     {
         return $variable instanceof Expr\Variable && is_string($variable->name) ? $variable->name : null;
     }
 
+    /**
+     * @return Receiver
+     */
     private function selfReceiver(ReceiverOrigin $origin): Receiver
     {
         return new Receiver($origin, $this->type);
     }
 
+    /**
+     * @return Receiver
+     */
     private function receiverOfVariable(Expr\Variable $variable): Receiver
     {
         $name = self::nameOf($variable);
@@ -216,6 +231,9 @@ final readonly class MethodReceiverReader
         };
     }
 
+    /**
+     * @return bool
+     */
     private function isBuiltOnQuery(Expr $value): bool
     {
         while ($value instanceof Expr\MethodCall || $value instanceof Expr\NullsafeMethodCall) {
@@ -246,6 +264,9 @@ final readonly class MethodReceiverReader
         return $last;
     }
 
+    /**
+     * @return Receiver
+     */
     private function receiverOfNew(Expr\New_ $made): Receiver
     {
         if (! $made->class instanceof Node\Name) {
@@ -259,6 +280,9 @@ final readonly class MethodReceiverReader
             : new Receiver(ReceiverOrigin::DifferentClass, $class);
     }
 
+    /**
+     * @return Receiver
+     */
     private function receiverOfProperty(Expr $owner): Receiver
     {
         $isDeclaredProperty = $this->receiverOf($owner)->origin === ReceiverOrigin::Itself;
@@ -266,6 +290,9 @@ final readonly class MethodReceiverReader
         return $isDeclaredProperty ? new Receiver(ReceiverOrigin::Property) : Receiver::unknown();
     }
 
+    /**
+     * @return Receiver
+     */
     private function receiverOfCall(Expr\MethodCall|Expr\NullsafeMethodCall $call): Receiver
     {
         $receiver = $this->receiverOf($call->var);
@@ -286,6 +313,9 @@ final readonly class MethodReceiverReader
         };
     }
 
+    /**
+     * @return Receiver
+     */
     private function receiverOfStaticCall(Expr\StaticCall $call): Receiver
     {
         if (! $call->class instanceof Node\Name || ! $call->name instanceof Node\Identifier) {

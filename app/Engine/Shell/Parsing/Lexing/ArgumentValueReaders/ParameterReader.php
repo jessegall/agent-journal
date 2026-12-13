@@ -20,6 +20,9 @@ final readonly class ParameterReader implements ArgumentValueReader
 
     private const string SPECIAL = '0123456789@*#?$!-';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function reads(LexingCursor $cursor): bool
     {
@@ -29,6 +32,9 @@ final readonly class ParameterReader implements ArgumentValueReader
         return $cursor->peek() === '$' && $startsParameter;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function read(LexingCursor $cursor): ArgumentValue
     {

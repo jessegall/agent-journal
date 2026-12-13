@@ -69,6 +69,9 @@ final readonly class VariadicIdParameter
         };
     }
 
+    /**
+     * @return bool
+     */
     private static function isFault(Param $parameter): bool
     {
         if (! self::isIdList($parameter)) {
@@ -84,6 +87,9 @@ final readonly class VariadicIdParameter
         return in_array($type, self::LIST_TYPES, true);
     }
 
+    /**
+     * @return bool
+     */
     private static function isIdList(Param $parameter): bool
     {
         $name = self::nameOf($parameter);
@@ -91,6 +97,9 @@ final readonly class VariadicIdParameter
         return $name === 'ids' || str_ends_with($name, 'Ids');
     }
 
+    /**
+     * @return string
+     */
     private static function nameOfType(Node $type): string
     {
         return $type instanceof Node\Identifier || $type instanceof Node\Name ? $type->toString() : '';

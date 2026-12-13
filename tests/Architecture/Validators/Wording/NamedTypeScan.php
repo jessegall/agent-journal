@@ -24,12 +24,18 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class NamedTypeScan extends CodeValidator
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'named-types-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -48,6 +54,9 @@ final readonly class NamedTypeScan extends CodeValidator
         return $found;
     }
 
+    /**
+     * @return bool
+     */
     private static function namesAType(Node $node): bool
     {
         return $node instanceof Param || $node instanceof Property || $node instanceof StaticCall;

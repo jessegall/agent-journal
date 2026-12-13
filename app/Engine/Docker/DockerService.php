@@ -28,6 +28,9 @@ final readonly class DockerService implements Contracts\DockerService
 
     public function __construct(private DockerClient $client) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function buildImage(DockerImage $image): void
     {
@@ -38,12 +41,18 @@ final readonly class DockerService implements Contracts\DockerService
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function hasImage(string $name): bool
     {
         return $this->client->hasImage($name);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function startContainer(ContainerStart $start): Container
     {
@@ -59,60 +68,90 @@ final readonly class DockerService implements Contracts\DockerService
         return $container;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function inspectNamed(string $name): ContainerInspection|null
     {
         return $this->client->findContainer($name);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function startCreated(string $containerId): void
     {
         $this->client->startContainer($containerId);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function isRunning(string $containerId): bool
     {
         return $this->client->inspectContainer($containerId)->isRunning();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function stopContainer(string $containerId, int $graceSeconds): void
     {
         $this->client->stopContainer($containerId, $graceSeconds);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function killContainer(string $containerId): void
     {
         $this->client->killContainer($containerId);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function outputOf(string $containerId): string
     {
         return $this->client->containerLogs($containerId);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function containers(): array
     {
         return $this->client->listContainers();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function recentLogsOf(string $containerId, int $lineLimit): string
     {
         return $this->client->recentLogs($containerId, $lineLimit);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function waitForExit(string $containerId, int $seconds): int
     {
         return $this->client->waitForContainer($containerId, $seconds);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function exitCodeOf(string $containerId): int|null
     {
@@ -125,6 +164,9 @@ final readonly class DockerService implements Contracts\DockerService
         return $state->exitCode;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function createExec(string $containerId, ExecStart $start): string
     {
@@ -142,18 +184,27 @@ final readonly class DockerService implements Contracts\DockerService
         return $this->client->attachExec($execId);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function runDetachedExec(string $execId): void
     {
         $this->client->startDetachedExec($execId);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function execState(string $execId): ExecState
     {
         return $this->client->inspectExec($execId);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function removeContainer(string $containerId): void
     {
@@ -186,12 +237,18 @@ final readonly class DockerService implements Contracts\DockerService
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function containerUsage(string $containerId): ContainerUsageData
     {
         return $this->client->containerUsage($containerId);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function machineCapacity(): MachineCapacityData
     {

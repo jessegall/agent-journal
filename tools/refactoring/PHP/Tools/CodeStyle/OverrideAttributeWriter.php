@@ -21,8 +21,12 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class OverrideAttributeWriter extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {

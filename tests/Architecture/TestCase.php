@@ -30,10 +30,6 @@ abstract class TestCase extends Testing\TestCase
         return $app;
     }
 
-    /**
-     * Walks every file of the project once for every architecture rule, the first time this process prepares an
-     * architecture test, so no single rule pays for the walk.
-     */
     #[Override]
     protected function setUp(): void
     {

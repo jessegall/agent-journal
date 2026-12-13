@@ -49,12 +49,18 @@ final readonly class PageReadScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'page-read-refusal-header-eager-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -81,6 +87,9 @@ final readonly class PageReadScan extends CodeValidator
         return $lines;
     }
 
+    /**
+     * @return bool
+     */
     private static function isHeaderOrRefusalRead(MethodCall $call): bool
     {
         if (! $call->name instanceof Identifier || $call->isFirstClassCallable()) {
@@ -133,6 +142,9 @@ final readonly class PageReadScan extends CodeValidator
         return $lines;
     }
 
+    /**
+     * @return bool
+     */
     private static function isRefusalKey(Node|null $key, int $depth): bool
     {
         if ($depth > self::ALIAS_DEPTH) {
@@ -147,6 +159,9 @@ final readonly class PageReadScan extends CodeValidator
         };
     }
 
+    /**
+     * @return bool
+     */
     private static function isRefusalConstant(ClassConstFetch $fetch, int $depth): bool
     {
         if (! $fetch->class instanceof Name || ! $fetch->name instanceof Identifier) {
@@ -164,6 +179,9 @@ final readonly class PageReadScan extends CodeValidator
         return $class instanceof Class_ && self::isRefusalKeyConstant($class, $name, $depth);
     }
 
+    /**
+     * @return bool
+     */
     private static function isRefusalKeyConstant(Class_ $class, string $name, int $depth): bool
     {
         foreach ($class->getConstants() as $declaration) {
@@ -177,6 +195,9 @@ final readonly class PageReadScan extends CodeValidator
         return false;
     }
 
+    /**
+     * @return bool
+     */
     private static function isRefusalVariable(Variable $variable, int $depth): bool
     {
         $function = self::enclosing($variable, ClassMethod::class)

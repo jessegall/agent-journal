@@ -17,12 +17,18 @@ use PhpOption\Some;
  */
 final readonly class CachedReflectorFactory implements ReflectorFactory, TypeReflector
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function of(string|object $type): Contracts\Reflector
     {
         return $this->make($type);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function make(string|object $type): Reflector
     {
@@ -33,24 +39,36 @@ final readonly class CachedReflectorFactory implements ReflectorFactory, TypeRef
         return $this->makeForClass($type);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function closureSignature(Closure $closure): ReflectedClosure
     {
         return Reflector::closureSignature($closure);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function isSubclassOf(string|object $subject, string $type): bool
     {
         return $this->found($subject)->filter(fn (Reflector $found) => $found->isSubclassOf($type))->isDefined();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function find(string $name): Option
     {
         return Reflector::find($name);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function is(string|object $subject, string $type): bool
     {

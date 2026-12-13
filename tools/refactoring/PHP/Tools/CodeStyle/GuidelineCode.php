@@ -22,6 +22,9 @@ final class GuidelineCode extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -30,6 +33,9 @@ final class GuidelineCode extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function fillBlocks(CodebaseTree $tree): void
     {
         $root = base_path();

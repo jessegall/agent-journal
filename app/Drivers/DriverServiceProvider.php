@@ -32,6 +32,9 @@ final class DriverServiceProvider extends ServiceProvider
         Codex\CodexAccountProvider::class,
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function register(): void
     {

@@ -45,9 +45,6 @@ final class BackupCodeChallengePage extends SetupStepPageLayout
         get => route('login.code');
     }
 
-    /**
-     * The challenge under the app's sign-in pages.
-     */
     #[Override]
     public function component(): string
     {

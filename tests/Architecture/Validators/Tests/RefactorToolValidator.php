@@ -53,18 +53,27 @@ final readonly class RefactorToolValidator extends CodeValidator
 
     public function __construct(private string $root = '') {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'refactor-tools:5';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
         return [$this->rootOf().'/tools/refactoring'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -87,6 +96,9 @@ final readonly class RefactorToolValidator extends CodeValidator
         return [];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -180,6 +192,9 @@ final readonly class RefactorToolValidator extends CodeValidator
         return ! $statement instanceof ClassMethod || $statement->name->toString() !== 'tests';
     }
 
+    /**
+     * @return bool
+     */
     private static function isRunnerUse(Node $node): bool
     {
         if ($node instanceof New_ && $node->class instanceof Name) {
@@ -190,6 +205,9 @@ final readonly class RefactorToolValidator extends CodeValidator
             && in_array($node->name->toString(), self::RUNNER_CALLS, true);
     }
 
+    /**
+     * @return string
+     */
     private function rootOf(): string
     {
         return $this->root === '' ? base_path() : $this->root;

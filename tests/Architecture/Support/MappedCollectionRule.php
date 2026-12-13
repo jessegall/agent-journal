@@ -37,6 +37,9 @@ final class MappedCollectionRule
         return $locations;
     }
 
+    /**
+     * @return bool
+     */
     private static function fillsCollection(string $finding): bool
     {
         [$class, $slot] = explode('|', $finding, 3);
@@ -71,6 +74,9 @@ final class MappedCollectionRule
         return array_values($named)[0] ?? null;
     }
 
+    /**
+     * @return string
+     */
     private static function locationOf(string $finding): string
     {
         return explode('|', $finding, 3)[2];

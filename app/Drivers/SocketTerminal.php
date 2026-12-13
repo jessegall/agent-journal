@@ -32,6 +32,9 @@ final readonly class SocketTerminal implements TerminalConnection
         fwrite($this->socket->stream(), $text);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function readScreen(float $seconds): Option
     {

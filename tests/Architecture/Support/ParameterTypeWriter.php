@@ -63,6 +63,9 @@ final class ParameterTypeWriter
         return substr($comment, 0, $offset).$lines.substr($comment, $offset);
     }
 
+    /**
+     * @return string
+     */
     private static function lineOf(string $name, string $type): string
     {
         return "     * @param  {$type}  \${$name}\n";

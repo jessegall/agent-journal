@@ -28,16 +28,23 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class WritesOutsideHandlersValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     private const string STORE_WRITE = '/^(create|update|delete|add|remove|record)/';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'writes-outside-handlers:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -60,6 +67,9 @@ final readonly class WritesOutsideHandlersValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

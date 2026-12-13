@@ -38,12 +38,18 @@ final readonly class ThrowOnlyGuardScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'throw-only-guards-2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -81,6 +87,9 @@ final readonly class ThrowOnlyGuardScan extends CodeValidator
         return array_all($statements, fn (Stmt $statement) => self::isThrowOnly($statement));
     }
 
+    /**
+     * @return bool
+     */
     private static function isThrowOnly(Stmt $statement): bool
     {
         return match (true) {
@@ -100,6 +109,9 @@ final readonly class ThrowOnlyGuardScan extends CodeValidator
         return $expression instanceof Assign && $expression->var instanceof Variable && $expression->var->name !== 'this';
     }
 
+    /**
+     * @return bool
+     */
     private static function hasThrowOnlyBranches(If_ $branch): bool
     {
         $arms = [$branch->stmts, ...array_map(fn (Node $arm) => $arm->stmts, $branch->elseifs)];

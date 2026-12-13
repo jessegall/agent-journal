@@ -14,6 +14,9 @@ final readonly class ProjectRootList
      */
     private function __construct(public array $namespaces) {}
 
+    /**
+     * @return self
+     */
     public static function fromComposer(string $composerPath): self
     {
         $composer = json_decode((string) file_get_contents($composerPath), true, flags: JSON_THROW_ON_ERROR);
@@ -46,6 +49,9 @@ final readonly class ProjectRootList
         return false;
     }
 
+    /**
+     * @return string
+     */
     public static function withoutLeadingBackslash(string $value): string
     {
         return str_starts_with($value, '\\') ? substr($value, 1) : $value;

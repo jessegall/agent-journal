@@ -55,6 +55,7 @@ final class AgentsRootState extends ActorState
     }
 
     // ----------[ Hooks ]----------
+
     /**
      * Starts each turn with no stop asked for, and gives an agent back from another program what it missed in the chat.
      *
@@ -93,6 +94,7 @@ final class AgentsRootState extends ActorState
     }
 
     // ----------[ Events ]----------
+
     /**
      * Keeps that someone asked the actor's turn to stop.
      *

@@ -102,31 +102,41 @@ final class LocalProjectSetupPage extends SetupStepPageLayout
         return 'setups/LocalProject';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function title(): string
     {
         return 'Local project';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function line(): string
     {
         return 'Runs on your machine. Nothing is copied.';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function back(): Option
     {
         return $this->stageBefore();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function isWide(): bool
     {
         return true;
     }
-
-    // ----------[ Internals ]----------
 
     /**
      * The project the setup is connecting.

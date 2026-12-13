@@ -79,15 +79,24 @@ final class RecordedProgram implements ProgramLauncher
         return new RecordedConnection($entries);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function agentContainerStartedAt(string $actorId): Option
     {
         return None::create();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function stopAgentContainer(string $actorId): void {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function startTerminal(ProgramStartOptions $start): TerminalConnection
     {

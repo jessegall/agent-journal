@@ -25,6 +25,9 @@ final class StackWalkTest extends TestDomainTestCase
 {
     private Actor $someone;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -134,6 +137,9 @@ final class StackWalkTest extends TestDomainTestCase
         $this->assertSame($stack, $this->stackTypes());
     }
 
+    /**
+     * @return HookResponse
+     */
     private function listen(string $event, string $toolName = ''): HookResponse
     {
         $call = new HookCall($event, $toolName, None::create(), [], ToolType::Other, None::create());
@@ -141,6 +147,9 @@ final class StackWalkTest extends TestDomainTestCase
         return $this->dispatch(new ListenHookCommand($this->someone->getKey(), $call));
     }
 
+    /**
+     * @return void
+     */
     private function pushCollectionValidate(): void
     {
         $this->listen('SessionStart');

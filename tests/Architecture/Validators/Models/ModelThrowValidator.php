@@ -22,20 +22,30 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ModelThrowValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'model-throws:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
         return array_merge([], ...array_map(self::throwFaultsOf(...), ModelClassReader::in($file)));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -98,6 +108,9 @@ final readonly class ModelThrowValidator extends CodeValidator
                 $this->assertStringContainsString(self::FIXTURE.':20', $this->validateOutput(self::FIXTURE));
             }
 
+            /**
+             * @return string
+             */
             private function validateOutput(string ...$paths): string
             {
                 return self::validatorFaults(ModelThrowValidator::class, ...$paths);

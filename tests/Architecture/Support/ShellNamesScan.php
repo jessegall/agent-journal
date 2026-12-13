@@ -17,6 +17,9 @@ final readonly class ShellNamesScan implements FileScan
 {
     public function __construct(private string $root) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
@@ -25,6 +28,9 @@ final readonly class ShellNamesScan implements FileScan
         return 'shell-names-'.sha1($version);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {

@@ -20,6 +20,9 @@ final class WalkTimer
      */
     private static array $counts = [];
 
+    /**
+     * @return void
+     */
     public static function add(string $segment, float $started): void
     {
         self::$seconds[$segment] = (self::$seconds[$segment] ?? 0.0) + microtime(true) - $started;

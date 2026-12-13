@@ -27,9 +27,6 @@ final class ReadySetupPage extends SetupStepPageLayout
         get => route('setups.update', SetupRegistry::WELCOME);
     }
 
-    /**
-     * The step under the domain's setup pages.
-     */
     #[Override]
     public function component(): string
     {

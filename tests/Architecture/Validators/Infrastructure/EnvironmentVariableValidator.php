@@ -85,11 +85,6 @@ final readonly class EnvironmentVariableValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * Every variable the setup writes (.env.example) is read by something: the journal's config,
-     * compose.yaml, the frontend or a script. A variable written and read by nothing, such as the address
-     * a session container reaches the journal at once the host stopped reading it, fails here.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

@@ -32,6 +32,9 @@ final class CopyingFactoryRule
         return $locations;
     }
 
+    /**
+     * @return bool
+     */
     private static function isValue(string $finding): bool
     {
         $class = explode('|', $finding, 2)[0];
@@ -39,6 +42,9 @@ final class CopyingFactoryRule
         return Reflector::isExistingClass($class) && Reflector::isStrictSubtype($class, BaseData::class);
     }
 
+    /**
+     * @return string
+     */
     private static function locationOf(string $finding): string
     {
         return explode('|', $finding, 2)[1];

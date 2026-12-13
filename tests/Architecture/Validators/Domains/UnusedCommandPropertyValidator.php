@@ -34,6 +34,7 @@ use Tools\Refactoring\PHP\Tools\Domains\UnusedCommandPropertyRemover;
  */
 final readonly class UnusedCommandPropertyValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     public const string ACTOR_INTERFACE = 'AuthenticatedCommand';
@@ -47,12 +48,18 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
 
     public const string ACTOR_PROPERTY = 'authenticatedActorId';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'unused-command-property:2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -71,6 +78,9 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
         return self::findingsOf(array_merge([], ...array_values($facts)));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -78,6 +88,9 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
             .'handler uses the actor. Fix them all with php tools/refactor unused-command-properties --apply';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

@@ -20,7 +20,6 @@ use Domain\Rules\Models\Rule;
 #[State(Actor::class, 'rules.root', isRoot: true)]
 final class RulesRootState extends ActorState
 {
-    // ----------[ Hooks ]----------
     /**
      * One context line per rule that holds, oldest first.
      *

@@ -46,6 +46,9 @@ final readonly class NameVocabulary
         );
     }
 
+    /**
+     * @return void
+     */
     public function writeTo(string $path): void
     {
         if (! is_dir(dirname($path))) {

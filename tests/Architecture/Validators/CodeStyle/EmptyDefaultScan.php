@@ -28,12 +28,18 @@ final readonly class EmptyDefaultScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'empty-defaults-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -53,6 +59,9 @@ final readonly class EmptyDefaultScan extends CodeValidator
         return $findings;
     }
 
+    /**
+     * @return bool
+     */
     private static function isEmptyDefault(Expr $expression): bool
     {
         return match (true) {
@@ -67,6 +76,9 @@ final readonly class EmptyDefaultScan extends CodeValidator
         };
     }
 
+    /**
+     * @return bool
+     */
     private static function isEmptyFactory(Expr\StaticCall $call): bool
     {
         return $call->class instanceof Name && $call->name instanceof Identifier
@@ -74,6 +86,9 @@ final readonly class EmptyDefaultScan extends CodeValidator
                 || (in_array($call->class->getLast(), ['None', 'Optional'], true) && $call->name->toString() === 'create'));
     }
 
+    /**
+     * @return bool
+     */
     private static function readsExternalInput(Expr $expression, int $depth = 0): bool
     {
         if ($depth > 4) {
@@ -91,6 +106,9 @@ final readonly class EmptyDefaultScan extends CodeValidator
         };
     }
 
+    /**
+     * @return bool
+     */
     private static function readsRequest(Expr\MethodCall $call): bool
     {
         if (! $call->name instanceof Identifier || ! in_array($call->name->toString(), self::REQUEST_READS, true)) {
@@ -107,6 +125,9 @@ final readonly class EmptyDefaultScan extends CodeValidator
         return array_any($types, fn (string $type) => ParsedFile::matchesType($type, Request::class));
     }
 
+    /**
+     * @return bool
+     */
     private static function readsAssignedInput(Expr\Variable $variable, int $depth): bool
     {
         $scope = DeclaredTypeReader::enclosing($variable, FunctionLike::class);
@@ -127,6 +148,9 @@ final readonly class EmptyDefaultScan extends CodeValidator
         return count($matches) === 1 && self::readsExternalInput($matches[0]->expr, $depth + 1);
     }
 
+    /**
+     * @return bool
+     */
     private static function assignsBefore(Expr\Assign $assignment, Expr\Variable $variable, FunctionLike $scope): bool
     {
         return $assignment->var instanceof Expr\Variable

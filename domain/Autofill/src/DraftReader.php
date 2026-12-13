@@ -16,12 +16,18 @@ use PhpOption\Option;
  */
 final readonly class DraftReader implements DialogDraftReader
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function find(Actor $actor, string $id): Option
     {
         return Draft::query()->ownedBy($actor->getKey())->whereKey($id)->option()->map(self::dialogDraftOf(...));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function address(): string
     {

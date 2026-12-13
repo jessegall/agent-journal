@@ -33,6 +33,9 @@ abstract class RulesPageLayout extends ListPageLayout
         return 'Rules';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function query(): ListQuery
     {
@@ -81,6 +84,9 @@ abstract class RulesPageLayout extends ListPageLayout
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function listHref(): string
     {

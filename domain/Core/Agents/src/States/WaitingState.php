@@ -65,6 +65,9 @@ final class WaitingState extends ActorState
      */
     public bool $isDone = false;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function isFinished(): bool
     {
@@ -72,6 +75,7 @@ final class WaitingState extends ActorState
     }
 
     // ----------[ Lifecycle ]----------
+
     /**
      * @return iterable<AgentWaitEnded>
      */

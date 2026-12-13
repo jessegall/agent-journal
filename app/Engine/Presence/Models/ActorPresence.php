@@ -110,6 +110,9 @@ final class ActorPresence extends RootModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): ActorPresenceResource
     {

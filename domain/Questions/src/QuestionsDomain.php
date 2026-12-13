@@ -28,8 +28,6 @@ use Override;
  */
 final readonly class QuestionsDomain implements Domain, RecordCardProvider
 {
-    // ----------[ Registration ]----------
-
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
@@ -110,9 +108,6 @@ final readonly class QuestionsDomain implements Domain, RecordCardProvider
         return [];
     }
 
-    /**
-     * The domain's pages in the side navigation.
-     */
     #[Override]
     public function navigation(): Navigation
     {

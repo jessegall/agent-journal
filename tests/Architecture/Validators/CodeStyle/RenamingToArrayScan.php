@@ -26,14 +26,21 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class RenamingToArrayScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'renaming-to-array-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -54,6 +61,9 @@ final readonly class RenamingToArrayScan extends CodeValidator
         return $findings;
     }
 
+    /**
+     * @return bool
+     */
     private static function isOnlyRenaming(ClassMethod $method): bool
     {
         $statements = $method->stmts ?? [];

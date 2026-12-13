@@ -28,14 +28,21 @@ use Tests\Support\ScanCache\ParsedFile;
 /** @extends CodeValidator<int> */
 final readonly class NullableOptionScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return self::class;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -61,6 +68,9 @@ final readonly class NullableOptionScan extends CodeValidator
         return $findings;
     }
 
+    /**
+     * @return bool
+     */
     private static function makesOption(Expr $condition, Expr|null $selected = null, Expr|null $other = null): bool
     {
         if (self::isNone($selected)) {
@@ -70,11 +80,17 @@ final readonly class NullableOptionScan extends CodeValidator
         return self::isNone($other) && self::hasCheckedValue($condition, $selected, false);
     }
 
+    /**
+     * @return bool
+     */
     private static function isNone(Expr|null $expression = null): bool
     {
         return $expression instanceof StaticCall && self::callsFactory($expression, None::class);
     }
 
+    /**
+     * @return bool
+     */
     private static function hasCheckedValue(Expr $condition, Expr|null $expression, bool $isNull): bool
     {
         if (! self::isSome($expression)) {
@@ -99,6 +115,9 @@ final readonly class NullableOptionScan extends CodeValidator
             && count($expression->getArgs()) === 1;
     }
 
+    /**
+     * @return bool
+     */
     private static function callsFactory(StaticCall $expression, string $class): bool
     {
         return $expression->class instanceof Name && $expression->class->toString() === $class
@@ -106,6 +125,9 @@ final readonly class NullableOptionScan extends CodeValidator
             && ! $expression->isFirstClassCallable();
     }
 
+    /**
+     * @return bool
+     */
     private static function validatesNull(Expr $condition, string $value, bool $isNull): bool
     {
         if (($isNull && $condition instanceof BinaryOp\BooleanOr)
@@ -123,6 +145,9 @@ final readonly class NullableOptionScan extends CodeValidator
         return false;
     }
 
+    /**
+     * @return bool
+     */
     private static function isNull(Expr $expression): bool
     {
         return $expression instanceof ConstFetch && $expression->name->toLowerString() === 'null';
@@ -136,6 +161,9 @@ final readonly class NullableOptionScan extends CodeValidator
         return count($statements) === 1 && $statement instanceof Return_ ? $statement->expr : null;
     }
 
+    /**
+     * @return Expr|null
+     */
     private static function otherwise(If_ $choice): Expr|null
     {
         if ($choice->elseifs !== []) {

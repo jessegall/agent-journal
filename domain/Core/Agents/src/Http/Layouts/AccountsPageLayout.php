@@ -54,6 +54,9 @@ abstract class AccountsPageLayout extends ListPageLayout
         return 'Accounts';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function query(): ListQuery
     {
@@ -103,6 +106,9 @@ abstract class AccountsPageLayout extends ListPageLayout
         return AddAccountDialogData::headerActions();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function listHref(): string
     {

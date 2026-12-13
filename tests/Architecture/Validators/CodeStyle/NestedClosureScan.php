@@ -36,14 +36,21 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\ClosureNamer;
  */
 final readonly class NestedClosureScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'nested-closures-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -104,6 +111,9 @@ final readonly class NestedClosureScan extends CodeValidator
             && array_any($node->getArgs(), fn (Node\Arg $argument) => self::isClosure($argument->value));
     }
 
+    /**
+     * @return bool
+     */
     private static function isClosure(Node $node): bool
     {
         return $node instanceof Closure || $node instanceof ArrowFunction;

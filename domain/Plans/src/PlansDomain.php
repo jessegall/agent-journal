@@ -35,8 +35,6 @@ use Override;
  */
 final readonly class PlansDomain implements Domain
 {
-    // ----------[ Registration ]----------
-
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
@@ -131,9 +129,6 @@ final readonly class PlansDomain implements Domain
         return [];
     }
 
-    /**
-     * The domain's pages in the side navigation.
-     */
     #[Override]
     public function navigation(): Navigation
     {

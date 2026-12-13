@@ -41,6 +41,7 @@ use Override;
 #[Table('record_links')]
 final class Link extends RootModel
 {
+
     // ----------[ Constructors ]----------
 
     /**
@@ -68,6 +69,9 @@ final class Link extends RootModel
 
     // ----------[ Mutations ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function delete(): bool
     {
@@ -80,6 +84,9 @@ final class Link extends RootModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): LinkResource
     {

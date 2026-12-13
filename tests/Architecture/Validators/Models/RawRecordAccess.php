@@ -59,12 +59,18 @@ final readonly class RawRecordAccess extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'raw-row-access-5';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -104,6 +110,9 @@ final readonly class RawRecordAccess extends CodeValidator
         return $violations;
     }
 
+    /**
+     * @return bool
+     */
     private function isRecordQuery(StaticCall $call, Identifier $name): bool
     {
         if (! $call->class instanceof Name || $call->class->toString() !== self::DB) {
@@ -141,6 +150,9 @@ final readonly class RawRecordAccess extends CodeValidator
         return $sql instanceof String_ && self::regexMatch('/^\\s*(ALTER|CREATE|DROP) /i', $sql->value) === 1;
     }
 
+    /**
+     * @return Violation
+     */
     private function violation(ParsedFile $file, MethodCall|StaticCall $call, string $recordAccessExpression): Violation
     {
         return new Violation(

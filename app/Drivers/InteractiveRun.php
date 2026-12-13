@@ -66,6 +66,9 @@ abstract class InteractiveRun implements RunningDriver
         $this->terminal = None::create();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final public function send(string $prompt): void
     {
@@ -86,6 +89,9 @@ abstract class InteractiveRun implements RunningDriver
         $this->isBusy = false;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final public function stop(): void
     {

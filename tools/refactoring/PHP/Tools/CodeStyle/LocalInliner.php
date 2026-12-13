@@ -24,8 +24,12 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class LocalInliner extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {

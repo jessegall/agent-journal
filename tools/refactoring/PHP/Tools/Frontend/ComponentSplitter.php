@@ -37,6 +37,9 @@ final class ComponentSplitter extends RefactorTool implements ArgumentReceiver
         private readonly array $paths,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function fromArguments(array $arguments): static
     {
@@ -51,6 +54,9 @@ final class ComponentSplitter extends RefactorTool implements ArgumentReceiver
         return new self($arguments[0] ?? '', $arguments[1] ?? '', $paths);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -59,6 +65,9 @@ final class ComponentSplitter extends RefactorTool implements ArgumentReceiver
         ];
     }
 
+    /**
+     * @return void
+     */
     private function replaceUses(CodebaseTree $tree): void
     {
         $files = VueTree::of($tree);
@@ -72,6 +81,9 @@ final class ComponentSplitter extends RefactorTool implements ArgumentReceiver
         }
     }
 
+    /**
+     * @return void
+     */
     private function replaceUsesIn(VueFile $file, VueTree $files): void
     {
         $edits = [];
@@ -138,6 +150,9 @@ final class ComponentSplitter extends RefactorTool implements ArgumentReceiver
 
     // ----------[ Tests ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function tests(): RefactorToolTestCase
     {

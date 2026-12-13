@@ -18,9 +18,6 @@ final readonly class SocketConnection implements ProgramConnection
 {
     public function __construct(private ProgramSocket $socket) {}
 
-    /**
-     * Writes a line to the program.
-     */
     #[Override]
     public function write(string $line): void
     {
@@ -45,9 +42,6 @@ final readonly class SocketConnection implements ProgramConnection
         stream_socket_shutdown($this->socket->stream(), STREAM_SHUT_WR);
     }
 
-    /**
-     * Closes the connection and ends the program's container.
-     */
     #[Override]
     public function close(): void
     {

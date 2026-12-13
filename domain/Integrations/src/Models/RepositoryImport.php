@@ -143,6 +143,9 @@ final class RepositoryImport extends RootModel implements NumberedRecord
         return CreateProjectData::from(['name' => $name, 'folder' => $this->folder]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): RepositoryImportResource
     {

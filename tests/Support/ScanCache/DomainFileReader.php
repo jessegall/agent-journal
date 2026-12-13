@@ -182,6 +182,9 @@ final class DomainFileReader
         return array_values(array_filter($files, self::isGeneratedPhp(...)));
     }
 
+    /**
+     * @return bool
+     */
     private static function isGeneratedPhp(string $file): bool
     {
         return pathinfo($file, PATHINFO_EXTENSION) === 'php' && str_contains($file, '/Models/Concerns/Api/');

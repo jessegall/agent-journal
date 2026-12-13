@@ -33,6 +33,9 @@ final class AppServerRun extends JsonLinesRun
         $this->sessionId = Some::create($threadId);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function send(string $prompt): void
     {

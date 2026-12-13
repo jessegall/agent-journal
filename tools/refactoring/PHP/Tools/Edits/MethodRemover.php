@@ -24,6 +24,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class MethodRemover extends RefactorTool implements ArgumentReceiver, FailureSkipper
 {
+
     // ----------[ Steps ]----------
 
     /**
@@ -31,6 +32,9 @@ final class MethodRemover extends RefactorTool implements ArgumentReceiver, Fail
      */
     public function __construct(private readonly array $methods) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function fromArguments(array $arguments): static
     {
@@ -52,6 +56,9 @@ final class MethodRemover extends RefactorTool implements ArgumentReceiver, Fail
         return new self($methods);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -61,6 +68,9 @@ final class MethodRemover extends RefactorTool implements ArgumentReceiver, Fail
         ];
     }
 
+    /**
+     * @return void
+     */
     private function removeMethods(CodebaseTree $tree): void
     {
         foreach ($this->methods as [$class, $method]) {
@@ -111,6 +121,9 @@ final class MethodRemover extends RefactorTool implements ArgumentReceiver, Fail
         return false;
     }
 
+    /**
+     * @return void
+     */
     private static function remove(TreeFile $file, ClassLike $declaration, string $method): void
     {
         $declaration->stmts = array_values(array_filter(

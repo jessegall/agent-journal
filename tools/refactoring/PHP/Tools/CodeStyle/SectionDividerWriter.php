@@ -8,6 +8,7 @@ use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Support\SectionDividerSyntax;
+use Tests\Architecture\Support\SectionLayout;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
@@ -17,27 +18,30 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class SectionDividerWriter extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
         return [
-            $this->rewriteDividers(...),
+            $this->layOutDividers(...),
         ];
     }
 
     /**
-     * Rewrites the dividers of every file that has one in another form.
+     * Writes each divider in its one form with its blank lines, and drops the only one of a class.
      */
-    private function rewriteDividers(CodebaseTree $tree): void
+    private function layOutDividers(CodebaseTree $tree): void
     {
-        foreach ($tree->files('//') as $file) {
+        foreach ($tree->files(['class', 'trait', 'enum', 'interface']) as $file) {
             $rewrites = self::rewritesOf(SectionDividerSyntax::dividersIn($file->statements));
+            $code = self::withLinesRewritten($file->committedCode(), $rewrites);
 
-            if ($rewrites !== []) {
-                $file->rewriteText(self::withLinesRewritten($file->committedCode(), $rewrites));
-            }
+            $file->rewriteText(SectionLayout::of($code, $file->statements)->code());
         }
     }
 
@@ -66,6 +70,7 @@ final class SectionDividerWriter extends RefactorTool
      * The code with each of the lines replaced by its divider, keeping the line's indent.
      *
      * @param  array<int, string>  $rewrites
+     * @return string
      */
     private static function withLinesRewritten(string $code, array $rewrites): string
     {
@@ -100,7 +105,16 @@ final class SectionDividerWriter extends RefactorTool
                     new ToolFixtureCase(
                         'Dividers of other forms take the one form; a name of many words is left.',
                         new SectionDividerWriter(),
-                        ['tests/Fixtures/RefactorTools/SectionDividers/Steps.php'],
+                        [
+                            'tests/Fixtures/RefactorTools/SectionDividers/Steps.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
+                        'The only divider of a class goes, and every other one gets a blank line above and below it.',
+                        new SectionDividerWriter(),
+                        [
+                            'tests/Fixtures/RefactorTools/SectionDividers/Alone.php',
+                        ],
                     ),
                 ];
             }

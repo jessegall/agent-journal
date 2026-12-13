@@ -56,6 +56,9 @@ final class User extends Auth\User implements Actor, EventRaiser
         'two_factor_recovery_codes',
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function casts(): array
     {
@@ -103,12 +106,18 @@ final class User extends Auth\User implements Actor, EventRaiser
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function name(): string
     {
         return $this->name;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function getKey(): string
     {

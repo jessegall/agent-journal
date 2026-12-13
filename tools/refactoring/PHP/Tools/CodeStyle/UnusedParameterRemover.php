@@ -32,6 +32,7 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class UnusedParameterRemover extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
     /**
@@ -42,6 +43,9 @@ final class UnusedParameterRemover extends RefactorTool
         'makeApi',
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {

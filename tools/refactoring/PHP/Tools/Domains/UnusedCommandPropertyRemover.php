@@ -24,10 +24,14 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class UnusedCommandPropertyRemover extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
     private const string ACTOR_INTERFACE = 'App\Engine\Bus\Contracts\AuthenticatedCommand';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {

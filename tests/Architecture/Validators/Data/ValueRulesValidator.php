@@ -22,6 +22,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ValueRulesValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     #[Override]
@@ -61,9 +62,6 @@ final readonly class ValueRulesValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * A Data, Dto or Resource checks its fields with validation attributes; a rule no attribute says yet gets a new one.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

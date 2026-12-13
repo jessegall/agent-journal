@@ -27,12 +27,18 @@ final readonly class LiteralNode extends OperandNode
         return new self(json_decode($token->text, true), $position);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function valueIn(ScriptEvaluation $evaluation): mixed
     {
         return $this->value;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function validate(ScriptValidator $validator): void {}
 }

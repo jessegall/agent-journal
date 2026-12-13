@@ -24,9 +24,6 @@ use Override;
  */
 abstract class DocumentsPageLayout extends ListPageLayout
 {
-    /**
-     * The heading of the documents page.
-     */
     #[Override]
     final protected function title(): string
     {
@@ -39,9 +36,6 @@ abstract class DocumentsPageLayout extends ListPageLayout
         return new ListQuery(Document::query()->newestNumberFirst());
     }
 
-    /**
-     * The notice shown while there are no documents.
-     */
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {

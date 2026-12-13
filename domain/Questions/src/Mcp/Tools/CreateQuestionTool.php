@@ -24,9 +24,6 @@ final class CreateQuestionTool extends CommandTool implements LabelledTool
         return 'Asked a question';
     }
 
-    /**
-     * The arguments the tool takes.
-     */
     #[Override]
     public function schema(JsonSchema $schema): array
     {

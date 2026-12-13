@@ -13,6 +13,9 @@ use Illuminate\Support\Str;
  */
 return new class extends Migration
 {
+    /**
+     * @return void
+     */
     public function up(): void
     {
         $newest = DB::table('script_revisions')

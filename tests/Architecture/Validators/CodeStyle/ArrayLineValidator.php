@@ -21,6 +21,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\ArrayLineWriter;
  */
 final readonly class ArrayLineValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     #[Override]
@@ -29,9 +30,6 @@ final readonly class ArrayLineValidator extends CodeValidator
         return 'array-lines:2';
     }
 
-    /**
-     * The code and its tools.
-     */
     #[Override]
     public function paths(): array
     {
@@ -69,10 +67,6 @@ final readonly class ArrayLineValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * A returned array with nested ones on one line, a cramped array and a split argument that fits are found; a laid
-     * out returned array passes.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

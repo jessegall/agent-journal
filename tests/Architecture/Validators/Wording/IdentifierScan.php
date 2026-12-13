@@ -23,12 +23,18 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class IdentifierScan extends CodeValidator
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'identifiers-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -46,11 +52,17 @@ final readonly class IdentifierScan extends CodeValidator
         return array_values($names);
     }
 
+    /**
+     * @return bool
+     */
     private static function isNamed(Node $node): bool
     {
         return $node instanceof Identifier || $node instanceof Name || $node instanceof Variable;
     }
 
+    /**
+     * @return string
+     */
     private static function nameOf(Node $node): string
     {
         return match (true) {

@@ -27,6 +27,9 @@ final readonly class ComposeRestartPolicyValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
@@ -51,6 +54,9 @@ final readonly class ComposeRestartPolicyValidator extends CodeValidator
         return [base_path('compose.yaml'), base_path('compose.override.yaml')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -92,6 +98,9 @@ final readonly class ComposeRestartPolicyValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -151,6 +160,9 @@ final readonly class ComposeRestartPolicyValidator extends CodeValidator
                 $this->assertSame(['queue', 'vite'], array_values(array_map($this->nameOf(...), $without)));
             }
 
+            /**
+             * @return string
+             */
             private function nameOf(string $service): string
             {
                 return explode("\t", $service)[1];

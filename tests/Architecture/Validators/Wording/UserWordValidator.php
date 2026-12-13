@@ -51,9 +51,6 @@ final readonly class UserWordValidator extends WordLineValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * Its own tests, for what its fixtures cannot say: none written yet.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

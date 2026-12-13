@@ -22,6 +22,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ConstructorValidationValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     #[Override]
@@ -61,10 +62,6 @@ final readonly class ConstructorValidationValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * A Data, Dto or Resource never checks its fields in its constructor: each check is a validation attribute, run where
-     * the value is read.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

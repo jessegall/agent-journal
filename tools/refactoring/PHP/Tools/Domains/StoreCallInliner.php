@@ -44,6 +44,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class StoreCallInliner extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
     /**
@@ -61,6 +62,9 @@ final class StoreCallInliner extends RefactorTool
      */
     private const string BUS_PROPERTY = 'commands';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {

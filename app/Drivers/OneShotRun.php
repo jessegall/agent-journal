@@ -33,6 +33,9 @@ abstract class OneShotRun implements RunningDriver
         $this->sessionId = $start->resumedSessionId;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final public function send(string $prompt): void
     {
@@ -49,6 +52,9 @@ abstract class OneShotRun implements RunningDriver
         $connection->close();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final public function stop(): void
     {

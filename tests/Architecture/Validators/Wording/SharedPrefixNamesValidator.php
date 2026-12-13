@@ -50,18 +50,27 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'shared-prefix-names:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function codeFiles(): array
     {
         return [__DIR__.'/../Support/NameGrammar.php'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -80,6 +89,9 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -137,6 +149,9 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * @return string
+     */
     private function parameterName(Node\Param $parameter): string
     {
         $variable = $parameter->var;
@@ -184,6 +199,9 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
         return count($parameters) > 1 && array_all($parameters, $sharesIt);
     }
 
+    /**
+     * @return bool
+     */
     private function sharesWord(string $parameter, string $word): bool
     {
         return $this->leadingWord($parameter) === $word && $parameter !== $word;

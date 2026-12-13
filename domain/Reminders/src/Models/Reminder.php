@@ -70,6 +70,9 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
         'status' => ReminderStatus::Waiting->value,
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function casts(): array
     {
@@ -112,6 +115,9 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
         $this->raise(new ReminderUpdated($this->id, $this->number));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function delete(): bool
     {
@@ -124,6 +130,9 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): ReminderResource
     {

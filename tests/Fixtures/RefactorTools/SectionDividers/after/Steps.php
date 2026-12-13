@@ -6,6 +6,7 @@ namespace Tests\Fixtures\RefactorTools\SectionDividers;
 
 final class Steps
 {
+
     // ----------[ Helpers ]----------
 
     public function first(): void

@@ -51,18 +51,27 @@ final readonly class FrontendImportValidator extends CodeValidator
      */
     public function __construct(private string|null $project = null, private array|null $owners = null) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'frontend-imports-layout:2:'.hash('sha1', FrontendLayout::IMPORT);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
         return ['*.vue', '*.ts'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
@@ -72,6 +81,9 @@ final readonly class FrontendImportValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -84,6 +96,9 @@ final readonly class FrontendImportValidator extends CodeValidator
         return [['imports' => array_values(array_unique($found[2]))]];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function validate(array $facts): array
     {
@@ -100,6 +115,9 @@ final readonly class FrontendImportValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -304,6 +322,9 @@ final readonly class FrontendImportValidator extends CodeValidator
         return $matched === 1 ? self::rootOf($file, $roots).'/'.$page[0] : null;
     }
 
+    /**
+     * @return bool
+     */
     private static function isProductionSource(string $path): bool
     {
         return ! str_ends_with($path, '.test.ts') && ! str_ends_with($path, '.spec.ts')
@@ -311,6 +332,9 @@ final readonly class FrontendImportValidator extends CodeValidator
             && ! str_contains($path, '/testing/');
     }
 
+    /**
+     * @return bool
+     */
     private static function isCode(string $importer): bool
     {
         return ! str_ends_with($importer, '.test.ts');

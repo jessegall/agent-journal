@@ -49,9 +49,6 @@ final class ScriptChatStartPage extends ScriptPanelPageLayout
         return Icon::Speech;
     }
 
-    /**
-     * The address that opens the newest chat about the script, or the box that starts one.
-     */
     #[Override]
     public static function route(): string
     {

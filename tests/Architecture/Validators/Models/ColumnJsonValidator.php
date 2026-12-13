@@ -34,12 +34,18 @@ final readonly class ColumnJsonValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'column-json:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -58,6 +64,9 @@ final readonly class ColumnJsonValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -99,6 +108,9 @@ final readonly class ColumnJsonValidator extends CodeValidator
         return ModelClassReader::isModel($class) || in_array(self::CAST_CONTRACT, $contracts, true);
     }
 
+    /**
+     * @return bool
+     */
     private static function decodesAnyJson(ClassMethod $method): bool
     {
         foreach ($method->attrGroups as $group) {
@@ -153,6 +165,9 @@ final readonly class ColumnJsonValidator extends CodeValidator
         return $node instanceof FuncCall && $node->name instanceof Node\Name && $node->name->getLast() === 'hash';
     }
 
+    /**
+     * @return bool
+     */
     private static function isJsonCall(Node $node): bool
     {
         return $node instanceof FuncCall && $node->name instanceof Node\Name
@@ -203,6 +218,9 @@ final readonly class ColumnJsonValidator extends CodeValidator
                 );
             }
 
+            /**
+             * @return string
+             */
             private function validateOutput(string ...$paths): string
             {
                 return self::validatorFaults(ColumnJsonValidator::class, ...$paths);

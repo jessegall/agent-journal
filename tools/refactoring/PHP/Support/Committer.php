@@ -96,6 +96,9 @@ final readonly class Committer
         }
     }
 
+    /**
+     * @return void
+     */
     private static function write(TreeFile $file): void
     {
         if ($file->isDeleted()) {
@@ -135,6 +138,9 @@ final readonly class Committer
         }
     }
 
+    /**
+     * @return void
+     */
     private static function showDiff(TreeFile $file): void
     {
         $options = [

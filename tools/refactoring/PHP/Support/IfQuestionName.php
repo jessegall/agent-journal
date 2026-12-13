@@ -32,6 +32,9 @@ final class IfQuestionName
         ];
     }
 
+    /**
+     * @return string
+     */
     private static function suggest(Expr $condition): string
     {
         return match (true) {
@@ -45,6 +48,9 @@ final class IfQuestionName
         };
     }
 
+    /**
+     * @return string
+     */
     private static function functionName(Expr\FuncCall $call): string
     {
         $argument = $call->args[0] ?? null;
@@ -78,6 +84,9 @@ final class IfQuestionName
         };
     }
 
+    /**
+     * @return string
+     */
     private static function comparisonName(Expr\BinaryOp $condition): string
     {
         $subject = self::subject($condition->left);
@@ -110,6 +119,9 @@ final class IfQuestionName
         return '';
     }
 
+    /**
+     * @return string
+     */
     private static function subject(Expr $expression): string
     {
         return match (true) {
@@ -123,6 +135,9 @@ final class IfQuestionName
         };
     }
 
+    /**
+     * @return string
+     */
     private static function propertyName(string $property): string
     {
         if (preg_match('/^(?:is|has|can|needs|should)[A-Z]/', $property) === 1) {
@@ -132,6 +147,9 @@ final class IfQuestionName
         return 'has'.ucfirst($property);
     }
 
+    /**
+     * @return string|null
+     */
     private static function invalidNumericInput(Expr $condition): string|null
     {
         if (! $condition instanceof Expr\BinaryOp\BooleanAnd || ! $condition->left instanceof Expr\BinaryOp\NotIdentical

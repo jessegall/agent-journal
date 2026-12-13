@@ -172,6 +172,9 @@ final readonly class VueScript
         return $this->type((string) ScriptText::within($this->file->code, $match[0][1] + strlen($macro)));
     }
 
+    /**
+     * @return ScriptValue|null
+     */
     private function function(string $name): ScriptValue|null
     {
         $isFound = preg_match("/^(?:async )?function {$name}(?=\\()/m", $this->file->code, $match, PREG_OFFSET_CAPTURE) === 1;
@@ -269,6 +272,9 @@ final readonly class VueScript
         return $parameters;
     }
 
+    /**
+     * @return ScriptType
+     */
     private function type(string $written): ScriptType
     {
         return new ScriptType(trim($written), $this->file->path);

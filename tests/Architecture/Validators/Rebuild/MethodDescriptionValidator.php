@@ -18,7 +18,7 @@ use Tests\Support\ScanCache\ParsedFile;
 /**
  * Every method of the rebuilt code says in a line of its doc comment what it does or gives back. A test method and a
  * constructor need none, a method that implements a described one inherits its description, and one that implements a
- * vendor's method needs only a doc comment. Each finding is "path:line<TAB>Class::method<TAB>what it needs".
+ * vendor's method needs none either. Each finding is "path:line<TAB>Class::method<TAB>what it needs".
  *
  * @phpstan-type RebuiltDomain array{fact: 'domain', folder: string}
  * @phpstan-type Undescribed array{fact: 'undescribed', path: string, line: int, method: string}
@@ -42,12 +42,18 @@ final readonly class MethodDescriptionValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
-        return 'method-description:1';
+        return 'method-description:2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -110,6 +116,9 @@ final readonly class MethodDescriptionValidator extends CodeValidator
         return $findings;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -117,8 +126,8 @@ final readonly class MethodDescriptionValidator extends CodeValidator
     }
 
     /**
-     * What the method still needs: "description" for one of the project's own, "doc comment" for one that implements a
-     * vendor's method, which its tags alone may document; nothing when it has what it needs.
+     * What the method still needs: "description" for one of the project's own that fills in no contract; nothing when it has what
+     * it needs.
      */
     private static function needOf(ParsedFile $file, string $class, ClassMethod $method): string
     {
@@ -128,15 +137,9 @@ final readonly class MethodDescriptionValidator extends CodeValidator
 
         $name = $method->name->toString();
 
-        if (self::inheritsDescription($file, $class, $name)) {
-            return '';
-        }
+        $fillsContract = self::inheritsDescription($file, $class, $name) || self::implementsVendorMethod($file, $class, $name);
 
-        if (! self::implementsVendorMethod($file, $class, $name)) {
-            return 'description';
-        }
-
-        return $method->getDocComment() === null ? 'doc comment' : '';
+        return $fillsContract ? '' : 'description';
     }
 
     /**
@@ -227,6 +230,9 @@ final readonly class MethodDescriptionValidator extends CodeValidator
         return false;
     }
 
+    /**
+     * @return bool
+     */
     private static function isDomainClass(ClassLike $type): bool
     {
         if (! $type instanceof Class_) {
@@ -246,6 +252,9 @@ final readonly class MethodDescriptionValidator extends CodeValidator
         return (str_ends_with($folder, '/src') ? dirname($folder) : $folder).'/';
     }
 
+    /**
+     * @return string
+     */
     private static function relativeOf(string $path): string
     {
         return ltrim(substr($path, strlen(base_path())), '/');
@@ -269,12 +278,11 @@ final readonly class MethodDescriptionValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a rebuilt domain\'s own method needs a description, a vendor\'s only a doc comment, and a contract\'s is inherited',
+                        'a rebuilt domain\'s own method needs a description, and one that fills in a contract needs none',
                         ['tests/Fixtures/MethodDescriptions'],
                         [
                             "tests/Fixtures/MethodDescriptions/Shelf.php:30\tShelf::label\tdescription",
                             "tests/Fixtures/MethodDescriptions/Shelf.php:38\tShelf::books\tdescription",
-                            "tests/Fixtures/MethodDescriptions/Shelf.php:45\tShelf::jsonSerialize\tdoc comment",
                         ],
                     ),
                 ];

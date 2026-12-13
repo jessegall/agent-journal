@@ -100,6 +100,9 @@ final class EngineServiceProvider extends ServiceProvider
         ],
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function register(): void
     {

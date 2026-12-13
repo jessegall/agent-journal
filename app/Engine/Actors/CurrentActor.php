@@ -29,18 +29,27 @@ final readonly class CurrentActor implements Contracts\CurrentActor
         return $this->acting()->getOrThrow(ActorMissing::nobodyActing());
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function acting(): Option
     {
         return Option::fromValue($this->context->getHidden(self::ACTOR_ID))->map($this->actors->actorOf(...));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function actAs(Actor $actor): void
     {
         $this->context->addHidden(self::ACTOR_ID, $actor->getKey());
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function actingAs(string $actorId, Closure $work): mixed
     {

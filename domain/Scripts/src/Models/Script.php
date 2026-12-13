@@ -74,6 +74,9 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
 
     protected const string WORDS_COLUMN = 'name';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function casts(): array
     {
@@ -122,6 +125,9 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         $this->raise(new ScriptUpdated($this->id));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function delete(): bool
     {
@@ -162,6 +168,9 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         return ScriptParser::parse($this->workingCopy());
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): ScriptResource
     {

@@ -234,6 +234,9 @@ final class DriverRun extends RootModel
             ->all();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): DriverRunResource
     {

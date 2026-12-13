@@ -54,12 +54,18 @@ final readonly class OptionalDomainValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'optional-domain:2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function codeFiles(): array
     {
@@ -68,6 +74,9 @@ final readonly class OptionalDomainValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
@@ -77,6 +86,9 @@ final readonly class OptionalDomainValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -118,6 +130,9 @@ final readonly class OptionalDomainValidator extends CodeValidator
         return $findings;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -253,6 +268,9 @@ final readonly class OptionalDomainValidator extends CodeValidator
         );
     }
 
+    /**
+     * @return string
+     */
     private static function domainOf(string $class): string
     {
         if (self::regexMatch(self::DOMAIN, $class, $matches) === 1) {
@@ -264,6 +282,9 @@ final readonly class OptionalDomainValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

@@ -34,6 +34,9 @@ final readonly class CoreTextValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
@@ -49,6 +52,9 @@ final readonly class CoreTextValidator extends CodeValidator
         return [base_path('app')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -66,6 +72,9 @@ final readonly class CoreTextValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

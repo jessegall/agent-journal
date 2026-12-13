@@ -52,6 +52,7 @@ use Spatie\LaravelData\Optional;
 final class Phase extends ChildModel
 {
     use PhaseRelationApi;
+
     // ----------[ Constructors ]----------
 
     /**
@@ -108,6 +109,9 @@ final class Phase extends ChildModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): PhaseResource
     {

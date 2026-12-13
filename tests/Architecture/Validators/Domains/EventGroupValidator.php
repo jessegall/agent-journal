@@ -30,6 +30,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class EventGroupValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     /**
@@ -38,6 +39,9 @@ final readonly class EventGroupValidator extends CodeValidator
      */
     public function __construct(private array $eventFolders = [], private array $domainEventFolders = []) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
@@ -48,6 +52,9 @@ final readonly class EventGroupValidator extends CodeValidator
         return 'event-groups:1-'.sha1(serialize([$this->eventFolders, $this->domainEventFolders]));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -91,6 +98,9 @@ final readonly class EventGroupValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -356,6 +366,9 @@ final readonly class EventGroupValidator extends CodeValidator
         return array_values(array_map(self::describe(...), $public));
     }
 
+    /**
+     * @return string
+     */
     private static function describe(ReflectedProperty $property): string
     {
         $type = $property->type()->map(fn (DeclaredType $declared) => $declared->text)->getOrElse('untyped');
@@ -363,6 +376,9 @@ final readonly class EventGroupValidator extends CodeValidator
         return '$'.$property->name().' ('.$type.')';
     }
 
+    /**
+     * @return bool
+     */
     private static function isEventsNamespace(string $namespace): bool
     {
         $segments = explode('\\', $namespace);
@@ -383,6 +399,9 @@ final readonly class EventGroupValidator extends CodeValidator
         return $reflection->isSubclassOf(BusMessage::class) && ! $reflection->isSubclassOf(Command::class);
     }
 
+    /**
+     * @return bool
+     */
     private static function isContract(string $path): bool
     {
         return str_contains($path, '/Contracts/');

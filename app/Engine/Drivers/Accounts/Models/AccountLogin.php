@@ -51,6 +51,9 @@ final class AccountLogin extends RootModel
         'status' => AccountLoginStatus::Starting->value,
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function casts(): array
     {
@@ -135,6 +138,9 @@ final class AccountLogin extends RootModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): AccountLoginResource
     {

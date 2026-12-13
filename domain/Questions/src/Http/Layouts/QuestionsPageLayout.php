@@ -18,9 +18,6 @@ use Override;
  */
 abstract class QuestionsPageLayout extends ListPageLayout
 {
-    /**
-     * The heading of the questions page.
-     */
     #[Override]
     final protected function title(): string
     {
@@ -33,9 +30,6 @@ abstract class QuestionsPageLayout extends ListPageLayout
         return new ListQuery(Question::query()->newestNumberFirst());
     }
 
-    /**
-     * The notice shown while there are no questions.
-     */
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {

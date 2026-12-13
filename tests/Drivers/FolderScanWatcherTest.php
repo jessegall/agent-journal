@@ -22,6 +22,9 @@ final class FolderScanWatcherTest extends EngineTestCase
 
     private string $root;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -35,6 +38,9 @@ final class FolderScanWatcherTest extends EngineTestCase
         File::put("{$this->root}/origin", "http://127.0.0.1:9\n");
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function tearDown(): void
     {

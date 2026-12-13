@@ -15,6 +15,9 @@ use Override;
  */
 final readonly class IfParser implements StatementTypeParser
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function parse(ParseCursor $cursor, SourcePosition $position): StatementNode
     {

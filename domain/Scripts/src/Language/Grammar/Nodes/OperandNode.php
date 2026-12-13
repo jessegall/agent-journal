@@ -17,6 +17,9 @@ abstract readonly class OperandNode implements ConditionNode, Node
      */
     abstract public function valueIn(ScriptEvaluation $evaluation): mixed;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final public function holds(ScriptEvaluation $evaluation): bool
     {

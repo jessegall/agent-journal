@@ -32,14 +32,21 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class CopyingFactoryScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'copying-factory-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -59,6 +66,9 @@ final readonly class CopyingFactoryScan extends CodeValidator
         return $findings;
     }
 
+    /**
+     * @return bool
+     */
     private static function isCopying(ClassMethod $method): bool
     {
         $isFactory = $method->isStatic() && str_starts_with($method->name->toString(), 'from');
@@ -104,6 +114,9 @@ final readonly class CopyingFactoryScan extends CodeValidator
         return array_values(array_map(fn (ArrayItem $item) => $item->value, $array->items));
     }
 
+    /**
+     * @return bool
+     */
     private static function isSelf(mixed $class): bool
     {
         return $class instanceof Name && in_array($class->toString(), ['self', 'static'], true);

@@ -22,26 +22,39 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\NamespaceImporter;
  */
 final readonly class ImportAliasValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'import-alias:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
         return [...parent::paths(), base_path('tests'), base_path('tools'), ...self::domainFolders('tests')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function codeFiles(): array
     {
         return [base_path('tests/Architecture/Support/ImportAliasReader.php')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -50,6 +63,9 @@ final readonly class ImportAliasValidator extends CodeValidator
         return array_map(self::faultOf(...), $aliased);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -57,6 +73,9 @@ final readonly class ImportAliasValidator extends CodeValidator
             .'instead of an alias. Rewrite them with php tools/refactor namespace-imports --apply';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

@@ -131,6 +131,9 @@ final readonly class CallGraphScan extends CodeValidator
         return $owners["{$receiver}::{$name}"] ??= self::readCodeOwnerOf($receiver, $name);
     }
 
+    /**
+     * @return string
+     */
     private static function readCodeOwnerOf(string $receiver, string $name): string
     {
         // parent and self name no class to reflect, and a closure has no reflected __invoke.
@@ -188,6 +191,9 @@ final readonly class CallGraphScan extends CodeValidator
         );
     }
 
+    /**
+     * @return bool
+     */
     private static function writes(Stmt\ClassMethod $method, ParsedFile $file): bool
     {
         $start = $method->getStartFilePos();

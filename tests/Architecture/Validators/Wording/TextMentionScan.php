@@ -20,6 +20,9 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class TextMentionScan extends CodeValidator
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {

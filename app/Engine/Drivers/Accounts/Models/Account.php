@@ -47,6 +47,9 @@ final class Account extends RootModel
 {
     private const string LOCAL_LABEL_PREFIX = 'Local ';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function casts(): array
     {
@@ -140,6 +143,9 @@ final class Account extends RootModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): AccountResource
     {

@@ -77,6 +77,9 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
 
     protected const string WORDS_COLUMN = 'label';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function casts(): array
     {
@@ -195,6 +198,9 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
         return "chats/{$folder}";
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): InboxResource
     {

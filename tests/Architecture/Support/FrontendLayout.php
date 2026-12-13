@@ -290,6 +290,9 @@ final readonly class FrontendLayout
         return $findings;
     }
 
+    /**
+     * @return bool
+     */
     private static function isProductionSource(string $path): bool
     {
         return ! str_ends_with($path, '.test.ts') && ! str_ends_with($path, '.spec.ts')
@@ -340,6 +343,9 @@ final readonly class FrontendLayout
         return null;
     }
 
+    /**
+     * @return string|null
+     */
     private function unaliased(string $specifier): string|null
     {
         $aliases = array_keys($this->aliases);

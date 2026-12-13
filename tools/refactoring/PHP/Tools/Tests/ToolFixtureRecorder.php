@@ -20,6 +20,9 @@ use Tools\Refactoring\PHP\Support\RefactorToolRegistry;
  */
 final class ToolFixtureRecorder extends RefactorTool
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -28,6 +31,9 @@ final class ToolFixtureRecorder extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function record(CodebaseTree $tree): void
     {
         foreach (RefactorToolRegistry::ALL as $tool) {
@@ -37,6 +43,9 @@ final class ToolFixtureRecorder extends RefactorTool
         }
     }
 
+    /**
+     * @return void
+     */
     private function recordCase(CodebaseTree $tree, ToolFixtureCase $case): void
     {
         $paths = array_map(static fn (string $path): string => $tree->root().'/'.$path, $case->paths);

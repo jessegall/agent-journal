@@ -17,6 +17,7 @@ use Override;
  */
 abstract class ChildModel extends DomainModel
 {
+
     // ----------[ Relations ]----------
 
     /**

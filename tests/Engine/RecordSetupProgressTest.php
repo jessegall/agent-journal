@@ -22,6 +22,9 @@ final class RecordSetupProgressTest extends EngineTestCase
 
     private Actor $runner;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

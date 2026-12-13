@@ -78,12 +78,18 @@ final readonly class DataExitScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'data-exits-32';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -493,6 +499,9 @@ final readonly class DataExitScan extends CodeValidator
         return str_ends_with($class, 'Page') || str_ends_with($class, 'Layout');
     }
 
+    /**
+     * @return bool
+     */
     private static function isPageRender(MethodCall $call): bool
     {
         $isNamed = $call->name instanceof Node\Identifier && $call->name->toString() === self::RENDER_METHOD;
@@ -631,6 +640,9 @@ final readonly class DataExitScan extends CodeValidator
         };
     }
 
+    /**
+     * @return bool
+     */
     private static function isRootedAtCurrent(Node\Expr $value): bool
     {
         while ($value instanceof Node\Expr\PropertyFetch) {
@@ -640,6 +652,9 @@ final readonly class DataExitScan extends CodeValidator
         return self::isCurrent($value);
     }
 
+    /**
+     * @return bool
+     */
     private static function isCurrent(Node\Expr $value): bool
     {
         return $value instanceof Node\Expr\Variable && $value->name === 'this';

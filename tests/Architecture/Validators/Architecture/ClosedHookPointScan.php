@@ -25,14 +25,21 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class ClosedHookPointScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'closed-hook-points-2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -59,6 +66,9 @@ final readonly class ClosedHookPointScan extends CodeValidator
         return $method->getAttribute('parent') instanceof Class_ && $method->isAbstract();
     }
 
+    /**
+     * @return bool
+     */
     private static function isEnum(Node $node): bool
     {
         return $node instanceof Node\Name\FullyQualified && str_contains($node->toString(), '\\Enums\\');

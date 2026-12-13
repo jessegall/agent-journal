@@ -127,6 +127,9 @@ final class PageDeclarationIndex
         return $this->inventory;
     }
 
+    /**
+     * @return string|null
+     */
     public function fileOf(string $class): string|null
     {
         return $this->classFiles[$class] ?? null;
@@ -295,6 +298,9 @@ final class PageDeclarationIndex
         return $line;
     }
 
+    /**
+     * @return void
+     */
     private function read(string $file): void
     {
         $code = (string) file_get_contents($file);
@@ -337,6 +343,9 @@ final class PageDeclarationIndex
         }
     }
 
+    /**
+     * @return bool
+     */
     private static function isPageSource(string $code): bool
     {
         foreach (self::SOURCE_MARKERS as $marker) {
@@ -348,6 +357,9 @@ final class PageDeclarationIndex
         return false;
     }
 
+    /**
+     * @return void
+     */
     private function readClass(Class_|Trait_ $class, string $file): void
     {
         $name = $class->namespacedName?->toString();
@@ -414,6 +426,9 @@ final class PageDeclarationIndex
         }
     }
 
+    /**
+     * @return ClassMethod|null
+     */
     private static function sharedMethodOf(Class_ $class): ClassMethod|null
     {
         foreach ($class->implements as $contract) {
@@ -471,6 +486,9 @@ final class PageDeclarationIndex
         }
     }
 
+    /**
+     * @return string|null
+     */
     private static function keyOf(ArrayItem $item, Class_ $class): string|null
     {
         return self::textOf($item->key, [$class]);
@@ -557,11 +575,17 @@ final class PageDeclarationIndex
         return str_ends_with($name, 'DataResolver') && Reflector::isExistingClass($name);
     }
 
+    /**
+     * @return string|null
+     */
     private static function nameOf(Param $parameter): string|null
     {
         return $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : null;
     }
 
+    /**
+     * @return bool
+     */
     private static function isHidden(Property|Param $declaration): bool
     {
         foreach ($declaration->attrGroups as $group) {
@@ -590,6 +614,9 @@ final class PageDeclarationIndex
         return $traits;
     }
 
+    /**
+     * @return PageRoot
+     */
     private static function rootOf(
         string $name,
         Property|Param $declaration,

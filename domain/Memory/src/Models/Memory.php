@@ -80,6 +80,9 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
         'status' => MemoryStatus::Active->value,
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function casts(): array
     {
@@ -160,6 +163,9 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
         self::announceFaded($actorId, $memoryIds, $fadedIds);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function delete(): bool
     {
@@ -172,6 +178,9 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): MemoryResource
     {

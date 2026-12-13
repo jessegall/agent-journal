@@ -122,8 +122,6 @@ final readonly class SealedFileStorage implements SecretStorage
         $this->files->delete($this->pathOf($reference));
     }
 
-    // ----------[ Internals ]----------
-
     /**
      * The file that holds the reference's secret.
      */

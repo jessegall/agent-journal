@@ -9,6 +9,7 @@ use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\SectionDividerSyntax;
+use Tests\Architecture\Support\SectionLayout;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Tools\CodeStyle\SectionDividerWriter;
@@ -21,18 +22,22 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\SectionDividerWriter;
  */
 final readonly class SectionDividerValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     #[Override]
     public function key(): string
     {
-        return 'section-divider:1';
+        return 'section-divider:2';
     }
 
     #[Override]
     public function codeFiles(): array
     {
-        return [base_path('tests/Architecture/Support/SectionDividerSyntax.php')];
+        return [
+            base_path('tests/Architecture/Support/SectionDividerSyntax.php'),
+            base_path('tests/Architecture/Support/SectionLayout.php'),
+        ];
     }
 
     #[Override]
@@ -48,6 +53,10 @@ final readonly class SectionDividerValidator extends CodeValidator
             }
         }
 
+        foreach (SectionLayout::of($file->code, $file->statements)->faults as $line => $fault) {
+            $faults[] = "{$line}\t{$fault}";
+        }
+
         return $faults;
     }
 
@@ -55,7 +64,7 @@ final readonly class SectionDividerValidator extends CodeValidator
     public function message(): string
     {
         return 'Write each comment that divides a class as // ----------[ Name ]----------, its name one word, two at '
-            .'most. Rewrite them with php tools/refactor section-dividers --apply; a name of more words is renamed by hand.';
+            .'most, with a blank line above and below it, and only where a class has two or more. Rewrite them with php tools/refactor section-dividers --apply; a name of more words is renamed by hand.';
     }
 
     #[Override]
@@ -66,9 +75,6 @@ final readonly class SectionDividerValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * A divider of another form and a divider whose name is a sentence are found; the one form with a short name is not.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {
@@ -90,7 +96,18 @@ final readonly class SectionDividerValidator extends CodeValidator
                             "21\tthe divider's name is more than two words",
                         ],
                         leftAfterTool: [
-                            "21\tthe divider's name is more than two words",
+                            "22\tthe divider's name is more than two words",
+                        ],
+                    ),
+                    new FixtureCase(
+                        'a divider alone in its class and one without its blank lines are found, the one of the tests is not',
+                        ['tests/Fixtures/SectionDividers/Alone.php'],
+                        [
+                            "9\tthe only divider of its class divides nothing",
+                            "10\ta blank line too many at a section or at the start of a class",
+                            "18\ta blank line is missing at a divider",
+                            "19\ta blank line is missing at a divider",
+                            "33\ta blank line too many at a section or at the start of a class",
                         ],
                     ),
                 ];

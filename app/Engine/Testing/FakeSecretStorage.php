@@ -18,6 +18,9 @@ final class FakeSecretStorage implements SecretStorage
      */
     private array $kept = [];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function seal(string $secret, string $owner): string
     {
@@ -31,6 +34,9 @@ final class FakeSecretStorage implements SecretStorage
         return $reference;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function open(string $reference, string $owner): string
     {
@@ -43,6 +49,9 @@ final class FakeSecretStorage implements SecretStorage
         return $entry['secret'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function erase(string $reference): void
     {

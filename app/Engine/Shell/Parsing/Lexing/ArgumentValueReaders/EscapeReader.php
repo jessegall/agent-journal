@@ -14,12 +14,18 @@ use Override;
  */
 final readonly class EscapeReader implements ArgumentValueReader
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function reads(LexingCursor $cursor): bool
     {
         return $cursor->peek() === '\\';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function read(LexingCursor $cursor): ArgumentValue
     {

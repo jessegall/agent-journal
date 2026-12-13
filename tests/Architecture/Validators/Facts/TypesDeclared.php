@@ -31,6 +31,7 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class TypesDeclared extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     #[Override]
@@ -57,9 +58,6 @@ final readonly class TypesDeclared extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * The rule's own tests.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {
@@ -195,6 +193,9 @@ final readonly class TypesDeclared extends CodeValidator
                 return $property->isMarkedWith(DataCollectionOf::class) || preg_match('/\w+Resource\b/', $type) === 1;
             }
 
+            /**
+             * @return string
+             */
             private static function propertyType(ReflectedProperty $property): string
             {
                 return $property->type()->map(fn (DeclaredType $type) => $type->text)->getOrElse('');

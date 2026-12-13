@@ -151,6 +151,9 @@ final class NodeIndex
         return array_values(array_filter($nodes, self::isNode(...)));
     }
 
+    /**
+     * @return bool
+     */
     private static function isNode(mixed $value): bool
     {
         return $value instanceof Node;

@@ -43,12 +43,18 @@ final readonly class VerbNamedTypeScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'verb-named-types-2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -83,6 +89,9 @@ final readonly class VerbNamedTypeScan extends CodeValidator
             || $type instanceof Enum_;
     }
 
+    /**
+     * @return bool
+     */
     private static function isAttribute(Class_ $class): bool
     {
         foreach ($class->attrGroups as $group) {

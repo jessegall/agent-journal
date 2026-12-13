@@ -182,6 +182,9 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         $this->raise(new ProfileUpdated($this->id, $this->number));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function delete(): bool
     {
@@ -214,6 +217,9 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): ProfileResource
     {

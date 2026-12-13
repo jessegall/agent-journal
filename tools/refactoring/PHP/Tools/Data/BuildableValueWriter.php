@@ -32,8 +32,12 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class BuildableValueWriter extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -42,6 +46,9 @@ final class BuildableValueWriter extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function rewriteBuilds(CodebaseTree $tree): void
     {
         foreach ($tree->files(['::from(']) as $file) {

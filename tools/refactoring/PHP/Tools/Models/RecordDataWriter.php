@@ -48,6 +48,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class RecordDataWriter extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
     /**
@@ -64,6 +65,9 @@ final class RecordDataWriter extends RefactorTool
      */
     private const string RENAMED_LOCAL = 'resource';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -73,6 +77,9 @@ final class RecordDataWriter extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function moveBuilders(CodebaseTree $tree): void
     {
         foreach ($tree->files(RecordDataValidator::BUILDERS) as $file) {
@@ -88,6 +95,9 @@ final class RecordDataWriter extends RefactorTool
         }
     }
 
+    /**
+     * @return void
+     */
     private function moveBuilder(CodebaseTree $tree, TreeFile $file, Class_ $class, ClassMethod $builder, string $suffix): void
     {
         $model = $class->namespacedName?->toString() ?? '';

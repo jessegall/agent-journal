@@ -25,6 +25,9 @@ final class DerivedPropertyMover extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -33,6 +36,9 @@ final class DerivedPropertyMover extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function moveValues(CodebaseTree $tree): void
     {
         $files = VueTree::of($tree);
@@ -44,6 +50,9 @@ final class DerivedPropertyMover extends RefactorTool
         }
     }
 
+    /**
+     * @return void
+     */
     private function move(DerivedProperty $property, VueFile $parent, VueTree $files): void
     {
         $import = $parent->importOf($property->child);
@@ -106,6 +115,9 @@ final class DerivedPropertyMover extends RefactorTool
 
     // ----------[ Tests ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function tests(): RefactorToolTestCase
     {

@@ -28,12 +28,18 @@ final readonly class DoubleQuoteReader implements ArgumentValueReader
         private LiteralReader $literals,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function reads(LexingCursor $cursor): bool
     {
         return $cursor->peek() === '"' || $cursor->startsWith('$"');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function read(LexingCursor $cursor): ArgumentValue
     {

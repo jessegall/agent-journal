@@ -41,6 +41,9 @@ final class ModelAttributeDefaultWriter extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -49,6 +52,9 @@ final class ModelAttributeDefaultWriter extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function moveDefaults(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {
@@ -172,6 +178,9 @@ final class ModelAttributeDefaultWriter extends RefactorTool
         return '';
     }
 
+    /**
+     * @return bool
+     */
     private function isConstant(Node $value): bool
     {
         return $value instanceof String_
@@ -229,11 +238,17 @@ final class ModelAttributeDefaultWriter extends RefactorTool
         return strrpos(substr($code, 0, $start), "\n") + 1;
     }
 
+    /**
+     * @return bool
+     */
     private function isModel(Class_ $class): bool
     {
         return $class->extends !== null && in_array($class->extends->getLast(), self::MODEL_BASES, true);
     }
 
+    /**
+     * @return bool
+     */
     private function declaresAttributes(Class_ $class): bool
     {
         return $class->getProperty('attributes') !== null;

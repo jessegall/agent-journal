@@ -27,12 +27,18 @@ final readonly class NamedTwiceScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'named-twice-3';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -56,6 +62,9 @@ final readonly class NamedTwiceScan extends CodeValidator
         return $found;
     }
 
+    /**
+     * @return bool
+     */
     private static function isReader(string $method, Expr\MethodCall $call): bool
     {
         return str_ends_with($method, self::READER_SUFFIX)
@@ -74,6 +83,9 @@ final readonly class NamedTwiceScan extends CodeValidator
             && self::firstLiteral($before) === $name;
     }
 
+    /**
+     * @return string
+     */
     private static function firstLiteral(Expr\MethodCall $call): string
     {
         // A first-class callable such as $this->make(...) holds no arguments to read.

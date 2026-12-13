@@ -48,6 +48,9 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
 
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -56,6 +59,9 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
         ];
     }
 
+    /**
+     * @return void
+     */
     private function writeInverses(CodebaseTree $tree): void
     {
         $relations = [];
@@ -150,6 +156,9 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
         return $namedDomain === '' || $namerDomain === $namedDomain;
     }
 
+    /**
+     * @return string
+     */
     private static function domainOf(string $class): string
     {
         if (str_starts_with($class, 'Domain\\')) {
@@ -281,6 +290,9 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
         return $next;
     }
 
+    /**
+     * @return string
+     */
     private static function withImport(string $code, string $class): string
     {
         $line = "use {$class};";

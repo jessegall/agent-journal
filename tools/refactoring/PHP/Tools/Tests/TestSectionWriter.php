@@ -84,6 +84,9 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
      */
     abstract protected function home(): TestHome;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -114,6 +117,9 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         $this->eachFile($tests, fn (TreeFile $file) => $this->pickTest($tree, $file, $tester));
     }
 
+    /**
+     * @return void
+     */
     private function pickTest(CodebaseTree $tree, TreeFile $file, string $tester): void
     {
         $class = self::classIn($file);
@@ -176,6 +182,9 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         return str_contains($code, self::TESTS_DIVIDER) && str_contains($code, "function {$first->name->toString()}(");
     }
 
+    /**
+     * @return bool
+     */
     private static function isTest(ClassMethod $method): bool
     {
         return str_starts_with($method->name->toString(), 'test_');
@@ -251,6 +260,9 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         $file->rewriteText($code);
     }
 
+    /**
+     * @return void
+     */
     private function layOut(CodebaseTree $tree, TreeFile $file): void
     {
         $class = self::classIn($file);
@@ -428,6 +440,9 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
 
     // ----------[ The test that moves ]----------
 
+    /**
+     * @return Class_
+     */
     private static function classIn(TreeFile $file): Class_
     {
         $classes = $file->nodesOf(Class_::class);
@@ -471,6 +486,9 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         return $local[0] ?? throw TestMoveRefused::severalValidators($validators);
     }
 
+    /**
+     * @return bool
+     */
     private function isNamedAs(string $validator, string $stem): bool
     {
         $short = ClassNameText::shortName($validator);
@@ -686,6 +704,9 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         return self::linesOf($code, $method, $method);
     }
 
+    /**
+     * @return string
+     */
     private static function indented(string $text, int $spaces): string
     {
         $lines = explode("\n", $text);
@@ -784,6 +805,9 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         return array_values(array_unique($lines));
     }
 
+    /**
+     * @return string
+     */
     private static function membersText(TreeFile $test): string
     {
         $class = self::classIn($test);
@@ -819,6 +843,9 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
         return false;
     }
 
+    /**
+     * @return bool
+     */
     private static function isNameSegment(string $character): bool
     {
         return ctype_alnum($character) || $character === '_' || $character === '$';

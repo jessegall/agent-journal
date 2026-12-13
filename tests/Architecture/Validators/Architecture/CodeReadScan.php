@@ -68,12 +68,18 @@ final readonly class CodeReadScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'code-reads-8';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -83,6 +89,9 @@ final readonly class CodeReadScan extends CodeValidator
         return array_values(array_map(self::findingAt(...), $uncached));
     }
 
+    /**
+     * @return bool
+     */
     private static function readsCode(Node $node): bool
     {
         if ($node instanceof FuncCall && $node->name instanceof Name) {
@@ -96,6 +105,9 @@ final readonly class CodeReadScan extends CodeValidator
         return false;
     }
 
+    /**
+     * @return bool
+     */
     private static function isReadingFunction(FuncCall $call): bool
     {
         $name = strtolower(self::functionName($call));
@@ -103,6 +115,9 @@ final readonly class CodeReadScan extends CodeValidator
         return in_array($name, self::TOKENIZING_FUNCTIONS, true) && self::isRepeated($call);
     }
 
+    /**
+     * @return bool
+     */
     private static function isReadingClass(New_|StaticCall $use): bool
     {
         $class = self::className($use);
@@ -157,6 +172,9 @@ final readonly class CodeReadScan extends CodeValidator
         return $loop instanceof Foreach_ && $loop->expr === $child;
     }
 
+    /**
+     * @return bool
+     */
     private static function isRepeating(Node $node): bool
     {
         $isLoop = $node instanceof Foreach_ || $node instanceof For_ || $node instanceof While_ || $node instanceof Do_;
@@ -195,16 +213,25 @@ final readonly class CodeReadScan extends CodeValidator
         return array_intersect($interfaces, self::SCAN_INTERFACES) === [];
     }
 
+    /**
+     * @return string
+     */
     private static function nameText(Name $name): string
     {
         return $name->toString();
     }
 
+    /**
+     * @return string
+     */
     private static function functionName(FuncCall $call): string
     {
         return $call->name instanceof Name ? $call->name->getLast() : '';
     }
 
+    /**
+     * @return string
+     */
     private static function className(New_|StaticCall $use): string
     {
         return $use->class instanceof Name ? $use->class->toString() : '';
@@ -218,6 +245,9 @@ final readonly class CodeReadScan extends CodeValidator
         return ['line' => $read->getStartLine(), 'read' => self::nameOf($read)];
     }
 
+    /**
+     * @return string
+     */
     private static function nameOf(Node $read): string
     {
         if ($read instanceof FuncCall) {

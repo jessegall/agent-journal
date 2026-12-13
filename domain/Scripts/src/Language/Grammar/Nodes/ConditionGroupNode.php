@@ -43,6 +43,9 @@ abstract readonly class ConditionGroupNode implements ConditionNode
         return count($conditions) === 1;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final public function validate(ScriptValidator $validator): void
     {

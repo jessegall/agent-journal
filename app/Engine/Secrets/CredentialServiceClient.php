@@ -36,6 +36,9 @@ final readonly class CredentialServiceClient implements SecretStorage
         private string $socket,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function seal(#[SensitiveParameter] string $secret, string $owner): string
     {
@@ -49,6 +52,9 @@ final readonly class CredentialServiceClient implements SecretStorage
         return (string) $response->json('reference');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function open(string $reference, string $owner): string
     {
@@ -66,13 +72,15 @@ final readonly class CredentialServiceClient implements SecretStorage
         return (string) $response->json('secret');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function erase(string $reference): void
     {
         $this->send('erase', ['reference' => $reference]);
     }
 
-    // ----------[ Internals ]----------
     /**
      * Posts the operation to the container and gives its answer, failing when the container is not reached.
      *

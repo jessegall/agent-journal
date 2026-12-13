@@ -31,8 +31,12 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class CommandIdReadWriter extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -42,6 +46,9 @@ final class CommandIdReadWriter extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function readIdsFromCommands(CodebaseTree $tree): void
     {
         $bound = [];

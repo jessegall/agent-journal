@@ -47,36 +47,54 @@ final readonly class FrontendNamesValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'frontend-names:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
         return ['*.ts', '*.vue'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
         return [base_path('resources/js'), ...self::domainFolders('resources/js')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function codeFiles(): array
     {
         return [__DIR__.'/../Support/DeclaredName.php', __DIR__.'/../Support/NameWordSplitter.php'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
         return 'Rename each name at its source: php tools/refactor rename --map=<word>:<new word>,...';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -105,6 +123,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
         return $names;
     }
 
+    /**
+     * @return bool
+     */
     private static function isNameSource(string $path): bool
     {
         if (str_ends_with($path, '.test.ts') || str_ends_with($path, '.d.ts')) {
@@ -162,6 +183,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
         return $names;
     }
 
+    /**
+     * @return DeclaredName
+     */
     private static function declared(
         string $type,
         string $name,
@@ -365,6 +389,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
         return self::regexMatch('/(?<![\w$.])is$/', substr($clean, max(0, $before - 2), min(3, $before + 1))) === 1;
     }
 
+    /**
+     * @return bool
+     */
     private static function followsReturnColon(string $clean, int $at): bool
     {
         $colon = self::skipSpaceBackwards($clean, $at - 1);
@@ -378,6 +405,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
         return $before >= 0 && $clean[$before] === ')';
     }
 
+    /**
+     * @return bool
+     */
     private static function isMethodHeader(string $before): bool
     {
         $trimmed = rtrim($before);
@@ -492,6 +522,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
         return $previous < 0 || $clean[$previous] === ',' || self::startsStatement($clean, $name + 1);
     }
 
+    /**
+     * @return int|null
+     */
     private static function bodyAfter(string $clean, int $from): int|null
     {
         $i = self::skipSpace($clean, $from);
@@ -550,6 +583,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
         return self::regexMatch('/^[\w$]+/', $text, $word) === 1 ? [$word[0]] : [];
     }
 
+    /**
+     * @return string
+     */
     private static function balancedGroup(string $text): string
     {
         $depth = 0;
@@ -635,6 +671,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
         return $pieces;
     }
 
+    /**
+     * @return int|null
+     */
     private static function topLevelPosition(string $text, string $char): int|null
     {
         $depth = 0;
@@ -655,6 +694,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
         return null;
     }
 
+    /**
+     * @return bool
+     */
     private static function isOperatorSegment(string $text, int $i): bool
     {
         if ($text[$i] !== '=') {
@@ -769,6 +811,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
         return ctype_alnum($previous) || $previous === '_' || $previous === '$';
     }
 
+    /**
+     * @return bool
+     */
     private static function startsWordOfOrIn(string $clean, int $i): bool
     {
         if (($clean[$i] !== 'o' && $clean[$i] !== 'i') || ! ctype_space($clean[$i - 1] ?? 'x')) {
@@ -778,6 +823,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
         return self::regexMatch('/^(?:of|in)(?![\w$])/', substr($clean, $i, 3)) === 1;
     }
 
+    /**
+     * @return bool
+     */
     private static function continuesLine(string $clean, int $newline): bool
     {
         $previous = self::skipSpaceBackwards($clean, $newline - 1);
@@ -791,6 +839,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
         return isset($clean[$next]) && str_contains('.?:+-*/&|,', $clean[$next]);
     }
 
+    /**
+     * @return bool
+     */
     private static function startsStatement(string $clean, int $at): bool
     {
         $previous = self::skipSpaceBackwards($clean, $at - 1);
@@ -804,6 +855,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
         return str_contains($gap, "\n") && ! str_contains('=,(:?&|+-*/<>!.', $clean[$previous]);
     }
 
+    /**
+     * @return int
+     */
     private static function skipSpace(string $text, int $from): int
     {
         $length = strlen($text);
@@ -815,6 +869,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
         return $from;
     }
 
+    /**
+     * @return int
+     */
     private static function skipSpaceBackwards(string $text, int $from): int
     {
         while ($from >= 0 && ctype_space($text[$from])) {
@@ -935,6 +992,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
         return null;
     }
 
+    /**
+     * @return int
+     */
     private static function stringEnd(string $text, int $i, string $quote): int
     {
         $length = strlen($text);
@@ -950,6 +1010,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
         return min($j, $length);
     }
 
+    /**
+     * @return int
+     */
     private static function templateEnd(string $text, int $i): int
     {
         $length = strlen($text);
@@ -967,6 +1030,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
         return $length;
     }
 
+    /**
+     * @return int
+     */
     private static function expressionEnd(string $text, int $from): int
     {
         $length = strlen($text);
@@ -989,6 +1055,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
         return $length;
     }
 
+    /**
+     * @return bool
+     */
     private static function startsRegex(string $text, int $i, string $last): bool
     {
         if ($last === '' || str_contains('(,=:[!&|?{};+-*%<>~^', $last)) {
@@ -1000,6 +1069,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
         return self::regexMatch('/(?:return|typeof)\s*$/', $before) === 1;
     }
 
+    /**
+     * @return int|null
+     */
     private static function regexEnd(string $text, int $i): int|null
     {
         $length = strlen($text);

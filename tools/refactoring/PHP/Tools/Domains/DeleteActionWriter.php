@@ -30,6 +30,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class DeleteActionWriter extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
     private const string CONTRACT = 'App\Http\Pages\Contracts\ActionableRecord';
@@ -38,6 +39,9 @@ final class DeleteActionWriter extends RefactorTool
 
     private const string LISTED = 'ListedRecord';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -46,6 +50,9 @@ final class DeleteActionWriter extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function addDeleteActions(CodebaseTree $tree): void
     {
         foreach ($tree->files([self::LISTED]) as $file) {

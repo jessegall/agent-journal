@@ -26,14 +26,21 @@ use Tools\Refactoring\PHP\Tools\Domains\HandlerCommandFirst;
  */
 final readonly class HandlerCommandFirstValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'handler-command-first:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -48,6 +55,9 @@ final readonly class HandlerCommandFirstValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -55,6 +65,9 @@ final readonly class HandlerCommandFirstValidator extends CodeValidator
             .'--apply';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

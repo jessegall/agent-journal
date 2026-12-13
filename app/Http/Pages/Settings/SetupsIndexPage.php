@@ -39,12 +39,18 @@ final class SetupsIndexPage extends ListPageLayout
     #[Hidden, FromContainer(SetupRegistry::class)]
     public SetupRegistry $setups;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function title(): string
     {
         return 'Setups';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function query(): ListQuery
     {
@@ -83,6 +89,9 @@ final class SetupsIndexPage extends ListPageLayout
         ]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function emptyNotice(): PageNoticeData
     {
@@ -93,19 +102,23 @@ final class SetupsIndexPage extends ListPageLayout
         ]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function note(): Option
     {
         return new Some('Setups you skip wait here. Restart one to go through it again.');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function listHref(): string
     {
         return route('settings.setups');
     }
-
-    // ----------[ Internals ]----------
 
     /**
      * Whether the setup's title holds the searched words; every setup while nothing is searched.

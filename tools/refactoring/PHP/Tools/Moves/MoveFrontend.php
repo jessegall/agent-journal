@@ -37,6 +37,9 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly array $moves, private readonly string $root) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function fromArguments(array $arguments): static
     {
@@ -58,6 +61,9 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
         return new self($moves, $root);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -66,6 +72,9 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
         ];
     }
 
+    /**
+     * @return void
+     */
     private function moveFiles(CodebaseTree $tree): void
     {
         $files = $this->frontendFiles($tree);
@@ -132,6 +141,9 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
         return $all;
     }
 
+    /**
+     * @return string
+     */
     private function testOf(string $path): string
     {
         return (string) preg_replace('/\.(vue|ts)$/', '.test.ts', $path);
@@ -257,6 +269,9 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
         return $relative;
     }
 
+    /**
+     * @return string
+     */
     private function relativePath(string $from, string $to): string
     {
         $fromFolders = explode('/', $from);
@@ -276,6 +291,9 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
         return './'.$path;
     }
 
+    /**
+     * @return string
+     */
     private function normalised(string $path): string
     {
         $segments = [];
@@ -308,6 +326,9 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
 
             private string $tree;
 
+            /**
+             * {@inheritDoc}
+             */
             #[Override]
             protected function setUp(): void
             {
@@ -320,6 +341,9 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
                 $this->write('resources/js/pages/account/Name.vue', "<script setup lang=\"ts\">\nimport Pair from \"@components/form/Pair.vue\";\n</script>\n");
             }
 
+            /**
+             * {@inheritDoc}
+             */
             #[Override]
             protected function tearDown(): void
             {
@@ -352,6 +376,9 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
                 $this->assertFileDoesNotExist($this->tree.'/'.self::NEW);
             }
 
+            /**
+             * @return void
+             */
             private function write(string $path, string $source): void
             {
                 $file = $this->tree.'/'.$path;

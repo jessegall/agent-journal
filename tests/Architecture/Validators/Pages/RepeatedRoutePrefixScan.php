@@ -25,12 +25,18 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class RepeatedRoutePrefixScan extends CodeValidator
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'repeated-route-prefix-2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {

@@ -119,6 +119,9 @@ final class ReturnedCallLayout
         return NodeIndex::find([$statement], $holdsLayout) !== [];
     }
 
+    /**
+     * @return bool
+     */
     private static function takesManyArguments(Node $statement): bool
     {
         $takesMany = static fn (Node $node): bool => $node instanceof CallLike && ! $node->isFirstClassCallable()

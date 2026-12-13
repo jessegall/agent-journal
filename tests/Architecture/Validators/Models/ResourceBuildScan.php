@@ -28,12 +28,18 @@ final readonly class ResourceBuildScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'resource-build-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -58,6 +64,9 @@ final readonly class ResourceBuildScan extends CodeValidator
         return $builds;
     }
 
+    /**
+     * @return bool
+     */
     private static function isBuild(Node $node): bool
     {
         if ($node instanceof New_) {
@@ -70,6 +79,9 @@ final readonly class ResourceBuildScan extends CodeValidator
             && in_array($node->name->toString(), self::BUILDING_METHODS, true);
     }
 
+    /**
+     * @return string
+     */
     private static function builtClassOf(Node $build): string
     {
         $class = $build instanceof New_ || $build instanceof StaticCall ? $build->class : null;

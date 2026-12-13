@@ -25,14 +25,21 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\StandaloneAttributeWriter;
  */
 final readonly class StandaloneAttributeValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'standalone-attribute:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -45,12 +52,18 @@ final readonly class StandaloneAttributeValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
         return 'Put the attribute on its own line. Fix them all with php tools/refactor standalone-attributes --apply';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

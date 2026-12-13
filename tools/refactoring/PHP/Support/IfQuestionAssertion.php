@@ -47,6 +47,9 @@ final class IfQuestionAssertion
         return $tags;
     }
 
+    /**
+     * @return string
+     */
     public static function documentedType(string $native): string
     {
         if ($native === 'array') {
@@ -76,6 +79,9 @@ final class IfQuestionAssertion
         return $type;
     }
 
+    /**
+     * @return bool
+     */
     private static function negates(string $type, string|null $other = null): bool
     {
         return $type === '!'.$other || $other === '!'.$type;
@@ -160,6 +166,9 @@ final class IfQuestionAssertion
         return self::assertion($subject, $identical === $holds ? $type : '!'.$type);
     }
 
+    /**
+     * @return string|null
+     */
     private static function literalType(Expr $value): string|null
     {
         if ($value instanceof Expr\Array_ && $value->items === []) {

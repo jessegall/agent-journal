@@ -77,6 +77,9 @@ final class ModelRelationReader
         return null;
     }
 
+    /**
+     * @return string|null
+     */
     private static function classArgumentOf(MethodCall $call): string|null
     {
         $first = $call->isFirstClassCallable() ? null : ($call->getArgs()[0] ?? null);

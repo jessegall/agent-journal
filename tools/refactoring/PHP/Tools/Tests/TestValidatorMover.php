@@ -104,6 +104,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         private readonly string $testsNamespace = 'Tests\\Architecture',
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -114,6 +117,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         ];
     }
 
+    /**
+     * @return void
+     */
     private function convertTests(CodebaseTree $tree): void
     {
         $folder = $tree->root().'/'.$this->testsFolder;
@@ -135,6 +141,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         $this->noteUnregistered($tree);
     }
 
+    /**
+     * @return bool
+     */
     private static function isTestFile(TreeFile $file, string $folder): bool
     {
         $name = basename($file->path);
@@ -142,6 +151,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         return dirname($file->path) === $folder && str_ends_with($name, 'Test.php') && $name !== 'ArchitectureTest.php';
     }
 
+    /**
+     * @return void
+     */
     private function convertFile(CodebaseTree $tree, TreeFile $file): void
     {
         $class = $file->nodesOf(Class_::class)[0] ?? null;
@@ -263,11 +275,17 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         return array_values(array_filter($actions, static fn (array $action) => $action['type'] === $type));
     }
 
+    /**
+     * @return bool
+     */
     private static function isTest(ClassMethod $method): bool
     {
         return $method->isPublic() && ! $method->isStatic() && str_starts_with($method->name->toString(), 'test');
     }
 
+    /**
+     * @return void
+     */
     private static function refuse(CodebaseTree $tree, TreeFile $file, ClassMethod $method, string $why): void
     {
         $path = substr($file->path, strlen($tree->root()) + 1);
@@ -358,6 +376,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         return null;
     }
 
+    /**
+     * @return bool
+     */
     private static function isAssertion(MethodCall $call): bool
     {
         $isDeclaredHere = $call->var instanceof Variable && $call->var->name === 'this';
@@ -390,6 +411,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         return $named;
     }
 
+    /**
+     * @return string
+     */
     private static function caseName(string $method, int $number, int $count): string
     {
         $words = str_replace('_', ' ', substr($method, str_starts_with($method, 'test_') ? 5 : 4));
@@ -673,6 +697,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         throw new UnexpectedValueException("{$name} is not a helper of rule findings");
     }
 
+    /**
+     * @return bool
+     */
     private function isTesterCall(StaticCall $call, string $method): bool
     {
         $tester = ClassNameText::shortName($this->testerClass);
@@ -694,16 +721,25 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         return $call->getArgs();
     }
 
+    /**
+     * @return bool
+     */
     private static function isFunction(FuncCall $call, string $function): bool
     {
         return $call->name instanceof Name && $call->name->toLowerString() === $function;
     }
 
+    /**
+     * @return bool
+     */
     private static function isCalled(MethodCall|StaticCall $call, string $method): bool
     {
         return $call->name instanceof Identifier && $call->name->toString() === $method;
     }
 
+    /**
+     * @return bool
+     */
     private static function isProjectClass(Node $class): bool
     {
         return $class instanceof Name && in_array($class->toLowerString(), ['self', 'static'], true);
@@ -768,6 +804,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         return $found;
     }
 
+    /**
+     * @return string
+     */
     private static function pathOf(Node $path): string
     {
         $text = self::literalOf($path);
@@ -800,6 +839,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         throw new UnexpectedValueException('a value it needs is not a literal');
     }
 
+    /**
+     * @return string
+     */
     private static function literalOfCall(FuncCall $call): string
     {
         $function = $call->name instanceof Name ? $call->name->toLowerString() : '';
@@ -905,6 +947,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     // ----------[ Following values through the test ]----------
+
     /**
      * A copy of the expression that stands alone: locals, constants of the test and support methods of the test written out,
      * every class named in full, and none of the test file's positions.
@@ -1009,6 +1052,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         return in_array($name->toLowerString(), ['self', 'static', 'parent'], true);
     }
 
+    /**
+     * @return Node
+     */
     private function classConstant(ClassConstFetch $fetch, Class_ $class, int $depth): Node
     {
         $name = $fetch->name instanceof Identifier ? $fetch->name->toString() : '';
@@ -1024,6 +1070,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         throw new UnexpectedValueException("{$name} is not a constant the test declares");
     }
 
+    /**
+     * @return bool
+     */
     private function isFunctionCall(MethodCall|StaticCall $call, Class_ $class): bool
     {
         if (! $call->name instanceof Identifier || $class->getMethod($call->name->toString()) === null) {
@@ -1124,6 +1173,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         }
     }
 
+    /**
+     * @return bool
+     */
     private static function isImpure(Node $node): bool
     {
         return $node instanceof Variable
@@ -1137,6 +1189,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
 
     // ----------[ Reading the rules ]----------
 
+    /**
+     * @return void
+     */
     private static function assertInTree(CodebaseTree $tree, string $validator): void
     {
         if ($tree->classDeclaration($validator) === null) {
@@ -1164,6 +1219,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         }
     }
 
+    /**
+     * @return void
+     */
     private function assertFixturesEditable(CodebaseTree $tree, string $validator): void
     {
         $method = $tree->classDeclaration($validator)?->getMethod('fixtures');
@@ -1276,6 +1334,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         }
     }
 
+    /**
+     * @return Array_|null
+     */
     private static function constantList(TreeFile $file, string $name): Array_|null
     {
         foreach ($file->nodesOf(ClassConst::class) as $statement) {
@@ -1289,11 +1350,17 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         return null;
     }
 
+    /**
+     * @return bool
+     */
     private static function isListed(Array_|null $list, string $class): bool
     {
         return array_any($list->items ?? [], static fn (ArrayItem|null $item = null) => self::namesClass($item, $class));
     }
 
+    /**
+     * @return bool
+     */
     private static function namesClass(ArrayItem|null $item, string $class): bool
     {
         $fetch = $item?->value;
@@ -1302,6 +1369,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
             && CodebaseTree::resolvedNameOf($fetch->class) === $class;
     }
 
+    /**
+     * @return void
+     */
     private function addMessage(CodebaseTree $tree, string $validator, string $text): void
     {
         $method = new ClassMethod('message', [
@@ -1445,6 +1515,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         return false;
     }
 
+    /**
+     * @return void
+     */
     private function appendMember(CodebaseTree $tree, string $validator, ClassMethod $method): void
     {
         $file = $tree->declaringFileOf($validator);
@@ -1668,6 +1741,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         return array_values($rules);
     }
 
+    /**
+     * @return bool
+     */
     private function isRule(CodebaseTree $tree, string $class): bool
     {
         $seen = 0;
@@ -1758,6 +1834,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
         return array_map(static fn (TreeFile $file) => $file->path, $tree->textFilesUnder($path, $fileNames));
     }
 
+    /**
+     * @return mixed
+     */
     private static function withoutRoot(mixed $value, string $root): mixed
     {
         if (is_string($value)) {

@@ -18,12 +18,18 @@ final readonly class TextReader implements TokenReader
 
     private const string ESCAPE = '\\';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function reads(ScriptCursor $cursor): bool
     {
         return $cursor->peek() === self::QUOTE;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function read(ScriptCursor $cursor): ScriptToken
     {

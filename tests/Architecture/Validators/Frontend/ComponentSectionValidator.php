@@ -21,6 +21,7 @@ use Tools\Refactoring\PHP\Tools\Frontend\ComponentSectioner;
  */
 final readonly class ComponentSectionValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     #[Override]

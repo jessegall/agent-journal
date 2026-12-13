@@ -15,6 +15,7 @@ use Tests\Support\ScanCache\ParsedFile;
 /** @extends CodeValidator<array{class: string, method: string}> */
 final readonly class PublicMethodDeclarationScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     #[Override]
@@ -48,9 +49,6 @@ final readonly class PublicMethodDeclarationScan extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * Its own tests, for what its fixtures cannot say: none written yet.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

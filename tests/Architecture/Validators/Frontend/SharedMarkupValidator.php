@@ -43,12 +43,18 @@ final readonly class SharedMarkupValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'shared-markup:2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function codeFiles(): array
     {
@@ -63,6 +69,9 @@ final readonly class SharedMarkupValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
@@ -71,6 +80,9 @@ final readonly class SharedMarkupValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
@@ -80,6 +92,9 @@ final readonly class SharedMarkupValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -111,6 +126,9 @@ final readonly class SharedMarkupValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -118,12 +136,18 @@ final readonly class SharedMarkupValidator extends CodeValidator
             .'leaves, give better names with --list=<file>, then run it with --apply';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {
         return new ComponentExtractor();
     }
 
+    /**
+     * @return string
+     */
     private static function findingOf(MarkupGroup $group): string
     {
         $locations = array_map(static fn (MarkupPiece $piece): string => $piece->location(), $group->pieces);

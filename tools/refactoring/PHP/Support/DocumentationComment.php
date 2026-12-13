@@ -76,6 +76,9 @@ final class DocumentationComment
         return new Printer()->printFormatPreserving($changed, $original, $tokens);
     }
 
+    /**
+     * @return bool
+     */
     private static function isNoReturnTag(PhpDocChildNode $child): bool
     {
         return ! $child instanceof PhpDocTagNode || $child->name !== '@return';

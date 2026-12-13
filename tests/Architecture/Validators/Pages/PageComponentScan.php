@@ -26,12 +26,18 @@ final readonly class PageComponentScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'page-components-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -146,6 +152,9 @@ final readonly class PageComponentScan extends CodeValidator
                 return "domain/{$domain}/resources/js/{$path}.vue";
             }
 
+            /**
+             * @return string
+             */
             private function domainOf(string $namingFile): string
             {
                 return DomainFileReader::domainFolderOf($namingFile);

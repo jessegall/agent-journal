@@ -18,9 +18,6 @@ use Override;
  */
 abstract class CommentsPageLayout extends ListPageLayout
 {
-    /**
-     * The title of the comments list.
-     */
     #[Override]
     final protected function title(): string
     {
@@ -33,9 +30,6 @@ abstract class CommentsPageLayout extends ListPageLayout
         return new ListQuery(Comment::query()->newestNumberFirst());
     }
 
-    /**
-     * The notice shown when there are no comments.
-     */
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {

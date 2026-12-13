@@ -21,6 +21,9 @@ final class LearnShellClassificationTest extends EngineTestCase
 {
     private const string SAMPLE_SHAPE = 'zork --fast <path>';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

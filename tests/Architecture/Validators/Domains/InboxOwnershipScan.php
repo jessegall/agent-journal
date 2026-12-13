@@ -20,14 +20,21 @@ use Tests\Support\ScanCache\ParsedFile;
 /** @extends CodeValidator<int> */
 final readonly class InboxOwnershipScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'inbox-ownership-2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -37,6 +44,9 @@ final readonly class InboxOwnershipScan extends CodeValidator
         return array_values(array_unique($lines));
     }
 
+    /**
+     * @return bool
+     */
     private static function namesOwnership(Node $node): bool
     {
         $name = match (true) {

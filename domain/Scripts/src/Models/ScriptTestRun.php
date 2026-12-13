@@ -98,6 +98,9 @@ final class ScriptTestRun extends ChildModel
         return $cases;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): ScriptTestRunResource
     {

@@ -31,6 +31,9 @@ final class JournalReferenceRemover extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -39,6 +42,9 @@ final class JournalReferenceRemover extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function removeReferences(CodebaseTree $tree): void
     {
         foreach (self::FOLDERS as $folder) {

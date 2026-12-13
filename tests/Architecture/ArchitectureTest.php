@@ -31,6 +31,9 @@ final class ArchitectureTest extends TestCase
      */
     private float $startedAt = 0.0;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

@@ -28,14 +28,21 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class JsonDecodeScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'json-decodes-4';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {

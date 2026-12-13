@@ -35,12 +35,18 @@ final readonly class GitCallClassifier implements CallClassifier
 
     public function __construct(private RuleCallClassifier $rules) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function classifies(ProgramCall $call): bool
     {
         return $call->program === 'git';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function classify(ProgramCall $call): SegmentClassification
     {

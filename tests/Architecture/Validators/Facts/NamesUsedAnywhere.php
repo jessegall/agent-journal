@@ -35,12 +35,18 @@ final readonly class NamesUsedAnywhere extends CodeValidator
         return CodeValidatorRegistry::findings(new self($roots), $files);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'names-used-anywhere-4-'.sha1(serialize($this->roots->namespaces));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {

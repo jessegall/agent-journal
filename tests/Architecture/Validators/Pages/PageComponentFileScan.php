@@ -24,6 +24,7 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class PageComponentFileScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     #[Override]
@@ -65,9 +66,6 @@ final readonly class PageComponentFileScan extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * The rule's own tests.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

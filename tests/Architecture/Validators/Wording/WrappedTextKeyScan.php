@@ -24,14 +24,21 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class WrappedTextKeyScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'wrapped-text-key-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -52,6 +59,9 @@ final readonly class WrappedTextKeyScan extends CodeValidator
         return $results;
     }
 
+    /**
+     * @return bool
+     */
     private static function isBareKeyText(StaticCall $call): bool
     {
         return $call->class instanceof Node\Name

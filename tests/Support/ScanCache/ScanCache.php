@@ -292,6 +292,9 @@ final class ScanCache
         return $next - 1;
     }
 
+    /**
+     * @return int
+     */
     public static function parsedFiles(): int
     {
         return self::$parsedFiles;

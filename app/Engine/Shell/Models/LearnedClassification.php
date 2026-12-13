@@ -84,12 +84,18 @@ final class LearnedClassification extends RootModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function getConnectionName(): string
     {
         return (string) config('journal.shell.connection');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): LearnedClassificationResource
     {

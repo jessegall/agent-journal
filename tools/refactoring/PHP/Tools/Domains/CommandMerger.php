@@ -38,6 +38,7 @@ use UnitEnum;
  */
 final class CommandMerger extends RefactorTool implements ArgumentReceiver
 {
+
     // ----------[ Steps ]----------
 
     /**
@@ -45,6 +46,9 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly array $merges) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function fromArguments(array $arguments): static
     {
@@ -69,6 +73,9 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
         return new self($merges);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -78,6 +85,9 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
         ];
     }
 
+    /**
+     * @return void
+     */
     private function moveCallers(CodebaseTree $tree): void
     {
         $words = array_map(ClassNameText::shortName(...), array_keys($this->merges));
@@ -87,6 +97,9 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
         }
     }
 
+    /**
+     * @return void
+     */
     private function moveCallersIn(TreeFile $file): void
     {
         if ($this->isRetiredCommandFile($file)) {
@@ -156,6 +169,9 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
         return false;
     }
 
+    /**
+     * @return bool
+     */
     private function isRetiredName(Node $node): bool
     {
         return $node instanceof Name
@@ -359,6 +375,9 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
         };
     }
 
+    /**
+     * @return Name
+     */
     private static function nameOf(string $class): Name
     {
         if (str_starts_with($class, '\\')) {
@@ -396,6 +415,9 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
         return $values;
     }
 
+    /**
+     * @return ReflectionMethod|null
+     */
     private static function constructorOf(string $class): ReflectionMethod|null
     {
         if (class_exists($class)) {
@@ -405,6 +427,9 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
         return null;
     }
 
+    /**
+     * @return Expr
+     */
     private static function nodeOfDefault(mixed $default): Expr
     {
         if ($default instanceof UnitEnum) {
@@ -414,11 +439,17 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
         return BuilderHelpers::normalizeValue($default);
     }
 
+    /**
+     * @return bool
+     */
     private static function hasPlainArguments(Expr\New_ $call): bool
     {
         return ! array_any($call->args, static fn (Node $argument) => ! $argument instanceof Arg || $argument->unpack);
     }
 
+    /**
+     * @return void
+     */
     private static function note(TreeFile $file, string $message): void
     {
         fwrite(STDERR, "by hand: {$file->path}: {$message}\n");

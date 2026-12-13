@@ -23,6 +23,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ClassesDeclared extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     #[Override]
@@ -42,10 +43,6 @@ final readonly class ClassesDeclared extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * No unit test takes the database: a test that needs rows is a command, state or entry test, so the unit tests stay
-     * fast and run without one.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

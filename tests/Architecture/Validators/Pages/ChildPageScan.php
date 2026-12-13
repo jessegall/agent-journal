@@ -39,12 +39,18 @@ final readonly class ChildPageScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'child-pages-5';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -87,6 +93,9 @@ final readonly class ChildPageScan extends CodeValidator
         return $results;
     }
 
+    /**
+     * @return bool
+     */
     private static function isRouteWithSelectedValue(Node $node): bool
     {
         if (! $node instanceof StaticCall || ! $node->name instanceof Identifier) {
@@ -123,6 +132,9 @@ final readonly class ChildPageScan extends CodeValidator
         return $node instanceof Node\Name\FullyQualified && str_contains($node->toString(), '\\Enums\\');
     }
 
+    /**
+     * @return bool
+     */
     private static function isTargetRequest(Class_ $class): bool
     {
         return $class->extends?->getLast() === 'TargetFormRequest';
@@ -143,6 +155,9 @@ final readonly class ChildPageScan extends CodeValidator
         return $isIdName && $name !== 'targetId' && $node->returnType->toString() === 'string';
     }
 
+    /**
+     * @return bool
+     */
     private static function isMisnamedPageResolver(Node $node): bool
     {
         if (! $node instanceof Class_ || $node->name === null || ! str_ends_with((string) $node->extends?->getLast(), 'Resolver')) {
@@ -162,6 +177,9 @@ final readonly class ChildPageScan extends CodeValidator
         return str_contains($path, '/Http/View/') || str_contains($path, '/Http/Pages/');
     }
 
+    /**
+     * @return bool
+     */
     private static function isPageReadClass(Node $node): bool
     {
         if (! $node instanceof Class_ || $node->name === null) {
@@ -173,6 +191,9 @@ final readonly class ChildPageScan extends CodeValidator
         return str_ends_with($name, 'Read') || str_ends_with($name, 'Reader');
     }
 
+    /**
+     * @return bool
+     */
     private static function readsSelectedTab(Node $node): bool
     {
         if ($node instanceof MethodCall && $node->name instanceof Identifier) {

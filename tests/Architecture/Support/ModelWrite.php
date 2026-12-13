@@ -48,6 +48,9 @@ final readonly class ModelWrite
         return [$this->path, $this->line];
     }
 
+    /**
+     * @return string
+     */
     public function line(): string
     {
         return "{$this->path}:{$this->line} {$this->key()} {$this->form}: {$this->evidence}";

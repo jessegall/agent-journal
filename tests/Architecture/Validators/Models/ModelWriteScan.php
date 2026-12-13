@@ -132,12 +132,18 @@ final readonly class ModelWriteScan extends CodeValidator
         return in_array($method, self::WRITES, true);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'model-writes-4';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -493,6 +499,9 @@ final readonly class ModelWriteScan extends CodeValidator
         return in_array($class, self::PROCESS_CLASSES, true) ? ['starts a process'] : [];
     }
 
+    /**
+     * @return bool
+     */
     private function takesWritingService(Expr\MethodCall|Expr\NullsafeMethodCall $call): bool
     {
         $root = self::staticCallOf($call->var);
@@ -525,6 +534,9 @@ final readonly class ModelWriteScan extends CodeValidator
         return in_array($name, self::WRITING_SERVICES, true);
     }
 
+    /**
+     * @return bool
+     */
     private function writesSelfRecord(Expr\CallLike $call, MethodReceiverReader $context): bool
     {
         $method = self::methodNameOf($call);
@@ -581,6 +593,9 @@ final readonly class ModelWriteScan extends CodeValidator
         return $receiver->origin->isSameSide() ? null : ['class' => $receiver->class, 'method' => $method];
     }
 
+    /**
+     * @return string
+     */
     private function evidenceOf(Expr\CallLike $call): string
     {
         $printed = self::regexReplace('/\s+/', ' ', new Standard()->prettyPrintExpr($call));

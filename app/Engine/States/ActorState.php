@@ -33,8 +33,6 @@ abstract class ActorState extends StateReceiver
         return false;
     }
 
-    // ----------[ Lifecycle ]----------
-
     /**
      * What the state yields when it is pushed onto a stack.
      *

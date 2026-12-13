@@ -24,6 +24,9 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[EngineTest(FallbackClassifier::class)]
 final class FallbackClassifierTest extends EngineTestCase
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

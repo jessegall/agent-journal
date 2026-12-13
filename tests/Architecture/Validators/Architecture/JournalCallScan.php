@@ -25,12 +25,18 @@ final readonly class JournalCallScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'journal-calls-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -40,6 +46,9 @@ final readonly class JournalCallScan extends CodeValidator
         return array_values(array_map(self::resultOf(...), $journalCalls));
     }
 
+    /**
+     * @return bool
+     */
     private static function isOnTheJournal(Expr\MethodCall $call): bool
     {
         return $call->name instanceof Node\Identifier && self::isJournal(self::rootOf($call));
@@ -59,6 +68,9 @@ final readonly class JournalCallScan extends CodeValidator
         return $receiver;
     }
 
+    /**
+     * @return bool
+     */
     private static function isJournal(Expr $root): bool
     {
         if ($root instanceof Expr\Variable) {

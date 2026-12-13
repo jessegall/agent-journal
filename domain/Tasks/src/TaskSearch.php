@@ -18,6 +18,9 @@ use Override;
  */
 final readonly class TaskSearch extends RecordSearch
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function matching(string $words): ModelQuery
     {

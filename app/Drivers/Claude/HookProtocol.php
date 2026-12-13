@@ -118,6 +118,9 @@ final readonly class HookProtocol extends JsonHookProtocol
         return $value !== '';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function outputOf(HookPayload $hook): string
     {

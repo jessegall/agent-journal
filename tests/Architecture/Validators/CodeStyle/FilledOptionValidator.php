@@ -52,6 +52,9 @@ final readonly class FilledOptionValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
@@ -80,6 +83,9 @@ final readonly class FilledOptionValidator extends CodeValidator
         return basename(rtrim($path, '/')) !== 'Fixtures';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -91,6 +97,9 @@ final readonly class FilledOptionValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function validate(array $facts): array
     {
@@ -105,6 +114,9 @@ final readonly class FilledOptionValidator extends CodeValidator
         return $findings;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {
@@ -143,6 +155,9 @@ final readonly class FilledOptionValidator extends CodeValidator
         return $filled;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

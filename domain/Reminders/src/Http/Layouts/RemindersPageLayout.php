@@ -19,9 +19,6 @@ use PhpOption\Option;
  */
 abstract class RemindersPageLayout extends ListPageLayout
 {
-    /**
-     * The heading of the reminders page.
-     */
     #[Override]
     final protected function title(): string
     {
@@ -34,9 +31,6 @@ abstract class RemindersPageLayout extends ListPageLayout
         return new ListQuery(Reminder::query()->newestNumberFirst());
     }
 
-    /**
-     * The notice shown while there are no reminders.
-     */
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {

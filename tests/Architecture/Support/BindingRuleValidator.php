@@ -317,6 +317,9 @@ final readonly class BindingRuleValidator
         return $definitions;
     }
 
+    /**
+     * @return string|null
+     */
     private static function classStringOf(Node|null $argument = null): string|null
     {
         if (! $argument instanceof ClassConstFetch
@@ -329,6 +332,9 @@ final readonly class BindingRuleValidator
         return $argument->class->toString();
     }
 
+    /**
+     * @return string|null
+     */
     private static function bindTargetOf(string $name): string|null
     {
         if (! self::exists($name)) {
@@ -340,16 +346,25 @@ final readonly class BindingRuleValidator
             ->getOrElse(null);
     }
 
+    /**
+     * @return bool
+     */
     private static function isScopedClass(string|null $name = null): bool
     {
         return $name !== null && self::exists($name) && Reflector::of($name)->hasAttribute(Scoped::class);
     }
 
+    /**
+     * @return bool
+     */
     private function isCoreExport(string $name): bool
     {
         return array_any($this->owners, fn (PublicOwner $owner) => $owner->isCore() && $owner->ownsName($name));
     }
 
+    /**
+     * @return string
+     */
     private function ownerNameOf(string $file): string
     {
         $namespace = self::namespaceOf($file);
@@ -357,11 +372,17 @@ final readonly class BindingRuleValidator
         return $this->ownerNameOfClass($namespace.'\\File');
     }
 
+    /**
+     * @return string
+     */
     private function ownerNameOfClass(string $name): string
     {
         return array_find($this->owners, fn (PublicOwner $owner) => $owner->ownsName($name))->name ?? self::NO_OWNER;
     }
 
+    /**
+     * @return string
+     */
     private static function namespaceOf(string $file): string
     {
         return CodeValidatorRegistry::findings(NamespacesDeclared::class, [$file])[0]['name'] ?? '';

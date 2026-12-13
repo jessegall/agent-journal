@@ -34,14 +34,21 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class StandaloneTernaryValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'standalone-ternary:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -61,6 +68,9 @@ final readonly class StandaloneTernaryValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

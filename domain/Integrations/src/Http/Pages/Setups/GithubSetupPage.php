@@ -45,9 +45,6 @@ final class GithubSetupPage extends SetupStepPageLayout
         get => route('setup.connect.github.token');
     }
 
-    /**
-     * The step under the Integrations domain's setup pages.
-     */
     #[Override]
     public function component(): string
     {

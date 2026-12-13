@@ -24,8 +24,6 @@ use Override;
  */
 final readonly class DocumentsDomain implements Domain
 {
-    // ----------[ Registration ]----------
-
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
@@ -104,9 +102,6 @@ final readonly class DocumentsDomain implements Domain
         return [];
     }
 
-    /**
-     * The domain's pages in the side navigation.
-     */
     #[Override]
     public function navigation(): Navigation
     {

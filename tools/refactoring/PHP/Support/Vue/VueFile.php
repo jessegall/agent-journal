@@ -59,6 +59,9 @@ final class VueFile
         return [];
     }
 
+    /**
+     * @return string
+     */
     public function name(): string
     {
         return basename($this->path, '.vue');
@@ -86,6 +89,9 @@ final class VueFile
         return null;
     }
 
+    /**
+     * @return VueElement|null
+     */
     public function template(): VueElement|null
     {
         return VueTemplateReader::templateOf($this->code);

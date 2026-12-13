@@ -30,18 +30,25 @@ use Tools\Refactoring\PHP\Tools\CodeGenerator;
  */
 final class DataBuilderWriter extends CodeGenerator
 {
+
     // ----------[ Steps ]----------
 
     private const string FOLDER = 'Builders';
 
     private const string BUILDING = 'App\Engine\Data\ValueBuilding';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function key(): string
     {
         return 'data-builder';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {

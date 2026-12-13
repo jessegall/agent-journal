@@ -25,14 +25,21 @@ use Tools\Refactoring\PHP\Tools\Models\PrivateStepInliner;
  */
 final readonly class PrivateStepValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'private-step:2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function codeFiles(): array
     {
@@ -42,6 +49,9 @@ final readonly class PrivateStepValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -60,6 +70,9 @@ final readonly class PrivateStepValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -67,6 +80,9 @@ final readonly class PrivateStepValidator extends CodeValidator
             .'lines of a private step that one method calls back with php tools/refactor private-steps --apply';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

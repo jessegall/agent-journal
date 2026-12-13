@@ -21,6 +21,9 @@ final readonly class FallbackClassifier implements Contracts\CommandClassifier
         private EmbeddingClassifier $embeddings,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function classify(ShellLine $line): LineClassification
     {

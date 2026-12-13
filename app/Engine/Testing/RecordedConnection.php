@@ -61,12 +61,18 @@ final class RecordedConnection implements ProgramConnection
         self::assertMatchesRecording($expected, $writtenValue, 'A line was written that the recording does not hold.');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function endInput(): void
     {
         Assert::assertSame([], $this->inputs, 'The input ended before the recording\'s did.');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function readLine(): Option
     {

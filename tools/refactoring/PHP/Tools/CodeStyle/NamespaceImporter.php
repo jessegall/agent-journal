@@ -25,8 +25,12 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class NamespaceImporter extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {

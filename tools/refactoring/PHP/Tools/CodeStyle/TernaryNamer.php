@@ -36,6 +36,7 @@ use Tools\Refactoring\PHP\Support\TreeTypeReader;
  */
 final class TernaryNamer extends RefactorTool implements ArgumentReceiver
 {
+
     // ----------[ Steps ]----------
 
     /**
@@ -48,6 +49,9 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
         private readonly string $root,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function fromArguments(array $arguments): static
     {
@@ -68,6 +72,9 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
         return new self($locations, $names, dirname(__DIR__, 5));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -76,6 +83,9 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
         ];
     }
 
+    /**
+     * @return void
+     */
     private function nameTernaries(CodebaseTree $tree): void
     {
         foreach ($this->flaggedFiles($tree) as $file) {
@@ -188,6 +198,9 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
         };
     }
 
+    /**
+     * @return string|null
+     */
     private static function camelCase(string $key): string|null
     {
         $name = lcfirst(str_replace(' ', '', ucwords(str_replace(['_', '-', '.'], ' ', $key))));
@@ -331,6 +344,9 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
         return $method;
     }
 
+    /**
+     * @return bool
+     */
     private static function holdsCallWithArguments(Expr $value): bool
     {
         $found = new NodeFinder()->findFirst([$value], static fn (Node $node) => $node instanceof Expr\CallLike

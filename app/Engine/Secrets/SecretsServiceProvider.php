@@ -16,6 +16,9 @@ use Override;
  */
 final class SecretsServiceProvider extends ServiceProvider
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function register(): void
     {

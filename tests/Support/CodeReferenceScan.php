@@ -48,12 +48,18 @@ final readonly class CodeReferenceScan implements FileScan
      */
     private const array HANDLING_METHODS = ['handle', '__invoke'];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'code-references-3';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -169,6 +175,9 @@ final readonly class CodeReferenceScan implements FileScan
         return array_values(array_unique($classes));
     }
 
+    /**
+     * @return bool
+     */
     private function isTest(ClassMethod $method): bool
     {
         if (! $method->isPublic()) {

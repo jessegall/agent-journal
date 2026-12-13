@@ -30,12 +30,18 @@ final readonly class FormattedDateArgumentScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'formatted-date-arguments-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -63,6 +69,9 @@ final readonly class FormattedDateArgumentScan extends CodeValidator
         return array_values(array_unique($findings));
     }
 
+    /**
+     * @return bool
+     */
     private static function isBuild(Node $node): bool
     {
         $isFrom = $node instanceof StaticCall && $node->name instanceof Identifier && $node->name->toString() === 'from';
@@ -70,6 +79,9 @@ final readonly class FormattedDateArgumentScan extends CodeValidator
         return ($node instanceof New_ || $isFrom) && $node->class instanceof Name && ! $node->isFirstClassCallable();
     }
 
+    /**
+     * @return bool
+     */
     private static function isFormatting(Node $node): bool
     {
         $isCall = $node instanceof MethodCall || $node instanceof NullsafeMethodCall;

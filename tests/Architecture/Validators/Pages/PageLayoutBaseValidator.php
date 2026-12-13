@@ -46,12 +46,18 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
      */
     public function __construct(private string|null $root = null, private array|null $coreSources = null) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'page-layout-base:3:'.hash('sha1', serialize([$this->rootFolder(), $this->coreFolders()]));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
@@ -65,12 +71,18 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
         return ['*.vue', '*.php'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -81,6 +93,9 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
         return $this->objectFacts($file);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function validate(array $facts): array
     {
@@ -101,6 +116,9 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -178,6 +196,9 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
         return $isCore ? 'core' : null;
     }
 
+    /**
+     * @return string
+     */
     private function rootFolder(): string
     {
         return $this->root ?? base_path();
@@ -278,11 +299,17 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
                 return $validator->validate(CodeValidatorRegistry::findingsByFile($validator, $paths));
             }
 
+            /**
+             * @return string
+             */
             private function unrenderedFault(string $path, string $component): string
             {
                 return "{$path}: no page object renders {$component}";
             }
 
+            /**
+             * @return string
+             */
             private function unextendedFault(string $path, string $page, string $base): string
             {
                 return "{$path}: {$page} does not extend {$base}";

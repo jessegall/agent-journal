@@ -24,6 +24,7 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class RemoveDocumentTag extends RefactorTool implements ArgumentReceiver
 {
+
     // ----------[ Steps ]----------
 
     /**
@@ -31,6 +32,9 @@ final class RemoveDocumentTag extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly string $tag) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function fromArguments(array $arguments): static
     {
@@ -39,6 +43,9 @@ final class RemoveDocumentTag extends RefactorTool implements ArgumentReceiver
         return new self(trim(array_values($named)[0] ?? ''));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -47,6 +54,9 @@ final class RemoveDocumentTag extends RefactorTool implements ArgumentReceiver
         ];
     }
 
+    /**
+     * @return void
+     */
     private function removeTags(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {

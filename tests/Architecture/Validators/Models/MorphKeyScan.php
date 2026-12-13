@@ -35,6 +35,9 @@ final readonly class MorphKeyScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
@@ -67,6 +70,9 @@ final readonly class MorphKeyScan extends CodeValidator
         return $results;
     }
 
+    /**
+     * @return bool
+     */
     private static function isMorphable(Class_ $class): bool
     {
         foreach ($class->implements as $interface) {
@@ -78,6 +84,9 @@ final readonly class MorphKeyScan extends CodeValidator
         return false;
     }
 
+    /**
+     * @return string|null
+     */
     private static function keyOf(Class_ $class): string|null
     {
         foreach ($class->getConstants() as $constants) {
@@ -129,6 +138,9 @@ final readonly class MorphKeyScan extends CodeValidator
         return $names;
     }
 
+    /**
+     * @return bool
+     */
     private static function isMarked(Property|Param $node): bool
     {
         foreach ($node->attrGroups as $group) {

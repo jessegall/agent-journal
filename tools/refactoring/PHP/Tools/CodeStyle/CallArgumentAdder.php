@@ -25,6 +25,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class CallArgumentAdder extends RefactorTool implements ArgumentReceiver, FailureSkipper
 {
+
     // ----------[ Steps ]----------
 
     /**
@@ -32,6 +33,9 @@ final class CallArgumentAdder extends RefactorTool implements ArgumentReceiver, 
      */
     public function __construct(private readonly array $arguments) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function fromArguments(array $arguments): static
     {
@@ -60,6 +64,9 @@ final class CallArgumentAdder extends RefactorTool implements ArgumentReceiver, 
         return new self($parsed);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -68,6 +75,9 @@ final class CallArgumentAdder extends RefactorTool implements ArgumentReceiver, 
         ];
     }
 
+    /**
+     * @return void
+     */
     private function addArguments(CodebaseTree $tree): void
     {
         $short = array_map(static fn (array $argument): string => class_basename($argument[0]), $this->arguments);
@@ -75,6 +85,9 @@ final class CallArgumentAdder extends RefactorTool implements ArgumentReceiver, 
         $this->eachFile($tree->files($short), $this->addToFile(...));
     }
 
+    /**
+     * @return void
+     */
     private function addToFile(TreeFile $file): void
     {
         foreach ($file->nodesOf(Expr\New_::class) as $new) {

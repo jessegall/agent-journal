@@ -34,12 +34,18 @@ final readonly class ValidationAttributeListValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'validation-attribute-list:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -54,6 +60,9 @@ final readonly class ValidationAttributeListValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -61,6 +70,9 @@ final readonly class ValidationAttributeListValidator extends CodeValidator
             .'Fix them all with php tools/refactor validation-attribute-lists --apply';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

@@ -60,6 +60,9 @@ final class ScriptRevision extends ChildModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): ScriptRevisionResource
     {

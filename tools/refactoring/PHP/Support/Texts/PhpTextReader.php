@@ -264,6 +264,9 @@ final readonly class PhpTextReader
         return $words;
     }
 
+    /**
+     * @return string
+     */
     private function argumentName(Node $node): string
     {
         $name = $node->name ?? null;
@@ -343,6 +346,9 @@ final readonly class PhpTextReader
         return $this->tree->methodOf($type, $call instanceof Expr\StaticCall ? $this->callNameOf($call) : '__construct');
     }
 
+    /**
+     * @return string
+     */
     private function callNameOf(Node $call): string
     {
         $name = $call instanceof Expr\New_ || $call instanceof Attribute ? ($call->class ?? $call->name) : ($call->name ?? null);
@@ -388,6 +394,9 @@ final readonly class PhpTextReader
         return '';
     }
 
+    /**
+     * @return string
+     */
     private function classAround(Node $node): string
     {
         while ($node !== null) {
@@ -401,6 +410,9 @@ final readonly class PhpTextReader
         return '';
     }
 
+    /**
+     * @return bool
+     */
     private function namesText(string $name): bool
     {
         return array_intersect(NameWordSplitter::of($name), self::TEXT_WORDS) !== [];
@@ -414,6 +426,9 @@ final readonly class PhpTextReader
         return preg_match('/^[^\s\p{Lu}…]+$/u', trim($words)) === 1;
     }
 
+    /**
+     * @return bool
+     */
     private function hasWords(string $words): bool
     {
         $withoutArguments = (string) preg_replace('/:[a-z_]+/', '', $words);

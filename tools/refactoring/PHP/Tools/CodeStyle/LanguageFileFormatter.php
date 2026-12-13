@@ -17,6 +17,7 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class LanguageFileFormatter extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
     #[Override]

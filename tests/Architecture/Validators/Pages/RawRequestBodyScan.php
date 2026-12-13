@@ -24,12 +24,18 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class RawRequestBodyScan extends CodeValidator
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'raw-request-body-2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {

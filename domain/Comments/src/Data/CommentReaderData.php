@@ -30,7 +30,6 @@ final class CommentReaderData extends RecordReaderData
             ->withFieldWhenSet(self::READER_REPLIES_TO, $replied);
     }
 
-    // ----------[ Internals ]----------
     /**
      * The number of the comment this one answers; none for a comment that answers none.
      *

@@ -24,9 +24,6 @@ use Override;
  */
 abstract class ScriptsPageLayout extends ListPageLayout
 {
-    /**
-     * The title of the scripts list.
-     */
     #[Override]
     final protected function title(): string
     {
@@ -39,9 +36,6 @@ abstract class ScriptsPageLayout extends ListPageLayout
         return new ListQuery(Script::query()->newestFirst());
     }
 
-    /**
-     * The notice shown while there are no scripts.
-     */
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {

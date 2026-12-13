@@ -38,14 +38,21 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\IfConditionInliner;
  */
 final readonly class SingleUseIfConditionScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'single-use-if-condition-v1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -78,6 +85,9 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
         return $lists;
     }
 
+    /**
+     * @return bool
+     */
     private static function holdsStatements(Node $node): bool
     {
         return $node instanceof Stmt\If_
@@ -201,6 +211,9 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
         return count($calls) <= 1 && ! array_any($calls, self::isClosureOrItsCall(...));
     }
 
+    /**
+     * @return bool
+     */
     private static function isCallOrClosure(Node $node): bool
     {
         return $node instanceof Expr\FuncCall
@@ -211,6 +224,9 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
             || self::isClosure($node);
     }
 
+    /**
+     * @return bool
+     */
     private static function isClosureOrItsCall(Node $node): bool
     {
         $isClosureCall = $node instanceof Expr\FuncCall && ! $node->name instanceof Node\Name;
@@ -218,11 +234,17 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
         return $isClosureCall || self::isClosure($node);
     }
 
+    /**
+     * @return bool
+     */
     private static function isClosure(Node $node): bool
     {
         return $node instanceof Expr\Closure || $node instanceof Expr\ArrowFunction;
     }
 
+    /**
+     * @return int
+     */
     private static function usesOf(FunctionLike $function, string $name): int
     {
         $variables = NodeIndex::findInstanceOf($function->getStmts() ?? [], Expr\Variable::class);
@@ -231,6 +253,9 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
         return count($uses);
     }
 
+    /**
+     * @return string
+     */
     private static function textOf(string $code, Node $node): string
     {
         $start = $node->getStartFilePos();
@@ -238,6 +263,9 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
         return substr($code, $start, $node->getEndFilePos() + 1 - $start);
     }
 
+    /**
+     * @return int
+     */
     private static function lineStartOf(string $code, int $position): int
     {
         $lineBefore = strrpos(substr($code, 0, $position), "\n");

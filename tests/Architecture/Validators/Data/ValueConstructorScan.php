@@ -42,12 +42,18 @@ final readonly class ValueConstructorScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'value-constructors-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -183,6 +189,9 @@ final readonly class ValueConstructorScan extends CodeValidator
         return $segments[0];
     }
 
+    /**
+     * @return bool
+     */
     private static function buildsClass(Expr|null $expression, Name $class): bool
     {
         if ($expression instanceof Expr\New_ && $expression->class instanceof Name) {
@@ -198,6 +207,9 @@ final readonly class ValueConstructorScan extends CodeValidator
         return false;
     }
 
+    /**
+     * @return bool
+     */
     private static function isValueClass(Name $name): bool
     {
         $folders = array_intersect($name->getParts(), self::VALUE_FOLDERS);

@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Commands;
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\Commands\StartRecordChat\StartRecordChatCommand;
+use Domain\Chat\Commands\StartSubjectChat\StartSubjectChatCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\CreateChatMessageData;
 use Domain\Chat\Support\ScriptEditorProfile;
@@ -18,8 +18,8 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Profiles\Data\CreateProfileData;
 use Illuminate\Support\Facades\Queue;
 
-#[Tests(StartRecordChatCommand::class)]
-final class StartRecordChatTest extends EngineTestCase
+#[Tests(StartSubjectChatCommand::class)]
+final class StartSubjectChatTest extends EngineTestCase
 {
     use SeedsAccount;
     use SeedsScript;
@@ -46,12 +46,12 @@ final class StartRecordChatTest extends EngineTestCase
         $this->assertStringContainsString($script->name, $read);
     }
 
-    private function commandFor(string $scriptId, string $accountId): StartRecordChatCommand
+    private function commandFor(string $scriptId, string $accountId): StartSubjectChatCommand
     {
         $chat = CreateChatData::from(['label' => 'Review', 'model' => 'gpt-6-luna', 'effort' => 'low']);
         $message = CreateChatMessageData::from(['body' => 'Hello']);
 
-        return new StartRecordChatCommand(
+        return new StartSubjectChatCommand(
             $accountId,
             new RecordReference('script', $scriptId),
             ScriptEditorProfile::KEY,

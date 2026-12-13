@@ -38,12 +38,18 @@ final readonly class ShellCallClassifier implements CallClassifier
         '-o',
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function classifies(ProgramCall $call): bool
     {
         return array_key_exists($call->program, self::DIALECTS);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function classify(ProgramCall $call): SegmentClassification
     {

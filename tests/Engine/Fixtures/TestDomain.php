@@ -107,9 +107,6 @@ final readonly class TestDomain implements Domain
         ];
     }
 
-    /**
-     * A page without a route in the side navigation.
-     */
     #[Override]
     public function navigation(): Navigation
     {

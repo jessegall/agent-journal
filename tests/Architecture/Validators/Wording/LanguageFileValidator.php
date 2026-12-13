@@ -20,6 +20,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\LanguageFileFormatter;
  */
 final readonly class LanguageFileValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     #[Override]

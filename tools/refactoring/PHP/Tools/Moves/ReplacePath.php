@@ -24,10 +24,14 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class ReplacePath extends RefactorTool implements ArgumentReceiver
 {
+
     // ----------[ Steps ]----------
 
     public function __construct(private readonly string $old, private readonly string $new) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function fromArguments(array $arguments): static
     {
@@ -36,6 +40,9 @@ final class ReplacePath extends RefactorTool implements ArgumentReceiver
         return new self($named[0] ?? '', $named[1] ?? '');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -44,6 +51,9 @@ final class ReplacePath extends RefactorTool implements ArgumentReceiver
         ];
     }
 
+    /**
+     * @return void
+     */
     private function replacePaths(CodebaseTree $tree): void
     {
         if ($this->old === '') {

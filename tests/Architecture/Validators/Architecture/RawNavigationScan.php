@@ -55,12 +55,18 @@ final readonly class RawNavigationScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'raw-browser-navigation';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -164,6 +170,9 @@ final readonly class RawNavigationScan extends CodeValidator
                 );
             }
 
+            /**
+             * @return bool
+             */
             private function isApplicationSource(string $path): bool
             {
                 return ! str_contains($path, '/resources/js/framework/')

@@ -28,6 +28,9 @@ final class InstallScriptTest extends TestCase
      */
     private array $listeners = [];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function tearDown(): void
     {
@@ -206,8 +209,6 @@ final class InstallScriptTest extends TestCase
         $this->assertSame('on', $settings['JOURNAL_SYSTEM_BRIDGE']);
         $this->assertSame($docker->home, $settings['JOURNAL_BRIDGE_FOLDER']);
     }
-
-    // ----------[ Support methods ]----------
 
     /**
      * A world whose docker answers as the installed recording says.

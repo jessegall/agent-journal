@@ -51,12 +51,18 @@ final readonly class FirstWrappedInOptionValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'first-wrapped-in-option:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -71,6 +77,9 @@ final readonly class FirstWrappedInOptionValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -78,6 +87,9 @@ final readonly class FirstWrappedInOptionValidator extends CodeValidator
             .'all with php tools/refactor query-option-calls --apply';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

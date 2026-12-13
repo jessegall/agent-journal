@@ -20,6 +20,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ModelAccessorValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     #[Override]
@@ -50,10 +51,6 @@ final readonly class ModelAccessorValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * A model's accessor has no side effect, reads no rows and gives a plain value; ModelAccessorValidator lists every
-     * accessor that does otherwise.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {
@@ -77,6 +74,9 @@ final readonly class ModelAccessorValidator extends CodeValidator
                 $this->assertNoResults(trim($output), self::HOW_TO_FIX.$output);
             }
 
+            /**
+             * @return string
+             */
             private function validateOutput(string ...$paths): string
             {
                 return self::validatorFaults(ModelAccessorValidator::class, ...$paths);

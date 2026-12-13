@@ -31,12 +31,18 @@ final readonly class IdPropertyRuleValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'id-property-rule:2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -51,6 +57,9 @@ final readonly class IdPropertyRuleValidator extends CodeValidator
         return $missing;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function validate(array $facts): array
     {
@@ -61,6 +70,9 @@ final readonly class IdPropertyRuleValidator extends CodeValidator
         return $missing;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -89,6 +101,9 @@ final readonly class IdPropertyRuleValidator extends CodeValidator
         ));
     }
 
+    /**
+     * @return bool
+     */
     private function lacksItsRule(ReflectedProperty $property): bool
     {
         if (self::regexMatch(self::ID_NAME, $property->name()) !== 1 || ! $this->holdsText($property)) {
@@ -98,6 +113,9 @@ final readonly class IdPropertyRuleValidator extends CodeValidator
         return ! array_any(self::RULES, fn (string $rule) => $property->hasAttribute($rule));
     }
 
+    /**
+     * @return bool
+     */
     private function holdsText(ReflectedProperty $property): bool
     {
         return $property->type()->map(

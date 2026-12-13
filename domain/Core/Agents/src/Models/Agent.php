@@ -215,6 +215,9 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): AgentResource
     {

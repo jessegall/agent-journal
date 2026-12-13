@@ -43,12 +43,18 @@ final readonly class DomainBoundaryValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'domain-boundary:2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -69,6 +75,9 @@ final readonly class DomainBoundaryValidator extends CodeValidator
         return array_values(array_unique($faults));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

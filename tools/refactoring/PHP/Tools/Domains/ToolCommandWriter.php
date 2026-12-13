@@ -31,6 +31,9 @@ final class ToolCommandWriter extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -40,6 +43,9 @@ final class ToolCommandWriter extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function nameCommands(CodebaseTree $tree): void
     {
         foreach ($tree->files(['commandFor']) as $file) {

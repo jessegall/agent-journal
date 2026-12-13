@@ -41,18 +41,27 @@ final readonly class ScreenTextValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'screen-texts:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
         return ['*.vue', '*.ts', '*.php'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
@@ -64,6 +73,9 @@ final readonly class ScreenTextValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -82,6 +94,9 @@ final readonly class ScreenTextValidator extends CodeValidator
         return array_map(fn (array $text) => "{$text[0]}\t{$text[1]}", $found);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -136,6 +151,9 @@ final readonly class ScreenTextValidator extends CodeValidator
         return array_values($unreviewed);
     }
 
+    /**
+     * @return string
+     */
     private static function textOf(string $fact): string
     {
         return explode("\t", $fact, 2)[1];

@@ -62,25 +62,32 @@ final class BackupCodesSetupPage extends SetupStepPageLayout
         return 'setups/BackupCodes';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function title(): string
     {
         return 'Save your backup codes';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function line(): string
     {
         return 'If you lose your phone, each code lets you sign in once.';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function primary(): Option
     {
         return new Some(SetupActionData::from(['label' => "I've saved them"]));
     }
-
-    // ----------[ Internals ]----------
 
     /**
      * The signed-in user's backup codes.

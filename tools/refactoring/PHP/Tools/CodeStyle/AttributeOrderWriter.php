@@ -17,8 +17,12 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class AttributeOrderWriter extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -27,6 +31,9 @@ final class AttributeOrderWriter extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function orderAttributes(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {

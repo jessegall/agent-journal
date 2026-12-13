@@ -24,8 +24,12 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class SharedPrefixRenamer extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -34,6 +38,9 @@ final class SharedPrefixRenamer extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function dropSharedPrefixes(CodebaseTree $tree): void
     {
         $faultsByFile = $this->faultsOf($tree);
@@ -69,6 +76,9 @@ final class SharedPrefixRenamer extends RefactorTool
         return $facts;
     }
 
+    /**
+     * @return string
+     */
     private function oldNameOf(string $fault): string
     {
         return explode("\t", $fault)[2];
@@ -107,6 +117,9 @@ final class SharedPrefixRenamer extends RefactorTool
         $file->markChanged();
     }
 
+    /**
+     * @return ClassMethod|null
+     */
     private function methodOf(TreeFile $file, string $class, string $method): ClassMethod|null
     {
         foreach ($file->nodesOf(ClassLike::class) as $type) {
@@ -118,6 +131,9 @@ final class SharedPrefixRenamer extends RefactorTool
         return null;
     }
 
+    /**
+     * @return void
+     */
     private function renameInDocumentComment(ClassMethod $method, string $old, string $new): void
     {
         $comment = $method->getDocComment();

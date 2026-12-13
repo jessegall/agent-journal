@@ -49,12 +49,18 @@ final readonly class TableScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'table-uses-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -233,6 +239,9 @@ final readonly class TableScan extends CodeValidator
         return [new TableUse($file->path, $call->getStartLine(), self::withoutAlias($table->value), $type)];
     }
 
+    /**
+     * @return Expr|null
+     */
     private static function argument(MethodCall|StaticCall $call, int $position): Expr|null
     {
         $argument = $call->args[$position] ?? null;
@@ -240,6 +249,9 @@ final readonly class TableScan extends CodeValidator
         return $argument instanceof Arg ? $argument->value : null;
     }
 
+    /**
+     * @return bool
+     */
     private static function followsReferences(MethodCall $call): bool
     {
         return $call->var instanceof MethodCall
@@ -255,11 +267,17 @@ final readonly class TableScan extends CodeValidator
         return self::regexMatch('/^[a-z_][a-z0-9_]*(\s+as\s+\w+)?$/i', $value) === 1;
     }
 
+    /**
+     * @return string
+     */
     private static function withoutAlias(string $table): string
     {
         return Str::of($table)->replaceMatches('/\s+as\s+\w+$/i', '')->trim()->toString();
     }
 
+    /**
+     * @return string
+     */
     private static function code(Expr $expression): string
     {
         return new Standard()->prettyPrintExpr($expression);

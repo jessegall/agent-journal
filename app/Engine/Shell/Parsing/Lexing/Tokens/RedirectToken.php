@@ -28,12 +28,18 @@ final class RedirectToken extends JournalDto implements Token
         public readonly Option $hereDocument,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function span(): SourceSpan
     {
         return $this->sourceSpan;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function isSyntax(): bool
     {

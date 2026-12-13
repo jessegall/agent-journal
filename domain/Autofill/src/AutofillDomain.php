@@ -27,8 +27,6 @@ use Override;
  */
 final readonly class AutofillDomain implements DialogDraftProvider, Domain
 {
-    // ----------[ Registration ]----------
-
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
@@ -115,9 +113,6 @@ final readonly class AutofillDomain implements DialogDraftProvider, Domain
         return [];
     }
 
-    /**
-     * The domain shows no page in the side navigation.
-     */
     #[Override]
     public function navigation(): Navigation
     {

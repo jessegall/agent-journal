@@ -56,31 +56,41 @@ final class NameSetupPage extends SetupStepPageLayout
         return 'setups/Name';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function title(): string
     {
         return 'Hi, who are you?';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function line(): string
     {
         return 'What should we call you?';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function back(): Option
     {
         return new Some(route('setup'));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function primary(): Option
     {
         return new Some(SetupActionData::from(['label' => 'Continue']));
     }
-
-    // ----------[ Internals ]----------
 
     /**
      * What the setup has been given so far.

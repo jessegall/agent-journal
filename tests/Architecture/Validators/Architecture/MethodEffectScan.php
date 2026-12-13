@@ -46,6 +46,9 @@ final readonly class MethodEffectScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
@@ -174,6 +177,9 @@ final readonly class MethodEffectScan extends CodeValidator
         return "{$model}::{$start->name->toString()}()->{$call->name->toString()}()";
     }
 
+    /**
+     * @return bool
+     */
     private static function isRelationCall(Expr\MethodCall $call, MethodTypeReader $types): bool
     {
         $model = $types->typeOf($call->var);

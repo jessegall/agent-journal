@@ -54,6 +54,9 @@ final class DriverRunHookCall extends ChildModel
 {
     use MatchesNumber;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function casts(): array
     {
@@ -106,6 +109,9 @@ final class DriverRunHookCall extends ChildModel
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): DriverRunHookCallResource
     {

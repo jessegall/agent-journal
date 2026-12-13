@@ -39,14 +39,21 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\TestedFallbackRemover;
  */
 final readonly class TestedFallbackValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'tested-fallback:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -63,6 +70,9 @@ final readonly class TestedFallbackValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -70,6 +80,9 @@ final readonly class TestedFallbackValidator extends CodeValidator
             .'ones with php tools/refactor tested-fallbacks --apply';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

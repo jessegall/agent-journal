@@ -37,12 +37,18 @@ final readonly class FindCallClassifier implements CallClassifier
         '-fls',
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function classifies(ProgramCall $call): bool
     {
         return $call->program === 'find';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function classify(ProgramCall $call): SegmentClassification
     {

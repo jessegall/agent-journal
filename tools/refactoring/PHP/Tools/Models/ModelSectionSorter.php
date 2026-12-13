@@ -20,8 +20,12 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class ModelSectionSorter extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -30,6 +34,9 @@ final class ModelSectionSorter extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function sortModels(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {

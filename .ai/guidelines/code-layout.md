@@ -1,9 +1,12 @@
 # Code layout the tools keep
 
 - Every method has a doc comment. A method of the project's own says in one line what it does or gives back; a method
-  that implements a project contract inherits the contract's line, and one that implements a vendor's method needs only
-  its doc comment, tags included. Test methods and constructors are left out. `MethodDescriptionValidator` lists each
-  method that lacks one.
+  that fills in a contract, the project's or a vendor's, needs none. Test methods and constructors are left out.
+  `MethodDescriptionValidator` lists each method that lacks one.
+- In one class every method has a doc comment, or none has; constructors and tests do not count. When one method needs one, for
+  a tag or a sentence, every other gets one too: `{@inheritDoc}` where it fills in a contract, or only its return type. Where
+  all methods fill in a contract, a lone doc comment that adds no tag goes (`MixedDocumentationValidator`,
+  `php tools/refactor doc-blocks --apply`).
 - A method that overrides a method of a parent class, or fills in one of an interface, carries `#[Override]`, so PHP
   refuses the class once that method is gone or renamed. Constructors and private methods are left out
   (`OverrideAttributeValidator`, `php tools/refactor override-attributes --apply`).
@@ -24,7 +27,9 @@
   (`LanguageFileValidator`, `php tools/refactor language-files --apply`). Config and language files have no limit to the
   length of a line.
 - A divider that opens a section of a class is written `// ----------[ Grammar ]----------`, with one word, or two where
-  one does not say it, never a sentence (`SectionDividerValidator`, `php tools/refactor section-dividers --apply`).
+  one does not say it, never a sentence. It has a blank line above and below it, also as the first thing in a class, and stands
+  only in a class with two or more; the Tests divider of a rule or a tool may stand alone (`SectionDividerValidator`,
+  `php tools/refactor section-dividers --apply`).
 - The code style the project keeps beyond Pint is a set of rules with their tools, run by `composer lint`: typed
   constants, attribute order, standalone attributes, ternary returns, model sections, blank lines between statements, and
   array lines. No php-cs-fixer.

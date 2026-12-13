@@ -54,6 +54,9 @@ final readonly class HttpRequestCallScan
         return in_array(self::verbOf($request), self::BODY_VERBS, true) ? $request->getArgs()[1]->value ?? null : null;
     }
 
+    /**
+     * @return string
+     */
     private static function verbOf(MethodCall $call): string
     {
         return $call->name instanceof Node\Identifier ? strtolower($call->name->toString()) : '';
@@ -125,16 +128,25 @@ final readonly class HttpRequestCallScan
         return array_values(array_map(fn (ClassMethod $method) => $method->name->toString(), $makers));
     }
 
+    /**
+     * @return bool
+     */
     private static function isClientType(Node|null $type = null): bool
     {
         return $type instanceof Node\Name && in_array($type->getLast(), self::CLIENT_TYPES, true);
     }
 
+    /**
+     * @return bool
+     */
     private static function isCurrent(Node\Expr $value): bool
     {
         return $value instanceof Variable && $value->name === 'this';
     }
 
+    /**
+     * @return string
+     */
     private static function nameOf(Node $name): string
     {
         return $name instanceof Node\Identifier ? $name->toString() : '';

@@ -72,6 +72,9 @@ final class Rule extends RootModel implements ActionableRecord, ListedRecord, Nu
         'status' => RuleStatus::Proposed->value,
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function casts(): array
     {
@@ -113,6 +116,9 @@ final class Rule extends RootModel implements ActionableRecord, ListedRecord, Nu
         $this->raise(new RuleUpdated($this->id, $this->number));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function delete(): bool
     {
@@ -125,6 +131,9 @@ final class Rule extends RootModel implements ActionableRecord, ListedRecord, Nu
 
     // ----------[ Getters ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): RuleResource
     {

@@ -163,6 +163,7 @@ final class ProfileRootState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
     /**
      * The notice for the owner of the profile, which names the requirements that did not pass.
      *

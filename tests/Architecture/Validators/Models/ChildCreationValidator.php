@@ -29,14 +29,21 @@ use Tools\Refactoring\PHP\Tools\Models\RelationApi;
  */
 final readonly class ChildCreationValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'child-creation:3';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -65,6 +72,9 @@ final readonly class ChildCreationValidator extends CodeValidator
         return $facts;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function validate(array $facts): array
     {
@@ -94,6 +104,9 @@ final readonly class ChildCreationValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -101,6 +114,9 @@ final readonly class ChildCreationValidator extends CodeValidator
             .'all with php tools/refactor relation-api --apply';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

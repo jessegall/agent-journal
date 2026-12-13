@@ -26,9 +26,6 @@ final class WelcomeSetupPage extends SetupStepPageLayout
         get => route('setup.name');
     }
 
-    /**
-     * The step under the app's setup pages.
-     */
     #[Override]
     public function component(): string
     {

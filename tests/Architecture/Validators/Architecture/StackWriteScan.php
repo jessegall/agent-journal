@@ -39,12 +39,18 @@ final readonly class StackWriteScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'stack-writes-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -62,6 +68,9 @@ final readonly class StackWriteScan extends CodeValidator
         return $results;
     }
 
+    /**
+     * @return bool
+     */
     private static function persists(Node $node, bool $namesRecord): bool
     {
         $isCall = $node instanceof Expr\MethodCall || $node instanceof Expr\StaticCall
@@ -102,6 +111,9 @@ final readonly class StackWriteScan extends CodeValidator
         return false;
     }
 
+    /**
+     * @return string
+     */
     private static function describe(Node $node): string
     {
         if ($node instanceof Expr\Assign && $node->var instanceof Expr\PropertyFetch) {
@@ -112,6 +124,9 @@ final readonly class StackWriteScan extends CodeValidator
         return 'calls '.self::identifier($node->name);
     }
 
+    /**
+     * @return string
+     */
     private static function identifier(Expr|Node\Identifier $name): string
     {
         return $name instanceof Node\Identifier ? $name->toString() : '';

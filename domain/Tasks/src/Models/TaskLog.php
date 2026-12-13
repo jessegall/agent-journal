@@ -44,6 +44,9 @@ final class TaskLog extends ChildModel
 {
     private const string IMPORTANT_NOTE = 'important';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function casts(): array
     {
@@ -86,6 +89,9 @@ final class TaskLog extends ChildModel
         return ReaderLineData::from(['text' => $this->text, 'note' => $note]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function asResource(): TaskLogResource
     {

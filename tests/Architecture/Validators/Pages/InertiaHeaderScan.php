@@ -25,14 +25,21 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class InertiaHeaderScan extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'inertia-header-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -44,6 +51,9 @@ final readonly class InertiaHeaderScan extends CodeValidator
         return $lines;
     }
 
+    /**
+     * @return bool
+     */
     private static function namesInertiaHeader(Node $node): bool
     {
         return match (true) {

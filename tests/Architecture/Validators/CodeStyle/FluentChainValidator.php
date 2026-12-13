@@ -35,18 +35,27 @@ final readonly class FluentChainValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'fluent-chains:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
         return [base_path('app'), base_path('tests/Support')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -78,12 +87,18 @@ final readonly class FluentChainValidator extends CodeValidator
         return $fluent;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function validate(array $facts): array
     {
         return self::faultsOf($facts);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -124,6 +139,9 @@ final readonly class FluentChainValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * @return bool
+     */
     private static function returnsItself(ReflectedMethod $method, string $class): bool
     {
         return $method->returnType()

@@ -24,6 +24,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class RecordVerbValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     private const string RECORD_VERB = '/^(?:Create|Update|Delete)(\w+)Command$/';
@@ -33,12 +34,18 @@ final readonly class RecordVerbValidator extends CodeValidator
      */
     private const string SUBJECT = '/^(?:Domain\\\\(?:Core\\\\)?|App\\\\Engine\\\\|Tests\\\\Fixtures\\\\)(\w+)/';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'record-verb:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
@@ -48,6 +55,9 @@ final readonly class RecordVerbValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -99,6 +109,9 @@ final readonly class RecordVerbValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

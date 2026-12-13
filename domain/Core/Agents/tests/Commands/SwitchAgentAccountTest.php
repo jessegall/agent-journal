@@ -150,11 +150,17 @@ final class SwitchAgentAccountTest extends EngineTestCase
         return $this->asActor($actor, fn (): string => $this->dispatch(new ListenHookCommand($actor->getKey(), $call))->context);
     }
 
+    /**
+     * @return SwitchAgentAccountData
+     */
     private static function luna(): SwitchAgentAccountData
     {
         return SwitchAgentAccountData::from(['model' => 'gpt-6-luna', 'effort' => 'low']);
     }
 
+    /**
+     * @return AgentResource
+     */
     private function claudeAgent(): AgentResource
     {
         $actors = $this->domain(ActorsApi::class);

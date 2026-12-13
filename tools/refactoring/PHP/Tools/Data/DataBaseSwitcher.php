@@ -57,6 +57,9 @@ final class DataBaseSwitcher extends RefactorTool
         $this->root = dirname(__DIR__, 5);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -67,6 +70,9 @@ final class DataBaseSwitcher extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function switchBases(CodebaseTree $tree): void
     {
         $this->bases = $this->basesOf($tree);
@@ -78,6 +84,9 @@ final class DataBaseSwitcher extends RefactorTool
         }
     }
 
+    /**
+     * @return void
+     */
     private function moveToFolders(CodebaseTree $tree): void
     {
         $takenNames = self::takenNamesIn($tree);
@@ -165,6 +174,9 @@ final class DataBaseSwitcher extends RefactorTool
         return $kept;
     }
 
+    /**
+     * @return string
+     */
     private static function namespaceOf(string $class): string
     {
         return substr($class, 0, (int) strrpos($class, '\\') + 1);

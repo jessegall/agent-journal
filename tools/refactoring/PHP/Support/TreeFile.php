@@ -201,6 +201,9 @@ final class TreeFile
         $this->announceTouched();
     }
 
+    /**
+     * @return bool
+     */
     public function isDeleted(): bool
     {
         return $this->isDeleted;
@@ -245,6 +248,9 @@ final class TreeFile
         $this->onTouched = $keep;
     }
 
+    /**
+     * @return void
+     */
     private function announceTouched(): void
     {
         $this->onTouched?->__invoke();
@@ -258,6 +264,9 @@ final class TreeFile
         $this->isChanged = false;
     }
 
+    /**
+     * @return bool
+     */
     public function isChanged(): bool
     {
         return $this->isChanged;
@@ -281,6 +290,9 @@ final class TreeFile
         $this->markChanged();
     }
 
+    /**
+     * @return bool
+     */
     public function isMoved(): bool
     {
         return $this->path !== $this->readPath;

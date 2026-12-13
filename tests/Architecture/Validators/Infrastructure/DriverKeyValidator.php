@@ -24,26 +24,39 @@ use Tools\Refactoring\PHP\Tools\Domains\DriverClassWriter;
  */
 final readonly class DriverKeyValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'driver-key:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
         return [...parent::paths(), base_path('tests'), ...self::domainFolders('tests')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function codeFiles(): array
     {
         return [base_path('tests/Architecture/Support/DriverKeyReader.php')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -63,6 +76,9 @@ final readonly class DriverKeyValidator extends CodeValidator
         return $facts;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function validate(array $facts): array
     {
@@ -87,6 +103,9 @@ final readonly class DriverKeyValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -94,6 +113,9 @@ final readonly class DriverKeyValidator extends CodeValidator
             .'its own key() method writes the key. Move them with php tools/refactor driver-classes --apply';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

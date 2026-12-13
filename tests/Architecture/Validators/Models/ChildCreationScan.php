@@ -23,12 +23,18 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ChildCreationScan extends CodeValidator
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'child-constructions-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {

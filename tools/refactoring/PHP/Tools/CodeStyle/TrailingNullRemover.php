@@ -31,8 +31,12 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class TrailingNullRemover extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -70,6 +74,9 @@ final class TrailingNullRemover extends RefactorTool
         }
     }
 
+    /**
+     * @return bool
+     */
     private static function hasTrailingNullableWithoutDefault(FunctionLike $function): bool
     {
         return self::trailingNullablesWithoutDefault($function) !== [];
@@ -112,6 +119,9 @@ final class TrailingNullRemover extends RefactorTool
         return $found;
     }
 
+    /**
+     * @return bool
+     */
     private static function canDefaultToNull(Param $parameter): bool
     {
         if ($parameter->variadic || ($parameter->default !== null && ! self::isNull($parameter->default))) {
@@ -128,6 +138,9 @@ final class TrailingNullRemover extends RefactorTool
         };
     }
 
+    /**
+     * @return bool
+     */
     private static function isNullType(Node $type): bool
     {
         return $type instanceof Identifier && $type->toLowerString() === 'null';
@@ -279,6 +292,9 @@ final class TrailingNullRemover extends RefactorTool
         ];
     }
 
+    /**
+     * @return ClassLike|null
+     */
     private static function enclosingClass(Node $node): ClassLike|null
     {
         $parent = $node->getAttribute('parent');
@@ -323,6 +339,9 @@ final class TrailingNullRemover extends RefactorTool
         return true;
     }
 
+    /**
+     * @return bool
+     */
     private static function isUnpacked(Arg $argument): bool
     {
         return $argument->unpack;
@@ -361,11 +380,17 @@ final class TrailingNullRemover extends RefactorTool
         return $byName;
     }
 
+    /**
+     * @return bool
+     */
     private static function isNull(Expr $expression): bool
     {
         return $expression instanceof ConstFetch && $expression->name->toLowerString() === 'null';
     }
 
+    /**
+     * @return ConstFetch
+     */
     private static function null(): ConstFetch
     {
         return new ConstFetch(new Name('null'));

@@ -29,6 +29,9 @@ final readonly class GatewayProgramsImageValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
@@ -53,6 +56,9 @@ final readonly class GatewayProgramsImageValidator extends CodeValidator
         return [base_path('.docker/app/Dockerfile')];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -68,6 +74,9 @@ final readonly class GatewayProgramsImageValidator extends CodeValidator
         return array_values(array_filter($faults));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {

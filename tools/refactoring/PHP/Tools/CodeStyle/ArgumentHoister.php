@@ -148,6 +148,9 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
      */
     public function __construct(private readonly array $selectedNames = []) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function fromArguments(array $arguments): static
     {
@@ -162,6 +165,9 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
         return new self($names);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -170,6 +176,9 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
         ];
     }
 
+    /**
+     * @return void
+     */
     private function hoist(CodebaseTree $tree): void
     {
         $holds = static fn (array $statements): bool => InlineArgumentScan::inlineArgumentsIn($statements) !== [];
@@ -445,6 +454,9 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
         return $before;
     }
 
+    /**
+     * @return bool
+     */
     private static function isPure(Node $node): bool
     {
         return match (true) {
@@ -540,6 +552,9 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
         return $names;
     }
 
+    /**
+     * @return string|null
+     */
     private static function parameterNameOf(Arg $argument, CallLike $call): string|null
     {
         if ($argument->name !== null) {
@@ -588,6 +603,9 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
         return new ReflectionClass($class)->getConstructor()?->getParameters();
     }
 
+    /**
+     * @return ReflectionFunction|null
+     */
     private static function functionOfName(Node\Name $name): ReflectionFunction|null
     {
         $namespaced = $name->getAttribute('namespacedName');
@@ -624,6 +642,9 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
         return $name->toString();
     }
 
+    /**
+     * @return string
+     */
     private static function enclosingClassOf(Node $node): string
     {
         while ($node !== null && ! $node instanceof Stmt\ClassLike) {
@@ -669,6 +690,9 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
         return null;
     }
 
+    /**
+     * @return bool
+     */
     private static function isCurrent(Expr $value): bool
     {
         return $value instanceof Expr\Variable && $value->name === 'this';
@@ -810,6 +834,9 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
         };
     }
 
+    /**
+     * @return Stmt|null
+     */
     private static function statementOf(Node $node): Stmt|null
     {
         while ($node !== null && ! $node instanceof Stmt) {
@@ -823,6 +850,9 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
         return null;
     }
 
+    /**
+     * @return FunctionLike|null
+     */
     private static function functionOf(Node $node): FunctionLike|null
     {
         $node = $node->getAttribute('parent');

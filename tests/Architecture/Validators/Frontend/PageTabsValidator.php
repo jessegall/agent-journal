@@ -76,9 +76,6 @@ final readonly class PageTabsValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
-    /**
-     * The rule's own tests.
-     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

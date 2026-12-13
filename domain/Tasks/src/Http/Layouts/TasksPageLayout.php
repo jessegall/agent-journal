@@ -36,6 +36,9 @@ abstract class TasksPageLayout extends ListPageLayout
         return 'Tasks';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function query(): ListQuery
     {
@@ -51,6 +54,9 @@ abstract class TasksPageLayout extends ListPageLayout
         return new Some(TaskListFilter::class);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
@@ -91,6 +97,9 @@ abstract class TasksPageLayout extends ListPageLayout
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function listHref(): string
     {

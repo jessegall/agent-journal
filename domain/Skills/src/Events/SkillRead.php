@@ -33,9 +33,6 @@ final readonly class SkillRead implements ActorActivity, SkillEvent
         return Icon::Book;
     }
 
-    /**
-     * @return array<string, string>
-     */
     #[Override]
     public function activityDetails(): array
     {

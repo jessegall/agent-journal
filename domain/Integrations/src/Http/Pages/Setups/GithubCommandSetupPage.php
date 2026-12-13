@@ -82,31 +82,41 @@ final class GithubCommandSetupPage extends SetupStepPageLayout
         return 'setups/GithubCommand';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function title(): string
     {
         return 'GitHub CLI on your machine';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function line(): string
     {
         return 'Run one command where the GitHub CLI is signed in.';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function isWide(): bool
     {
         return true;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function back(): Option
     {
         return new Some(route('setup.connect.github'));
     }
-
-    // ----------[ Internals ]----------
 
     /**
      * Whether the setup's account is connected.

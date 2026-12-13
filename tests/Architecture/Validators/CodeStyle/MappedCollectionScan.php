@@ -41,12 +41,18 @@ final readonly class MappedCollectionScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'mapped-collection-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -163,6 +169,9 @@ final readonly class MappedCollectionScan extends CodeValidator
         return false;
     }
 
+    /**
+     * @return Expr
+     */
     private static function unwrapped(Expr $value): Expr
     {
         while (true) {
@@ -209,6 +218,9 @@ final readonly class MappedCollectionScan extends CodeValidator
         return $handed !== [] && array_diff($handed, $parameters) === [];
     }
 
+    /**
+     * @return Expr|null
+     */
     private static function bodyOf(ArrowFunction|Closure $callback): Expr|null
     {
         if ($callback instanceof ArrowFunction) {
@@ -220,16 +232,25 @@ final readonly class MappedCollectionScan extends CodeValidator
         return count($statements) === 1 && $statements[0] instanceof Return_ ? $statements[0]->expr : null;
     }
 
+    /**
+     * @return bool
+     */
     private static function isFactory(StaticCall $call): bool
     {
         return $call->name instanceof Identifier && str_starts_with($call->name->toString(), 'from');
     }
 
+    /**
+     * @return bool
+     */
     private static function isNamed(StaticCall|MethodCall $call, string $name): bool
     {
         return $call->name instanceof Identifier && $call->name->toString() === $name;
     }
 
+    /**
+     * @return bool
+     */
     private static function isBuild(Node $node): bool
     {
         if ($node instanceof New_) {
@@ -251,11 +272,17 @@ final readonly class MappedCollectionScan extends CodeValidator
         return in_array($name, ['self', 'static'], true) ? $className : $name;
     }
 
+    /**
+     * @return string
+     */
     private static function parameterName(Node\Param $parameter): string
     {
         return $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
     }
 
+    /**
+     * @return string
+     */
     private static function handedName(Arg $argument): string
     {
         $value = $argument->value;

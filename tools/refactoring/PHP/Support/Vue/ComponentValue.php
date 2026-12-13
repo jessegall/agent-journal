@@ -30,6 +30,9 @@ final readonly class ComponentValue
         public array $given,
     ) {}
 
+    /**
+     * @return bool
+     */
     public function isEvent(): bool
     {
         return $this->role === self::EVENT;

@@ -20,8 +20,6 @@ use Override;
  */
 final readonly class ActorsDomain implements ActorNameSourceProvider, Domain
 {
-    // ----------[ Registration ]----------
-
     #[Override]
     public function dependencies(): DependencyDeclaration
     {

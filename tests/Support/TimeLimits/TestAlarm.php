@@ -32,6 +32,9 @@ final class TestAlarm
 
     private static TestTimedOut|null $rang = null;
 
+    /**
+     * @return bool
+     */
     public static function isAvailable(): bool
     {
         return function_exists('pcntl_alarm')
@@ -39,11 +42,17 @@ final class TestAlarm
             && function_exists('pcntl_async_signals');
     }
 
+    /**
+     * @return void
+     */
     public static function armForPreparation(string $test): void
     {
         self::arm(self::PREPARATION_SECONDS, fn () => throw TestTimedOut::preparing($test, self::PREPARATION_SECONDS));
     }
 
+    /**
+     * @return void
+     */
     public static function armForTest(string $className, string $methodName): void
     {
         $seconds = self::secondsFor($className, $methodName);
@@ -51,6 +60,9 @@ final class TestAlarm
         self::arm($seconds, fn () => throw TestTimedOut::after("{$className}::{$methodName}", $seconds));
     }
 
+    /**
+     * @return void
+     */
     public static function disarm(): void
     {
         pcntl_alarm(0);
@@ -72,6 +84,9 @@ final class TestAlarm
         throw self::$rang ?? TestTimedOut::after('the running test', self::DEFAULT_SECONDS);
     }
 
+    /**
+     * @return int
+     */
     public static function secondsFor(string $className, string $methodName): int
     {
         $test = Reflector::find($className)->filter(fn (Reflector $type) => $type->isClass());

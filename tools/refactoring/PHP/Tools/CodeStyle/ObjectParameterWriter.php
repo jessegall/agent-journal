@@ -32,8 +32,12 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class ObjectParameterWriter extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -43,6 +47,9 @@ final class ObjectParameterWriter extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function passObjects(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {

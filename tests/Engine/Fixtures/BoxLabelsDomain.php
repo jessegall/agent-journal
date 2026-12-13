@@ -28,6 +28,9 @@ final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
         );
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function api(): string
     {
@@ -124,6 +127,9 @@ final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
         return Navigation::none();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function pages(): array
     {

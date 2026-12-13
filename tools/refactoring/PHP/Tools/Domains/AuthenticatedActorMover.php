@@ -29,6 +29,9 @@ final class AuthenticatedActorMover extends RefactorTool
 
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -38,6 +41,9 @@ final class AuthenticatedActorMover extends RefactorTool
         ];
     }
 
+    /**
+     * @return void
+     */
     private function moveActorsToTheTrait(CodebaseTree $tree): void
     {
         foreach (self::actorParametersIn($tree) as $command => $parameter) {

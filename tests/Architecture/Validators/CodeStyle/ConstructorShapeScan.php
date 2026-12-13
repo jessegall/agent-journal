@@ -45,6 +45,9 @@ final readonly class ConstructorShapeScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
@@ -87,6 +90,9 @@ final readonly class ConstructorShapeScan extends CodeValidator
         return $makes !== null;
     }
 
+    /**
+     * @return bool
+     */
     private static function makesRecordOfClass(Node $node, string $class): bool
     {
         $isNewOfClass = $node instanceof Expr\New_
@@ -134,6 +140,9 @@ final readonly class ConstructorShapeScan extends CodeValidator
         return $calls;
     }
 
+    /**
+     * @return bool
+     */
     private static function isInsertIfAbsent(Node $node): bool
     {
         return $node instanceof Expr\MethodCall

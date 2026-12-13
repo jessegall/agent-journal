@@ -19,6 +19,9 @@ final readonly class Violation
         public string $detail = '',
     ) {}
 
+    /**
+     * @return string
+     */
     public function reason(): string
     {
         return $this->type->reason($this);

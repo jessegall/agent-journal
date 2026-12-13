@@ -35,12 +35,18 @@ final readonly class GivenDataValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'given-data:2';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function codeFiles(): array
     {
@@ -50,6 +56,9 @@ final readonly class GivenDataValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -75,6 +84,9 @@ final readonly class GivenDataValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -82,6 +94,9 @@ final readonly class GivenDataValidator extends CodeValidator
             .'it with $this->fillFromData($data), before any column is set. Fix it with php tools/refactor given-data --apply';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fixingTool(): RefactorTool
     {

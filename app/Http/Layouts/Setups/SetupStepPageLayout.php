@@ -142,8 +142,6 @@ abstract class SetupStepPageLayout extends PageObject
         return false;
     }
 
-    // ----------[ Internals ]----------
-
     /**
      * Where the step stands in its setup; none for a step outside the stages, such as a greeting.
      *

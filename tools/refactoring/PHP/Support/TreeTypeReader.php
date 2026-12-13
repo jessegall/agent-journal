@@ -90,6 +90,9 @@ final class TreeTypeReader
             && new NodeFinder()->findFirst([$target], static fn (Node $node): bool => self::isVariableNamed($node, $name)) !== null);
     }
 
+    /**
+     * @return bool
+     */
     public static function isVariableNamed(Node $node, string $name): bool
     {
         return $node instanceof Expr\Variable && $node->name === $name;
@@ -121,6 +124,9 @@ final class TreeTypeReader
         };
     }
 
+    /**
+     * @return string|null
+     */
     public static function constantTypeOf(Expr\ConstFetch $constant): string|null
     {
         return match ($constant->name->toLowerString()) {
@@ -130,6 +136,9 @@ final class TreeTypeReader
         };
     }
 
+    /**
+     * @return bool
+     */
     public static function isComparison(Expr $value): bool
     {
         return $value instanceof BinaryOp\Identical || $value instanceof BinaryOp\NotIdentical
@@ -190,6 +199,9 @@ final class TreeTypeReader
         return self::declaredTypeOf($class->getMethod($call->name->toString())?->returnType, $class);
     }
 
+    /**
+     * @return string|null
+     */
     public static function joinedTypeOf(Expr $first, Expr $second, Stmt\Class_|Stmt\Trait_|Stmt\Enum_ $class): string|null
     {
         $types = [
@@ -227,6 +239,9 @@ final class TreeTypeReader
         return self::joined($segments);
     }
 
+    /**
+     * @return string|null
+     */
     public static function classNameOf(Name $name, Stmt\Class_|Stmt\Trait_|Stmt\Enum_ $class): string|null
     {
         return match ($name->toLowerString()) {
@@ -276,6 +291,9 @@ final class TreeTypeReader
         return null;
     }
 
+    /**
+     * @return string|null
+     */
     public static function parameterTypeOf(Param $parameter, Stmt\Class_|Stmt\Trait_|Stmt\Enum_ $class): string|null
     {
         if ($parameter->variadic) {

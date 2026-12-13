@@ -67,12 +67,18 @@ final readonly class DataFeatureScan implements FileScan
 
     private const array DATE_CONVERSIONS = ['parse', 'createFromFormat', 'make', 'instance', 'createFromInterface'];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'data-features-1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -215,6 +221,9 @@ final readonly class DataFeatureScan implements FileScan
         return $lines;
     }
 
+    /**
+     * @return bool
+     */
     private static function spreadsExport(ClassMethod|Function_ $function, Array_ $array): bool
     {
         foreach ($array->items as $item) {
@@ -226,6 +235,9 @@ final readonly class DataFeatureScan implements FileScan
         return false;
     }
 
+    /**
+     * @return bool
+     */
     private static function hasExportArgument(ClassMethod|Function_ $function, FuncCall $call): bool
     {
         foreach (self::argumentsOf($call) as $argument) {
@@ -280,6 +292,9 @@ final readonly class DataFeatureScan implements FileScan
         return $names;
     }
 
+    /**
+     * @return bool
+     */
     private static function isKeyRemoval(Expr $call): bool
     {
         if ($call instanceof FuncCall) {
@@ -342,6 +357,9 @@ final readonly class DataFeatureScan implements FileScan
         return $reads;
     }
 
+    /**
+     * @return bool
+     */
     private static function isCall(Expr $expression): bool
     {
         return $expression instanceof MethodCall || $expression instanceof StaticCall
@@ -367,6 +385,9 @@ final readonly class DataFeatureScan implements FileScan
         return null;
     }
 
+    /**
+     * @return bool
+     */
     private static function isLazyFactory(StaticCall $call): bool
     {
         if (! $call->class instanceof Name || ! $call->name instanceof Identifier) {
@@ -378,6 +399,9 @@ final readonly class DataFeatureScan implements FileScan
         return in_array($call->name->toString(), $methods, true);
     }
 
+    /**
+     * @return Expr|null
+     */
     private static function returnedExpression(mixed $callback): Expr|null
     {
         if ($callback instanceof ArrowFunction) {
@@ -455,6 +479,9 @@ final readonly class DataFeatureScan implements FileScan
         return $items;
     }
 
+    /**
+     * @return bool
+     */
     private static function isMarkerFor(Expr $value, ReflectedParameter $parameter): bool
     {
         $types = self::typeNames($parameter);
@@ -472,6 +499,9 @@ final readonly class DataFeatureScan implements FileScan
         return $isEmptyText || ($value instanceof Array_ && $value->items === []);
     }
 
+    /**
+     * @return bool
+     */
     private static function isCastRepeatedFor(Expr $value, ReflectedParameter $parameter): bool
     {
         $converted = self::convertedClass($value);
@@ -510,16 +540,25 @@ final readonly class DataFeatureScan implements FileScan
         return $isEnumConversion || $isDateConversion ? $class : null;
     }
 
+    /**
+     * @return bool
+     */
     private static function isCastType(string $type): bool
     {
         return self::isEnum($type) || self::isDate($type);
     }
 
+    /**
+     * @return bool
+     */
     private static function isEnum(string $class): bool
     {
         return ParsedFile::isLoadable($class) && Reflector::matchesType($class, BackedEnum::class);
     }
 
+    /**
+     * @return bool
+     */
     private static function isDate(string $class): bool
     {
         return ParsedFile::isLoadable($class) && Reflector::matchesType($class, DateTimeInterface::class);
@@ -540,6 +579,9 @@ final readonly class DataFeatureScan implements FileScan
             && ParsedFile::matchesType($class, BaseData::class);
     }
 
+    /**
+     * @return string|null
+     */
     private static function parameterClassName(ClassMethod|Function_ $function, string $variable): string|null
     {
         foreach ($function->getParams() as $parameter) {
@@ -553,6 +595,9 @@ final readonly class DataFeatureScan implements FileScan
         return null;
     }
 
+    /**
+     * @return string|null
+     */
     private static function enclosingClassName(FunctionLike $function): string|null
     {
         $parent = $function->getAttribute('parent');
@@ -564,11 +609,17 @@ final readonly class DataFeatureScan implements FileScan
         return null;
     }
 
+    /**
+     * @return bool
+     */
     private static function isFunctionNamed(FuncCall $call, string $name): bool
     {
         return $call->name instanceof Name && $call->name->toLowerString() === $name;
     }
 
+    /**
+     * @return bool
+     */
     private static function isIdentifier(mixed $name, string $expected): bool
     {
         return $name instanceof Identifier && $name->toString() === $expected;

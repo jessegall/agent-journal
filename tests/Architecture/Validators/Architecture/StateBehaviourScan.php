@@ -32,12 +32,18 @@ final readonly class StateBehaviourScan extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'state-behaviours-3';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -115,6 +121,9 @@ final readonly class StateBehaviourScan extends CodeValidator
         return $findings;
     }
 
+    /**
+     * @return bool
+     */
     private function namesBehaviour(Node $type): bool
     {
         return match (true) {
@@ -125,6 +134,9 @@ final readonly class StateBehaviourScan extends CodeValidator
         };
     }
 
+    /**
+     * @return bool
+     */
     private function validatesStateCompletion(Expr\MethodCall $call, bool $isBehaviour): bool
     {
         if (! $call->name instanceof Identifier || strtolower($call->name->toString()) !== 'isfinished') {
@@ -185,11 +197,17 @@ final readonly class StateBehaviourScan extends CodeValidator
         return $initialized;
     }
 
+    /**
+     * @return bool
+     */
     private function isFreshItem(ArrayItem $item): bool
     {
         return $item->key === null && ! $item->byRef && ! $item->unpack && $this->isFresh($item->value);
     }
 
+    /**
+     * @return bool
+     */
     private function isFresh(Expr $expression): bool
     {
         return $expression instanceof Expr\New_

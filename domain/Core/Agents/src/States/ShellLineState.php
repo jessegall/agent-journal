@@ -110,6 +110,7 @@ final class ShellLineState extends ActorState implements ToolUseCounter
     }
 
     // ----------[ Hooks ]----------
+
     /**
      * Rewrites a requested shell line so each segment that runs a program runs inside the wrapper, keeps those
      * segments, and keeps each segment the journal could not classify.
@@ -145,6 +146,7 @@ final class ShellLineState extends ActorState implements ToolUseCounter
     }
 
     // ----------[ Events ]----------
+
     /**
      * Forgets a segment once any agent classified its shape, and starts the count again once none waits.
      *
@@ -162,6 +164,7 @@ final class ShellLineState extends ActorState implements ToolUseCounter
     }
 
     // ----------[ Internals ]----------
+
     /**
      * Why the agent's tools are held: the commands that wait for their classification.
      */

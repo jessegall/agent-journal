@@ -31,6 +31,9 @@ final class RequirePhaseTest
         return ['vendor/bin/phpunit', '--fail-on-empty-test-suite', '--fail-on-skipped', ...$files];
     }
 
+    /**
+     * @return bool
+     */
     private static function holdsTests(string $file): bool
     {
         if (! is_file($file)) {

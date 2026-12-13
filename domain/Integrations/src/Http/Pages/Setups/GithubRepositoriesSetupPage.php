@@ -52,9 +52,6 @@ final class GithubRepositoriesSetupPage extends SetupStepPageLayout
         get => route('setup.connect.github.repositories.store');
     }
 
-    /**
-     * The step under the Integrations domain's setup pages.
-     */
     #[Override]
     public function component(): string
     {

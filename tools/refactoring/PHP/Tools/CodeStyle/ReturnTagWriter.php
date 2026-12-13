@@ -6,12 +6,12 @@ namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
 use Override;
 use PhpParser\Comment\Doc;
-use PhpParser\Node;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Architecture\Validators\CodeStyle\ReturnTagValidator;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
+use Tools\Refactoring\PHP\Support\DocumentedType;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\TreeFile;
 
@@ -21,8 +21,12 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class ReturnTagWriter extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function steps(): array
     {
@@ -56,7 +60,7 @@ final class ReturnTagWriter extends RefactorTool
             return;
         }
 
-        $type = $this->documentTypeOf($file, $method->returnType);
+        $type = DocumentedType::of($file, $method->returnType);
         $lines = explode("\n", $comment->getText());
         $position = $this->returnLinePosition($lines);
         $indent = $this->indentOf($lines[count($lines) - 1]);
@@ -66,22 +70,6 @@ final class ReturnTagWriter extends RefactorTool
         $method->setDocComment(new Doc(implode("\n", $lines)));
 
         $file->markChanged();
-    }
-
-    /**
-     * The return type as a doc comment writes it: its own text, with a leading ? written as |null.
-     */
-    private function documentTypeOf(TreeFile $file, Node $returnType): string
-    {
-        $start = $returnType->getStartFilePos();
-        $length = $returnType->getEndFilePos() - $start + 1;
-        $text = substr($file->code, $start, $length);
-
-        if (str_starts_with($text, '?')) {
-            return substr($text, 1).'|null';
-        }
-
-        return $text;
     }
 
     /**
