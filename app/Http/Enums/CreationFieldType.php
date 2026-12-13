@@ -14,4 +14,5 @@ enum CreationFieldType: string
     case Choice = 'choice';
     case Choices = 'choices';
     case Entries = 'entries';
+    case Folder = 'folder';
 }

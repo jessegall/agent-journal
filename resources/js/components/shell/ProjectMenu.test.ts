@@ -8,9 +8,9 @@ const page = reactive({
     url: "/notes",
     props: {
         projects: [
-            { id: "01jd8x0g9m3qz6v4k2t7r5w1ca", actorId: "actor-1", number: 1, name: "Journal", folder: "/journal" },
-            { id: "01jd8x0g9m3qz6v4k2t7r5w1cb", actorId: "actor-1", number: 2, name: "Site", folder: "/site-a" },
-            { id: "01jd8x0g9m3qz6v4k2t7r5w1cc", actorId: "actor-1", number: 3, name: "Site", folder: "/site-b" },
+            { id: "01jd8x0g9m3qz6v4k2t7r5w1ca", actorId: "actor-1", number: 1, name: "Journal" },
+            { id: "01jd8x0g9m3qz6v4k2t7r5w1cb", actorId: "actor-1", number: 2, name: "Site" },
+            { id: "01jd8x0g9m3qz6v4k2t7r5w1cc", actorId: "actor-1", number: 3, name: "Site" },
         ] as ProjectResource[],
         selectedProject: null as string | null,
         viewer: { type: "owner" as string, canShare: false },

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Domain\Projects\Http\Resolvers;
+namespace App\Http\Layouts\Resolvers;
 
 use App\Engine\SystemBridge\Exceptions\FolderRefused;
 use App\Engine\SystemBridge\Exceptions\SystemBridgeUnreachable;
 use App\Engine\SystemBridge\SystemBridge;
+use App\Http\Data\FolderListingData;
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Projects\Data\FolderListingData;
 use Illuminate\Http\Request;
 use Override;
 

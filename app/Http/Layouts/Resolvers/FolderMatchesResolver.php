@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Domain\Projects\Http\Resolvers;
+namespace App\Http\Layouts\Resolvers;
 
 use App\Engine\SystemBridge\Exceptions\SystemBridgeUnreachable;
 use App\Engine\SystemBridge\SystemBridge;
+use App\Http\Data\FolderMatchesData;
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Projects\Data\FolderMatchesData;
 use Illuminate\Http\Request;
 use Override;
 
@@ -30,7 +30,7 @@ final readonly class FolderMatchesResolver implements PageResolver
     {
         $words = trim($this->request->string(self::WORDS)->toString());
         $home = $this->bridge->homeFolder();
-        $noMatchText = __('projects.folder_matches.no_match_text', ['home' => $home, 'words' => $words]);
+        $noMatchText = __('core.folder_matches.no_match_text', ['home' => $home, 'words' => $words]);
 
         try {
             $folders = $this->bridge->search($words);
@@ -58,9 +58,9 @@ final readonly class FolderMatchesResolver implements PageResolver
     private static function countLineOf(int $count, string $home): string
     {
         if ($count === 1) {
-            return __('projects.folder_matches.count_line_of.1_folder_below', ['home' => $home]);
+            return __('core.folder_matches.count_line_of.1_folder_below', ['home' => $home]);
         }
 
-        return __('projects.folder_matches.count_line_of.folders_below', ['count' => $count, 'home' => $home]);
+        return __('core.folder_matches.count_line_of.folders_below', ['count' => $count, 'home' => $home]);
     }
 }

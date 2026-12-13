@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, RecordActionsData, DialogDraftData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, RecordActionsData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
 export type CreateSkillData = {
 readonly name: string,
 readonly description: string,
@@ -54,6 +54,8 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: RecordActionsData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -62,6 +64,8 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: RecordActionsData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -70,6 +74,8 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: RecordActionsData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };

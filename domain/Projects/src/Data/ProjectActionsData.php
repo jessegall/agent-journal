@@ -88,7 +88,7 @@ final class ProjectActionsData extends RecordActionsData
             'notice' => __('projects.actions.folder_connected'),
         ]);
 
-        $field = CreationFieldData::text('folder', __('projects.actions.folder_label'), __('projects.actions.folder_placeholder'));
+        $field = CreationFieldData::folder('folder', __('projects.actions.folder_label'), __('projects.actions.folder_placeholder'));
 
         return CreationFormData::of(self::CONNECT_DIALOG, __('projects.actions.connect'), [$field], __('projects.actions.connect_submit'), $url);
     }
@@ -129,7 +129,7 @@ final class ProjectActionsData extends RecordActionsData
             'notice' => __('projects.actions.folder_reconnected'),
         ]);
 
-        $field = CreationFieldData::text('folder', __('projects.actions.folder_label'), $storage->location, $storage->location);
+        $field = CreationFieldData::folder('folder', __('projects.actions.folder_label'), $storage->location, $storage->location);
         $dialog = self::RECONNECT_DIALOG.$storage->id;
 
         return CreationFormData::of($dialog, __('projects.actions.reconnect'), [$field], __('projects.actions.reconnect_submit'), $url);

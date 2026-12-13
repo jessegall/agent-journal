@@ -2,6 +2,7 @@
 import ChoiceField from "@components/form/ChoiceField.vue";
 import EntryField from "@components/form/EntryField.vue";
 import Field from "@components/form/Field.vue";
+import FolderField from "@components/form/FolderField.vue";
 import Select from "@components/form/Select.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { CreationValue } from "@components/dialog/creationValues";
@@ -67,6 +68,17 @@ const value = defineModel<CreationValue>({ required: true });
                 :hint="field.hint"
                 :error="error"
                 :data-creation-field="field.name"
+            />
+        </template>
+        <template #folder>
+            <FolderField
+                v-model="value as string"
+                :label="field.label"
+                :hint="field.hint"
+                :error="error"
+                :placeholder="field.placeholder ?? undefined"
+                :data-creation-field="field.name"
+                @submit="emit('submit')"
             />
         </template>
         <template #default>

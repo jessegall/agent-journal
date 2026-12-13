@@ -54,6 +54,16 @@ final class ProjectShowPageTest extends EngineTestCase
             ->where('reader.secondaryActions', fn (Collection $actions): bool => $actions->contains('label', __('projects.actions.cancel_access'))));
     }
 
+    public function test_the_folder_field_reads_folders_only_when_its_picker_opens(): void
+    {
+        $project = $this->project();
+
+        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.forms.0.fields.0.type', 'folder')
+            ->missing('folderListing')
+            ->reloadOnly('folderListing', fn (AssertableInertia $reload) => $reload->has('folderListing.path')));
+    }
+
     public function test_an_unknown_project_is_not_found(): void
     {
         $this->actor();

@@ -199,6 +199,13 @@ return [
     'frontend.tabs.close' => 'Close :label',
     'frontend.use_shell_overlays.every_command_page_and' => 'Every command, page and record',
     'frontend.use_shell_overlays.open_this_help' => 'Open this help',
+    'frontend.form.folder_field.choose_a_folder' => 'Choose a folder',
+    'frontend.form.folder_field.search_folders' => 'Search folders',
+    'frontend.form.folder_field.reading_folders' => 'Reading the folders',
+    'frontend.form.folder_field.no_folders_here' => 'No folders here',
+    'frontend.form.folder_field.no_folder_chosen' => 'No folder chosen',
+    'frontend.form.folder_field.select' => 'Select',
+    'frontend.form.folder_field.cancel' => 'Cancel',
 
     // ----------[ List ]----------
 
@@ -355,4 +362,10 @@ return [
     'docker.volume_refused.not_made_by' => 'The volume :name is not the one the journal made, so it is left as it is. Look at it under Unused files.',
     'docker.volume_refused.gone' => 'The volume :name is gone.',
     'docker.disk_unreachable' => 'The journal could not measure the disk of :source. Check that Docker runs.',
+
+    // ----------[ Folder Matches ]----------
+
+    'folder_matches.count_line_of.1_folder_below' => '1 folder below :home',
+    'folder_matches.count_line_of.folders_below' => ':count folders below :home',
+    'folder_matches.no_match_text' => 'No folder below :home matches ":words".',
 ];

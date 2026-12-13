@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, ListResultsData, ListFrameData, ListFiltersData, RecordActionsData, DialogDraftData, Icon, ReaderStateData, ReaderFieldData, ReaderSectionData, RecordReaderData } from '../core';
+import { PageActionData, CreationFormData, ListResultsData, ListFrameData, ListFiltersData, RecordActionsData, FolderListingData, FolderMatchesData, DialogDraftData, Icon, ReaderStateData, ReaderFieldData, ReaderSectionData, RecordReaderData } from '../core';
 export type CreateMemoryData = {
 readonly text: string,
 readonly weight: number,
@@ -13,6 +13,8 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: RecordActionsData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -32,6 +34,8 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: RecordActionsData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -62,6 +66,8 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: RecordActionsData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };

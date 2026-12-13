@@ -1,9 +1,11 @@
-import { ListResultsData, ListFrameData, ListFiltersData, RecordActionsData, DialogDraftData, PageActionData, CreationFormData, Icon, ReaderStateData, ReaderFieldData, ReaderSectionData, RecordReaderData } from '../core';
+import { ListResultsData, ListFrameData, ListFiltersData, RecordActionsData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, CreationFormData, Icon, ReaderStateData, ReaderFieldData, ReaderSectionData, RecordReaderData } from '../core';
 export type ActorTasksPage = {
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: RecordActionsData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -68,6 +70,8 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: RecordActionsData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -78,6 +82,8 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: RecordActionsData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -86,6 +92,8 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: RecordActionsData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };

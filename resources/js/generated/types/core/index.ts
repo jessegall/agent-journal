@@ -230,7 +230,7 @@ readonly entries: Record<string, string>[],
 readonly addLabel: string,
 readonly parentName: string | null,
 };
-export type CreationFieldType = 'text' | 'multiline' | 'choice' | 'choices' | 'entries';
+export type CreationFieldType = 'text' | 'multiline' | 'choice' | 'choices' | 'entries' | 'folder';
 export type CreationFormData = {
 readonly dialog: string,
 readonly title: string,
@@ -275,6 +275,10 @@ readonly values: Record<string, string>,
 readonly refusal: string | null,
 };
 export type DialogDraftStatus = 'waiting' | 'filled' | 'refused';
+export type DiskSpace = {
+readonly totalBytes: number,
+readonly freeBytes: number,
+};
 export type DockerImage = object;
 export type DoneSetupPage = {
 nextHref: string,
@@ -376,6 +380,18 @@ export type FirstAccountDraftData = {
 readonly firstName: string,
 readonly lastName: string,
 readonly email: string,
+};
+export type FolderListingData = {
+readonly path: string,
+readonly folders: string[],
+readonly failure: string | null,
+};
+export type FolderMatchesData = {
+readonly words: string,
+readonly folders: string[],
+readonly label: string,
+readonly noMatchText: string,
+readonly failure: string | null,
 };
 export type HereDocument = {
 readonly delimiter: string,
@@ -503,6 +519,8 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: RecordActionsData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -657,14 +675,14 @@ readonly text: string,
 };
 export type PageObject = object;
 export type PagePanelData = {
+closeLabel: string,
+widthLabel: string,
 readonly key: string,
 readonly label: string,
 readonly tabs: ChildPageTabData[],
 readonly openKey?: string,
 readonly component?: PageComponentData,
 readonly closeHref?: string,
-readonly closeLabel: string,
-readonly widthLabel: string,
 };
 export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
 export type PasswordSetupPage = {
@@ -784,6 +802,10 @@ confirmHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
+export type ScheduledJob = {
+readonly job: string,
+readonly minutes: number,
+};
 export type ScrollListData = {
 readonly title: string,
 readonly items: ReaderLineData[],
@@ -872,6 +894,8 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: RecordActionsData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -949,6 +973,24 @@ readonly type: string,
 readonly id: string,
 readonly name: string,
 readonly canShare: boolean,
+};
+export type VolumeInspection = {
+readonly name: string,
+readonly createdAt: string,
+readonly labels: Record<string, string>,
+};
+export type VolumeInspectionData = {
+readonly name: string,
+readonly createdAt: string,
+readonly labels: Record<string, string>,
+};
+export type VolumeLabel = 'journal.installation' | 'journal.storage' | 'journal.generation' | 'journal.purpose';
+export type VolumePurpose = 'repository' | 'separate-copy' | 'scratch' | 'private-view' | 'disk-probe';
+export type VolumeReservation = {
+readonly installationId: string,
+readonly storageId: string,
+readonly generationId: string,
+readonly purpose: VolumePurpose,
 };
 export type WaitingHereDocument = {
 readonly hereDocument: HereDocument,

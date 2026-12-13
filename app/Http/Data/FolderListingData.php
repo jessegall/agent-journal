@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Projects\Data;
+namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

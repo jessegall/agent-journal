@@ -51,12 +51,6 @@ return [
     'empty_notice.text' => 'A project is a folder your agents work in.',
     'empty_notice.title' => 'No projects yet',
 
-    // ----------[ Folder Matches ]----------
-
-    'folder_matches.count_line_of.1_folder_below' => '1 folder below :home',
-    'folder_matches.count_line_of.folders_below' => ':count folders below :home',
-    'folder_matches.no_match_text' => 'No folder below :home matches ":words".',
-
     // ----------[ From Project ]----------
 
     'from_project.with_meta' => 'Project :number',

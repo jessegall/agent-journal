@@ -1,4 +1,4 @@
-import { SetupHeaderData, SetupStepLayoutData, PageActionData, CreationFormData, Icon, ReaderStateData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, RecordActionsData, DialogDraftData } from '../core';
+import { SetupHeaderData, SetupStepLayoutData, FolderListingData, FolderMatchesData, PageActionData, CreationFormData, Icon, ReaderStateData, ReaderFieldData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, RecordActionsData, DialogDraftData, VolumeInspectionData } from '../core';
 export type ConnectProjectSetupPage = {
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
@@ -7,17 +7,10 @@ export type CreateProjectData = {
 readonly name: string,
 readonly folder: string,
 };
-export type FolderListingData = {
-readonly path: string,
-readonly folders: string[],
-readonly failure: string | null,
-};
-export type FolderMatchesData = {
-readonly words: string,
-readonly folders: string[],
-readonly label: string,
-readonly noMatchText: string,
-readonly failure: string | null,
+export type FolderInspection = {
+readonly identity: string,
+readonly faults: string[],
+readonly isFinished: boolean,
 };
 export type FolderSetupPage = {
 bridgeNote: string,
@@ -68,7 +61,7 @@ readonly status: ProjectLinkStatus,
 readonly folder: string | null,
 readonly remote: string | null,
 };
-export type ProjectLinkStatus = 'waiting' | 'linked';
+export type ProjectLinkStatus = 'waiting' | 'reported' | 'linked';
 export type ProjectListItemData = {
 readonly key: string,
 readonly label: string,
@@ -98,7 +91,6 @@ readonly id: string,
 readonly actorId: string,
 readonly number: number,
 readonly name: string,
-readonly folder: string,
 };
 export type ProjectShowPage = {
 reader?: RecordReaderData,
@@ -106,9 +98,20 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: RecordActionsData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
+export type ProjectStorageResource = {
+readonly id: string,
+readonly projectId: string,
+readonly type: StorageType,
+readonly location: string,
+readonly generation: string,
+readonly status: ProjectStorageStatus,
+};
+export type ProjectStorageStatus = 'not-checked' | 'ready' | 'missing' | 'changed' | 'waiting-for-access' | 'refused' | 'unlinking';
 export type ProjectsConnectedSetupPage = {
 anotherLabel: string,
 projectNames?: string[],
@@ -122,6 +125,8 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: RecordActionsData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -130,6 +135,8 @@ results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
 recordActions?: RecordActionsData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
@@ -138,8 +145,71 @@ nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
+export type ReconnectProjectStorageData = {
+readonly folder: string,
+};
+export type RecordStorageInspectionData = {
+readonly inspections: StorageInspectionData[],
+};
+export type RecordUnknownVolumesData = {
+readonly volumes: UnknownVolumeData[],
+};
+export type RequestFolderAccessData = {
+readonly folder: string,
+};
 export type SetupProjectData = {
 readonly projectId: string,
+};
+export type StorageInspectionData = {
+readonly storageId: string,
+readonly status: ProjectStorageStatus,
+readonly freeBytes: number | null,
+readonly totalBytes: number | null,
+readonly note: string,
+readonly identity: string,
+};
+export type StorageOperationResource = {
+readonly id: string,
+readonly projectId: string,
+readonly type: StorageOperationType,
+readonly status: StorageOperationStatus,
+readonly progress: number,
+readonly outcome: string,
+};
+export type StorageOperationStatus = 'running' | 'done' | 'failed';
+export type StorageOperationType = 'prepare-volume' | 'unlink';
+export type StorageType = 'folder' | 'volume';
+export type UnknownVolumeData = {
+readonly name: string,
+readonly fault: VolumeFault,
+readonly madeAt: string,
+};
+export type UnknownVolumeListItemData = {
+readonly key: string,
+readonly label: string,
+readonly line: string | null,
+readonly href: string,
+readonly icon: Icon,
+readonly mark: string | null,
+readonly markLabel: string | null,
+readonly hasActions: boolean,
+readonly actions: PageActionData[],
+};
+export type UnknownVolumeResource = {
+readonly id: string,
+readonly name: string,
+readonly fault: VolumeFault,
+readonly madeAt: string,
+};
+export type UnusedFilesPage = {
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+recordActions?: RecordActionsData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+selectedKey: string | null,
 };
 export type UpdateProjectData = {
 readonly name?: string,
@@ -147,6 +217,14 @@ readonly folder?: string,
 };
 export type UpdateProjectLinkData = {
 readonly code: string,
+readonly machine: string,
 readonly folder: string,
 readonly remote: string | null,
 };
+export type UpdateStorageOperationData = {
+readonly status: StorageOperationStatus,
+readonly progress: number,
+readonly outcome: string,
+readonly volume: VolumeInspectionData | null,
+};
+export type VolumeFault = 'not-recorded' | 'other-labels';

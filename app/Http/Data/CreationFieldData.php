@@ -51,6 +51,14 @@ final class CreationFieldData extends JournalData
     }
 
     /**
+     * A field that takes a folder of the machine, typed or picked from its folders.
+     */
+    public static function folder(string $name, string $label, string $placeholder, string $value = ''): self
+    {
+        return new self($name, $label, CreationFieldType::Folder, $placeholder, $value);
+    }
+
+    /**
      * A field of several lines of text.
      */
     public static function multiline(

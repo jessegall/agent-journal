@@ -10,6 +10,8 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\Scoped;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\DialogDraftData;
+use App\Http\Data\FolderListingData;
+use App\Http\Data\FolderMatchesData;
 use App\Http\Data\ListFiltersData;
 use App\Http\Data\ListFrameData;
 use App\Http\Data\ListPageItemData;
@@ -25,6 +27,8 @@ use App\Http\Data\RecordActionsData;
 use App\Http\Filters\Contracts\ListFilter;
 use App\Http\Layouts\Exceptions\ListItemMissing;
 use App\Http\Layouts\Resolvers\DialogDraftResolver;
+use App\Http\Layouts\Resolvers\FolderListingResolver;
+use App\Http\Layouts\Resolvers\FolderMatchesResolver;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\DialogDraftEvent;
 use App\Http\Pages\Contracts\ListedRecord;
@@ -114,6 +118,18 @@ abstract class ListPageLayout extends PageObject
     public OptionalProp|RecordActionsData $recordActions {
         get => new OptionalProp($this->readRecordActions(...));
     }
+
+    /**
+     * The folders in one folder of the machine, read only when a folder field of a form opens a folder.
+     */
+    #[DataResolver(FolderListingResolver::class)]
+    public OptionalProp|FolderListingData $folderListing;
+
+    /**
+     * The folders whose names hold the words typed in a folder field's picker, read only when it searches.
+     */
+    #[DataResolver(FolderMatchesResolver::class)]
+    public OptionalProp|FolderMatchesData $folderMatches;
 
     /**
      * The draft of a creation dialog the address names, which fills the dialog; reloaded as a draft changes.
