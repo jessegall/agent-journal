@@ -16,7 +16,10 @@ use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\GithubClient;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
+use Domain\Projects\Commands\CreateStorageOperation\CreateStorageOperationCommand;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Data\CreateStorageOperationData;
+use Domain\Projects\Enums\StorageOperationType;
 use Generator;
 
 #[Handles(CreateRepositoryImportCommand::class)]
@@ -40,9 +43,9 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
             return $import;
         }
 
-        $project = yield $this->atomic(self::stepsOf($values));
+        $fill = yield $this->atomic(self::stepsOf($values));
 
-        $import = RepositoryImport::create($account, $actor, $values, $project->id);
+        $import = RepositoryImport::create($account, $actor, $values, $fill->projectId, $fill->id);
 
         yield new CloneRepository($import->id);
 
@@ -66,7 +69,7 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
     }
 
     /**
-     * Creates the project named after the repository, then the volume its files are cloned into.
+     * Creates the project named after the repository, the volume its files are cloned into, and the work of filling it.
      *
      * @return Generator<int, BusMessage, mixed, void>
      */
@@ -77,5 +80,6 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
         $project = yield new CreateProjectCommand($projectData);
 
         yield new CreateProjectStorageCommand($project->id);
+        yield new CreateStorageOperationCommand($project->id, CreateStorageOperationData::from(['type' => StorageOperationType::Fill]));
     }
 }

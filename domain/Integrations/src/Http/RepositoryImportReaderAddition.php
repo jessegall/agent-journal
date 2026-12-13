@@ -13,7 +13,8 @@ use Domain\Projects\Models\Project;
 use Override;
 
 /**
- * Says on a project's page that its repository is still being cloned, with the branch and commit it clones.
+ * Says on a project's page that its repository is still being cloned, with the branch and commit it clones, or why the
+ * clone failed.
  */
 final readonly class RepositoryImportReaderAddition implements ReaderAddition
 {
@@ -35,6 +36,10 @@ final readonly class RepositoryImportReaderAddition implements ReaderAddition
 
         foreach (RepositoryImport::query()->cloningInto($record->id)->option() as $import) {
             $reader = $reader->withField(__('integrations.reader_addition.cloning'), self::cloningOf($import));
+        }
+
+        foreach (RepositoryImport::query()->failedInto($record->id)->option() as $import) {
+            $reader = $reader->withField(__('integrations.reader_addition.clone_failed'), $import->note);
         }
 
         return $reader;

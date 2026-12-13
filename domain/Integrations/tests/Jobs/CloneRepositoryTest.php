@@ -12,11 +12,15 @@ use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\FakeSecretStorage;
+use Closure;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Enums\StorageOperationStatus;
+use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Jobs\PrepareProjectVolume;
 use Domain\Projects\ProjectsApi;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -45,6 +49,8 @@ final class CloneRepositoryTest extends EngineTestCase
      * @var list<string>
      */
     private array $removed = [];
+
+    private string $volumeCommit = self::READABLE_COMMIT;
 
     public function test_the_clone_script_clones_the_commit_on_its_branch_and_keeps_no_login(): void
     {
@@ -102,6 +108,38 @@ final class CloneRepositoryTest extends EngineTestCase
 
         $this->assertDatabaseHas('repository_imports', ['id' => $import->id, 'status' => 'cloned']);
         $this->assertDatabaseCount('projects', 1);
+    }
+
+    public function test_a_good_clone_makes_the_project_s_files_ready(): void
+    {
+        $import = $this->waitingImport(exitCode: 0);
+
+        $this->runJob($import);
+        $this->runJob($import);
+
+        $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
+        $fill = $project->allOperations()->firstWhere('type', StorageOperationType::Fill);
+
+        $this->assertSame(ProjectStorageStatus::Ready, $project->allVolumeStorages()->sole()->status);
+        $this->assertSame(StorageOperationStatus::Done, $fill->status);
+    }
+
+    public function test_a_volume_holding_another_commit_fails_the_import_and_keeps_the_files_waiting(): void
+    {
+        $import = $this->waitingImport(exitCode: 0);
+
+        $this->volumeCommit = str_repeat('b', 40);
+
+        $this->runJob($import);
+
+        $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
+
+        $this->assertDatabaseHas('repository_imports', [
+            'id' => $import->id,
+            'status' => 'failed',
+            'note' => __('integrations.clone.commit_gone'),
+        ]);
+        $this->assertSame(ProjectStorageStatus::WaitingForFiles, $project->allVolumeStorages()->sole()->status);
     }
 
     public function test_the_container_is_named_after_its_attempt_mounts_the_volume_and_holds_no_login(): void
@@ -195,7 +233,8 @@ final class CloneRepositoryTest extends EngineTestCase
 
         $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
         $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
-        $preparing = new PrepareProjectVolume($project->id, $project->allOperations()->sole()->id);
+        $operation = $project->allOperations()->firstWhere('type', StorageOperationType::PrepareVolume);
+        $preparing = new PrepareProjectVolume($project->id, $operation->id);
 
         $this->app->make(Dispatcher::class)->dispatchSync($preparing);
 
@@ -238,6 +277,13 @@ final class CloneRepositoryTest extends EngineTestCase
         });
 
         $docker->shouldReceive('waitForExit')->andReturn($exitCode);
+
+        $docker->shouldReceive('withTemporaryContainer')->andReturnUsing(static fn (ContainerStart $start, Closure $work): mixed => $work(Container::from([
+            'id' => 'read-1',
+            'name' => $start->name,
+        ])));
+
+        $docker->shouldReceive('outputOf')->andReturnUsing(fn (): string => 'commit '.$this->volumeCommit."\nbranch ".self::READABLE_BRANCH."\n");
 
         $docker->shouldReceive('removeContainer')->andReturnUsing(function (string $containerId): void {
             $this->removed[] = $containerId;

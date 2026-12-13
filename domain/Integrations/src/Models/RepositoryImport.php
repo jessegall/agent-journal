@@ -47,11 +47,13 @@ use PhpOption\Some;
  * @property int $attempt
  * @property Option<string> $token_digest
  * @property string $note
+ * @property Option<string> $fill_operation_id
  * @property-read IntegrationAccount $account
  *
  * @method static \App\Engine\Domains\ModelQuery<static> cloningInto(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> cloningWithToken(string $tokenDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> confirmedAs(string $accountId, string $repository, string $commit)
+ * @method static \App\Engine\Domains\ModelQuery<static> failedInto(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
@@ -84,6 +86,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
             'status' => RepositoryImportStatus::class,
             'project_id' => OptionCast::class,
             'token_digest' => OptionCast::class,
+            'fill_operation_id' => OptionCast::class,
         ];
     }
 
@@ -92,7 +95,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     /**
      * A waiting import of the repository for a connected account, with the next import number.
      */
-    public static function create(IntegrationAccount $account, Actor $actor, CreateRepositoryImportData $data, string $projectId): self
+    public static function create(IntegrationAccount $account, Actor $actor, CreateRepositoryImportData $data, string $projectId, string $fillOperationId): self
     {
         $account->assertConnected();
 
@@ -105,6 +108,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
         $import->account_id = $account->id;
         $import->folder = '';
         $import->project_id = new Some($projectId);
+        $import->fill_operation_id = new Some($fillOperationId);
         $import->status = RepositoryImportStatus::Waiting;
 
         $import->save();
@@ -266,6 +270,18 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     protected function waiting(Builder $query): void
     {
         $query->where('status', RepositoryImportStatus::Waiting);
+    }
+
+    /**
+     * Keeps the import whose clone into the project's volume failed.
+     *
+     * @param  Builder<self>  $query
+     * @return void
+     */
+    #[Scope]
+    protected function failedInto(Builder $query, string $projectId): void
+    {
+        $query->where('project_id', $projectId)->where('status', RepositoryImportStatus::Failed);
     }
 
     /**

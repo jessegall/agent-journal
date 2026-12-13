@@ -146,6 +146,8 @@ return [
     'refused.disk_full' => ':missing more is needed on the disk with the agents’ volumes. Make room under Unused files.',
     'refused.holds_volumes' => 'This project keeps files in :volumes. They would be left without an owner, so deleting it comes in a later version.',
     'refused.nothing_reported' => 'No folder waits for your confirmation.',
+    'refused.not_outside_work' => 'This work is done by the journal itself, so it cannot be asked for from outside.',
+    'refused.no_volume' => 'This project has no volume to fill yet.',
     'refused.source_unreachable' => 'This project has no folder the agents can reach yet. Connect one, or check its files, then try again.',
     'refused.folder_in_use' => 'Another agent works in this folder now. Ask for a separate copy, or wait until it is done.',
     'refused.older_checkout_result' => 'This result is about an earlier preparation of the folder, so it was left out.',
@@ -180,6 +182,7 @@ return [
     'storage_status.label.waiting_for_access' => 'Waiting for access on the server',
     'storage_status.label.refused' => 'This folder cannot be used',
     'storage_status.label.unlinking' => 'Being unlinked',
+    'storage_status.label.waiting_for_files' => 'Waiting for its files',
 
     // ----------[ Volume Fault ]----------
 

@@ -11,13 +11,14 @@ use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCo
 use Domain\Integrations\Data\StartCloneAttemptData;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\Dtos\CloneAttempt;
-use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\RepositoryCloner;
-use Domain\Projects\Enums\StorageType;
+use Domain\Projects\Dtos\CheckoutStart;
+use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\ProjectsApi;
+use Domain\Projects\Support\CheckoutGitRunner;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -27,8 +28,9 @@ use PhpOption\None;
 use PhpOption\Option;
 
 /**
- * Clones a waiting import's repository into its project's volume once the volume is ready. An attempt is written down
- * before its container starts, so after a crash the job finds that container and reads its result before it tries again.
+ * Clones a waiting import's repository into its project's volume once Docker made it, and checks the commit and branch it
+ * holds. An attempt is written down before its container starts, so after a crash the job finds that container and reads
+ * its result before it tries again.
  */
 final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
 {
@@ -56,9 +58,9 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * Clones the import that still waits; one whose volume is not ready yet tries again in a few seconds.
+     * Clones the import that still waits; one whose volume is not made yet tries again in a few seconds.
      */
-    public function handle(RepositoryCloner $cloner, CommandBus $commands, ProjectsApi $projects): void
+    public function handle(RepositoryCloner $cloner, CommandBus $commands, ProjectsApi $projects, CheckoutGitRunner $git): void
     {
         foreach (RepositoryImport::findById($this->importId)->filter(self::isWaiting(...)) as $import) {
             $volume = self::volumeOf($import, $projects);
@@ -70,8 +72,9 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
             }
 
             $exitCode = $this->runAttempt($import, $volume->get(), $cloner, $commands);
+            $data = self::outcomeOf($import, $exitCode, $volume->get(), $git);
 
-            $commands->dispatch(new UpdateRepositoryImportCommand($import->id, self::outcomeOf($import, $exitCode)));
+            $commands->dispatch(new UpdateRepositoryImportCommand($import->id, $data));
         }
     }
 
@@ -119,53 +122,60 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * How the import ended by the clone's exit code, with why when it failed.
+     * How the import ended by the clone's exit code and what the volume holds, with why when it failed.
      */
-    private static function outcomeOf(RepositoryImport $import, int $exitCode): UpdateRepositoryImportData
+    private static function outcomeOf(RepositoryImport $import, int $exitCode, string $volume, CheckoutGitRunner $git): UpdateRepositoryImportData
     {
         return match ($exitCode) {
-            0 => UpdateRepositoryImportData::from(['status' => RepositoryImportStatus::Cloned]),
-            self::EXIT_COMMIT_GONE => UpdateRepositoryImportData::from([
-                'status' => RepositoryImportStatus::Failed,
-                'note' => __('integrations.clone.commit_gone'),
-            ]),
-            self::EXIT_INCOMPLETE => UpdateRepositoryImportData::from([
-                'status' => RepositoryImportStatus::Failed,
-                'note' => __('integrations.clone.incomplete', ['repository' => $import->repository]),
-            ]),
-            default => UpdateRepositoryImportData::from([
-                'status' => RepositoryImportStatus::Failed,
-                'note' => __('integrations.clone.failed'),
-            ]),
+            0 => self::checkedOutcomeOf($import, $git->read($volume)),
+            self::EXIT_COMMIT_GONE => UpdateRepositoryImportData::failed(__('integrations.clone.commit_gone')),
+            self::EXIT_INCOMPLETE => UpdateRepositoryImportData::failed(__('integrations.clone.incomplete', ['repository' => $import->repository])),
+            default => UpdateRepositoryImportData::failed(__('integrations.clone.failed')),
         };
     }
 
     /**
-     * The name of the project's volume once it is ready; none while it is being made.
+     * Cloned when the volume holds the commit and branch the preview showed; failed with why when it holds another.
+     */
+    private static function checkedOutcomeOf(RepositoryImport $import, CheckoutStart $start): UpdateRepositoryImportData
+    {
+        $isConfirmed = $start->commit === $import->commit && $start->branch === $import->branch;
+
+        if ($isConfirmed) {
+            return UpdateRepositoryImportData::cloned();
+        }
+
+        return UpdateRepositoryImportData::failed(__('integrations.clone.commit_gone'));
+    }
+
+    /**
+     * The name of the project's volume once Docker made it; none while it is being made.
      *
      * @return Option<string>
      */
     private static function volumeOf(RepositoryImport $import, ProjectsApi $projects): Option
     {
-        return $import->project_id->flatMap($projects->find(...))->flatMap(self::readyVolumeOf(...));
+        return $import->project_id->flatMap($projects->find(...))->flatMap(self::madeVolumeOf(...));
     }
 
     /**
-     * The name of the project's first ready volume.
+     * The name of the project's volume that waits for its files.
      *
      * @return Option<string>
      */
-    private static function readyVolumeOf(Project $project): Option
+    private static function madeVolumeOf(Project $project): Option
     {
-        return $project->firstReadySource()->filter(self::isVolume(...))->map(self::locationOf(...));
+        $waiting = $project->allVolumeStorages()->first(self::isWaitingForFiles(...));
+
+        return Option::fromValue($waiting)->map(self::locationOf(...));
     }
 
     /**
-     * Whether the storage is a volume.
+     * Whether Docker made the volume and it waits for its files.
      */
-    private static function isVolume(ProjectStorage $storage): bool
+    private static function isWaitingForFiles(ProjectStorage $storage): bool
     {
-        return $storage->type === StorageType::Volume;
+        return $storage->status === ProjectStorageStatus::WaitingForFiles;
     }
 
     /**

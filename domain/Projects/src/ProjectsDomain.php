@@ -23,6 +23,7 @@ use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
+use Domain\Projects\Commands\CreateStorageOperation\CreateStorageOperationCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\KeepProjectLinkFiles\KeepProjectLinkFilesCommand;
 use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
@@ -88,6 +89,7 @@ final readonly class ProjectsDomain implements Domain, ProjectChoiceSourceProvid
             UnlinkProjectStorageCommand::class,
             CreateProjectCheckoutCommand::class,
             ConfirmProjectCheckoutCommand::class,
+            CreateStorageOperationCommand::class,
         ];
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Dtos\DiskSpace;
 use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Domains\Concerns\MatchesNumber;
@@ -260,6 +261,28 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
+     * Writes down work another domain does on the project's newest volume, such as filling it; asked again, the work it has
+     * already.
+     */
+    public function createOutsideOperation(StorageOperationType $type): StorageOperation
+    {
+        $this->assertHasVolume();
+        $this->assertDoneOutside($type);
+
+        $storage = $this->allVolumeStorages()->sortByDesc('id')->firstOrFail();
+
+        foreach ($this->firstRunningFillOf($storage->id) as $fill) {
+            return $fill;
+        }
+
+        $fill = $this->createOperation($storage, $type, 0);
+
+        $this->raise(new StorageOperationCreated($this->id, $this->number));
+
+        return $fill;
+    }
+
+    /**
      * Writes a new folder of the project down, not yet inspected.
      */
     public function connectFolder(string $folder): ProjectStorage
@@ -367,7 +390,13 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         $operation->updateWith($this, $data);
 
         foreach ($data->volume as $volume) {
-            $this->getStorage($operation->storage_id)->recordVolume($this, $volume);
+            $this->recordVolumeOf($operation->storage_id, $volume);
+        }
+
+        $isFilled = $operation->type === StorageOperationType::Fill && $data->status === StorageOperationStatus::Done;
+
+        if ($isFilled) {
+            $this->getStorage($operation->storage_id)->markFilled($this);
         }
 
         if ($data->status === StorageOperationStatus::Failed) {
@@ -477,6 +506,26 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
+     * Refuses work that Projects does itself, which only its own commands start.
+     */
+    private function assertDoneOutside(StorageOperationType $type): void
+    {
+        if ($type->jobFor($this->id, '')->isDefined()) {
+            throw ProjectRefused::notOutsideWork();
+        }
+    }
+
+    /**
+     * Refuses to fill a volume of a project that has none.
+     */
+    private function assertHasVolume(): void
+    {
+        if (! $this->hasVolumeStorages()) {
+            throw ProjectRefused::noVolume();
+        }
+    }
+
+    /**
      * Refuses the source itself while another actor writes in it.
      */
     private function assertNoConcurrentWriterIn(ProjectStorage $source, string $actorId): void
@@ -522,6 +571,22 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Keeps the facts of the storage's volume; one that waits for its files from outside stays waiting.
+     */
+    private function recordVolumeOf(string $storageId, VolumeInspectionData $volume): void
+    {
+        $storage = $this->getStorage($storageId);
+
+        if ($this->firstRunningFillOf($storageId)->isDefined()) {
+            $storage->recordVolumeWaitingForFiles($this, $volume);
+
+            return;
+        }
+
+        $storage->recordVolume($this, $volume);
+    }
 
     /**
      * The checkout of the source itself, refused while another actor writes in it.
@@ -796,6 +861,19 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
             ->where('status', ProjectStorageStatus::Ready)
             ->where('purpose', VolumePurpose::Repository)
             ->orderBy('id');
+    }
+
+    /**
+     * The work still going on that fills the storage from outside.
+     *
+     * @return HasMany<StorageOperation, $this>
+     */
+    public function runningFillOf(string $storageId): HasMany
+    {
+        return $this->hasMany(StorageOperation::class, 'project_id')
+            ->where('storage_id', $storageId)
+            ->where('type', StorageOperationType::Fill)
+            ->where('status', StorageOperationStatus::Running);
     }
 
     /**

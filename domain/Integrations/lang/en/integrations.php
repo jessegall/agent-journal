@@ -117,6 +117,7 @@ return [
 
     // ----------[ Reader Addition ]----------
 
+    'reader_addition.clone_failed' => 'Clone failed',
     'reader_addition.cloning' => 'Cloning',
     'reader_addition.cloning_value' => ':repository, :branch at :commit',
 

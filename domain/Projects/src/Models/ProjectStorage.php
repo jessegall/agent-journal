@@ -230,6 +230,31 @@ final class ProjectStorage extends ChildModel
         $this->raise(new ProjectStorageUpdated($project->id, $project->number));
     }
 
+    /**
+     * Keeps the facts of its volume while it waits for its files from outside.
+     */
+    public function recordVolumeWaitingForFiles(Project $project, VolumeInspectionData $volume): void
+    {
+        $this->volume = new Some($volume);
+        $this->status = ProjectStorageStatus::WaitingForFiles;
+
+        $this->save();
+
+        $this->raise(new ProjectStorageUpdated($project->id, $project->number));
+    }
+
+    /**
+     * Makes the storage ready once the work that filled it from outside ended well.
+     */
+    public function markFilled(Project $project): void
+    {
+        $this->status = ProjectStorageStatus::Ready;
+
+        $this->save();
+
+        $this->raise(new ProjectStorageUpdated($project->id, $project->number));
+    }
+
     // ----------[ Predicates ]----------
 
     /**

@@ -8,6 +8,9 @@ use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Jobs\PrepareProjectVolume;
 use Domain\Projects\Jobs\StorageJob;
 use Domain\Projects\Jobs\UnlinkProjectFolder;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * What a piece of work on storage does.
@@ -17,16 +20,20 @@ enum StorageOperationType: string
     case PrepareVolume = 'prepare-volume';
     case PrepareCheckout = 'prepare-checkout';
     case Unlink = 'unlink';
+    case Fill = 'fill';
 
     /**
-     * The job that does the work of the operation.
+     * The job that does the work of the operation; none for one another domain does, such as filling a volume.
+     *
+     * @return Option<StorageJob>
      */
-    public function jobFor(string $projectId, string $operationId): StorageJob
+    public function jobFor(string $projectId, string $operationId): Option
     {
         return match ($this) {
-            self::PrepareVolume => new PrepareProjectVolume($projectId, $operationId),
-            self::PrepareCheckout => new PrepareProjectCheckout($projectId, $operationId),
-            self::Unlink => new UnlinkProjectFolder($projectId, $operationId),
+            self::PrepareVolume => new Some(new PrepareProjectVolume($projectId, $operationId)),
+            self::PrepareCheckout => new Some(new PrepareProjectCheckout($projectId, $operationId)),
+            self::Unlink => new Some(new UnlinkProjectFolder($projectId, $operationId)),
+            self::Fill => None::create(),
         };
     }
 

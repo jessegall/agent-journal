@@ -32,7 +32,7 @@ final readonly class CreateProjectStorageHandler extends CommandHandler
     {
         $operation = $project->prepareVolume($this->installation->value(), $this->disk->space(), $this->neededBytes);
 
-        yield $operation->type->jobFor($command->projectId, $operation->id);
+        yield from $operation->type->jobFor($command->projectId, $operation->id);
 
         return $project;
     }

@@ -56,6 +56,7 @@ final class CreateProjectTest extends EngineTestCase
         $storage = $this->domain(ProjectsApi::class)->findOrFail($created->id)->allStorages()->sole();
 
         $this->assertSame(ProjectStorageStatus::WaitingForAccess, $storage->status);
+
         $this->assertSame(implode(' ', [
             'give',
             $storage->id,

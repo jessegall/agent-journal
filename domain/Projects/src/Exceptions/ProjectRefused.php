@@ -64,6 +64,22 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
+     * The refusal of work another domain asks for that Projects does itself.
+     */
+    public static function notOutsideWork(): self
+    {
+        return new self('project.not_outside_work', __('projects.refused.not_outside_work'));
+    }
+
+    /**
+     * The refusal to fill a volume of a project that has none.
+     */
+    public static function noVolume(): self
+    {
+        return new self('project.no_volume', __('projects.refused.no_volume'));
+    }
+
+    /**
      * The refusal of a checkout while the project has no folder or volume that was checked and found ready.
      */
     public static function sourceUnreachable(): self

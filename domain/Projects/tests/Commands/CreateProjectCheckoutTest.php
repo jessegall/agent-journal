@@ -40,6 +40,7 @@ final class CreateProjectCheckoutTest extends EngineTestCase
     public function test_a_separate_copy_gets_a_new_volume_and_ends_the_actor_s_folder_checkout(): void
     {
         $this->actor();
+
         $project = $this->readyProject();
 
         $folder = $this->createCheckoutFor($project, FolderMode::ProjectFolder);
@@ -56,6 +57,7 @@ final class CreateProjectCheckoutTest extends EngineTestCase
     public function test_another_agent_writing_in_the_folder_is_refused_and_a_separate_copy_is_not(): void
     {
         $this->actor();
+
         $project = $this->readyProject();
 
         $this->createCheckoutFor($project, FolderMode::ProjectFolder);
@@ -72,6 +74,7 @@ final class CreateProjectCheckoutTest extends EngineTestCase
     public function test_a_project_without_a_folder_the_agents_reach_is_refused(): void
     {
         $this->actor();
+
         $this->agentsDocker();
 
         $project = $this->projectIn('');
@@ -86,6 +89,7 @@ final class CreateProjectCheckoutTest extends EngineTestCase
         config(['journal.projects.volume_bytes' => 50 * 1024 ** 3]);
 
         $this->actor();
+
         $project = $this->readyProject();
 
         $this->expectExceptionObject(ProjectRefused::diskFull(50 * 1024 ** 3 - 44040192 * 1024));

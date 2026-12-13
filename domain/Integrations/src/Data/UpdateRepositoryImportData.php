@@ -19,4 +19,20 @@ final class UpdateRepositoryImportData extends JournalData
         #[Present, Max(1000)]
         public readonly string $note = '',
     ) {}
+
+    /**
+     * The end of an import whose repository was cloned whole.
+     */
+    public static function cloned(): self
+    {
+        return self::from(['status' => RepositoryImportStatus::Cloned]);
+    }
+
+    /**
+     * The end of an import that failed, with why.
+     */
+    public static function failed(string $note): self
+    {
+        return self::from(['status' => RepositoryImportStatus::Failed, 'note' => $note]);
+    }
 }
