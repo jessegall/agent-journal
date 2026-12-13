@@ -21,6 +21,7 @@ return [
 
     // ----------[ Refused ]----------
 
+    'refused.folder_preparing' => 'This agent\'s project folder is still being prepared. It starts once the folder is ready.',
     'refused.agent_working' => 'This agent is working now. Change its folder once its turn has ended.',
     'refused.link_code_refused' => 'That link code is not waiting, or it ran out: make a new link line on the project\'s page.',
     'refused.operation_ended' => 'This work on the files ended already.',

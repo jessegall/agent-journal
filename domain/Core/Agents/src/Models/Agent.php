@@ -255,13 +255,13 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
     }
 
     /**
-     * How the agent runs a turn in an inbox: its driver, account, model and effort, in the scratch folder, with the
-     * folders of uploaded files given.
+     * How the agent runs a turn in an inbox: its driver, account, model and effort, in the folder it works in, with the
+     * folders mounted for it.
      *
      * @param  list<Mount>  $mounts
      * @return SessionSettings
      */
-    public function sessionSettingsFor(string $inboxId, array $mounts): SessionSettings
+    public function sessionSettingsFor(string $inboxId, string $workingFolder, array $mounts): SessionSettings
     {
         $subject = InboxSubject::of($inboxId);
 
@@ -270,7 +270,7 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
             $this->account_id,
             $this->model,
             $this->effort,
-            self::WORKING_FOLDER,
+            $workingFolder,
             $subject,
             $mounts,
         );

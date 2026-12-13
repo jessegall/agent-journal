@@ -10,6 +10,7 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\ScheduledJob;
+use App\Engine\Projects\Contracts\WorkingFolderSourceProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Menus\Contracts\MenuAdditionProvider;
@@ -54,12 +55,13 @@ use Domain\Projects\Mcp\Tools\DeleteProjectTool;
 use Domain\Projects\Mcp\Tools\UpdateProjectTool;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Support\ProjectFolderSource;
 use Override;
 
 /**
  * The Projects domain: a codebase the journal works in: its name and the folder it lives in on the host.
  */
-final readonly class ProjectsDomain implements Domain, MenuAdditionProvider, ProjectChoiceSourceProvider, RecordCardProvider, ScheduledJobProvider, SetupOptionProvider
+final readonly class ProjectsDomain implements Domain, MenuAdditionProvider, ProjectChoiceSourceProvider, RecordCardProvider, ScheduledJobProvider, SetupOptionProvider, WorkingFolderSourceProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -218,5 +220,11 @@ final readonly class ProjectsDomain implements Domain, MenuAdditionProvider, Pro
         return [
             ProjectCheckoutMenuAddition::class,
         ];
+    }
+
+    #[Override]
+    public function workingFolderSource(): string
+    {
+        return ProjectFolderSource::class;
     }
 }

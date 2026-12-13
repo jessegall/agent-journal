@@ -40,6 +40,7 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read Project $project
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> activeOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -186,6 +187,17 @@ final class ProjectCheckout extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The checkout the actor has now, in whichever project.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function activeOf(Builder $query, string $actorId): void
+    {
+        $query->where('actor_id', $actorId)->where('status', '<>', ProjectCheckoutStatus::Ended);
+    }
 
     /**
      * Checkouts in this status.
