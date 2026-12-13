@@ -9,6 +9,7 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
@@ -17,8 +18,10 @@ use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Models\User;
 use Closure;
+use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\Event;
@@ -61,9 +64,36 @@ abstract class EngineTestCase extends TestCase
          */
         $app = require dirname(__DIR__, 3).'/bootstrap/app.php';
 
+        $app->afterBootstrapping(LoadConfiguration::class, $this->addExtraDomains(...));
+
         $app->make(Kernel::class)->bootstrap();
 
         return $app;
+    }
+
+    /**
+     * The domains this test boots beside the enabled ones, such as a fixture domain; none by default.
+     *
+     * @return list<class-string<Domain>>
+     */
+    protected function extraDomains(): array
+    {
+        return [];
+    }
+
+    /**
+     * Adds the test's extra domains to the enabled ones once the configuration is loaded, before any domain is wired.
+     */
+    private function addExtraDomains(Application $app): void
+    {
+        $config = $app->make(Repository::class);
+
+        $domains = [
+            ...$config->get('journal.domains'),
+            ...$this->extraDomains(),
+        ];
+
+        $config->set('journal.domains', $domains);
     }
 
     /**

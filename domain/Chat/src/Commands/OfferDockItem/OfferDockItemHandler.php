@@ -31,14 +31,24 @@ final readonly class OfferDockItemHandler extends CommandHandler
         $openItems = DockItem::query()->openIn($command->inboxId)->get()->all();
         $markInboxIds = ChatMark::query()->ofRecord($record)->get()->map(self::inboxIdOf(...))->all();
 
-        if (! DockItem::isOfferedIn($command->inboxId, $data, $existing, $openItems, $markInboxIds)) {
+        return self::offeredItem($inbox, $data, $existing, $openItems, $markInboxIds);
+    }
+
+    /**
+     * The new card when the record fits quietly, or none.
+     *
+     * @param  Option<DockItem>  $existing
+     * @param  array<int, DockItem>  $openItems
+     * @param  array<int, string>  $markInboxIds
+     * @return Option<DockItem>
+     */
+    private static function offeredItem(Inbox $inbox, OfferDockItemData $data, Option $existing, array $openItems, array $markInboxIds): Option
+    {
+        if (! DockItem::isOfferedIn($inbox->id, $data, $existing, $openItems, $markInboxIds)) {
             return None::create();
         }
 
-        $createDockItemData = CreateDockItemData::from([
-            'record' => $data->record,
-            'isWaiting' => $data->isWaiting,
-        ]);
+        $createDockItemData = CreateDockItemData::from(['record' => $data->record, 'isWaiting' => $data->isWaiting]);
 
         $created = DockItem::create($inbox, $createDockItemData, $openItems, $markInboxIds);
 
