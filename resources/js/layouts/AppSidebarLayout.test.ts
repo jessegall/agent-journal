@@ -13,6 +13,7 @@ const props = reactive<Record<string, unknown>>({
 vi.mock("@inertiajs/vue3", async () => ({
     useHttp: (await import("@shared/testing/inertiaForms")).standInHttp(),
     usePage: () => ({ props, component: "Home" }),
+    useProp: () => ({ value: { value: null } }),
     router: { on: () => () => undefined },
     Head: defineComponent({
         props: { title: { type: String, required: true } },

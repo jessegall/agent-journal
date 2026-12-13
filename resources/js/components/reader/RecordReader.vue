@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import CreationDialog from "@components/dialog/CreationDialog.vue";
-import PageActionHost from "@components/dialog/PageActionHost.vue";
+import { computed } from "vue";
 import HeaderActions from "@components/reader/HeaderActions.vue";
 import Reader from "@components/reader/Reader.vue";
 import { hasFactsIn } from "@components/reader/readerFacts";
 import RecordContent from "@components/reader/RecordContent.vue";
 import type { MenuData, PageActionData, PageMenuActionData, RecordReaderData } from "@/generated/types/core";
 import { pageActionsOf } from "@shared/menuActions";
+import { provideActionScope } from "@/composables/usePageActions";
 
 /**
  * One record beside its list, as its page sends it: a line above the title, the title with its menu's actions, a
@@ -22,10 +21,6 @@ const props = defineProps<{
     fills?: boolean;
     back?: { href: string; label: string };
 }>();
-
-// ----------[ State ]----------
-
-const openForm = ref<string | null>(null);
 
 // ----------[ Computed ]----------
 
@@ -47,7 +42,9 @@ const hasContent = computed(
         props.reader.sections.length > 0,
 );
 
-const shownForm = computed(() => props.reader.menu?.forms.find((form) => form.dialog === openForm.value));
+// ----------[ Lifecycle ]----------
+
+provideActionScope({ forms: () => props.reader.menu?.forms ?? [] });
 
 // ----------[ Methods ]----------
 
@@ -56,33 +53,24 @@ function leadingActionOf(menu: MenuData | null): PageActionData | undefined {
 
     return first?.type === "page" ? (first as PageMenuActionData).page : undefined;
 }
-
-function openDialog(action: PageActionData): void {
-    openForm.value = action.dialog;
-}
 </script>
 
 <template>
-    <PageActionHost @dialog="openDialog">
-        <div class="h-full" :class="fills ? 'overflow-hidden' : 'overflow-y-auto'">
-            <Reader :title="reader.title" :abstract="reader.subtitle" :fills="fills" :back="back">
-                <template v-if="reader.meta && !fills" #meta>
-                    <span class="font-mono tabular-nums" data-reader-meta>{{ reader.meta }}</span>
-                </template>
-                <template v-if="hasActions || $slots.actions" #actions>
-                    <template v-if="hasActions">
-                        <HeaderActions :actions="actions" />
-                    </template>
-                    <slot name="actions" />
-                </template>
-                <template v-if="hasContent">
-                    <RecordContent :reader="reader" />
-                </template>
-                <slot />
-            </Reader>
-            <template v-if="shownForm">
-                <CreationDialog :form="shownForm" @close="openForm = null" />
+    <div class="h-full" :class="fills ? 'overflow-hidden' : 'overflow-y-auto'">
+        <Reader :title="reader.title" :abstract="reader.subtitle" :fills="fills" :back="back">
+            <template v-if="reader.meta && !fills" #meta>
+                <span class="font-mono tabular-nums" data-reader-meta>{{ reader.meta }}</span>
             </template>
-        </div>
-    </PageActionHost>
+            <template v-if="hasActions || $slots.actions" #actions>
+                <template v-if="hasActions">
+                    <HeaderActions :actions="actions" />
+                </template>
+                <slot name="actions" />
+            </template>
+            <template v-if="hasContent">
+                <RecordContent :reader="reader" />
+            </template>
+            <slot />
+        </Reader>
+    </div>
 </template>

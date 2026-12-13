@@ -1,12 +1,19 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { hosted } from "@shared/testing/pageActionHost";
 import type { PageMenuActionData } from "@/generated/types/core";
-import RecordReader from "@components/reader/RecordReader.vue";
+
+vi.mock("@inertiajs/vue3", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
+    useProp: () => ({ value: { value: null } }),
+}));
+
+const { default: RecordReader } = await import("@components/reader/RecordReader.vue");
 
 describe("RecordReader", () => {
     it("draws the record's title, fields, body and sections", () => {
-        const view = mount(RecordReader, {
+        const view = mount(hosted(RecordReader), {
             props: {
                 reader: {
                     title: "Note 7",
@@ -29,7 +36,7 @@ describe("RecordReader", () => {
     });
 
     it("leaves out the parts a record does not have", () => {
-        const view = mount(RecordReader, {
+        const view = mount(hosted(RecordReader), {
             props: {
                 reader: {
                     title: "Rule 2",
@@ -72,7 +79,7 @@ describe("RecordReader", () => {
             key: null,
         };
         const startAction: PageMenuActionData = { type: "page", page: start };
-        const view = mount(RecordReader, {
+        const view = mount(hosted(RecordReader), {
             attachTo: document.body,
             props: {
                 reader: {

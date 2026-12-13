@@ -3,6 +3,7 @@ import { Head, usePage } from "@inertiajs/vue3";
 import { computed } from "vue";
 import KeyboardHelp from "@components/shell/KeyboardHelp.vue";
 import AppSidebar from "@components/shell/AppSidebar.vue";
+import PageActionHost from "@components/dialog/PageActionHost.vue";
 import AppTopbar from "@components/shell/AppTopbar.vue";
 import FocusModeBar from "@components/shell/FocusModeBar.vue";
 import SearchPalette from "@components/shell/SearchPalette.vue";
@@ -50,7 +51,9 @@ useShellShortcuts();
                 <template v-if="page.props.shell">
                     <FocusModeBar><AppTopbar :title="title" :shell="page.props.shell" /></FocusModeBar>
                 </template>
-                <main v-show="isProtectedViewOpen" class="min-h-0 flex-1 overflow-hidden"><slot /></main>
+                <main v-show="isProtectedViewOpen" class="min-h-0 flex-1 overflow-hidden">
+                    <PageActionHost><slot /></PageActionHost>
+                </main>
             </div>
         </div>
         <template v-if="page.props.shell">

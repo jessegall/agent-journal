@@ -1,36 +1,61 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
-import { onUnmounted } from "vue";
+import { router, useProp } from "@inertiajs/vue3";
+import { computed, onUnmounted, ref } from "vue";
 import AlertDialog from "@components/dialog/AlertDialog.vue";
+import CreationDialog from "@components/dialog/CreationDialog.vue";
 import Icon from "@components/icon/Icon.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import DangerButton from "@components/button/DangerButton.vue";
 import { providePageActions } from "@/composables/usePageActions";
-import type { PageActionData } from "@/generated/types/core";
+import type { DialogDraftData } from "@/generated/types/core";
 import { translate } from "@shared/translate";
 
 /**
- * Runs every action drawn inside it, such as from a header, a menu or an item, and asks the question of one that has it
- * in one dialog. An action that names a dialog is handed on.
+ * Runs every action drawn on the page inside it, such as from a header, a menu or an item: it asks the question of one
+ * that has it and opens the form the action was chosen with. Both close when the page's path changes.
  */
 
-// ----------[ Setup ]----------
+// ----------[ State ]----------
 
-const emit = defineEmits<{
-    dialog: [action: PageActionData];
-}>();
+const shownPath = ref(window.location.pathname);
 
 // ----------[ Composables ]----------
 
-const { pendingAction, confirm, cancel } = providePageActions((action) => emit("dialog", action));
+const { pending, opened, confirm, cancel, closeForm } = providePageActions();
+const dialogDraft = useProp<DialogDraftData | null>("dialogDraft");
+
+// ----------[ Computed ]----------
+
+const pendingAction = computed(() => pending.value?.action ?? null);
+const shownDraft = computed(() => dialogDraft.value.value ?? null);
 
 // ----------[ Lifecycle ]----------
 
-onUnmounted(router.on("navigate", cancel));
+onUnmounted(router.on("navigate", closeOnNewPath));
+
+// ----------[ Methods ]----------
+
+function closeOnNewPath(): void {
+    const path = window.location.pathname;
+
+    if (path === shownPath.value) return;
+
+    shownPath.value = path;
+    cancel();
+    closeForm();
+}
 </script>
 
 <template>
     <slot />
+    <template v-if="opened?.form">
+        <CreationDialog
+            :form="opened.form"
+            :is-drafted="opened.action.isDrafted"
+            :draft="shownDraft"
+            @close="closeForm"
+        />
+    </template>
     <template v-if="pendingAction">
         <AlertDialog
             :open="true"

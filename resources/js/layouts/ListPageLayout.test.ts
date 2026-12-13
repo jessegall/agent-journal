@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import { hosted } from "@shared/testing/pageActionHost";
 import type { CreationFormData, ListPageItemData } from "@/generated/types/core";
 import { listPageLayout } from "./listPage.fixture";
 
@@ -121,7 +122,7 @@ describe("ListPageLayout", () => {
             dialogs: [{ name: "agent", component: { owner: null, path: "components/feedback/EmptyState" } }],
             ...notices,
         });
-        const view = mount(ListPage, {
+        const view = mount(hosted(ListPage), {
             attachTo: document.body,
             props: { ...props, pageProps: { title: "A new agent" } },
         });
@@ -180,7 +181,9 @@ describe("ListPageLayout", () => {
         };
         const actions = { primary, secondary: [] };
         const filters = [{ label: "Mine", href: "/agents?filter=mine", isCurrent: true }];
-        const view = mount(ListPage, { props: listPageLayout({ ...notices, actions, filters, isBlank: true }) });
+        const view = mount(hosted(ListPage), {
+            props: listPageLayout({ ...notices, actions, filters, isBlank: true }),
+        });
 
         expect(view.find("[data-list-page-blank] [data-list-page-empty]").exists()).toBe(true);
         expect(view.findAll("[data-page-primary]")).toHaveLength(1);
@@ -193,7 +196,7 @@ describe("ListPageLayout", () => {
     it("draws the named component beside an empty list, with the page's own props", async () => {
         const slotComponent = { owner: null, path: "components/reader/ReaderStart" };
         const pageProps = { title: "Review", text: "A record", icon: "agents" };
-        const view = mount(ListPage, {
+        const view = mount(hosted(ListPage), {
             props: { ...listPageLayout({ ...notices, isBlank: true, slotComponent }), pageProps },
         });
         await vi.dynamicImportSettled();
@@ -213,7 +216,7 @@ describe("ListPageLayout", () => {
             slotComponent,
             isListHidden: true,
         });
-        const view = mount(ListPage, { props: { ...layout, pageProps: { title: "First agent" } } });
+        const view = mount(hosted(ListPage), { props: { ...layout, pageProps: { title: "First agent" } } });
         await vi.dynamicImportSettled();
         await flushPromises();
 
@@ -240,13 +243,13 @@ describe("ListPageLayout", () => {
             key: null,
         };
         const actions = { primary, secondary: [] };
-        const view = mount(ListPage, { props: listPageLayout({ ...notices, actions, isBlank: true }) });
+        const view = mount(hosted(ListPage), { props: listPageLayout({ ...notices, actions, isBlank: true }) });
 
         expect(view.get("[data-page-primary]").find("svg").exists()).toBe(true);
     });
 
     it("draws the empty state when it lists nothing", () => {
-        const empty = mount(ListPage, { props: listPageLayout({ ...notices }) });
+        const empty = mount(hosted(ListPage), { props: listPageLayout({ ...notices }) });
 
         expect(empty.get("[data-list-page-empty]").text()).toContain("No agents");
     });
@@ -261,7 +264,7 @@ describe("ListPageLayout", () => {
             last_page_url: "/rows?page=3",
         };
         const base = listPageLayout({ ...notices, items: [...rows] });
-        const view = mount(ListPage, { props: { ...base, results: { ...base.results, pager } } });
+        const view = mount(hosted(ListPage), { props: { ...base, results: { ...base.results, pager } } });
 
         const next = view.get("[data-list-pager] a[href='/rows?page=2']");
         expect(next.attributes("data-only")).toBe("results");
@@ -269,7 +272,7 @@ describe("ListPageLayout", () => {
 
     it("reloads the results and the filters when a filter is chosen", async () => {
         const filters = [{ label: "Mine", href: "/agents?filter=mine", isCurrent: false }];
-        const view = mount(ListPage, { props: listPageLayout({ ...notices, items: [...rows], filters }) });
+        const view = mount(hosted(ListPage), { props: listPageLayout({ ...notices, items: [...rows], filters }) });
 
         await view.get("[data-page-filters] button").trigger("click");
         expect(visitOptions.at(-1)?.only).toEqual(["results", "filters"]);
@@ -323,7 +326,7 @@ describe("ListPageLayout", () => {
             forms: [form],
             ...notices,
         });
-        const view = mount(ListPage, { attachTo: document.body, props });
+        const view = mount(hosted(ListPage), { attachTo: document.body, props });
 
         expect(document.body.querySelector("[data-creation-form]")).toBeNull();
         await view.get("[data-page-primary] button, [data-page-primary]").trigger("click");
@@ -349,7 +352,7 @@ describe("ListPageLayout search", () => {
             parameter: "search",
             href: "/notes",
         };
-        const view = mount(ListPage, { props: listPageLayout({ items: [], search }) });
+        const view = mount(hosted(ListPage), { props: listPageLayout({ items: [], search }) });
 
         expect(view.find("[data-list-search]").exists()).toBe(true);
         expect(view.get("[data-list-page-no-match]").text()).toContain("No notes match");

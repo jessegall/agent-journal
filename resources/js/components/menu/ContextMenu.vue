@@ -5,6 +5,7 @@ import PageActionMenuItem from "@components/menu/PageActionMenuItem.vue";
 import { useShortcuts } from "@shared/shortcuts";
 import { keepsBrowserMenu, surfaceOf, useContextMenu, type ContextSurface } from "@shared/useContextMenu";
 import { translate } from "@shared/translate";
+import { provideActionScope } from "@/composables/usePageActions";
 
 /**
  * The context menu of a list page: a right click, Shift+F10 or the menu key on an item whose record offers actions
@@ -17,9 +18,11 @@ const menuPanel = useTemplateRef<InstanceType<typeof Menu>>("menuPanel");
 
 // ----------[ Composables ]----------
 
-const { status, actions, read, close } = useContextMenu();
+const { status, actions, forms, read, close } = useContextMenu();
 
 // ----------[ Lifecycle ]----------
+
+provideActionScope({ forms: () => forms.value });
 
 useShortcuts(translate("core.frontend.menu.context.menus_and_lists"), [
     { keys: ["Menu"], does: translate("core.frontend.menu.context.open_the_context_menu") },

@@ -1,67 +1,19 @@
 import { router } from "@inertiajs/vue3";
 import { inject, provide, shallowRef, type InjectionKey } from "vue";
-import type { PageActionData } from "@/generated/types/core";
+import type { CreationFormData, PageActionData } from "@/generated/types/core";
 
-/**
- * Runs the actions a page offers: it opens the dialog an action names or visits its address, and first asks the question
- * of an action that has one.
- */
-export function usePageActions(openDialog: (action: PageActionData) => void) {
-    /** The action whose question is open; none while none is open. */
-    const pendingAction = shallowRef<PageActionData | null>(null);
+/** A part of the page that holds forms, and opens itself a dialog that no form of it answers. */
+export type ActionScope = {
+    forms: () => CreationFormData[];
+    openOther: (action: PageActionData) => void;
+};
 
-    /** The address of an action that is a plain link; none for one that posts, asks or opens a dialog. */
-    function linkOf(action: PageActionData): string | undefined {
-        const isLink = action.method === "get" && action.confirm === null && action.dialog === null;
-
-        return isLink ? (action.href ?? undefined) : undefined;
-    }
-
-    function run(action: PageActionData): void {
-        if (action.dialog !== null) return openDialog(action);
-        if (action.href === null) return;
-
-        const keepsPage = action.method !== "get";
-
-        router.visit(action.href, {
-            method: action.method,
-            only: action.only,
-            preserveScroll: keepsPage,
-            preserveState: keepsPage,
-        });
-    }
-
-    /** Runs the action, or asks its question first. */
-    function choose(action: PageActionData): void {
-        if (action.confirm === null) run(action);
-        else pendingAction.value = action;
-    }
-
-    function confirm(): void {
-        const action = pendingAction.value;
-        pendingAction.value = null;
-
-        if (action !== null) run(action);
-    }
-
-    function cancel(): void {
-        pendingAction.value = null;
-    }
-
-    return { pendingAction, linkOf, choose, confirm, cancel };
-}
-
-export type PageActions = ReturnType<typeof usePageActions>;
-
-const pageActionsKey: InjectionKey<PageActions> = Symbol("pageActions");
-
-/** Offers the actions to every part of the page below. */
-export function providePageActions(openDialog: (action: PageActionData) => void): PageActions {
-    const actions = usePageActions(openDialog);
-    provide(pageActionsKey, actions);
-
-    return actions;
-}
+/** An action chosen in a scope, with the form it opens captured when it was chosen; none for an action without one. */
+export type ChosenAction = {
+    action: PageActionData;
+    form: CreationFormData | null;
+    scope: ActionScope;
+};
 
 /** An action was drawn where no PageActionHost stands around it. */
 export class PageActionHostMissing extends Error {
@@ -70,11 +22,120 @@ export class PageActionHostMissing extends Error {
     }
 }
 
-/** The actions of the page this part stands on. */
-export function useHostedActions(): PageActions {
+/** An action named a dialog that no scope around it opens. */
+export class DialogOpenerMissing extends Error {
+    constructor(dialog: string | null) {
+        super(`No part of the page opens the dialog ${dialog ?? "without a name"}.`);
+    }
+}
+
+const NO_SCOPE: ActionScope = {
+    forms: () => [],
+    openOther: (action) => {
+        throw new DialogOpenerMissing(action.dialog);
+    },
+};
+
+/**
+ * Runs the actions of every page in the shell: it asks the question of an action that has one, then opens the form the
+ * action was chosen with, hands a dialog no form answers to its scope, or visits the action's address.
+ */
+export function usePageActions() {
+    /** The action whose question is open; none while none is open. */
+    const pending = shallowRef<ChosenAction | null>(null);
+
+    /** The form open in the host, with the action that opened it; none while none is open. */
+    const opened = shallowRef<ChosenAction | null>(null);
+
+    function run(chosen: ChosenAction): void {
+        if (chosen.form !== null) {
+            opened.value = chosen;
+
+            return;
+        }
+
+        if (chosen.action.dialog !== null) return chosen.scope.openOther(chosen.action);
+        if (chosen.action.href === null) return;
+
+        const keepsPage = chosen.action.method !== "get";
+
+        router.visit(chosen.action.href, {
+            method: chosen.action.method,
+            only: chosen.action.only,
+            preserveScroll: keepsPage,
+            preserveState: keepsPage,
+        });
+    }
+
+    /** Runs the action with the form of its dialog among the scope's forms, or asks its question first. */
+    function chooseWithForms(action: PageActionData, scope: ActionScope): void {
+        const form = scope.forms().find((candidate) => candidate.dialog === action.dialog) ?? null;
+        const chosen = { action, form, scope };
+
+        if (action.confirm === null) run(chosen);
+        else pending.value = chosen;
+    }
+
+    function confirm(): void {
+        const chosen = pending.value;
+        pending.value = null;
+
+        if (chosen !== null) run(chosen);
+    }
+
+    function cancel(): void {
+        pending.value = null;
+    }
+
+    function closeForm(): void {
+        opened.value = null;
+    }
+
+    return { pending, opened, chooseWithForms, confirm, cancel, closeForm };
+}
+
+export type PageActions = ReturnType<typeof usePageActions>;
+
+const pageActionsKey: InjectionKey<PageActions> = Symbol("pageActions");
+const actionScopeKey: InjectionKey<ActionScope> = Symbol("actionScope");
+
+/** Offers the actions to every page below. */
+export function providePageActions(): PageActions {
+    const actions = usePageActions();
+    provide(pageActionsKey, actions);
+
+    return actions;
+}
+
+/**
+ * Makes the part below a scope of its own: its forms come before those of the scope around it, and a dialog it does
+ * not open goes to the scope around it.
+ */
+export function provideActionScope(scope: {
+    forms: () => CreationFormData[];
+    openOther?: (action: PageActionData) => void;
+}): void {
+    const outer = inject(actionScopeKey, NO_SCOPE);
+
+    provide(actionScopeKey, {
+        forms: () => [...scope.forms(), ...outer.forms()],
+        openOther: scope.openOther ?? outer.openOther,
+    });
+}
+
+/** The address of an action that is a plain link; none for one that posts, asks or opens a dialog. */
+function linkOf(action: PageActionData): string | undefined {
+    const isLink = action.method === "get" && action.confirm === null && action.dialog === null;
+
+    return isLink ? (action.href ?? undefined) : undefined;
+}
+
+/** The actions of the page this part stands on, chosen in the scope around it. */
+export function useHostedActions(): { linkOf: typeof linkOf; choose: (action: PageActionData) => void } {
     const actions = inject(pageActionsKey, null);
+    const scope = inject(actionScopeKey, NO_SCOPE);
 
     if (actions === null) throw new PageActionHostMissing();
 
-    return actions;
+    return { linkOf, choose: (action) => actions.chooseWithForms(action, scope) };
 }

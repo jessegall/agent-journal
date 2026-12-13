@@ -1,12 +1,15 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { PageActionData } from "@/generated/types/core";
+import { defineComponent, h, shallowRef } from "vue";
+import type { CreationFormData, PageActionData } from "@/generated/types/core";
 
 const visit = vi.fn();
 let leavePage: () => void = () => undefined;
 
 vi.mock("@inertiajs/vue3", () => ({
+    useProp: () => ({ value: { value: null } }),
+    useForm: (data: Record<string, string>) => ({ ...data, errors: {}, processing: false, post: () => undefined }),
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     router: {
         visit: (...visited: unknown[]) => visit(...visited),
@@ -20,6 +23,7 @@ vi.mock("@inertiajs/vue3", () => ({
 
 const { default: PageActionHost } = await import("./PageActionHost.vue");
 const { default: PageActionButton } = await import("@components/button/PageActionButton.vue");
+const { provideActionScope } = await import("@/composables/usePageActions");
 
 const action: PageActionData = {
     label: "Delete",
@@ -38,17 +42,46 @@ const action: PageActionData = {
     key: null,
 };
 
+const openedOther = vi.fn();
+const scopeForms = shallowRef<CreationFormData[]>([]);
+
+/** A part of a page that holds the forms of scopeForms and opens every other dialog itself. */
+const Scope = defineComponent({
+    setup: (_props, { slots }) => {
+        provideActionScope({ forms: () => scopeForms.value, openOther: openedOther });
+
+        return () => slots.default?.();
+    },
+});
+
 function draw(given: Partial<PageActionData>) {
     return mount(
         {
-            components: { PageActionHost, PageActionButton },
+            components: { PageActionHost, PageActionButton, Scope },
             props: ["action"],
-            emits: ["dialog"],
-            template:
-                '<PageActionHost @dialog="$emit(\'dialog\', $event)"><PageActionButton :action="action" /></PageActionHost>',
+            template: '<PageActionHost><Scope><PageActionButton :action="action" /></Scope></PageActionHost>',
         },
         { attachTo: document.body, props: { action: { ...action, ...given } } },
     );
+}
+
+function editForm(title: string): CreationFormData {
+    return {
+        dialog: "documents.edit",
+        title,
+        fields: [],
+        submit: "Save",
+        cancel: "Cancel",
+        url: "/documents/1",
+        draftUrl: null,
+    };
+}
+
+/** The browser moved to the path, as a visit ends. */
+async function visitPath(path: string): Promise<void> {
+    window.history.pushState({}, "", path);
+    leavePage();
+    await flushPromises();
 }
 
 const pressed = (selector: string) => {
@@ -58,7 +91,11 @@ const pressed = (selector: string) => {
 };
 
 describe("PageActionHost", () => {
-    beforeEach(() => visit.mockClear());
+    beforeEach(() => {
+        visit.mockClear();
+        openedOther.mockClear();
+        scopeForms.value = [];
+    });
     afterEach(() => {
         document.body.innerHTML = "";
     });
@@ -80,12 +117,23 @@ describe("PageActionHost", () => {
         });
     });
 
-    it("hands an action that names a dialog on", async () => {
-        const view = draw({ href: null, dialog: "rules.create" });
-        await view.get("button").trigger("click");
+    it("hands a dialog no form of the scope answers to the scope", async () => {
+        await draw({ href: null, dialog: "agents.add_account" }).get("button").trigger("click");
 
-        expect(view.emitted("dialog")).toHaveLength(1);
+        expect(openedOther).toHaveBeenCalledTimes(1);
         expect(visit).not.toHaveBeenCalled();
+    });
+
+    it("opens the form the action was chosen with, also when the scope's forms change before the question is answered", async () => {
+        scopeForms.value = [editForm("Edit the first document")];
+        await draw({ href: null, dialog: "documents.edit", confirm: "Edit it?" }).get("button").trigger("click");
+        scopeForms.value = [editForm("Edit the second document")];
+
+        await pressed("[data-action-confirm]");
+
+        expect(document.body.textContent).toContain("Edit the first document");
+        expect(document.body.textContent).not.toContain("Edit the second document");
+        expect(openedOther).not.toHaveBeenCalled();
     });
 
     it("asks the question of an action first and sends it once", async () => {
@@ -101,12 +149,19 @@ describe("PageActionHost", () => {
 
     it.each([
         ["Cancel", () => pressed("[data-action-cancel]")],
-        ["another page", async () => (leavePage(), await flushPromises())],
+        ["another page", () => visitPath(`/elsewhere-${Math.random()}`)],
     ])("sends nothing after %s", async (_name, leave) => {
         await draw({ confirm: "Delete this rule?" }).get("button").trigger("click");
         await leave();
 
         expect(visit).not.toHaveBeenCalled();
         expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+    });
+
+    it("keeps the question open when a visit comes back to the same page", async () => {
+        await draw({ confirm: "Delete this rule?" }).get("button").trigger("click");
+        await visitPath(window.location.pathname);
+
+        expect(document.querySelector('[role="alertdialog"]')?.textContent).toContain("Delete this rule?");
     });
 });
