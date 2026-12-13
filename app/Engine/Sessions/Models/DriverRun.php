@@ -488,6 +488,17 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * Limits the runs to those that have not ended.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function notEnded(Builder $query): void
+    {
+        $query->where('is_ended', false);
+    }
+
+    /**
      * Limits the runs to those that have not ended and work in one of the folders.
      *
      * @param  Builder<self>  $query

@@ -11,6 +11,7 @@ use App\Engine\Docker\Dtos\VolumeReservation;
 use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Projects\StorageFormat;
 use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageType;
@@ -46,6 +47,7 @@ use PhpOption\Some;
  * @property string $note
  * @property Option<string> $identity
  * @property VolumePurpose $purpose
+ * @property int $format
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -62,6 +64,7 @@ final class ProjectStorage extends ChildModel
      */
     protected $attributes = [
         'purpose' => 'repository',
+        'format' => StorageFormat::CURRENT,
     ];
 
     /**
@@ -401,6 +404,8 @@ final class ProjectStorage extends ChildModel
      */
     public function assertDeletable(): void
     {
+        StorageFormat::assertKnown($this->format);
+
         if (! $this->isDeletable()) {
             throw ProjectRefused::storageNotDeletable();
         }

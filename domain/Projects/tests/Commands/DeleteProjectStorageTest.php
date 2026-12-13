@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
+use App\Engine\Projects\Exceptions\StorageFormatRefused;
+use App\Engine\Projects\StorageFormat;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
@@ -16,6 +18,7 @@ use Domain\Projects\Jobs\DeleteProjectVolume;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
 
 #[Tests(DeleteProjectStorageCommand::class)]
 final class DeleteProjectStorageTest extends EngineTestCase
@@ -76,6 +79,20 @@ final class DeleteProjectStorageTest extends EngineTestCase
         $this->expectExceptionObject(ProjectRefused::storageNotDeletable());
 
         $this->dispatch(new DeleteProjectStorageCommand($project->id, $folder->id, $this->agreedTo(StorageContentsData::fromPrinted(''))));
+    }
+
+    public function test_a_copy_a_newer_version_made_is_never_deleted_and_says_to_update(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $copy = $this->readyCopy($project, $this->agentsDocker());
+
+        DB::table('project_storage')->where('id', $copy->id)->update(['format' => StorageFormat::CURRENT + 1]);
+
+        $this->expectExceptionObject(StorageFormatRefused::newer());
+
+        $this->dispatch(new DeleteProjectStorageCommand($project->id, $copy->id, $this->agreedTo(StorageContentsData::fromPrinted(''))));
     }
 
     /**

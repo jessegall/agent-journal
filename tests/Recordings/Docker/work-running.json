@@ -1,0 +1,16 @@
+[
+    {
+        "arguments": [
+            "compose",
+            "exec",
+            "-T",
+            "app",
+            "php",
+            "artisan",
+            "journal:running-work"
+        ],
+        "output": "Storage work (backup) in project 5\n",
+        "error": "",
+        "exit": 0
+    }
+]

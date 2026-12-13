@@ -4,7 +4,7 @@
 set -eu
 
 main() {
-    local folder installed tip work lock stopped config rebuilt
+    local folder installed tip work lock stopped config rebuilt running
     umask 077
     folder=$(installation_folder "$0")
     cd "$folder"
@@ -22,6 +22,7 @@ main() {
     trap 'exit 143' TERM
     trap 'exit 129' HUP
     recover_interrupted_update "$work" "$installed" "$stopped"
+    running=$(wait_for_idle_journal) || fail "Work still runs, so nothing changed: $running. Run the update again once it has ended."
     clear_work "$work"
     mark_phase "$lock" download
     tip=$(fetch_tip "$work/branch.tar.gz") || fail "The branch could not be downloaded, so nothing changed. Retry when the network is back."
@@ -49,6 +50,20 @@ main() {
     clear_work "$work"
     echo "Updated to $tip"
     exit 0
+}
+
+# Waits while an agent works or storage work runs, saying what it waits for; prints what still runs when the wait ends.
+# A journal that does not answer runs nothing.
+wait_for_idle_journal() {
+    local seconds=${JOURNAL_UPDATE_WORK_WAIT:-1800} waited=0 running
+    while :; do
+        running=$(docker compose exec -T app php artisan journal:running-work 2>/dev/null) || return 0
+        [ -n "$running" ] || return 0
+        [ "$waited" -lt "$seconds" ] || { printf '%s' "$running" | tr '\n' ';'; return 1; }
+        printf 'Waiting for the work that still runs:\n%s\n' "$running" >&2
+        sleep 10
+        waited=$((waited + 10))
+    done
 }
 
 # The installation folder is where this script lies.

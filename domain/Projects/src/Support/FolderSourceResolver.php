@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
+use App\Engine\Projects\StorageFormat;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Models\ProjectStorage;
 use Illuminate\Container\Attributes\Config;
@@ -25,6 +26,8 @@ final readonly class FolderSourceResolver
      */
     public function sourceOf(ProjectStorage $storage): string
     {
+        StorageFormat::assertKnown($storage->format);
+
         $isReachedAsItIs = $storage->type === StorageType::Volume || $this->sharedFolder->contains($storage->location);
 
         if ($isReachedAsItIs) {

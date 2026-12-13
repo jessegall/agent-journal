@@ -153,6 +153,16 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
+     * The actors whose turn has not ended.
+     *
+     * @return list<string>
+     */
+    public function workingActorIds(): array
+    {
+        return DriverRun::query()->notEnded()->pluck('actor_id')->unique()->values()->all();
+    }
+
+    /**
      * The subjects among these that a turn works for now.
      *
      * @param  list<string>  $subjects

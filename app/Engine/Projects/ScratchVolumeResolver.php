@@ -24,6 +24,9 @@ final readonly class ScratchVolumeResolver
     public function volumeOf(string $actorId): string
     {
         $record = ScratchVolume::of($actorId);
+
+        StorageFormat::assertKnown($record->format);
+
         $reservation = $record->reservation($this->installation->value());
         $volume = $this->docker->ensureVolume($reservation);
 

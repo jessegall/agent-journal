@@ -6,7 +6,10 @@ namespace Tests\Engine;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Enums\VolumePurpose;
+use App\Engine\Projects\Exceptions\StorageFormatRefused;
+use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Projects\ScratchVolumeResolver;
+use App\Engine\Projects\StorageFormat;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Tests\Drivers\SeenDocker;
@@ -31,5 +34,22 @@ final class ScratchVolumeResolverTest extends EngineTestCase
         $this->assertCount(1, $docker->volumes);
         $this->assertTrue($docker->volumes[0]->hasLabels(['journal.purpose' => VolumePurpose::Scratch->value]));
         $this->assertDatabaseCount('scratch_volumes', 1);
+    }
+
+    public function test_a_scratch_volume_a_newer_version_made_is_neither_used_nor_made_again(): void
+    {
+        $docker = new SeenDocker();
+
+        $this->app->instance(DockerService::class, $docker);
+
+        $store = $this->app->make(ScratchVolumeResolver::class);
+
+        $store->volumeOf(self::ACTOR);
+
+        ScratchVolume::query()->update(['format' => StorageFormat::CURRENT + 1]);
+
+        $this->expectExceptionObject(StorageFormatRefused::newer());
+
+        $store->volumeOf(self::ACTOR);
     }
 }

@@ -20,6 +20,10 @@ final class UpdateScriptTest extends TestCase
 
     private const string SAMPLE_COMPOSE_BUILD_WEB = 'compose build web';
 
+    private const string SAMPLE_RUNNING_STORAGE_WORK = 'Storage work (backup) in project 5';
+
+    private const string SAMPLE_COMPOSE_EXEC_RUNNING_WORK = 'compose exec -T app php artisan journal:running-work';
+
     private const string SAMPLE_COMPOSE_BUILD_APP = 'compose build app';
 
     private const string SAMPLE_POSTGRESQL_DATABASE_DUMP = 'PostgreSQL database dump';
@@ -63,7 +67,10 @@ final class UpdateScriptTest extends TestCase
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertStringContainsString($this->installedCommit, $run->output);
-        $this->assertSame([self::SAMPLE_DETAILS_FORMAT_SERVERVERSION], array_slice($this->docker()->calls(), $calls));
+        $this->assertSame([
+            self::SAMPLE_DETAILS_FORMAT_SERVERVERSION,
+            self::SAMPLE_COMPOSE_EXEC_RUNNING_WORK,
+        ], array_slice($this->docker()->calls(), $calls));
         $this->assertSame($this->installedCommit, $this->commitFile());
     }
 
@@ -129,6 +136,23 @@ final class UpdateScriptTest extends TestCase
 
         $this->assertCount(1, $backups);
         $this->assertStringContainsString(self::SAMPLE_POSTGRESQL_DATABASE_DUMP, (string) file_get_contents($backups[0]));
+    }
+
+    public function test_an_update_while_work_runs_waits_and_then_changes_nothing_and_says_what_runs(): void
+    {
+        $this->installation('work-running');
+
+        $before = count($this->docker()->calls());
+
+        $this->publishWebChange();
+
+        $run = $this->update(['JOURNAL_UPDATE_WORK_WAIT' => '0']);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertStringContainsString(self::SAMPLE_RUNNING_STORAGE_WORK, $run->errorOutput);
+        $this->assertSame($this->installedCommit, $this->commitFile());
+        $this->assertFileExists($this->folder().'/services/web/old.txt');
+        $this->assertNotContains(self::SAMPLE_COMPOSE_UP_D, array_slice($this->docker()->calls(), $before));
     }
 
     public function test_the_projects_folder_and_the_backups_stay_through_an_update(): void
@@ -255,7 +279,10 @@ final class UpdateScriptTest extends TestCase
         $this->assertSame(1, $run->exitCode);
         $this->assertStringContainsString('Retry', $run->errorOutput);
         $this->assertSame($this->installedCommit, $this->commitFile());
-        $this->assertSame([self::SAMPLE_DETAILS_FORMAT_SERVERVERSION], array_slice($this->docker()->calls(), $calls));
+        $this->assertSame([
+            self::SAMPLE_DETAILS_FORMAT_SERVERVERSION,
+            self::SAMPLE_COMPOSE_EXEC_RUNNING_WORK,
+        ], array_slice($this->docker()->calls(), $calls));
         $this->assertFileExists($this->folder().'/services/web/old.txt');
     }
 

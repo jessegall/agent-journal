@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\RunningWorkSourceProvider;
 use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
@@ -84,12 +85,13 @@ use Domain\Projects\Mcp\Tools\UpdateProjectTool;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Support\ProjectFolderSource;
+use Domain\Projects\Support\RunningStorageWork;
 use Override;
 
 /**
  * The Projects domain: a codebase the journal works in: its name and the folder it lives in on the host.
  */
-final readonly class ProjectsDomain implements Domain, InstructionPlaceholderProvider, InstructionPreviewAdditionProvider, InstructionSourceProvider, MenuAdditionProvider, ProjectChoiceSourceProvider, ReaderAdditionProvider, RecordCardProvider, ScheduledJobProvider, SetupOptionProvider, WorkingFolderSourceProvider
+final readonly class ProjectsDomain implements Domain, InstructionPlaceholderProvider, InstructionPreviewAdditionProvider, InstructionSourceProvider, MenuAdditionProvider, ProjectChoiceSourceProvider, ReaderAdditionProvider, RecordCardProvider, RunningWorkSourceProvider, ScheduledJobProvider, SetupOptionProvider, WorkingFolderSourceProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -210,6 +212,14 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
     {
         return [
             new SettingDeclaration(RemakeableVolumeCleanup::WAITING_DAYS, __('projects.settings.label.remakeable_volume_days'), SettingType::Number, 7),
+        ];
+    }
+
+    #[Override]
+    public function runningWorkSources(): array
+    {
+        return [
+            RunningStorageWork::class,
         ];
     }
 

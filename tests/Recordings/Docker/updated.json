@@ -2,6 +2,20 @@
     {
         "arguments": [
             "compose",
+            "exec",
+            "-T",
+            "app",
+            "php",
+            "artisan",
+            "journal:running-work"
+        ],
+        "output": "",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
             "config"
         ],
         "output": "name: journal-fake\nservices:\n  app:\n    build:\n      context: @FOLDER@/services/app\n      dockerfile: Dockerfile\n    image: journal-fake-app\n    networks:\n      default: null\n  postgres:\n    image: postgres:17\n    networks:\n      default: null\n  web:\n    build:\n      context: @FOLDER@/services/web\n      dockerfile: Dockerfile\n    depends_on:\n      app:\n        condition: service_started\n        required: true\n    image: journal-fake-web\n    networks:\n      default: null\nnetworks:\n  default:\n    name: journal-fake_default\n",

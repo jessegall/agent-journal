@@ -9,6 +9,7 @@ use App\Engine\Docker\Dtos\VolumeReservation;
 use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Domains\RootModel;
 use App\Engine\Projects\Resources\ScratchVolumeResource;
+use App\Engine\Projects\StorageFormat;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
@@ -22,6 +23,7 @@ use Override;
  * @property string $generation
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property int $format
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -35,6 +37,15 @@ use Override;
 final class ScratchVolume extends RootModel
 {
     use BelongsToOneActor;
+
+    /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'format' => StorageFormat::CURRENT,
+    ];
 
     // ----------[ Getters ]----------
 

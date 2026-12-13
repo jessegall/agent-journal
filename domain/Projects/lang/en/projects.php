@@ -91,6 +91,10 @@ return [
     'refused.not_reconnectable' => 'This folder is where it should be. Reconnect a folder that went missing or changed.',
     'refused.not_linked' => 'No folder on your computer is linked yet.',
 
+    // ----------[ Running Storage Work ]----------
+
+    'running_storage_work.line' => 'Storage work (:type) in project :number',
+
     // ----------[ Filters ]----------
 
     'filters.unused_files.label.all' => 'All',
