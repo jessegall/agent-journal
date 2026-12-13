@@ -76,6 +76,31 @@ final readonly class InstructionComposer
     }
 
     /**
+     * The keys of the pieces the actor gets, after the filters.
+     *
+     * @return list<string>
+     */
+    public function keysFor(Actor $actor): array
+    {
+        $all = $this->piecesFor($actor);
+        $kept = collect($all)->reject(fn (Instruction $piece): bool => $this->isRefused($actor, $piece));
+
+        return $kept->map(static fn (Instruction $piece): string => $piece->key)->values()->all();
+    }
+
+    /**
+     * The pieces the journal and the domains ship, the same for every actor, in their order.
+     *
+     * @return list<Instruction>
+     */
+    public function shippedPieces(Actor $actor): array
+    {
+        $all = $this->piecesFor($actor);
+
+        return collect($all)->filter(self::isShipped(...))->sort(self::inOrder(...))->values()->all();
+    }
+
+    /**
      * What every placeholder stands for, by its key.
      *
      * @return array<string, string>
@@ -156,6 +181,14 @@ final readonly class InstructionComposer
     private static function isSwitchable(Instruction $piece): bool
     {
         return $piece->section->value <= InstructionSection::User->value;
+    }
+
+    /**
+     * Whether the journal or a domain ships the piece.
+     */
+    private static function isShipped(Instruction $piece): bool
+    {
+        return $piece->section->value <= InstructionSection::Domain->value;
     }
 
     /**

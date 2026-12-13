@@ -69,6 +69,19 @@ final readonly class AgentsApi implements DomainApi
     /**
      * Whether the actor is an agent.
      */
+    /**
+     * The actor id of every agent.
+     *
+     * @return list<string>
+     */
+    public function actorIds(): array
+    {
+        return Agent::query()->get()->pluck('actor_id')->values()->all();
+    }
+
+    /**
+     * Whether the actor is an agent.
+     */
     public function isAgent(string $actorId): bool
     {
         return Agent::query()->ofActorIds([$actorId])->exists();

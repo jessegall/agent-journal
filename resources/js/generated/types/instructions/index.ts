@@ -1,4 +1,4 @@
-import { RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, RecordActionsData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, CreationFormData, Icon, ReaderStateData, ReaderFieldData, ReaderSectionData } from '../core';
+import { RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, RecordActionsData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, PageActionData, CreationFormData, ReaderFieldData, ReaderSectionData, Icon } from '../core';
 export type CreateUserInstructionData = {
 readonly name: string,
 readonly body: string,
@@ -16,6 +16,7 @@ dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type InstructionsIndexPage = {
+reader?: RecordReaderData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
@@ -34,6 +35,19 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
+};
+export type ShippedInstructionsReaderData = {
+readonly title: string,
+readonly meta?: string,
+readonly subtitle?: string,
+readonly state?: ReaderStateData,
+readonly primaryActions: PageActionData[],
+readonly secondaryActions: PageActionData[],
+readonly forms: CreationFormData[],
+readonly fields: ReaderFieldData[],
+readonly body?: string,
+readonly bodyHtml?: string,
+readonly sections: ReaderSectionData[],
 };
 export type UpdateUserInstructionData = {
 readonly name?: string,

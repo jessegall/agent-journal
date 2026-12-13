@@ -24,6 +24,8 @@ final class InstructionsIndexPageTest extends EngineTestCase
             ->component('list/Index')
             ->where('results.items.0.key', $instruction->id)
             ->where('frame.forms.0.fields.1.type', 'markdown')
-            ->where('frame.forms.0.fields.1.options', fn (Collection $options): bool => $options->contains('value', 'agent.name')));
+            ->where('frame.forms.0.fields.1.options', fn (Collection $options): bool => $options->contains('value', 'agent.name'))
+            ->where('reader.title', __('instructions.shipped.title'))
+            ->where('reader.sections.0.lines.0.text', 'access'));
     }
 }
