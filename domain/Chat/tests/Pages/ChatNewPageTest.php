@@ -12,8 +12,8 @@ use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatNewPage;
-use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
-use Domain\Projects\Data\CreateProjectCheckoutData;
+use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
+use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\ProjectsDomain;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Collection;
@@ -65,10 +65,11 @@ final class ChatNewPageTest extends EngineTestCase
         Bus::fake();
 
         $busy = $this->readyProject();
-        $free = $this->readyProject();
-        $data = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
+        $free = $this->readyProject('/projects/beacon');
+        $data = CreateStorageLockData::from(['holderName' => 'Ada']);
+        $folderId = $busy->getFolderStorage()->id;
 
-        $this->asActor($this->newActor(), fn (): mixed => $this->dispatch(new CreateProjectCheckoutCommand($busy->id, $data)));
+        $this->dispatch(new CreateStorageLockCommand($busy->id, $folderId, $this->newActor()->getKey(), $data));
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('form.busyProjects', [$busy->id])

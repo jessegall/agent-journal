@@ -149,6 +149,14 @@ final class ProjectCheckout extends RootModel
         return $this->status !== ProjectCheckoutStatus::Ended;
     }
 
+    /**
+     * Whether the actor writes in the project's own folder, which other actors may write in too, rather than in a copy.
+     */
+    public function isInProjectFolder(): bool
+    {
+        return $this->mode === FolderMode::ProjectFolder;
+    }
+
     // ----------[ Getters ]----------
 
     /**

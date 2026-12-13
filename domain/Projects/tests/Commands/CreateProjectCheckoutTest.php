@@ -9,7 +9,9 @@ use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
+use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
+use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -54,19 +56,32 @@ final class CreateProjectCheckoutTest extends EngineTestCase
         $this->assertSame(ProjectCheckoutStatus::Ended, $folder->fresh()->status);
     }
 
-    public function test_another_agent_writing_in_the_folder_is_refused_and_a_separate_copy_is_not(): void
+    public function test_two_agents_share_the_project_folder_while_neither_writes_in_it(): void
     {
         $this->actor();
 
         $project = $this->readyProject();
 
-        $this->createCheckoutFor($project, FolderMode::ProjectFolder);
+        $first = $this->createCheckoutFor($project, FolderMode::ProjectFolder);
+        $second = $this->asActor($this->newActor(), fn (): ProjectCheckout => $this->createCheckoutFor($project, FolderMode::ProjectFolder));
+
+        $this->assertSame($first->storage_id, $second->storage_id);
+    }
+
+    public function test_the_folder_another_agent_writes_in_now_is_refused_with_its_name_and_a_separate_copy_is_not(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $data = CreateStorageLockData::from(['holderName' => 'Ada']);
+
+        $this->dispatch(new CreateStorageLockCommand($project->id, $project->getFolderStorage()->id, $this->newActor()->getKey(), $data));
 
         $copy = $this->asActor($this->newActor(), fn (): ProjectCheckout => $this->createCheckoutFor($project, FolderMode::SeparateCopy));
 
         $this->assertSame(FolderMode::SeparateCopy, $copy->mode);
 
-        $this->expectExceptionObject(ProjectRefused::folderInUse());
+        $this->expectExceptionObject(ProjectRefused::folderLockedBy('Ada'));
 
         $this->asActor($this->newActor(), fn (): ProjectCheckout => $this->createCheckoutFor($project, FolderMode::ProjectFolder));
     }

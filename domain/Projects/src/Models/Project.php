@@ -317,11 +317,21 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * The work that prepares the actor's checkout: on the project's own folder, refused while another actor writes in it,
      * or on a separate copy in a new volume that keeps the room it needs on a disk with that space.
+     *
+     * @param  array<int, StorageLock>  $heldLocks  the locks on the source, a folder around it or one inside it
+     * @return StorageOperation
      */
-    public function prepareCheckoutFor(string $actorId, FolderMode $mode, ProjectStorage $source, string $installationId, DiskSpace $space, int $neededBytes): StorageOperation
-    {
+    public function prepareCheckoutFor(
+        string $actorId,
+        FolderMode $mode,
+        ProjectStorage $source,
+        array $heldLocks,
+        string $installationId,
+        DiskSpace $space,
+        int $neededBytes,
+    ): StorageOperation {
         return match ($mode) {
-            FolderMode::ProjectFolder => $this->folderCheckoutFor($actorId, $source),
+            FolderMode::ProjectFolder => $this->folderCheckoutFor($actorId, $source, $heldLocks),
             FolderMode::SeparateCopy => $this->copyCheckoutFor($installationId, $space, $neededBytes),
         };
     }
@@ -554,16 +564,6 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Refuses the source itself while another actor writes in it.
-     */
-    private function assertNoConcurrentWriterIn(ProjectStorage $source, string $actorId): void
-    {
-        if ($this->hasConcurrentWritersIn($source->id, $actorId)) {
-            throw ProjectRefused::folderInUse();
-        }
-    }
-
-    /**
      * Refuses a folder the project has already.
      */
     private function assertFolderNotConnected(string $folder): void
@@ -618,10 +618,13 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
 
     /**
      * The checkout of the source itself, refused while another actor writes in it.
+     *
+     * @param  array<int, StorageLock>  $heldLocks
+     * @return StorageOperation
      */
-    private function folderCheckoutFor(string $actorId, ProjectStorage $source): StorageOperation
+    private function folderCheckoutFor(string $actorId, ProjectStorage $source, array $heldLocks): StorageOperation
     {
-        $this->assertNoConcurrentWriterIn($source, $actorId);
+        StorageLock::assertNotHeldByOthers($heldLocks, $actorId);
 
         return $this->createOperation($source, StorageOperationType::PrepareCheckout, 0);
     }
@@ -848,20 +851,6 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     public function activeCheckoutsOf(string $actorId): HasMany
     {
         return $this->hasMany(ProjectCheckout::class, 'project_id')->where('actor_id', $actorId)->where('status', '<>', ProjectCheckoutStatus::Ended);
-    }
-
-    /**
-     * The checkouts of other actors that write in the storage itself.
-     *
-     * @return HasMany<ProjectCheckout, $this>
-     */
-    public function concurrentWritersIn(string $storageId, string $actorId): HasMany
-    {
-        return $this->hasMany(ProjectCheckout::class, 'project_id')
-            ->where('storage_id', $storageId)
-            ->where('mode', FolderMode::ProjectFolder)
-            ->where('actor_id', '<>', $actorId)
-            ->where('status', '<>', ProjectCheckoutStatus::Ended);
     }
 
     /**

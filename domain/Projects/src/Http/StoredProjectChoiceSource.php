@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Http\Data\CreationOptionData;
 use App\Http\Pages\Contracts\ProjectChoiceSource;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\StorageLock;
 use Override;
 
 /**
@@ -36,18 +37,6 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     #[Override]
     public function busyFor(Actor $actor): array
     {
-        $busy = Project::query()->get()->filter(self::isBusy(...))->pluck('id')->all();
-
-        return array_values($busy);
-    }
-
-    /**
-     * Whether an agent writes in the project's own folder now.
-     */
-    private static function isBusy(Project $project): bool
-    {
-        $folder = $project->firstReadySource();
-
-        return $folder->isDefined() && $project->hasWritersIn($folder->get()->id);
+        return StorageLock::query()->get()->pluck('project_id')->unique()->values()->all();
     }
 }

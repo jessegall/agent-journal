@@ -65,6 +65,16 @@ final readonly class ProcessReader
     }
 
     /**
+     * The processes the actor started in the background that still run.
+     *
+     * @return list<ProcessResource>
+     */
+    public function runningInBackgroundOf(string $actorId): array
+    {
+        return Process::query()->ofActor($actorId)->runningInBackground()->get()->map->asResource()->values()->all();
+    }
+
+    /**
      * The processes agents started in the background while they worked for the subject, each with the last lines it
      * printed, the newest first.
      *

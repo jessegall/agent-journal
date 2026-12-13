@@ -21,7 +21,6 @@ trait ProjectRelationApi
     use ProjectVolumeStoragesApi;
     use ProjectCheckoutsApi;
     use ProjectActiveCheckoutsOfApi;
-    use ProjectConcurrentWritersInApi;
     use ProjectCheckoutsOfOperationApi;
     use ProjectReadySourcesApi;
     use ProjectRunningOperationsOnApi;

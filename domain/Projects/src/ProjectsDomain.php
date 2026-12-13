@@ -12,6 +12,8 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\ScheduledJob;
 use App\Engine\Projects\Contracts\WorkingFolderSourceProvider;
 use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Sessions\Events\DriverRunEnded;
+use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
 use App\Http\Menus\Contracts\MenuAdditionProvider;
 use App\Http\Pages\Contracts\ProjectChoiceSourceProvider;
@@ -27,8 +29,10 @@ use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
+use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\CreateStorageOperation\CreateStorageOperationCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
+use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
 use Domain\Projects\Commands\KeepProjectLinkFiles\KeepProjectLinkFilesCommand;
 use Domain\Projects\Commands\MoveProjectStorage\MoveProjectStorageCommand;
 use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
@@ -49,6 +53,7 @@ use Domain\Projects\Http\StoredProjectChoiceSource;
 use Domain\Projects\Jobs\ReadFolderAccess;
 use Domain\Projects\Jobs\ResumeStorageWork;
 use Domain\Projects\Listeners\CreateCheckoutOfNewAgent;
+use Domain\Projects\Listeners\DeleteStorageLockOfIdleActor;
 use Domain\Projects\Mcp\Tools\CreateProjectCheckoutTool;
 use Domain\Projects\Mcp\Tools\CreateProjectTool;
 use Domain\Projects\Mcp\Tools\DeleteProjectTool;
@@ -105,6 +110,8 @@ final readonly class ProjectsDomain implements Domain, MenuAdditionProvider, Pro
             ConfirmProjectCheckoutCommand::class,
             CreateStorageOperationCommand::class,
             MoveProjectStorageCommand::class,
+            CreateStorageLockCommand::class,
+            DeleteStorageLocksCommand::class,
         ];
     }
 
@@ -125,6 +132,12 @@ final readonly class ProjectsDomain implements Domain, MenuAdditionProvider, Pro
         return [
             AgentCreated::class => [
                 CreateCheckoutOfNewAgent::class,
+            ],
+            DriverRunEnded::class => [
+                DeleteStorageLockOfIdleActor::class,
+            ],
+            ProcessFinished::class => [
+                DeleteStorageLockOfIdleActor::class,
             ],
         ];
     }

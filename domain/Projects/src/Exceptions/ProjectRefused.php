@@ -128,11 +128,11 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
-     * The refusal of the project folder while another agent writes in it.
+     * The refusal of a folder while another actor writes in it, in a folder around it or inside it.
      */
-    public static function folderInUse(): self
+    public static function folderLockedBy(string $holderName): self
     {
-        return new self('project.folder_in_use', __('projects.refused.folder_in_use'));
+        return new self('project.folder_locked', __('projects.refused.folder_locked_by', ['name' => $holderName]));
     }
 
     /**

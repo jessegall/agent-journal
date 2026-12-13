@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Commands\DeleteStorageLocks;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\Target;
+use Domain\Projects\Commands\ProjectCommand;
+
+/**
+ * Gives back every folder the actor wrote in, once its turns and commands really ended.
+ */
+final readonly class DeleteStorageLocksCommand extends ProjectCommand
+{
+    public function __construct(
+        #[Target(Actor::class)]
+        public string $actorId,
+    ) {}
+}

@@ -1,0 +1,202 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Models;
+
+use App\Casts\OptionCast;
+use App\Engine\Domains\RootModel;
+use Domain\Projects\Data\CreateStorageLockData;
+use Domain\Projects\Events\StorageLockCreated;
+use Domain\Projects\Events\StorageLockDeleted;
+use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Resources\StorageLockResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Override;
+use PhpOption\Option;
+
+/**
+ * An actor that writes in a project's folder now, with the folder's path and identity as they were when it began.
+ *
+ * @property string $id
+ * @property string $project_id
+ * @property string $storage_id
+ * @property string $actor_id
+ * @property string $holder_name
+ * @property string $location
+ * @property Option<string> $identity
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> heldNear(string $location, \PhpOption\Option<string> $identity)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> onStorage(string $storageId)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
+ */
+#[Table('storage_locks')]
+final class StorageLock extends RootModel
+{
+    /**
+     * @return array<string, string>
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'identity' => OptionCast::class,
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * The actor's lock on the folder, refused while another actor holds one of these.
+     *
+     * @param  array<int, self>  $heldLocks  the locks on the folder, a folder around it or one inside it
+     * @return self
+     */
+    public static function create(
+        ProjectStorage $storage,
+        string $actorId,
+        CreateStorageLockData $data,
+        array $heldLocks,
+    ): self {
+        self::assertNotHeldByOthers($heldLocks, $actorId);
+
+        $lock = new self();
+
+        $lock->fillFromData($data);
+
+        $lock->project_id = $storage->project_id;
+        $lock->storage_id = $storage->id;
+        $lock->actor_id = $actorId;
+        $lock->location = $storage->location;
+        $lock->identity = $storage->identity;
+
+        $lock->save();
+
+        $lock->raise(new StorageLockCreated($lock->id, $lock->storage_id, $lock->actor_id));
+
+        return $lock;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function delete(): bool
+    {
+        $deleted = (bool) parent::delete();
+
+        $this->raise(new StorageLockDeleted($this->id, $this->storage_id, $this->actor_id));
+
+        return $deleted;
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): StorageLockResource
+    {
+        return StorageLockResource::from($this);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses the folder while another actor holds one of the locks, naming who writes there.
+     *
+     * @param  array<int, self>  $heldLocks
+     */
+    public static function assertNotHeldByOthers(array $heldLocks, string $actorId): void
+    {
+        foreach ($heldLocks as $lock) {
+            $isHeldByAnother = $lock->actor_id !== $actorId;
+
+            if ($isHeldByAnother) {
+                throw ProjectRefused::folderLockedBy($lock->holder_name);
+            }
+        }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * The folders the path lies in, from the root down: /a and /a/b for /a/b/c.
+     *
+     * @return list<string>
+     */
+    private static function foldersAround(string $location): array
+    {
+        $names = array_values(array_filter(explode('/', $location), static fn (string $name): bool => $name !== ''));
+        $folders = [];
+
+        foreach (array_keys(array_slice($names, 1)) as $depth) {
+            $folders[] = '/'.implode('/', array_slice($names, 0, $depth + 1));
+        }
+
+        return $folders;
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the locks of the actor.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofActor(Builder $query, string $actorId): void
+    {
+        $query->where('actor_id', $actorId);
+    }
+
+    /**
+     * Keeps the locks on the storage.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onStorage(Builder $query, string $storageId): void
+    {
+        $query->where('storage_id', $storageId);
+    }
+
+    /**
+     * Keeps the locks on the folder at the path, on a folder around it or inside it, and on a folder with the same
+     * identity, which is the same folder reached by another path.
+     *
+     * @param  Builder<self>  $query
+     * @param  Option<string>  $identity
+     */
+    #[Scope]
+    protected function heldNear(Builder $query, string $location, Option $identity): void
+    {
+        $paths = [
+            $location,
+            ...self::foldersAround($location),
+        ];
+
+        $insidePattern = addcslashes($location, '\\%_').'/%';
+
+        $query->where(static function (Builder $near) use ($paths, $insidePattern, $identity): void {
+            $near->whereIn('location', $paths)->orWhereLike('location', $insidePattern);
+
+            foreach ($identity as $known) {
+                $near->orWhere('identity', $known);
+            }
+        });
+    }
+}

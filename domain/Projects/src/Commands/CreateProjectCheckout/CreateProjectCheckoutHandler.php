@@ -13,6 +13,9 @@ use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Models\ProjectStorage;
+use Domain\Projects\Models\StorageLock;
+use Domain\Projects\Models\StorageOperation;
 use Generator;
 use Illuminate\Container\Attributes\Config;
 
@@ -38,11 +41,36 @@ final readonly class CreateProjectCheckoutHandler extends CommandHandler
         }
 
         $source = $project->assertCheckoutSource();
-        $operation = $project->prepareCheckoutFor($actorId, $data->mode, $source, $this->installation->value(), $this->disk->space(), $this->neededBytes);
+        $operation = $this->operationOn($project, $source, $actorId, $data);
+
         $checkout = ProjectCheckout::create($project, $actorId, $data->mode, $source, $operation);
 
         yield new PrepareProjectCheckout($command->projectId, $operation->id);
 
         return $checkout;
+    }
+
+    /**
+     * The work that prepares the checkout on the source, refused while another actor writes near it.
+     */
+    private function operationOn(
+        Project $project,
+        ProjectStorage $source,
+        string $actorId,
+        CreateProjectCheckoutData $data,
+    ): StorageOperation {
+        $heldLocks = StorageLock::query()->heldNear($source->location, $source->identity)->get()->all();
+        $installationId = $this->installation->value();
+        $space = $this->disk->space();
+
+        return $project->prepareCheckoutFor(
+            $actorId,
+            $data->mode,
+            $source,
+            $heldLocks,
+            $installationId,
+            $space,
+            $this->neededBytes,
+        );
     }
 }

@@ -51,7 +51,7 @@ trait SeedsStorage
      * A project whose folder in the shared projects folder was checked and found ready, on the agents' Docker; the work that
      * prepares a checkout waits.
      */
-    private function readyProject(): Project
+    private function readyProject(string $folder = '/projects/atlas'): Project
     {
         config(['journal.projects.host_folder' => '/projects']);
 
@@ -62,7 +62,7 @@ trait SeedsStorage
 
         $this->agentsDocker();
 
-        $project = $this->projectIn('/projects/atlas');
+        $project = $this->projectIn($folder);
 
         $this->app->make(Dispatcher::class)->dispatchSync(new InspectStorage($project->id));
 
