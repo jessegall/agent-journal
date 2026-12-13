@@ -10,11 +10,13 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
+use App\Http\Menus\Contracts\MenuAdditionProvider;
 use App\Http\Pages\Contracts\ReaderAdditionProvider;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
 use Domain\Comments\Http\CommentsReaderAddition;
+use Domain\Comments\Http\Menus\CommentMenuAddition;
 use Domain\Comments\Mcp\Tools\CreateCommentTool;
 use Domain\Comments\Mcp\Tools\DeleteCommentTool;
 use Domain\Comments\Mcp\Tools\UpdateCommentTool;
@@ -24,7 +26,7 @@ use Override;
 /**
  * The Comments domain: a remark written on a record of any domain, such as a task or a document.
  */
-final readonly class CommentsDomain implements Domain, ReaderAdditionProvider
+final readonly class CommentsDomain implements Domain, MenuAdditionProvider, ReaderAdditionProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -115,6 +117,14 @@ final readonly class CommentsDomain implements Domain, ReaderAdditionProvider
     {
         return [
             CommentsReaderAddition::class,
+        ];
+    }
+
+    #[Override]
+    public function menuAdditions(): array
+    {
+        return [
+            CommentMenuAddition::class,
         ];
     }
 

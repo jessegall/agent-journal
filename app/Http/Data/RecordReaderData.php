@@ -8,7 +8,6 @@ use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Http\Enums\StateTone;
 use App\Http\Menus\Data\MenuData;
-use App\Http\Menus\Exceptions\MenuRefused;
 use App\Http\Support\SafeMarkdown;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -76,16 +75,6 @@ class RecordReaderData extends JournalData implements Contextual
     public function withContextMenu(string|null $mark, MenuData $menu): static
     {
         return clone ($this, ['contextMenu' => $mark, 'menu' => $menu]);
-    }
-
-    /**
-     * The reader with an item in its menu that opens the form.
-     */
-    public function withMenuForm(string $label, CreationFormData $form): static
-    {
-        $menu = $this->menu ?? throw MenuRefused::readerWithoutMenu($this->title);
-
-        return clone ($this, ['menu' => $menu->withForm($label, $form)]);
     }
 
     /**

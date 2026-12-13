@@ -12,6 +12,7 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(ProjectsIndexPage::class)]
@@ -64,8 +65,7 @@ final class ProjectsIndexPageTest extends EngineTestCase
                 ->where('menuReply.status', 'ready')
                 ->where('menuReply.menu.forms.0.dialog', 'projects.connect')
                 ->where('menuReply.menu.groups.1.items.0.label', __('projects.actions.check_files'))
-                ->where('menuReply.menu.groups.2.key', 'delete')
-                ->where('menuReply.menu.groups.2.items.0.dangerous', true)));
+                ->where('menuReply.menu.groups', fn (Collection $groups): bool => $groups->last()['key'] === 'delete' && $groups->last()['items'][0]['dangerous'])));
     }
 
     private function project(): ProjectResource

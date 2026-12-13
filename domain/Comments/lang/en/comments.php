@@ -43,8 +43,6 @@ return [
 
     // ----------[ Reader Addition ]----------
 
-    'reader_addition.comment_label' => 'Comment',
-    'reader_addition.form_for.placeholder' => 'What you want to say',
     'reader_addition.section' => 'Comments',
 
     // ----------[ Reader Record ]----------
@@ -75,4 +73,9 @@ return [
     // ----------[ To Reader Line ]----------
 
     'to_reader_line.note' => 'Comment :number:replies',
+
+    // ----------[ Comment Form ]----------
+
+    'comment_form.label' => 'Comment',
+    'comment_form.placeholder' => 'What you want to say',
 ];

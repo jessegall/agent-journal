@@ -5,14 +5,10 @@ declare(strict_types=1);
 namespace Domain\Comments\Http;
 
 use App\Engine\Records\RecordReference;
-use App\Http\Actions\ReaderActionAddress;
-use App\Http\Data\CreationFieldData;
-use App\Http\Data\CreationFormData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReaderAddition;
 use Domain\Comments\Attributes\CommentableRecord;
-use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Models\Comment;
 use Override;
 
@@ -36,19 +32,17 @@ final readonly class CommentsReaderAddition implements ReaderAddition
     }
 
     /**
-     * The reader with the Comment action, and the comments on the record when it has some.
+     * The reader with the comments on the record, when it has some.
      */
     private function withComments(RecordReaderData $reader, string $record): RecordReaderData
     {
         $lines = self::linesOn($record);
-        $form = self::formFor($record);
-        $withAction = $reader->withMenuForm(__('comments.reader_addition.comment_label'), $form);
 
         if ($lines === []) {
-            return $withAction;
+            return $reader;
         }
 
-        return $withAction->withSection(__('comments.reader_addition.section'), $lines);
+        return $reader->withSection(__('comments.reader_addition.section'), $lines);
     }
 
     /**
@@ -62,17 +56,5 @@ final readonly class CommentsReaderAddition implements ReaderAddition
         $numbers = $comments->pluck('number', 'id')->all();
 
         return $comments->map(static fn (Comment $comment) => $comment->toReaderLine($numbers))->values()->all();
-    }
-
-    /**
-     * The form that writes a comment on the record.
-     */
-    private static function formFor(string $record): CreationFormData
-    {
-        $url = ReaderActionAddress::withoutRecord(CreateCommentCommand::class, ['record' => $record]);
-
-        $fields = [CreationFieldData::multiline('text', __('comments.reader_addition.comment_label'), __('comments.reader_addition.form_for.placeholder'))];
-
-        return CreationFormData::of('comments.create', __('comments.reader_addition.comment_label'), $fields, __('comments.reader_addition.comment_label'), $url);
     }
 }
