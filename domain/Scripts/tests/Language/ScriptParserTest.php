@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Language;
 
+use App\Engine\Scripting\Enums\ScriptType;
 use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Comparisons\InequalityComparison;
 use Domain\Scripts\Language\Grammar\Nodes\AndNode;
 use Domain\Scripts\Language\Grammar\Nodes\ComparisonNode;
 use Domain\Scripts\Language\Grammar\Nodes\ConditionNode;
+use Domain\Scripts\Language\Grammar\Nodes\ListNode;
 use Domain\Scripts\Language\Grammar\Nodes\NotNode;
 use Domain\Scripts\Language\Grammar\Nodes\OrNode;
 use Domain\Scripts\Language\Grammar\ScriptParser;
@@ -19,6 +22,7 @@ use Domain\Scripts\Nodes\DispatchNode;
 use Domain\Scripts\Nodes\IfNode;
 use Override;
 use Tests\Engine\Fixtures\EchoWordsDomain;
+use Tests\Engine\Fixtures\StartsWithout;
 
 #[Tests(ScriptParser::class)]
 final class ScriptParserTest extends EngineTestCase
@@ -43,7 +47,7 @@ final class ScriptParserTest extends EngineTestCase
             # A comment.
             USE Journal.Inboxes.Events
             ON MessageCreated
-              IF event.inboxId == "handover" AND NOT (event.number == 1 OR event.number == 2)
+              IF event.inboxId IS "handover" AND NOT (event.number IS 1 OR event.number IS 2)
                 DISPATCH Domain.Core.Inboxes.Commands.CreateMessage.CreateMessageCommand(inboxId: event.inboxId, body: "Seen, thanks.")
               ELSE
                 YIELD "Nothing to do."
@@ -65,13 +69,13 @@ final class ScriptParserTest extends EngineTestCase
 
     public function test_and_binds_before_or_and_not_before_both(): void
     {
-        $condition = $this->conditionOf('NOT a == 1 AND b OR c != "x"');
+        $condition = $this->conditionOf('NOT a IS 1 AND b OR c IS NOT "x"');
 
         $this->assertInstanceOf(OrNode::class, $condition);
         $this->assertInstanceOf(AndNode::class, $condition->conditions[0]);
         $this->assertInstanceOf(NotNode::class, $condition->conditions[0]->conditions[0]);
         $this->assertInstanceOf(ComparisonNode::class, $condition->conditions[1]);
-        $this->assertFalse($condition->conditions[1]->expectsEqual);
+        $this->assertInstanceOf(InequalityComparison::class, $condition->conditions[1]->comparison);
     }
 
     public function test_an_operand_is_a_field_or_the_value_it_writes(): void
@@ -79,7 +83,7 @@ final class ScriptParserTest extends EngineTestCase
         $this->assertSame('a"b', $this->conditionOf('"a\"b"')->value);
         $this->assertSame(-1.5, $this->conditionOf('-1.5')->value);
         $this->assertTrue($this->conditionOf('true')->value);
-        $this->assertNull($this->conditionOf('null')->value);
+        $this->assertInstanceOf(ListNode::class, $this->conditionOf('a IS ONE OF ("open", "started")')->right);
         $this->assertSame(['hook', 'prompt'], $this->conditionOf('hook.prompt')->path);
     }
 
@@ -134,6 +138,41 @@ final class ScriptParserTest extends EngineTestCase
         $this->assertSame([$expected], array_column($problems, 'reason'));
     }
 
+    public function test_a_word_of_a_comparison_without_the_words_it_needs_is_refused(): void
+    {
+        $this->assertSame(2, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.closingWords ENDS \"x\"\nEND"));
+        $this->assertSame(2, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  REQUIRE EMPTY\nEND"));
+        $this->assertSame(2, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.closingWords == \"x\"\nEND"));
+    }
+
+    public function test_null_is_no_value_but_a_field_the_script_does_not_have(): void
+    {
+        $source = "ON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.closingWords IS null\nEND";
+        $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
+
+        $this->assertSame([2], array_column($problems, 'scriptLine'));
+    }
+
+    public function test_a_comparison_of_values_it_does_not_take_is_refused(): void
+    {
+        $source = "ON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.isAfterRefusedStop STARTS WITH \"x\"\nEND";
+        $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
+        $expected = __('scripts.language.grammar.nodes.comparison.type', [
+            'words' => 'STARTS WITH',
+            'type' => ScriptType::YesNo->label(),
+        ]);
+
+        $this->assertSame([$expected], array_column($problems, 'reason'));
+    }
+
+    public function test_a_comparison_a_test_domain_adds_shares_its_first_word(): void
+    {
+        $condition = $this->conditionOf('hook.closingWords STARTS WITHOUT "no"');
+
+        $this->assertInstanceOf(ComparisonNode::class, $condition);
+        $this->assertInstanceOf(StartsWithout::class, $condition->comparison);
+    }
+
     public function test_a_script_has_one_global_scope(): void
     {
         $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\nGLOBAL SCOPE Journal.Actors.Scope.Agent\nON Journal.Agents.Hooks.StopRequested\nEND";
@@ -165,9 +204,9 @@ final class ScriptParserTest extends EngineTestCase
             2 => "\nON\nEND\n",
             3 => "\n\nELSE\n",
             4 => "\n\nON STOP\n  YIELD unquoted\nEND\n",
-            5 => "\n\n\nON STOP\n  REQUIRE hook.tool ==\nEND\n",
+            5 => "\n\n\nON STOP\n  REQUIRE hook.tool IS\nEND\n",
             6 => "ON Journal.Agents.Hooks.StopRequested\n  IF a\n IF b\n IF c\n IF d\n IF e\n END\n END\n END\n END\n END\nEND\n",
-            7 => "ON Journal.Agents.Hooks.StopRequested\n\n\n\n\n\n  REQUIRE (a == 1\nEND\n",
+            7 => "ON Journal.Agents.Hooks.StopRequested\n\n\n\n\n\n  REQUIRE (a IS 1\nEND\n",
             8 => "ON Journal.Agents.Hooks.StopRequested\n\n\n\n\n\n\n  DISPATCH Some.Command(title)\nEND\n",
             9 => "ON Journal.Agents.Hooks.StopRequested\n\n\n\n\n\n\n\n  YIELD \"Done.\" # note\nEND\n",
         ];

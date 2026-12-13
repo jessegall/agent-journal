@@ -7,12 +7,14 @@ namespace Domain\Scripts\Language\Grammar\Nodes;
 use App\Engine\Records\Attributes\DecodesAnyJson;
 use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
+use App\Engine\Scripting\Enums\ScriptType;
 use Domain\Scripts\Language\Lexing\ScriptToken;
 use Domain\Scripts\Language\Lexing\SourcePosition;
 use Override;
+use PhpOption\Option;
 
 /**
- * An operand that is the value itself: a text, a number, true, false or null.
+ * An operand that is the value itself: a text, a number, true or false.
  */
 final readonly class LiteralNode extends OperandNode
 {
@@ -41,4 +43,13 @@ final readonly class LiteralNode extends OperandNode
      */
     #[Override]
     public function validate(ScriptValidation $validation): void {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function typeIn(ScriptValidation $validation): Option
+    {
+        return ScriptType::ofValue($this->value);
+    }
 }

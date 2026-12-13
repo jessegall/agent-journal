@@ -38,8 +38,8 @@ final readonly class ScriptParser
     {
         $this->handlers = new HandlerParser();
         $this->statements = new StatementParser($registry);
-        $this->conditions = new ConditionParser();
-        $this->operands = new OperandParser();
+        $this->conditions = new ConditionParser($registry);
+        $this->operands = new OperandParser($registry);
     }
 
     /**

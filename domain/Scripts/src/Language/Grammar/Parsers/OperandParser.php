@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Parsers;
 
+use App\Engine\Scripting\ScriptRegistry;
 use Domain\Scripts\Language\Grammar\Nodes\FieldNode;
+use Domain\Scripts\Language\Grammar\Nodes\ListNode;
 use Domain\Scripts\Language\Grammar\Nodes\LiteralNode;
 use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
 use Domain\Scripts\Language\Grammar\ParseCursor;
@@ -12,7 +14,7 @@ use Domain\Scripts\Language\Lexing\ScriptToken;
 use Domain\Scripts\Language\Lexing\ScriptTokenType;
 
 /**
- * Parses a value or a field.
+ * Parses a value, a field or a list of values in parentheses.
  */
 final readonly class OperandParser
 {
@@ -22,14 +24,18 @@ final readonly class OperandParser
         'NOT',
     ];
 
+    public function __construct(private ScriptRegistry $registry) {}
+
     /**
      * Parses the operand at the cursor.
      */
     public function parse(ParseCursor $cursor): OperandNode
     {
-        if ($this->isMissing($cursor)) {
-            $cursor->refuse(__('scripts.language.grammar.parsers.operand.parse.refuse'));
+        if ($cursor->isAt('(')) {
+            return $this->list($cursor);
         }
+
+        $this->refuseWhatIsNoOperand($cursor);
 
         $token = $cursor->next();
 
@@ -38,6 +44,67 @@ final readonly class OperandParser
         }
 
         return $this->literal($cursor, $token);
+    }
+
+    /**
+     * The values in parentheses, with a comma after each but the last.
+     */
+    private function list(ParseCursor $cursor): ListNode
+    {
+        $position = $cursor->here();
+        $values = [];
+
+        $cursor->expect('(', __('scripts.language.grammar.parsers.operand.parse.refuse'));
+
+        while (! $cursor->isAt(')')) {
+            $values[] = $this->parse($cursor);
+
+            if (! $cursor->accept(',')) {
+                break;
+            }
+        }
+
+        $cursor->expect(')', __('scripts.language.grammar.parsers.operand.list.close'));
+
+        return new ListNode($values, $position);
+    }
+
+    /**
+     * Refuses what cannot start an operand: the end of the line, a symbol, a joining word, or a later word of a condition.
+     */
+    private function refuseWhatIsNoOperand(ParseCursor $cursor): void
+    {
+        if ($this->isMissing($cursor)) {
+            $cursor->refuse(__('scripts.language.grammar.parsers.operand.parse.refuse'));
+        }
+
+        $this->refuseFollowingWord($cursor);
+    }
+
+    /**
+     * Refuses a word that only follows another word of a condition, such as EMPTY without IS before it.
+     */
+    private function refuseFollowingWord(ParseCursor $cursor): void
+    {
+        $word = $cursor->text();
+        $before = [];
+
+        foreach ($this->registry->conditions() as $condition) {
+            $words = $condition::words();
+            $position = array_search($word, $words, true);
+            $isLaterWord = is_int($position) && $position > 0;
+
+            if ($isLaterWord) {
+                $before[] = implode(' ', array_slice($words, 0, $position));
+            }
+        }
+
+        if ($before !== []) {
+            $cursor->refuse(__('scripts.language.grammar.parsers.operand.following_word', [
+                'word' => $word,
+                'before' => implode(' or ', array_unique($before)),
+            ]));
+        }
     }
 
     /**

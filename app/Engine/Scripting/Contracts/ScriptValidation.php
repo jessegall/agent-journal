@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Scripting\Contracts;
 
+use App\Engine\Scripting\Enums\ScriptType;
+use PhpOption\Option;
+
 /**
  * The check of a script before it is saved: what a node names, and what it refuses, each with its line.
  */
@@ -15,6 +18,14 @@ interface ScriptValidation
      * @param  non-empty-list<string>  $path
      */
     public function field(array $path, int $line): void;
+
+    /**
+     * The type of the value the field at the path holds; none when it is not known.
+     *
+     * @param  non-empty-list<string>  $path
+     * @return Option<ScriptType>
+     */
+    public function valueType(array $path): Option;
 
     /**
      * Adds a problem unless the command a statement names exists.

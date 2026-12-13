@@ -8,9 +8,12 @@ use App\Engine\Bus\Command;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Scripting\Contracts\ScriptValidation;
+use App\Engine\Scripting\Enums\ScriptType;
 use App\Engine\Scripting\RegisteredTrigger;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Override;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Validates that a parsed script names only triggers, values and commands the journal has: each node hands it what it
@@ -48,6 +51,13 @@ final class ScriptValidator implements ScriptValidation
      * @var list<string>
      */
     private array $valueNames = [];
+
+    /**
+     * The declared PHP type of each value of the handler being validated, by its name.
+     *
+     * @var array<string, string>
+     */
+    private array $valueTypes = [];
 
     private function __construct() {}
 
@@ -141,6 +151,23 @@ final class ScriptValidator implements ScriptValidation
      * {@inheritDoc}
      */
     #[Override]
+    public function valueType(array $path): Option
+    {
+        if ($path[0] === self::ACTOR) {
+            return new Some(ScriptType::Text);
+        }
+
+        $names = array_slice($path, 1, 1);
+        $wanted = array_flip($names);
+        $declared = array_intersect_key($this->valueTypes, $wanted);
+
+        return Option::fromValue(array_first($declared))->flatMap(ScriptType::ofDeclared(...));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function command(string $class, int $line): void
     {
         if (! Reflector::isStrictSubtype($class, Command::class)) {
@@ -177,6 +204,7 @@ final class ScriptValidator implements ScriptValidation
 
         $this->valuesName = $trigger->valuesName();
         $this->valueNames = self::valueNamesOf($trigger);
+        $this->valueTypes = self::valueTypesOf($trigger);
 
         $handler->validate($this);
     }
@@ -216,5 +244,21 @@ final class ScriptValidator implements ScriptValidation
         $properties = Reflector::of($trigger->trigger->values())->properties();
 
         return array_map(static fn (ReflectedProperty $property): string => $property->name(), $properties);
+    }
+
+    /**
+     * The declared PHP type of each value a trigger gives a script, by its name.
+     *
+     * @return array<string, string>
+     */
+    private static function valueTypesOf(RegisteredTrigger $trigger): array
+    {
+        $types = [];
+
+        foreach (Reflector::of($trigger->trigger->values())->properties() as $property) {
+            $types[$property->name()] = $property->namedType()->getOrElse('mixed');
+        }
+
+        return $types;
     }
 }

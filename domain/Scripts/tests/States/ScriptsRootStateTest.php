@@ -34,7 +34,7 @@ final class ScriptsRootStateTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt == \"review\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
+        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\nON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"review\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Review', 'source' => $source]));
 
@@ -135,7 +135,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
-        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\nON Journal.Agents.Hooks.PromptSubmitted\n  IF actor.type == \"Journal.Actors.Scope.Agent\" AND actor.id == \"{$agent->getKey()}\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
+        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\nON Journal.Agents.Hooks.PromptSubmitted\n  IF actor.type IS \"Journal.Actors.Scope.Agent\" AND actor.id IS \"{$agent->getKey()}\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Actor', 'source' => $source]));
 

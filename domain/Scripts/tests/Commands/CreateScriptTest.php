@@ -18,7 +18,7 @@ final class CreateScriptTest extends EngineTestCase
     {
         $this->recordEvents();
 
-        $source = "ON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt == \"review\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
+        $source = "ON Journal.Agents.Hooks.PromptSubmitted\n  IF hook.prompt IS \"review\"\n    YIELD \"Read the diff.\"\n  END\nEND\n";
 
         $this->actor();
 

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Scripting;
 
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Scripting\Contracts\ScriptComparisonProvider;
+use App\Engine\Scripting\Contracts\ScriptCondition;
 use App\Engine\Scripting\Contracts\ScriptKeyword;
 use App\Engine\Scripting\Contracts\ScriptKeywordProvider;
 use App\Engine\Scripting\Contracts\ScriptRecipient;
@@ -17,7 +19,7 @@ use Illuminate\Support\Str;
 use PhpOption\Option;
 
 /**
- * Every word, trigger, scope and type of actor of the script language the enabled domains add.
+ * Every word, comparison, trigger, scope and type of actor of the script language the enabled domains add.
  */
 final readonly class ScriptRegistry
 {
@@ -99,6 +101,18 @@ final readonly class ScriptRegistry
         $classes = $this->domains->classesOf(ScriptRecipientProvider::class, static fn (ScriptRecipientProvider $domain): array => $domain->scriptRecipients());
 
         return array_map(fn (string $class): ScriptRecipient => $this->container->make($class), $classes);
+    }
+
+    /**
+     * Every comparison and question about one value the enabled domains add.
+     *
+     * @return list<ScriptCondition>
+     */
+    public function conditions(): array
+    {
+        $classes = $this->domains->classesOf(ScriptComparisonProvider::class, static fn (ScriptComparisonProvider $domain): array => $domain->scriptComparisons());
+
+        return array_map(fn (string $class): ScriptCondition => $this->container->make($class), $classes);
     }
 
     /**

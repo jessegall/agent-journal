@@ -6,6 +6,7 @@ namespace Domain\Scripts\Language;
 
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
+use App\Engine\Scripting\Contracts\ScriptCondition;
 use App\Engine\Scripting\Contracts\ScriptKeyword;
 use App\Engine\Scripting\RegisteredTrigger;
 use App\Engine\Scripting\ScriptRegistry;
@@ -17,7 +18,7 @@ use Illuminate\Container\Container;
 final readonly class ScriptLanguageGuide
 {
     /**
-     * The guide, with a line for each statement and each trigger the enabled domains add.
+     * The guide, with a line for each statement, comparison and trigger the enabled domains add.
      */
     public static function text(): string
     {
@@ -27,7 +28,14 @@ final readonly class ScriptLanguageGuide
         $triggerLines = array_map(self::triggerLineOf(...), $registry->triggers());
         $triggers = implode("\n", $triggerLines);
 
-        return __('scripts.language.guide.text', ['statements' => $statements, 'triggers' => $triggers]);
+        $comparisonLines = array_map(self::comparisonLineOf(...), $registry->conditions());
+        $comparisons = implode("\n", $comparisonLines);
+
+        return __('scripts.language.guide.text', [
+            'statements' => $statements,
+            'comparisons' => $comparisons,
+            'triggers' => $triggers,
+        ]);
     }
 
     /**
@@ -49,5 +57,15 @@ final readonly class ScriptLanguageGuide
     private static function lineOf(ScriptKeyword $keyword): string
     {
         return "- {$keyword->help()}";
+    }
+
+    /**
+     * The guide's line about one comparison or question: its words and what it asks.
+     */
+    private static function comparisonLineOf(ScriptCondition $condition): string
+    {
+        $words = implode(' ', $condition::words());
+
+        return __('scripts.language.guide.comparison_line', ['words' => $words, 'help' => $condition->help()]);
     }
 }

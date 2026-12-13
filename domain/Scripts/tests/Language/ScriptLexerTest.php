@@ -15,7 +15,7 @@ final class ScriptLexerTest extends EngineTestCase
 {
     public function test_each_word_text_symbol_and_line_break_is_a_token(): void
     {
-        $tokens = $this->tokensOf("IF hook.tool == \"a,(b\" AND (1.5 != true)\nEND");
+        $tokens = $this->tokensOf("IF hook.tool >= \"a,(b\" AND (1.5 < true)\nEND");
 
         $this->assertSame([
             [
@@ -28,7 +28,7 @@ final class ScriptLexerTest extends EngineTestCase
             ],
             [
                 'Symbol',
-                '==',
+                '>=',
             ],
             [
                 'Text',
@@ -48,7 +48,7 @@ final class ScriptLexerTest extends EngineTestCase
             ],
             [
                 'Symbol',
-                '!=',
+                '<',
             ],
             [
                 'Word',

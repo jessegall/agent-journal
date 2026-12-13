@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Scripting\Contracts\ScriptComparisonProvider;
 use App\Engine\Scripting\Contracts\ScriptKeywordProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
@@ -16,6 +17,18 @@ use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
+use Domain\Scripts\Comparisons\AtLeastComparison;
+use Domain\Scripts\Comparisons\AtMostComparison;
+use Domain\Scripts\Comparisons\ContainmentComparison;
+use Domain\Scripts\Comparisons\EmptyValuePredicate;
+use Domain\Scripts\Comparisons\EqualityComparison;
+use Domain\Scripts\Comparisons\FilledValuePredicate;
+use Domain\Scripts\Comparisons\GreaterThanComparison;
+use Domain\Scripts\Comparisons\InequalityComparison;
+use Domain\Scripts\Comparisons\LessThanComparison;
+use Domain\Scripts\Comparisons\MembershipComparison;
+use Domain\Scripts\Comparisons\PrefixComparison;
+use Domain\Scripts\Comparisons\SuffixComparison;
 use Domain\Scripts\Http\Pages\ScriptCompilationPage;
 use Domain\Scripts\Http\Pages\ScriptFlowPage;
 use Domain\Scripts\Http\Pages\ScriptTestPage;
@@ -39,7 +52,7 @@ use Override;
 /**
  * The Scripts domain: scripts in the script language, run for every agent's hooks and events.
  */
-final readonly class ScriptsDomain implements Domain, ScriptKeywordProvider
+final readonly class ScriptsDomain implements Domain, ScriptComparisonProvider, ScriptKeywordProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -156,6 +169,25 @@ final readonly class ScriptsDomain implements Domain, ScriptKeywordProvider
             YieldKeyword::class,
             RequireKeyword::class,
             DispatchKeyword::class,
+        ];
+    }
+
+    #[Override]
+    public function scriptComparisons(): array
+    {
+        return [
+            EqualityComparison::class,
+            InequalityComparison::class,
+            EmptyValuePredicate::class,
+            FilledValuePredicate::class,
+            MembershipComparison::class,
+            ContainmentComparison::class,
+            PrefixComparison::class,
+            SuffixComparison::class,
+            GreaterThanComparison::class,
+            AtLeastComparison::class,
+            LessThanComparison::class,
+            AtMostComparison::class,
         ];
     }
 }

@@ -12,23 +12,24 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ScriptRunner;
+use Domain\Scripts\Language\ScriptValidator;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 
 #[Tests(ScriptRunner::class)]
 final class ScriptRunnerTest extends EngineTestCase
 {
-    private const string SAMPLE_REQUIRED_HOOK_STOP = 'Required: hook.closingWords == "done"';
+    private const string SAMPLE_REQUIRED_HOOK_STOP = 'Required: hook.closingWords IS "done"';
 
     private const string SOURCE = <<<'SCRIPT'
         ON Journal.Agents.Hooks.PromptSubmitted
-          IF hook.prompt == "review"
+          IF hook.prompt IS "review"
             YIELD "Read the diff."
           ELSE
             YIELD "Say what you will do."
           END
         END
         ON Journal.Agents.Hooks.StopRequested
-          REQUIRE hook.closingWords == "done"
+          REQUIRE hook.closingWords IS "done"
           DISPATCH Domain.Tasks.Commands.CreateTask.CreateTaskCommand(title: hook.closingWords, brief: "From a script.")
         END
         SCRIPT;
@@ -57,6 +58,158 @@ final class ScriptRunnerTest extends EngineTestCase
 
         $this->assertInstanceOf(CreateTaskCommand::class, $yields[0]);
         $this->assertSame('done', $yields[0]->data->title);
+    }
+
+    public function test_every_comparison_holds_as_it_says(): void
+    {
+        $cases = [
+            [
+                'hook.closingWords IS "done"',
+                [
+                    'closingWords' => 'done',
+                ],
+                true,
+            ],
+            [
+                'hook.closingWords IS NOT "done"',
+                [
+                    'closingWords' => 'done',
+                ],
+                false,
+            ],
+            [
+                'hook.closingWords IS ONE OF ("open", "done")',
+                [
+                    'closingWords' => 'done',
+                ],
+                true,
+            ],
+            [
+                'hook.closingWords IS EMPTY',
+                [
+                    'closingWords' => '',
+                ],
+                true,
+            ],
+            [
+                'hook.closingWords IS EMPTY',
+                [
+                    'closingWords' => '0',
+                ],
+                false,
+            ],
+            [
+                'hook.closingWords IS NOT EMPTY',
+                [
+                    'closingWords' => 'done',
+                ],
+                true,
+            ],
+            [
+                'hook.closingWords CONTAINS "on"',
+                [
+                    'closingWords' => 'done',
+                ],
+                true,
+            ],
+            [
+                'hook.closingWords STARTS WITH "do"',
+                [
+                    'closingWords' => 'done',
+                ],
+                true,
+            ],
+            [
+                'hook.closingWords ENDS WITH "ne"',
+                [
+                    'closingWords' => 'done',
+                ],
+                true,
+            ],
+            [
+                'hook.count > 2',
+                [
+                    'count' => 3,
+                ],
+                true,
+            ],
+            [
+                'hook.count >= 3',
+                [
+                    'count' => 3,
+                ],
+                true,
+            ],
+            [
+                'hook.count < 3',
+                [
+                    'count' => 3,
+                ],
+                false,
+            ],
+            [
+                'hook.count <= 3',
+                [
+                    'count' => 3,
+                ],
+                true,
+            ],
+            [
+                'hook.isAfterRefusedStop',
+                [
+                    'isAfterRefusedStop' => true,
+                ],
+                true,
+            ],
+        ];
+
+        foreach ($cases as [$condition, $hook, $expected]) {
+            $script = ScriptParser::parse("ON Journal.Agents.Hooks.StopRequested\n  IF {$condition}\n    YIELD \"yes\"\n  END\nEND");
+
+            $yields = [
+                ...new ScriptRunner()->run($script->handlersOf(HookType::StopRequested), ['hook' => $hook]),
+            ];
+
+            $this->assertSame($expected, $yields !== [], $condition);
+        }
+    }
+
+    public function test_an_agent_is_refused_a_forced_push(): void
+    {
+        $source = "ON Journal.Agents.Hooks.ToolRequested\n  REQUIRE hook.command IS NOT EMPTY\n  REQUIRE NOT hook.command CONTAINS \"push --force\"\nEND";
+        $script = ScriptParser::parse($source);
+        $handlers = $script->handlersOf(HookType::ToolRequested);
+
+        $forced = [
+            ...new ScriptRunner()->run($handlers, ['hook' => ['command' => 'git push --force']]),
+        ];
+
+        $plain = [
+            ...new ScriptRunner()->run($handlers, ['hook' => ['command' => 'git push']]),
+        ];
+
+        $this->assertSame([], ScriptValidator::problemsOf($script));
+        $this->assertInstanceOf(StateResponse::class, $forced[0]);
+        $this->assertSame([], $plain);
+    }
+
+    public function test_an_agent_must_say_what_it_did(): void
+    {
+        $source = "ON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.isAfterRefusedStop OR hook.closingWords IS NOT EMPTY\nEND";
+        $script = ScriptParser::parse($source);
+        $handlers = $script->handlersOf(HookType::StopRequested);
+
+        $silent = [
+            ...new ScriptRunner()->run($handlers, ['hook' => ['closingWords' => '', 'isAfterRefusedStop' => false]]),
+        ];
+
+        $again = [
+            ...new ScriptRunner()->run($handlers, ['hook' => ['closingWords' => '', 'isAfterRefusedStop' => true]]),
+        ];
+
+        $this->assertSame([], ScriptValidator::problemsOf($script));
+        $this->assertInstanceOf(StateResponse::class, $silent[0]);
+        $this->assertSame([], $again);
     }
 
     /**

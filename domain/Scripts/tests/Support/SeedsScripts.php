@@ -24,7 +24,7 @@ trait SeedsScripts
         END
 
         ON Journal.Agents.Hooks.StopRequested
-          REQUIRE hook.closingWords == "done"
+          REQUIRE hook.closingWords IS "done"
           DISPATCH Domain.Tasks.Commands.CreateTask.CreateTaskCommand(title: hook.closingWords, brief: "")
         END
         SCRIPT;

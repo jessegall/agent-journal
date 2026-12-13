@@ -16,8 +16,10 @@ use PhpOption\Option;
 final readonly class SymbolReader implements TokenReader
 {
     private const array SYMBOLS = [
-        '==',
-        '!=',
+        '>=',
+        '<=',
+        '>',
+        '<',
         '(',
         ')',
         ',',

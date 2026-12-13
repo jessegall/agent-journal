@@ -3,35 +3,34 @@
 declare(strict_types=1);
 
 return [
-    // ----------[ Data ]----------
+    // ----------[ Comparisons ]----------
 
-    'data.script_compilation.scope_notice' => 'No actors chosen yet. Add GLOBAL SCOPE Journal.Actors.Scope.Agent to run this script for every agent.',
-
-    // ----------[ Dtos ]----------
-
-    'dtos.actor_payload.id' => 'The id of the actor the handler runs for.',
-    'dtos.actor_payload.name' => 'The name it goes by.',
-    'dtos.actor_payload.type' => 'The scope of its type, such as Journal.Actors.Scope.Agent.',
-
-    // ----------[ Keywords ]----------
-
-    'keywords.global_scope_keyword.help' => 'GLOBAL SCOPE Journal.Actors.Scope.Agent says whom every handler of the script runs for.',
-    'keywords.local_scope_keyword.help' => 'LOCAL SCOPE Journal.Actors.Scope.Agent, first in a handler, says whom that handler runs for instead.',
-    'keywords.on_keyword.help' => 'ON trigger, END runs the statements below it each time the trigger happens.',
-    'keywords.use_keyword.help' => 'USE Journal.Agents.Hooks makes the triggers of that group known by their last part.',
-    'keywords.if_keyword.help' => 'IF condition, ELSE, END runs the statements below it when the condition holds, and those after ELSE when it does not. They nest four deep.',
-    'keywords.yield_keyword.help' => 'YIELD "text" gives the agent a line to read. At a stop it goes on with that line.',
-    'keywords.require_keyword.help' => 'REQUIRE condition ends the handler there when the condition does not hold.',
-    'keywords.dispatch_keyword.help' => 'DISPATCH Command(name: value, other: value) runs a command of the journal.',
+    'comparisons.equality_comparison.help' => 'The value is this one.',
+    'comparisons.inequality_comparison.help' => 'The value is not this one.',
+    'comparisons.membership_comparison.help' => 'The value is one of these, written as ("open", "started").',
+    'comparisons.containment_comparison.help' => 'The text holds this, or the list does.',
+    'comparisons.prefix_comparison.help' => 'The text begins with this.',
+    'comparisons.suffix_comparison.help' => 'The text ends with this.',
+    'comparisons.greater_than_comparison.help' => 'The number is greater than this.',
+    'comparisons.at_least_comparison.help' => 'The number is this or greater.',
+    'comparisons.less_than_comparison.help' => 'The number is less than this.',
+    'comparisons.at_most_comparison.help' => 'The number is this or less.',
+    'comparisons.empty_value_predicate.help' => 'There is nothing in it: no value, an empty text or an empty list. The number 0 is a value.',
+    'comparisons.filled_value_predicate.help' => 'There is something in it.',
 
     // ----------[ Language ]----------
 
+    'language.grammar.nodes.comparison.type' => ':words cannot be used with a :type here.',
+    'language.grammar.parsers.condition.next_words' => 'After :word comes :next.',
+    'language.grammar.parsers.operand.following_word' => ':word only stands after :before.',
+    'language.grammar.parsers.operand.list.close' => 'Expected ) after the values of a list.',
     'language.grammar.parse_cursor.expect_words.reason' => 'Expected :words.',
     'language.script_name_resolver.problem_with.unknown_scope' => 'No scope is named :name.',
     'language.script_tester.test_agent' => 'Test agent',
     'language.validator.second_global_scope' => 'A script has one GLOBAL SCOPE. Use LOCAL SCOPE in a handler for another one.',
     'language.validator.trigger_outside_scope' => ':trigger never happens for the actors of :scope.',
     'language.grammar.parsers.statement.top_level' => ':words stands only at the top of a script, outside every handler.',
+    'language.guide.comparison_line' => '- :words: :help',
     'language.guide.trigger_line' => '- :name: :values',
     'language.script_name_resolver.problem_with.add_use' => ':name is not known here. Add USE :group.',
     'language.script_name_resolver.problem_with.two_groups' => ':name stands in two groups you use. Write it out in full.',
@@ -57,9 +56,30 @@ return [
     'language.grammar.parsers.operand.literal.refuse' => ':token is not a value or a field.',
     'language.grammar.parsers.operand.parse.refuse' => 'Expected a value or a field.',
     'language.grammar.parsers.statement.parse.refuse' => 'Expected a statement.',
-    'language.guide.text' => "A script holds USE lines and handlers. A handler starts with ON and a trigger, and ends with END:\n\nUSE Journal.Agents.Hooks\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON PromptSubmitted\n  IF hook.prompt == \"deploy\"\n    YIELD \"Read the rollout checklist first.\"\n  ELSE\n    YIELD \"Say what you are about to change.\"\n  END\nEND\n\nUSE names a group of triggers and makes them known by their last part. Without it a trigger is written out in full, such as Journal.Agents.Hooks.PromptSubmitted. GLOBAL SCOPE says whom the script runs for; without it, it runs for nobody.\n\nStatements, one to a line:\n:statements\n\nConditions: == and != compare two values. AND, OR, NOT and parentheses join them. A field alone holds when it has a value. There is no operator for a part of a text.\n\nA hook handler reads the values of its trigger as hook, an event handler as event:\n:triggers\n\nA text stands in double quotes. A line that starts with # is a note.",
+    'language.guide.text' => "A script holds USE lines and handlers. A handler starts with ON and a trigger, and ends with END:\n\nUSE Journal.Agents.Hooks\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON PromptSubmitted\n  IF hook.prompt IS \"deploy\"\n    YIELD \"Read the rollout checklist first.\"\n  ELSE\n    YIELD \"Say what you are about to change.\"\n  END\nEND\n\nUSE names a group of triggers and makes them known by their last part. Without it a trigger is written out in full, such as Journal.Agents.Hooks.PromptSubmitted. GLOBAL SCOPE says whom the script runs for; without it, it runs for nobody.\n\nStatements, one to a line:\n:statements\n\nConditions compare a value with these:\n:comparisons\nAND, OR, NOT and parentheses join them, as deep as you like. A yes or no value alone is a condition. There is no null: IS EMPTY asks whether something is there.\n\nA hook handler reads the values of its trigger as hook, an event handler as event:\n:triggers\n\nA text stands in double quotes. A line that starts with # is a note.",
     'language.syntax_error' => 'Line :script_line: :reason',
     'language.validator.command.refuse' => 'No command :class exists.',
+
+    // ----------[ Data ]----------
+
+    'data.script_compilation.scope_notice' => 'No actors chosen yet. Add GLOBAL SCOPE Journal.Actors.Scope.Agent to run this script for every agent.',
+
+    // ----------[ Dtos ]----------
+
+    'dtos.actor_payload.id' => 'The id of the actor the handler runs for.',
+    'dtos.actor_payload.name' => 'The name it goes by.',
+    'dtos.actor_payload.type' => 'The scope of its type, such as Journal.Actors.Scope.Agent.',
+
+    // ----------[ Keywords ]----------
+
+    'keywords.global_scope_keyword.help' => 'GLOBAL SCOPE Journal.Actors.Scope.Agent says whom every handler of the script runs for.',
+    'keywords.local_scope_keyword.help' => 'LOCAL SCOPE Journal.Actors.Scope.Agent, first in a handler, says whom that handler runs for instead.',
+    'keywords.on_keyword.help' => 'ON trigger, END runs the statements below it each time the trigger happens.',
+    'keywords.use_keyword.help' => 'USE Journal.Agents.Hooks makes the triggers of that group known by their last part.',
+    'keywords.if_keyword.help' => 'IF condition, ELSE, END runs the statements below it when the condition holds, and those after ELSE when it does not. They nest four deep.',
+    'keywords.yield_keyword.help' => 'YIELD "text" gives the agent a line to read. At a stop it goes on with that line.',
+    'keywords.require_keyword.help' => 'REQUIRE condition ends the handler there when the condition does not hold.',
+    'keywords.dispatch_keyword.help' => 'DISPATCH Command(name: value, other: value) runs a command of the journal.',
 
     // ----------[ Actions ]----------
 

@@ -4,19 +4,31 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Parsers;
 
+use App\Engine\Scripting\Contracts\ScriptComparison;
+use App\Engine\Scripting\Contracts\ScriptCondition;
+use App\Engine\Scripting\Contracts\ScriptPredicate;
+use App\Engine\Scripting\ScriptRegistry;
 use Domain\Scripts\Language\Grammar\Nodes\AndNode;
 use Domain\Scripts\Language\Grammar\Nodes\ComparisonNode;
 use Domain\Scripts\Language\Grammar\Nodes\ConditionNode;
 use Domain\Scripts\Language\Grammar\Nodes\NotNode;
+use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
 use Domain\Scripts\Language\Grammar\Nodes\OrNode;
+use Domain\Scripts\Language\Grammar\Nodes\PredicateNode;
 use Domain\Scripts\Language\Grammar\ParseCursor;
+use LogicException;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
- * Parses a condition: comparisons and fields joined by OR, then AND, then NOT, with parentheses around what belongs
- * together. It takes the rest of its line.
+ * Parses a condition: comparisons, questions and fields joined by OR, then AND, then NOT, with parentheses around what
+ * belongs together, as deep as the writer likes. It takes the rest of its line.
  */
 final readonly class ConditionParser
 {
+    public function __construct(private ScriptRegistry $registry) {}
+
     /**
      * Parses the condition at the cursor.
      */
@@ -80,18 +92,73 @@ final readonly class ConditionParser
     }
 
     /**
-     * Parses an operand, and what it is compared with when an operator follows.
+     * Parses an operand, and the comparison or question that follows it, if any.
      */
     private function comparison(ParseCursor $cursor): ConditionNode
     {
         $left = $cursor->operand();
 
-        if (! $cursor->isAt('==', '!=')) {
-            return $left;
+        foreach ($this->conditionAt($cursor) as $condition) {
+            $cursor->expectWords(implode(' ', $condition::words()));
+
+            return $this->conditionOf($left, $condition, $cursor);
         }
 
-        $operator = $cursor->next();
+        return $left;
+    }
 
-        return new ComparisonNode($left, $operator->is('=='), $cursor->operand());
+    /**
+     * The node of the condition on the operand: a question about it, or a comparison with the operand after the words.
+     */
+    private function conditionOf(OperandNode $left, ScriptCondition $condition, ParseCursor $cursor): ConditionNode
+    {
+        if ($condition instanceof ScriptPredicate) {
+            return new PredicateNode($left, $condition);
+        }
+
+        if (! $condition instanceof ScriptComparison) {
+            throw new LogicException('A script condition is a comparison or a predicate: '.$condition::class);
+        }
+
+        return new ComparisonNode($left, $condition, $cursor->operand());
+    }
+
+    /**
+     * The comparison or question whose words stand at the cursor, the one of most words when several do; none when no
+     * condition starts there, and refused when the first word of one stands there without the words that follow it.
+     *
+     * @return Option<ScriptCondition>
+     */
+    private function conditionAt(ParseCursor $cursor): Option
+    {
+        $conditions = $this->registry->conditions();
+        $matching = array_values(array_filter($conditions, static fn (ScriptCondition $condition): bool => $cursor->isAtWords(implode(' ', $condition::words()))));
+
+        usort($matching, static fn (ScriptCondition $first, ScriptCondition $second): int => count($second::words()) <=> count($first::words()));
+
+        if ($matching !== []) {
+            return new Some($matching[0]);
+        }
+
+        $started = array_filter($conditions, static fn (ScriptCondition $condition): bool => $condition::words()[0] === $cursor->text());
+
+        if ($started !== []) {
+            $cursor->refuse(__('scripts.language.grammar.parsers.condition.next_words', [
+                'word' => $cursor->text(),
+                'next' => implode(' or ', array_map(self::nextWordOf(...), $started)),
+            ]));
+        }
+
+        return None::create();
+    }
+
+    /**
+     * The word that follows the first word of a condition.
+     */
+    private static function nextWordOf(ScriptCondition $condition): string
+    {
+        $following = array_slice($condition::words(), 1, 1);
+
+        return implode('', $following);
     }
 }
