@@ -194,6 +194,12 @@ code. Read it before writing or changing a domain.
   Nobody asks in code whether a domain is on, and an optional domain's API is never used. A list of classes that domains give
   is read through `DomainRegistry::classesOf()`, which leaves those classes out.
 
+- A domain gives its records a card for the chat and its dock with three pieces, and Chat never names it: a `RecordCard`
+  (the record's class, its cards read in one query, the event groups that change them), named in the domain class's
+  `recordCards()` (`RecordCardProvider`); and, to dock a new record in the chat its agent works in, a listener marked
+  `#[RequiresOptionalDomain(ChatDomain::class)]` that dispatches Chat's `OfferDockItemCommand`, with Chat among its
+  optional domains. `tests/Fixtures/DockCards` is the worked example.
+
 ## Pages, tools and tests
 
 - A page is a small class extending a layout (mostly the list layout), reading its own domain's models through their
