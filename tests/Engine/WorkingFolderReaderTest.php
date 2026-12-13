@@ -4,18 +4,26 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\ConfirmProjectCheckout\ConfirmProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
+use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Data\ConfirmProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
+use Domain\Projects\Data\RecordStorageInspectionData;
+use Domain\Projects\Data\StorageInspectionData;
+use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Jobs\PrepareProjectCheckout;
+use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Support\ProjectFolderSource;
 use Domain\Projects\Tests\Support\SeedsStorage;
+use PhpOption\None;
 
 #[EngineTest(WorkingFolderReader::class)]
 final class WorkingFolderReaderTest extends EngineTestCase
@@ -54,6 +62,48 @@ final class WorkingFolderReaderTest extends EngineTestCase
         $this->expectExceptionObject(ProjectRefused::folderPreparing());
 
         $this->app->make(WorkingFolderReader::class)->folderOf($actor);
+    }
+
+    public function test_a_folder_the_last_inspection_found_missing_is_refused(): void
+    {
+        $actor = $this->actor();
+        $checkout = $this->checkoutOf(FolderMode::ProjectFolder);
+        $confirmData = ConfirmProjectCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
+
+        $this->dispatch(new ConfirmProjectCheckoutCommand($checkout->project_id, $checkout->id, $checkout->operation_id, $checkout->generation, $confirmData));
+
+        $inspection = StorageInspectionData::from([
+            'storageId' => $checkout->storage_id,
+            'status' => ProjectStorageStatus::Missing,
+            'freeBytes' => None::create(),
+            'totalBytes' => None::create(),
+        ]);
+
+        $inspections = RecordStorageInspectionData::from(['inspections' => [$inspection]]);
+
+        $this->dispatch(new RecordStorageInspectionCommand($checkout->project_id, $inspections));
+
+        $this->expectExceptionObject(ProjectRefused::folderChanged());
+
+        $this->app->make(WorkingFolderReader::class)->folderOf($actor);
+    }
+
+    public function test_a_separate_copy_whose_volume_vanished_is_refused_and_found_missing(): void
+    {
+        $actor = $this->actor();
+        $checkout = $this->checkoutOf(FolderMode::SeparateCopy);
+        $docker = $this->agentsDocker();
+
+        $docker->output = 'commit '.str_repeat('a', 40)."\nbranch journal/1/copy\n";
+
+        new PrepareProjectCheckout($checkout->project_id, $checkout->operation_id)->handle($this->app->make(CommandBus::class));
+
+        $docker->volumes = [];
+
+        $this->assertThrows(fn () => $this->app->make(WorkingFolderReader::class)->folderOf($actor), ProjectRefused::class);
+        $project = Project::query()->findOrFail($checkout->project_id);
+
+        $this->assertSame(ProjectStorageStatus::Missing, $project->getStorage($checkout->storage_id)->status);
     }
 
     /**

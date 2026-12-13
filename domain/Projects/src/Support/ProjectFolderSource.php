@@ -6,15 +6,24 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dtos\Mount;
+use App\Engine\Docker\Dtos\VolumeInspection;
 use App\Engine\Projects\Contracts\WorkingFolderSource;
 use App\Engine\Projects\Dtos\WorkingFolder;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
+use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Data\CreateStorageLockData;
+use Domain\Projects\Data\RecordStorageInspectionData;
+use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
+use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Models\ProjectStorage;
 use Override;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -27,7 +36,11 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
      */
     public const string FOLDER = '/projects/current';
 
-    public function __construct(private FolderSourceResolver $folderSources, private CommandBus $commands) {}
+    public function __construct(
+        private FolderSourceResolver $folderSources,
+        private CommandBus $commands,
+        private DockerService $docker,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -41,17 +54,20 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     }
 
     /**
-     * The checkout's folder, refused while it is not ready or another actor writes in the project folder.
+     * The checkout's folder, refused while it is not ready, went missing or changed, or another actor writes in the
+     * project folder.
      */
     private function folderOf(Actor $actor, ProjectCheckout $checkout): WorkingFolder
     {
         $this->assertReady($checkout);
 
+        $storage = $checkout->project->getStorage($checkout->storage_id);
+
+        $this->assertStorageKept($checkout, $storage);
+
         if ($checkout->isInProjectFolder()) {
             $this->lockProjectFolder($actor, $checkout);
         }
-
-        $storage = $checkout->project->getStorage($checkout->storage_id);
 
         $mount = Mount::from([
             'source' => $this->folderSources->sourceOf($storage),
@@ -60,6 +76,45 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
         ]);
 
         return WorkingFolder::from(['path' => self::FOLDER, 'mounts' => [$mount]]);
+    }
+
+    /**
+     * Refuses a folder the last check found missing or changed, and a volume Docker no longer holds as it was made, which
+     * the check of the project then records; no program starts in a folder that is empty or another one.
+     */
+    private function assertStorageKept(ProjectCheckout $checkout, ProjectStorage $storage): void
+    {
+        if ($storage->status !== ProjectStorageStatus::Ready) {
+            throw ProjectRefused::folderChanged();
+        }
+
+        if ($storage->type !== StorageType::Volume) {
+            return;
+        }
+
+        $found = $this->docker->inspectVolume($storage->location);
+
+        if ($found->filter($storage->isHeldBy(...))->isDefined()) {
+            return;
+        }
+
+        $this->recordVolumeLoss($checkout, $storage, $found);
+
+        throw ProjectRefused::folderChanged();
+    }
+
+    /**
+     * Records that the storage's volume is gone, or that another volume stands under its name.
+     *
+     * @param  Option<VolumeInspection>  $found
+     */
+    private function recordVolumeLoss(ProjectCheckout $checkout, ProjectStorage $storage, Option $found): void
+    {
+        $status = $found->isDefined() ? ProjectStorageStatus::Changed : ProjectStorageStatus::Missing;
+        $inspection = StorageInspectionData::of($storage, $status, None::create());
+        $data = RecordStorageInspectionData::from(['inspections' => [$inspection]]);
+
+        $this->commands->dispatch(new RecordStorageInspectionCommand($checkout->project_id, $data));
     }
 
     /**

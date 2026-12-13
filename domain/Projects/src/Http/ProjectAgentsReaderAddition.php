@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http;
 
-use App\Engine\Actors\ActorResolver;
+use App\Engine\Actors\ActorNameReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Data\ReaderLineData;
@@ -23,7 +23,7 @@ use Override;
  */
 final readonly class ProjectAgentsReaderAddition implements ReaderAddition
 {
-    public function __construct(private RecordTypeRegistry $types, private ActorResolver $actors) {}
+    public function __construct(private RecordTypeRegistry $types, private ActorNameReader $names) {}
 
     /**
      * {@inheritDoc}
@@ -66,11 +66,7 @@ final readonly class ProjectAgentsReaderAddition implements ReaderAddition
     private function linesOf(string $projectId, array $checkouts): array
     {
         $actorIds = array_values(array_map(self::actorIdOf(...), $checkouts));
-        $names = [];
-
-        foreach ($this->actors->actorsOf($actorIds) as $actor) {
-            $names[$actor->getKey()] = $actor->name();
-        }
+        $names = $this->names->namesOf($actorIds);
 
         $writerIds = StorageLock::query()->ofProject($projectId)->get()->pluck('actor_id')->all();
         $lines = [];

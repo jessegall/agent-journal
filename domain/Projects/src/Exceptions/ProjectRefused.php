@@ -128,6 +128,14 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
+     * The refusal of an agent's start while its folder went missing or changed, so it never works in an empty folder.
+     */
+    public static function folderChanged(): self
+    {
+        return new self('project.folder_changed', __('projects.refused.folder_changed'));
+    }
+
+    /**
      * The refusal when the changed files of a checkout could not be read.
      */
     public static function changesUnread(): self
