@@ -1,6 +1,7 @@
 import type {
     CopyTextMenuActionData,
     CreationFormData,
+    DownloadFileMenuActionData,
     MenuActionData,
     MenuData,
     PageActionData,
@@ -133,7 +134,18 @@ export class MenuExecutorRegistry {
     }
 }
 
-/** The executors core gives: a page action and a text to copy. */
+/** Downloads the file of an address the server gave, as a link with download does. */
+function downloadFrom(url: string): void {
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "";
+    document.body.append(link);
+    link.click();
+    link.remove();
+}
+
+/** The executors core gives: a page action, a text to copy and a file to download. */
 export const coreExecutors = {
     page: {
         execute: (action: PageMenuActionData, context: Execution) =>
@@ -142,7 +154,14 @@ export const coreExecutors = {
     "copy-text": {
         execute: (action: CopyTextMenuActionData) => useCopy().copy(action.text),
     },
-} satisfies { page: Executor<PageMenuActionData>; "copy-text": Executor<CopyTextMenuActionData> };
+    download: {
+        execute: (action: DownloadFileMenuActionData) => downloadFrom(action.url),
+    },
+} satisfies {
+    page: Executor<PageMenuActionData>;
+    "copy-text": Executor<CopyTextMenuActionData>;
+    download: Executor<DownloadFileMenuActionData>;
+};
 
 type ExecutorModule = { default: ExecutorTable };
 

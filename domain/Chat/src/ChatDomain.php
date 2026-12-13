@@ -24,6 +24,7 @@ use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\StartSubjectChat\StartSubjectChatCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
+use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Chat\Http\Menus\MarkMenu;
 use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Chat\Http\Pages\ChatActivityPage;
@@ -207,6 +208,7 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain
         return [
             MessageMenu::class,
             MarkMenu::class,
+            FileMenu::class,
         ];
     }
 

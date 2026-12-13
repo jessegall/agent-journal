@@ -160,6 +160,10 @@ return [
 
     'title' => 'Chats',
 
+    // ----------[ File Menu ]----------
+
+    'file_menu.download' => 'Download',
+
     // ----------[ Mark Menu ]----------
 
     'mark_menu.copy' => 'Copy mark text',

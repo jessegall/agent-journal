@@ -11,6 +11,7 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
+use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Database\Eloquent\Model;
@@ -66,7 +67,7 @@ abstract class FilesPageLayout extends ListPageLayout
         $location = $record->isShared() ? 'Shared' : __('chat.files.location');
         $size = Number::fileSize($record->size);
 
-        return ListPageItemData::from([
+        $item = ListPageItemData::from([
             'key' => $record->id,
             'label' => $record->name,
             'line' => "{$location} · {$size}",
@@ -74,6 +75,8 @@ abstract class FilesPageLayout extends ListPageLayout
             'icon' => Icon::File,
             'actions' => $this->actionsOf($record),
         ]);
+
+        return $item->withContextMenu(FileMenu::markOf($record->id));
     }
 
     /**

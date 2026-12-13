@@ -438,6 +438,17 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
+     * Limits the query to the inbox that holds the upload.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function holdingUpload(Builder $query, string $uploadId): void
+    {
+        $query->whereHas('uploads', static fn (Builder $uploads) => $uploads->whereKey($uploadId));
+    }
+
+    /**
      * Limits the query to the inbox that holds the message.
      *
      * @param  Builder<self>  $query

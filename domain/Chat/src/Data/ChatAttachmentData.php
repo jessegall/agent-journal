@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
+use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Support\Number;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -14,8 +17,16 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A file given with a chat message: its name, how big it is and where to download it.
  */
 #[TypeScript]
-final class ChatAttachmentData extends JournalData
+final class ChatAttachmentData extends JournalData implements Contextual
 {
+    /**
+     * The mark of the file's menu.
+     */
+    #[Computed]
+    public string|null $contextMenu {
+        get => FileMenu::markOf($this->id);
+    }
+
     public function __construct(
         #[Ulid]
         public readonly string $id,

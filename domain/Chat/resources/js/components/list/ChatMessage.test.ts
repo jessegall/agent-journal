@@ -103,12 +103,13 @@ describe("ChatMessage", () => {
         expect(read.get("[data-chat-delivery]").attributes("data-chat-delivery")).toBe("read");
     });
 
-    it("lists the files given with it, each a download", () => {
+    it("lists the files given with it, each a download with dots named after it", () => {
         const attachment = {
             id: "01JDDDDDDDDDDDDDDDDDDDDDDD",
             name: "notes.txt",
             size: "12 B",
             href: "/chats/c1/uploads/u1",
+            contextMenu: "chat.file/01JDDDDDDDDDDDDDDDDDDDDDDD",
         };
         const message = draw({ message: { ...agentMessage, attachments: [attachment] }, continuesRun: false });
         const link = message.get("[data-chat-attachment]");
@@ -116,6 +117,9 @@ describe("ChatMessage", () => {
         expect(link.text()).toContain("notes.txt");
         expect(link.attributes("href")).toBe("/chats/c1/uploads/u1");
         expect(link.attributes("download")).toBeDefined();
+        expect(message.get("[data-chat-attachments] [data-item-menu]").attributes("data-context-menu")).toBe(
+            attachment.contextMenu,
+        );
     });
 
     it("shows its reactions and asks to react from its picker", async () => {

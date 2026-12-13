@@ -290,6 +290,10 @@ nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
+export type DownloadFileMenuActionData = {
+readonly url: string,
+type: string,
+};
 export type DriverExitReason = 'finished' | 'stopped' | 'lost';
 export type DriverMarkData = {
 readonly label: string,

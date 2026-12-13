@@ -76,3 +76,20 @@ describe("copying from a menu", () => {
         expect(shownToast.value).not.toBeNull();
     });
 });
+
+describe("downloading from a menu", () => {
+    it("follows the address the server gave as a download, and leaves no link behind", async () => {
+        const clicked = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+            this: HTMLAnchorElement,
+        ) {
+            expect(this.getAttribute("href")).toBe("/files/f1");
+            expect(this.hasAttribute("download")).toBe(true);
+        });
+
+        await coreExecutors.download.execute({ type: "download", url: "/files/f1" });
+
+        expect(clicked).toHaveBeenCalledTimes(1);
+        expect(document.querySelector("a[download]")).toBeNull();
+        clicked.mockRestore();
+    });
+});

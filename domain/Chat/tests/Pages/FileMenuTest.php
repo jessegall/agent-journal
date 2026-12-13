@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Pages;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use App\Http\Menus\ContextMenuRegistry;
+use App\Http\Menus\Data\MenuData;
+use App\Http\Menus\MenuRequest;
+use Domain\Chat\Http\Menus\FileMenu;
+use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
+use Domain\Core\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\Data\CreateUploadData;
+use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
+use Domain\Core\Inboxes\InboxesApi;
+use Illuminate\Http\UploadedFile;
+use PhpOption\Option;
+
+#[Tests(FileMenu::class)]
+final class FileMenuTest extends EngineTestCase
+{
+    public function test_a_file_offers_download_and_move_to_shared(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $upload = $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
+
+        $items = $this->open($upload->id, $actor)->get()->toArray()['groups'][0]['items'];
+
+        $this->assertSame('download', $items[0]['action']['type']);
+        $this->assertSame(route('chats.uploads.show', [$chat->id, $upload->id]), $items[0]['action']['url']);
+        $this->assertSame(route('chats.uploads.share', [$chat->id, $upload->id]), $items[1]['action']['page']['href']);
+    }
+
+    public function test_a_file_in_a_hidden_or_foreign_chat_is_unavailable(): void
+    {
+        $member = $this->actor();
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$member]);
+        $upload = $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
+
+        $this->assertTrue($this->open($upload->id, $this->newActor())->isEmpty());
+
+        $this->dispatch(new UpdateInboxMemberCommand($chat->id, UpdateInboxMemberData::from(['isHidden' => true])));
+
+        $this->assertTrue($this->open($upload->id, $member)->isEmpty());
+    }
+
+    /**
+     * The menu of the file, as the actor opens it.
+     *
+     * @return Option<MenuData>
+     */
+    private function open(string $uploadId, Actor $actor): Option
+    {
+        $request = MenuRequest::from(['key' => FileMenu::KEY, 'subject' => $uploadId, 'actor' => $actor]);
+
+        return $this->app->make(ContextMenuRegistry::class)->open($request);
+    }
+}

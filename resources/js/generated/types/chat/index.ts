@@ -50,6 +50,7 @@ readonly title: string,
 readonly choices: ChatChoiceData[],
 };
 export type ChatAttachmentData = {
+contextMenu: string | null,
 readonly id: string,
 readonly name: string,
 readonly size: string,
