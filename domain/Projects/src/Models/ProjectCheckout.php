@@ -14,7 +14,9 @@ use Domain\Projects\Events\ProjectCheckoutEnded;
 use Domain\Projects\Events\ProjectCheckoutFailed;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Resources\ProjectCheckoutResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
@@ -41,6 +43,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Projects\Enums\ProjectCheckoutStatus $status)
  *
  * @mixin \Eloquent
  */
@@ -180,5 +183,18 @@ final class ProjectCheckout extends RootModel
         if ($isAnotherResult) {
             throw ProjectRefused::olderCheckoutResult();
         }
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Checkouts in this status.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withStatus(Builder $query, ProjectCheckoutStatus $status): void
+    {
+        $query->where('status', $status);
     }
 }

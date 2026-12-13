@@ -11,4 +11,15 @@ enum FolderMode: string
 {
     case ProjectFolder = 'project-folder';
     case SeparateCopy = 'separate-copy';
+
+    /**
+     * The choice that is not this one.
+     */
+    public function opposite(): self
+    {
+        return match ($this) {
+            self::ProjectFolder => self::SeparateCopy,
+            self::SeparateCopy => self::ProjectFolder,
+        };
+    }
 }

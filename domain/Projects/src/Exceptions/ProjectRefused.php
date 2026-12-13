@@ -112,6 +112,14 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
+     * The refusal to change an agent's folder while it runs a turn.
+     */
+    public static function agentWorking(): self
+    {
+        return new self('project.agent_working', __('projects.refused.agent_working'));
+    }
+
+    /**
      * The refusal of the project folder while another agent writes in it.
      */
     public static function folderInUse(): self

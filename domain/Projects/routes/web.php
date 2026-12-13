@@ -8,6 +8,7 @@ use Domain\Projects\Http\Controllers\CreateProjectLinkController;
 use Domain\Projects\Http\Controllers\ShowProjectLinkScriptController;
 use Domain\Projects\Http\Controllers\ShowProjectLinkStatusController;
 use Domain\Projects\Http\Controllers\StartLocalProjectSetupController;
+use Domain\Projects\Http\Controllers\SwitchProjectCheckoutController;
 use Domain\Projects\Http\Controllers\UpdateProjectLinkController;
 use Domain\Projects\Http\Pages\ProjectShowPage;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
@@ -31,6 +32,7 @@ Route::page('/projects', ProjectsIndexPage::class)->name('projects.index');
 Route::page('/projects/unused-files', UnusedFilesPage::class)->name('projects.unused-files');
 Route::page('/projects/{project}', ProjectShowPage::class)->name('projects.show');
 Route::post('/projects/{project}/link', CreateProjectLinkController::class)->name('projects.link');
+Route::post('/projects/checkouts/{checkout}/switch', SwitchProjectCheckoutController::class)->name('projects.checkouts.switch');
 
 // The link script runs in a folder of the user's machine with no session: the one-time code is its only way in.
 Route::get('/projects/link/{code}.sh', ShowProjectLinkScriptController::class)

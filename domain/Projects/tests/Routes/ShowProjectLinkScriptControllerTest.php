@@ -160,10 +160,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         $router = base_path('tests/Fixtures/Projects/link-journal.php');
 
-        $journal = StandInServer::start($router, [
-            'REPORT_FILE' => "{$home}/report.json",
-            'LINK_OUTCOME' => 'waiting',
-        ]);
+        $journal = StandInServer::start($router, ['REPORT_FILE' => "{$home}/report.json", 'LINK_OUTCOME' => 'waiting']);
 
         File::put("{$home}/link.sh", $this->scriptFor($journal->address('/link'), $journal->address('/status'), 'http://journal.test'));
 

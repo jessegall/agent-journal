@@ -13,6 +13,36 @@ return [
     'checkout_card.status.preparing' => 'Preparing',
     'checkout_card.status.ready' => 'Ready',
 
+    // ----------[ Checkout Menu ]----------
+
+    'checkout_menu.switched' => 'The agent gets its new folder. Its card shows when it is ready.',
+    'checkout_menu.use_project_folder' => 'Use the project folder',
+    'checkout_menu.use_separate_copy' => 'Use a separate copy',
+
+    // ----------[ Refused ]----------
+
+    'refused.agent_working' => 'This agent is working now. Change its folder once its turn has ended.',
+    'refused.link_code_refused' => 'That link code is not waiting, or it ran out: make a new link line on the project\'s page.',
+    'refused.operation_ended' => 'This work on the files ended already.',
+    'refused.disk_full' => ':missing more is needed on the disk with the agents’ volumes. Make room under Unused files.',
+    'refused.holds_volumes' => 'This project keeps files in :volumes. They would be left without an owner, so deleting it comes in a later version.',
+    'refused.nothing_reported' => 'No folder waits for your confirmation.',
+    'refused.not_outside_work' => 'This work is done by the journal itself, so it cannot be asked for from outside.',
+    'refused.copy_differs' => 'The copy does not hold the same files as the folder, so the project keeps its folder. It is tried again later.',
+    'refused.copy_failed' => 'The files could not all be copied, so the project keeps its folder. It is tried again later.',
+    'refused.folder_busy' => 'Work goes on in this folder now, so it is moved later.',
+    'refused.no_volume' => 'This project has no volume to fill yet.',
+    'refused.source_unreachable' => 'This project has no folder the agents can reach yet. Connect one, or check its files, then try again.',
+    'refused.folder_in_use' => 'Another agent works in this folder now. Ask for a separate copy, or wait until it is done.',
+    'refused.older_checkout_result' => 'This result is about an earlier preparation of the folder, so it was left out.',
+    'refused.no_git' => 'This folder has no Git repository, so it cannot give a separate copy. Run git init and make a first commit in it, or work in the project folder.',
+    'refused.empty_repository' => 'This repository has no commit yet, so it cannot give a separate copy. Make a first commit in it, or work in the project folder.',
+    'refused.checkout_not_prepared' => 'Git could not prepare this folder. Try again in a moment.',
+    'refused.folder_connected' => 'This project has this folder already.',
+    'refused.access_given' => 'The server gave this folder already. Unlink it to take the access away.',
+    'refused.not_reconnectable' => 'This folder is where it should be. Reconnect a folder that went missing or changed.',
+    'refused.not_linked' => 'No folder on your computer is linked yet.',
+
     // ----------[ Card ]----------
 
     'card.from_project.badge' => 'Project',
@@ -148,29 +178,6 @@ return [
     // ----------[ Reader Linked Folder ]----------
 
     'reader_linked_folder' => 'Linked folder',
-
-    // ----------[ Refused ]----------
-
-    'refused.link_code_refused' => 'That link code is not waiting, or it ran out: make a new link line on the project\'s page.',
-    'refused.operation_ended' => 'This work on the files ended already.',
-    'refused.disk_full' => ':missing more is needed on the disk with the agents’ volumes. Make room under Unused files.',
-    'refused.holds_volumes' => 'This project keeps files in :volumes. They would be left without an owner, so deleting it comes in a later version.',
-    'refused.nothing_reported' => 'No folder waits for your confirmation.',
-    'refused.not_outside_work' => 'This work is done by the journal itself, so it cannot be asked for from outside.',
-    'refused.copy_differs' => 'The copy does not hold the same files as the folder, so the project keeps its folder. It is tried again later.',
-    'refused.copy_failed' => 'The files could not all be copied, so the project keeps its folder. It is tried again later.',
-    'refused.folder_busy' => 'Work goes on in this folder now, so it is moved later.',
-    'refused.no_volume' => 'This project has no volume to fill yet.',
-    'refused.source_unreachable' => 'This project has no folder the agents can reach yet. Connect one, or check its files, then try again.',
-    'refused.folder_in_use' => 'Another agent works in this folder now. Ask for a separate copy, or wait until it is done.',
-    'refused.older_checkout_result' => 'This result is about an earlier preparation of the folder, so it was left out.',
-    'refused.no_git' => 'This folder has no Git repository, so it cannot give a separate copy. Run git init and make a first commit in it, or work in the project folder.',
-    'refused.empty_repository' => 'This repository has no commit yet, so it cannot give a separate copy. Make a first commit in it, or work in the project folder.',
-    'refused.checkout_not_prepared' => 'Git could not prepare this folder. Try again in a moment.',
-    'refused.folder_connected' => 'This project has this folder already.',
-    'refused.access_given' => 'The server gave this folder already. Unlink it to take the access away.',
-    'refused.not_reconnectable' => 'This folder is where it should be. Reconnect a folder that went missing or changed.',
-    'refused.not_linked' => 'No folder on your computer is linked yet.',
 
     // ----------[ Resource ]----------
 

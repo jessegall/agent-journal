@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Http\Menus;
+
+use App\Engine\Projects\Enums\FolderMode;
+use App\Engine\Records\RecordReference;
+use App\Engine\Records\RecordTypeRegistry;
+use App\Http\Data\PageActionData;
+use App\Http\Menus\Contracts\MenuAddition;
+use App\Http\Menus\Data\MenuData;
+use App\Http\Menus\Data\MenuGroupData;
+use App\Http\Menus\MenuRequest;
+use App\Http\Menus\RecordMenu;
+use Domain\Projects\Enums\ProjectCheckoutStatus;
+use Domain\Projects\Models\ProjectCheckout;
+use Override;
+use PhpOption\Option;
+
+/**
+ * Adds the other folder choice to the menu of an agent's folder that could not be prepared.
+ */
+final readonly class ProjectCheckoutMenuAddition implements MenuAddition
+{
+    public function __construct(private RecordTypeRegistry $recordTypes) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function menuKey(): string
+    {
+        return RecordMenu::KEY;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function addTo(MenuData $menu, MenuRequest $request): MenuData
+    {
+        $record = RecordReference::findInText($request->subject)->filter($this->isCheckout(...));
+
+        foreach ($record->flatMap(self::failedCheckoutOf(...)) as $checkout) {
+            $href = route('projects.checkouts.switch', $checkout->id);
+            $action = PageActionData::post(self::switchLabelOf($checkout->mode->opposite()), $href);
+
+            return $menu->withGroup(MenuGroupData::ofActions('checkout', [$action]));
+        }
+
+        return $menu;
+    }
+
+    /**
+     * Whether the record is an agent's folder.
+     */
+    private function isCheckout(RecordReference $record): bool
+    {
+        return $this->recordTypes->findClassOf($record->type)->getOrElse('') === ProjectCheckout::class;
+    }
+
+    /**
+     * The checkout, when it could not be prepared.
+     *
+     * @return Option<ProjectCheckout>
+     */
+    private static function failedCheckoutOf(RecordReference $record): Option
+    {
+        return ProjectCheckout::query()->whereKey($record->id)->withStatus(ProjectCheckoutStatus::Failed)->option();
+    }
+
+    /**
+     * What the action says for the choice it gives.
+     */
+    private static function switchLabelOf(FolderMode $mode): string
+    {
+        return match ($mode) {
+            FolderMode::ProjectFolder => __('projects.checkout_menu.use_project_folder'),
+            FolderMode::SeparateCopy => __('projects.checkout_menu.use_separate_copy'),
+        };
+    }
+}
