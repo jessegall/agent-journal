@@ -36,6 +36,11 @@ use Spatie\LaravelData\Optional;
 final class BackUpProjectStorage extends StorageJob
 {
     /**
+     * How far a backup came once it is written and its restore is tested.
+     */
+    public const int TESTING_PROGRESS = 2;
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

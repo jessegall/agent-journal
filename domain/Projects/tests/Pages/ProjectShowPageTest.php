@@ -11,6 +11,7 @@ use App\Http\Actions\ReaderActionAddress;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Actors\Data\UpdateActorData;
 use Domain\Projects\Commands\ConfirmProjectCheckout\ConfirmProjectCheckoutCommand;
+use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
@@ -18,8 +19,10 @@ use Domain\Projects\Data\ConfirmProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateStorageLockData;
+use Domain\Projects\Enums\BackupDisk;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Http\Pages\ProjectShowPage;
+use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\ProjectsApi;
@@ -97,6 +100,37 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.state.label', ProjectLinkStatus::Waiting->label()));
+    }
+
+    public function test_the_files_show_the_last_backup_with_restore_and_the_project_offers_back_up(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $backup = $this->writtenBackup($project, $this->fakeSecrets());
+        $note = __('projects.reader.backup_not_tested').' '.BackupDisk::Other->label();
+
+        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.sections.0.lines', fn (Collection $lines): bool => $lines->contains(static fn (array $line): bool => $line['note'] === $note
+                && $line['action']['label'] === __('projects.actions.restore')
+                && $line['action']['confirm'] === __('projects.actions.restore_question')
+                && str_contains($line['action']['href'], $backup->id)))
+            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->flatten()->contains(__('projects.actions.back_up'))));
+    }
+
+    public function test_a_backup_being_made_shows_how_far_it_came(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+
+        Bus::fake([BackUpProjectStorage::class]);
+
+        $this->dispatch(new CreateProjectBackupCommand($project->id));
+
+        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.sections.0.lines', fn (Collection $lines): bool => $lines->contains(static fn (array $line): bool => $line['text'] === __('projects.reader.backup_running')
+                && $line['note'] === __('projects.reader.backup_writing'))));
     }
 
     public function test_the_agents_working_here_show_their_folder_and_whether_they_write_and_review_reads_their_changes(): void

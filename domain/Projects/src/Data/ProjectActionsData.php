@@ -12,15 +12,18 @@ use App\Http\Data\RecordActionsData;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
 use Domain\Projects\Commands\CancelProjectLink\CancelProjectLinkCommand;
 use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
+use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\KeepProjectLinkFiles\KeepProjectLinkFilesCommand;
 use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
+use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
 use Domain\Projects\Commands\UnlinkProjectStorage\UnlinkProjectStorageCommand;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;
 
@@ -52,6 +55,10 @@ final class ProjectActionsData extends RecordActionsData
             ->withForm(__('projects.actions.link'), $link);
 
         $actions = self::withStorageActionsOf($project, $actions);
+
+        if ($project->folderLocation()->isDefined()) {
+            $actions = $actions->withAction(self::backUpActionOf($project));
+        }
 
         return $actions->withDelete(DeleteProjectCommand::class, $project->id, __('projects.actions.delete_question'), __('projects.actions.deleted'));
     }
@@ -117,6 +124,31 @@ final class ProjectActionsData extends RecordActionsData
         ];
 
         return PageActionData::ofCommand($label, UnlinkProjectStorageCommand::class, $project->id, $values)->withConfirm(__('projects.actions.unlink_question'));
+    }
+
+    /**
+     * Backing up the project's files.
+     */
+    private static function backUpActionOf(Project $project): PageActionData
+    {
+        return PageActionData::ofCommand(__('projects.actions.back_up'), CreateProjectBackupCommand::class, $project->id, [
+            'notice' => __('projects.actions.backing_up'),
+        ]);
+    }
+
+    /**
+     * Restore on the backup's line, once its question is confirmed: it restores beside the current files.
+     */
+    public static function restoreActionOf(ProjectBackup $backup): PageActionData
+    {
+        $values = [
+            'backup' => $backup->id,
+            'notice' => __('projects.actions.restoring'),
+        ];
+
+        $restore = PageActionData::ofCommand(__('projects.actions.restore'), RestoreProjectBackupCommand::class, $backup->project_id, $values);
+
+        return $restore->withConfirm(__('projects.actions.restore_question'));
     }
 
     /**

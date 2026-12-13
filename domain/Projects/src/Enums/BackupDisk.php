@@ -12,4 +12,16 @@ enum BackupDisk: string
     case Other = 'other';
     case Same = 'same';
     case Unknown = 'unknown';
+
+    /**
+     * What the page says about where the backup lies, with the warning a backup on the same disk needs.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Other => __('projects.backup_disk.label.other'),
+            self::Same => __('projects.backup_disk.label.same'),
+            self::Unknown => __('projects.backup_disk.label.unknown'),
+        };
+    }
 }

@@ -976,6 +976,28 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
+     * The newest backup that was written.
+     *
+     * @return HasOne<ProjectBackup, $this>
+     */
+    public function lastBackup(): HasOne
+    {
+        return $this->hasOne(ProjectBackup::class, 'project_id')->whereNotNull('location')->orderByDesc('id');
+    }
+
+    /**
+     * The backup that is being made now.
+     *
+     * @return HasOne<StorageOperation, $this>
+     */
+    public function runningBackup(): HasOne
+    {
+        return $this->hasOne(StorageOperation::class, 'project_id')
+            ->where('type', StorageOperationType::Backup)
+            ->where('status', StorageOperationStatus::Running);
+    }
+
+    /**
      * The backups the operation restores.
      *
      * @return HasMany<ProjectBackup, $this>

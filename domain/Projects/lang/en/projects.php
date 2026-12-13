@@ -86,6 +86,70 @@ return [
     'refused.not_reconnectable' => 'This folder is where it should be. Reconnect a folder that went missing or changed.',
     'refused.not_linked' => 'No folder on your computer is linked yet.',
 
+    // ----------[ Actions ]----------
+
+    'actions.back_up' => 'Back up',
+    'actions.backing_up' => 'Backing up the files. Agents wait until it is done.',
+    'actions.restore' => 'Restore',
+    'actions.restore_question' => 'Restore this backup? It is restored beside the current files, which stay as they are.',
+    'actions.restoring' => 'Restoring the backup beside the current files.',
+    'actions.delete_question' => 'Delete this project? Its folder on your machine stays.',
+    'actions.deleted' => 'Project deleted.',
+    'actions.label' => 'New project',
+    'actions.link' => 'Link a folder on your computer',
+    'actions.link_submit' => 'Make the link line',
+    'actions.check_files' => 'Check files',
+    'actions.checking_files' => 'Checking the files.',
+    'actions.make_place' => 'Make a place for its files',
+    'actions.making_place' => 'Making a place for the files.',
+    'actions.confirm_folder' => 'Confirm',
+    'actions.cancel_folder' => 'Cancel',
+    'actions.folder_confirmed' => 'The folder is linked.',
+    'actions.folder_cancelled' => 'The folder was not linked.',
+    'actions.connect' => 'Connect a folder',
+    'actions.connect_submit' => 'Connect',
+    'actions.folder_label' => 'Folder on the server',
+    'actions.folder_placeholder' => '/srv/projects/atlas',
+    'actions.cancel_access' => 'Cancel the folder request',
+    'actions.access_cancelled' => 'The folder request is cancelled.',
+    'actions.reconnect' => 'Reconnect',
+    'actions.reconnect_submit' => 'Reconnect',
+    'actions.keep_files' => 'Keep files on this computer',
+    'actions.files_kept' => 'The files stay on your computer.',
+    'actions.folder_connected' => 'The folder is connected. It is checked before agents use it.',
+    'actions.folder_reconnected' => 'The folder is reconnected. It is checked before agents use it.',
+    'actions.unlink' => 'Unlink :folder',
+    'actions.unlink_question' => 'Unlink this folder? Your files stay where they are; agents stop using it.',
+    'actions.unlinking' => 'The folder is being unlinked. Your files stay where they are.',
+
+    // ----------[ Reader ]----------
+
+    'reader.last_backup' => 'Last backup :time',
+    'reader.backup_tested' => 'Tested.',
+    'reader.backup_not_tested' => 'Not tested yet.',
+    'reader.backup_running' => 'Backing up',
+    'reader.backup_writing' => 'Writing the backup.',
+    'reader.backup_testing' => 'Testing that the backup can be restored.',
+    'reader.files' => 'Files',
+    'reader.storage_note' => ':machine · :status · :space',
+    'reader.space' => ':free free of :total',
+    'reader.space_unknown' => 'free space unknown',
+    'reader.reported_machine' => 'Computer',
+    'reader.reported_folder' => 'Reported folder',
+    'reader.reported_journal' => 'Journal',
+    'reader.on_server' => 'On this server',
+    'reader.on_machine' => 'On :machine',
+    'reader.run_on_server' => 'Run this on the server',
+    'reader.agents' => 'Agents',
+    'reader.kept_on_machine' => 'The files stay on :machine. Agents work on them through a program in your terminal there.',
+    'reader.server_needs_files' => 'An agent on the server cannot reach this folder. It needs a repository it can reach, or files you send.',
+
+    // ----------[ Backup Disk ]----------
+
+    'backup_disk.label.other' => 'It lies on another disk.',
+    'backup_disk.label.same' => 'It lies on the same disk, so it does not help when that disk breaks.',
+    'backup_disk.label.unknown' => 'Its disk is not known.',
+
     // ----------[ Mcp ]----------
 
     'mcp.tools.backups_restore.description' => 'Restore a backup of a project into a new volume beside its current files, for you to look at. The current files stay as they are, and the restore is made after the call.',
@@ -122,37 +186,6 @@ return [
 
     'card.from_project.badge' => 'Project',
     'card.from_project.label' => 'Project :number',
-
-    // ----------[ Actions ]----------
-
-    'actions.delete_question' => 'Delete this project? Its folder on your machine stays.',
-    'actions.deleted' => 'Project deleted.',
-    'actions.label' => 'New project',
-    'actions.link' => 'Link a folder on your computer',
-    'actions.link_submit' => 'Make the link line',
-    'actions.check_files' => 'Check files',
-    'actions.checking_files' => 'Checking the files.',
-    'actions.make_place' => 'Make a place for its files',
-    'actions.making_place' => 'Making a place for the files.',
-    'actions.confirm_folder' => 'Confirm',
-    'actions.cancel_folder' => 'Cancel',
-    'actions.folder_confirmed' => 'The folder is linked.',
-    'actions.folder_cancelled' => 'The folder was not linked.',
-    'actions.connect' => 'Connect a folder',
-    'actions.connect_submit' => 'Connect',
-    'actions.folder_label' => 'Folder on the server',
-    'actions.folder_placeholder' => '/srv/projects/atlas',
-    'actions.cancel_access' => 'Cancel the folder request',
-    'actions.access_cancelled' => 'The folder request is cancelled.',
-    'actions.reconnect' => 'Reconnect',
-    'actions.reconnect_submit' => 'Reconnect',
-    'actions.keep_files' => 'Keep files on this computer',
-    'actions.files_kept' => 'The files stay on your computer.',
-    'actions.folder_connected' => 'The folder is connected. It is checked before agents use it.',
-    'actions.folder_reconnected' => 'The folder is reconnected. It is checked before agents use it.',
-    'actions.unlink' => 'Unlink :folder',
-    'actions.unlink_question' => 'Unlink this folder? Your files stay where they are; agents stop using it.',
-    'actions.unlinking' => 'The folder is being unlinked. Your files stay where they are.',
 
     // ----------[ Controllers ]----------
 
@@ -268,22 +301,6 @@ return [
 
     'volume_fault.label.not_recorded' => 'No project uses it',
     'volume_fault.label.other_labels' => 'Not the volume its project was given',
-
-    // ----------[ Reader ]----------
-
-    'reader.files' => 'Files',
-    'reader.storage_note' => ':machine · :status · :space',
-    'reader.space' => ':free free of :total',
-    'reader.space_unknown' => 'free space unknown',
-    'reader.reported_machine' => 'Computer',
-    'reader.reported_folder' => 'Reported folder',
-    'reader.reported_journal' => 'Journal',
-    'reader.on_server' => 'On this server',
-    'reader.on_machine' => 'On :machine',
-    'reader.run_on_server' => 'Run this on the server',
-    'reader.agents' => 'Agents',
-    'reader.kept_on_machine' => 'The files stay on :machine. Agents work on them through a program in your terminal there.',
-    'reader.server_needs_files' => 'An agent on the server cannot reach this folder. It needs a repository it can reach, or files you send.',
 
     // ----------[ Unknown Volume ]----------
 

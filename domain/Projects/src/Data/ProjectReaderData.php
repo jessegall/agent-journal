@@ -7,9 +7,12 @@ namespace Domain\Projects\Data;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use Domain\Projects\Enums\ProjectLinkStatus;
+use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;
+use Domain\Projects\Models\StorageOperation;
 use Illuminate\Support\Number;
 use PhpOption\Option;
 
@@ -71,7 +74,67 @@ final class ProjectReaderData extends RecordReaderData
         $link = $project->findLink();
         $lines = $storages->map(static fn (ProjectStorage $storage): ReaderLineData => self::lineOf($storage, $link))->values()->all();
 
-        return $reader->withSection(__('projects.reader.files'), $lines);
+        $backupLines = [
+            ...$project->findRunningBackup()->map(self::runningBackupLineOf(...)),
+            ...$project->findLastBackup()->map(self::lastBackupLineOf(...)),
+        ];
+
+        $allLines = array_values([...$lines, ...$backupLines]);
+
+        return $reader->withSection(__('projects.reader.files'), $allLines);
+    }
+
+    /**
+     * Whether a restore of the backup was tested, or why not.
+     */
+    private static function restoreTestOf(ProjectBackup $backup): string
+    {
+        if ($backup->is_restore_tested) {
+            return __('projects.reader.backup_tested');
+        }
+
+        return $backup->restore_fault->getOrElse(__('projects.reader.backup_not_tested'));
+    }
+
+    /**
+     * The backup being made, with how far it came.
+     */
+    private static function runningBackupLineOf(StorageOperation $operation): ReaderLineData
+    {
+        return ReaderLineData::from([
+            'text' => __('projects.reader.backup_running'),
+            'note' => self::backupProgressOf($operation),
+        ]);
+    }
+
+    /**
+     * What the backup waits for, or whether it is being written or tested.
+     */
+    private static function backupProgressOf(StorageOperation $operation): string
+    {
+        if ($operation->outcome !== '') {
+            return $operation->outcome;
+        }
+
+        if ($operation->progress >= BackUpProjectStorage::TESTING_PROGRESS) {
+            return __('projects.reader.backup_testing');
+        }
+
+        return __('projects.reader.backup_writing');
+    }
+
+    /**
+     * When the newest backup was made, whether a restore of it was tested and where it lies, with Restore.
+     */
+    private static function lastBackupLineOf(ProjectBackup $backup): ReaderLineData
+    {
+        $testedNote = self::restoreTestOf($backup);
+
+        return ReaderLineData::from([
+            'text' => __('projects.reader.last_backup', ['time' => $backup->created_at?->ago()]),
+            'note' => "{$testedNote} {$backup->disk->label()}",
+            'action' => ProjectActionsData::restoreActionOf($backup),
+        ]);
     }
 
     /**
