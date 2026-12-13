@@ -5,6 +5,7 @@ import { reactive } from "vue";
 import type { NewChatFormData } from "@generated/types/chat";
 
 const posts: Record<string, unknown>[] = [];
+const forms: { errors: Record<string, string> }[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
     useForm: (data: Record<string, unknown>) => {
@@ -16,6 +17,8 @@ vi.mock("@inertiajs/vue3", () => ({
                 post: () => posts.push(change({ ...form })),
             }),
         });
+
+        forms.push(form);
 
         return form;
     },
@@ -52,7 +55,10 @@ function page() {
     return shallowMount(New, { props: { title: "New chat", form }, global: { renderStubDefaultSlot: true } });
 }
 
-beforeEach(() => posts.splice(0));
+beforeEach(() => {
+    posts.splice(0);
+    forms.splice(0);
+});
 
 it("starts the chat on the profile it offers first", async () => {
     await page().get("form").trigger("submit");
@@ -76,4 +82,20 @@ it("starts a chat without a profile", async () => {
     await view.get("form").trigger("submit");
 
     expect(posts[0]).toMatchObject({ profile: "" });
+});
+
+it("shows a refusal under the form, and nothing after a good try", async () => {
+    const view = page();
+
+    expect(view.find("[data-new-chat-refusal]").exists()).toBe(false);
+
+    forms[0].errors = { account: "Choose an account." };
+    await view.vm.$nextTick();
+
+    expect(view.get("[data-new-chat-refusal]").text()).toContain("Choose an account.");
+
+    forms[0].errors = {};
+    await view.vm.$nextTick();
+
+    expect(view.find("[data-new-chat-refusal]").exists()).toBe(false);
 });

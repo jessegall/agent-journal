@@ -106,9 +106,13 @@ describe("ListPageLayout", () => {
             },
             views: [{ label: "Agents", href: "/agents", isCurrent: true }],
             filters: [{ label: "Mine", href: "/agents?filter=mine", isCurrent: false }],
+            dialogs: [{ name: "agent", component: { owner: null, path: "components/feedback/EmptyState" } }],
             ...notices,
         });
-        const view = mount(ListPage, { attachTo: document.body, props });
+        const view = mount(ListPage, {
+            attachTo: document.body,
+            props: { ...props, pageProps: { title: "A new agent" } },
+        });
 
         const drawn = view.findAll("[data-list-page-row]");
         expect(drawn.map((row) => row.attributes("href"))).toEqual(["/agents/first", "/agents/second"]);
@@ -117,8 +121,10 @@ describe("ListPageLayout", () => {
         expect(view.find("[data-reader-start]").exists()).toBe(true);
 
         await view.get("[data-page-primary-options] button").trigger("click");
-        // The layout holds no form named agent, so it hands the action to the page.
-        expect(view.emitted<[{ dialog: string }]>("dialog")?.[0]?.[0].dialog).toBe("agent");
+        // The frame holds no form named agent, but declares a dialog of that name.
+        await vi.dynamicImportSettled();
+        await flushPromises();
+        expect(view.text()).toContain("A new agent");
         expect(view.find("[data-page-menu]").exists()).toBe(true);
         expect(view.find("[data-page-primary-options]").exists()).toBe(true);
         expect(view.get("[data-page-views] [aria-current='page']").text()).toBe("Agents");
@@ -280,6 +286,7 @@ describe("ListPageLayout", () => {
             submit: "Create note",
             cancel: "Cancel",
             url: "/notes",
+            draftUrl: null,
         };
         const props = listPageLayout({
             title: "Notes",
@@ -294,7 +301,6 @@ describe("ListPageLayout", () => {
         await view.get("[data-page-primary] button, [data-page-primary]").trigger("click");
 
         expect(document.body.querySelector("[data-creation-form]")).not.toBeNull();
-        expect(view.emitted("dialog")).toBeUndefined();
 
         const cancel = [...document.body.querySelectorAll("button")].find(
             (button) => button.textContent?.trim() === "Cancel",

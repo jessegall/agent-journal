@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
@@ -34,7 +35,6 @@ use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Resources\UploadResource;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Pagination\Paginator;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -134,13 +134,23 @@ final readonly class InboxesApi implements DomainApi
      */
     public function uploadPaginator(Actor $member, int $size, string $words): LengthAwarePaginator
     {
-        $inboxes = Inbox::query()->withMember($member)->get();
-        $uploads = $inboxes->flatMap(static fn (Inbox $inbox): Collection => $inbox->getUploadsNamed($words));
-        $newestFirst = $uploads->sortByDesc('created_at')->values();
-        $page = Paginator::resolveCurrentPage();
-        $pageItems = $newestFirst->forPage($page, $size)->values();
+        $inboxes = Inbox::query()->withMember($member);
 
-        return new LengthAwarePaginator($pageItems, $newestFirst->count(), $size, $page);
+        return Upload::queryUnder($inboxes)->containingWords($words)->latest()->latest('id')->paginate($size);
+    }
+
+    /**
+     * The last messages of the inbox the reader wrote or has read, the oldest first: those after the time, or of the whole
+     * inbox without one.
+     *
+     * @param  Option<CarbonInterface>  $since
+     * @return Collection<int, Message>
+     */
+    public function lastReadMessages(string $inboxId, Actor $reader, Option $since, int $limit): Collection
+    {
+        $inbox = Inbox::query()->findOrFail($inboxId);
+
+        return $inbox->getMessagesReadBy($reader, $since, $limit)->reverse()->values();
     }
 
     /**

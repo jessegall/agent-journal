@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Reminders\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
@@ -26,9 +28,7 @@ use Domain\Reminders\Events\ReminderDeleted;
 use Domain\Reminders\Events\ReminderUpdated;
 use Domain\Reminders\Exceptions\ReminderRefused;
 use Domain\Reminders\Resources\ReminderResource;
-use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -53,8 +53,9 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('reminders')]
-final class Reminder extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
+final class Reminder extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
 {
+    use MatchesNumber;
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'title';
@@ -162,17 +163,6 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * Orders the reminders by number, newest first.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function newestNumberFirst(Builder $query): void
-    {
-        $query->orderByDesc('number');
-    }
 
     /**
      * The reminder's actions: deleting it.

@@ -9,6 +9,8 @@ use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
+use App\Http\Data\PageComponentData;
+use App\Http\Data\PageDialogData;
 use Domain\Core\Agents\Data\Builders\AddAccountDialogDataBuilder;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -27,6 +29,8 @@ final class AddAccountDialogData extends JournalData
      * The name of the dialog the Add account action opens.
      */
     private const string DIALOG = 'accounts.add';
+
+    private const string COMPONENT = 'components/addAccount/AddAccountDialog';
 
     /**
      * @param  list<AccountProviderChoiceData>  $providers
@@ -67,6 +71,16 @@ final class AddAccountDialogData extends JournalData
         $add = PageActionData::dialog('Add account', self::DIALOG);
 
         return PageActionSetData::withPrimary($add);
+    }
+
+    /**
+     * The dialog as a page names it: what its action opens, and the component that draws it.
+     */
+    public static function pageDialog(): PageDialogData
+    {
+        $component = PageComponentData::ofPage(self::class, self::COMPONENT);
+
+        return PageDialogData::from(['name' => self::DIALOG, 'component' => $component]);
     }
 
     /**

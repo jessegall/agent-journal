@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import CenteredState from "@components/layout/CenteredState.vue";
 import { useForm } from "@inertiajs/vue3";
 import Button from "@components/button/Button.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
-import FieldError from "@components/form/FieldError.vue";
+import FieldNote from "@components/form/FieldNote.vue";
 import ChatComposer from "../form/ChatComposer.vue";
 import type { ScriptChatStartData } from "@generated/types/chat";
 
@@ -21,7 +22,7 @@ function send(): void {
 
 <template>
     <div class="flex min-h-0 flex-1 flex-col gap-2 px-3 pb-3.5" data-script-chat-start>
-        <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-3">
+        <CenteredState>
             <EmptyState
                 density="panel"
                 :icon="start.notice.icon"
@@ -31,10 +32,10 @@ function send(): void {
             <template v-if="!start.hasAccount">
                 <Button variant="bordered" :href="start.addAccountHref">{{ start.addAccountLabel }}</Button>
             </template>
-        </div>
+        </CenteredState>
         <template v-if="start.hasAccount">
             <template v-if="form.errors.body">
-                <FieldError>{{ form.errors.body }}</FieldError>
+                <FieldNote tone="error">{{ form.errors.body }}</FieldNote>
             </template>
             <ChatComposer
                 v-model="form.body"

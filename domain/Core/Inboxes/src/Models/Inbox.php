@@ -14,6 +14,7 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\InboxActionsData;
 use Domain\Core\Inboxes\Data\InboxListItemData;
@@ -222,16 +223,6 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
         return $this->members->pluck('actor_id')->values()->all();
     }
 
-    /**
-     * The number the inbox's next message takes.
-     */
-    public function nextMessageNumber(): int
-    {
-        $newest = $this->firstNewestMessage()->map(static fn (Message $message): int => $message->number);
-
-        return $newest->getOrElse(0) + 1;
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -318,6 +309,18 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
+     * The newest messages the actor wrote or has read, at most the limit: those after the time, or of the whole inbox
+     * without one.
+     *
+     * @param  Option<CarbonInterface>  $since
+     * @return HasMany<Message, $this>
+     */
+    public function messagesReadBy(Actor $reader, Option $since, int $limit): HasMany
+    {
+        return $this->newestMessages()->readBy($reader)->writtenSince($since)->limit($limit);
+    }
+
+    /**
      * The messages another actor wrote that the actor has not read, the oldest first.
      *
      * @return HasMany<Message, $this>
@@ -357,16 +360,6 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     public function uploadsOfMessages(array $messageIds): HasMany
     {
         return $this->uploads()->ofMessages($messageIds);
-    }
-
-    /**
-     * The files given in the inbox whose name holds the words.
-     *
-     * @return HasMany<Upload, $this>
-     */
-    public function uploadsNamed(string $words): HasMany
-    {
-        return $this->uploads()->containingWords($words);
     }
 
     // ----------[ Asserts ]----------

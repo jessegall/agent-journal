@@ -2,7 +2,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 import unread from './unread'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/notifications'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -17,7 +17,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/notifications'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -26,7 +26,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/notifications'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -36,7 +36,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/notifications'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -46,7 +46,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/notifications/{notification}'
 */
 export const show = (args: { notification: string | number } | [notification: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -61,7 +61,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/notifications/{notification}'
 */
 show.url = (args: { notification: string | number } | [notification: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -88,7 +88,7 @@ show.url = (args: { notification: string | number } | [notification: string | nu
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/notifications/{notification}'
 */
 show.get = (args: { notification: string | number } | [notification: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -98,7 +98,7 @@ show.get = (args: { notification: string | number } | [notification: string | nu
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @see Http/Controllers/RenderPageController.php:24
+* @see app/Http/Controllers/RenderPageController.php:24
 * @route '/notifications/{notification}'
 */
 show.head = (args: { notification: string | number } | [notification: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({

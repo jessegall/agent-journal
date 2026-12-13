@@ -18,9 +18,19 @@ final class CreateLinkToolTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        JournalServer::tool(CreateLinkTool::class, ['source' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA', 'target' => 'plan:01JBBBBBBBBBBBBBBBBBBBBBBB'])
+        JournalServer::tool(CreateLinkTool::class, [
+            'source' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
+            'target' => 'plan:01JBBBBBBBBBBBBBBBBBBBBBBB',
+        ])
             ->assertHasNoErrors();
+
         $this->assertDatabaseCount('record_links', 1);
+
+        JournalServer::tool(CreateLinkTool::class, [
+            'source' => 'task:9999999',
+            'target' => 'plan:01JBBBBBBBBBBBBBBBBBBBBBBB',
+        ])
+            ->assertHasErrors();
 
         $link = $this->dispatch(new CreateLinkCommand('task:01JCCCCCCCCCCCCCCCCCCCCCCC', 'plan:01JBBBBBBBBBBBBBBBBBBBBBBB'));
         JournalServer::tool(DeleteLinkTool::class, ['link' => $link->id])->assertHasNoErrors();

@@ -70,6 +70,7 @@ const form: CreationFormData = {
     submit: "Create note",
     cancel: "Cancel",
     url: "/notes",
+    draftUrl: "/drafts",
 };
 
 afterEach(() => {
@@ -144,6 +145,7 @@ describe("CreationDialog", () => {
         buttonLabelled("Draft").click();
         await flushPromises();
 
+        expect(draftPosts[0]?.url).toBe("/drafts");
         expect(draftPosts[0]?.data).toEqual({
             dialog: "notes.create",
             sentence: "Fix the socket by Friday",
@@ -166,6 +168,16 @@ describe("CreationDialog", () => {
         await flushPromises();
 
         expect(posts).toEqual([{ url: "/notes", sent: { title: "Fix the socket", brief: "" } }]);
+    });
+
+    it("offers no draft when the form names no address for one", () => {
+        mount(CreationDialog, {
+            attachTo: document.body,
+            props: { form: { ...form, draftUrl: null }, isDrafted: true, draft: null },
+        });
+
+        expect(document.body.querySelector("[data-creation-draft]")).toBeNull();
+        expect(document.body.querySelector("[data-creation-form]")).not.toBeNull();
     });
 
     it("offers the options of what the parent field has chosen, and gives way when they change", async () => {

@@ -8,9 +8,14 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\DomainRegistry;
 use App\Http\Data\DialogDraftData;
 use App\Http\Pages\Contracts\DialogDraftProvider;
+use App\Http\Pages\Contracts\DialogDraftReader;
 use App\Http\Pages\Contracts\PageResolver;
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Http\Request;
 use Override;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The signed-in actor's newest draft of a creation dialog, read from the domain that drafts them; none while no domain
@@ -20,24 +25,50 @@ use Override;
  */
 final readonly class DialogDraftResolver implements PageResolver
 {
+    /**
+     * The name of the draft's id in the address of a page.
+     */
+    public const string DRAFT = 'draft';
+
     public function __construct(
         private DomainRegistry $domains,
         private Container $container,
         private CurrentActor $current,
+        private Request $request,
     ) {}
 
     /**
-     * The newest draft, or none.
+     * The draft the page's address names, or none.
      */
     #[Override]
     public function resolve(): DialogDraftData|null
     {
-        foreach ($this->domains->providing(DialogDraftProvider::class) as $domain) {
-            $reader = $this->container->make($domain->dialogDraftReader());
+        $id = $this->request->string(self::DRAFT)->toString();
 
-            return $reader->newestOf($this->current->actor())->getOrElse(null);
+        return $this->reader()
+            ->flatMap(fn (DialogDraftReader $reader): Option => $reader->find($this->current->actor(), $id))
+            ->getOrElse(null);
+    }
+
+    /**
+     * The address a form is drafted at; null when no domain drafts.
+     */
+    public function address(): string|null
+    {
+        return $this->reader()->map(static fn (DialogDraftReader $reader): string => $reader->address())->getOrElse(null);
+    }
+
+    /**
+     * What reads the drafts; none when no domain drafts.
+     *
+     * @return Option<DialogDraftReader>
+     */
+    private function reader(): Option
+    {
+        foreach ($this->domains->providing(DialogDraftProvider::class) as $domain) {
+            return new Some($this->container->make($domain->dialogDraftReader()));
         }
 
-        return null;
+        return None::create();
     }
 }

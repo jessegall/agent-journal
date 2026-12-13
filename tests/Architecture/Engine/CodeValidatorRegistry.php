@@ -74,6 +74,7 @@ use Tests\Architecture\Validators\CodeStyle\SingleUseIfConditionScan;
 use Tests\Architecture\Validators\CodeStyle\SourceShapedValueScan;
 use Tests\Architecture\Validators\CodeStyle\StandaloneAttributeValidator;
 use Tests\Architecture\Validators\CodeStyle\StandaloneTernaryValidator;
+use Tests\Architecture\Validators\CodeStyle\StatementSpacingValidator;
 use Tests\Architecture\Validators\CodeStyle\StringLiteralScan;
 use Tests\Architecture\Validators\CodeStyle\SwallowedFailureScan;
 use Tests\Architecture\Validators\CodeStyle\TernaryReturnValidator;
@@ -145,6 +146,7 @@ use Tests\Architecture\Validators\Frontend\PageChangeListenerValidator;
 use Tests\Architecture\Validators\Frontend\PagePollValidator;
 use Tests\Architecture\Validators\Frontend\PageTabsValidator;
 use Tests\Architecture\Validators\Frontend\SharedMarkupValidator;
+use Tests\Architecture\Validators\Frontend\TemplateDepthValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeAgentDaemonSubnetValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeCredentialValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeEnvironmentValidator;
@@ -379,6 +381,7 @@ final class CodeValidatorRegistry
         CollectionArrayScan::class,
         ServiceNamesValidator::class,
         SharedMarkupValidator::class,
+        TemplateDepthValidator::class,
         ScriptShapeValidator::class,
         ShellScriptValidator::class,
         SourceShapedValueScan::class,
@@ -426,6 +429,7 @@ final class CodeValidatorRegistry
         CollectionValuesValidator::class,
         FindAttributeValidator::class,
         InlineLocalValidator::class,
+        StatementSpacingValidator::class,
         YieldSpacingValidator::class,
         ReturnedCallLayoutValidator::class,
         StandaloneTernaryValidator::class,

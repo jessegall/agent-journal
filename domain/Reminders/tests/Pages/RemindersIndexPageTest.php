@@ -22,7 +22,7 @@ final class RemindersIndexPageTest extends EngineTestCase
         $newest = $this->reminder();
 
         $this->get('/reminders')->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('reminders/Index')
+            ->component('list/Index')
             ->where('frame.title', 'Reminders')
             ->has('results.items', 2)
             ->where('results.items.0.key', $newest->id));

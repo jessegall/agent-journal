@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
 import { overlayTarget } from "@shared/overlayLayer";
+import { useShortcuts } from "@shared/shortcuts";
 
 const props = withDefaults(
     defineProps<{
         open: boolean;
-        position?: "top-64" | "top-72" | "top-180" | "pane";
+        position?: "top-64" | "top-72" | "top-180" | "bottom" | "pane";
         initialFocus?: string;
         returnFocus?: HTMLElement;
         mobileSheet?: boolean;
@@ -27,6 +28,12 @@ defineSlots<{ default: () => unknown }>();
 const FOCUSABLE =
     'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 const FIELD = "input:not([disabled]), select:not([disabled]), textarea:not([disabled])";
+
+useShortcuts(
+    "Anywhere",
+    [{ keys: ["Esc"], does: "Close a dialog, menu or list and return to where you were" }],
+    () => props.open,
+);
 
 const content = useTemplateRef<HTMLElement>("overlay");
 let opener: HTMLElement | null = null;
@@ -116,6 +123,7 @@ onBeforeUnmount(() => {
                         'top-64': 'fixed z-(--z-dialog) items-start [&>[aria-modal]]:mt-16',
                         'top-72': 'fixed z-(--z-dialog) items-start [&>[aria-modal]]:mt-18',
                         'top-180': 'fixed z-(--z-dialog) items-start [&>[aria-modal]]:mt-[min(180px,30vh)]',
+                        bottom: 'fixed z-(--z-dialog) items-end',
                         pane: 'absolute z-5 items-center',
                     }[position],
                     { 'max-[759px]:items-end max-[759px]:[&>[aria-modal]]:mt-0': mobileSheet },

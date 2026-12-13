@@ -12,6 +12,7 @@ import DriverIcon from "@components/icon/DriverIcon.vue";
 import CenteredState from "@components/layout/CenteredState.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
+import OutcomeNotice from "../feedback/OutcomeNotice.vue";
 import { code as loginCodeRoute } from "@generated/routes/accounts/logins";
 import type { AddAccountDialogData, AgentsIndexPage } from "@generated/types/agents";
 
@@ -124,14 +125,11 @@ watch(isConnected, (connected) => {
     <div class="flex flex-col" data-add-account>
         <div class="flex min-h-[420px] flex-1 flex-col gap-4 px-4 py-3.5">
             <template v-if="isConnected">
-                <CenteredState role="status">
-                    <OutcomeMark tone="success" data-mark="done">✓</OutcomeMark>
-                    <h4 class="mt-1 font-semibold text-card text-text">{{ dialog.connectedTitle }}</h4>
-                    <OutcomeText>
-                        <b class="font-medium [overflow-wrap:anywhere] text-text">{{ connectedLabel }}</b> ·
-                        {{ chosen?.mark.label }}
-                    </OutcomeText>
-                </CenteredState>
+                <OutcomeNotice role="status" :title="dialog.connectedTitle">
+                    <template #mark><OutcomeMark tone="success" data-mark="done">✓</OutcomeMark></template>
+                    <b class="font-medium [overflow-wrap:anywhere] text-text">{{ connectedLabel }}</b> ·
+                    {{ chosen?.mark.label }}
+                </OutcomeNotice>
             </template>
             <template v-else>
                 <SwitchCase :value="step">
@@ -187,17 +185,16 @@ watch(isConnected, (connected) => {
                                 </form>
                             </template>
                             <template v-else-if="login === undefined || login.status === 'starting'">
-                                <CenteredState role="status">
+                                <CenteredState class="text-center" role="status">
                                     <Spinner size="lg" class="text-brand" />
                                     <OutcomeText>{{ dialog.startingText }}</OutcomeText>
                                 </CenteredState>
                             </template>
                             <template v-else-if="login.status === 'failed'">
-                                <CenteredState role="alert">
-                                    <OutcomeMark tone="danger">!</OutcomeMark>
-                                    <h4 class="mt-1 font-semibold text-card text-text">{{ dialog.failedTitle }}</h4>
-                                    <OutcomeText>{{ login.failure }}</OutcomeText>
-                                </CenteredState>
+                                <OutcomeNotice role="alert" :title="dialog.failedTitle">
+                                    <template #mark><OutcomeMark tone="danger">!</OutcomeMark></template>
+                                    {{ login.failure }}
+                                </OutcomeNotice>
                             </template>
                             <template v-else>
                                 <div class="flex flex-1 flex-col gap-3" data-account-login>

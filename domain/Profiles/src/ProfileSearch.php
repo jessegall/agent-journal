@@ -4,27 +4,33 @@ declare(strict_types=1);
 
 namespace Domain\Profiles;
 
-use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Search\RecordSearch;
 use App\Engine\Search\SearchHit;
 use Domain\Profiles\Models\Profile;
+use Illuminate\Database\Eloquent\Model;
 use Override;
 
 /**
  * Finds the profile records whose name holds the words.
+ *
+ * @extends RecordSearch<Profile>
  */
-final readonly class ProfileSearch implements SearchProvider
+final readonly class ProfileSearch extends RecordSearch
 {
     #[Override]
-    public function search(string $words, int $limit): array
+    protected function matching(string $words): ModelQuery
     {
-        return Profile::query()->offered()->containingWords($words)->limit($limit)->get()->map(self::hitOf(...))->values()->all();
+        return Profile::query()->offered()->containingWords($words);
     }
 
     /**
-     * Makes the search hit for a profile.
+     * @param  Profile  $record
+     * @return SearchHit
      */
-    private static function hitOf(Profile $profile): SearchHit
+    #[Override]
+    protected function hitOf(Model $record): SearchHit
     {
-        return SearchHit::of($profile, 'profiles.show', "#{$profile->number} {$profile->name}");
+        return SearchHit::of($record, 'profiles.show', "#{$record->number} {$record->name}");
     }
 }

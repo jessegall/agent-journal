@@ -35,6 +35,12 @@ function press(key: string): void {
     document.body.querySelector("[data-search-input]")?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
 }
 
+function activeTitles(): string[] {
+    return Array.from(document.body.querySelectorAll('[role="option"][aria-selected="true"]')).map(
+        (option) => option.textContent?.trim() ?? "",
+    );
+}
+
 describe("SearchPalette", () => {
     afterEach(() => {
         mounted?.unmount();
@@ -84,5 +90,53 @@ describe("SearchPalette", () => {
 
         expect(visit).toHaveBeenCalledWith("/note/1");
         expect(reset).toHaveBeenCalled();
+    });
+
+    it("moves the active result with the arrow keys of the search box", async () => {
+        words.value = "sock";
+        results.value = [hit("note:1", "One"), hit("rule:2", "Two"), hit("script:3", "Three")];
+        open();
+        await nextTick();
+
+        expect(activeTitles()).toEqual(["One"]);
+
+        press("ArrowDown");
+        await nextTick();
+        expect(activeTitles()).toEqual(["Two"]);
+
+        press("ArrowUp");
+        await nextTick();
+        press("ArrowUp");
+        await nextTick();
+        expect(activeTitles()).toEqual(["Three"]);
+    });
+
+    it("has no active result and opens nothing on Enter when nothing matches", async () => {
+        words.value = "zzz";
+        open();
+        await nextTick();
+
+        press("Enter");
+        press("ArrowDown");
+        await nextTick();
+
+        expect(document.body.querySelectorAll('[aria-selected="true"]')).toHaveLength(0);
+        expect(visit).not.toHaveBeenCalled();
+    });
+
+    it("starts a new search at its first result", async () => {
+        words.value = "sock";
+        results.value = [hit("note:1", "One"), hit("rule:2", "Two")];
+        open();
+        await nextTick();
+        press("ArrowDown");
+        await nextTick();
+        expect(activeTitles()).toEqual(["Two"]);
+
+        results.value = [hit("script:3", "Three"), hit("script:4", "Four")];
+        await nextTick();
+        await nextTick();
+
+        expect(activeTitles()).toEqual(["Three"]);
     });
 });

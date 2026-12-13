@@ -25,15 +25,6 @@ use Override;
 abstract class ProjectsPageLayout extends ListPageLayout
 {
     /**
-     * The page's Inertia component.
-     */
-    #[Override]
-    final public function component(): string
-    {
-        return 'projects/Index';
-    }
-
-    /**
      * The heading of the projects page.
      */
     #[Override]

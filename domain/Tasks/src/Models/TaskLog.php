@@ -6,6 +6,7 @@ namespace Domain\Tasks\Models;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Domains\NumberAllocator;
 use App\Http\Data\ReaderLineData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Events\TaskLogCreated;
@@ -58,13 +59,11 @@ final class TaskLog extends ChildModel
      */
     public static function create(Task $task, Actor $actor, CreateTaskLogData $data): self
     {
-        $number = (int) $task->logs()->max('number') + 1;
-
         $log = new self();
         $log->fillFromData($data);
         $log->task_id = $task->id;
         $log->actor_id = $actor->getKey();
-        $log->number = $number;
+        $log->number = NumberAllocator::nextAmong($task->logs());
         $log->save();
         $log->raise(new TaskLogCreated($task->id, $log->id));
 

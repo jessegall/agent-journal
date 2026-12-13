@@ -1,27 +1,31 @@
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { hasCommandKey } from "@shared/hasCommandKey";
+import { useShortcuts } from "@shared/shortcuts";
 
 const isHelpOpen = ref(false);
 const isSearchOpen = ref(false);
-const isProblemsOpen = ref(false);
-const canOpenProblems = ref(false);
 
 const FIELD = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
 
 /**
- * Whether the search palette and the keyboard help are open, and whether problems may open. They
+ * Whether the search palette and the keyboard help are open. They
  * are the shell's, so the topbar buttons, the shortcuts and the dialogs share this state; one of them is open at a time.
  */
 export function useShellOverlays() {
-    return { isHelpOpen, isSearchOpen, isProblemsOpen, canOpenProblems };
+    return { isHelpOpen, isSearchOpen };
 }
 
 /**
  * The shortcuts that open them, for the shell to keep while it is mounted: Control or Command with K opens the search
- * palette, a question mark outside a field opens the help, and for the owner Alt, Shift and I outside a field opens or
- * closes problems. A shortcut never opens a second dialog over an open one.
+ * palette and a question mark outside a field opens the help. A shortcut never opens a second dialog over an open one.
+ * Each is declared for the help as it is handled.
  */
 export function useShellShortcuts(): void {
+    useShortcuts("Anywhere", [
+        { keys: ["Ctrl", "K"], does: "Every command, page and record" },
+        { keys: ["?"], does: "Open this help" },
+    ]);
+
     function press(event: KeyboardEvent): void {
         if (hasCommandKey(event) && event.key.toLowerCase() === "k") {
             event.preventDefault();
@@ -35,14 +39,6 @@ export function useShellShortcuts(): void {
 
         const requestsForHelp = event.key === "?" && !hasCommandKey(event);
         const isTypingInField = event.target instanceof Element && event.target.closest(FIELD) !== null;
-        const togglesProblems = event.altKey && event.shiftKey && event.code === "KeyI";
-
-        if (togglesProblems && !isTypingInField && canOpenProblems.value) {
-            event.preventDefault();
-            isProblemsOpen.value = !isProblemsOpen.value;
-
-            return;
-        }
 
         if (requestsForHelp && !isTypingInField) {
             event.preventDefault();

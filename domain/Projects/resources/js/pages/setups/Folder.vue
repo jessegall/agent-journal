@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { router, usePage } from "@inertiajs/vue3";
+import { router } from "@inertiajs/vue3";
 import { computed, ref } from "vue";
 import Button from "@components/button/Button.vue";
 import PathPickerDialog from "@components/dialog/PathPickerDialog.vue";
 import NoteBox from "@components/feedback/NoteBox.vue";
+import FieldNote from "@components/form/FieldNote.vue";
+import { usePageError } from "@shared/usePageError";
 import SetupStepPageLayout from "@layouts/SetupStepPageLayout.vue";
 import type { FolderSetupPage } from "@generated/types/projects";
 
@@ -16,7 +18,6 @@ const props = defineProps<
         Pick<FolderSetupPage, "folderListing" | "folderMatches">
 >();
 
-const page = usePage();
 const isPicking = ref(false);
 const children = ref<Record<string, string[]>>({});
 const loadingPaths = ref<string[]>([]);
@@ -25,8 +26,8 @@ const searchedWords = ref("");
 const matches = computed(() =>
     searchedWords.value === "" || props.folderMatches === undefined ? null : props.folderMatches.folders,
 );
-const connectError = computed(() => (page.props.errors as Record<string, string> | undefined)?.folder ?? null);
-const shownFailure = computed(() => failure.value ?? connectError.value);
+const connectError = usePageError("folder");
+const shownFailure = computed(() => failure.value ?? connectError.value ?? null);
 
 function choose(option: { choice: string }): void {
     if (option.choice === "command") {
@@ -96,7 +97,7 @@ function connect(folder: string): void {
         </template>
         <template v-if="shownFailure !== null">
             <div class="flex flex-col gap-2" data-folder-failure>
-                <NoteBox tone="danger" role="alert">{{ shownFailure }}</NoteBox>
+                <FieldNote tone="error" role="alert">{{ shownFailure }}</FieldNote>
                 <Button variant="bordered" size="sm" class="self-start" data-folder-try-again @click="openPicker">{{
                     tryAgainLabel
                 }}</Button>

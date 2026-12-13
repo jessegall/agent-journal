@@ -44,6 +44,20 @@ abstract class ChildModel extends DomainModel
     }
 
     /**
+     * The children of every root the query holds, in one query, such as the files of all inboxes of an actor.
+     *
+     * @param  ModelQuery<covariant DomainModel>  $roots
+     * @return ModelQuery<static>
+     */
+    public static function queryUnder(ModelQuery $roots): ModelQuery
+    {
+        $child = new static();
+        $foreignKey = $child->root()->getForeignKeyName();
+
+        return $child->newQuery()->whereIn($foreignKey, $roots->select('id'));
+    }
+
+    /**
      * @return mixed
      */
     #[Override]

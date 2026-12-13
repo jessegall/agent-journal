@@ -148,4 +148,54 @@ describe("Menu", () => {
 
         expect(ticked.attributes("aria-checked")).toBe("true");
     });
+
+    it("opens above its button with a header over the items, and builds nothing until it opens when asked", async () => {
+        const view = mount(Menu, {
+            attachTo: document.body,
+            props: { label: "Account", side: "above", keepsMounted: false },
+            slots: { default: () => h(MenuItem, () => "Sign out"), header: () => h("p", { "data-header": "" }, "Sam") },
+        });
+        const button = view.get('button[aria-haspopup="menu"]');
+        button.element.getBoundingClientRect = () => new DOMRect(20, 300, 40, 20);
+        expect(view.find('[role="menu"]').exists()).toBe(false);
+
+        await button.trigger("click");
+        await new Promise((resolve) => setTimeout(resolve));
+
+        const panel = view.get("[data-popover-panel]").element as HTMLElement;
+        expect(panel.querySelector("[data-header]")?.nextElementSibling?.getAttribute("role")).toBe("menu");
+        expect(panel.style.bottom).not.toBe("");
+        expect(panel.style.top).toBe("");
+    });
+
+    it("opens at a point for a right click and gives the focus back to what opened it", async () => {
+        const invoker = document.createElement("button");
+        document.body.append(invoker);
+        const view = mount(Menu, {
+            attachTo: document.body,
+            props: { label: "Actions", external: true },
+            slots: { default: () => h(MenuItem, () => "Start board") },
+        });
+
+        view.vm.openAtPoint(30, 40, invoker);
+        await new Promise((resolve) => setTimeout(resolve));
+
+        expect(view.find('button[aria-haspopup="menu"]').exists()).toBe(false);
+        expect(document.activeElement?.textContent).toBe("Start board");
+
+        await view.get('[role="menu"]').trigger("keydown", { key: "Escape" });
+
+        expect(document.activeElement).toBe(invoker);
+    });
+
+    it("closes when the focus leaves it", async () => {
+        const view = menu();
+        const button = view.get('button[aria-haspopup="menu"]');
+        await button.trigger("click");
+        await new Promise((resolve) => setTimeout(resolve));
+
+        await view.get('[role="menu"]').trigger("focusout", { relatedTarget: document.body });
+
+        expect(button.attributes("aria-expanded")).toBe("false");
+    });
 });

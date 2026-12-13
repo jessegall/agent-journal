@@ -11,7 +11,7 @@ import ChatMarkLine from "../list/ChatMarkLine.vue";
 import ChatMessage from "../list/ChatMessage.vue";
 import ChatPendingMessage from "../list/ChatPendingMessage.vue";
 import RecordCard from "@components/display/RecordCard.vue";
-import FieldError from "@components/form/FieldError.vue";
+import FieldNote from "@components/form/FieldNote.vue";
 import { read as readChat } from "@generated/routes/chats";
 import { reactions as reactToMessage, store as writeChatMessage } from "@generated/routes/chats/messages";
 import type { ChatEntryData, ChatReplyData, ChatShowPage } from "@generated/types/chat";
@@ -281,7 +281,7 @@ watch(newestMessageId, (id) => {
         <!-- The composer and the agent bar under it, with the same small gap between them as below the bar. -->
         <div class="flex flex-col gap-1.5" :class="agentBar ? 'pb-1.5' : 'pb-3.5'" data-chat-footer>
             <template v-if="form.errors.body">
-                <FieldError data-chat-send-refused>{{ form.errors.body }}</FieldError>
+                <FieldNote tone="error" data-chat-send-refused>{{ form.errors.body }}</FieldNote>
             </template>
             <ChatComposer
                 ref="composer"

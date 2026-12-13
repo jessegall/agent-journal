@@ -80,11 +80,18 @@ install_project_command() {
     chmod 700 .journal/journal
 }
 
-# The journal command on the path runs the project command of the nearest linked folder.
+# The journal command on the path runs the project command of the nearest linked folder; another program of that name
+# stays as it is.
 install_journal_command() {
     local bin
     bin=${JOURNAL_BIN_FOLDER:-$HOME/.local/bin}
     mkdir -p "$bin"
+
+    if [ -e "$bin/journal" ] && ! grep -q 'Journal project launcher' "$bin/journal" 2> /dev/null; then
+        printf 'Another program called journal is in %s and was left alone; start a chat here with: sh .journal/journal\n' "$bin"
+        return 0
+    fi
+
     cat > "$bin/journal" <<'JOURNAL_COMMAND'
 {!! $journalCommand !!}JOURNAL_COMMAND
     chmod 755 "$bin/journal"

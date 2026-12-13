@@ -37,6 +37,18 @@ final class CreateCommentTest extends EngineTestCase
         $this->assertRaised(CommentCreated::class, fn (CommentCreated $event) => $event->number === $second->number);
     }
 
+    public function test_a_comment_on_a_comment_is_refused(): void
+    {
+        $this->actor();
+
+        $command = new CreateCommentCommand(CreateCommentData::from([
+            'text' => self::SAMPLE_CURRENT_NEEDS_A,
+            'record' => 'comment:01JAAAAAAAAAAAAAAAAAAAAAAA',
+        ]), None::create());
+
+        $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
+    }
+
     public function test_a_blank_text_is_refused(): void
     {
         $this->actor();

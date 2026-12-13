@@ -20,16 +20,11 @@ const pages = Object.fromEntries(
     }).map(([file, load]) => [file.replace(/^.*?\/pages\//, "").replace(/\.vue$/, ""), load]),
 );
 
-const browserErrors = import.meta.env.SSR ? null : watchBrowserErrors(window, import.meta.url, import.meta.env.DEV);
+const browserErrors = watchBrowserErrors(window, import.meta.url, import.meta.env.DEV);
 
-if (browserErrors !== null) import.meta.hot?.dispose(browserErrors.stop);
+import.meta.hot?.dispose(browserErrors.stop);
 
-// The same entry renders pages on the server, where there is no page to watch: these run only in the browser.
-if (!import.meta.env.SSR) {
-    if (import.meta.env.DEV) {
-        watchRequestBursts();
-    }
-}
+if (import.meta.env.DEV) watchRequestBursts();
 
 function layoutOf(name: string): DefineComponent | null {
     if (PAGE_PREFIXES_WITHOUT_FRAME.some((prefix) => name.startsWith(prefix))) return null;
@@ -42,7 +37,7 @@ void createInertiaApp({
     // Each page's head title is whole already: its own title and the journal's name (framework/documentTitle).
     title: (title) => title,
     layout: layoutOf,
-    withApp: (app) => browserErrors?.attachVueErrors(app),
+    withApp: (app) => browserErrors.attachVueErrors(app),
     // The thin progress bar shows at once on every navigation, so a pressed link answers within a frame.
     progress: {
         color: "#5e64c9",

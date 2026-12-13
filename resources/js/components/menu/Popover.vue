@@ -1,55 +1,93 @@
+<script lang="ts">
+/**
+ * The popovers that are open, the newest last: Escape closes only the newest.
+ */
+const openPopovers: symbol[] = [];
+</script>
+
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
-import { ANCHOR_GAP, positionNearAnchor, WINDOW_EDGE } from "@/composables/fixedPosition";
+import { nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from "vue";
+import { positionNearAnchor, WINDOW_EDGE, ANCHOR_GAP } from "@/composables/fixedPosition";
 
 /**
- * A labelled, non-modal dialog anchored below or above its anchor, kept inside the window with its own scroll, so
- * nothing around it moves; Escape or a press outside closes it. It is a dialog that takes the focus, or, keeping the
- * focus on its anchor as a combobox's list does, a plain panel.
+ * The one panel that opens from a button or a point, kept inside the window. It closes on Escape, which gives the focus
+ * back, and on a press outside. It takes the focus as a dialog does, unless it keeps the focus where it was.
  */
 const props = withDefaults(
     defineProps<{
         label: string;
-        anchor?: HTMLElement | null;
         point?: { x: number; y: number };
+        invoker?: HTMLElement | null;
         align?: "left" | "right";
         width?: number;
         side?: "below" | "above";
         keepsFocus?: boolean;
+        keepsMounted?: boolean;
+        fitsTrigger?: boolean;
+        closesOnScroll?: boolean;
+        closesOnTab?: boolean;
+        closesOnFocusLeave?: boolean;
     }>(),
     {
-        anchor: null,
         point: undefined,
+        invoker: null,
         align: "left",
         width: undefined,
         side: "below",
         keepsFocus: false,
+        keepsMounted: false,
+        fitsTrigger: false,
+        closesOnScroll: false,
+        closesOnTab: false,
+        closesOnFocusLeave: false,
     },
 );
 const open = defineModel<boolean>("open", { default: false });
+const emit = defineEmits<{ placed: []; closed: [] }>();
 
+const panelId = useId();
+const token = Symbol("popover");
 const panel = useTemplateRef<HTMLElement>("panel");
-const coordinates = ref({ left: 0, top: 0 });
-// Above its anchor the panel is fixed to the window, with the room above the anchor as its most height.
-const above = ref({ left: 0, bottom: 0, maxHeight: 0 });
+const trigger = useTemplateRef<HTMLElement>("trigger");
+const panelStyle = ref<Record<string, string>>({});
+const minWidth = ref(0);
 
-function positionAbove(element: HTMLElement, box: DOMRect): void {
-    const width = element.offsetWidth;
-    const left = props.align === "right" ? box.right - width : box.left;
-
-    above.value = {
-        left: Math.max(WINDOW_EDGE, Math.min(left, window.innerWidth - width - WINDOW_EDGE)),
-        bottom: window.innerHeight - box.top + ANCHOR_GAP,
-        maxHeight: Math.max(0, box.top - ANCHOR_GAP - WINDOW_EDGE),
-    };
+/**
+ * The element the slot draws first: the box the panel opens beside and takes the focus back to.
+ */
+function triggerElement(): HTMLElement | null {
+    return props.invoker ?? (trigger.value?.firstElementChild as HTMLElement | null | undefined) ?? null;
 }
 
+function triggerBox(): DOMRect {
+    if (props.point !== undefined) {
+        return new DOMRect(props.point.x, props.point.y, 0, 0);
+    }
+
+    return triggerElement()?.getBoundingClientRect() ?? new DOMRect(0, 0, 0, 0);
+}
+
+function toggle(): void {
+    open.value = !open.value;
+}
+
+/**
+ * Closes the panel and gives the focus back to its trigger.
+ */
 function close(): void {
-    open.value = false;
-    props.anchor?.focus();
+    dismiss();
+    triggerElement()?.focus();
 }
 
-async function position(): Promise<void> {
+/**
+ * Closes the panel and leaves the focus where it is.
+ */
+function dismiss(): void {
+    open.value = false;
+}
+
+async function showPanel(): Promise<void> {
+    minWidth.value = props.fitsTrigger ? triggerBox().width : 0;
     await nextTick();
     const element = panel.value;
 
@@ -57,118 +95,165 @@ async function position(): Promise<void> {
         return;
     }
 
-    const anchorBox = props.anchor?.getBoundingClientRect();
+    positionPanel(element);
+    growth.observe(element);
 
-    if (props.side === "above" && anchorBox) {
-        positionAbove(element, anchorBox);
-        takeFocus(element);
-
-        return;
-    }
-
-    const width = element.offsetWidth;
-    const height = element.offsetHeight;
-
-    // Tied to an anchor the panel is fixed to the window, so a short bar it opens from never clips or flips it.
-    if (anchorBox) {
-        coordinates.value = positionNearAnchor(anchorBox, width, height, props.align);
-        takeFocus(element);
-
-        return;
-    }
-
-    const frame = (element.offsetParent ?? document.documentElement).getBoundingClientRect();
-    const left = props.point?.x ?? 0;
-    const top = props.point?.y ?? 0;
-
-    coordinates.value = {
-        left: Math.max(WINDOW_EDGE, Math.min(left, frame.width - width - WINDOW_EDGE)),
-        top: Math.max(WINDOW_EDGE, Math.min(top, frame.height - height - WINDOW_EDGE)),
-    };
-    takeFocus(element);
-}
-
-/**
- * Moves the focus into the opened panel, unless it keeps the focus where it was or already holds it.
- */
-function takeFocus(element: HTMLElement): void {
     if (!props.keepsFocus && !element.contains(document.activeElement)) {
         element.focus();
     }
+
+    emit("placed");
+}
+
+// What the panel holds can come after it opened, such as the actions of a context menu: it is placed again as it grows.
+const growth = new ResizeObserver(() => {
+    if (panel.value && open.value) positionPanel(panel.value);
+});
+
+function positionPanel(element: HTMLElement): void {
+    const box = triggerBox();
+    const width = element.offsetWidth;
+
+    if (props.side === "above" && props.point === undefined) {
+        const left = props.align === "right" ? box.right - width : box.left;
+
+        panelStyle.value = {
+            left: `${Math.max(WINDOW_EDGE, Math.min(left, window.innerWidth - width - WINDOW_EDGE))}px`,
+            bottom: `${window.innerHeight - box.top + ANCHOR_GAP}px`,
+            maxHeight: `${Math.max(0, box.top - ANCHOR_GAP - WINDOW_EDGE)}px`,
+        };
+    } else {
+        const near = positionNearAnchor(box, width, element.offsetHeight, props.align);
+
+        panelStyle.value = {
+            left: `${near.left}px`,
+            top: `${near.top}px`,
+            maxHeight: `${window.innerHeight - 2 * WINDOW_EDGE}px`,
+        };
+    }
+}
+
+function isInside(target: Node | null): boolean {
+    return target !== null && (panel.value?.contains(target) === true || trigger.value?.contains(target) === true);
 }
 
 function pressOutside(event: PointerEvent): void {
-    const target = event.target as Node;
-
-    if (open.value && !panel.value?.contains(target) && !props.anchor?.contains(target)) {
-        open.value = false;
+    if (!isInside(event.target as Node)) {
+        dismiss();
     }
 }
 
-function escape(event: KeyboardEvent): void {
-    if (open.value && event.key === "Escape") {
+function pressKey(event: KeyboardEvent): void {
+    if (event.key === "Tab" && (props.closesOnTab || props.closesOnFocusLeave)) {
+        dismiss();
+
+        return;
+    }
+
+    if (event.key === "Escape" && openPopovers[openPopovers.length - 1] === token) {
         event.stopPropagation();
         close();
     }
+}
+
+function scrollOutside(event: Event): void {
+    if (!panel.value?.contains(event.target as Node)) {
+        dismiss();
+    }
+}
+
+function leaveFocus(event: FocusEvent): void {
+    if (props.closesOnFocusLeave && !isInside(event.relatedTarget as Node | null)) {
+        dismiss();
+    }
+}
+
+function listen(): void {
+    openPopovers.push(token);
+    window.addEventListener("pointerdown", pressOutside, true);
+    window.addEventListener("keydown", pressKey, true);
+
+    if (props.closesOnScroll) {
+        window.addEventListener("scroll", scrollOutside, true);
+    }
+}
+
+function forget(): void {
+    const index = openPopovers.indexOf(token);
+
+    if (index !== -1) {
+        openPopovers.splice(index, 1);
+    }
+
+    growth.disconnect();
+    window.removeEventListener("pointerdown", pressOutside, true);
+    window.removeEventListener("keydown", pressKey, true);
+    window.removeEventListener("scroll", scrollOutside, true);
 }
 
 watch(
     open,
     (isOpen) => {
         if (isOpen) {
-            position();
+            listen();
+            void showPanel();
+
+            return;
         }
+
+        forget();
+        emit("closed");
     },
     { flush: "post" },
 );
+watch(
+    () => props.point,
+    () => {
+        if (open.value) {
+            void showPanel();
+        }
+    },
+);
 onMounted(() => {
-    window.addEventListener("pointerdown", pressOutside, true);
-
     if (open.value) {
-        position();
+        listen();
+        void showPanel();
     }
 });
-onBeforeUnmount(() => window.removeEventListener("pointerdown", pressOutside, true));
+onBeforeUnmount(forget);
+
+defineExpose({ open, toggle, close, dismiss });
 </script>
 
 <template>
-    <template v-if="open">
-        <template v-if="side === 'above'">
-            <div
-                ref="panel"
-                :role="keepsFocus ? undefined : 'dialog'"
-                tabindex="-1"
-                :aria-label="keepsFocus ? undefined : label"
-                class="fixed z-(--z-menu) overflow-y-auto rounded-menu border border-border-2 bg-raised shadow-pop outline-none"
-                :style="{
-                    left: `${above.left}px`,
-                    bottom: `${above.bottom}px`,
-                    maxHeight: `${above.maxHeight}px`,
-                    width: width ? `${width}px` : undefined,
-                }"
-                data-popover-above
-                @keydown="escape"
-            >
-                <slot />
-            </div>
-        </template>
-        <template v-else>
-            <div
-                ref="panel"
-                :role="keepsFocus ? undefined : 'dialog'"
-                tabindex="-1"
-                :aria-label="keepsFocus ? undefined : label"
-                class="z-(--z-menu) overflow-hidden rounded-menu border border-border-2 bg-raised shadow-pop outline-none"
-                :class="anchor ? 'fixed' : 'absolute'"
-                :style="{
-                    left: `${coordinates.left}px`,
-                    top: `${coordinates.top}px`,
-                    width: width ? `${width}px` : undefined,
-                }"
-                @keydown="escape"
-            >
-                <slot />
-            </div>
-        </template>
+    <template v-if="$slots.trigger">
+        <span ref="trigger" class="contents" @focusout="leaveFocus">
+            <slot name="trigger" :open="open" :toggle="toggle" :panel-id="panelId" />
+        </span>
     </template>
+    <Transition
+        enter-active-class="transition duration-(--duration-pop) ease-journal motion-reduce:transition-none"
+        enter-from-class="translate-y-1 opacity-0 motion-reduce:translate-y-0 motion-reduce:opacity-100"
+    >
+        <div
+            v-if="open || keepsMounted"
+            v-show="open"
+            :id="panelId"
+            ref="panel"
+            :role="keepsFocus ? undefined : 'dialog'"
+            tabindex="-1"
+            :aria-label="keepsFocus ? undefined : label"
+            class="fixed z-(--z-menu) w-max max-w-[calc(100vw-12px)] overflow-y-auto rounded-menu border border-border-2 bg-raised shadow-pop outline-none"
+            :style="{
+                ...panelStyle,
+                width: width ? `${width}px` : undefined,
+                minWidth: minWidth ? `${minWidth}px` : undefined,
+            }"
+            data-popover-panel
+            :data-popover-above="side === 'above' ? '' : undefined"
+            @focusout="leaveFocus"
+        >
+            <slot />
+        </div>
+    </Transition>
 </template>

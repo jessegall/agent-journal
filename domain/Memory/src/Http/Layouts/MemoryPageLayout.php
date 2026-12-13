@@ -30,15 +30,6 @@ abstract class MemoryPageLayout extends ListPageLayout
     private const int NEW_MEMORY_WEIGHT = 5;
 
     /**
-     * The page's Inertia component.
-     */
-    #[Override]
-    final public function component(): string
-    {
-        return 'memories/Index';
-    }
-
-    /**
      * The heading of the memories page.
      */
     #[Override]

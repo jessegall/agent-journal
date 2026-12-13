@@ -20,7 +20,7 @@ final class MemoryShowPageTest extends EngineTestCase
         $memory = $this->memory();
 
         $this->get("/memories/{$memory->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('memories/Index')
+            ->component('list/Index')
             ->where('selectedKey', $memory->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
             ->where('reader.fields.1.value', '9')

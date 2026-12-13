@@ -25,15 +25,6 @@ abstract class InboxesPageLayout extends ListPageLayout
     public CurrentActor $current;
 
     /**
-     * The page's Inertia component.
-     */
-    #[Override]
-    final public function component(): string
-    {
-        return 'inboxes/Index';
-    }
-
-    /**
      * The title of the inboxes list.
      */
     #[Override]

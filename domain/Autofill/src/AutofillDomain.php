@@ -8,13 +8,16 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
+use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Http\Pages\Contracts\DialogDraftProvider;
 use Domain\Autofill\Commands\CreateDraft\CreateDraftCommand;
-use Domain\Autofill\Commands\SettleDraft\SettleDraftCommand;
-use Domain\Autofill\Listeners\ReadDrafterReply;
+use Domain\Autofill\Commands\FillDraft\FillDraftCommand;
+use Domain\Autofill\Commands\RefuseDraft\RefuseDraftCommand;
+use Domain\Autofill\Listeners\UnfilledDraftRefuser;
+use Domain\Autofill\Mcp\Tools\UpdateDraftTool;
 use Domain\Autofill\Models\Draft;
 use Domain\Chat\ChatDomain;
-use Domain\Core\Inboxes\Events\MessageCreated;
+use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Override;
 
@@ -29,6 +32,7 @@ final readonly class AutofillDomain implements DialogDraftProvider, Domain
     public function requires(): array
     {
         return [
+            AgentsDomain::class,
             ChatDomain::class,
             InboxesDomain::class,
         ];
@@ -45,22 +49,25 @@ final readonly class AutofillDomain implements DialogDraftProvider, Domain
     {
         return [
             CreateDraftCommand::class,
-            SettleDraftCommand::class,
+            FillDraftCommand::class,
+            RefuseDraftCommand::class,
         ];
     }
 
     #[Override]
     public function mcpTools(): array
     {
-        return [];
+        return [
+            UpdateDraftTool::class,
+        ];
     }
 
     #[Override]
     public function listeners(): array
     {
         return [
-            MessageCreated::class => [
-                ReadDrafterReply::class,
+            DriverRunEnded::class => [
+                UnfilledDraftRefuser::class,
             ],
         ];
     }

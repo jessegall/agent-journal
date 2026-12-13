@@ -28,15 +28,6 @@ use PhpOption\Some;
 abstract class TasksPageLayout extends ListPageLayout
 {
     /**
-     * The tasks page under the Tasks domain's pages.
-     */
-    #[Override]
-    final public function component(): string
-    {
-        return 'tasks/Index';
-    }
-
-    /**
      * The heading of the tasks page.
      */
     #[Override]

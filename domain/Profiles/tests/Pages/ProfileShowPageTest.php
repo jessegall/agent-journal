@@ -21,7 +21,7 @@ final class ProfileShowPageTest extends EngineTestCase
         $profile = $this->profile();
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('profiles/Index')
+            ->component('list/Index')
             ->where('selectedKey', $profile->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
             ->where('reader.meta', "Profile {$profile->number}")

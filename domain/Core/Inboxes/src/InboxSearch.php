@@ -4,27 +4,33 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes;
 
-use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Search\RecordSearch;
 use App\Engine\Search\SearchHit;
 use Domain\Core\Inboxes\Models\Inbox;
+use Illuminate\Database\Eloquent\Model;
 use Override;
 
 /**
  * Finds the inbox records whose label holds the words.
+ *
+ * @extends RecordSearch<Inbox>
  */
-final readonly class InboxSearch implements SearchProvider
+final readonly class InboxSearch extends RecordSearch
 {
     #[Override]
-    public function search(string $words, int $limit): array
+    protected function matching(string $words): ModelQuery
     {
-        return Inbox::query()->containingWords($words)->limit($limit)->get()->map(self::hitOf(...))->values()->all();
+        return Inbox::query()->containingWords($words);
     }
 
     /**
-     * The search hit for an inbox.
+     * @param  Inbox  $record
+     * @return SearchHit
      */
-    private static function hitOf(Inbox $inbox): SearchHit
+    #[Override]
+    protected function hitOf(Model $record): SearchHit
     {
-        return SearchHit::of($inbox, 'inboxes.show', $inbox->label);
+        return SearchHit::of($record, 'inboxes.show', $record->label);
     }
 }

@@ -1,0 +1,55 @@
+// @vitest-environment happy-dom
+import { effectScope } from "vue";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { shownToast } from "@shared/toasts";
+import { useCopy } from "./useCopy";
+
+function stubClipboard(writeText: (text: string) => Promise<void>): void {
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+}
+
+afterEach(() => {
+    shownToast.value = null;
+});
+
+describe("copying a text", () => {
+    it("says it worked", async () => {
+        const writeText = vi.fn().mockResolvedValue(undefined);
+        stubClipboard(writeText);
+        const { outcome, copy } = useCopy();
+
+        await copy("abc");
+
+        expect(writeText).toHaveBeenCalledWith("abc");
+        expect(outcome.value).toBe("copied");
+    });
+
+    it("says it was refused, tells you, and works when tried again", async () => {
+        stubClipboard(vi.fn().mockRejectedValue(new Error("denied")));
+        const { outcome, copy } = useCopy();
+
+        await copy("abc");
+
+        expect(outcome.value).toBe("refused");
+        expect(shownToast.value).not.toBeNull();
+
+        stubClipboard(vi.fn().mockResolvedValue(undefined));
+        await copy("abc");
+
+        expect(outcome.value).toBe("copied");
+    });
+
+    it("drops an answer that comes after the part is gone", async () => {
+        let answer: () => void = () => undefined;
+        stubClipboard(() => new Promise<void>((resolve) => (answer = resolve)));
+        const scope = effectScope();
+        const { outcome, copy } = scope.run(() => useCopy())!;
+
+        const pending = copy("abc");
+        scope.stop();
+        answer();
+        await pending;
+
+        expect(outcome.value).toBe("idle");
+    });
+});

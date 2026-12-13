@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Skills\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
@@ -60,8 +62,9 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('skills')]
-final class Skill extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
+final class Skill extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
 {
+    use MatchesNumber;
     use MatchesWords;
     use SkillRelationApi;
 
@@ -217,17 +220,6 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     protected function oldestNumberFirst(Builder $query): void
     {
         $query->orderBy('number');
-    }
-
-    /**
-     * Orders the skills by number, newest first.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function newestNumberFirst(Builder $query): void
-    {
-        $query->orderByDesc('number');
     }
 
     /**

@@ -21,15 +21,6 @@ use Override;
 abstract class IntegrationsPageLayout extends ListPageLayout
 {
     /**
-     * The page's Inertia component.
-     */
-    #[Override]
-    final public function component(): string
-    {
-        return 'integrations/Index';
-    }
-
-    /**
      * The heading of the integrations page.
      */
     #[Override]

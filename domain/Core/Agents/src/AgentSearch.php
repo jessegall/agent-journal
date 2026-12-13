@@ -4,27 +4,33 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents;
 
-use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Search\RecordSearch;
 use App\Engine\Search\SearchHit;
 use Domain\Core\Agents\Models\Agent;
+use Illuminate\Database\Eloquent\Model;
 use Override;
 
 /**
  * Finds the agent records whose name holds the words.
+ *
+ * @extends RecordSearch<Agent>
  */
-final readonly class AgentSearch implements SearchProvider
+final readonly class AgentSearch extends RecordSearch
 {
     #[Override]
-    public function search(string $words, int $limit): array
+    protected function matching(string $words): ModelQuery
     {
-        return Agent::query()->containingWords($words)->limit($limit)->get()->map(self::hitOf(...))->values()->all();
+        return Agent::query()->containingWords($words);
     }
 
     /**
-     * Makes a search hit of an agent, with its number and name.
+     * @param  Agent  $record
+     * @return SearchHit
      */
-    private static function hitOf(Agent $agent): SearchHit
+    #[Override]
+    protected function hitOf(Model $record): SearchHit
     {
-        return SearchHit::of($agent, 'agents.show', "#{$agent->number} {$agent->name}");
+        return SearchHit::of($record, 'agents.show', "#{$record->number} {$record->name}");
     }
 }

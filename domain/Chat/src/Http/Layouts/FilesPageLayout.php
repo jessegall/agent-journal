@@ -34,15 +34,6 @@ abstract class FilesPageLayout extends ListPageLayout
     public CurrentActor $current;
 
     /**
-     * The page's Inertia component.
-     */
-    #[Override]
-    final public function component(): string
-    {
-        return 'files/Index';
-    }
-
-    /**
      * The title of the files list.
      */
     #[Override]

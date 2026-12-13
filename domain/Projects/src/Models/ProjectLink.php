@@ -51,7 +51,7 @@ final class ProjectLink extends ChildModel
     private const int CODE_MINUTES = 10;
 
     /**
-     * What the key is made from beside the link's id, so it never equals a code.
+     * What the key is made from beside the link's id and its code's time, so it never equals a code.
      */
     private const string KEY_PURPOSE = 'key';
 
@@ -101,7 +101,7 @@ final class ProjectLink extends ChildModel
     public function waitOnNewCode(Project $project): void
     {
         $this->status = ProjectLinkStatus::Waiting;
-        $this->code_expires_at = now()->addMinutes(self::CODE_MINUTES)->startOfSecond();
+        $this->code_expires_at = $this->newExpiry();
         $this->code_digest = Some::create(self::digestOf($this->codeValue()));
         $this->key_digest = None::create();
         $this->save();
@@ -134,7 +134,7 @@ final class ProjectLink extends ChildModel
     }
 
     /**
-     * The key a linked folder keeps to reach the journal with; none while the link waits.
+     * The key a linked folder keeps to reach the journal with, new for each code; none while the link waits.
      *
      * @return Option<string>
      */
@@ -144,7 +144,8 @@ final class ProjectLink extends ChildModel
             return None::create();
         }
 
-        $key = hash_hmac('sha256', "{$this->id}|".self::KEY_PURPOSE, (string) config('app.key'));
+        $source = "{$this->id}|{$this->code_expires_at->getTimestamp()}|".self::KEY_PURPOSE;
+        $key = hash_hmac('sha256', $source, (string) config('app.key'));
 
         return Some::create($key);
     }
@@ -175,6 +176,20 @@ final class ProjectLink extends ChildModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The time the next code runs out, always later than the last one so no two codes or keys of a link are alike.
+     */
+    private function newExpiry(): Carbon
+    {
+        $expiry = now()->addMinutes(self::CODE_MINUTES)->startOfSecond();
+
+        if ($this->code_expires_at->greaterThanOrEqualTo($expiry)) {
+            return $this->code_expires_at->copy()->addSecond();
+        }
+
+        return $expiry;
+    }
 
     /**
      * Whether the link still waits for its script and its code has not run out.

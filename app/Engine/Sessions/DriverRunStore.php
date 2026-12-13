@@ -9,6 +9,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\Dtos\DriverRunToolCall;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
 
@@ -48,6 +49,14 @@ final readonly class DriverRunStore implements ResourceStore
         $changes = self::runsOf($subject)->flatMap->getNewestFileChanges(self::READ_LIMIT);
 
         return $changes->take(self::READ_LIMIT)->map->asResource()->values()->all();
+    }
+
+    /**
+     * When the run started.
+     */
+    public function startOf(string $runId): CarbonInterface
+    {
+        return DriverRun::query()->findOrFail($runId)->created_at;
     }
 
     /**

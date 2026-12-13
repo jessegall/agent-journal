@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setup\SaveSetupEmailController::__invoke
-* @see Http/Controllers/Setup/SaveSetupEmailController.php:19
+* @see app/Http/Controllers/Setup/SaveSetupEmailController.php:19
 * @route '/setup/email'
 */
 const SaveSetupEmailController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ SaveSetupEmailController.definition = {
 
 /**
 * @see \App\Http\Controllers\Setup\SaveSetupEmailController::__invoke
-* @see Http/Controllers/Setup/SaveSetupEmailController.php:19
+* @see app/Http/Controllers/Setup/SaveSetupEmailController.php:19
 * @route '/setup/email'
 */
 SaveSetupEmailController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ SaveSetupEmailController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Setup\SaveSetupEmailController::__invoke
-* @see Http/Controllers/Setup/SaveSetupEmailController.php:19
+* @see app/Http/Controllers/Setup/SaveSetupEmailController.php:19
 * @route '/setup/email'
 */
 SaveSetupEmailController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

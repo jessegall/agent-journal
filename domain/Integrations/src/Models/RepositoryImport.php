@@ -6,6 +6,8 @@ namespace Domain\Integrations\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesNumber;
+use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
 use Domain\Integrations\Data\CreateRepositoryImportData;
@@ -16,9 +18,7 @@ use Domain\Integrations\Events\RepositoryImportUpdated;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Projects\Data\CreateProjectData;
-use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
@@ -48,8 +48,10 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[Table('repository_imports')]
-final class RepositoryImport extends RootModel
+final class RepositoryImport extends RootModel implements NumberedRecord
 {
+    use MatchesNumber;
+
     /**
      * @return array<string, mixed>
      */
@@ -204,17 +206,6 @@ final class RepositoryImport extends RootModel
     }
 
     // ----------[ Scopes ]----------
-
-    /**
-     * Orders the imports by number, newest first.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function newestNumberFirst(Builder $query): void
-    {
-        $query->orderByDesc('number');
-    }
 
     /**
      * Whether the import moves neither from waiting nor to a given project.

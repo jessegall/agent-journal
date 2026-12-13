@@ -17,6 +17,7 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
+use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\ReplyToNewMessage;
@@ -64,6 +65,7 @@ final readonly class AgentsDomain implements Domain
             DeleteAgentCommand::class,
             StartAgentWaitCommand::class,
             MoveAgentsToAccountCommand::class,
+            SwitchAgentAccountCommand::class,
         ];
     }
 

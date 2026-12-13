@@ -44,15 +44,6 @@ abstract class AgentsPageLayout extends ListPageLayout
     public ClosureLazy|AddAccountDialogData $addAccount;
 
     /**
-     * The page's Inertia component.
-     */
-    #[Override]
-    final public function component(): string
-    {
-        return 'agents/Index';
-    }
-
-    /**
      * The title of the agents list.
      */
     #[Override]
@@ -93,5 +84,16 @@ abstract class AgentsPageLayout extends ListPageLayout
     final protected function actions(): PageActionSetData
     {
         return AddAccountDialogData::headerActions();
+    }
+
+    /**
+     * The dialog that signs in to a new account.
+     */
+    #[Override]
+    final protected function dialogs(): array
+    {
+        return [
+            AddAccountDialogData::pageDialog(),
+        ];
     }
 }

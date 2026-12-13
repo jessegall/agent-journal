@@ -24,6 +24,7 @@ final class ListFrameData extends JournalData
     /**
      * @param  list<PageLinkData>  $views
      * @param  list<CreationFormData>  $forms
+     * @param  list<PageDialogData>  $dialogs
      */
     public function __construct(
         public readonly string $title,
@@ -37,6 +38,8 @@ final class ListFrameData extends JournalData
         public readonly PageComponentData|Optional $slotComponent,
         #[DataCollectionOf(CreationFormData::class)]
         public readonly array $forms,
+        #[DataCollectionOf(PageDialogData::class)]
+        public readonly array $dialogs,
         public readonly bool $isListHidden = false,
     ) {}
 }

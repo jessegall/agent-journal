@@ -18,8 +18,6 @@ const bell = computed(() => page.props.notificationBell);
 const unread = computed(() => page.props.unreadNotifications);
 const recent = computed(() => page.props.recentNotificationItems ?? []);
 const isOpen = ref(false);
-const anchor = ref<InstanceType<typeof IconButton> | null>(null);
-const anchorElement = computed(() => (anchor.value?.$el as HTMLElement | undefined) ?? null);
 // The notifications already on screen; one that arrives later is new and shows as a toast.
 const seenKeys = new Set(recent.value.map((item) => item.key));
 
@@ -41,18 +39,12 @@ const label = computed(() => {
 
 <template>
     <template v-if="bell !== undefined">
-        <IconButton
-            ref="anchor"
-            dense
-            icon="bell"
-            :label="label"
-            haspopup="dialog"
-            data-notification-bell
-            @click="isOpen = !isOpen"
-        >
-            <template v-if="unread !== undefined" #badge><CountBadge :count="unread" /></template>
-        </IconButton>
-        <Popover v-model:open="isOpen" :label="bell.label" :anchor="anchorElement" align="right" :width="340">
+        <Popover v-model:open="isOpen" :label="bell.label" align="right" :width="340">
+            <template #trigger="{ toggle }">
+                <IconButton dense icon="bell" :label="label" haspopup="dialog" data-notification-bell @click="toggle">
+                    <template v-if="unread !== undefined" #badge><CountBadge :count="unread" /></template>
+                </IconButton>
+            </template>
             <div class="flex max-h-[420px] flex-col" data-notification-list>
                 <ul role="list" class="min-h-0 flex-1 overflow-y-auto">
                     <template v-for="item in recent" :key="item.key">

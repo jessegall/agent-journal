@@ -26,11 +26,6 @@ readonly accountId: string,
 readonly model: string,
 readonly effort: string,
 };
-export type DrafterReply = {
-readonly values: Record<string, any>,
-};
-export type SettleDraftData = {
-readonly status: DialogDraftStatus,
+export type FillDraftData = {
 readonly values: DraftValueData[],
-readonly refusal?: string,
 };

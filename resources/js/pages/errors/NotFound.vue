@@ -14,9 +14,7 @@ defineProps<{
 </script>
 
 <template>
-    <div class="relative h-full">
-        <EmptyState :title="title" :text="text" icon="search" fill>
-            <Button variant="primary" :href="homeUrl">{{ homeLabel }}</Button>
-        </EmptyState>
-    </div>
+    <EmptyState class="h-full" :title="title" :text="text" icon="search">
+        <Button variant="primary" :href="homeUrl">{{ homeLabel }}</Button>
+    </EmptyState>
 </template>

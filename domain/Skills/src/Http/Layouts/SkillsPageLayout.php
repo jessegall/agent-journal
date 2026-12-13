@@ -25,15 +25,6 @@ use Override;
 abstract class SkillsPageLayout extends ListPageLayout
 {
     /**
-     * The page's Inertia component.
-     */
-    #[Override]
-    final public function component(): string
-    {
-        return 'skills/Index';
-    }
-
-    /**
      * The heading of the skills page.
      */
     #[Override]

@@ -6,7 +6,9 @@ namespace Domain\Integrations\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
 use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
@@ -75,10 +77,11 @@ use PhpOption\Some;
  * @mixin \Eloquent
  */
 #[Table('integration_accounts')]
-final class IntegrationAccount extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
+final class IntegrationAccount extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
 {
     use HoldsOneTimeCode;
     use IntegrationAccountRelationApi;
+    use MatchesNumber;
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'login';
@@ -310,17 +313,6 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     }
 
     // ----------[ Scopes ]----------
-
-    /**
-     * Orders the accounts by number, newest first.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function newestNumberFirst(Builder $query): void
-    {
-        $query->orderByDesc('number');
-    }
 
     /**
      * Limits the query to the actor's accounts.

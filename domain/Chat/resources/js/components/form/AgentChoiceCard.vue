@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from "vue";
+import { computed, ref } from "vue";
 import Button from "@components/button/Button.vue";
 import Icon from "@components/icon/Icon.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
@@ -20,8 +20,6 @@ const model = defineModel<string>("model", { required: true });
 const effort = defineModel<string>("effort", { required: true });
 
 const isOpen = ref(false);
-const trigger = useTemplateRef<InstanceType<typeof Button>>("trigger");
-const anchor = computed<HTMLElement | null>(() => (trigger.value?.$el as HTMLElement | undefined) ?? null);
 const account = computed(() => props.form.accounts.find((choice) => choice.id === accountId.value));
 const models = computed(() => (account.value?.models ?? []).map((value) => ({ value, label: value })));
 const efforts = computed(() => (account.value?.efforts ?? []).map((value) => ({ value, label: value })));
@@ -35,27 +33,30 @@ function chooseAccount(choice: NewChatAccountData): void {
 
 <template>
     <div data-agent-choice>
-        <Button
-            ref="trigger"
-            variant="card"
-            aria-haspopup="dialog"
-            :aria-expanded="isOpen"
-            :disabled="disabled"
-            data-agent-card
-            @click="isOpen = !isOpen"
-        >
-            <template v-if="account !== undefined">
-                <MarkFrame>
-                    <DriverMark :mark="account.mark" :size="11" />
-                </MarkFrame>
-                <span class="min-w-0 flex-1 truncate">
-                    <span class="text-small text-text" data-agent-runs-as>{{ account.label }}</span>
-                    <span class="ml-1.5 text-meta text-text-3" data-agent-settings>{{ model }} · {{ effort }}</span>
-                </span>
+        <Popover v-model:open="isOpen" :label="form.agentLabel" :width="360">
+            <template #trigger="{ open, toggle }">
+                <Button
+                    variant="card"
+                    aria-haspopup="dialog"
+                    :aria-expanded="open"
+                    :disabled="disabled"
+                    data-agent-card
+                    @click="toggle"
+                >
+                    <template v-if="account !== undefined">
+                        <MarkFrame>
+                            <DriverMark :mark="account.mark" :size="11" />
+                        </MarkFrame>
+                        <span class="min-w-0 flex-1 truncate">
+                            <span class="text-small text-text" data-agent-runs-as>{{ account.label }}</span>
+                            <span class="ml-1.5 text-meta text-text-3" data-agent-settings
+                                >{{ model }} · {{ effort }}</span
+                            >
+                        </span>
+                    </template>
+                    <Icon name="caret" :size="13" class="flex-none text-text-3" />
+                </Button>
             </template>
-            <Icon name="caret" :size="13" class="flex-none text-text-3" />
-        </Button>
-        <Popover v-model:open="isOpen" :label="form.agentLabel" :anchor="anchor" :width="360">
             <ListBox size="bare" :label="form.agentLabel" class="py-1">
                 <template v-for="choice in form.accounts" :key="choice.id">
                     <MenuItem

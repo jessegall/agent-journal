@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Data;
 
 use App\Http\Data\RecordActionsData;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Http\AgentAccountForm;
 use Domain\Core\Agents\Http\AgentFormFactory;
 use Domain\Core\Agents\Models\Agent;
 
@@ -19,7 +20,7 @@ final class AgentActionsData extends RecordActionsData
     private const string DELETED = 'Agent deleted.';
 
     /**
-     * Renaming the agent, then deleting it.
+     * Renaming the agent, putting it on another program, then deleting it.
      */
     public static function fromAgent(Agent $agent): self
     {
@@ -27,6 +28,7 @@ final class AgentActionsData extends RecordActionsData
 
         return self::of([])
             ->withPrimaryForm(AgentFormFactory::RENAME, $rename)
+            ->withForm(AgentAccountForm::LABEL, AgentAccountForm::of($agent))
             ->withDelete(DeleteAgentCommand::class, $agent->id, self::DELETE_QUESTION, self::DELETED);
     }
 }

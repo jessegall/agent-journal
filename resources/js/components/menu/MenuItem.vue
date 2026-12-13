@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MenuItemSide from "@components/menu/MenuItemSide.vue";
 import type { UrlMethodPair } from "@inertiajs/core";
 import { Link } from "@inertiajs/vue3";
 import { computed, inject, ref } from "vue";
@@ -85,9 +86,9 @@ function clickLinkOnSpace(event: KeyboardEvent): void {
         @keydown="clickLinkOnSpace"
     >
         <template v-if="$slots.leading">
-            <span class="flex shrink-0 items-center">
+            <MenuItemSide>
                 <slot name="leading" />
-            </span>
+            </MenuItemSide>
         </template>
         <span class="flex min-w-0 flex-1 flex-col">
             <slot />
@@ -96,17 +97,17 @@ function clickLinkOnSpace(event: KeyboardEvent): void {
             <SwitchMark :checked="checked" />
         </template>
         <template v-else-if="checked">
-            <span class="flex shrink-0 items-center">
+            <MenuItemSide>
                 <Icon name="tick" :size="14" />
-            </span>
+            </MenuItemSide>
         </template>
         <template v-if="pending">
             <Spinner />
         </template>
         <template v-if="$slots.trailing">
-            <span class="flex shrink-0 items-center">
+            <MenuItemSide>
                 <slot name="trailing" />
-            </span>
+            </MenuItemSide>
         </template>
     </component>
 </template>

@@ -39,15 +39,6 @@ final class SetupsIndexPage extends ListPageLayout
     #[Hidden, FromContainer(SetupRegistry::class)]
     public SetupRegistry $setups;
 
-    /**
-     * The page's Inertia component.
-     */
-    #[Override]
-    public function component(): string
-    {
-        return 'settings/Setups';
-    }
-
     #[Override]
     protected function title(): string
     {

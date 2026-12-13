@@ -25,15 +25,6 @@ use Override;
 abstract class ScriptsPageLayout extends ListPageLayout
 {
     /**
-     * The page's Inertia component.
-     */
-    #[Override]
-    final public function component(): string
-    {
-        return 'scripts/Index';
-    }
-
-    /**
      * The title of the scripts list.
      */
     #[Override]

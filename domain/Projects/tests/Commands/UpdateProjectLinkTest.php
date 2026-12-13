@@ -66,6 +66,30 @@ final class UpdateProjectLinkTest extends EngineTestCase
         $this->dispatch(new UpdateProjectLinkCommand($project->id, $data));
     }
 
+    public function test_a_relink_makes_a_new_key_and_the_old_one_is_refused(): void
+    {
+        $actor = $this->actor();
+        [$project, $code] = $this->waitingProject($actor);
+        $folder = UpdateProjectLinkData::from(['code' => $code, 'folder' => '/Users/someone/journal']);
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, $folder));
+        $oldKey = $this->linkOf($project)->key()->get();
+        $projects = $this->domain(ProjectsApi::class);
+
+        $this->asActor($actor, fn () => $projects->createLink($project->id));
+        $this->assertTrue($projects->findByLinkKey($oldKey)->isEmpty());
+        $newCode = $this->linkOf($project)->oneTimeCode()->get();
+
+        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from([
+            'code' => $newCode,
+            'folder' => '/Users/someone/journal',
+        ])));
+
+        $newKey = $this->linkOf($project)->key()->get();
+        $this->assertNotSame($oldKey, $newKey);
+        $this->assertTrue($projects->findByLinkKey($oldKey)->isEmpty());
+        $this->assertSame($project->id, $projects->findByLinkKey($newKey)->get()->id);
+    }
+
     /**
      * A project of the actor whose link waits, with the code it waits on.
      *

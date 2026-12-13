@@ -23,7 +23,7 @@ final class RulesIndexPageTest extends EngineTestCase
         $newest = $this->rule();
 
         $this->get('/rules')->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('rules/Index')
+            ->component('list/Index')
             ->where('frame.title', 'Rules')
             ->has('results.items', 2)
             ->where('results.items.0.key', $newest->id));

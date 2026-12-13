@@ -28,6 +28,13 @@ export class MissingPageComponent extends Error {
     }
 }
 
+/** An action of a page opens a dialog its page object does not declare. */
+export class UndeclaredDialog extends Error {
+    static named(name: string | null): UndeclaredDialog {
+        return new UndeclaredDialog(`The page opens a dialog it does not declare: ${name}`);
+    }
+}
+
 /** The component a page object names, by its owner and its path from the owner's resources/js folder. */
 export function pageComponent(named: PageComponentData): Component {
     const path =

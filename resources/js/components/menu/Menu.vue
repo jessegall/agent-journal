@@ -1,30 +1,35 @@
 <script setup lang="ts">
-import { nextTick, onUpdated, ref, useId, useTemplateRef, watch } from "vue";
-import { positionNearAnchor } from "@/composables/fixedPosition";
-import { useDropdown } from "@/composables/useDropdown";
+import { onUpdated, ref, useTemplateRef, watch } from "vue";
 import { useMenuKeys } from "@/composables/useMenuKeys";
 import Icon from "@components/icon/Icon.vue";
-import { isFocusLeaving } from "@shared/focus";
+import Popover from "@components/menu/Popover.vue";
 
 /**
- * A button that opens a labelled menu: the keys open, move, jump and close it as a menu's do, choosing closes it, its
- * items stay mounted so a form keeps its state, and its panel is fixed to the window so no bar clips it. An external
- * menu draws no button: its owner opens it at a point, such as a right click, and focus goes back to what opened it.
+ * A button that opens a labelled menu in a Popover, moved through and closed by a menu's keys. Its items stay mounted, so a
+ * form keeps its state. An external menu draws no button: its owner opens it at a point, such as a right click.
  */
 const props = withDefaults(
     defineProps<{
         label: string;
         align?: "left" | "right";
+        side?: "below" | "above";
+        width?: number;
         triggerClass?: string;
+        describedBy?: string;
         disabled?: boolean;
         keepsOpenWithoutItems?: boolean;
+        keepsMounted?: boolean;
         external?: boolean;
     }>(),
     {
         external: false,
         align: "right",
+        side: "below",
+        width: undefined,
+        describedBy: undefined,
         disabled: false,
         keepsOpenWithoutItems: false,
+        keepsMounted: true,
         triggerClass:
             "size-7 justify-center rounded-button text-text-3 hover:bg-hover hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text",
     },
@@ -32,60 +37,59 @@ const props = withDefaults(
 
 const emit = defineEmits<{ opened: []; closed: [] }>();
 
-const { isOpen, toggle, close } = useDropdown("root");
-watch(isOpen, (open) => { if (!open) emit("closed"); });
-const trigger = useTemplateRef<HTMLButtonElement>("trigger");
+const isOpen = defineModel<boolean>("open", { default: false });
+const popover = useTemplateRef<InstanceType<typeof Popover>>("popover");
 const panel = useTemplateRef<HTMLElement>("panel");
-const panelId = useId();
 const { items, focusAt, onKeydown } = useMenuKeys(panel);
-const coordinates = ref({ left: 0, top: 0 });
-const point = ref<DOMRect | null>(null);
-let invoker: HTMLElement | null = null;
+const point = ref<{ x: number; y: number } | undefined>(undefined);
+const invoker = ref<HTMLElement | null>(null);
+let firstFocus: "first" | "last" = "first";
 
-function locationPanel(): void {
-    const box = point.value ?? trigger.value?.getBoundingClientRect();
-    const element = panel.value;
+function openAt(position: "first" | "last"): void {
+    firstFocus = position;
 
-    if (box === undefined || element === null) {
+    if (isOpen.value) {
+        focusAt(position);
+
         return;
     }
 
-    coordinates.value = positionNearAnchor(box, element.offsetWidth, element.offsetHeight, props.align);
+    isOpen.value = true;
+    emit("opened");
 }
 
-async function openAt(position: "first" | "last"): Promise<void> {
-    if (!isOpen.value) {
-        toggle();
-        emit("opened");
-    }
-
-    await nextTick();
-    locationPanel();
-    focusAt(position);
-}
+watch(
+    isOpen,
+    (shown) => {
+        if (shown) {
+            focusAt(firstFocus);
+            firstFocus = "first";
+        }
+    },
+    { flush: "post" },
+);
 
 function toggleFromButton(): void {
     if (isOpen.value) {
-        close();
+        popover.value?.dismiss();
 
         return;
     }
 
-    void openAt("first");
+    openAt("first");
 }
 
 function closeToButton(): void {
-    close();
-    (invoker ?? trigger.value)?.focus();
+    popover.value?.close();
 }
 
 /**
  * Opens the menu at a point of the window, such as where a right click fell, its focus to go back to the invoker.
  */
-async function openAtPoint(left: number, top: number, from: HTMLElement): Promise<void> {
-    point.value = new DOMRect(left, top, 0, 0);
-    invoker = from;
-    await openAt("first");
+function openAtPoint(left: number, top: number, from: HTMLElement): void {
+    point.value = { x: left, y: top };
+    invoker.value = from;
+    openAt("first");
 }
 
 function closeAfterChoice(event: MouseEvent): void {
@@ -96,7 +100,7 @@ function closeAfterChoice(event: MouseEvent): void {
     }
 
     if (hasChoiceMovedFocus()) {
-        close();
+        popover.value?.dismiss();
 
         return;
     }
@@ -111,12 +115,6 @@ function hasChoiceMovedFocus(): boolean {
     const focused = document.activeElement;
 
     return focused !== null && focused !== document.body && panel.value?.contains(focused) !== true;
-}
-
-function closeWhenFocusLeaves(event: FocusEvent): void {
-    if (isFocusLeaving(event)) {
-        close();
-    }
 }
 
 onUpdated(() => {
@@ -141,47 +139,56 @@ defineExpose({ open: () => openAt("first"), openAtPoint, close: closeToButton })
 </script>
 
 <template>
-    <div ref="root" class="relative" @focusout="closeWhenFocusLeaves">
-        <template v-if="!external">
-            <button
-                ref="trigger"
-                type="button"
-                aria-haspopup="menu"
-                :aria-expanded="isOpen"
-                :aria-controls="panelId"
-                :aria-label="label"
-                :title="label"
-                :disabled="disabled"
-                class="inline-flex items-center transition-colors duration-(--duration-hover) motion-reduce:transition-none disabled:cursor-default disabled:opacity-45"
-                :class="triggerClass"
-                @click="toggleFromButton"
-                @keydown.down.prevent="openAt('first')"
-                @keydown.up.prevent="openAt('last')"
-            >
-                <slot name="trigger">
-                    <Icon name="dots-vertical" />
-                </slot>
-            </button>
-        </template>
-        <Transition
-            enter-active-class="transition duration-(--duration-pop) ease-journal motion-reduce:transition-none"
-            enter-from-class="translate-y-1 opacity-0 motion-reduce:translate-y-0 motion-reduce:opacity-100"
+    <div class="relative">
+        <Popover
+            ref="popover"
+            v-model:open="isOpen"
+            :label="label"
+            :align="align"
+            :side="side"
+            :width="width"
+            :point="point"
+            :invoker="invoker"
+            :keeps-mounted="keepsMounted"
+            keeps-focus
+            closes-on-focus-leave
+            @closed="emit('closed')"
         >
+            <template v-if="!external" #trigger="{ open, panelId }">
+                <button
+                    type="button"
+                    aria-haspopup="menu"
+                    :aria-expanded="open"
+                    :aria-controls="panelId"
+                    :aria-label="label"
+                    :aria-describedby="describedBy"
+                    :title="describedBy === undefined ? label : undefined"
+                    :disabled="disabled"
+                    class="inline-flex items-center transition-colors duration-(--duration-hover) motion-reduce:transition-none disabled:cursor-default disabled:opacity-45"
+                    :class="triggerClass"
+                    @click="toggleFromButton"
+                    @keydown.down.prevent="openAt('first')"
+                    @keydown.up.prevent="openAt('last')"
+                >
+                    <slot name="trigger">
+                        <Icon name="dots-vertical" />
+                    </slot>
+                </button>
+            </template>
+            <slot name="header" />
             <div
-                v-show="isOpen"
-                :id="panelId"
                 ref="panel"
                 role="menu"
                 :aria-label="label"
-                class="fixed z-(--z-menu) flex max-h-[min(24rem,calc(100vh-2rem))] max-w-82.5 min-w-55 flex-col overflow-y-auto rounded-menu border border-border-2 bg-raised p-1.5 shadow-(--shadow-pop)"
-                :style="{ left: `${coordinates.left}px`, top: `${coordinates.top}px` }"
+                class="flex max-h-[min(24rem,calc(100vh-2rem))] max-w-82.5 min-w-55 flex-col overflow-y-auto"
                 @keydown="onKeydown"
-                @keydown.tab="close"
-                @keydown.escape.stop="closeToButton"
                 @click="closeAfterChoice"
             >
-                <slot />
+                <div class="flex flex-col p-1.5">
+                    <slot />
+                </div>
+                <slot name="footer" />
             </div>
-        </Transition>
+        </Popover>
     </div>
 </template>

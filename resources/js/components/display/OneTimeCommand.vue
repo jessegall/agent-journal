@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useCopy } from "@shared/useCopy";
 import Button from "@components/button/Button.vue";
 
 /**
@@ -8,12 +9,7 @@ import Button from "@components/button/Button.vue";
  */
 const props = defineProps<{ command: string; showLabel: string; copyLabel: string; copiedLabel: string }>();
 const isShown = ref(false);
-const isCopied = ref(false);
-
-async function copy(): Promise<void> {
-    await navigator.clipboard.writeText(props.command);
-    isCopied.value = true;
-}
+const { outcome, copy } = useCopy();
 </script>
 
 <template>
@@ -24,6 +20,8 @@ async function copy(): Promise<void> {
         <template v-if="!isShown">
             <Button variant="ghost" size="sm" data-command-show @click="isShown = true">{{ showLabel }}</Button>
         </template>
-        <Button variant="bordered" size="sm" data-command-copy @click="copy">{{ isCopied ? copiedLabel : copyLabel }}</Button>
+        <Button variant="bordered" size="sm" data-command-copy @click="copy(command)">{{
+            outcome === "copied" ? copiedLabel : copyLabel
+        }}</Button>
     </div>
 </template>

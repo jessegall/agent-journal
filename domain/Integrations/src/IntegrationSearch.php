@@ -4,32 +4,36 @@ declare(strict_types=1);
 
 namespace Domain\Integrations;
 
-use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Search\RecordSearch;
 use App\Engine\Search\SearchHit;
 use Domain\Integrations\Models\IntegrationAccount;
+use Illuminate\Database\Eloquent\Model;
 use Override;
 
 /**
  * Finds the integration accounts whose login holds the words.
+ *
+ * @extends RecordSearch<IntegrationAccount>
  */
-final readonly class IntegrationSearch implements SearchProvider
+final readonly class IntegrationSearch extends RecordSearch
 {
     #[Override]
-    public function search(string $words, int $limit): array
+    protected function matching(string $words): ModelQuery
     {
-        $accounts = IntegrationAccount::query()->containingWords($words)->limit($limit)->get();
-
-        return $accounts->map(self::hitOf(...))->values()->all();
+        return IntegrationAccount::query()->containingWords($words);
     }
 
     /**
-     * Makes the search hit for an account.
+     * @param  IntegrationAccount  $record
+     * @return SearchHit
      */
-    private static function hitOf(IntegrationAccount $account): SearchHit
+    #[Override]
+    protected function hitOf(Model $record): SearchHit
     {
-        $name = "#{$account->number} {$account->provider->label()}";
-        $title = $account->login->map(static fn (string $login): string => "{$name} {$login}")->getOrElse($name);
+        $name = "#{$record->number} {$record->provider->label()}";
+        $title = $record->login->map(static fn (string $login): string => "{$name} {$login}")->getOrElse($name);
 
-        return SearchHit::of($account, 'integrations.show', $title);
+        return SearchHit::of($record, 'integrations.show', $title);
     }
 }

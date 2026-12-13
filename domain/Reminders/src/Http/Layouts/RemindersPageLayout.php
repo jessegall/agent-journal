@@ -20,15 +20,6 @@ use PhpOption\Option;
 abstract class RemindersPageLayout extends ListPageLayout
 {
     /**
-     * The page's Inertia component.
-     */
-    #[Override]
-    final public function component(): string
-    {
-        return 'reminders/Index';
-    }
-
-    /**
      * The heading of the reminders page.
      */
     #[Override]

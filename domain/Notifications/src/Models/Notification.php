@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Notifications\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
@@ -56,8 +58,9 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('notifications')]
-final class Notification extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
+final class Notification extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
 {
+    use MatchesNumber;
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'title';
@@ -166,19 +169,6 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
     // ----------[ Internals ]----------
 
     /**
-     * Orders the notifications by number, newest first.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function newestNumberFirst(Builder $query): void
-    {
-        $query->orderByDesc('number');
-    }
-
-    // ----------[ Scopes ]----------
-
-    /**
      * Keeps the notifications addressed to the recipient.
      *
      * @param  Builder<self>  $query
@@ -188,6 +178,8 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
     {
         $query->where('recipient', $recipient);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * Keeps the notifications not read yet.

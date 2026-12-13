@@ -25,15 +25,6 @@ use Override;
 abstract class RulesPageLayout extends ListPageLayout
 {
     /**
-     * The page's Inertia component.
-     */
-    #[Override]
-    final public function component(): string
-    {
-        return 'rules/Index';
-    }
-
-    /**
      * The heading of the rules page.
      */
     #[Override]

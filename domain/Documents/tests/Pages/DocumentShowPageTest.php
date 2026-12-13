@@ -21,7 +21,7 @@ final class DocumentShowPageTest extends EngineTestCase
         $document = $this->document();
 
         $this->get("/documents/{$document->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('documents/Index')
+            ->component('list/Index')
             ->where('selectedKey', $document->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
             ->where('reader.meta', "Doc {$document->number}")

@@ -200,7 +200,6 @@ run_program() {
     done
 
     cd "$config" || stop_unconfigured
-    sh "$JOURNAL_BUNDLE/watch-transcript.sh" "$config" "$$" "$program" >/dev/null 2>&1 &
     launch_program "$config" "$model" "$effort" "$@"
 }
 

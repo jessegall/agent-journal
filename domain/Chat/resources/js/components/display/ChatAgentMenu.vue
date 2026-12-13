@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import NameBlock from "@components/Text/NameBlock.vue";
+import { ref } from "vue";
 import Button from "@components/button/Button.vue";
 import IconButton from "@components/button/IconButton.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -21,8 +22,6 @@ defineProps<{
 const emit = defineEmits<{ panel: [key: string] }>();
 
 const isOpen = ref(false);
-const trigger = ref<InstanceType<typeof Button> | null>(null);
-const anchor = computed(() => (trigger.value?.$el as HTMLElement | undefined) ?? null);
 
 function showPanel(key: string): void {
     isOpen.value = false;
@@ -31,26 +30,29 @@ function showPanel(key: string): void {
 </script>
 
 <template>
-    <Button
-        ref="trigger"
-        variant="ghost"
-        size="small"
-        aria-haspopup="dialog"
-        :aria-expanded="isOpen"
-        data-agent-menu-trigger
-        @click="isOpen = !isOpen"
-    >
-        <DriverMark :mark="agent.mark" :size="12" />
-        <span class="truncate">{{ agent.name }}</span>
-    </Button>
-    <Popover v-model:open="isOpen" :label="bar.menuLabel" :anchor="anchor" side="above" align="right" :width="300">
+    <Popover v-model:open="isOpen" :label="bar.menuLabel" side="above" align="right" :width="300">
+        <template #trigger="{ open, toggle }">
+            <Button
+                variant="ghost"
+                size="small"
+                aria-haspopup="dialog"
+                :aria-expanded="open"
+                data-agent-menu-trigger
+                @click="toggle"
+            >
+                <DriverMark :mark="agent.mark" :size="12" />
+                <span class="truncate">{{ agent.name }}</span>
+            </Button>
+        </template>
         <div class="flex flex-col" data-agent-menu>
             <div class="flex items-center gap-2 border-b border-line px-3 py-2.5">
                 <DriverMark :mark="agent.mark" :size="16" />
-                <div class="min-w-0 flex-1">
-                    <p class="truncate text-body font-medium text-text">{{ agent.name }}</p>
-                    <p class="truncate text-small text-text-3">{{ agent.line }}</p>
-                </div>
+                <NameBlock>
+                    <template #title
+                        ><b class="text-body font-medium">{{ agent.name }}</b></template
+                    >
+                    <template #subline>{{ agent.line }}</template>
+                </NameBlock>
                 <IconButton icon="arrow" :label="bar.openAgentLabel" size="sm" :href="agent.href" data-agent-open />
             </div>
             <template v-if="agent.settings.length > 0">

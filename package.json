@@ -5,7 +5,6 @@
     "scripts": {
         "build": "npm run types:generate && npm run build:frontend",
         "build:frontend": "vp build && npm run build:sharing",
-        "build:ssr": "npm run types:generate && vp build && vp build --ssr",
         "dev": "php artisan wayfinder:generate && vp dev",
         "check": "npm run types:generate && vp check",
         "check:fix": "vp check --fix",

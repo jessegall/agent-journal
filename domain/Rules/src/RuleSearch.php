@@ -4,27 +4,33 @@ declare(strict_types=1);
 
 namespace Domain\Rules;
 
-use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Search\RecordSearch;
 use App\Engine\Search\SearchHit;
 use Domain\Rules\Models\Rule;
+use Illuminate\Database\Eloquent\Model;
 use Override;
 
 /**
  * Finds the rule records whose text holds the words.
+ *
+ * @extends RecordSearch<Rule>
  */
-final readonly class RuleSearch implements SearchProvider
+final readonly class RuleSearch extends RecordSearch
 {
     #[Override]
-    public function search(string $words, int $limit): array
+    protected function matching(string $words): ModelQuery
     {
-        return Rule::query()->containingWords($words)->limit($limit)->get()->map(self::hitOf(...))->values()->all();
+        return Rule::query()->containingWords($words);
     }
 
     /**
-     * Makes the search hit for a rule.
+     * @param  Rule  $record
+     * @return SearchHit
      */
-    private static function hitOf(Rule $rule): SearchHit
+    #[Override]
+    protected function hitOf(Model $record): SearchHit
     {
-        return SearchHit::of($rule, 'rules.show', "#{$rule->number} {$rule->text}")->withLine($rule->status->value);
+        return SearchHit::of($record, 'rules.show', "#{$record->number} {$record->text}")->withLine($record->status->value);
     }
 }

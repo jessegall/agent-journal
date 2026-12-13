@@ -8,7 +8,9 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Dtos\Mount;
+use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Models\Account;
@@ -73,9 +75,10 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[Table('agents')]
-final class Agent extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
+final class Agent extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
 {
     use BelongsToOneActor;
+    use MatchesNumber;
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'name';
@@ -150,6 +153,20 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, R
             return;
         }
 
+        $this->save();
+        $this->raise(new AgentUpdated($this->id, $this->actor_id, $this->number, $this->name));
+    }
+
+    /**
+     * Goes on with another account and its program from the next turn on. The session on the old program is kept, so the
+     * agent can go back to it.
+     */
+    public function switchTo(Account $account, DriverModel $model, DriverEffort $effort): void
+    {
+        $this->account_id = $account->id;
+        $this->driver = $account->provider->agentDriver();
+        $this->model = $model;
+        $this->effort = $effort;
         $this->save();
         $this->raise(new AgentUpdated($this->id, $this->actor_id, $this->number, $this->name));
     }
@@ -301,17 +318,6 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, R
     protected function onAccount(Builder $query, string $accountId): void
     {
         $query->where('account_id', $accountId);
-    }
-
-    /**
-     * Orders the agents by number, newest first.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function newestNumberFirst(Builder $query): void
-    {
-        $query->orderByDesc('number');
     }
 
     /**

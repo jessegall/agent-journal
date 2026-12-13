@@ -4,27 +4,33 @@ declare(strict_types=1);
 
 namespace Domain\Plans;
 
-use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Search\RecordSearch;
 use App\Engine\Search\SearchHit;
 use Domain\Plans\Models\Plan;
+use Illuminate\Database\Eloquent\Model;
 use Override;
 
 /**
  * Finds the plan records whose title holds the words.
+ *
+ * @extends RecordSearch<Plan>
  */
-final readonly class PlanSearch implements SearchProvider
+final readonly class PlanSearch extends RecordSearch
 {
     #[Override]
-    public function search(string $words, int $limit): array
+    protected function matching(string $words): ModelQuery
     {
-        return Plan::query()->containingWords($words)->limit($limit)->get()->map(self::hitOf(...))->values()->all();
+        return Plan::query()->containingWords($words);
     }
 
     /**
-     * The search hit for a plan.
+     * @param  Plan  $record
+     * @return SearchHit
      */
-    private static function hitOf(Plan $plan): SearchHit
+    #[Override]
+    protected function hitOf(Model $record): SearchHit
     {
-        return SearchHit::of($plan, 'plans.show', "#{$plan->number} {$plan->title}")->withLine($plan->status->value);
+        return SearchHit::of($record, 'plans.show', "#{$record->number} {$record->title}")->withLine($record->status->value);
     }
 }

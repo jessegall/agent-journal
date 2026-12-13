@@ -19,15 +19,6 @@ use Override;
 abstract class CommentsPageLayout extends ListPageLayout
 {
     /**
-     * The page's Inertia component.
-     */
-    #[Override]
-    final public function component(): string
-    {
-        return 'comments/Index';
-    }
-
-    /**
      * The title of the comments list.
      */
     #[Override]

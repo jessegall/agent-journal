@@ -238,6 +238,7 @@ readonly fields: CreationFieldData[],
 readonly submit: string,
 readonly cancel: string,
 readonly url: string,
+readonly draftUrl: string | null,
 };
 export type CreationOptionData = {
 readonly value: string,
@@ -483,6 +484,7 @@ readonly start?: PageNoticeData,
 readonly itemComponent?: PageComponentData,
 readonly slotComponent?: PageComponentData,
 readonly forms: CreationFormData[],
+readonly dialogs: PageDialogData[],
 readonly isListHidden: boolean,
 };
 export type ListPageItemData = {
@@ -634,6 +636,10 @@ readonly menu?: PageMenuData,
 export type PageComponentData = {
 readonly owner: string | null,
 readonly path: string,
+};
+export type PageDialogData = {
+readonly name: string,
+readonly component: PageComponentData,
 };
 export type PageLinkData = {
 readonly label: string,

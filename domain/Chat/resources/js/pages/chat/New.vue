@@ -4,6 +4,7 @@ import { computed } from "vue";
 import Button from "@components/button/Button.vue";
 import SettingItem from "@components/display/SettingItem.vue";
 import Field from "@components/form/Field.vue";
+import FieldNote from "@components/form/FieldNote.vue";
 import Input from "@components/form/Input.vue";
 import Select from "@components/form/Select.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -140,13 +141,9 @@ function start(): void {
                         </SettingItem>
                     </div>
                     <template v-if="refusal">
-                        <p
-                            class="m-0 mt-2 flex items-center gap-1.5 text-small text-danger"
-                            role="alert"
-                            data-new-chat-refusal
-                        >
+                        <FieldNote tone="error" class="flex items-center gap-1.5" role="alert" data-new-chat-refusal>
                             <Icon name="alert" :size="14" />{{ refusal }}
-                        </p>
+                        </FieldNote>
                     </template>
                     <div class="mt-4 flex" data-new-chat-actions>
                         <Button

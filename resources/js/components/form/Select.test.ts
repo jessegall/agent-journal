@@ -90,4 +90,34 @@ describe("Select", () => {
 
         expect(view.get("button").attributes("aria-expanded")).toBe("false");
     });
+
+    it("closes with Escape and gives the focus back to its button, and closes with Tab", async () => {
+        const view = select(colors);
+        const button = view.get("button");
+        button.element.focus();
+
+        await button.trigger("click");
+        await flushPromises();
+        await view.get('[role="listbox"]').trigger("keydown", { key: "Escape" });
+
+        expect(button.attributes("aria-expanded")).toBe("false");
+        expect(document.activeElement).toBe(button.element);
+
+        await button.trigger("click");
+        await flushPromises();
+        await button.trigger("keydown", { key: "Tab" });
+
+        expect(button.attributes("aria-expanded")).toBe("false");
+    });
+
+    it("closes on a press outside it", async () => {
+        const view = select(colors);
+
+        await view.get("button").trigger("click");
+        await flushPromises();
+        document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+        await flushPromises();
+
+        expect(view.get("button").attributes("aria-expanded")).toBe("false");
+    });
 });

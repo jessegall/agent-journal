@@ -63,6 +63,11 @@ and nothing else.
 - **Models and values**: `constructors-always-make`, `data-bases`, `trailing-nulls`.
 - **Names and tests**: `shared-prefix-names`, `test-names-after-subjects`, `name-words` (prints the words in use).
 - **Dead code**: `remove-dead-classes`. **Frontend files moved**: `move-frontend`.
+- **Markup that stands in several places** made one component: `extract-components [<folder or Vue file>...]`. What
+  differs becomes typed props, events and slots, every place uses the component, and the imports follow. Run it without
+  `--apply` first: it prints each component with its name and what it is given, and each group it leaves with the reason.
+  Better names come from `--list=<file>`, with `<file>:<line> <Name>` on each line. Write the test of each new component,
+  and run the type check: a value that may be missing needs an optional prop.
 - **Guideline code blocks**: `guideline-code`, which `composer lint` runs. **Screen texts**: `accept-screen-texts`.
 
 Each tool's first doc comment says what it does and which arguments it takes: read it before you run the tool.

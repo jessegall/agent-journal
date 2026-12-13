@@ -22,7 +22,7 @@ final class InboxesIndexPageTest extends EngineTestCase
         $inboxes->create(CreateInboxData::from(['label' => 'Not mine']));
 
         $this->get('/inboxes')->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('inboxes/Index')
+            ->component('list/Index')
             ->where('frame.title', 'Inboxes')
             ->has('results.items', 1)
             ->where('results.items.0.key', $viewers->id)

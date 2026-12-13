@@ -31,14 +31,14 @@ final class AgentShowPageTest extends EngineTestCase
         ]));
 
         $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('agents/Index')
+            ->component('list/Index')
             ->where('selectedKey', $agent->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
             ->where('reader.meta', "Agent {$agent->number}")
             ->where('reader.title', 'Ada')
             ->where('reader.primaryActions.0.label', AgentFormFactory::RENAME)
-            ->where('reader.secondaryActions.1.label', 'Delete')
-            ->whereNot('reader.secondaryActions.1.confirm', null));
+            ->where('reader.secondaryActions.2.label', 'Delete')
+            ->whereNot('reader.secondaryActions.2.confirm', null));
     }
 
     public function test_an_unknown_agent_is_not_found(): void

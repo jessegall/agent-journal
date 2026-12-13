@@ -22,7 +22,7 @@ final class ProfilesIndexPageTest extends EngineTestCase
         $newest = $this->profile();
 
         $this->get('/profiles')->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('profiles/Index')
+            ->component('list/Index')
             ->where('frame.title', 'Profiles')
             ->has('results.items', 2)
             ->where('results.items.0.key', $newest->id));

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router, useProp } from "@inertiajs/vue3";
-import { computed, ref, shallowRef, watch } from "vue";
+import { computed, ref, shallowRef, watch, type Component } from "vue";
 import Button from "@components/button/Button.vue";
 import ContextMenu from "@components/menu/ContextMenu.vue";
 import CreationDialog from "@components/dialog/CreationDialog.vue";
@@ -25,12 +25,12 @@ import type {
     PageActionData,
     RecordActionsData,
 } from "@/generated/types/core";
-import { pageComponent } from "./pageComponents";
+import { pageComponent, UndeclaredDialog } from "./pageComponents";
 
 /**
  * A list page, drawn from the layout its page object sends: header, actions, views, filters, rows (default or
- * the page's own row component), empty state, pager, and the reader beside the list. A creation form its frame sends
- * opens as a dialog when an action names it; any other dialog an action names is handed to the page.
+ * the page's own row component), empty state, pager, and the reader beside the list. A creation form or a dialog its
+ * frame declares opens when an action names it.
  */
 // The page's own attributes, such as its data marker, go on the list.
 defineOptions({ inheritAttrs: false });
@@ -44,13 +44,13 @@ const props = defineProps<{
     /** The page's own props, handed to the component the page names for its slot. */
     pageProps?: Record<string, unknown>;
 }>();
-const emit = defineEmits<{ dialog: [action: PageActionData] }>();
-
 defineSlots<{ row?: (props: { item: ListPageItemData; selected: boolean }) => unknown }>();
 
 // The form the chosen action opens; none while no dialog is open. It is kept whole, since a refusal sends the page
 // back without the actions a context menu read.
 const shownForm = shallowRef<CreationFormData | null>(null);
+// The page's own dialog the chosen action opens; none while it is closed.
+const shownDialog = shallowRef<Component | null>(null);
 // Whether the open dialog's action lets an agent draft it from a sentence.
 const isOpenDrafted = ref(false);
 const dialogDraft = useProp<DialogDraftData | null>("dialogDraft");
@@ -63,13 +63,26 @@ function openDialog(action: PageActionData): void {
     const named = forms.find((form) => form.dialog === action.dialog);
 
     if (named === undefined) {
-        emit("dialog", action);
+        shownDialog.value = dialogNamed(action.dialog);
 
         return;
     }
 
     shownForm.value = named;
     isOpenDrafted.value = action.isDrafted;
+}
+
+function closeDialog(): void {
+    shownDialog.value = null;
+}
+
+/** The component of a dialog the page declares; an action that names any other is a mistake of the page. */
+function dialogNamed(name: string | null): Component {
+    const named = props.frame.dialogs.find((dialog) => dialog.name === name);
+
+    if (named === undefined) throw UndeclaredDialog.named(name);
+
+    return pageComponent(named.component);
 }
 
 // The parts of the layout the template draws, each by its own name.
@@ -135,8 +148,8 @@ function callToAction(action: PageActionData | null | undefined): PageActionData
 <template>
     <PageActionHost @dialog="openDialog">
         <template v-if="results.isBlank && !isReaderShown">
-            <div class="relative h-full" v-bind="$attrs" data-list-page data-list-page-blank>
-                <EmptyState v-bind="frame.empty" fill data-list-page-empty>
+            <div class="h-full" v-bind="$attrs" data-list-page data-list-page-blank>
+                <EmptyState class="h-full" v-bind="frame.empty" data-list-page-empty>
                     <template v-if="primary">
                         <HeaderActions :actions="primaryOnly" is-call-to-action />
                     </template>
@@ -235,6 +248,9 @@ function callToAction(action: PageActionData | null | undefined): PageActionData
                 :draft="shownDraft"
                 @close="shownForm = null"
             />
+        </template>
+        <template v-if="shownDialog">
+            <component :is="shownDialog" v-bind="pageProps" @close="closeDialog" />
         </template>
     </PageActionHost>
 </template>

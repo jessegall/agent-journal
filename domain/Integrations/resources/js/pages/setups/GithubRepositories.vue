@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { Deferred, router, usePage } from "@inertiajs/vue3";
-import { computed, ref } from "vue";
+import { Deferred, router } from "@inertiajs/vue3";
+import { ref } from "vue";
 import Button from "@components/button/Button.vue";
 import NoteBox from "@components/feedback/NoteBox.vue";
-import Spinner from "@components/feedback/Spinner.vue";
+import FieldNote from "@components/form/FieldNote.vue";
 import SearchField from "@components/form/SearchField.vue";
 import ChoiceList from "@components/list/ChoiceList.vue";
+import { usePageError } from "@shared/usePageError";
 import SetupStepPageLayout from "@layouts/SetupStepPageLayout.vue";
+import LoadingText from "@components/feedback/LoadingText.vue";
 import type { GithubRepositoriesSetupPage, GithubRepositoryData } from "@generated/types/integrations";
 
 /**
@@ -15,9 +17,8 @@ import type { GithubRepositoriesSetupPage, GithubRepositoryData } from "@generat
 const props = defineProps<
     Required<Omit<GithubRepositoriesSetupPage, "listing">> & Pick<GithubRepositoriesSetupPage, "listing">
 >();
-const page = usePage();
 const query = ref("");
-const importError = computed(() => (page.props.errors as Record<string, string> | undefined)?.repository ?? null);
+const importError = usePageError("repository");
 
 function search(words: string): void {
     router.reload({ only: ["listing"], data: { words }, preserveUrl: true, preserveErrors: true });
@@ -50,12 +51,12 @@ function pick(repository: string): void {
                 :search-delay="300"
                 @search="search"
             />
-            <template v-if="importError !== null">
-                <NoteBox tone="danger" role="alert">{{ importError }}</NoteBox>
+            <template v-if="importError !== undefined">
+                <FieldNote tone="error" role="alert">{{ importError }}</FieldNote>
             </template>
             <Deferred data="listing">
                 <template #fallback>
-                    <p class="flex items-center gap-2 text-small text-text-3"><Spinner />{{ loadingText }}</p>
+                    <LoadingText :text="loadingText" />
                 </template>
                 <template v-if="listing !== undefined && listing.failure !== null">
                     <div class="flex flex-col gap-2">

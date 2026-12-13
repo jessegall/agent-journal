@@ -4,27 +4,33 @@ declare(strict_types=1);
 
 namespace Domain\Tasks;
 
-use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Search\RecordSearch;
 use App\Engine\Search\SearchHit;
 use Domain\Tasks\Models\Task;
+use Illuminate\Database\Eloquent\Model;
 use Override;
 
 /**
  * Finds the task records whose title holds the words.
+ *
+ * @extends RecordSearch<Task>
  */
-final readonly class TaskSearch implements SearchProvider
+final readonly class TaskSearch extends RecordSearch
 {
     #[Override]
-    public function search(string $words, int $limit): array
+    protected function matching(string $words): ModelQuery
     {
-        return Task::query()->containingWords($words)->limit($limit)->get()->map(self::hitOf(...))->values()->all();
+        return Task::query()->containingWords($words);
     }
 
     /**
-     * Makes the search hit for a task.
+     * @param  Task  $record
+     * @return SearchHit
      */
-    private static function hitOf(Task $task): SearchHit
+    #[Override]
+    protected function hitOf(Model $record): SearchHit
     {
-        return SearchHit::of($task, 'tasks.show', "#{$task->number} {$task->title}")->withLine($task->status->value);
+        return SearchHit::of($record, 'tasks.show', "#{$record->number} {$record->title}")->withLine($record->status->value);
     }
 }

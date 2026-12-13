@@ -72,7 +72,11 @@ code. Read it before writing or changing a domain.
 - No scope repeats a builder method: use `find`, `findOrFail`, `findMany`, `whereKey`, `latest` or `oldest`
   (`RedundantScopeValidator`, `php tools/refactor redundant-scopes --apply`).
 - A numbered model takes its number in `create` from the engine's `NumberAllocator::of(self::class)->next()`, which
-  reads the model's own sequence (`<table>_number_seq`); no numbering trait.
+  reads the model's own sequence (`<table>_number_seq`). A child numbered within its root, such as a revision, takes
+  `NumberAllocator::nextAmong($root->revisions())`. Both use `MatchesNumber` for the scopes `withNumber` and
+  `newestNumberFirst`, and a root with a number implements `NumberedRecord`, so a tool finds it by `task:12`
+  (`RecordTypeRegistry::referenceOf`).
+- A domain's search extends `RecordSearch`: it gives the query that matches the words and how one record shows as a hit.
 - What every model shares comes from the engine, so a model declares only what differs: the `MatchesWords` scope finds
   rows by the column its `WORDS_COLUMN` names, and a status enum that `use StaysEnded` refuses a move once it has ended.
 - A column with a constant default declares it in the model's `$attributes`, never in a migration alone.

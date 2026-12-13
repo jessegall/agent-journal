@@ -80,7 +80,7 @@ async function chooseSignIn(index: number): Promise<void> {
 describe("AddAccountDialog", () => {
     it("posts a pasted login with its name", async () => {
         post.mockClear();
-        const view = mount(AddAccountDialog, { props: { dialog, logins: [] }, attachTo: document.body });
+        const view = mount(AddAccountDialog, { props: { addAccount: dialog, accountLogins: [] }, attachTo: document.body });
 
         await chooseSignIn(1);
         [...document.body.querySelectorAll("form")].at(-1)?.dispatchEvent(new Event("submit", { cancelable: true }));
@@ -92,11 +92,11 @@ describe("AddAccountDialog", () => {
 
     it("starts the provider's login at once, asking no name, and shows its device code once it waits", async () => {
         const view = mount(AddAccountDialog, {
-            props: { dialog, logins: [] as (typeof waitingLogin)[] },
+            props: { addAccount: dialog, accountLogins: [] as (typeof waitingLogin)[] },
             attachTo: document.body,
         });
         post.mockImplementation(async (_url: string, options: { onSuccess?: () => void }) => {
-            await view.setProps({ logins: [waitingLogin] });
+            await view.setProps({ accountLogins: [waitingLogin] });
             options.onSuccess?.();
         });
 
@@ -109,11 +109,11 @@ describe("AddAccountDialog", () => {
     });
 
     it("goes on with the sign-in its address names, and starts again after one that failed", async () => {
-        const view = mount(AddAccountDialog, { props: { dialog, logins: [waitingLogin] }, attachTo: document.body });
+        const view = mount(AddAccountDialog, { props: { addAccount: dialog, accountLogins: [waitingLogin] }, attachTo: document.body });
 
         expect(document.body.querySelector("[data-device-code]")?.textContent?.trim()).toBe("FAKE-CODE1");
 
-        await view.setProps({ logins: [{ ...waitingLogin, status: "failed" as const, failure: "Refused" }] });
+        await view.setProps({ accountLogins: [{ ...waitingLogin, status: "failed" as const, failure: "Refused" }] });
         document.body.querySelector<HTMLElement>("[data-try-again]")?.click();
         await flushPromises();
 

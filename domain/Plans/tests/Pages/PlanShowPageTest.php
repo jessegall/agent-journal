@@ -29,7 +29,7 @@ final class PlanShowPageTest extends EngineTestCase
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
 
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('plans/Index')
+            ->component('list/Index')
             ->where('selectedKey', $plan->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
             ->where('reader.meta', "Plan {$plan->number}")

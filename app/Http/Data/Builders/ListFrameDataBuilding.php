@@ -32,6 +32,7 @@ final class ListFrameDataBuilding extends ValueBuilding
         'itemComponent',
         'slotComponent',
         'forms',
+        'dialogs',
     ];
 
     /**
@@ -110,6 +111,17 @@ final class ListFrameDataBuilding extends ValueBuilding
     public function forms(array $forms): self
     {
         return $this->with('forms', $forms);
+    }
+
+    /**
+     * The builder with the dialogs set.
+     *
+     * @param  array<mixed>  $dialogs
+     * @return self
+     */
+    public function dialogs(array $dialogs): self
+    {
+        return $this->with('dialogs', $dialogs);
     }
 
     /**

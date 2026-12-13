@@ -1,5 +1,6 @@
 import { router, usePage } from "@inertiajs/vue3";
 import { computed } from "vue";
+import { forgetStored, keepStored, readStored } from "@shared/browserStorage";
 import type { ProjectResource } from "@/generated/types/projects";
 
 /**
@@ -14,7 +15,7 @@ const STORAGE_KEY = "journal.project";
  * The project this tab chose, or null when it shows every project.
  */
 function storedChoice(): string | null {
-    return window.sessionStorage.getItem(STORAGE_KEY);
+    return readStored("session", STORAGE_KEY);
 }
 
 /**
@@ -22,12 +23,12 @@ function storedChoice(): string | null {
  */
 function keepChoice(projectId: string | null): void {
     if (projectId === null) {
-        window.sessionStorage.removeItem(STORAGE_KEY);
+        forgetStored("session", STORAGE_KEY);
 
         return;
     }
 
-    window.sessionStorage.setItem(STORAGE_KEY, projectId);
+    keepStored("session", STORAGE_KEY, projectId);
 }
 
 /**

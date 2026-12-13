@@ -17,13 +17,15 @@ final class CreateDraftControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->from('/tasks')->post('/drafts', [
+        $response = $this->from('/tasks')->post('/drafts', [
             'dialog' => 'tasks.create',
             'sentence' => 'Fix the login page by Friday',
             'fields' => [['name' => 'title', 'label' => 'Title']],
-        ])->assertRedirect('/tasks');
+        ]);
 
         $draft = Draft::query()->firstOrFail();
+
+        $response->assertRedirect("/tasks?draft={$draft->id}");
         $this->assertSame(DialogDraftStatus::Refused, $draft->status);
         $this->assertTrue($draft->refusal->isDefined());
     }

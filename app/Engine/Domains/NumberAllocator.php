@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Domains;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Gives a numbered model its next number from the model's own sequence, `<table>_number_seq`: journal-wide, never given
@@ -23,6 +24,18 @@ final readonly class NumberAllocator
     public static function of(string $model): self
     {
         return new self(new $model());
+    }
+
+    /**
+     * The next number among the records of one root, such as the revisions of a document. The command that creates the record
+     * has locked the root, so no two get one number.
+     *
+     * @param  HasMany<covariant Model, covariant Model>  $records
+     * @return int
+     */
+    public static function nextAmong(HasMany $records): int
+    {
+        return (int) $records->max('number') + 1;
     }
 
     /**

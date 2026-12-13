@@ -4,27 +4,33 @@ declare(strict_types=1);
 
 namespace Domain\Skills;
 
-use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Search\RecordSearch;
 use App\Engine\Search\SearchHit;
 use Domain\Skills\Models\Skill;
+use Illuminate\Database\Eloquent\Model;
 use Override;
 
 /**
  * Finds the skill records whose name holds the words.
+ *
+ * @extends RecordSearch<Skill>
  */
-final readonly class SkillSearch implements SearchProvider
+final readonly class SkillSearch extends RecordSearch
 {
     #[Override]
-    public function search(string $words, int $limit): array
+    protected function matching(string $words): ModelQuery
     {
-        return Skill::query()->containingWords($words)->limit($limit)->get()->map(self::hitOf(...))->values()->all();
+        return Skill::query()->containingWords($words);
     }
 
     /**
-     * Makes the search hit for a skill.
+     * @param  Skill  $record
+     * @return SearchHit
      */
-    private static function hitOf(Skill $skill): SearchHit
+    #[Override]
+    protected function hitOf(Model $record): SearchHit
     {
-        return SearchHit::of($skill, 'skills.show', "#{$skill->number} {$skill->name}");
+        return SearchHit::of($record, 'skills.show', "#{$record->number} {$record->name}");
     }
 }

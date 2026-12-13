@@ -25,15 +25,6 @@ use Override;
 abstract class DocumentsPageLayout extends ListPageLayout
 {
     /**
-     * The page's Inertia component.
-     */
-    #[Override]
-    final public function component(): string
-    {
-        return 'documents/Index';
-    }
-
-    /**
      * The heading of the documents page.
      */
     #[Override]

@@ -32,6 +32,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\ReturnedCallWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ReturnTagWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\SectionDividerWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\StandaloneAttributeWriter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\StatementSpacer;
 use Tools\Refactoring\PHP\Tools\CodeStyle\TernaryLocalWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\TernaryNamer;
 use Tools\Refactoring\PHP\Tools\CodeStyle\TernaryReturnWriter;
@@ -69,6 +70,7 @@ use Tools\Refactoring\PHP\Tools\Edits\MethodRemover;
 use Tools\Refactoring\PHP\Tools\Edits\RemoveAttribute;
 use Tools\Refactoring\PHP\Tools\Edits\RemoveDocumentTag;
 use Tools\Refactoring\PHP\Tools\Edits\RemoveInterface;
+use Tools\Refactoring\PHP\Tools\Frontend\ComponentExtractor;
 use Tools\Refactoring\PHP\Tools\Models\ConstructorsAlwaysMake;
 use Tools\Refactoring\PHP\Tools\Models\GivenDataWriter;
 use Tools\Refactoring\PHP\Tools\Models\InverseRelationWriter;
@@ -127,6 +129,7 @@ final class RefactorToolRegistry
         'find-attribute' => FindAttribute::class,
         'inline-locals' => LocalInliner::class,
         'tested-fallbacks' => TestedFallbackRemover::class,
+        'statement-spacing' => StatementSpacer::class,
         'yield-blank-lines' => YieldBlankLineWriter::class,
         'returned-calls' => ReturnedCallWriter::class,
         'section-dividers' => SectionDividerWriter::class,
@@ -157,6 +160,7 @@ final class RefactorToolRegistry
         'move-classes' => ClassMover::class,
         'replace-path' => ReplacePath::class,
         'move-frontend' => MoveFrontend::class,
+        'extract-components' => ComponentExtractor::class,
 
         'unused-command-properties' => UnusedCommandPropertyRemover::class,
         'authenticated-actors' => AuthenticatedActorMover::class,

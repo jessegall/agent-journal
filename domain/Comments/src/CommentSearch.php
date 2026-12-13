@@ -4,27 +4,33 @@ declare(strict_types=1);
 
 namespace Domain\Comments;
 
-use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Search\RecordSearch;
 use App\Engine\Search\SearchHit;
 use Domain\Comments\Models\Comment;
+use Illuminate\Database\Eloquent\Model;
 use Override;
 
 /**
  * Finds the comment records whose text holds the words.
+ *
+ * @extends RecordSearch<Comment>
  */
-final readonly class CommentSearch implements SearchProvider
+final readonly class CommentSearch extends RecordSearch
 {
     #[Override]
-    public function search(string $words, int $limit): array
+    protected function matching(string $words): ModelQuery
     {
-        return Comment::query()->containingWords($words)->limit($limit)->get()->map(self::hitOf(...))->values()->all();
+        return Comment::query()->containingWords($words);
     }
 
     /**
-     * Makes a search hit of a comment, with its number and text.
+     * @param  Comment  $record
+     * @return SearchHit
      */
-    private static function hitOf(Comment $comment): SearchHit
+    #[Override]
+    protected function hitOf(Model $record): SearchHit
     {
-        return SearchHit::of($comment, 'comments.show', "#{$comment->number} {$comment->text}");
+        return SearchHit::of($record, 'comments.show', "#{$record->number} {$record->text}");
     }
 }

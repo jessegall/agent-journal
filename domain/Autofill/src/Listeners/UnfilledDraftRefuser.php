@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Autofill\Listeners;
+
+use App\Engine\Bus\CommandBus;
+use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Events\DriverRunEnded;
+use Domain\Autofill\Commands\RefuseDraft\RefuseDraftCommand;
+use Domain\Autofill\Models\Draft;
+use Domain\Core\Agents\InboxSubject;
+
+/**
+ * Refuses the drafts a drafter read and left unfilled when its run ends. One asked for while it ran waits for the next run.
+ */
+final readonly class UnfilledDraftRefuser
+{
+    public function __construct(private CommandBus $commands, private DriverRunStore $runs) {}
+
+    /**
+     * Refuses each draft of the run's chat that waited before the run started.
+     */
+    public function handle(DriverRunEnded $event): void
+    {
+        $inboxId = InboxSubject::inboxIdOf($event->subject)->getOrElse('');
+        $startedAt = $this->runs->startOf($event->runId);
+        $drafts = Draft::query()->waitingInChat($inboxId)->createdBefore($startedAt)->get();
+
+        foreach ($drafts as $draft) {
+            $this->commands->dispatch(new RefuseDraftCommand($draft->id));
+        }
+    }
+}

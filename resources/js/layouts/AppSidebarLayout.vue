@@ -9,7 +9,7 @@ import SearchPalette from "@components/shell/SearchPalette.vue";
 import ToastRegion from "@components/shell/ToastRegion.vue";
 import { isProtectedViewOpen, useRecoveryGate } from "@/composables/protectedView";
 import { useDocumentTitle } from "@/framework/documentTitle";
-import { useShellOverlays, useShellShortcuts } from "@/composables/useShellOverlays";
+import { useShellShortcuts } from "@/composables/useShellOverlays";
 import type { ListFrameData, ShellData, ViewerData } from "@/generated/types/all";
 
 /**
@@ -22,8 +22,6 @@ const page = usePage<{
     shell?: ShellData;
     title?: string;
 }>();
-const { isProblemsOpen, canOpenProblems } = useShellOverlays();
-
 useRecoveryGate();
 useShellShortcuts();
 // The page's own title, such as Documents, from its list frame or its layout; a page that names none shows its component.
@@ -49,7 +47,7 @@ const documentTitle = useDocumentTitle(() => tabTitle.value);
         <template v-if="page.props.shell">
             <SearchPalette :shell="page.props.shell" />
         </template>
-        <KeyboardHelp :can-open-problems="canOpenProblems" />
+        <KeyboardHelp />
         <div id="overlay-layer" class="contents"></div>
         <ToastRegion />
     </div>

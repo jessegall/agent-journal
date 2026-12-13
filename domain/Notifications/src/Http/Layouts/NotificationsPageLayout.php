@@ -30,15 +30,6 @@ abstract class NotificationsPageLayout extends ListPageLayout
     private const string READ_ALL = 'notifications.read-all';
 
     /**
-     * The page's Inertia component.
-     */
-    #[Override]
-    final public function component(): string
-    {
-        return 'notifications/Index';
-    }
-
-    /**
      * The heading of the notifications page.
      */
     #[Override]

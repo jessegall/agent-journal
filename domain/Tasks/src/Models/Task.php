@@ -6,7 +6,9 @@ namespace Domain\Tasks\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
@@ -65,8 +67,9 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[Table('tasks')]
-final class Task extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
+final class Task extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
 {
+    use MatchesNumber;
     use MatchesWords;
     use TaskRelationApi;
 
@@ -208,17 +211,6 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Re
     }
 
     // ----------[ Scopes ]----------
-
-    /**
-     * Orders the tasks by number, newest first.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function newestNumberFirst(Builder $query): void
-    {
-        $query->orderByDesc('number');
-    }
 
     /**
      * Keeps the tasks the actor owns.

@@ -25,7 +25,7 @@ final class InboxShowPageTest extends EngineTestCase
         $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Second']));
 
         $this->get("/inboxes/{$inbox->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('inboxes/Index')
+            ->component('list/Index')
             ->where('selectedKey', $inbox->id)
             ->where('frame.slotComponent.owner', 'Core/Inboxes')
             ->where('frame.slotComponent.path', 'components/reader/InboxReader')

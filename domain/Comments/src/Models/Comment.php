@@ -6,7 +6,9 @@ namespace Domain\Comments\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
@@ -55,8 +57,9 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[Table('comments')]
-final class Comment extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
+final class Comment extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
 {
+    use MatchesNumber;
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'text';
@@ -166,17 +169,6 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     // ----------[ Scopes ]----------
-
-    /**
-     * Orders the comments by number, newest first.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function newestNumberFirst(Builder $query): void
-    {
-        $query->orderByDesc('number');
-    }
 
     /**
      * Keeps the comments on a record.

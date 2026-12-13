@@ -74,12 +74,24 @@ final class AgentSession extends RootModel
         $session->actor_id = $actor->getKey();
         $session->driver = $driver;
         $session->provider_session_id = $providerSessionId;
+        $session->setUpdatedAt($session->freshTimestamp());
         $session->save();
 
         return $session;
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Orders the sessions by their last turn, the newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function lastUsedFirst(Builder $query): void
+    {
+        $query->orderByDesc('updated_at');
+    }
 
     /**
      * Limits the sessions to those on the driver.

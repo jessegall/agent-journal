@@ -18,6 +18,7 @@ use App\Http\Data\ListResultsData;
 use App\Http\Data\ListSearchData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageComponentData;
+use App\Http\Data\PageDialogData;
 use App\Http\Data\PageLinkData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Data\RecordActionsData;
@@ -34,6 +35,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -53,6 +55,8 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 abstract class ListPageLayout extends PageObject
 {
     protected const int PAGE_SIZE = 50;
+
+    private const string COMPONENT = 'list/Index';
 
     /**
      * The query values of the list's search and of its page.
@@ -117,7 +121,7 @@ abstract class ListPageLayout extends PageObject
     }
 
     /**
-     * The signed-in actor's newest draft of a creation dialog, which fills the dialog; reloaded as a draft changes.
+     * The draft of a creation dialog the address names, which fills the dialog; reloaded as a draft changes.
      *
      * @var LiveProp|DialogDraftData|null
      */
@@ -132,6 +136,15 @@ abstract class ListPageLayout extends PageObject
     #[Computed]
     public string|null $selectedKey {
         get => $this->selectedRecordKey()->getOrElse(null);
+    }
+
+    /**
+     * The one page file every list page is drawn by, unless a page draws more than its list and names its own.
+     */
+    #[Override]
+    public function component(): string
+    {
+        return self::COMPONENT;
     }
 
     /**
@@ -235,6 +248,17 @@ abstract class ListPageLayout extends PageObject
      * @return list<CreationFormData>
      */
     protected function creationForms(): array
+    {
+        return [];
+    }
+
+    /**
+     * The dialogs the page's actions open that are more than a form, each with the component that draws it; none unless the
+     * page declares them.
+     *
+     * @return list<PageDialogData>
+     */
+    protected function dialogs(): array
     {
         return [];
     }
@@ -393,6 +417,21 @@ abstract class ListPageLayout extends PageObject
     }
 
     /**
+     * The page's forms, each with the address an agent drafts it at.
+     *
+     * @return list<CreationFormData>
+     */
+    private function draftedForms(): array
+    {
+        $address = $this->dialogDrafts->address();
+
+        return array_map(
+            static fn (CreationFormData $form): CreationFormData => $form->draftedAt($address),
+            $this->creationForms(),
+        );
+    }
+
+    /**
      * Gives the frame of the list: its title, notices and slot.
      */
     private function buildFrame(): ListFrameData
@@ -400,6 +439,7 @@ abstract class ListPageLayout extends PageObject
         $slotComponent = $this->slotComponent()->getOrCall(Optional::create(...));
         $itemComponent = $this->itemComponent()->getOrCall(Optional::create(...));
         $start = $this->startNotice()->getOrCall(Optional::create(...));
+        $forms = $this->draftedForms();
 
         return ListFrameData::builder()
             ->title($this->title())
@@ -410,7 +450,8 @@ abstract class ListPageLayout extends PageObject
             ->start($start)
             ->itemComponent($itemComponent)
             ->slotComponent($slotComponent)
-            ->forms($this->creationForms())
+            ->forms($forms)
+            ->dialogs($this->dialogs())
             ->isListHidden($this->isListHidden())
             ->build();
     }

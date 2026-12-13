@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Setup\RecordSetupProgressController::__invoke
-* @see Http/Controllers/Setup/RecordSetupProgressController.php:30
+* @see app/Http/Controllers/Setup/RecordSetupProgressController.php:30
 * @route '/setups/{setup}'
 */
 const RecordSetupProgressController = (args: { setup: string | number } | [setup: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ RecordSetupProgressController.definition = {
 
 /**
 * @see \App\Http\Controllers\Setup\RecordSetupProgressController::__invoke
-* @see Http/Controllers/Setup/RecordSetupProgressController.php:30
+* @see app/Http/Controllers/Setup/RecordSetupProgressController.php:30
 * @route '/setups/{setup}'
 */
 RecordSetupProgressController.url = (args: { setup: string | number } | [setup: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ RecordSetupProgressController.url = (args: { setup: string | number } | [setup: 
 
 /**
 * @see \App\Http\Controllers\Setup\RecordSetupProgressController::__invoke
-* @see Http/Controllers/Setup/RecordSetupProgressController.php:30
+* @see app/Http/Controllers/Setup/RecordSetupProgressController.php:30
 * @route '/setups/{setup}'
 */
 RecordSetupProgressController.post = (args: { setup: string | number } | [setup: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

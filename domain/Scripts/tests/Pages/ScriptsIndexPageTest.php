@@ -23,7 +23,7 @@ final class ScriptsIndexPageTest extends EngineTestCase
         $newest = $this->script();
 
         $this->get('/scripts')->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('scripts/Index')
+            ->component('list/Index')
             ->where('frame.title', 'Scripts')
             ->has('results.items', 2)
             ->where('results.items.0.key', $newest->id));

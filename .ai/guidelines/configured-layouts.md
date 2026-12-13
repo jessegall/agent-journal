@@ -179,19 +179,10 @@ final class ProjectRequest extends RecordRequest
 - The page names the component for its slot with `slotComponent()` and the one below its tabs with `tabComponent`,
   as `relativeComponent('<path>')` from its owner's `resources/js` folder.
 
-The Vue page is one generic Index that passes the layout and every other prop on; the slot component draws the record
-and its tabs, and visits a tab's address when it is chosen:
-
-```vue
-<script setup lang="ts">
-defineOptions({ inheritAttrs: false });
-defineProps<{ layout: ListPageLayoutData }>();
-</script>
-
-<template>
-    <ListPageLayout :layout="layout" :page-props="{ ...$attrs }" />
-</template>
-```
+A list page has no Vue file of its own: `ListPageLayout` names the one shared page `list/Index`, which hands the page's other
+props to the components the page names. The slot component draws the record and its tabs, and visits a tab's address when
+it is chosen. A dialog that is more than a form is declared in `dialogs()` as a `PageDialogData`, its name and its component,
+and opens when an action names it; it gets the page's props and emits `close`.
 
 ## What can be done with a record
 

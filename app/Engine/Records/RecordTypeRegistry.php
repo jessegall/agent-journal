@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Records;
 
+use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\RootModel;
+use App\Engine\Records\Exceptions\RecordNumberUnknown;
 use App\Engine\Records\Exceptions\RecordTypeUnknown;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -15,6 +17,11 @@ use Illuminate\Database\Eloquent\Relations\Relation;
  */
 final readonly class RecordTypeRegistry
 {
+    /**
+     * The scope every numbered record takes from MatchesNumber.
+     */
+    private const string NUMBER_SCOPE = 'withNumber';
+
     /**
      * The type name that stands for the record's class.
      */
@@ -37,6 +44,40 @@ final readonly class RecordTypeRegistry
         }
 
         return $class;
+    }
+
+    /**
+     * The reference the user or an agent writes, type:id or type:number. A number is looked up; it is refused when the type
+     * has no numbers or no record of that number.
+     */
+    public function referenceOf(string $text): RecordReference
+    {
+        $reference = RecordReference::fromText($text);
+
+        if (! ctype_digit($reference->id)) {
+            return $reference;
+        }
+
+        $record = $this->recordNumbered($reference->type, (int) $reference->id);
+
+        return RecordReference::of($record);
+    }
+
+    /**
+     * The record of the type with the number; refused when the type has no numbers or no such record.
+     */
+    private function recordNumbered(string $type, int $number): RootModel
+    {
+        $class = $this->classOf($type);
+
+        if (! Reflector::isStrictSubtype($class, NumberedRecord::class)) {
+            throw RecordNumberUnknown::withoutNumbers($type);
+        }
+
+        $query = $class::query();
+        $query->scopes([self::NUMBER_SCOPE => $number]);
+
+        return $query->option()->getOrThrow(RecordNumberUnknown::for($type, $number));
     }
 
     /**

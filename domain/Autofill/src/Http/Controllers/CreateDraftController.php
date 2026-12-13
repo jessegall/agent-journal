@@ -7,12 +7,15 @@ namespace Domain\Autofill\Http\Controllers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Http\Layouts\Resolvers\DialogDraftResolver;
 use Domain\Autofill\Commands\CreateDraft\CreateDraftCommand;
 use Domain\Autofill\Data\DrafterChatData;
 use Domain\Autofill\Http\Requests\CreateDraftRequest;
 use Domain\Autofill\Models\Draft;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
+use Illuminate\Routing\UrlGenerator;
+use Illuminate\Support\Uri;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -27,10 +30,12 @@ final readonly class CreateDraftController
         private CommandBus $commands,
         private CurrentActor $current,
         private Redirector $redirect,
+        private UrlGenerator $urls,
     ) {}
 
     /**
-     * Creates the draft in the drafter's chat, or in a new one on the newest account, and goes back.
+     * Creates the draft in the drafter's chat, or in a new one on the newest account, and goes back to the page with the draft in
+     * its address.
      */
     public function __invoke(CreateDraftRequest $request): RedirectResponse
     {
@@ -39,9 +44,11 @@ final readonly class CreateDraftController
         $drafted = Draft::query()->ownedBy($authenticatedActorId)->withChat()->newestFirst()->option();
         $chatId = $drafted->flatMap(self::chatOf(...));
         $newChat = $this->newChat();
-        $this->commands->dispatch(new CreateDraftCommand($data, $chatId, $newChat));
+        $draft = $this->commands->dispatch(new CreateDraftCommand($data, $chatId, $newChat));
 
-        return $this->redirect->back();
+        $address = Uri::of($this->urls->previous())->withQuery([DialogDraftResolver::DRAFT => $draft->id]);
+
+        return $this->redirect->to($address->value());
     }
 
     /**

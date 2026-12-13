@@ -6,11 +6,11 @@ namespace Domain\Documents\Models;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Domains\Concerns\MatchesNumber;
+use App\Engine\Domains\NumberAllocator;
 use App\Http\Data\ReaderLineData;
 use Domain\Documents\Resources\DocumentRevisionResource;
-use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
@@ -38,6 +38,8 @@ use Override;
 #[Table('document_revisions')]
 final class DocumentRevision extends ChildModel
 {
+    use MatchesNumber;
+
     public const string|null UPDATED_AT = null;
 
     // ----------[ Constructors ]----------
@@ -47,11 +49,9 @@ final class DocumentRevision extends ChildModel
      */
     public static function create(Document $document, Actor $actor): self
     {
-        $last = (int) $document->revisions()->max('number');
-
         $revision = new self();
         $revision->document_id = $document->id;
-        $revision->number = $last + 1;
+        $revision->number = NumberAllocator::nextAmong($document->revisions());
         $revision->actor_id = $actor->getKey();
         $revision->title = $document->title;
         $revision->abstract = $document->abstract;
@@ -92,14 +92,4 @@ final class DocumentRevision extends ChildModel
 
     // ----------[ Scopes ]----------
 
-    /**
-     * Orders the revisions by number, newest first.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function newestNumberFirst(Builder $query): void
-    {
-        $query->orderByDesc('number');
-    }
 }

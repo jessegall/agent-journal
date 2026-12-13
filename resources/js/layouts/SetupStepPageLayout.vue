@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CenteredState from "@components/layout/CenteredState.vue";
 import { computed, useSlots } from "vue";
 import Button from "@components/button/Button.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -79,7 +80,7 @@ function pressPrimary(): void {
                 }}</Button>
             </template>
         </header>
-        <main class="flex min-h-0 flex-1 flex-col items-center justify-center">
+        <CenteredState element="main">
             <Transition appear :name="slide">
                 <component
                     :is="columnElement"
@@ -154,7 +155,7 @@ function pressPrimary(): void {
                     </template>
                 </component>
             </Transition>
-        </main>
+        </CenteredState>
     </div>
 </template>
 

@@ -15,6 +15,7 @@ import ViewMenu from "@components/menu/ViewMenu.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
 import { update } from "@generated/routes/scripts";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
+import ScriptNotice from "../feedback/ScriptNotice.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import { useStoredChoice } from "@shared/useStoredChoice";
 import type { ScriptCompilationPage } from "@generated/types/scripts";
@@ -273,26 +274,16 @@ onBeforeUnmount(() => {
         <PagePanelLayout :panel="panel" :is-panel-alone="isFlowLarge" data-script-editor>
             <section class="flex min-h-0 min-w-0 flex-1 flex-col" aria-label="Script">
                 <template v-if="offeredText !== null">
-                    <div
-                        class="flex flex-none items-center gap-3 border-b border-line px-4 py-2 text-small text-text-2"
-                        role="status"
-                        data-script-offered
-                    >
-                        <span class="min-w-0 flex-1">This script was changed while you were typing.</span>
+                    <ScriptNotice text="This script was changed while you were typing." data-script-offered>
                         <Button variant="bordered" size="small" data-script-take-over @click="takeOver(offeredText)">
                             Take that version
                         </Button>
-                    </div>
+                    </ScriptNotice>
                 </template>
                 <template v-if="taken">
-                    <div
-                        class="flex flex-none items-center gap-3 border-b border-line px-4 py-2 text-small text-text-2"
-                        role="status"
-                        data-script-taken
-                    >
-                        <span class="min-w-0 flex-1">{{ takenLines }}</span>
+                    <ScriptNotice :text="takenLines" data-script-taken>
                         <Button variant="bordered" size="small" data-script-undo @click="undoTaken">Undo</Button>
-                    </div>
+                    </ScriptNotice>
                 </template>
                 <div
                     class="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-bg"

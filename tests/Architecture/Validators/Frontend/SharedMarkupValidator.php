@@ -6,489 +6,211 @@ namespace Tests\Architecture\Validators\Frontend;
 
 use Override;
 use Tests\Architecture\Engine\CodeValidator;
-use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
-use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Architecture\Support\AlikeMarkupFinder;
+use Tests\Architecture\Support\MarkupGroup;
+use Tests\Architecture\Support\MarkupPiece;
 use Tests\Support\ScanCache\ParsedFile;
+use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Tools\Frontend\ComponentExtractor;
 
 /**
- * Hand-drawn markup two components share, which belongs in one library part: the same part, the same part in another
- * style, the same part with an optional piece, or one long class list three components repeat. A component keeps its
- * hand-drawn pieces and long class lists; sharesOf judges them across components.
+ * Markup that stands in more than one place of the Vue templates, in two files or twice in one, and so belongs in one
+ * component: an element with at least one other in it, alike in four of every five of its styling classes. Each group is one
+ * finding with all its places.
  *
- * @extends CodeValidator<array{path: string, pieces: list<array{tag: string, root: string,
- *     shape: list<string>, look: list<string>, drawn: int}>, looks: list<string>}>
+ * @phpstan-import-type FileMarkup from AlikeMarkupFinder
+ *
+ * @extends CodeValidator<FileMarkup>
  */
 final readonly class SharedMarkupValidator extends CodeValidator
 {
-    public const string SAME = 'same part';
-
-    public const string STYLED = 'same part in another style';
-
-    public const string OPTIONAL = 'same part with an optional piece';
-
-    public const string LOOK = 'same look';
+    private const string LOOK = 'same look';
 
     private const int LOOK_CLASS_MINIMUM = 5;
 
     private const int LOOK_FILE_MINIMUM = 3;
 
     /**
-     * The share of classed elements two pieces must have in common to be the same part.
+     * The parts of a path of code a generator writes.
      */
-    private const float SAME_LIKENESS = 0.85;
-
-    /**
-     * The share of element tags two pieces must have in common to have one shape.
-     */
-    private const float SHAPE_LIKENESS = 0.9;
-
-    /**
-     * The share of classes two pieces of one shape must still share to be one part in two styles, not two parts.
-     */
-    private const float STYLED_LOOK_MINIMUM = 0.35;
-
-    /**
-     * The share of the smaller piece the larger must hold, and the least the smaller may be of the larger.
-     */
-    private const float HELD_SHARE = 0.9;
-
-    private const float HELD_SIZE_MINIMUM = 0.6;
-
-    private const int DRAWN_ELEMENT_MINIMUM = 2;
-
-    private const int PIECE_ELEMENT_LIMIT = 40;
-
-    private const string TAG = '/<(\/?)([A-Za-z][\w.-]*)((?:[^>"\']|"[^"]*"|\'[^\']*\')*?)(\/?)>/s';
-
-    private const string STATIC_CLASS = '/(?<![:\w-])class="([^"]*)"/';
-
-    /**
-     * Folders whose files are the library itself or generated, never judged.
-     */
-    private const array SKIPPED = ['/resources/js/components/', '/resources/js/layouts/', '/generated/', '/actions/', '/routes/'];
-
-    private const array VOID = ['br', 'hr', 'img', 'input', 'meta', 'link', 'source', 'col', 'wbr', 'path', 'circle'];
+    private const array GENERATED = [
+        '/generated/',
+        '/actions/',
+        '/routes/',
+    ];
 
     // ----------[ Rule ]----------
 
     #[Override]
     public function key(): string
     {
-        return 'shared-markup:1';
+        return 'shared-markup:2';
+    }
+
+    #[Override]
+    public function codeFiles(): array
+    {
+        return [
+            base_path('tests/Architecture/Support/AlikeMarkupFinder.php'),
+            base_path('tests/Architecture/Support/MarkupPiece.php'),
+            base_path('tests/Architecture/Support/StyleClassReader.php'),
+            base_path('tests/Architecture/Support/VueAttribute.php'),
+            base_path('tests/Architecture/Support/VueElement.php'),
+            base_path('tests/Architecture/Support/VueTemplateReader.php'),
+            base_path('tests/Architecture/Support/VueText.php'),
+        ];
     }
 
     #[Override]
     public function fileNames(): array
     {
-        return ['*.vue'];
+        return [
+            '*.vue',
+        ];
     }
 
     #[Override]
     public function paths(): array
     {
-        return [base_path('resources/js'), base_path('domain')];
+        return [
+            base_path('resources/js'),
+            base_path('domain'),
+        ];
     }
 
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        $path = substr($file->path, strlen(base_path()) + 1);
-
-        if (self::isSkipped($path)) {
+        if (array_any(self::GENERATED, static fn (string $folder): bool => str_contains($file->path, $folder))) {
             return [];
         }
 
-        $template = self::templateOf($file->code);
+        $path = substr($file->path, strlen(base_path()) + 1);
 
-        return [[
-            'path' => $path,
-            'pieces' => self::piecesOf($template),
-            'looks' => self::longClassListsOf($template),
-        ]];
+        return [
+            AlikeMarkupFinder::markupOf($path, $file->code),
+        ];
     }
 
+    /**
+     * Each group as "how it is alike: file:line + file:line: root element", the largest first, then each repeated class list.
+     *
+     * @param  array<string, list<FileMarkup>>  $facts
+     * @return list<string>
+     */
     #[Override]
     public function validate(array $facts): array
     {
-        return self::sharesOf($facts);
+        $files = array_merge([], ...array_values($facts));
+
+        return [
+            ...array_map(self::findingOf(...), AlikeMarkupFinder::groupsOf($files)),
+            ...self::repeatedClassLists($files),
+        ];
     }
 
     #[Override]
     public function message(): string
     {
-        return 'Move each shared piece into one @components part and use it in both places.';
+        return 'Draw each shared piece with one component. See what php tools/refactor extract-components makes of them and which it '
+            .'leaves, give better names with --list=<file>, then run it with --apply';
+    }
+
+    #[Override]
+    public function fixingTool(): RefactorTool
+    {
+        return new ComponentExtractor();
+    }
+
+    private static function findingOf(MarkupGroup $group): string
+    {
+        $locations = array_map(static fn (MarkupPiece $piece): string => $piece->location(), $group->pieces);
+
+        return "{$group->likeness->value}: ".implode(' + ', $locations).": {$group->root()}";
     }
 
     /**
-     * Each shared piece, as "kind: first.vue + second.vue: root element", paths from the project, sorted.
+     * Each long class list that elements with nothing in them have in three files or more.
      *
-     * @param  array<string, list<array{path: string, pieces: list<array{tag: string, root: string,
-     *     shape: list<string>, look: list<string>, drawn: int}>, looks: list<string>}>>  $facts
+     * @param  list<FileMarkup>  $files
      * @return list<string>
      */
-    public static function sharesOf(array $facts): array
+    private static function repeatedClassLists(array $files): array
     {
-        $components = array_merge([], ...array_values($facts));
-        usort($components, fn (array $one, array $other) => $one['path'] <=> $other['path']);
-        $pieces = [];
-        $styles = [];
+        $locationsByClasses = [];
 
-        foreach ($components as $component) {
-            foreach ($component['pieces'] as $piece) {
-                $pieces[] = ['path' => $component['path'], ...$piece];
-            }
-
-            foreach ($component['looks'] as $look) {
-                $styles[$look][$component['path']] = true;
-            }
-        }
-
-        $shared = [...self::sharedAmong($pieces), ...self::repeatedStyles($styles)];
-        sort($shared);
-
-        return array_values(array_unique($shared));
-    }
-
-    /**
-     * Each element of the template whose piece holds enough hand-drawn markup to be a part: its root tag, its root
-     * token, the tags of its elements, each class of its plain elements as tag.class, and how many are drawn by hand.
-     *
-     * @return list<array{tag: string, root: string, shape: list<string>, look: list<string>, drawn: int}>
-     */
-    private static function piecesOf(string $template): array
-    {
-        self::regexMatchAll(self::TAG, $template, $tags, PREG_SET_ORDER);
-        $open = [];
-        $pieces = [];
-
-        foreach ($tags as $tag) {
-            [, $closing, $name, $attributes, $selfClosing] = $tag;
-
-            if ($closing === '') {
-                $token = self::tokenOf($name, $attributes);
-                $styles = self::isPlain($name) ? self::stylesOf($name, $attributes) : [];
-
-                foreach (array_keys($open) as $location) {
-                    $open[$location]['shape'][] = $name;
-                    $open[$location]['look'] = [...$open[$location]['look'], ...$styles];
-                    $open[$location]['drawn'] += $styles === [] ? 0 : 1;
-                }
-
-                if ($selfClosing === '' && ! in_array(strtolower($name), self::VOID, true) && $name !== 'template') {
-                    $drawn = $styles === [] ? 0 : 1;
-                    $open[] = ['tag' => $name, 'root' => $token, 'shape' => [$name], 'look' => $styles, 'drawn' => $drawn];
-                }
-
-                continue;
-            }
-
-            $piece = array_pop($open);
-
-            if ($piece !== null && self::isPiece($piece)) {
-                $pieces[] = $piece;
-            }
-        }
-
-        return $pieces;
-    }
-
-    /**
-     * @param  array{tag: string, root: string, shape: list<string>, look: list<string>, drawn: int}  $piece
-     * @return bool
-     */
-    private static function isPiece(array $piece): bool
-    {
-        return $piece['drawn'] >= self::DRAWN_ELEMENT_MINIMUM && count($piece['shape']) <= self::PIECE_ELEMENT_LIMIT;
-    }
-
-    /**
-     * Each static class of a plain element as tag.class, such as div.flex; none for an element without classes.
-     *
-     * @return list<string>
-     */
-    private static function stylesOf(string $name, string $attributes): array
-    {
-        return array_map(fn (string $class) => "{$name}.{$class}", self::classesOf($attributes));
-    }
-
-    private static function isPlain(string $name): bool
-    {
-        return $name === strtolower($name) && ! str_contains($name, '-');
-    }
-
-    /**
-     * An element as its tag and its static classes in order, such as div.flex.gap-2.
-     */
-    private static function tokenOf(string $name, string $attributes): string
-    {
-        return $name.implode('', array_map(fn (string $class) => ".{$class}", self::classesOf($attributes)));
-    }
-
-    /**
-     * @return list<string>
-     */
-    private static function classesOf(string $attributes): array
-    {
-        if (self::regexMatch(self::STATIC_CLASS, $attributes, $match) !== 1) {
-            return [];
-        }
-
-        $classes = array_values(array_filter(self::regexSplit('/\s+/', trim($match[1]))));
-        sort($classes);
-
-        return $classes;
-    }
-
-    /**
-     * Every pair of pieces from two files with the same root tag and the kind of sharing it shows, each pair of
-     * files named once, by its widest shared piece.
-     *
-     * @param  list<array{path: string, tag: string, root: string, shape: list<string>, look: list<string>, drawn: int}>  $pieces
-     * @return list<string>
-     */
-    private static function sharedAmong(array $pieces): array
-    {
-        $byTag = [];
-
-        foreach ($pieces as $piece) {
-            $byTag[$piece['tag']][] = $piece;
-        }
-
-        $found = [];
-
-        foreach ($byTag as $sameTag) {
-            $count = count($sameTag);
-
-            for ($first = 0; $first < $count; $first++) {
-                for ($second = $first + 1; $second < $count; $second++) {
-                    $one = $sameTag[$first];
-                    $other = $sameTag[$second];
-                    $type = $one['path'] === $other['path'] ? null : self::typeOf($one, $other);
-
-                    if ($type !== null) {
-                        $paths = [$one['path'], $other['path']];
-                        sort($paths);
-                        $size = max(count($one['shape']), count($other['shape']));
-                        $found[] = ['pair' => implode(' + ', $paths), 'size' => $size, 'line' => "{$type}: %s: {$one['root']}"];
-                    }
+        foreach ($files as $file) {
+            foreach ($file['elements'] as $element) {
+                if ($element['size'] === 1 && count($element['fixed']) >= self::LOOK_CLASS_MINIMUM) {
+                    $classes = implode('.', [$element['tag'], ...$element['fixed']]);
+                    $locationsByClasses[$classes][$file['path']] ??= "{$file['path']}:{$element['line']}";
                 }
             }
         }
 
-        usort($found, fn (array $one, array $other) => $other['size'] <=> $one['size']);
-        $named = [];
+        $findings = [];
 
-        foreach ($found as $share) {
-            $named[$share['pair']] ??= sprintf($share['line'], $share['pair']);
-        }
-
-        return array_values($named);
-    }
-
-    /**
-     * @param  array{shape: list<string>, look: list<string>}  $one
-     * @param  array{shape: list<string>, look: list<string>}  $other
-     * @return string|null
-     */
-    private static function typeOf(array $one, array $other): string|null
-    {
-        $look = self::likeness($one['look'], $other['look']);
-        $shape = self::likeness($one['shape'], $other['shape']);
-
-        if ($look >= self::SAME_LIKENESS) {
-            return self::SAME;
-        }
-
-        if ($shape >= self::SHAPE_LIKENESS && $look >= self::STYLED_LOOK_MINIMUM) {
-            return self::STYLED;
-        }
-
-        return self::isHeld($one['look'], $other['look']) ? self::OPTIONAL : null;
-    }
-
-    /**
-     * Every class list on one element long enough to be a part's whole look, as its token.
-     *
-     * @return list<string>
-     */
-    private static function longClassListsOf(string $template): array
-    {
-        self::regexMatchAll(self::TAG, $template, $tags, PREG_SET_ORDER);
-        $styles = [];
-
-        foreach ($tags as $tag) {
-            if ($tag[1] === '' && count(self::classesOf($tag[3])) >= self::LOOK_CLASS_MINIMUM) {
-                $styles[] = self::tokenOf($tag[2], $tag[3]);
+        foreach ($locationsByClasses as $classes => $locations) {
+            if (count($locations) >= self::LOOK_FILE_MINIMUM) {
+                sort($locations);
+                $findings[] = self::LOOK.': '.implode(' + ', $locations).": {$classes}";
             }
         }
 
-        return $styles;
-    }
+        sort($findings);
 
-    /**
-     * Looks three files or more put on the same element.
-     *
-     * @param  array<string, array<string, true>>  $styles
-     * @return list<string>
-     */
-    private static function repeatedStyles(array $styles): array
-    {
-        $shared = [];
-
-        foreach ($styles as $look => $files) {
-            if (count($files) >= self::LOOK_FILE_MINIMUM) {
-                $paths = implode(' + ', array_keys($files));
-                $shared[] = self::LOOK.": {$paths}: {$look}";
-            }
-        }
-
-        return $shared;
-    }
-
-    /**
-     * The share of tokens two pieces have in common, counting each token as often as it appears.
-     *
-     * @param  list<string>  $one
-     * @param  list<string>  $other
-     * @return float
-     */
-    private static function likeness(array $one, array $other): float
-    {
-        return self::commonCount($one, $other) / max(count($one), count($other), 1);
-    }
-
-    /**
-     * Whether the larger piece holds nearly all of the smaller one, and the smaller is no mere fragment of it.
-     *
-     * @param  list<string>  $one
-     * @param  list<string>  $other
-     * @return bool
-     */
-    private static function isHeld(array $one, array $other): bool
-    {
-        $smaller = min(count($one), count($other));
-        $larger = max(count($one), count($other), 1);
-
-        return $smaller / $larger >= self::HELD_SIZE_MINIMUM
-            && self::commonCount($one, $other) / max($smaller, 1) >= self::HELD_SHARE;
-    }
-
-    /**
-     * @param  list<string>  $one
-     * @param  list<string>  $other
-     * @return int
-     */
-    private static function commonCount(array $one, array $other): int
-    {
-        $remainingCounts = array_count_values($other);
-        $common = 0;
-
-        foreach (array_count_values($one) as $token => $count) {
-            $common += min($count, $remainingCounts[$token] ?? 0);
-        }
-
-        return $common;
-    }
-
-    private static function templateOf(string $source): string
-    {
-        $start = strpos($source, '<template');
-        $end = strrpos($source, '</template>');
-
-        return $start === false || $end === false ? '' : substr($source, $start, $end - $start);
-    }
-
-    private static function isSkipped(string $path): bool
-    {
-        foreach (self::SKIPPED as $folder) {
-            if (str_contains("/{$path}", $folder)) {
-                return true;
-            }
-        }
-
-        return false;
+        return $findings;
     }
 
     // ----------[ Tests ]----------
 
     /**
-     * Hand-drawn markup that two components share is one library part. It fails on every place it finds.
+     * Copies are found by their classes and their elements, twice in one file too, and what the tool extracts is no longer
+     * found.
      */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {
         return new class($this) extends CodeValidatorTestCase
         {
+            private const string EXTRACTED = 'tests/Fixtures/RefactorTools/ExtractComponents/OneFile/domain/Scripts/resources/js/components';
+
             /**
              * @return list<FixtureCase>
              */
             #[Override]
             public function fixtures(): array
             {
-                return [new FixtureCase('copies another style and library composition are notified apart', ['tests/Fixtures/SharedMarkup', 'tests/Fixtures/SharedMarkup/NoteCard.vue', 'tests/Fixtures/SharedMarkup/TaskCard.vue', 'tests/Fixtures/SharedMarkup/WarningCard.vue'], ['same part in another style: tests/Fixtures/SharedMarkup/NoteCard.vue + tests/Fixtures/SharedMarkup/WarningCard.vue: article.border.border-line.p-4.rounded-card', 'same part in another style: tests/Fixtures/SharedMarkup/TaskCard.vue + tests/Fixtures/SharedMarkup/WarningCard.vue: article.border.border-line.p-4.rounded-card', 'same part: tests/Fixtures/SharedMarkup/NoteCard.vue + tests/Fixtures/SharedMarkup/TaskCard.vue: article.border.border-line.p-4.rounded-card'])];
-            }
-
-            private const string EXTRACT_THEM = 'Move each shared piece into one @components part and use it in both places.';
-
-            public function test_copies_another_style_and_library_composition_are_notified_apart(): void
-            {
-                $found = $this->sharesIn([base_path('tests/Fixtures/SharedMarkup')]);
-
-                $card = 'article.border.border-line.p-4.rounded-card';
-                $note = 'tests/Fixtures/SharedMarkup/NoteCard.vue';
-                $task = 'tests/Fixtures/SharedMarkup/TaskCard.vue';
-                $warning = 'tests/Fixtures/SharedMarkup/WarningCard.vue';
-
-                $actual = array_map(self::shareOf(...), $found);
-                $this->assertSame(
-                    [
-                        [SharedMarkupValidator::STYLED, [$note, $warning], $card],
-                        [SharedMarkupValidator::STYLED, [$task, $warning], $card],
-                        [SharedMarkupValidator::SAME, [$note, $task], $card],
-                    ],
-                    $actual,
-                );
-            }
-
-            public function test_no_hand_drawn_markup_is_shared(): void
-            {
-                $this->assertSame([], $this->shares(), self::EXTRACT_THEM);
-            }
-
-            /**
-             * @return list<string>
-             */
-            private function shares(): array
-            {
-                $root = base_path();
-                $domains = DomainFileReader::pathsMatching($root.'/domain/*/resources/js');
-
-                return $this->sharesIn([$root.'/resources/js', ...$domains]);
-            }
-
-            /**
-             * The shared pieces of the components under the folders.
-             *
-             * @param  list<string>  $folders
-             * @return list<string>
-             */
-            private function sharesIn(array $folders): array
-            {
-                return SharedMarkupValidator::sharesOf(CodeValidatorRegistry::findingsByFile(SharedMarkupValidator::class, $folders));
-            }
-
-            /**
-             * A finding's kind of share, the files that share the markup and the markup's root.
-             *
-             * @return array{string, list<string>, string}
-             */
-            private static function shareOf(string $finding): array
-            {
-                [$type, $pair, $root] = explode(': ', $finding, 3);
-
-                return [$type, explode(' + ', $pair), $root];
+                return [
+                    new FixtureCase(
+                        'copies are one group, a copy in another style is tied to them, and components beside each other are no copy',
+                        [
+                            'tests/Fixtures/SharedMarkup/NoteCard.vue',
+                            'tests/Fixtures/SharedMarkup/TaskCard.vue',
+                            'tests/Fixtures/SharedMarkup/Toolbar.vue',
+                            'tests/Fixtures/SharedMarkup/WarningCard.vue',
+                        ],
+                        [
+                            'same part: tests/Fixtures/SharedMarkup/NoteCard.vue:6 + tests/Fixtures/SharedMarkup/TaskCard.vue:6: article.border.border-line.p-4.rounded-card',
+                            'same part in another style: tests/Fixtures/SharedMarkup/NoteCard.vue:6 + tests/Fixtures/SharedMarkup/WarningCard.vue:6: article.border.border-line.p-4.rounded-card',
+                        ],
+                    ),
+                    new FixtureCase(
+                        'the panel beside a chat and the one beside the script editor are one part, and so are two lines of one file',
+                        ['tests/Fixtures/SharedMarkup/Panels'],
+                        [
+                            'same part in another style: tests/Fixtures/SharedMarkup/Panels/ChatPageLayout.vue:130 + tests/Fixtures/SharedMarkup/Panels/ScriptReader.vue:326: BesidePanel',
+                            'same part: tests/Fixtures/SharedMarkup/Panels/ScriptReader.vue:268 + tests/Fixtures/SharedMarkup/Panels/ScriptReader.vue:280: div.border-b.border-line.flex.flex-none.gap-3.items-center.px-4.py-2.text-small.text-text-2',
+                        ],
+                    ),
+                    new FixtureCase(
+                        'what the tool extracted is no longer found',
+                        [self::EXTRACTED.'/feedback/after', self::EXTRACTED.'/reader/after'],
+                        [],
+                    ),
+                ];
             }
         };
     }

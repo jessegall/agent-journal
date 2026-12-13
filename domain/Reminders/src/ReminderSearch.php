@@ -4,27 +4,33 @@ declare(strict_types=1);
 
 namespace Domain\Reminders;
 
-use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Search\RecordSearch;
 use App\Engine\Search\SearchHit;
 use Domain\Reminders\Models\Reminder;
+use Illuminate\Database\Eloquent\Model;
 use Override;
 
 /**
  * Finds the reminder records whose title holds the words.
+ *
+ * @extends RecordSearch<Reminder>
  */
-final readonly class ReminderSearch implements SearchProvider
+final readonly class ReminderSearch extends RecordSearch
 {
     #[Override]
-    public function search(string $words, int $limit): array
+    protected function matching(string $words): ModelQuery
     {
-        return Reminder::query()->containingWords($words)->limit($limit)->get()->map(self::hitOf(...))->values()->all();
+        return Reminder::query()->containingWords($words);
     }
 
     /**
-     * Makes the search hit for a reminder.
+     * @param  Reminder  $record
+     * @return SearchHit
      */
-    private static function hitOf(Reminder $reminder): SearchHit
+    #[Override]
+    protected function hitOf(Model $record): SearchHit
     {
-        return SearchHit::of($reminder, 'reminders.show', "#{$reminder->number} {$reminder->title}")->withLine($reminder->status->value);
+        return SearchHit::of($record, 'reminders.show', "#{$record->number} {$record->title}")->withLine($record->status->value);
     }
 }

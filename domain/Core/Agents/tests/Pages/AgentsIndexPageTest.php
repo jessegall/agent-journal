@@ -41,7 +41,7 @@ final class AgentsIndexPageTest extends EngineTestCase
         ]));
 
         $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('agents/Index')
+            ->component('list/Index')
             ->where('frame.title', 'Agents')
             ->has('results.items', 2)
             ->where('results.items.0.key', $newest->id)

@@ -14,9 +14,14 @@ use PhpOption\Option;
 interface DialogDraftReader
 {
     /**
-     * The actor's newest draft; none before the first.
+     * The actor's draft with the id; none when the actor has no such draft.
      *
      * @return Option<DialogDraftData>
      */
-    public function newestOf(Actor $actor): Option;
+    public function find(Actor $actor, string $id): Option;
+
+    /**
+     * The address a form sends the sentence to that it is drafted from.
+     */
+    public function address(): string;
 }

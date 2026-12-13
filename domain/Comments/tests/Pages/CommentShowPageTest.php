@@ -20,7 +20,7 @@ final class CommentShowPageTest extends EngineTestCase
         $comment = $this->comment();
 
         $this->get("/comments/{$comment->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('comments/Index')
+            ->component('list/Index')
             ->where('selectedKey', $comment->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
             ->where('reader.meta', "Comment {$comment->number}")

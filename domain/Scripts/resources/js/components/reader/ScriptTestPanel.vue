@@ -4,6 +4,7 @@ import { ref } from "vue";
 import Button from "@components/button/Button.vue";
 import Select from "@components/form/Select.vue";
 import Icon from "@components/icon/Icon.vue";
+import LabelledText from "../display/LabelledText.vue";
 import type { ScriptTestPanelData } from "@generated/types/scripts";
 
 /**
@@ -77,8 +78,8 @@ function repeat(): void {
                                 <span class="font-mono font-semibold">{{ item.trigger }}</span>
                                 <span class="text-text-2">{{ item.situation }}</span>
                             </p>
-                            <p class="break-words"><span class="text-text-3">Got</span> {{ item.given }}</p>
-                            <p class="break-words"><span class="text-text-3">Expected</span> {{ item.expected }}</p>
+                            <LabelledText label="Got" :text="item.given" />
+                            <LabelledText label="Expected" :text="item.expected" />
                             <template v-if="item.commands !== ''"
                                 ><p class="break-words text-badge text-text-3">
                                     Noted, not run: {{ item.commands }}

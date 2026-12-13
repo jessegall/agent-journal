@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, useId, useTemplateRef } from "vue";
-import FieldError from "@components/form/FieldError.vue";
-import FieldHint from "@components/form/FieldHint.vue";
+import FieldNote from "@components/form/FieldNote.vue";
 import FieldLabel from "@components/form/FieldLabel.vue";
 import Input from "@components/form/Input.vue";
 import Textarea from "@components/form/Textarea.vue";
@@ -156,10 +155,10 @@ function submitFromKeys(event: KeyboardEvent): void {
             </div>
         </slot>
         <template v-if="hint">
-            <FieldHint :id="hintId">{{ hint }}</FieldHint>
+            <FieldNote tone="hint" :id="hintId">{{ hint }}</FieldNote>
         </template>
         <template v-if="error">
-            <FieldError :id="errorId">{{ error }}</FieldError>
+            <FieldNote tone="error" :id="errorId">{{ error }}</FieldNote>
         </template>
     </div>
 </template>

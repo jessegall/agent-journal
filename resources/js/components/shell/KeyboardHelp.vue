@@ -3,25 +3,15 @@ import { computed } from "vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import KeyboardKey from "@components/Text/KeyboardKey.vue";
 import { useShellOverlays } from "@/composables/useShellOverlays";
-import { problemsShortcut, shortcutGroups } from "./shortcuts";
+import { listedShortcuts } from "@shared/shortcuts";
 
 /**
- * The keyboard help, a modal dialog over the page as the design draws it: a plain title over one list of every shortcut
- * the app has, its keys in KeyboardKey right-aligned on the left and what they do on the right. It scrolls inside the dialog,
+ * The keyboard help, a modal dialog over the page as the design draws it: a plain title over one list of the shortcuts
+ * that work now, each declared by the part that handles it, its keys in KeyboardKey right-aligned on the left and what they do on the right. It scrolls inside the dialog,
  * traps the focus, and Escape closes it and gives the focus back to what opened it.
  */
-const props = defineProps<{ canOpenProblems?: boolean }>();
-
 const { isHelpOpen } = useShellOverlays();
-const shortcuts = computed(() => {
-    const listed = shortcutGroups.flatMap((group) => group.shortcuts);
-
-    if (props.canOpenProblems) {
-        listed.push(problemsShortcut);
-    }
-
-    return listed;
-});
+const shortcuts = computed(listedShortcuts);
 </script>
 
 <template>

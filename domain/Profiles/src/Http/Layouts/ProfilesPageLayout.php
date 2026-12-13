@@ -22,15 +22,6 @@ use Override;
 abstract class ProfilesPageLayout extends ListPageLayout
 {
     /**
-     * The page's Inertia component.
-     */
-    #[Override]
-    final public function component(): string
-    {
-        return 'profiles/Index';
-    }
-
-    /**
      * The heading of the profiles page.
      */
     #[Override]

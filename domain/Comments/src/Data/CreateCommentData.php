@@ -7,6 +7,7 @@ namespace Domain\Comments\Data;
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
 use App\Engine\Records\Attributes\RecordReferenceText;
+use Domain\Comments\Attributes\CommentableRecord;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
 /**
@@ -18,7 +19,7 @@ final class CreateCommentData extends JournalData
         #[Trimmed]
         #[Max(4000)]
         public readonly string $text,
-        #[Max(64), RecordReferenceText]
+        #[Max(64), RecordReferenceText, CommentableRecord]
         public readonly string $record,
     ) {}
 }

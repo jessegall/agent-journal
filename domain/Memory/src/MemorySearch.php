@@ -4,27 +4,33 @@ declare(strict_types=1);
 
 namespace Domain\Memory;
 
-use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Search\RecordSearch;
 use App\Engine\Search\SearchHit;
 use Domain\Memory\Models\Memory;
+use Illuminate\Database\Eloquent\Model;
 use Override;
 
 /**
  * Finds the memory records whose text holds the words.
+ *
+ * @extends RecordSearch<Memory>
  */
-final readonly class MemorySearch implements SearchProvider
+final readonly class MemorySearch extends RecordSearch
 {
     #[Override]
-    public function search(string $words, int $limit): array
+    protected function matching(string $words): ModelQuery
     {
-        return Memory::query()->containingWords($words)->limit($limit)->get()->map(self::hitOf(...))->values()->all();
+        return Memory::query()->containingWords($words);
     }
 
     /**
-     * Makes the search hit for a memory.
+     * @param  Memory  $record
+     * @return SearchHit
      */
-    private static function hitOf(Memory $memory): SearchHit
+    #[Override]
+    protected function hitOf(Model $record): SearchHit
     {
-        return SearchHit::of($memory, 'memories.show', "#{$memory->number} {$memory->text}")->withLine($memory->status->value);
+        return SearchHit::of($record, 'memories.show', "#{$record->number} {$record->text}")->withLine($record->status->value);
     }
 }

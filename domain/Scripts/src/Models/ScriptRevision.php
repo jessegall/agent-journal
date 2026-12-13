@@ -6,10 +6,10 @@ namespace Domain\Scripts\Models;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Domains\Concerns\MatchesNumber;
+use App\Engine\Domains\NumberAllocator;
 use Domain\Scripts\Resources\ScriptRevisionResource;
-use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
@@ -35,6 +35,8 @@ use Override;
 #[Table('script_revisions')]
 final class ScriptRevision extends ChildModel
 {
+    use MatchesNumber;
+
     // ----------[ Constructors ]----------
 
     /**
@@ -42,13 +44,10 @@ final class ScriptRevision extends ChildModel
      */
     public static function create(Script $script, Actor $actor): self
     {
-        $newest = $script->firstNewestRevision()->map(static fn (self $revision): int => $revision->number);
-        $number = $newest->getOrElse(0) + 1;
-
         $revision = new self();
         $revision->script_id = $script->id;
         $revision->actor_id = $actor->getKey();
-        $revision->number = $number;
+        $revision->number = NumberAllocator::nextAmong($script->revisions());
         $revision->source = $script->source;
         $revision->save();
 
@@ -76,14 +75,4 @@ final class ScriptRevision extends ChildModel
 
     // ----------[ Scopes ]----------
 
-    /**
-     * Orders the revisions from the newest number to the oldest.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function newestNumberFirst(Builder $query): void
-    {
-        $query->orderByDesc('number');
-    }
 }

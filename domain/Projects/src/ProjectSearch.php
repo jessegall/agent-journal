@@ -4,27 +4,33 @@ declare(strict_types=1);
 
 namespace Domain\Projects;
 
-use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Search\RecordSearch;
 use App\Engine\Search\SearchHit;
 use Domain\Projects\Models\Project;
+use Illuminate\Database\Eloquent\Model;
 use Override;
 
 /**
  * Finds the project records whose name holds the words.
+ *
+ * @extends RecordSearch<Project>
  */
-final readonly class ProjectSearch implements SearchProvider
+final readonly class ProjectSearch extends RecordSearch
 {
     #[Override]
-    public function search(string $words, int $limit): array
+    protected function matching(string $words): ModelQuery
     {
-        return Project::query()->containingWords($words)->limit($limit)->get()->map(self::hitOf(...))->values()->all();
+        return Project::query()->containingWords($words);
     }
 
     /**
-     * Makes the search hit for a project.
+     * @param  Project  $record
+     * @return SearchHit
      */
-    private static function hitOf(Project $project): SearchHit
+    #[Override]
+    protected function hitOf(Model $record): SearchHit
     {
-        return SearchHit::of($project, 'projects.show', "#{$project->number} {$project->name}");
+        return SearchHit::of($record, 'projects.show', "#{$record->number} {$record->name}");
     }
 }

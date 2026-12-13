@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Documents\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
@@ -26,9 +28,7 @@ use Domain\Documents\Events\DocumentUpdated;
 use Domain\Documents\Exceptions\DocumentRefused;
 use Domain\Documents\Models\Concerns\Api\DocumentRelationApi;
 use Domain\Documents\Resources\DocumentResource;
-use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
@@ -58,9 +58,10 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('documents')]
-final class Document extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
+final class Document extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
 {
     use DocumentRelationApi;
+    use MatchesNumber;
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'title';
@@ -183,17 +184,6 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * Orders the documents by number, newest first.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function newestNumberFirst(Builder $query): void
-    {
-        $query->orderByDesc('number');
-    }
 
     /**
      * The document's saved texts.

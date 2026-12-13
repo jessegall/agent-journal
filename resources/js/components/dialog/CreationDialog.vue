@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router, useForm } from "@inertiajs/vue3";
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import Button from "@components/button/Button.vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import ChoiceField from "@components/form/ChoiceField.vue";
@@ -9,7 +9,6 @@ import Field from "@components/form/Field.vue";
 import Select from "@components/form/Select.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { CreationFieldData, CreationFormData, DialogDraftData } from "@/generated/types/core";
-import { store as storeDraft } from "@generated/routes/drafts";
 
 /**
  * The dialog of a new record: the fields its form names, with the form's own texts, posted to the form's address. It
@@ -74,35 +73,36 @@ function send(): void {
     values.post(props.form.url, { preserveScroll: true, onSuccess: () => emit("close") });
 }
 
-// The sentence to draft from, and the draft that stood before it was sent, whose answer is not this dialog's.
+// The sentence to draft from. The page's address names the draft it asked for, so any other draft is not this dialog's.
 const sentence = ref("");
 const isDrafting = ref(false);
-const draftBefore = ref<string | null>(props.draft?.id ?? null);
 const refusal = ref<string | null>(null);
+const isDraftOffered = computed(() => props.isDrafted && props.form.draftUrl !== null);
 
 function requestDraft(): void {
+    if (props.form.draftUrl === null) return;
+
     const fields = props.form.fields.map((field) => ({ name: field.name, label: field.label }));
-    draftBefore.value = props.draft?.id ?? null;
     isDrafting.value = true;
     refusal.value = null;
     router.post(
-        storeDraft.url(),
+        props.form.draftUrl,
         { dialog: props.form.dialog, sentence: sentence.value, fields },
-        { preserveState: true, preserveScroll: true, only: ["dialogDraft"] },
+        { preserveState: true, preserveScroll: true, only: ["dialogDraft"], onError: stopDrafting },
     );
+}
+
+function stopDrafting(): void {
+    isDrafting.value = false;
 }
 
 /** Fills the fields from a new answer of the agent for this dialog, or shows its refusal. */
 watch(
     () => props.draft,
     (draft) => {
-        const isNewReply =
-            draft !== null &&
-            draft.dialog === props.form.dialog &&
-            draft.id !== draftBefore.value &&
-            draft.status !== "waiting";
+        const isReply = draft !== null && draft.dialog === props.form.dialog && draft.status !== "waiting";
 
-        if (!isDrafting.value || !isNewReply) return;
+        if (!isDrafting.value || !isReply) return;
 
         isDrafting.value = false;
         refusal.value = draft.refusal;
@@ -116,9 +116,9 @@ watch(
 
 <template>
     <Dialog :open="true" :title="form.title" @close="emit('close')">
-        <template v-if="isDrafted || form.fields.length > 0">
+        <template v-if="isDraftOffered || form.fields.length > 0">
             <div class="px-4 py-3.5">
-                <template v-if="isDrafted">
+                <template v-if="isDraftOffered">
                     <form class="mb-3 flex items-end gap-2" data-creation-draft @submit.prevent="requestDraft">
                         <Field
                             v-model="sentence"

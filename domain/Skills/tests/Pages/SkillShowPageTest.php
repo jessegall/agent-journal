@@ -21,7 +21,7 @@ final class SkillShowPageTest extends EngineTestCase
         $skill = $this->skill();
 
         $this->get("/skills/{$skill->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('skills/Index')
+            ->component('list/Index')
             ->where('selectedKey', $skill->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
             ->where('reader.meta', "Skill {$skill->number}")

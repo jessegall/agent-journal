@@ -62,7 +62,15 @@ final readonly class PageSelectionValidator extends CodeValidator
         'Inertia\ScrollProp',
     ];
 
-    private const array SKIPPED_FOLDERS = ['node_modules', 'vendor', 'generated', 'actions', 'routes', 'wayfinder', 'testing'];
+    private const array SKIPPED_FOLDERS = [
+        'node_modules',
+        'vendor',
+        'generated',
+        'actions',
+        'routes',
+        'wayfinder',
+        'testing',
+    ];
 
     private const string RELOAD_LIST = '/(?<![\w-])(only|except)(?:\s*:\s*|=")\s*\[([^\]]*)\]/';
 
@@ -81,13 +89,17 @@ final readonly class PageSelectionValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'page-selections:1';
+        return 'page-selections:2';
     }
 
     #[Override]
     public function fileNames(): array
     {
-        return ['*.php', '*.vue', '*.ts'];
+        return [
+            '*.php',
+            '*.vue',
+            '*.ts',
+        ];
     }
 
     #[Override]
@@ -141,10 +153,16 @@ final readonly class PageSelectionValidator extends CodeValidator
             $declared = [...$shared];
 
             foreach ($pages as $page) {
-                $declared = [...$declared, ...self::propsOf($page['name'], $classes)];
+                $declared = [
+                    ...$declared,
+                    ...self::propsOf($page['name'], $classes),
+                ];
             }
 
-            $findings = [...$findings, ...$this->selectionFindings($selection, $declared, $classes, $reads)];
+            $findings = [
+                ...$findings,
+                ...$this->selectionFindings($selection, $declared, $classes, $reads),
+            ];
         }
 
         $findings = array_values(array_unique($findings));
@@ -167,7 +185,9 @@ final readonly class PageSelectionValidator extends CodeValidator
             $component = self::componentOf($class);
             $props = self::propsDeclaredBy($class);
 
-            if ($name === null || ($component === null && $props === [] && ! self::isResolver($name))) {
+            $isUnrelated = $component === null && $props === [] && $class->extends === null && ! self::isResolver((string) $name);
+
+            if ($name === null || $isUnrelated) {
                 continue;
             }
 
@@ -221,7 +241,11 @@ final readonly class PageSelectionValidator extends CodeValidator
         $method = $class->getMethod('component');
         $first = $method instanceof ClassMethod ? ($method->stmts[0] ?? null) : null;
 
-        return $first instanceof Return_ && $first->expr instanceof String_ ? $first->expr->value : null;
+        if ($first instanceof Return_ && $first->expr instanceof String_) {
+            return $first->expr->value;
+        }
+
+        return null;
     }
 
     /**
@@ -278,7 +302,11 @@ final readonly class PageSelectionValidator extends CodeValidator
             return null;
         }
 
-        return ['name' => $name, 'isLazy' => self::isLazyType($type), 'resolver' => self::resolverOf($attributes)];
+        return [
+            'name' => $name,
+            'isLazy' => self::isLazyType($type),
+            'resolver' => self::resolverOf($attributes),
+        ];
     }
 
     /**
@@ -323,13 +351,20 @@ final readonly class PageSelectionValidator extends CodeValidator
         }
 
         $scope = self::scopeOf($path);
-        $selections = [...self::reloadSelections($file->code), ...self::dataSelections($file->code), ...self::readSelections($file->code)];
+
+        $selections = [
+            ...self::reloadSelections($file->code),
+            ...self::dataSelections($file->code),
+            ...self::readSelections($file->code),
+        ];
+
         $facts = [];
         $blanked = $file->code;
 
         foreach ($selections as $selection) {
             $blanked = substr_replace($blanked, str_repeat(' ', $selection['length']), $selection['offset'], $selection['length']);
             $line = substr_count($file->code, "\n", 0, $selection['offset']) + 1;
+
             $facts[] = [
                 'kind' => 'selection',
                 'path' => $path,
@@ -340,7 +375,11 @@ final readonly class PageSelectionValidator extends CodeValidator
             ];
         }
 
-        $facts[] = ['kind' => 'reads', 'scope' => $scope, 'words' => self::wordsOf($blanked)];
+        $facts[] = [
+            'kind' => 'reads',
+            'scope' => $scope,
+            'words' => self::wordsOf($blanked),
+        ];
 
         return $facts;
     }
@@ -381,7 +420,11 @@ final readonly class PageSelectionValidator extends CodeValidator
             $folder[] = $segment;
         }
 
-        return $folder === [] ? self::ALL_PAGES : '^'.implode('/', $folder).'/';
+        if ($folder === []) {
+            return self::ALL_PAGES;
+        }
+
+        return '^'.implode('/', $folder).'/';
     }
 
     /**
@@ -501,7 +544,10 @@ final readonly class PageSelectionValidator extends CodeValidator
             $component = self::componentIn($name, $classes);
 
             if ($component !== null && self::isPageObject($name, $classes)) {
-                $targets[] = ['name' => $name, 'component' => $component];
+                $targets[] = [
+                    'name' => $name,
+                    'component' => $component,
+                ];
             }
         }
 
@@ -568,7 +614,11 @@ final readonly class PageSelectionValidator extends CodeValidator
 
         foreach (array_reverse(self::chainOf($name, $classes)) as $class) {
             foreach ($class['props'] as $propertyName) {
-                $props[$propertyName['name']] = ['isLazy' => $propertyName['isLazy'], 'resolver' => $propertyName['resolver'], 'owner' => $class['name']];
+                $props[$propertyName['name']] = [
+                    'isLazy' => $propertyName['isLazy'],
+                    'resolver' => $propertyName['resolver'],
+                    'owner' => $class['name'],
+                ];
             }
         }
 
@@ -634,7 +684,10 @@ final readonly class PageSelectionValidator extends CodeValidator
                 $found[] = "{$at}".self::DOTTED_OBJECT.": {$key} builds {$root}";
             }
 
-            $found = [...$found, ...self::siblingFindings($at, $root, $declared, $classes)];
+            $found = [
+                ...$found,
+                ...self::siblingFindings($at, $root, $declared, $classes),
+            ];
 
             if ($this->isExcess($selection, $root, $reads)) {
                 $found[] = "{$at}".self::EXCESS_SELECTION.": {$root}";
@@ -684,7 +737,10 @@ final readonly class PageSelectionValidator extends CodeValidator
 
         foreach ($direct as $name) {
             if (isset($classes[$name]) && self::isResolver($name)) {
-                $nested = [...$nested, ...$classes[$name]['uses']];
+                $nested = [
+                    ...$nested,
+                    ...$classes[$name]['uses'],
+                ];
             }
         }
 

@@ -11,6 +11,7 @@ use App\Http\Data\CreationFormData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReaderAddition;
+use Domain\Comments\Attributes\CommentableRecord;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Models\Comment;
 use Override;
@@ -28,14 +29,10 @@ final readonly class CommentsReaderAddition implements ReaderAddition
 
     private const string SECTION = 'Comments';
 
-    private const string COMMENT_TYPE = 'comment';
-
     #[Override]
     public function addTo(RecordReaderData $reader, RecordReference $record): RecordReaderData
     {
-        $isComment = $record->type === self::COMMENT_TYPE;
-
-        if ($isComment) {
+        if (! CommentableRecord::allows($record)) {
             return $reader;
         }
 

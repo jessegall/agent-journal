@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
 import Button from "@components/button/Button.vue";
-import FieldError from "@components/form/FieldError.vue";
+import FieldNote from "@components/form/FieldNote.vue";
 import Textarea from "@components/form/Textarea.vue";
 import type { QuestionCardData } from "@generated/types/questions";
 
@@ -41,7 +41,7 @@ function answer(): void {
                 :aria-label="ANSWER_PLACEHOLDER"
             />
             <template v-if="form.errors.answer">
-                <FieldError>{{ form.errors.answer }}</FieldError>
+                <FieldNote tone="error">{{ form.errors.answer }}</FieldNote>
             </template>
             <Button type="submit" size="small" variant="primary" class="self-end" :pending="form.processing">
                 {{ ANSWER_LABEL }}

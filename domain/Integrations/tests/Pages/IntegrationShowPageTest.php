@@ -26,7 +26,7 @@ final class IntegrationShowPageTest extends EngineTestCase
         $code = $this->codeOf($account->id);
 
         $this->get("/integrations/{$account->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('integrations/Index')
+            ->component('list/Index')
             ->where('selectedKey', $account->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
             ->where('reader.state.label', IntegrationAccountStatus::Waiting->label())

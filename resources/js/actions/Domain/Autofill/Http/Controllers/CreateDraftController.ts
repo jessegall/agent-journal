@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Autofill\Http\Controllers\CreateDraftController::__invoke
-* @see domain/Autofill/src/Http/Controllers/CreateDraftController.php:35
+* @see domain/Autofill/src/Http/Controllers/CreateDraftController.php:40
 * @route '/drafts'
 */
 const CreateDraftController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ CreateDraftController.definition = {
 
 /**
 * @see \Domain\Autofill\Http\Controllers\CreateDraftController::__invoke
-* @see domain/Autofill/src/Http/Controllers/CreateDraftController.php:35
+* @see domain/Autofill/src/Http/Controllers/CreateDraftController.php:40
 * @route '/drafts'
 */
 CreateDraftController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ CreateDraftController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Autofill\Http\Controllers\CreateDraftController::__invoke
-* @see domain/Autofill/src/Http/Controllers/CreateDraftController.php:35
+* @see domain/Autofill/src/Http/Controllers/CreateDraftController.php:40
 * @route '/drafts'
 */
 CreateDraftController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

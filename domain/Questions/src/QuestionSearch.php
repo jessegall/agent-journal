@@ -4,27 +4,33 @@ declare(strict_types=1);
 
 namespace Domain\Questions;
 
-use App\Engine\Search\Contracts\SearchProvider;
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Search\RecordSearch;
 use App\Engine\Search\SearchHit;
 use Domain\Questions\Models\Question;
+use Illuminate\Database\Eloquent\Model;
 use Override;
 
 /**
  * Finds the question records whose title holds the words.
+ *
+ * @extends RecordSearch<Question>
  */
-final readonly class QuestionSearch implements SearchProvider
+final readonly class QuestionSearch extends RecordSearch
 {
     #[Override]
-    public function search(string $words, int $limit): array
+    protected function matching(string $words): ModelQuery
     {
-        return Question::query()->containingWords($words)->limit($limit)->get()->map(self::hitOf(...))->values()->all();
+        return Question::query()->containingWords($words);
     }
 
     /**
-     * Makes the search hit for a question.
+     * @param  Question  $record
+     * @return SearchHit
      */
-    private static function hitOf(Question $question): SearchHit
+    #[Override]
+    protected function hitOf(Model $record): SearchHit
     {
-        return SearchHit::of($question, 'questions.show', "#{$question->number} {$question->title}")->withLine($question->status->value);
+        return SearchHit::of($record, 'questions.show', "#{$record->number} {$record->title}")->withLine($record->status->value);
     }
 }

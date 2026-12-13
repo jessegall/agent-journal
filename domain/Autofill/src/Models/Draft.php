@@ -9,12 +9,14 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\DialogDraftData;
 use App\Http\Enums\DialogDraftStatus;
+use Carbon\CarbonInterface;
 use Domain\Autofill\Data\CreateDraftData;
 use Domain\Autofill\Data\DraftFieldData;
 use Domain\Autofill\Data\DraftValueData;
-use Domain\Autofill\Data\SettleDraftData;
+use Domain\Autofill\Data\FillDraftData;
 use Domain\Autofill\Events\DraftCreated;
 use Domain\Autofill\Events\DraftUpdated;
+use Domain\Autofill\Exceptions\DraftRefused;
 use Domain\Autofill\Resources\DraftResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -59,6 +61,11 @@ final class Draft extends RootModel
      * Why a draft with no chat and no account to start one on is refused.
      */
     private const string NO_ACCOUNT = 'Add an account first, so an agent can draft.';
+
+    /**
+     * Why a draft its drafter left unfilled is refused.
+     */
+    private const string UNFILLED = 'The agent did not fill the fields. Try another sentence.';
 
     /**
      * The values a new row starts with.
@@ -106,11 +113,29 @@ final class Draft extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Sets the drafter's answer: the values it gave, or why it was refused.
+     * Fills the fields with the values the drafter wrote.
      */
-    public function updateWith(SettleDraftData $data): void
+    public function fillFields(FillDraftData $data): void
     {
+        $this->assertWaiting();
+        $this->assertHasFields($data->names());
         $this->fillFromData($data);
+        $this->status = DialogDraftStatus::Filled;
+        $this->save();
+        $this->raise(new DraftUpdated($this->id));
+    }
+
+    /**
+     * Refuses the draft when its drafter left it unfilled; one with its answer stays as it is.
+     */
+    public function refuseUnfilled(): void
+    {
+        if ($this->status !== DialogDraftStatus::Waiting) {
+            return;
+        }
+
+        $this->status = DialogDraftStatus::Refused;
+        $this->refusal = new Some(self::UNFILLED);
         $this->save();
         $this->raise(new DraftUpdated($this->id));
     }
@@ -153,7 +178,7 @@ final class Draft extends RootModel
     }
 
     /**
-     * What the drafter is asked: the fields by name and label, the sentence, and to answer with JSON alone.
+     * What the drafter is asked: the fields by name and label, the sentence, and to fill them with its tool.
      */
     public function prompt(): string
     {
@@ -161,13 +186,40 @@ final class Draft extends RootModel
         $fields = implode("\n", $lines);
 
         return <<<TEXT
-            Fill in a form for me from one sentence. The form's fields, by name and label:
+            Fill in a form for me from one sentence. The form is draft {$this->id}. Its fields, by name and label:
             {$fields}
 
             The sentence: {$this->sentence}
 
-            Answer with one JSON object and nothing else: {"values": {"<field name>": "<its text>"}}. Leave out a field the sentence says nothing about.
+            Fill it with the tool drafts_update. Leave out a field the sentence says nothing about.
             TEXT;
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses to fill a draft that has its answer already.
+     */
+    private function assertWaiting(): void
+    {
+        if ($this->status !== DialogDraftStatus::Waiting) {
+            throw DraftRefused::settled();
+        }
+    }
+
+    /**
+     * Refuses names that are no fields of the form.
+     *
+     * @param  list<string>  $names
+     */
+    private function assertHasFields(array $names): void
+    {
+        $fields = $this->fieldNames();
+        $unknown = array_values(array_diff($names, $fields));
+
+        if ($unknown !== []) {
+            throw DraftRefused::unknownFields($unknown, $fields);
+        }
     }
 
     // ----------[ Internals ]----------
@@ -220,6 +272,17 @@ final class Draft extends RootModel
     protected function waitingInChat(Builder $query, string $inboxId): void
     {
         $query->where('inbox_id', $inboxId)->where('status', DialogDraftStatus::Waiting->value);
+    }
+
+    /**
+     * The drafts made before the time.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function createdBefore(Builder $query, CarbonInterface $time): void
+    {
+        $query->where('created_at', '<=', $time);
     }
 
     /**

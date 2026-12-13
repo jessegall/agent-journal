@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted, useTemplateRef } from "vue";
 import Menu from "@components/menu/Menu.vue";
 import PageActionMenuItem from "@components/menu/PageActionMenuItem.vue";
+import { useShortcuts } from "@shared/shortcuts";
 import { keepsBrowserMenu, surfaceOf, useContextMenu, type ContextSurface } from "@shared/useContextMenu";
 
 /**
@@ -10,6 +11,11 @@ import { keepsBrowserMenu, surfaceOf, useContextMenu, type ContextSurface } from
  */
 const menuPanel = useTemplateRef<InstanceType<typeof Menu>>("menuPanel");
 const { status, actions, read, close } = useContextMenu();
+
+useShortcuts("Menus and lists", [
+    { keys: ["Menu"], does: "Open the context menu of the focused item" },
+    { keys: ["Shift", "F10"], does: "Open the context menu of the focused item" },
+]);
 
 function openOn(opened: ContextSurface, left: number, top: number): void {
     read(opened);

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onMounted, onUpdated, provide, useTemplateRef, watch } from "vue";
 import { listBoxActiveKey } from "@components/display/listBoxActive";
+import { useShortcuts } from "@shared/shortcuts";
 
 /**
  * A list with one active option, driven from a field that keeps the focus: the field passes its keydown to controlKeys
@@ -13,6 +14,11 @@ const activeId = defineModel<string | null>("activeId", { default: null });
 const list = useTemplateRef<HTMLElement>("list");
 
 provide(listBoxActiveKey, activeId);
+
+useShortcuts("Menus and lists", [
+    { keys: ["↑", "↓"], does: "Move between items" },
+    { keys: ["Enter"], does: "Choose the active item" },
+]);
 
 function options(): HTMLElement[] {
     if (list.value === null) {

@@ -5,6 +5,8 @@ import ChipButton from "@components/button/ChipButton.vue";
 import IconButton from "@components/button/IconButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import RichText from "@components/Text/RichText.vue";
+import { clockTime } from "@shared/format";
+import { useCopy } from "@shared/useCopy";
 import ChatAvatar from "../display/ChatAvatar.vue";
 import type { ChatEntryData } from "@generated/types/chat";
 
@@ -39,11 +41,13 @@ const REACT_LABEL = "React";
 const DELIVERED_LABEL = "Delivered";
 const READ_LABEL = "Read";
 
+const { copy } = useCopy();
+
 function copyText(): void {
-    void navigator.clipboard.writeText(props.message.text);
+    void copy(props.message.text);
 }
 
-const time = computed(() => new Date(props.message.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+const time = computed(() => clockTime(props.message.at));
 const BRAND_LOOK = "max-w-full self-end rounded-[10px_10px_4px_10px] bg-bubble";
 const DIFFERENT_LOOK = "w-fit max-w-[92%] self-start rounded-[10px_10px_10px_4px] bg-bubble-agent";
 const RUN_LOOK = "-mt-1.5 rounded-tl-[4px]";

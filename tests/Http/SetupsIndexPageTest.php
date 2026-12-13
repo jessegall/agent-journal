@@ -20,7 +20,7 @@ final class SetupsIndexPageTest extends EngineTestCase
         $this->actor();
 
         $this->get(route('settings.setups'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('settings/Setups')
+            ->component('list/Index')
             ->where('results.items.0.key', 'welcome')
             ->where('results.items.0.mark', null)
             ->where('results.items.0.actions.0.href', route('setup.connect'))
@@ -36,7 +36,10 @@ final class SetupsIndexPageTest extends EngineTestCase
         $this->get(route('settings.setups'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.mark', 'ended')
             ->where('results.items.0.actions.1.method', 'post')
-            ->where('results.items.0.actions.1.href', route('setups.update', ['setup' => 'welcome', 'change' => SetupRunChange::Restart->value]))
+            ->where('results.items.0.actions.1.href', route('setups.update', [
+                'setup' => 'welcome',
+                'change' => SetupRunChange::Restart->value,
+            ]))
             ->has('results.items.0.actions', 2));
     }
 }

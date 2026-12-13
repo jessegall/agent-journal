@@ -36,15 +36,6 @@ abstract class ChatsPageLayout extends ListPageLayout
     public CurrentActor $current;
 
     /**
-     * The page's Inertia component.
-     */
-    #[Override]
-    final public function component(): string
-    {
-        return 'chat/Index';
-    }
-
-    /**
      * The title of the chats list.
      */
     #[Override]

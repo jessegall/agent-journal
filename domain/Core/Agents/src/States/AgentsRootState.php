@@ -4,17 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\States;
 
+use App\Engine\Actors\ActorResolver;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateBuilder;
 use App\Engine\States\StateResponse;
 use Domain\Core\Actors\Models\Actor;
+use Domain\Core\Agents\CurrentInbox;
 use Domain\Core\Agents\Events\AgentWaitStarted;
+use Domain\Core\Agents\Messages\TakeoverTextWriter;
 use Override;
+use PhpOption\Option;
 
 /**
  * The state every actor starts with for its turns: it ends the actor's turn at its next tool call once asked to.
@@ -29,7 +34,12 @@ final class AgentsRootState extends ActorState
      */
     public bool $isStopRequested = false;
 
-    public function __construct(private readonly StateBuilder $states) {}
+    public function __construct(
+        private readonly StateBuilder $states,
+        private readonly CurrentInbox $inbox,
+        private readonly TakeoverTextWriter $takeover,
+        private readonly ActorResolver $actors,
+    ) {}
 
     // ----------[ Lifecycle ]----------
 
@@ -46,16 +56,18 @@ final class AgentsRootState extends ActorState
 
     // ----------[ Hooks ]----------
     /**
-     * Starts each turn with no stop asked for.
+     * Starts each turn with no stop asked for, and gives an agent back from another program what it missed in the chat.
      *
-     * @return iterable<never>
+     * @return iterable<ContextLine>
      */
     #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): iterable
     {
         $this->isStopRequested = false;
 
-        return [];
+        foreach ($this->inbox->id()->flatMap($this->missedIn(...)) as $text) {
+            yield new ContextLine($text);
+        }
     }
 
     /**
@@ -120,6 +132,19 @@ final class AgentsRootState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * What was written in the inbox while the actor worked with another program; none when it did not.
+     *
+     * @return Option<string>
+     */
+    private function missedIn(string $inboxId): Option
+    {
+        $actor = $this->actors->actorOf($this->actorId);
+
+        return $this->takeover->textFor($actor, $inboxId);
+    }
+
     /**
      * The answer that ends the turn, once, when a stop was asked for; none otherwise.
      *

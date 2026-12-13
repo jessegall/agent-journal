@@ -26,7 +26,7 @@ final class TaskShowPageTest extends EngineTestCase
         $this->domain(TasksApi::class)->createLog($task->id, CreateTaskLogData::from(['text' => 'Started.']));
 
         $this->get("/tasks/{$task->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('tasks/Index')
+            ->component('list/Index')
             ->where('selectedKey', $task->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
             ->where('reader.meta', "Task {$task->number}")

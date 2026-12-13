@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import TruncatedText from "@components/Text/TruncatedText.vue";
+
 /**
  * The title and subline of a ListItem, one above the other and filling the room between the lead and the trail. The
  * title is one line that ends in an ellipsis, and --text-3 when dim. The subline is one line of --text-small --text-3
@@ -9,13 +11,13 @@ withDefaults(defineProps<{ dim?: boolean; tight?: boolean; mono?: boolean }>(), 
 
 <template>
     <span class="flex min-w-0 flex-1 flex-col" :class="{ 'leading-[1.25]': tight }">
-        <span class="min-w-0 truncate" :class="[dim ? 'text-text-3' : 'text-text', tight && 'text-body']">
+        <TruncatedText :class="[dim ? 'text-text-3' : 'text-text', tight && 'text-body']">
             <slot name="title" />
-        </span>
+        </TruncatedText>
         <template v-if="$slots.subline">
-            <span class="truncate text-text-3" :class="[tight ? 'text-badge' : 'text-small', mono && 'font-mono']">
+            <TruncatedText class="text-text-3" :class="[tight ? 'text-badge' : 'text-small', mono && 'font-mono']">
                 <slot name="subline" />
-            </span>
+            </TruncatedText>
         </template>
         <slot name="extra" />
     </span>

@@ -8,6 +8,14 @@ export function dateTime(at: string): string {
 }
 
 /**
+ * A moment's time of day in the reader's language, such as 12:19 or 12:19 PM; the language is the browser's unless one
+ * is given.
+ */
+export function clockTime(at: string, language?: string): string {
+    return new Date(at).toLocaleTimeString(language, { hour: "2-digit", minute: "2-digit" });
+}
+
+/**
  * How long something ran, in the largest unit that keeps it short: 850 ms, 2.1 s or 3 min 5 s.
  */
 export function duration(milliseconds: number): string {

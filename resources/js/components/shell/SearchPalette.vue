@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
-import { ref, watch } from "vue";
+import { ref, useId, useTemplateRef, watch } from "vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import Input from "@components/form/Input.vue";
+import ListBox from "@components/list/ListBox.vue";
 import ListItem from "@components/list/ListItem.vue";
 import { useSearchResults } from "@/composables/useSearchResults";
 import { useShellOverlays } from "@/composables/useShellOverlays";
@@ -11,20 +12,27 @@ import type { SearchResultData, ShellData } from "@/generated/types/all";
 
 /**
  * The search palette, a dialog opened from the topbar or with Control or Command and K: words typed in its box list the
- * records every domain found, Up and Down choose one, and Enter or a click opens its page.
+ * records every domain found, its ListBox moves the active one with Up and Down, and Enter or a click opens its page.
  */
 defineProps<{ shell: ShellData }>();
 
 const { isSearchOpen } = useShellOverlays();
 const { words, results, isLoading, isTooShort, reset } = useSearchResults();
-const active = ref(0);
+const list = useTemplateRef<InstanceType<typeof ListBox>>("list");
+const activeId = ref<string | null>(null);
+const listId = `search-${useId()}`;
 
-watch(results, () => (active.value = 0));
+// A new search starts at its first result.
+watch(results, () => (activeId.value = null));
 watch(isSearchOpen, (isOpen) => {
     if (!isOpen) {
         reset();
     }
 });
+
+function resultId(index: number): string {
+    return `${listId}-${index}`;
+}
 
 function close(): void {
     isSearchOpen.value = false;
@@ -35,21 +43,10 @@ function open(result: SearchResultData): void {
     router.visit(result.address);
 }
 
-function move(step: 1 | -1): void {
-    active.value = Math.min(Math.max(active.value + step, 0), results.value.length - 1);
-}
-
+// Up, Down and Enter of the search box move and choose in the list.
 function press(event: KeyboardEvent): void {
-    const chosen = results.value[active.value];
-
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-        event.preventDefault();
-        move(event.key === "ArrowDown" ? 1 : -1);
-    }
-
-    if (event.key === "Enter" && chosen !== undefined) {
-        event.preventDefault();
-        open(chosen);
+    if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Enter") {
+        list.value?.controlKeys(event);
     }
 }
 </script>
@@ -70,15 +67,20 @@ function press(event: KeyboardEvent): void {
                     type="search"
                     autocomplete="off"
                     :aria-label="shell.searchLabel"
+                    :aria-controls="listId"
+                    :aria-activedescendant="activeId ?? undefined"
                     :placeholder="shell.searchLabel"
                     class="w-full"
                 />
             </div>
-            <div
-                class="max-h-[60dvh] overflow-y-auto"
-                role="listbox"
-                :aria-label="shell.searchResultsLabel"
+            <ListBox
+                :id="listId"
+                ref="list"
+                v-model:active-id="activeId"
+                size="bare"
+                :label="shell.searchResultsLabel"
                 :aria-busy="isLoading"
+                class="max-h-[60dvh] overflow-y-auto"
             >
                 <template v-if="isTooShort">
                     <EmptyState density="compact" :title="shell.searchHint" />
@@ -88,17 +90,18 @@ function press(event: KeyboardEvent): void {
                 </template>
                 <template v-for="(result, index) in results" :key="result.key">
                     <ListItem
+                        :id="resultId(index)"
                         variant="two"
                         option
-                        :selected="index === active"
+                        :selected="resultId(index) === activeId"
                         @click="open(result)"
-                        @mouseenter="active = index"
+                        @mouseenter="activeId = resultId(index)"
                     >
                         <template #title>{{ result.title }}</template>
                         <template v-if="result.line !== null" #subline>{{ result.line }}</template>
                     </ListItem>
                 </template>
-            </div>
+            </ListBox>
         </div>
     </Dialog>
 </template>

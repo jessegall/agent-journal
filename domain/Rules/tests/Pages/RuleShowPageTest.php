@@ -20,7 +20,7 @@ final class RuleShowPageTest extends EngineTestCase
         $rule = $this->rule();
 
         $this->get("/rules/{$rule->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('rules/Index')
+            ->component('list/Index')
             ->where('selectedKey', $rule->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
             ->where('reader.meta', "Rule {$rule->number}")

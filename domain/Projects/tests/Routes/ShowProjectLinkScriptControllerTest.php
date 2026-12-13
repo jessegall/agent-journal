@@ -86,6 +86,30 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $this->assertFileEquals(base_path('resources/host-scripts/journal-launcher.sh'), "{$home}/bin/journal");
     }
 
+    public function test_the_script_leaves_another_program_called_journal_alone_and_says_how_to_go_on(): void
+    {
+        $home = sys_get_temp_dir().'/link-'.Str::random(8);
+        $folder = "{$home}/project";
+        File::ensureDirectoryExists($folder);
+        File::ensureDirectoryExists("{$home}/bin");
+        $another = "#!/bin/sh\necho another\n";
+        File::put("{$home}/bin/journal", $another);
+        $router = base_path('tests/Fixtures/Projects/link-journal.php');
+        $journal = StandInServer::start($router, ['REPORT_FILE' => "{$home}/report.json", 'COPY_FOLDER' => '']);
+        File::put("{$home}/link.sh", $this->scriptFor($journal->address('/link'), 'http://journal.test'));
+
+        $result = Process::path($folder)
+            ->env(['HOME' => $home, 'JOURNAL_BIN_FOLDER' => "{$home}/bin"])
+            ->run(['sh', "{$home}/link.sh"]);
+
+        $journal->stop();
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertSame($another, File::get("{$home}/bin/journal"));
+        $this->assertStringContainsString('.journal/journal', $result->output());
+        $this->assertFileEquals(base_path('resources/host-scripts/journal-stub.sh'), "{$folder}/.journal/journal");
+    }
+
     /**
      * The code of a project whose link waits.
      */

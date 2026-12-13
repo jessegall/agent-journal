@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Hooks\ShellLineController::__invoke
-* @see Http/Controllers/Hooks/ShellLineController.php:23
+* @see app/Http/Controllers/Hooks/ShellLineController.php:23
 * @route '/shell-lines'
 */
 const ShellLineController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ ShellLineController.definition = {
 
 /**
 * @see \App\Http\Controllers\Hooks\ShellLineController::__invoke
-* @see Http/Controllers/Hooks/ShellLineController.php:23
+* @see app/Http/Controllers/Hooks/ShellLineController.php:23
 * @route '/shell-lines'
 */
 ShellLineController.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ ShellLineController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Hooks\ShellLineController::__invoke
-* @see Http/Controllers/Hooks/ShellLineController.php:23
+* @see app/Http/Controllers/Hooks/ShellLineController.php:23
 * @route '/shell-lines'
 */
 ShellLineController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

@@ -9,24 +9,25 @@ import type { AddAccountDialogData, AgentsIndexPage } from "@generated/types/age
 /**
  * Signing in to a new account in a dialog. Mount it when it opens, so it starts at the first step.
  */
-defineProps<{ dialog: AddAccountDialogData; logins: AgentsIndexPage["accountLogins"] }>();
+defineOptions({ inheritAttrs: false });
+defineProps<{ addAccount: AddAccountDialogData; accountLogins: AgentsIndexPage["accountLogins"] }>();
 const emit = defineEmits<{ close: [] }>();
 
 const progress = ref({ step: 1, count: 3 });
 </script>
 
 <template>
-    <Dialog :open="true" :title="dialog.title" @close="emit('close')">
+    <Dialog :open="true" :title="addAccount.title" @close="emit('close')">
         <template #header>
-            <DialogHeader :title="dialog.title" @close="emit('close')">
+            <DialogHeader :title="addAccount.title" @close="emit('close')">
                 <template #trailing>
                     <StepBars :count="progress.count" :step="progress.step" />
                 </template>
             </DialogHeader>
         </template>
         <AccountSignIn
-            :dialog="dialog"
-            :logins="logins"
+            :dialog="addAccount"
+            :logins="accountLogins"
             @step="(step, count) => (progress = { step, count })"
             @done="emit('close')"
         />

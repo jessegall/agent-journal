@@ -9,7 +9,9 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\HasChronologicalOrder;
+use App\Engine\Domains\NumberAllocator;
 use App\Http\Data\ReaderLineData;
+use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
@@ -102,7 +104,7 @@ final class Message extends ChildModel
         $message->fillFromData($data);
         $message->inbox_id = $inbox->id;
         $message->actor_id = $actor->getKey();
-        $message->number = $inbox->nextMessageNumber();
+        $message->number = NumberAllocator::nextAmong($inbox->messages());
         $message->replies_to_message_id = $repliesToMessageId;
         $message->save();
 
@@ -330,6 +332,31 @@ final class Message extends ChildModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the messages written after the time, or every message without one.
+     *
+     * @param  Builder<self>  $query
+     * @param  Option<CarbonInterface>  $since
+     */
+    #[Scope]
+    protected function writtenSince(Builder $query, Option $since): void
+    {
+        foreach ($since as $time) {
+            $query->where($this->qualifyColumn('created_at'), '>', $time);
+        }
+    }
+
+    /**
+     * Keeps the messages the actor wrote or has read.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function readBy(Builder $query, Actor $actor): void
+    {
+        $query->whereNot(static fn (Builder $messages) => $messages->unreadBy($actor));
+    }
 
     /**
      * Limits the query to the messages some member has not read, apart from whoever wrote it and the viewer.

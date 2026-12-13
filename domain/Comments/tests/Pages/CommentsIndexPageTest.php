@@ -21,7 +21,7 @@ final class CommentsIndexPageTest extends EngineTestCase
         $newest = $this->comment();
 
         $this->get('/comments')->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('comments/Index')
+            ->component('list/Index')
             ->where('frame.title', 'Comments')
             ->has('results.items', 2)
             ->where('results.items.0.key', $newest->id));

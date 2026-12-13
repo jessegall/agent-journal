@@ -17,11 +17,15 @@ use PhpOption\Option;
 final readonly class DraftReader implements DialogDraftReader
 {
     #[Override]
-    public function newestOf(Actor $actor): Option
+    public function find(Actor $actor, string $id): Option
     {
-        $draft = Draft::query()->ownedBy($actor->getKey())->newestFirst()->option();
+        return Draft::query()->ownedBy($actor->getKey())->whereKey($id)->option()->map(self::dialogDraftOf(...));
+    }
 
-        return $draft->map(self::dialogDraftOf(...));
+    #[Override]
+    public function address(): string
+    {
+        return route('drafts.store');
     }
 
     /**

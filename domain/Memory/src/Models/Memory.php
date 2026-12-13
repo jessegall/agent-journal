@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Memory\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
@@ -60,8 +62,9 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('memories')]
-final class Memory extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
+final class Memory extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
 {
+    use MatchesNumber;
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'text';
@@ -269,17 +272,6 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     // ----------[ Scopes ]----------
 
     /**
-     * Orders the memories by number, newest first.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function newestNumberFirst(Builder $query): void
-    {
-        $query->orderByDesc('number');
-    }
-
-    /**
      * Limits the memories to those of the actor.
      *
      * @param  Builder<self>  $query
@@ -310,17 +302,6 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     protected function heaviestFirst(Builder $query): void
     {
         $query->orderByDesc('weight')->orderBy('number');
-    }
-
-    /**
-     * Limits the memories to the one with the number.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function withNumber(Builder $query, int $number): void
-    {
-        $query->where('number', $number);
     }
 
     /**

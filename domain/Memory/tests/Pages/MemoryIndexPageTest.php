@@ -23,7 +23,7 @@ final class MemoryIndexPageTest extends EngineTestCase
         $newest = $this->memory();
 
         $this->get('/memories')->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('memories/Index')
+            ->component('list/Index')
             ->where('frame.title', 'Memories')
             ->has('results.items', 2)
             ->where('results.items.0.key', $newest->id));

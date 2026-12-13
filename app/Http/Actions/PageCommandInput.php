@@ -7,6 +7,7 @@ namespace App\Http\Actions;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Contracts\CommandInput;
 use App\Engine\Reflection\ReflectedParameter;
+use App\Mcp\ToolCommandInput;
 use Illuminate\Http\Request;
 use Override;
 use PhpOption\Option;
@@ -21,7 +22,8 @@ final readonly class PageCommandInput implements CommandInput
     public function __construct(private Request $request) {}
 
     /**
-     * The record for the command's target, or the value an Option takes; a command that needs any other is not found, as
+     * The record for the command's target, which is a choice of the form or the one the address names, or the value an Option
+     * takes; a command that needs any other is not found, as
      * no action fills it.
      */
     #[Override]
@@ -35,6 +37,16 @@ final readonly class PageCommandInput implements CommandInput
             throw new NotFoundHttpException();
         }
 
+        $chosen = $this->request->string(ToolCommandInput::argumentOf($parameter->name()))->toString();
+
+        return Option::fromValue($chosen, '')->getOrCall($this->addressedId(...));
+    }
+
+    /**
+     * The id of the record the address names.
+     */
+    private function addressedId(): string
+    {
         return $this->request->route('target') ?? throw new NotFoundHttpException();
     }
 

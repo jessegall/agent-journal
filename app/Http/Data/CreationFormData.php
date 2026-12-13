@@ -31,6 +31,7 @@ final class CreationFormData extends JournalData
 
     /**
      * @param  list<CreationFieldData>  $fields
+     * @param  string|null  $draftUrl  where an agent drafts the form from a sentence; null when nobody does
      */
     public function __construct(
         public readonly string $dialog,
@@ -40,7 +41,16 @@ final class CreationFormData extends JournalData
         public readonly string $submit,
         public readonly string $cancel,
         public readonly string $url,
+        public readonly string|null $draftUrl = null,
     ) {}
+
+    /**
+     * The form that says where an agent drafts it; null for a form nobody drafts.
+     */
+    public function draftedAt(string|null $address = null): self
+    {
+        return clone ($this, ['draftUrl' => $address]);
+    }
 
     /**
      * A page's creation dialog, closed by the cancel button every dialog shares.

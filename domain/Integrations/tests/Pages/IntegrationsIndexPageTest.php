@@ -22,7 +22,7 @@ final class IntegrationsIndexPageTest extends EngineTestCase
         $account = $this->connectedAccount($this->actor());
 
         $this->get('/integrations')->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('integrations/Index')
+            ->component('list/Index')
             ->where('frame.title', 'Integrations')
             ->has('results.items', 1)
             ->where('results.items.0.key', $account->id)

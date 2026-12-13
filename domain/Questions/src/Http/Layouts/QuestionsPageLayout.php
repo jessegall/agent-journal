@@ -19,15 +19,6 @@ use Override;
 abstract class QuestionsPageLayout extends ListPageLayout
 {
     /**
-     * The page's Inertia component.
-     */
-    #[Override]
-    final public function component(): string
-    {
-        return 'questions/Index';
-    }
-
-    /**
      * The heading of the questions page.
      */
     #[Override]

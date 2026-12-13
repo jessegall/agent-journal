@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Projects\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
@@ -59,8 +61,9 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[Table('projects')]
-final class Project extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
+final class Project extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
 {
+    use MatchesNumber;
     use MatchesWords;
     use ProjectRelationApi;
 
@@ -349,17 +352,6 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
                 ->where('code_digest', $digest)
                 ->where('code_expires_at', '>', now());
         });
-    }
-
-    /**
-     * Orders the projects by number, newest first.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function newestNumberFirst(Builder $query): void
-    {
-        $query->orderByDesc('number');
     }
 
     /**

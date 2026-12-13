@@ -5,21 +5,30 @@
  */
 export type StorageArea = "local" | "session";
 
+// What the browser refused to keep, held for this visit so the choice still works.
+const held = new Map<string, string>();
+
+function heldKey(area: StorageArea, key: string): string {
+    return `${area}:${key}`;
+}
+
 function storageOf(area: StorageArea): Storage {
     return area === "local" ? window.localStorage : window.sessionStorage;
 }
 
 /**
- * The text stored under the key, or null when nothing is stored or the browser refuses the read.
+ * The text stored under the key, or what the browser refused to keep for this visit, or null when there is neither.
  */
 export function readStored(area: StorageArea, key: string): string | null {
+    let stored: string | null = null;
+
     try {
-        return storageOf(area).getItem(key);
+        stored = storageOf(area).getItem(key);
     } catch (error) {
         console.warn(`The browser refused to read ${key} from its ${area} storage.`, error);
-
-        return null;
     }
+
+    return stored ?? held.get(heldKey(area, key)) ?? null;
 }
 
 /**
@@ -59,15 +68,19 @@ export function keepStoredJson(area: StorageArea, key: string, value: unknown): 
 export function keepStored(area: StorageArea, key: string, value: string): void {
     try {
         storageOf(area).setItem(key, value);
+        held.delete(heldKey(area, key));
     } catch (error) {
         console.warn(`The browser refused to keep ${key} in its ${area} storage.`, error);
+        held.set(heldKey(area, key), value);
     }
 }
 
 /**
- * Removes what is stored under the key; a refused removal is logged in the console.
+ * Removes what is stored under the key; what was held for this visit goes too, and a refused removal is logged in the console.
  */
 export function forgetStored(area: StorageArea, key: string): void {
+    held.delete(heldKey(area, key));
+
     try {
         storageOf(area).removeItem(key);
     } catch (error) {

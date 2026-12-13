@@ -19,15 +19,6 @@ use Override;
 abstract class PlansPageLayout extends ListPageLayout
 {
     /**
-     * The page's Inertia component.
-     */
-    #[Override]
-    final public function component(): string
-    {
-        return 'plans/Index';
-    }
-
-    /**
      * The title of the plans list.
      */
     #[Override]

@@ -6,7 +6,9 @@ namespace Domain\Questions\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
 use App\Http\Data\ListPageItemData;
@@ -28,9 +30,7 @@ use Domain\Questions\Events\QuestionDeleted;
 use Domain\Questions\Events\QuestionUpdated;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Resources\QuestionResource;
-use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
@@ -57,8 +57,9 @@ use PhpOption\Option;
  * @mixin \Eloquent
  */
 #[Table('questions')]
-final class Question extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
+final class Question extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
 {
+    use MatchesNumber;
     use MatchesWords;
 
     protected const string WORDS_COLUMN = 'title';
@@ -202,17 +203,6 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * Orders the questions by number, newest first.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function newestNumberFirst(Builder $query): void
-    {
-        $query->orderByDesc('number');
-    }
 
     /**
      * The question's actions: deleting it.

@@ -6,6 +6,7 @@ import Spinner from "@components/feedback/Spinner.vue";
 import SearchField from "@components/form/SearchField.vue";
 import Icon from "@components/icon/Icon.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
+import LoadingText from "@components/feedback/LoadingText.vue";
 
 /**
  * A dialog that picks one folder from a tree the page loads lazily: opening a folder asks the page for the folders in
@@ -131,12 +132,11 @@ function search(words: string): void {
                             </button>
                         </template>
                         <template #loading>
-                            <p
-                                class="flex items-center gap-2 py-1.5 text-small text-text-3"
+                            <LoadingText
+                                class="py-1.5"
                                 :style="{ paddingLeft: `${28 + item.depth * 16}px` }"
-                            >
-                                <Spinner />{{ loadingText }}
-                            </p>
+                                :text="loadingText"
+                            />
                         </template>
                         <template #empty>
                             <p

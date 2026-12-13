@@ -6,6 +6,7 @@ namespace App\Engine\Sessions\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Events\HookCallRefused;
@@ -49,6 +50,8 @@ use PhpOption\Option;
 #[Table('driver_run_hook_calls')]
 final class DriverRunHookCall extends ChildModel
 {
+    use MatchesNumber;
+
     #[Override]
     protected function casts(): array
     {
@@ -169,16 +172,5 @@ final class DriverRunHookCall extends ChildModel
     protected function toolFinishesNewestFirst(Builder $query): void
     {
         $query->where('event', HookType::ToolFinished->value)->orderByDesc('number');
-    }
-
-    /**
-     * Orders the calls from the newest number to the oldest.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function newestNumberFirst(Builder $query): void
-    {
-        $query->orderByDesc('number');
     }
 }
