@@ -119,63 +119,61 @@ stty_of() {
     esac
 }
 
-# Reads what is typed until the program ends: to the program, or to the second screen while it is shown.
+# Reads what is typed until the program ends: to the program, or to the second screen while it is shown. Large reads
+# and the shell's own matching keep a long paste fast.
 read_keys() {
-    local folder=$1 program_pid=$2 is_pasting=no
-    printf 'program' > "$folder/screen"
+    local folder=$1 program_pid=$2 is_pasting=no screen=program text
     while kill -0 "$program_pid" 2>/dev/null; do
-        dd bs=4096 count=1 < /dev/tty > "$folder/chunk" 2>/dev/null || break
-        is_pasting=$(paste_state "$folder/chunk" "$is_pasting")
+        dd bs=65536 count=1 < /dev/tty > "$folder/chunk" 2>/dev/null || break
+        text=$(cat "$folder/chunk")
+        is_pasting=$(paste_state "$text" "$is_pasting")
 
-        if [ "$(cat "$folder/screen")" = program ]; then
-            pass_to_program "$folder" "$is_pasting"
+        if [ "$screen" = program ]; then
+            screen=$(pass_to_program "$folder" "$text" "$is_pasting")
         else
-            answer_second_screen "$folder"
+            screen=$(answer_second_screen "$folder" "$text")
         fi
     done
 }
 
-# The key loop waits for a key; once the program has ended this stops that wait, so the display ends with it.
-watch_program_end() {
-    while kill -0 "$1" 2>/dev/null; do
-        sleep 0.2
-    done
-    pkill -P "$2" -x dd 2>/dev/null
-}
-
 # Whether a paste is still open after the chunk: a paste's own text may hold the bytes of F12.
 paste_state() {
-    local LC_ALL
-    if LC_ALL=C grep -qF -- "$PASTE_END" "$1"; then
-        printf 'no'
-    elif LC_ALL=C grep -qF -- "$PASTE_START" "$1"; then
-        printf 'yes'
-    else
-        printf '%s' "$2"
-    fi
+    case "$1" in
+        *"$PASTE_END"*) printf 'no' ;;
+        *"$PASTE_START"*) printf 'yes' ;;
+        *) printf '%s' "$2" ;;
+    esac
 }
 
-# Passes the keys on unchanged, unless F12 outside a paste asks for the second screen.
+# Passes the keys on unchanged, unless F12 outside a paste asks for the second screen; prints the screen shown after.
 pass_to_program() {
-    local folder=$1 is_pasting=$2 LC_ALL
-    if [ "$is_pasting" = no ] && LC_ALL=C grep -qF -- "$FUNCTION_KEY" "$folder/chunk"; then
-        hide_program "$folder"
-        draw_second_screen
-        printf 'second' > "$folder/screen"
-        return
-    fi
+    local folder=$1 text=$2 is_pasting=$3
+    case "$is_pasting:$text" in
+        no:*"$FUNCTION_KEY"*)
+            hide_program "$folder"
+            draw_second_screen
+            printf 'second'
+            return
+            ;;
+    esac
 
     cat "$folder/chunk" >&3
+    printf 'program'
 }
 
-# On the second screen, F12 or b goes back to the program; every other key stays here.
+# On the second screen, F12 or b goes back to the program; every other key stays here. Prints the screen shown after.
 answer_second_screen() {
-    local folder=$1 LC_ALL
-    if LC_ALL=C grep -qF -- "$FUNCTION_KEY" "$folder/chunk" || [ "$(cat "$folder/chunk")" = b ]; then
-        printf '\033[?1049l' > /dev/tty
-        show_program "$folder"
-        printf 'program' > "$folder/screen"
-    fi
+    local folder=$1 text=$2
+    case "$text" in
+        *"$FUNCTION_KEY"* | b)
+            printf '\033[?1049l' > /dev/tty
+            show_program "$folder"
+            printf 'program'
+            return
+            ;;
+    esac
+
+    printf 'second'
 }
 
 draw_second_screen() {
