@@ -7,6 +7,7 @@ namespace App\Http\Data;
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Http\Data\Builders\ListFrameDataBuilder;
+use App\Http\Menus\Data\MenuData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -41,5 +42,6 @@ final class ListFrameData extends JournalData
         #[DataCollectionOf(PageDialogData::class)]
         public readonly array $dialogs,
         public readonly bool $isListHidden = false,
+        public readonly MenuData|null $menu = null,
     ) {}
 }

@@ -524,6 +524,7 @@ readonly slotComponent?: PageComponentData,
 readonly forms: CreationFormData[],
 readonly dialogs: PageDialogData[],
 readonly isListHidden: boolean,
+readonly menu: MenuData | null,
 };
 export type ListPageItemData = {
 readonly key: string,

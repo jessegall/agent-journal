@@ -11,6 +11,7 @@ use App\Http\Data\ListFrameData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
+use App\Http\Menus\Data\MenuData;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -130,6 +131,14 @@ final class ListFrameDataBuilding extends ValueBuilding
     public function isListHidden(bool $isListHidden): self
     {
         return $this->with('isListHidden', $isListHidden);
+    }
+
+    /**
+     * The builder with the menu set.
+     */
+    public function menu(MenuData|null $menu = null): self
+    {
+        return $this->with('menu', $menu);
     }
 
     /**

@@ -47,6 +47,9 @@ final class DocumentsIndexPageTest extends EngineTestCase
 
         $this->get(route('documents.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.dialog', 'documents.create')
-            ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateDocumentCommand::class)));
+            ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateDocumentCommand::class))
+            ->where('frame.menu.key', 'page')
+            ->where('frame.menu.groups.0.items.0.action.page.dialog', 'documents.create')
+            ->where('frame.menu.forms.0.dialog', 'documents.create'));
     }
 }

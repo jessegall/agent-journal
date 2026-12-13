@@ -148,12 +148,13 @@ export function createMenuHost() {
     /** Opens the target's menu at the point: a menu the page holds already shows at once, any other is read. */
     function open(target: MenuTarget, point: MenuPoint, ready: MenuData | null = null): void {
         const binding = bindingOf(target.mark);
+        const held = ready ?? binding.menu;
 
         opened.value = { opening: `o-${Date.now()}-${++openings}`, target, point, binding };
 
-        if (ready === null) return read();
+        if (held === null) return read();
 
-        menu.value = ready;
+        menu.value = held;
         status.value = "ready";
     }
 

@@ -55,6 +55,7 @@ export function listPageLayout(given: ListPageGiven = {}): {
             forms: given.forms ?? [],
             dialogs: given.dialogs ?? [],
             isListHidden: given.isListHidden ?? false,
+            menu: given.menu ?? null,
         },
         filters: {
             listHref: given.listHref ?? "/rows",

@@ -16,11 +16,12 @@ export type MenuCapability<T> = { readonly name: string; readonly lent?: T };
 /** One capability with what the component lends for it. */
 export type MenuCapabilityEntry = { capability: MenuCapability<unknown>; adapter: unknown };
 
-/** What a component binds to its menu: the menu's key and subject, and what it lends. */
+/** What a component binds to its menu: the menu's key and subject, what it lends, and the menu when the page holds it. */
 export type MenuBindingInput = {
     key: string;
     subject: string;
     capabilities?: readonly MenuCapabilityEntry[];
+    menu?: MenuData | null;
 };
 
 /** The actions of the page a menu runs a page action through. */
@@ -82,6 +83,11 @@ export class MenuBinding {
 
     get subject(): string {
         return this.input.subject;
+    }
+
+    /** The menu the page holds for the binding; none for one read when it opens. */
+    get menu(): MenuData | null {
+        return this.input.menu ?? null;
     }
 
     /** What the component lends for the capability. */

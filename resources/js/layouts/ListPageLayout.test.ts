@@ -358,4 +358,24 @@ describe("ListPageLayout search", () => {
         expect(view.find("[data-list-search]").exists()).toBe(true);
         expect(view.get("[data-list-page-no-match]").text()).toContain("No notes match");
     });
+
+    it("marks the list's empty space with the page's menu, and leaves the reader and the rows their own", () => {
+        const menu = { key: "page", subject: "/rows", forms: [], groups: [] };
+        const props = listPageLayout({
+            menu,
+            items: [{ ...rows[0]!, contextMenu: "record/note:1" }],
+            slotComponent: { owner: null, path: "components/feedback/EmptyState" },
+        });
+        const view = mount(hosted(ListPage), { props });
+        const pageMark = view.get("[data-list-page] [data-context-menu^='instance/']");
+
+        expect(pageMark.find("[data-list-page-row]").attributes("data-context-menu")).toBe("record/note:1");
+        expect(view.find("[data-reader] [data-context-menu^='instance/']").exists()).toBe(false);
+    });
+
+    it("leaves a page without actions unmarked, so the browser keeps its own menu", () => {
+        const view = mount(hosted(ListPage), { props: listPageLayout({ items: [...rows] }) });
+
+        expect(view.find("[data-context-menu^='instance/']").exists()).toBe(false);
+    });
 });

@@ -16,6 +16,7 @@ import type {
     PageActionData,
 } from "@/generated/types/core";
 import { provideActionScope } from "@/composables/usePageActions";
+import { useMenuTarget } from "@shared/useContextMenu";
 import { pageComponent, UndeclaredDialog } from "./pageComponents";
 
 /**
@@ -49,6 +50,14 @@ const FILTERING_ONLY = ["results", "filters"];
 
 const shownDialog = shallowRef<Component | null>(null);
 const searchWords = ref(props.filters.search?.words ?? "");
+
+// ----------[ Composables ]----------
+
+const pageTarget = useMenuTarget(() => ({
+    key: "page",
+    subject: props.frame.menu?.subject ?? "",
+    menu: props.frame.menu,
+}));
 
 // ----------[ Computed ]----------
 
@@ -115,7 +124,13 @@ function search(words: string): void {
 
 <template>
     <template v-if="results.isBlank && !isReaderShown">
-        <div class="h-full" v-bind="$attrs" data-list-page data-list-page-blank>
+        <div
+            class="h-full"
+            v-bind="$attrs"
+            :data-context-menu="frame.menu ? pageTarget.mark : undefined"
+            data-list-page
+            data-list-page-blank
+        >
             <ListPageEmpty class="h-full" :notice="frame.empty" :action="primary" />
         </div>
     </template>
@@ -138,18 +153,24 @@ function search(words: string): void {
                 />
             </template>
             <template #list>
-                <template v-if="filters.choices.length > 0">
-                    <PageFilters :filters="filters.choices" :only="FILTERING_ONLY" class="sticky top-0 z-10 bg-bg" />
-                </template>
-                <template v-if="results.items.length === 0 && isSearched && listSearch">
-                    <ListPageNoMatch :list-search="listSearch" @search="search" />
-                </template>
-                <template v-else-if="results.items.length === 0">
-                    <ListPageEmpty :notice="frame.empty" :action="primary" />
-                </template>
-                <template v-else>
-                    <ListPageItems :frame="frame" :results="results" :selected-key="selectedKey" />
-                </template>
+                <div class="flex min-h-full flex-col" :data-context-menu="frame.menu ? pageTarget.mark : undefined">
+                    <template v-if="filters.choices.length > 0">
+                        <PageFilters
+                            :filters="filters.choices"
+                            :only="FILTERING_ONLY"
+                            class="sticky top-0 z-10 bg-bg"
+                        />
+                    </template>
+                    <template v-if="results.items.length === 0 && isSearched && listSearch">
+                        <ListPageNoMatch :list-search="listSearch" @search="search" />
+                    </template>
+                    <template v-else-if="results.items.length === 0">
+                        <ListPageEmpty :notice="frame.empty" :action="primary" />
+                    </template>
+                    <template v-else>
+                        <ListPageItems :frame="frame" :results="results" :selected-key="selectedKey" />
+                    </template>
+                </div>
             </template>
             <template v-if="hasReader" #reader>
                 <template v-if="slotComponent">

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ListQuery;
 use App\Engine\Reflection\Reflector;
 use App\Http\Attributes\DataResolver;
@@ -28,6 +29,10 @@ use App\Http\Layouts\Exceptions\ListItemMissing;
 use App\Http\Layouts\Resolvers\DialogDraftResolver;
 use App\Http\Layouts\Resolvers\FolderListingResolver;
 use App\Http\Layouts\Resolvers\FolderMatchesResolver;
+use App\Http\Menus\ContextMenuRegistry;
+use App\Http\Menus\Data\MenuData;
+use App\Http\Menus\MenuRequest;
+use App\Http\Menus\PageMenu;
 use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\DialogDraftEvent;
 use App\Http\Pages\Contracts\ListedRecord;
@@ -83,6 +88,12 @@ abstract class ListPageLayout extends PageObject
 
     #[Hidden, FromContainer(DialogDraftResolver::class)]
     public DialogDraftResolver $dialogDrafts;
+
+    #[Hidden, FromContainer(ContextMenuRegistry::class)]
+    public ContextMenuRegistry $menuRegistry;
+
+    #[Hidden, FromContainer(CurrentActor::class)]
+    public CurrentActor $menuViewer;
 
     /**
      * One page of the list's items, with its pager.
@@ -417,10 +428,12 @@ abstract class ListPageLayout extends PageObject
         $itemComponent = $this->itemComponent()->getOrCall(Optional::create(...));
         $start = $this->startNotice()->getOrCall(Optional::create(...));
         $forms = $this->draftedForms();
+        $actions = $this->actions();
+        $menu = PageMenu::ofActions($this->listHref(), $actions, $forms)->map($this->withMenuAdditions(...));
 
         return ListFrameData::builder()
             ->title($this->title())
-            ->actions($this->actions())
+            ->actions($actions)
             ->views($this->views())
             ->note($this->note()->getOrElse(null))
             ->empty($this->emptyNotice())
@@ -430,7 +443,22 @@ abstract class ListPageLayout extends PageObject
             ->forms($forms)
             ->dialogs($this->dialogs())
             ->isListHidden($this->isListHidden())
+            ->menu($menu->getOrElse(null))
             ->build();
+    }
+
+    /**
+     * The page's menu with what the enabled domains add to page menus.
+     */
+    private function withMenuAdditions(MenuData $menu): MenuData
+    {
+        $request = MenuRequest::from([
+            'key' => PageMenu::KEY,
+            'subject' => $menu->subject,
+            'actor' => $this->menuViewer->actor(),
+        ]);
+
+        return $this->menuRegistry->withAdditions($menu, $request);
     }
 
     /**
