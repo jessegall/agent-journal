@@ -1,15 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
 import { router, usePage } from "@inertiajs/vue3";
-import IconButton from "@components/button/IconButton.vue";
-import RecordCard from "@components/display/RecordCard.vue";
-import FloatingWindow from "@components/layout/FloatingWindow.vue";
 import type { WindowPosition } from "@components/layout/FloatingWindow.vue";
+import FloatingDockCard from "./FloatingDockCard.vue";
 import { useFloatingDockItems } from "../../composables/useFloatingDockItems";
 import type { DockItemData } from "@generated/types/chat";
-import { translate } from "@shared/translate";
 import { useMediaMatch } from "@shared/useMediaMatch";
-import Select from "@components/form/Select.vue";
 
 /**
  * The docked cards this tab floats as windows over every page, each with where it comes from and Dock back.
@@ -17,15 +13,13 @@ import Select from "@components/form/Select.vue";
 
 // ----------[ Setup ]----------
 
-const DOCK_BACK_LABEL = translate("chat.frontend.dock.dock_back");
 const ITEMS_HEADER = "X-Floating-Dock-Items";
 const PHONE_SCREEN = "(max-width: 599px)";
-const RESIZE_LABEL = translate("chat.frontend.dock.resize");
 
 // ----------[ State ]----------
 
 const chosenKey = ref<string | null>(null);
-const windows = ref<Record<string, InstanceType<typeof FloatingWindow> | null>>({});
+const windows = ref<Record<string, InstanceType<typeof FloatingDockCard> | null>>({});
 
 // ----------[ Composables ]----------
 
@@ -92,28 +86,15 @@ function positionOf(key: string): WindowPosition {
 
 <template>
     <template v-for="item in visibleItems" :key="item.key">
-        <FloatingWindow
-            :ref="(window) => (windows[item.key] = window as InstanceType<typeof FloatingWindow> | null)"
-            :title="item.fromLabel"
-            :is-at-bottom="isPhoneScreen"
-            :resize-label="RESIZE_LABEL"
+        <FloatingDockCard
+            :ref="(card) => (windows[item.key] = card as InstanceType<typeof FloatingDockCard> | null)"
+            v-model:chosen-key="chosenKey"
+            :item="item"
             :position="positionOf(item.key)"
-            data-floating-dock-card
-            @update:position="move(item.key, $event)"
-        >
-            <template #controls>
-                <template v-if="isPhoneScreen && switchOptions.length > 1">
-                    <Select v-model="chosenKey" :options="switchOptions" data-floating-switch />
-                </template>
-                <IconButton
-                    icon="chevron-down"
-                    size="xs"
-                    :label="DOCK_BACK_LABEL"
-                    data-dock-back
-                    @click="returnToDock(item.key)"
-                />
-            </template>
-            <RecordCard :card="item.card" />
-        </FloatingWindow>
+            :is-at-bottom="isPhoneScreen"
+            :switch-options="switchOptions"
+            @move="move(item.key, $event)"
+            @dock-back="returnToDock(item.key)"
+        />
     </template>
 </template>

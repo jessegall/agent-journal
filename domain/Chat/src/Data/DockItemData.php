@@ -10,6 +10,7 @@ use App\Http\Data\RecordCardData;
 use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
 use Domain\Chat\Commands\PinDockItem\PinDockItemCommand;
 use Domain\Chat\Commands\UnpinDockItem\UnpinDockItemCommand;
+use Domain\Chat\Dtos\DockItemActionPair;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Models\DockItem;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -34,6 +35,24 @@ final class DockItemData extends JournalData
      */
     public static function ofItem(DockItem $item, RecordCardData $card): self
     {
+        $actions = self::ofActions($item);
+        $fromLabel = __('chat.dock.from_label', ['chat' => $item->inbox->label]);
+
+        return new self(
+            $item->id,
+            $card,
+            $item->is_pinned,
+            $actions->pin,
+            $actions->close,
+            $fromLabel,
+        );
+    }
+
+    /**
+     * The pin and close actions of the docked item, each sending the version the page shows.
+     */
+    public static function ofActions(DockItem $item): DockItemActionPair
+    {
         $values = [
             'dockItem' => $item->id,
             'version' => $item->version,
@@ -50,15 +69,6 @@ final class DockItemData extends JournalData
         $pin = PageActionData::ofCommand($pinLabel, $pinCommand, $item->inbox_id, $values);
         $close = PageActionData::ofCommand(__('chat.dock.close_label'), CloseDockItemCommand::class, $item->inbox_id, $closeValues);
 
-        $fromLabel = __('chat.dock.from_label', ['chat' => $item->inbox->label]);
-
-        return new self(
-            $item->id,
-            $card,
-            $item->is_pinned,
-            $pin,
-            $close,
-            $fromLabel,
-        );
+        return DockItemActionPair::from(['pin' => $pin, 'close' => $close]);
     }
 }

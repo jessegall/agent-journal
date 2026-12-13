@@ -17,6 +17,7 @@ import type { RecordCardData } from "@/generated/types/core";
 
 const props = defineProps<{
     card: RecordCardData;
+    isFolded?: boolean;
 }>();
 
 defineEmits<{
@@ -47,7 +48,7 @@ const cardTarget = useMenuTarget(() => ({
             <slot name="controls" />
         </p>
         <p class="text-body font-medium text-text">{{ card.title }}</p>
-        <template v-if="card.body">
+        <template v-if="card.body && !isFolded">
             <component :is="pageComponent(card.body)" :card="card" @changed="$emit('changed')" />
         </template>
     </article>

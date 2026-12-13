@@ -3,6 +3,15 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Window Operation ]----------
+
+    'window_operation.dock_back' => 'Dock back',
+    'window_operation.expand' => 'Expand',
+    'window_operation.fold' => 'Fold',
+    'window_operation.move' => 'Move',
+    'window_operation.resize' => 'Resize',
+    'window_operation.undock' => 'Undock',
+
     // ----------[ Dock ]----------
 
     'dock.from_label' => 'From: :chat',

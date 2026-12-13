@@ -45,6 +45,7 @@ use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
 use Domain\Chat\Data\FloatingDockItemsPropsData;
 use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
+use Domain\Chat\Http\Menus\DockCardMenu;
 use Domain\Chat\Http\Menus\DockMenuAddition;
 use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Chat\Http\Menus\MarkMenu;
@@ -305,6 +306,7 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
             FileMenu::class,
             ChangedFileMenu::class,
             TerminalCommandMenu::class,
+            DockCardMenu::class,
         ];
     }
 

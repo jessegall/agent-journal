@@ -329,6 +329,10 @@ export type CreateDockItemData = {
 readonly record: string,
 readonly isWaiting: boolean,
 };
+export type DockItemActionsData = {
+readonly pin: PageActionData,
+readonly close: PageActionData,
+};
 export type DockItemCloser = 'user' | 'agent';
 export type DockItemData = {
 readonly key: string,
@@ -476,3 +480,9 @@ export type UpdateChatMarkData = {
 readonly label: string,
 readonly value: string,
 };
+export type WindowMenuActionData = {
+readonly cardId: string,
+readonly operation: WindowOperation,
+type: string,
+};
+export type WindowOperation = 'fold' | 'expand' | 'undock' | 'dock-back' | 'move' | 'resize';
