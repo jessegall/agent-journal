@@ -15,6 +15,7 @@ and nothing else.
   `--list=<file>`.
 - Make every rename of a piece of work in one run: collect them first, then give them all to
   `php tools/refactor rename --map=old:new,old2:new2,...`.
+- A tool that moves or deletes a file also deletes each folder that is empty after it. Do the same after a move by hand.
 - After a tool runs, rerun the rule that asked for the change and the tests of the files it touched.
 - When no tool does the job, or a tool refuses a case, extend the tool or add one beside it. Never finish the job by
   hand.

@@ -99,7 +99,7 @@ final readonly class Committer
     private static function write(TreeFile $file): void
     {
         if ($file->isDeleted()) {
-            unlink($file->readPath);
+            self::delete($file->readPath);
 
             return;
         }
@@ -113,7 +113,25 @@ final readonly class Committer
         file_put_contents($file->path, $file->committedCode());
 
         if ($file->isMoved()) {
-            unlink($file->readPath);
+            self::delete($file->readPath);
+        }
+    }
+
+    /**
+     * Deletes the file, and each folder that holds nothing after it.
+     */
+    private static function delete(string $path): void
+    {
+        unlink($path);
+
+        $folder = dirname($path);
+
+        while (is_dir($folder) && array_diff(scandir($folder) ?: [], ['.', '..', '.DS_Store']) === []) {
+            array_map(unlink(...), glob("{$folder}/.DS_Store") ?: []);
+
+            rmdir($folder);
+
+            $folder = dirname($folder);
         }
     }
 
