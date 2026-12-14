@@ -1,4 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import chats from './chats'
 import menus from './menus'
 /**
 * @see \Domain\Terminals\Http\Controllers\ShowTerminalBundleDigestController::__invoke
@@ -129,11 +130,108 @@ sessions.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 })
 
+/**
+* @see \Domain\Terminals\Http\Controllers\WakeTerminalProgramController::__invoke
+* @route '/hooks/journal/terminal-wake'
+*/
+export const wake = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: wake.url(options),
+    method: 'post',
+})
+
+wake.definition = {
+    methods: ["post"],
+    url: '/hooks/journal/terminal-wake',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Terminals\Http\Controllers\WakeTerminalProgramController::__invoke
+* @route '/hooks/journal/terminal-wake'
+*/
+wake.url = (options?: RouteQueryOptions) => {
+    return wake.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Terminals\Http\Controllers\WakeTerminalProgramController::__invoke
+* @route '/hooks/journal/terminal-wake'
+*/
+wake.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: wake.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Terminals\Http\Controllers\SignTerminalChatController::__invoke
+* @route '/terminal/sessions/sign'
+*/
+export const sign = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: sign.url(options),
+    method: 'post',
+})
+
+sign.definition = {
+    methods: ["post"],
+    url: '/terminal/sessions/sign',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Terminals\Http\Controllers\SignTerminalChatController::__invoke
+* @route '/terminal/sessions/sign'
+*/
+sign.url = (options?: RouteQueryOptions) => {
+    return sign.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Terminals\Http\Controllers\SignTerminalChatController::__invoke
+* @route '/terminal/sessions/sign'
+*/
+sign.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: sign.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Terminals\Http\Controllers\EndTerminalChatController::__invoke
+* @route '/terminal/sessions/end'
+*/
+export const end = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: end.url(options),
+    method: 'post',
+})
+
+end.definition = {
+    methods: ["post"],
+    url: '/terminal/sessions/end',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Terminals\Http\Controllers\EndTerminalChatController::__invoke
+* @route '/terminal/sessions/end'
+*/
+end.url = (options?: RouteQueryOptions) => {
+    return end.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Terminals\Http\Controllers\EndTerminalChatController::__invoke
+* @route '/terminal/sessions/end'
+*/
+end.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: end.url(options),
+    method: 'post',
+})
+
 const terminals = {
     bundleDigest: Object.assign(bundleDigest, bundleDigest),
     bundle: Object.assign(bundle, bundle),
     sessions: Object.assign(sessions, sessions),
+    chats: Object.assign(chats, chats),
     menus: Object.assign(menus, menus),
+    wake: Object.assign(wake, wake),
+    sign: Object.assign(sign, sign),
+    end: Object.assign(end, end),
 }
 
 export default terminals

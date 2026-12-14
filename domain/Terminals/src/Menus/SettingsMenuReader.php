@@ -72,13 +72,13 @@ final readonly class SettingsMenuReader
     {
         $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
 
-        return $this->agentOf($chat);
+        return $this->agentOfChat($chat);
     }
 
     /**
      * The agent of the conversation.
      */
-    private function agentOf(TerminalChat $chat): Agent
+    public function agentOfChat(TerminalChat $chat): Agent
     {
         $actor = $this->actors->findOrFail($chat->agent_actor_id);
 
@@ -88,7 +88,7 @@ final readonly class SettingsMenuReader
     /**
      * The agent's account, model and effort, with the program of its account.
      */
-    private static function selectionOf(Agent $agent): StartSelection
+    public static function selectionOf(Agent $agent): StartSelection
     {
         $account = Account::query()->findOrFail($agent->account_id);
 

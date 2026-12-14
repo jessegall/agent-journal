@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Terminals\Http\Controllers\ShowStartMenuController::__invoke
-* @route '/terminal/menus/start'
+* @route '/terminal/menus/v1/start'
 */
 const ShowStartMenuController = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: ShowStartMenuController.url(options),
@@ -10,12 +10,12 @@ const ShowStartMenuController = (options?: RouteQueryOptions): RouteDefinition<'
 
 ShowStartMenuController.definition = {
     methods: ["get","head"],
-    url: '/terminal/menus/start',
+    url: '/terminal/menus/v1/start',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
 * @see \Domain\Terminals\Http\Controllers\ShowStartMenuController::__invoke
-* @route '/terminal/menus/start'
+* @route '/terminal/menus/v1/start'
 */
 ShowStartMenuController.url = (options?: RouteQueryOptions) => {
     return ShowStartMenuController.definition.url + queryParams(options)
@@ -23,7 +23,7 @@ ShowStartMenuController.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \Domain\Terminals\Http\Controllers\ShowStartMenuController::__invoke
-* @route '/terminal/menus/start'
+* @route '/terminal/menus/v1/start'
 */
 ShowStartMenuController.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: ShowStartMenuController.url(options),
@@ -32,7 +32,7 @@ ShowStartMenuController.get = (options?: RouteQueryOptions): RouteDefinition<'ge
 
 /**
 * @see \Domain\Terminals\Http\Controllers\ShowStartMenuController::__invoke
-* @route '/terminal/menus/start'
+* @route '/terminal/menus/v1/start'
 */
 ShowStartMenuController.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: ShowStartMenuController.url(options),

@@ -7,6 +7,7 @@ codex-config.toml	resources/terminal-programs/codex/codex-config.toml
 codex-context-usage.jq	app/Drivers/Codex/resources/context-usage.jq
 codex-hooks.json	app/Drivers/Codex/resources/hooks.json
 commands/journal-send.md	resources/terminal/commands/journal-send.md
+continue/waiting-for-owner.json	resources/terminal/continue/waiting-for-owner.json
 fill.jq	resources/terminal/fill.jq
 host/file-list.sh	domain/Projects/resources/file-list/list.sh
 journal-hook.sh	app/Drivers/resources/journal-hook.sh

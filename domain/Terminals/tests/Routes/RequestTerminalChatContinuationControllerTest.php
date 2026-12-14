@@ -61,6 +61,9 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
         $this->assertSame($response->json('code'), $requested->continue_code->get());
         $this->assertSame(hash('sha256', $response->json('secret')), $requested->continue_secret_digest->get());
         $this->assertSame(route('projects.show', $chat->project_id), $response->json('address'));
+        $this->assertSame(1, $response->json('version'));
+        $this->assertSame('codex', $response->json('values.program'));
+        $this->assertSame('high', $response->json('values.effort'));
     }
 
     public function test_a_chat_of_another_folder_is_not_found(): void

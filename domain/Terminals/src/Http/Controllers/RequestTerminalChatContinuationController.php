@@ -9,6 +9,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
 use Domain\Terminals\Data\RequestTerminalChatContinuationData;
 use Domain\Terminals\Http\Requests\RequestTerminalChatContinuationRequest;
+use Domain\Terminals\Menus\TerminalChatsMenuReader;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Str;
 
@@ -18,7 +19,11 @@ use Illuminate\Support\Str;
  */
 final readonly class RequestTerminalChatContinuationController
 {
-    public function __construct(private CurrentActor $current, private CommandBus $commands) {}
+    public function __construct(
+        private CurrentActor $current,
+        private CommandBus $commands,
+        private TerminalChatsMenuReader $chatsAddress,
+    ) {}
 
     /**
      * Lets the chat wait for its owner, and answers what the terminal needs to go on once allowed.
@@ -43,6 +48,8 @@ final readonly class RequestTerminalChatContinuationController
             'code' => $code,
             'secret' => $secret,
             'address' => route('projects.show', $chat->project_id),
+            'version' => $chat->version,
+            'values' => $this->chatsAddress->valuesOf($chat),
         ]);
     }
 }

@@ -11,6 +11,7 @@ use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
 use Domain\Terminals\Http\Requests\ReconnectTerminalChatRequest;
+use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -27,14 +28,29 @@ final readonly class ReconnectTerminalChatController
     ) {}
 
     /**
-     * Binds the chat to a new run, and answers the run's name.
+     * Binds the chat to a new run, and answers the run's name; while its owner has not allowed it yet, answers that it
+     * waits.
      */
     public function __invoke(ReconnectTerminalChatRequest $request): JsonResponse
     {
         $chat = $request->chat();
+
+        if ($chat->isWaitingForOwner()) {
+            return new JsonResponse(['waiting' => true], JsonResponse::HTTP_ACCEPTED);
+        }
+
+        $run = $this->reconnect($request, $chat);
+
+        return new JsonResponse(['session' => strtolower($run->id)]);
+    }
+
+    /**
+     * Binds the chat to a new run of its agent, as the chat's owner, and gives back the run.
+     */
+    private function reconnect(ReconnectTerminalChatRequest $request, TerminalChat $chat): DriverRunResource
+    {
         $actor = $this->actors->findOrFail($chat->agent_actor_id);
         $driver = $this->agents->forActor($actor)->get()->driver;
-
         $tokenHash = $request->tokenHash();
         $proof = $request->proof();
         $command = new ReconnectTerminalChatCommand($chat->id, $chat->project_id, $tokenHash, $driver, $proof);
@@ -44,6 +60,6 @@ final readonly class ReconnectTerminalChatController
          */
         $run = $this->current->actingAs($request->ownerId(), fn (): mixed => $this->commands->dispatch($command));
 
-        return new JsonResponse(['session' => strtolower($run->id)]);
+        return $run;
     }
 }

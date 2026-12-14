@@ -53,6 +53,7 @@ use PhpOption\Some;
  * @property bool $is_continue_allowed
  *
  * @method static \App\Engine\Domains\ModelQuery<static> connected()
+ * @method static \App\Engine\Domains\ModelQuery<static> latestUsedFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofAgent(string $actorId)
@@ -224,6 +225,16 @@ final class TerminalChat extends RootModel
         $this->raise(new TerminalChatReconnected($this->id, $this->agent_actor_id, $run->id));
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether a terminal requested to take up the chat and its owner has not allowed it yet.
+     */
+    public function isWaitingForOwner(): bool
+    {
+        return $this->isRequested() && ! $this->is_continue_allowed;
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -252,10 +263,7 @@ final class TerminalChat extends RootModel
      */
     private function assertRequested(): void
     {
-        $until = $this->continue_until->map(static fn (string $time): Carbon => Carbon::parse($time));
-        $isWaiting = $until->filter(static fn (Carbon $time): bool => $time->isFuture())->isDefined();
-
-        if (! $isWaiting) {
+        if (! $this->isRequested()) {
             throw TerminalChatContinuationRefused::notRequested();
         }
     }
@@ -333,6 +341,17 @@ final class TerminalChat extends RootModel
     }
 
     /**
+     * Orders the chats by when they were last used, newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function latestUsedFirst(Builder $query): void
+    {
+        $query->orderByDesc('updated_at');
+    }
+
+    /**
      * Keeps the chats of the owner.
      *
      * @param  Builder<self>  $query
@@ -378,5 +397,15 @@ final class TerminalChat extends RootModel
     protected function withStartCode(Builder $query, string $startCode): void
     {
         $query->where('start_code', $startCode);
+    }
+
+    /**
+     * Whether a terminal requested to take up the chat and its request has not run out.
+     */
+    private function isRequested(): bool
+    {
+        $until = $this->continue_until->map(static fn (string $time): Carbon => Carbon::parse($time));
+
+        return $until->filter(static fn (Carbon $time): bool => $time->isFuture())->isDefined();
     }
 }

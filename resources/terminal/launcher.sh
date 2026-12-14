@@ -27,6 +27,10 @@ main() {
     chosen=$(show_start_screen "$origin" "$key") || exit $?
     refuse_shared_connection
     offer_old_logins_removal
+    session=$(start_value "$chosen" session)
+    if [ -n "$session" ]; then
+        go_on_with_chat "$origin" "$chosen" "$session" "$@"
+    fi
     requested=${1:-$(start_value "$chosen" program)}
     program=$(choose_program "$origin" "$requested") || exit $?
     [ "$#" -eq 0 ] || shift
@@ -89,7 +93,7 @@ wait_for_journal() {
 # opens its list, and Start prints the chosen program, account, model and effort as JSON. Without a user at the terminal
 # nothing is shown or printed.
 show_start_screen() {
-    local origin=$1 key=$2 folder answer chosen refresher status=1
+    local origin=$1 key=$2 folder answer chosen refresher continued= status=1
     menu_has_terminal || return 0
     require_safe_origin "$origin"
     folder=$(mktemp -d) || exit 1
@@ -103,6 +107,10 @@ show_start_screen() {
         case "$chosen" in
             start) status=0 && break ;;
             program | account | model | effort) choose_on_list "$origin" "$key" "$folder" "$chosen" ;;
+            C | c)
+                continued=$(continue_chat "$origin" "$key") || continued=
+                [ -z "$continued" ] || { status=0 && break; }
+                ;;
             retry) : > "$folder/retry" ;;
             quit) break ;;
             finished) status=$(jq -r '.ended' "$folder/values.json") && break ;;
@@ -110,6 +118,11 @@ show_start_screen() {
         esac
     done
     kill "$refresher" 2> /dev/null
+    if [ -n "$continued" ]; then
+        rm -rf -- "$folder"
+        printf '%s\n' "$continued"
+        return 0
+    fi
     [ "$status" = 0 ] && post_choice "$origin" "$key" start start "$folder/good.json" "$folder/action.json"
     [ "$status" = 0 ] && jq -c '.values' "$folder/action.json"
     rm -rf -- "$folder"
@@ -127,6 +140,89 @@ choose_on_list() {
     post_choice "$origin" "$key" start-choice "$option" "$folder/list.json" "$folder/next.json" || return 0
     cp "$folder/next.json" "$folder/good.json"
     mv "$folder/next.json" "$folder/screen.json"
+}
+
+# The earlier conversations of this folder; a chosen one goes on here once its owner allows it on the project page.
+# Prints its values with the new run's session and token as JSON, or nothing when none was chosen.
+continue_chat() {
+    local origin=$1 key=$2 folder answer chat status=0
+    folder=$(mktemp -d) || return 1
+    fetch_screen "$origin" "$key" /terminal/menus/v1/chats "$folder/screen.json" 20 || status=$?
+    while [ "$status" = 0 ] && answer=$(screen_run "$folder/screen.json" < /dev/tty 2> /dev/tty); do
+        chat=$(printf '%s\n' "$answer" | jq -r '.key // ""')
+        case "$chat" in
+            '' | *[!0-9A-Za-z]*) break ;;
+        esac
+        request_continuation "$origin" "$key" "$chat" "$folder" || continue
+        wait_for_owner "$origin" "$key" "$chat" "$folder" || continue
+        jq -c --slurpfile run "$folder/run.json" --arg token "$(cat "$folder/token")" \
+            '.values + {session: $run[0].session, token: $token}' "$folder/continue.json"
+        break
+    done
+    rm -rf -- "$folder"
+}
+
+# Asks the journal to let this terminal go on with the chat; a refusal, such as a chat open in another terminal, is
+# shown until Enter.
+request_continuation() {
+    local origin=$1 key=$2 chat=$3 folder=$4 status
+    status=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --max-time 20 \
+        --max-filesize 65536 --header 'Accept: application/json' --data-urlencode "machine=$(hostname)" \
+        --output "$folder/continue.json" --write-out '%{http_code}' "$origin/terminal/chats/$chat/continue") || status=000
+    [ "$status" = 200 ] && return 0
+    tell_refusal "$folder/continue.json"
+    return 1
+}
+
+# Shows the code and where to allow this terminal, and asks the journal every two seconds whether it may go on. Ends
+# with 0 once a new run of the chat's agent is bound to it, written to run.json, and with 1 when it was not allowed.
+wait_for_owner() {
+    local origin=$1 key=$2 chat=$3 folder=$4 poller answer
+    make_secret > "$folder/token"
+    jq --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" '{code, address, project: $project}' \
+        "$folder/continue.json" > "$folder/waiting.json" || return 1
+    poll_reconnect "$origin" "$key" "$chat" "$folder" &
+    poller=$!
+    answer=$(screen_run "$JOURNAL_BUNDLE/continue/waiting-for-owner.json" "$folder/waiting.json" < /dev/tty 2> /dev/tty) ||
+        answer=
+    kill "$poller" 2> /dev/null
+    [ "$(printf '%s\n' "$answer" | jq -r '.action // ""' 2> /dev/null)" = finished ] || return 1
+    [ "$(jq -r '.ended' "$folder/waiting.json")" = 0 ] && return 0
+    tell_refusal "$folder/run.json"
+    return 1
+}
+
+# Asks to go on with the chat until the owner allows it; then ends the waiting screen, with 0 for a run bound to the
+# chat and 1 for a refusal.
+poll_reconnect() {
+    local origin=$1 key=$2 chat=$3 folder=$4 secret version digest status ended
+    secret=$(jq -r '.secret' "$folder/continue.json")
+    version=$(jq -r '.version' "$folder/continue.json")
+    digest=$(sha256_of < "$folder/token")
+    while :; do
+        sleep 2
+        status=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --max-time 20 \
+            --max-filesize 65536 --header 'Accept: application/json' --data-urlencode "secret=$secret" \
+            --data-urlencode "version=$version" --data-urlencode "token_digest=$digest" --output "$folder/run.json" \
+            --write-out '%{http_code}' "$origin/terminal/chats/$chat/reconnect") || status=000
+        case "$status" in
+            202 | 000 | 429 | 503) continue ;;
+            200) ended=0 ;;
+            *) ended=1 ;;
+        esac
+        jq --argjson ended "$ended" '. + {finished: "yes", ended: $ended}' "$folder/waiting.json" > "$folder/waiting.new" &&
+            mv "$folder/waiting.new" "$folder/waiting.json"
+        return 0
+    done
+}
+
+# Shows the journal's message of a refused request until Enter.
+tell_refusal() {
+    local message
+    message=$(jq -r '.message // empty' "$1" 2> /dev/null) || message=
+    [ -n "$message" ] || message='The journal did not let this terminal go on with that conversation.'
+    printf '\r\n%s Press Enter to go back.' "$message" > /dev/tty
+    read -r _ < /dev/tty
 }
 
 # Sends a choice made on a screen with that screen's values, and writes the journal's answer: a screen, checked as any
@@ -407,6 +503,19 @@ stop_unregistered() {
 
     printf 'journal: the journal did not register this chat; nothing was started.\n' >&2
     exit 1
+}
+
+# Starts the program of a conversation taken up again, with its agent's model and effort and the new run's token.
+go_on_with_chat() {
+    local origin=$1 chosen=$2 session=$3 program model effort token config
+    shift 3
+    program=$(choose_program "$origin" "$(start_value "$chosen" program)") || exit $?
+    model=$(start_value "$chosen" model)
+    effort=$(start_value "$chosen" effort)
+    token=$(start_value "$chosen" token)
+    . "$JOURNAL_BUNDLE/lib/programs/$program.sh"
+    config=$(write_chat_config "$origin" "$session") || stop_unconfigured
+    run_program "$program" "$config" "$token" "$model" "$effort" "$@"
 }
 
 write_chat_config() (

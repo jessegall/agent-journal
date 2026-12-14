@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Tests\Routes;
+
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Terminals\Http\Controllers\ShowTerminalChatsMenuController;
+use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Tests\Concerns\LinksFolders;
+
+#[Tests(ShowTerminalChatsMenuController::class)]
+final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
+{
+    use LinksFolders;
+
+    private const string CHATS_ADDRESS = '/terminal/menus/v1/chats';
+
+    public function test_the_folders_conversations_show_newest_first_and_an_open_one_says_so(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $this->startChat($key, 'first-token', 'Grace', 'a1b2c3');
+        $this->withToken('first-token')->post(route('terminals.end'))->assertNoContent();
+        $this->travel(1)->minutes();
+        $this->startChat($key, 'second-token', 'Ada', 'd4e5f6');
+
+        $screen = $this->withToken($key)->getJson(self::CHATS_ADDRESS)->assertOk();
+
+        $items = $screen->json('sections.1.items');
+        $openChat = TerminalChat::query()->withStartCode('d4e5f6')->firstOrFail();
+
+        $this->assertSame('chats', $screen->json('key'));
+        $this->assertSame(['Ada', 'Grace'], array_column($items, 'label'));
+        $this->assertSame($openChat->id, $items[0]['key']);
+        $this->assertSame(__('terminals.menus.chats.open_elsewhere'), $items[0]['line']);
+    }
+
+    public function test_a_key_no_folder_holds_is_refused(): void
+    {
+        $this->withExceptionHandling();
+
+        $this->withToken(str_repeat('0', 64))->getJson(self::CHATS_ADDRESS)->assertUnauthorized();
+    }
+
+    /**
+     * Starts a chat of the folder with the agent named, its program calling with the token.
+     */
+    private function startChat(string $key, string $token, string $name, string $startCode): void
+    {
+        $chat = [
+            'command' => 'codex',
+            'name' => $name,
+            'model' => 'gpt-6-luna',
+            'effort' => 'high',
+            'token_digest' => DriverRun::hashOf($token),
+            'start' => $startCode,
+        ];
+
+        $this->withToken($key)->postJson('/terminal/sessions', $chat)->assertOk();
+    }
+}

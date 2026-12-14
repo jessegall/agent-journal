@@ -1,0 +1,37 @@
+{
+    "key": "waiting-for-owner",
+    "title": "Allow this terminal",
+    "sections": [
+        {
+            "type": "header",
+            "title": "Allow this terminal",
+            "line": "{state.project}"
+        },
+        {
+            "type": "text",
+            "lines": [
+                "On the project page, allow the terminal with code {state.code}:",
+                "{state.address}",
+                "The conversation goes on here as soon as you do."
+            ]
+        },
+        {
+            "type": "progress",
+            "key": "waiting",
+            "label": "Waiting for you",
+            "done": 0,
+            "total": null
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "Esc",
+                    "label": "back"
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null,
+    "values": []
+}

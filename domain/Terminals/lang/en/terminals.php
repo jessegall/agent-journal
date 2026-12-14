@@ -49,6 +49,12 @@ return [
     'menus.settings.next_start' => 'A new account is used the next time you start.',
     'menus.settings.switch_key' => 'F12',
     'menus.settings.back_to' => 'back to :program',
+    'menus.chats.title' => 'Earlier conversations',
+    'menus.chats.yours' => 'These are your conversations in this folder.',
+    'menus.chats.continue' => 'continue',
+    'menus.chats.open_elsewhere' => 'Already open in another terminal',
+    'menus.chats.today' => 'Today, :time',
+    'menus.chats.yesterday' => 'Yesterday, :time',
 
     // ----------[ Continuation ]----------
 

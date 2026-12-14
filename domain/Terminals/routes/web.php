@@ -12,6 +12,7 @@ use Domain\Terminals\Http\Controllers\ShowSettingsMenuController;
 use Domain\Terminals\Http\Controllers\ShowStartMenuController;
 use Domain\Terminals\Http\Controllers\ShowTerminalBundleController;
 use Domain\Terminals\Http\Controllers\ShowTerminalBundleDigestController;
+use Domain\Terminals\Http\Controllers\ShowTerminalChatsMenuController;
 use Domain\Terminals\Http\Controllers\SignTerminalChatController;
 use Domain\Terminals\Http\Controllers\StartTerminalSessionController;
 use Domain\Terminals\Http\Controllers\WakeTerminalProgramController;
@@ -47,6 +48,10 @@ Route::withoutMiddleware(['auth', PreventRequestForgery::class])->group(function
     Route::get('/terminal/menus/v1/start', ShowStartMenuController::class)
         ->middleware([LinkedFolderThrottleMiddleware::class.':screens,120', UndrawableScreenMiddleware::class, 'cache.headers:no_store'])
         ->name('terminals.menus.start');
+
+    Route::get('/terminal/menus/v1/chats', ShowTerminalChatsMenuController::class)
+        ->middleware([LinkedFolderThrottleMiddleware::class.':screens,120', UndrawableScreenMiddleware::class, 'cache.headers:no_store'])
+        ->name('terminals.menus.chats');
 });
 
 // The waiter beside a program in a terminal asks, with the run's token, whether work waits for the program's agent.
