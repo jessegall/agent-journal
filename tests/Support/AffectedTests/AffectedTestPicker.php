@@ -7,7 +7,7 @@ namespace Tests\Support\AffectedTests;
 /**
  * Picks the tests a change can break from the code's syntax trees: the classes the changed files declare, then the
  * files that name them, outwards one ring at a time, also through interfaces, handlers, listeners, bindings, route
- * names and the tables a migration changes. A change to a file every test depends on asks for the full suite.
+ * names and the tables a migration changes.
  */
 final readonly class AffectedTestPicker
 {
@@ -37,12 +37,9 @@ final readonly class AffectedTestPicker
     private const array SEPARATE_RUN_FOLDERS = ['tests/Architecture/', 'tests/Fixtures/', 'tests/Recordings/'];
 
     /**
-     * Files every test depends on, whose change asks for the full suite.
+     * The prefix of a changed file entry that names a Composer package whose locked version changed.
      */
-    private const array GLOBAL_FILES = [
-        '~^composer\.(json|lock)$~', '~^config/~', '~^app/Providers/~', '~^bootstrap/~', '~^phpunit[^/]*\.xml$~',
-        '~^tests/(TestCase|bootstrap)\.php$~', '~^tests/Support/~', '~^\.env\.~', '~^database/seeders/~',
-    ];
+    public const string PACKAGE = 'composer:';
 
     /**
      * @param  string  $root  the project root the changed files are relative to
@@ -50,20 +47,16 @@ final readonly class AffectedTestPicker
     public function __construct(private string $root, private CodeScan $scan = new CodeScan()) {}
 
     /**
-     * The test files and methods a change reaches, or the full suite when it changes a file every test depends on.
+     * The test files and methods a change reaches, nearest first.
      *
      * @param  list<string>  $changedFiles  paths relative to the project root
      * @param  int  $mostMethods  the most test methods to take, less than the cap when other tests go first
      */
     public function for(array $changedFiles, int $mostMethods = self::MOST_TEST_METHODS): AffectedTestSelection
     {
-        $global = array_values(array_filter($changedFiles, fn (string $file): bool => $this->isGlobal($file)));
-
-        if ($global !== []) {
-            return AffectedTestSelection::fullSuite($global);
-        }
-
         $index = CodeIndex::of($this->factsByFile());
+        $packages = array_map(fn (string $file): string => substr($file, strlen(self::PACKAGE)), array_filter($changedFiles, fn (string $file): bool => str_starts_with($file, self::PACKAGE)));
+        $changedFiles = [...array_diff($changedFiles, array_map(fn (string $package): string => self::PACKAGE.$package, $packages)), ...$this->filesUsingPackages($index, $packages)];
         $alwaysRun = array_filter($index->tests, fn (string $path): bool => $this->isAlwaysRun($path), ARRAY_FILTER_USE_KEY);
         $tests = array_diff_key($index->tests, $alwaysRun);
         $reached = array_values(array_filter($changedFiles, fn (string $file): bool => isset($index->facts[$file])));
@@ -106,11 +99,25 @@ final readonly class AffectedTestPicker
     }
 
     /**
-     * Whether a changed file is one every test depends on.
+     * The code files that name a class of the packages, by the namespaces the lock file's autoload gives each package.
+     *
+     * @param  list<string>  $packages
+     * @return list<string>
      */
-    private function isGlobal(string $file): bool
+    private function filesUsingPackages(CodeIndex $index, array $packages): array
     {
-        return array_any(self::GLOBAL_FILES, fn (string $pattern): bool => preg_match($pattern, $file) === 1);
+        $lock = is_file($this->root.'/composer.lock') ? json_decode((string) file_get_contents($this->root.'/composer.lock'), true) : [];
+        $namespaces = [];
+
+        foreach ([...$lock['packages'] ?? [], ...$lock['packages-dev'] ?? []] as $package) {
+            if (in_array($package['name'] ?? '', $packages, true)) {
+                $namespaces = [...$namespaces, ...array_keys($package['autoload']['psr-4'] ?? []), ...array_keys($package['autoload']['psr-0'] ?? [])];
+            }
+        }
+
+        $names = array_filter(array_keys($index->users), fn (string $name): bool => array_any($namespaces, fn (string $namespace): bool => $namespace !== '' && str_starts_with($name, rtrim($namespace, '\\').'\\')));
+
+        return $index->usersOf(array_values($names));
     }
 
     /**

@@ -269,8 +269,9 @@ code. Read it before writing or changing a domain.
 - Before a commit, run Affected Tests, `composer test:affected`: `Tests\Support\AffectedTests\AffectedTestPicker` walks
   out from the changed files ring by ring (the classes they declare, then the files naming them, also through the
   interfaces, handlers, listeners, bindings, route names and tables they serve), at most three rings and 200 test
-  methods, nearest first, and asks for the whole suite when a file every test depends on changed. The whole run is for
-  the end of a plan.
+  methods, nearest first. It never runs the whole suite: a changed composer.lock reaches the code using the packages
+  whose version changed, and a change to config or composer.json reaches only what names it. The whole run is for the
+  end of a plan.
 
 ## Old code
 

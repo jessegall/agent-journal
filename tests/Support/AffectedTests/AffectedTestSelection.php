@@ -5,14 +5,11 @@ declare(strict_types=1);
 namespace Tests\Support\AffectedTests;
 
 /**
- * The tests an affected run takes: the nearest reached test methods up to a limit and the tests it always runs, or the
- * full suite when the change touches a file every test depends on.
+ * The tests an affected run takes: the nearest reached test methods up to a limit and the tests it always runs.
  */
 final readonly class AffectedTestSelection
 {
     /**
-     * @param  bool  $isFull  whether the change requests the full suite
-     * @param  list<string>  $globalFiles  the changed files every test depends on
      * @param  list<RankedTest>  $tests  the reached tests the run takes, nearest first, cut at the method limit
      * @param  int  $leftOut  the reached test methods past the limit
      * @param  int  $farthestStep  the farthest ring the walk read
@@ -20,24 +17,12 @@ final readonly class AffectedTestSelection
      * @param  array<string, TrailStep>  $trail  how the walk reached each file, by file
      */
     private function __construct(
-        public bool $isFull,
-        public array $globalFiles = [],
         public array $tests = [],
         public int $leftOut = 0,
         public int $farthestStep = 0,
         public array $alwaysRun = [],
         public array $trail = [],
     ) {}
-
-    /**
-     * The full suite, for a change to files every test depends on.
-     *
-     * @param  list<string>  $globalFiles
-     */
-    public static function fullSuite(array $globalFiles): self
-    {
-        return new self(isFull: true, globalFiles: $globalFiles);
-    }
 
     /**
      * The nearest ranked tests up to the method limit; a test is taken whole or cut at the limit.
@@ -65,7 +50,7 @@ final readonly class AffectedTestSelection
             $taken[] = new RankedTest($test->file, $test->class, $methods, $test->step, $test->connections);
         }
 
-        return new self(isFull: false, tests: $taken, leftOut: $leftOut, farthestStep: $farthestStep);
+        return new self(tests: $taken, leftOut: $leftOut, farthestStep: $farthestStep);
     }
 
     /**
@@ -75,15 +60,7 @@ final readonly class AffectedTestSelection
      */
     public function withAlwaysRun(array $alwaysRun): self
     {
-        return new self(
-            $this->isFull,
-            $this->globalFiles,
-            $this->tests,
-            $this->leftOut,
-            $this->farthestStep,
-            $alwaysRun,
-            $this->trail,
-        );
+        return new self($this->tests, $this->leftOut, $this->farthestStep, $alwaysRun, $this->trail);
     }
 
     /**
@@ -93,15 +70,7 @@ final readonly class AffectedTestSelection
      */
     public function withTrail(array $trail): self
     {
-        return new self(
-            $this->isFull,
-            $this->globalFiles,
-            $this->tests,
-            $this->leftOut,
-            $this->farthestStep,
-            $this->alwaysRun,
-            $trail,
-        );
+        return new self($this->tests, $this->leftOut, $this->farthestStep, $this->alwaysRun, $trail);
     }
 
     /**

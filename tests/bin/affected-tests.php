@@ -36,6 +36,7 @@ $application->make(Kernel::class)->bootstrap();
 
 $arguments = array_slice($_SERVER['argv'] ?? [], 1);
 $since = null;
+$base = null;
 $files = [];
 
 foreach ($arguments as $argument) {
@@ -98,14 +99,8 @@ if ($files === []) {
     exit(0);
 }
 
-$selection = new AffectedTestPicker($root)->for($files);
 $environment[TestCase::CHANGED_FILES] = implode("\n", $files);
-
-if ($selection->isFull) {
-    fwrite(STDOUT, 'A file every test depends on changed ('.implode(', ', $selection->globalFiles).'), so the whole suite runs.'."\n");
-
-    exit((int) run(['php', 'artisan', 'test', '--parallel', ...PARALLEL_RUNNER_OPTIONS], $environment, $root, false));
-}
+$selection = new AffectedTestPicker($root)->for(withChangedPackages($files, $root, $base ?? 'HEAD'));
 
 if ($selection->files() === []) {
     fwrite(STDOUT, "No test reaches the changed code.\n");
@@ -159,4 +154,48 @@ function baseBranchOf(Closure $git): string
     exec('git -C '.escapeshellarg(dirname($common)).' rev-parse --abbrev-ref HEAD 2>/dev/null', $branch);
 
     return $branch[0] ?? 'HEAD';
+}
+
+/**
+ * The changed files with composer.lock replaced by an entry for each package whose locked version changed, which the
+ * picker follows to the code using that package's namespaces; composer.json and the rest reach only what names them.
+ *
+ * @param  list<string>  $files
+ * @return list<string>
+ */
+function withChangedPackages(array $files, string $root, string $base): array
+{
+    if (! in_array('composer.lock', $files, true)) {
+        return $files;
+    }
+
+    $gitCommand = implode(' ', array_map(escapeshellarg(...), ProjectNameReader::projectGit()));
+
+    exec($gitCommand.' -C '.escapeshellarg($root).' show '.escapeshellarg($base.':composer.lock').' 2>/dev/null', $lines);
+
+    $was = lockedVersionsOf(implode("\n", $lines));
+    $now = lockedVersionsOf((string) @file_get_contents($root.'/composer.lock'));
+    $packages = array_keys(array_filter($now, fn (string $version, string $name): bool => ($was[$name] ?? null) !== $version, ARRAY_FILTER_USE_BOTH));
+
+    return [
+        ...array_values(array_diff($files, ['composer.lock'])),
+        ...array_map(fn (string $package): string => AffectedTestPicker::PACKAGE.$package, $packages),
+    ];
+}
+
+/**
+ * Each package of a composer.lock text with its locked version, by name.
+ *
+ * @return array<string, string>
+ */
+function lockedVersionsOf(string $lock): array
+{
+    $decoded = json_decode($lock, true);
+    $versions = [];
+
+    foreach ([...$decoded['packages'] ?? [], ...$decoded['packages-dev'] ?? []] as $package) {
+        $versions[(string) ($package['name'] ?? '')] = (string) ($package['version'] ?? '');
+    }
+
+    return $versions;
 }

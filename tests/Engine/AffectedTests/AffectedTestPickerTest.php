@@ -72,19 +72,30 @@ final class AffectedTestPickerTest extends TestCase
     {
         $selection = new AffectedTestPicker(self::TREE)->for($changed);
 
-        self::assertFalse($selection->isFull);
         self::assertSame($expected, $selection->files());
     }
 
     /**
-     * A change to a file every test depends on asks for the full suite and names that file.
+     * A change to a file every test depends on never requests the full suite: the change runs what its code reaches.
      */
-    public function test_a_global_file_requests_the_full_suite(): void
+    public function test_a_global_file_never_requests_the_full_suite(): void
     {
-        $selection = new AffectedTestPicker(self::TREE)->for(['app/Services/PriceCalculator.php', 'config/app.php', 'composer.lock']);
+        $picker = new AffectedTestPicker(self::TREE);
+        $selection = $picker->for(['app/Services/PriceCalculator.php', 'config/app.php', 'composer.lock']);
 
-        self::assertTrue($selection->isFull);
-        self::assertSame(['config/app.php', 'composer.lock'], $selection->globalFiles);
+        self::assertSame($picker->for(['app/Services/PriceCalculator.php'])->files(), $selection->files());
+    }
+
+    /**
+     * A package whose locked version changed reaches the tests of the code that uses its namespaces.
+     */
+    public function test_a_changed_package_reaches_the_tests_of_the_code_using_it(): void
+    {
+        $picker = new AffectedTestPicker(self::TREE);
+        $selection = $picker->for([AffectedTestPicker::PACKAGE.'acme/mailkit']);
+
+        self::assertNotSame([], $selection->files());
+        self::assertSame($picker->for(['app/Services/SmtpMailer.php'])->files(), $selection->files());
     }
 
     /**
@@ -101,6 +112,34 @@ final class AffectedTestPickerTest extends TestCase
 
         self::assertSame(['Tests\Unit\PriceCalculatorTest', ['test_total'], 1], $byFile['tests/Unit/PriceCalculatorTest.php']);
         self::assertSame(['Tests\Feature\InvoiceControllerTest', ['test_index'], 3], $byFile['tests/Feature/InvoiceControllerTest.php']);
+    }
+
+    /**
+     * A failed test's class is found with all its test methods, so the next run takes the whole class.
+     */
+    public function test_the_test_methods_of_a_class_are_found(): void
+    {
+        $methods = new AffectedTestPicker(self::TREE)->testMethodsOf(['Tests\Unit\PriceCalculatorTest', 'Tests\Unit\GoneTest']);
+
+        self::assertSame(['Tests\Unit\PriceCalculatorTest' => ['test_total']], $methods);
+    }
+
+    /**
+     * The trail leads from the changed file, ring by ring, to each test the run takes.
+     */
+    public function test_the_trail_leads_from_the_change_to_each_picked_test(): void
+    {
+        $selection = new AffectedTestPicker(self::TREE)->for(['app/Services/PriceCalculator.php']);
+        $from = [];
+
+        foreach ($selection->trailToTests() as $step) {
+            $from[$step->file] = [$step->step, $step->from];
+        }
+
+        self::assertSame([0, []], $from['app/Services/PriceCalculator.php']);
+        self::assertSame([1, ['app/Services/PriceCalculator.php']], $from['app/Services/InvoiceService.php']);
+        self::assertSame([2, ['app/Services/InvoiceService.php']], $from['app/Http/InvoiceController.php']);
+        self::assertSame([3, ['app/Http/InvoiceController.php']], $from['tests/Feature/InvoiceControllerTest.php']);
     }
 
     /**
