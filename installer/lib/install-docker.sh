@@ -1,17 +1,21 @@
-# Offers Docker when it is missing or not running, before the installer looks at this machine: on a Mac it installs
-# Docker Desktop from Docker's own download after the user agrees, elsewhere it starts Docker or shows how to get it.
+# Offers Docker when it is missing or not running, before the installer looks at this machine: after the user agrees it
+# installs Docker Desktop on a Mac and Docker's own packages on Ubuntu, Debian, Fedora, RHEL and CentOS; elsewhere it
+# starts Docker or shows how to get it.
 # Sourced by install.sh after install-menu.sh.
 
 WINDOWS_DOCKER_DESKTOP="/mnt/c/Program Files/Docker/Docker/Docker Desktop.exe"
 MAC_DOCKER_DOWNLOAD="${JOURNAL_DOCKER_DOWNLOAD:-https://desktop.docker.com/mac/main}"
 MAC_DOCKER_COMMANDS="/Applications/Docker.app/Contents/Resources/bin"
+LINUX_DOCKER_PACKAGES="https://download.docker.com/linux"
 
 # Ends at once when Docker answers; otherwise offers to start or install it, and ends with 1 when the user stops.
 offer_docker() {
     local release=$1 system
     docker_answers && return 0
     system=$(docker_system)
-    if docker_installed "$system"; then
+    if docker_refuses_user; then
+        show_docker_access_guide "$release"
+    elif docker_installed "$system"; then
         offer_docker_start "$release" "$system"
     else
         offer_docker_install "$release" "$system"
@@ -22,16 +26,42 @@ docker_answers() {
     env PATH="$PATH:$MAC_DOCKER_COMMANDS" docker info --format '{{.ServerVersion}}' > /dev/null 2>&1
 }
 
-# mac, wsl for Linux inside Windows, or other.
+# A running engine that refuses this user, who is not in its group yet.
+docker_refuses_user() {
+    docker info 2>&1 | grep -qi 'permission denied'
+}
+
+# mac, wsl for Linux inside Windows, apt for Ubuntu and Debian, dnf for Fedora, RHEL and CentOS, or other.
 docker_system() {
     if [ "$(uname -s)" = Darwin ]; then
         printf 'mac\n'
     elif grep -qi microsoft /proc/version 2> /dev/null; then
         printf 'wsl\n'
+    elif [ -n "$(linux_distribution apt)" ]; then
+        printf 'apt\n'
+    elif [ -n "$(linux_distribution dnf)" ]; then
+        printf 'dnf\n'
     else
         printf 'other\n'
     fi
 }
+
+# The name Docker's package source uses for this system, among those the given package manager serves, or nothing.
+linux_distribution() (
+    [ -r /etc/os-release ] || exit 0
+    . /etc/os-release
+    for name in ${ID:-} ${ID_LIKE:-}; do
+        case "$1:$name" in
+            apt:ubuntu | apt:debian | dnf:fedora | dnf:rhel | dnf:centos) printf '%s\n' "$name"; exit 0 ;;
+        esac
+    done
+)
+
+# The release name of an Ubuntu or Debian system, as Docker's package source names it.
+linux_codename() (
+    . /etc/os-release
+    if [ "$1" = ubuntu ]; then printf '%s\n' "${UBUNTU_CODENAME:-${VERSION_CODENAME:-}}"; else printf '%s\n' "${VERSION_CODENAME:-}"; fi
+)
 
 docker_installed() {
     command -v docker > /dev/null 2>&1 && return 0
@@ -42,13 +72,16 @@ docker_installed() {
     esac
 }
 
-# Only a Mac installs Docker here; every other system gets the guide for it.
+# A Mac and the Linux systems Docker packages for install Docker here; every other system gets the guide for it.
 offer_docker_install() {
     local release=$1 system=$2 choice status
-    [ "$system" = mac ] || {
-        show_docker_guide "$release" "$system"
-        return
-    }
+    case "$system" in
+        mac | apt | dnf) ;;
+        *)
+            show_docker_guide "$release" "$system"
+            return
+            ;;
+    esac
     while :; do
         choice=$(screen_choice "$release/installer/menus/install-docker.json") || return 1
         [ "$choice" = install ] || {
@@ -56,7 +89,10 @@ offer_docker_install() {
             return
         }
         status=0
-        install_docker_desktop "$release" || status=$?
+        case "$system" in
+            mac) install_docker_desktop "$release" || status=$? ;;
+            *) install_docker_engine "$release" "$system" || status=$? ;;
+        esac
         # Back on the password question returns to the first question.
         [ "$status" -eq 3 ] || return "$status"
     done
@@ -64,12 +100,11 @@ offer_docker_install() {
 
 # Asks before the step that needs the password, downloads Docker Desktop, checks it, runs its own installer and starts it.
 install_docker_desktop() {
-    local release=$1 values folder choice download
+    local release=$1 folder download
     folder=$(docker_work_folder) || return 1
-    values=$(docker_values "$folder/permission.json" \
-        permission_step "Docker Desktop is downloaded from Docker and copied into your Applications folder, which needs your password.")
-    choice=$(screen_choice "$release/installer/menus/install-permission.json" "$values") || return 1
-    [ "$choice" = continue ] || return 3
+    ask_permission "$release" \
+        "Docker Desktop is downloaded from Docker and copied into your Applications folder, which needs your password." ||
+        return 3
     # The download lies in a temporary folder of its own, which the system clears when the installer is stopped.
     download=$(mktemp -d "${TMPDIR:-/tmp}/journal-docker.XXXXXXXX") || return 1
     run_while_waiting "$release" "$folder/download.json" "Downloading Docker Desktop" \
@@ -82,6 +117,78 @@ install_docker_desktop() {
     rm -rf -- "$download"
     start_docker mac
     wait_for_docker "$release" mac
+}
+
+# Adds Docker's own package source, installs Docker Engine with Compose from it and starts it, asking before each step.
+install_docker_engine() {
+    local release=$1 system=$2 distribution
+    distribution=$(linux_distribution "$system")
+    ask_permission "$release" "Docker's own package source is added to this system, so its packages can be installed." ||
+        return 3
+    "add_${system}_docker_source" "$distribution" || fail "Docker's package source could not be added: nothing was installed."
+    ask_permission "$release" "Docker Engine and Docker Compose are installed from Docker's package source." || return 3
+    "install_${system}_docker_packages" || fail "Docker's packages could not be installed: read why in the lines above."
+    ask_permission "$release" "Docker is started, and starts again whenever this computer starts." || return 3
+    as_admin systemctl enable --now docker || fail "Docker did not start: read why with systemctl status docker."
+    docker_refuses_user && {
+        show_docker_access_guide "$release"
+        return
+    }
+    wait_for_docker "$release" "$system"
+}
+
+# Asks before a step that needs the user's password; Back, the first choice, ends with 1.
+ask_permission() {
+    local folder values choice
+    folder=$(docker_work_folder) || return 1
+    values=$(docker_values "$folder/permission.json" permission_step "$2")
+    choice=$(screen_choice "$1/installer/menus/install-permission.json" "$values") || return 1
+    [ "$choice" = continue ]
+}
+
+# Runs a command with administrator rights: as it is for root, through sudo, which asks for the password, otherwise.
+as_admin() {
+    if [ "$(id -u)" -eq 0 ]; then
+        "$@"
+    else
+        sudo "$@"
+    fi
+}
+
+add_apt_docker_source() {
+    local distribution=$1 address codename architecture
+    address="$LINUX_DOCKER_PACKAGES/$distribution"
+    codename=$(linux_codename "$distribution")
+    architecture=$(dpkg --print-architecture)
+    as_admin install -m 0755 -d /etc/apt/keyrings &&
+        as_admin curl -q -fsSL -o /etc/apt/keyrings/docker.asc "$address/gpg" &&
+        as_admin chmod a+r /etc/apt/keyrings/docker.asc &&
+        printf 'deb [arch=%s signed-by=/etc/apt/keyrings/docker.asc] %s %s stable\n' "$architecture" "$address" "$codename" |
+        as_admin tee /etc/apt/sources.list.d/docker.list > /dev/null &&
+        as_admin apt-get update
+}
+
+install_apt_docker_packages() {
+    as_admin apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+}
+
+add_dnf_docker_source() {
+    as_admin curl -q -fsSL -o /etc/yum.repos.d/docker-ce.repo "$LINUX_DOCKER_PACKAGES/$1/docker-ce.repo"
+}
+
+install_dnf_docker_packages() {
+    as_admin dnf install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+}
+
+# A running engine that refuses the user is opened to them by its group, which takes a new login to count.
+show_docker_access_guide() {
+    local folder values choice
+    folder=$(docker_work_folder) || return 1
+    values=$(docker_values "$folder/access.json" guide_title "Docker does not let you in yet" \
+        guide_text "Add yourself to its group with: sudo usermod -aG docker $(id -un). Then log out and in again." \
+        guide_address "https://docs.docker.com/engine/install/linux-postinstall/")
+    choice=$(screen_choice "$1/installer/menus/install-guide.json" "$values") || return 1
+    [ "$choice" = go_on ] && docker_answers
 }
 
 docker_work_folder() {
@@ -130,7 +237,13 @@ offer_docker_start() {
     values=$(docker_values "$folder/start.json" start_text "$(docker_start_text "$system")")
     choice=$(screen_choice "$release/installer/menus/start-docker.json" "$values") || return 1
     [ "$choice" = start ] || return 1
-    start_docker "$system"
+    case "$system" in
+        mac | wsl) start_docker "$system" ;;
+        *)
+            ask_permission "$release" "Docker's service is started, which needs your password." || return 1
+            as_admin systemctl start docker || fail "Docker did not start: read why with systemctl status docker."
+            ;;
+    esac
     wait_for_docker "$release" "$system"
 }
 
@@ -167,6 +280,7 @@ docker_wait_text() {
     case "$1" in
         mac) printf 'Docker is starting. If it opens a window with its terms, accept them there.\n' ;;
         wsl) printf 'Docker Desktop is starting on Windows. Switch this Linux on under Settings, Resources, WSL integration.\n' ;;
+        apt | dnf) printf 'Docker is starting.\n' ;;
         *) printf 'Start Docker, then wait here.\n' ;;
     esac
 }
@@ -204,7 +318,8 @@ docker_guide_values() {
 docker_values() {
     local file=$1
     shift
-    jq -n --args '[$ARGS.positional | _nwise(2) | {key: .[0], value: .[1]}] | from_entries' "$@" > "$file" &&
+    jq -n --args '$ARGS.positional as $words
+        | [range(0; $words | length; 2) as $at | {key: $words[$at], value: $words[$at + 1]}] | from_entries' "$@" > "$file" &&
         printf '%s\n' "$file"
 }
 

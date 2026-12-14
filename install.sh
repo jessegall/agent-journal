@@ -4,7 +4,7 @@
 set -eu
 
 main() {
-    local repository branch private folder port answers commit shown=no
+    local repository branch private folder port answers commit shown=no JOURNAL_BUNDLE
     umask 077
     branch=${JOURNAL_BRANCH:-version-6}
     repository=${JOURNAL_REPOSITORY:-https://github.com/jessegall/agent-journal}
@@ -22,6 +22,9 @@ main() {
     commit=$(commit_of_release "$private/branch.tar.gz")
     [ -n "$commit" ] || fail "The download holds no commit: it is not a branch tarball from GitHub."
     if can_show_menu; then
+        JOURNAL_BUNDLE=$private/release/resources/terminal
+        export JOURNAL_BUNDLE
+        load_screen_library "$JOURNAL_BUNDLE"
         answers=$(show_install_menu "$private/release" "$HOME/agent-journal" "$(find_free_port "${JOURNAL_FIRST_PORT:-54700}")") ||
             exit 1
         shown=yes
@@ -103,13 +106,14 @@ can_show_menu() {
 
 # The screens draw on the terminal, through the library the branch shares with the local terminal, from the screens
 # written ahead of time.
-show_install_menu() {
-    local release=$1 JOURNAL_BUNDLE
-    JOURNAL_BUNDLE=$release/resources/terminal
-    export JOURNAL_BUNDLE
+# The screens' library is loaded where the installer runs, so the screens after the first questions find it too.
+load_screen_library() {
     # shellcheck disable=SC1091
-    . "$JOURNAL_BUNDLE/lib/menu.sh"
-    install_menu_run "$release" "$2" "localhost:$3"
+    . "$1/lib/menu.sh"
+}
+
+show_install_menu() {
+    install_menu_run "$1" "$2" "localhost:$3"
 }
 
 choose_port() {
