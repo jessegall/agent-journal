@@ -7,8 +7,8 @@ namespace Domain\Chat\Data;
 use App\Casts\OptionCast;
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
-use App\Http\ChildPages\Data\ChildPageTabData;
 use App\Http\Menus\Data\MenuItemData;
+use App\Http\Screens\Data\ChildScreenTabData;
 use Domain\Chat\Data\Builders\ChatConversationDataBuilder;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -30,7 +30,7 @@ final class ChatConversationData extends JournalData
      * @param  string  $key
      * @param  string  $title
      * @param  Option<string>  $firstUnreadKey  the first message the viewer has not read; none when all are read
-     * @param  list<ChildPageTabData>  $panels
+     * @param  list<ChildScreenTabData>  $panels
      * @param  list<string>  $reactions  the emoji a message can be given
      * @param  list<MenuItemData>  $messageControls  the toolbar of every message, as its menu names it
      * @param  string  $emptyText
@@ -45,7 +45,7 @@ final class ChatConversationData extends JournalData
         public readonly string $title,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $firstUnreadKey,
-        #[DataCollectionOf(ChildPageTabData::class)]
+        #[DataCollectionOf(ChildScreenTabData::class)]
         public readonly array $panels,
         public readonly array $reactions,
         #[DataCollectionOf(MenuItemData::class)]

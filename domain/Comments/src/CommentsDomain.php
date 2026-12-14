@@ -127,10 +127,4 @@ final readonly class CommentsDomain implements Domain, MenuAdditionProvider, Rea
             CommentMenuAddition::class,
         ];
     }
-
-    #[Override]
-    public function pages(): array
-    {
-        return [];
-    }
 }

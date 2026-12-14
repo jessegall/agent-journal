@@ -90,12 +90,6 @@ final readonly class PinsDomain implements Domain, MenuAdditionProvider
     }
 
     #[Override]
-    public function pages(): array
-    {
-        return [];
-    }
-
-    #[Override]
     public function menuAdditions(): array
     {
         return [

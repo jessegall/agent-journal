@@ -12,6 +12,7 @@ use App\Engine\Scripting\Contracts\ScriptComparisonProvider;
 use App\Engine\Scripting\Contracts\ScriptKeywordProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
+use App\Http\Screens\Contracts\ChildScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
@@ -54,7 +55,7 @@ use Override;
 /**
  * The Scripts domain: scripts in the script language, run for every agent's hooks and events.
  */
-final readonly class ScriptsDomain implements Domain, ScriptComparisonProvider, ScriptKeywordProvider
+final readonly class ScriptsDomain implements ChildScreenProvider, Domain, ScriptComparisonProvider, ScriptKeywordProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -150,7 +151,7 @@ final readonly class ScriptsDomain implements Domain, ScriptComparisonProvider, 
     }
 
     #[Override]
-    public function pages(): array
+    public function childScreens(): array
     {
         return [
             ScriptCompilationPage::class,

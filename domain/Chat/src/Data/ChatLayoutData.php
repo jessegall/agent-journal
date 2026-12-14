@@ -7,7 +7,7 @@ namespace Domain\Chat\Data;
 use App\Casts\OptionCast;
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
-use App\Http\ChildPages\Data\PagePanelData;
+use App\Http\Screens\Data\PagePanelData;
 use Domain\Chat\Data\Builders\ChatLayoutDataBuilder;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;

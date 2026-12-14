@@ -7,7 +7,7 @@ namespace Domain\Chat\Data\Builders;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
-use App\Http\ChildPages\Data\PagePanelData;
+use App\Http\Screens\Data\PagePanelData;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatPanelData;
 use PhpOption\Option;

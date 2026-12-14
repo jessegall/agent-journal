@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\ChildPages\Data;
+namespace App\Http\Screens\Data;
 
 use App\Engine\Data\JournalData;
 use App\Http\Data\PageComponentData;
@@ -47,7 +47,7 @@ final class PagePanelData extends JournalData
     /**
      * @param  string  $key
      * @param  string  $label
-     * @param  list<ChildPageTabData>  $tabs
+     * @param  list<ChildScreenTabData>  $tabs
      * @param  string|Optional  $openKey
      * @param  PageComponentData|Optional  $component
      * @param  string|Optional  $closeHref
@@ -55,7 +55,7 @@ final class PagePanelData extends JournalData
     public function __construct(
         public readonly string $key,
         public readonly string $label,
-        #[DataCollectionOf(ChildPageTabData::class)]
+        #[DataCollectionOf(ChildScreenTabData::class)]
         public readonly array $tabs,
         public readonly string|Optional $openKey = new Optional(),
         public readonly PageComponentData|Optional $component = new Optional(),

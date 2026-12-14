@@ -134,29 +134,30 @@ final class RulesPage extends ListPageLayout
 the grid, given the way back to the grid as its `close` prop. A file's preview is `FilePreviewData::of()`, from a model
 that implements `PreviewableFile`; the library's `FilePreview` draws it by its `FilePreviewType`.
 
-## A page about one record is a child page
+## A page about one record is a child screen
 
 A list page is abstract, and every address it has is a page class of its own that extends it: the list alone, one
 record beside the list, and each tab of that record. Nothing picks what it shows from a value: a section, tab, view or
 shown record has its own route and its own class, and only a list's search words, filter and page number stay query
 values.
 
-- A page that holds child pages is an abstract layout, and each child is a final class that extends it and implements
-  `App\Http\ChildPages\Contracts\ChildPage`: `ROUTE`, `key()`, `label()`, `icon()`, `route()` (the route's name) and
+- A page that holds child screens is an abstract layout, and each child is a final class that extends it and implements
+  `App\Http\Screens\Contracts\ChildScreen`: `ROUTE`, `key()`, `label()`, `icon()`, `route()` (the route's name) and
   `position()`. A chat with a panel is `ChatPanelPageLayout`; `ChatActivityPage` is its Activity panel at
   `/chats/{inbox}/activity`, and `ChatShowPage` is the chat alone.
-- A domain registers its child pages in its domain class's `pages()`, a plain list (`[ChatActivityPage::class]`), and
+- A domain that adds child screens implements `ChildScreenProvider` and lists them in `childScreens()`, a plain list
+  (`[ChatActivityPage::class]`); a domain with none leaves the contract out. It
   names each child's route in its own routes file. The page a child extends is the page it shows in, so nothing else
   names the parent. Any domain may add a child to another domain's page that way; the parent never names its children,
-  and reads them from `ChildPageRegistry::childrenOf()`, by their position.
+  and reads them from `ChildScreenRegistry::childrenOf()`, by their position.
 - Child pages that show beside a page are drawn by the one shared `PagePanelLayout`: the page, a splitter, and the panel
-  with a tab per child page, the place for the open page's view options (`PanelViewMenu`) and a close. The server sends it
-  as `PagePanelData`, with the tabs from `ChildPageRegistry::tabsOf()`; each child page brings its `icon()`. No page or
+  with a tab per child screen, the place for the open page's view options (`PanelViewMenu`) and a close. The server sends it
+  as `PagePanelData`, with the tabs from `ChildScreenRegistry::tabsOf()`; each child screen brings its `icon()`. No page or
   component draws tabs that open pages (`PageTabsValidator`).
-- A page that shows a chat says with `panels()` which child pages open beside it, and the menu of the chat's agent lists
+- A page that shows a chat says with `panels()` which child screens open beside it, and the menu of the chat's agent lists
   exactly those. A page without room for them gives none. Nothing asks which page it is.
 - A panel beside an editor works the same way: `ScriptPanelPageLayout` sends what every panel needs and the open page's
-  component, and its child pages are the Check and Test panels of Scripts and the Chat panel, which the Chat domain adds.
+  component, and its child screens are the Check and Test panels of Scripts and the Chat panel, which the Chat domain adds.
   Scripts names no chat.
 - A chat is shown in any page that uses `HasConversation` and names `ChatConversation` as its component, its address
   naming the inbox. What such a chat is about is its link to a record, which its agent reads above each message.

@@ -129,7 +129,7 @@ readonly status: CheckoutFileStatus,
 readonly body: string,
 };
 export type CheckoutFileStatus = 'file' | 'missing' | 'too_large' | 'too_many' | 'outside' | 'written' | 'changed' | 'private';
-export type ChildPageTabData = {
+export type ChildScreenTabData = {
 readonly key: string,
 readonly label: string,
 readonly icon: Icon,
@@ -869,7 +869,7 @@ widthLabel: string,
 menu: MenuData | null,
 readonly key: string,
 readonly label: string,
-readonly tabs: ChildPageTabData[],
+readonly tabs: ChildScreenTabData[],
 readonly openKey?: string,
 readonly component?: PageComponentData,
 readonly closeHref?: string,
@@ -917,6 +917,7 @@ readonly relative: string,
 };
 export type PublicationRequest = {
 readonly actor: undefined,
+readonly mode: PublicationMode,
 };
 export type PublicationReviewData = {
 readonly agents: AgentChangesData[],

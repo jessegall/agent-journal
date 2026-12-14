@@ -7,8 +7,8 @@ namespace Domain\Chat\Http\Pages;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
-use App\Http\ChildPages\Data\ChildPageTabData;
 use App\Http\Data\PageComponentData;
+use App\Http\Screens\Data\ChildScreenTabData;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Data\ChatEntryListData;
@@ -116,7 +116,7 @@ final class ScriptChatPage extends ScriptPanelPageLayout
     /**
      * The conversation is itself the panel beside the script, so nothing opens beside it.
      *
-     * @return list<ChildPageTabData>
+     * @return list<ChildScreenTabData>
      */
     protected function panels(): array
     {

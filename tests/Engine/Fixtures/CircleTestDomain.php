@@ -113,13 +113,4 @@ abstract readonly class CircleTestDomain implements Domain
     {
         return Navigation::none();
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function pages(): array
-    {
-        return [];
-    }
 }

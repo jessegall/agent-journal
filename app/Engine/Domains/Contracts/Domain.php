@@ -94,11 +94,4 @@ interface Domain
      * The pages the domain puts in the side navigation.
      */
     public function navigation(): Navigation;
-
-    /**
-     * The pages the domain adds to a page, such as a tab of a record; each extends the page it belongs to.
-     *
-     * @return list<class-string>
-     */
-    public function pages(): array;
 }

@@ -107,10 +107,4 @@ final readonly class RemindersDomain implements Domain
     {
         return Navigation::of(new NavigationItem('reminders.index', __('reminders.navigation.label'), Icon::Reminder));
     }
-
-    #[Override]
-    public function pages(): array
-    {
-        return [];
-    }
 }

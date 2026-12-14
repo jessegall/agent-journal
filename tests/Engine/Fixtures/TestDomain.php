@@ -112,10 +112,4 @@ final readonly class TestDomain implements Domain
     {
         return Navigation::of(new NavigationItem('boxes.index', 'Boxes', Icon::Records));
     }
-
-    #[Override]
-    public function pages(): array
-    {
-        return [];
-    }
 }

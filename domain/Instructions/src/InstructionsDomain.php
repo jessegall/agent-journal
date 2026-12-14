@@ -122,12 +122,6 @@ final readonly class InstructionsDomain implements Domain, InstructionSourceProv
     }
 
     #[Override]
-    public function pages(): array
-    {
-        return [];
-    }
-
-    #[Override]
     public function instructionSources(): array
     {
         return [

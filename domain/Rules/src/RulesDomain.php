@@ -115,10 +115,4 @@ final readonly class RulesDomain implements Domain
     {
         return Navigation::of(new NavigationItem('rules.index', __('rules.navigation.label'), Icon::Lines));
     }
-
-    #[Override]
-    public function pages(): array
-    {
-        return [];
-    }
 }

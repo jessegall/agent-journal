@@ -1,4 +1,4 @@
-import { RecordReaderData, InstructionPreviewData, PublicationReviewData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, PageActionData, CreationFormData, Icon } from '../core';
+import { RecordReaderData, PublicationReviewData, InstructionPreviewData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, PageActionData, CreationFormData, Icon } from '../core';
 export type CreateUserInstructionData = {
 readonly name: string,
 readonly body: string,
@@ -6,8 +6,8 @@ readonly isEnabled: boolean,
 };
 export type InstructionShowPage = {
 reader?: RecordReaderData,
-preview?: InstructionPreviewData,
 review?: PublicationReviewData,
+preview?: InstructionPreviewData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
@@ -18,8 +18,8 @@ selectedKey: string | null,
 };
 export type InstructionsIndexPage = {
 reader?: RecordReaderData,
-preview?: InstructionPreviewData,
 review?: PublicationReviewData,
+preview?: InstructionPreviewData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
@@ -29,8 +29,8 @@ dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type InstructionsPageLayout = {
-preview?: InstructionPreviewData,
 review?: PublicationReviewData,
+preview?: InstructionPreviewData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,

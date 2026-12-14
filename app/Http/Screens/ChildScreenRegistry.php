@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace App\Http\ChildPages;
+namespace App\Http\Screens;
 
 use App\Engine\Reflection\Reflector;
-use App\Http\ChildPages\Contracts\ChildPage;
-use App\Http\ChildPages\Data\ChildPageTabData;
-use App\Http\ChildPages\Exceptions\ChildPageRefused;
+use App\Http\Screens\Contracts\ChildScreen;
+use App\Http\Screens\Data\ChildScreenTabData;
+use App\Http\Screens\Exceptions\ChildScreenRefused;
 use PhpOption\Option;
 
 /**
  * The child pages each domain registers, by the page they extend, filled once while the journal boots; it holds class names
  * only.
  */
-final class ChildPageRegistry
+final class ChildScreenRegistry
 {
     /**
-     * @var array<class-string, list<class-string<ChildPage>>>
+     * @var array<class-string, list<class-string<ChildScreen>>>
      */
     private array $children = [];
 
@@ -27,17 +27,17 @@ final class ChildPageRegistry
      * @param  class-string  $page
      * @return void
      *
-     * @throws ChildPageRefused
+     * @throws ChildScreenRefused
      */
     public function add(string $page): void
     {
         $reflector = Reflector::of($page);
 
-        if (! $reflector->implements(ChildPage::class)) {
-            throw ChildPageRefused::notChildPage($page);
+        if (! $reflector->implements(ChildScreen::class)) {
+            throw ChildScreenRefused::notChildScreen($page);
         }
 
-        $parent = $reflector->parent()->getOrThrow(ChildPageRefused::withoutParent($page));
+        $parent = $reflector->parent()->getOrThrow(ChildScreenRefused::withoutParent($page));
 
         $this->children[$parent->name()][] = $reflector->name();
     }
@@ -48,12 +48,12 @@ final class ChildPageRegistry
      * @template TParent of object
      *
      * @param  class-string<TParent>  $parent
-     * @return list<class-string<TParent&ChildPage>>
+     * @return list<class-string<TParent&ChildScreen>>
      */
     public function childrenOf(string $parent): array
     {
         /**
-         * @var list<class-string<TParent&ChildPage>> $children
+         * @var list<class-string<TParent&ChildScreen>> $children
          */
         $children = Option::fromArraysValue($this->children, $parent)->getOrElse([]);
 
@@ -67,14 +67,14 @@ final class ChildPageRegistry
      *
      * @param  class-string  $parent
      * @param  array<string, string>  $parameters
-     * @return list<ChildPageTabData>
+     * @return list<ChildScreenTabData>
      */
     public function tabsOf(string $parent, array $parameters): array
     {
         $tabs = [];
 
         foreach ($this->childrenOf($parent) as $page) {
-            $tabs[] = ChildPageTabData::ofPage($page, $parameters);
+            $tabs[] = ChildScreenTabData::ofPage($page, $parameters);
         }
 
         return $tabs;
@@ -83,8 +83,8 @@ final class ChildPageRegistry
     /**
      * Orders two child pages by their position.
      *
-     * @param  class-string<ChildPage>  $first
-     * @param  class-string<ChildPage>  $second
+     * @param  class-string<ChildScreen>  $first
+     * @param  class-string<ChildScreen>  $second
      * @return int
      */
     private static function byPosition(string $first, string $second): int

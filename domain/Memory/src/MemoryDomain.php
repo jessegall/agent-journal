@@ -131,12 +131,6 @@ final readonly class MemoryDomain implements Domain, RecordCardProvider
     }
 
     #[Override]
-    public function pages(): array
-    {
-        return [];
-    }
-
-    #[Override]
     public function recordCards(): array
     {
         return [

@@ -18,7 +18,7 @@ use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
-use App\Http\ChildPages\ChildPageRegistry;
+use App\Http\Screens\ChildScreenRegistry;
 use App\Mcp\ToolLabelReader;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\ChatStopData;
@@ -388,7 +388,7 @@ final class ChatShowPageTest extends EngineTestCase
 
     public function test_a_panel_another_domain_registers_opens_at_its_address_among_the_panels(): void
     {
-        $this->domain(ChildPageRegistry::class)->add(NotesPanelPage::class);
+        $this->domain(ChildScreenRegistry::class)->add(NotesPanelPage::class);
 
         Route::middleware([
             'web',

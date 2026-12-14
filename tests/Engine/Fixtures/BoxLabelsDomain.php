@@ -130,15 +130,6 @@ final readonly class BoxLabelsDomain implements ActorNameSourceProvider, Domain
     }
 
     /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function pages(): array
-    {
-        return [];
-    }
-
-    /**
      * No names.
      */
     #[Override]

@@ -140,12 +140,6 @@ final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, In
     }
 
     #[Override]
-    public function pages(): array
-    {
-        return [];
-    }
-
-    #[Override]
     public function agentFileSources(): array
     {
         return [

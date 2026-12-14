@@ -11,8 +11,8 @@ use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Engine\Shell\Events\ProcessEvent;
 use App\Http\Attributes\DataResolver;
-use App\Http\ChildPages\Data\PagePanelData;
 use App\Http\Pages\PageObject;
+use App\Http\Screens\Data\PagePanelData;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Data\ChatEntryListData;
@@ -186,7 +186,7 @@ abstract class ChatPageLayout extends PageObject
         return PagePanelData::from([
             'key' => 'chat',
             'label' => __('chat.panel_of.label'),
-            'tabs' => $this->childPages->tabsOf(ChatPanelPageLayout::class, $parameters),
+            'tabs' => $this->childScreens->tabsOf(ChatPanelPageLayout::class, $parameters),
             'openKey' => $open->map(static fn (string $page): string => $page::key())->getOrCall(Optional::create(...)),
             'component' => $open->map(static fn (string $page) => $page::panelComponent())->getOrCall(Optional::create(...)),
             'closeHref' => route('chats.show', $parameters),

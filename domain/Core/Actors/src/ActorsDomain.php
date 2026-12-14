@@ -108,12 +108,6 @@ final readonly class ActorsDomain implements ActorNameSourceProvider, Domain, Sc
     }
 
     #[Override]
-    public function pages(): array
-    {
-        return [];
-    }
-
-    #[Override]
     public function scriptScopes(): array
     {
         return [

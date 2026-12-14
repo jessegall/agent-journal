@@ -193,12 +193,6 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
     }
 
     #[Override]
-    public function pages(): array
-    {
-        return [];
-    }
-
-    #[Override]
     public function actorDriverSources(): array
     {
         return [

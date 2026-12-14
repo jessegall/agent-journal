@@ -124,10 +124,4 @@ final readonly class AutofillDomain implements DialogDraftProvider, Domain
     {
         return DraftReader::class;
     }
-
-    #[Override]
-    public function pages(): array
-    {
-        return [];
-    }
 }

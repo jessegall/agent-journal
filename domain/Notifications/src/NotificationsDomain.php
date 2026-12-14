@@ -117,10 +117,4 @@ final readonly class NotificationsDomain implements Domain, SharedPropsProvider
             NotificationBellPropsData::from([]),
         ];
     }
-
-    #[Override]
-    public function pages(): array
-    {
-        return [];
-    }
 }

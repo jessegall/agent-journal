@@ -8,9 +8,9 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Presence\Events\PresenceEvent;
 use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Http\Attributes\DataResolver;
-use App\Http\ChildPages\ChildPageRegistry;
-use App\Http\ChildPages\Data\ChildPageTabData;
 use App\Http\RecordCards\RecordCardRegistry;
+use App\Http\Screens\ChildScreenRegistry;
+use App\Http\Screens\Data\ChildScreenTabData;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Data\ChatDockData;
@@ -47,8 +47,8 @@ trait HasConversation
     #[Hidden, FromContainer(ChatRequest::class)]
     public ChatRequest $chatRequest;
 
-    #[Hidden, FromContainer(ChildPageRegistry::class)]
-    public ChildPageRegistry $childPages;
+    #[Hidden, FromContainer(ChildScreenRegistry::class)]
+    public ChildScreenRegistry $childScreens;
 
     #[DataResolver(ChatAgentBarDataResolver::class, invalidatedBy: [
         ChatEvent::class,
@@ -87,11 +87,11 @@ trait HasConversation
      * The panels this page opens beside the conversation, which the menu of the chat's agent lists; a page without room for
      * them gives none.
      *
-     * @return list<ChildPageTabData>
+     * @return list<ChildScreenTabData>
      */
     protected function panels(): array
     {
-        return $this->childPages->tabsOf(ChatPanelPageLayout::class, ['inbox' => $this->chatRequest->recordId()]);
+        return $this->childScreens->tabsOf(ChatPanelPageLayout::class, ['inbox' => $this->chatRequest->recordId()]);
     }
 
     /**

@@ -270,12 +270,6 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
     }
 
     #[Override]
-    public function pages(): array
-    {
-        return [];
-    }
-
-    #[Override]
     public function setupOptions(): array
     {
         return [

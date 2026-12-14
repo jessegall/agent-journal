@@ -168,12 +168,6 @@ final readonly class InboxesDomain implements Domain, ScriptCommandProvider, Scr
     }
 
     #[Override]
-    public function pages(): array
-    {
-        return [];
-    }
-
-    #[Override]
     public function scriptCommands(): array
     {
         return [

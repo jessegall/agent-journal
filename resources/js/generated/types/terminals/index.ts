@@ -1,3 +1,12 @@
+export type CreateTerminalChatData = {
+readonly startCode: string,
+};
+export type TerminalChatResource = {
+readonly id: string,
+readonly agentActorId: string,
+readonly inboxId: string,
+readonly projectId: string,
+};
 export type TerminalProgram = {
 readonly command: string,
 readonly label: string,

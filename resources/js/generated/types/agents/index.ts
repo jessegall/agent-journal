@@ -171,6 +171,20 @@ readonly driver: string,
 readonly model: string,
 readonly effort: string,
 };
+export type FinishedWaitNotice = {
+readonly agentActorId: string,
+readonly inboxId: string,
+readonly notice: string,
+};
+export type HoldAgentNoticeData = {
+readonly source: string,
+readonly text: string,
+};
+export type InboxMessageNotice = {
+readonly agentActorId: string,
+readonly inboxId: string,
+readonly messageId: string,
+};
 export type PromptPayload = {
 readonly event: string,
 readonly prompt: string,

@@ -90,10 +90,4 @@ final readonly class TwoRootsDomain implements Domain
     {
         return Navigation::none();
     }
-
-    #[Override]
-    public function pages(): array
-    {
-        return [];
-    }
 }

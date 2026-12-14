@@ -7,11 +7,12 @@ namespace App\Http;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
-use App\Http\ChildPages\ChildPageRegistry;
 use App\Http\Controllers\RenderPageController;
 use App\Http\Live\RecordChangeBroadcaster;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\RecordCards\RecordCardRegistry;
+use App\Http\Screens\ChildScreenRegistry;
+use App\Http\Screens\Contracts\ChildScreenProvider;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Routing\Route;
@@ -32,7 +33,7 @@ final class HttpServiceProvider extends ServiceProvider
     #[Override]
     public function register(): void
     {
-        $this->app->singleton(ChildPageRegistry::class);
+        $this->app->singleton(ChildScreenRegistry::class);
         $this->app->singleton(RecordCardRegistry::class);
     }
 
@@ -43,7 +44,7 @@ final class HttpServiceProvider extends ServiceProvider
         Router $router,
         Dispatcher $events,
         DomainRegistry $domains,
-        ChildPageRegistry $childPages,
+        ChildScreenRegistry $childScreens,
         RecordCardRegistry $cards,
         Factory $views,
     ): void {
@@ -51,7 +52,7 @@ final class HttpServiceProvider extends ServiceProvider
 
         $events->listen(BusMessage::class, RecordChangeBroadcaster::class);
 
-        $this->registerChildPages($domains, $childPages);
+        $this->registerChildScreens($domains, $childScreens);
         $this->registerCards($domains, $cards);
 
         $router->macro('page', function (string $uri, string $page): Route {
@@ -67,13 +68,26 @@ final class HttpServiceProvider extends ServiceProvider
     }
 
     /**
-     * Adds the pages every enabled domain registers to the page each of them extends.
+     * Adds the child screens every enabled domain registers to the page each of them extends.
      */
-    private function registerChildPages(DomainRegistry $domains, ChildPageRegistry $childPages): void
+    private function registerChildScreens(DomainRegistry $domains, ChildScreenRegistry $childScreens): void
     {
-        foreach ($domains->classesOf(Domain::class, static fn (Domain $domain): array => $domain->pages()) as $page) {
-            $childPages->add($page);
+        $screens = $domains->classesOf(ChildScreenProvider::class, self::childScreensOf(...));
+
+        foreach ($screens as $screen) {
+            $childScreens->add($screen);
         }
+    }
+
+    /**
+     * The domain's child screens.
+     *
+     * @param  ChildScreenProvider  $domain
+     * @return list<class-string>
+     */
+    private static function childScreensOf(ChildScreenProvider $domain): array
+    {
+        return $domain->childScreens();
     }
 
     /**

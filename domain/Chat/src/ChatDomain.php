@@ -25,6 +25,7 @@ use App\Http\AppContext\Contracts\SharedPropsProvider;
 use App\Http\Menus\Contracts\ContextMenuProvider;
 use App\Http\Menus\Contracts\MenuAdditionProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
+use App\Http\Screens\Contracts\ChildScreenProvider;
 use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
 use Domain\Chat\Commands\CloseDockItems\CloseDockItemsCommand;
 use Domain\Chat\Commands\CloseUnpinnedDockItems\CloseUnpinnedDockItemsCommand;
@@ -102,7 +103,7 @@ use Override;
 /**
  * The Chat domain: an inbox drawn as a chat, with the marks of what its actors are doing.
  */
-final readonly class ChatDomain implements ContextMenuProvider, Domain, InstructionSourceProvider, MenuAdditionProvider, RecordCardProvider, SharedPropsProvider
+final readonly class ChatDomain implements ChildScreenProvider, ContextMenuProvider, Domain, InstructionSourceProvider, MenuAdditionProvider, RecordCardProvider, SharedPropsProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -311,7 +312,7 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
     }
 
     #[Override]
-    public function pages(): array
+    public function childScreens(): array
     {
         return [
             ChatActivityPage::class,

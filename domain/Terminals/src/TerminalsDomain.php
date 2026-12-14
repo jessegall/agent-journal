@@ -108,12 +108,6 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, Domain
     }
 
     #[Override]
-    public function pages(): array
-    {
-        return [];
-    }
-
-    #[Override]
     public function agentRunners(): array
     {
         return [

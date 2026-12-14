@@ -142,12 +142,6 @@ final readonly class ProfilesDomain implements Domain, InstructionFilterProvider
     }
 
     #[Override]
-    public function pages(): array
-    {
-        return [];
-    }
-
-    #[Override]
     public function instructionSources(): array
     {
         return [
