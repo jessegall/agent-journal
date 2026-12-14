@@ -96,7 +96,7 @@ unpack_branch() {
 # The shell code the installer shares with the rest of the project comes from the downloaded branch.
 load_libraries() {
     local library
-    for library in settings random ports lock installation release; do
+    for library in settings random ports networks lock installation release; do
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
     done

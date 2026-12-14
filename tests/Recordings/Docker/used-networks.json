@@ -1,0 +1,36 @@
+[
+    {
+        "arguments": [
+            "network",
+            "ls",
+            "-q"
+        ],
+        "output": "4c1d2e3f5a6b\n7d8e9f0a1b2c\n",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "network",
+            "inspect",
+            "--format",
+            "{{range .IPAM.Config}}{{println .Subnet}}{{end}}",
+            "4c1d2e3f5a6b"
+        ],
+        "output": "172.30.209.0/24\n\n",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "network",
+            "inspect",
+            "--format",
+            "{{range .IPAM.Config}}{{println .Subnet}}{{end}}",
+            "7d8e9f0a1b2c"
+        ],
+        "output": "172.30.210.0/23\n\n",
+        "error": "",
+        "exit": 0
+    }
+]

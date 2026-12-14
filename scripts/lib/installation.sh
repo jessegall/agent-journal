@@ -1,6 +1,7 @@
 #!/bin/sh
 # Shared by the install and update scripts: the settings files of an installation and waiting for it to answer.
-#   . scripts/lib/settings.sh; . scripts/lib/random.sh; . scripts/lib/lock.sh; . scripts/lib/installation.sh
+#   . scripts/lib/settings.sh; . scripts/lib/random.sh; . scripts/lib/lock.sh; . scripts/lib/networks.sh;
+#   . scripts/lib/installation.sh
 
 # Writes .env from .env.example, with this installation's keys, database password, project name, port and address.
 write_environment() {
@@ -21,8 +22,20 @@ write_environment() {
     set_setting LOCAL_SIGN_IN_EMAIL ""
     set_setting LOCAL_SIGN_IN_PASSWORD ""
     set_setting JOURNAL_PROJECTS_FOLDER "$folder/projects"
+    write_agents_network
     write_system_bridge "${JOURNAL_SYSTEM_BRIDGE:-off}"
     chmod 600 .env
+}
+
+# Two journals on one machine never share the addresses of their agents' network.
+write_agents_network() {
+    local range
+    range=$(find_free_range) || {
+        echo "No free address range is left for the agents' network: remove a Docker network you no longer use." >&2
+        return 1
+    }
+    set_setting JOURNAL_DOCKER_SUBNET "$range.0/24"
+    set_setting JOURNAL_DOCKER_JOURNAL_ADDRESS "$range.10"
 }
 
 # The system bridge shares the home folder with the journal, read only, only when the installer is told on.

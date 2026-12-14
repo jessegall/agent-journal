@@ -334,6 +334,24 @@ final class InstallScriptTest extends TestCase
         $this->assertArrayNotHasKey('AGENT_DAEMON_APPARMOR', $this->settings($docker));
     }
 
+    public function test_a_second_journal_takes_an_address_range_no_network_or_route_uses(): void
+    {
+        $this->docker = RecordedDocker::fromFiles([$this->recording('used-networks'), $this->recording('installed')]);
+
+        file_put_contents($this->docker->home.'/bin/ip', "#!/bin/sh\necho 'default via 10.0.0.1 dev eth0'\necho '172.30.212.0/24 dev br-left-behind'\n");
+
+        chmod($this->docker->home.'/bin/ip', 0755);
+
+        $run = $this->install($this->docker, ['APP_PORT' => (string) $this->freePort()]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+
+        $settings = $this->settings($this->docker);
+
+        $this->assertSame('172.30.213.0/24', $settings['JOURNAL_DOCKER_SUBNET']);
+        $this->assertSame('172.30.213.10', $settings['JOURNAL_DOCKER_JOURNAL_ADDRESS']);
+    }
+
     /**
      * A world whose system lets only known programs make user namespaces, and whose parser of profiles is the script.
      */

@@ -25,7 +25,7 @@ main() {
 
 load_installer() {
     local library
-    for library in settings random ports lock installation; do
+    for library in settings random ports networks lock installation; do
         . "$RELEASE/scripts/lib/$library.sh"
     done
     . "$RELEASE/installer/lib/install-menu.sh"
