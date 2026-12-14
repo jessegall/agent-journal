@@ -66,7 +66,7 @@ final readonly class CompileScriptHandler extends CommandHandler
         $scriptDelivery = ScriptDelivery::later($occurrenceKey);
 
         foreach ($command->writerType->flatMap($this->registry->recipientOf(...)) as $recipient) {
-            $run = new ScriptEvaluation($objects, new Some($recipient), $names, $scriptDelivery);
+            $run = new ScriptEvaluation($objects, new Some($recipient), $names, $scriptDelivery, []);
 
             yield $recipient->send($run, $text);
         }

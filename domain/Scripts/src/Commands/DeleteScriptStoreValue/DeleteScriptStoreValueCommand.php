@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Commands\DeleteScriptStoreValue;
+
+use App\Engine\Bus\Attributes\Target;
+use Domain\Scripts\Commands\ScriptCommand;
+use Domain\Scripts\Models\ScriptStoreValue;
+
+/**
+ * Deletes the value a store keeps, so it starts at its first value again.
+ */
+final readonly class DeleteScriptStoreValueCommand extends ScriptCommand
+{
+    public function __construct(
+        #[Target(ScriptStoreValue::class)]
+        public string $storeValueId,
+    ) {}
+}

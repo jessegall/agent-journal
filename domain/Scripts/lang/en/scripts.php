@@ -58,6 +58,8 @@ return [
     'language.validator.unknown_store' => 'The script has no store :name. Add a LOCAL STORE or an ACTOR STORE for it.',
     'language.validator.store_type' => 'The store :name keeps a :type.',
     'language.grammar.nodes.arithmetic.takes_numbers' => '+ and - work on numbers, not a :type.',
+    'language.validator.clear_unknown_store' => 'The script has no :store :name to clear.',
+    'language.grammar.parsers.syntax_reader.takes_choice' => 'Write one of :choices here.',
 
     // ----------[ Keywords ]----------
 
@@ -77,6 +79,7 @@ return [
     'keywords.actor_store_keyword.help' => 'ACTOR STORE stops = 0 keeps a value for this script, one for each actor it runs for; AS gives it another name in the script.',
     'keywords.set_keyword.help' => 'SET stops = stops + 1 gives a store a new value, which the lines after it read.',
     'keywords.global_store_keyword.help' => 'GLOBAL STORE reviews = 0 keeps one value for every script that names it; AS gives it another name in this script.',
+    'keywords.clear_keyword.help' => 'CLEAR ACTOR STORE stops makes a store start at its first value again; an actor store only for the actor the block runs for.',
 
     // ----------[ Nodes ]----------
 

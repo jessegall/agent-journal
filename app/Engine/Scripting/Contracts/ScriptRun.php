@@ -42,6 +42,11 @@ interface ScriptRun
     public function setStore(string $name, mixed $value): void;
 
     /**
+     * Makes a store start at its first value again for the lines after it.
+     */
+    public function clearStore(string $name): void;
+
+    /**
      * The items of a list value, in their order; none for a value that is no list.
      *
      * @param  mixed  $list

@@ -86,6 +86,9 @@ final readonly class SyntaxReader
             SyntaxPieceType::AssignedValue => [
                 $piece->name => $this->valueAfter($cursor, '=', self::ASSIGNED_VALUE_REASON),
             ],
+            SyntaxPieceType::Choice => [
+                $piece->name => $this->choice($piece, $cursor),
+            ],
             SyntaxPieceType::Alias => [
                 $piece->name => $this->alias($cursor),
             ],
@@ -287,5 +290,21 @@ final readonly class SyntaxReader
         }
 
         return new Some($this->newName($cursor));
+    }
+
+    /**
+     * The choice of the piece whose words stand at the cursor; refused when none does.
+     */
+    private function choice(SyntaxPiece $piece, ParseCursor $cursor): string
+    {
+        $chosen = array_find($piece->choices, $cursor->isAtWords(...));
+
+        if ($chosen === null) {
+            $cursor->refuse(__('scripts.language.grammar.parsers.syntax_reader.takes_choice', ['choices' => implode(', ', $piece->choices)]));
+        }
+
+        $cursor->expectWords($chosen);
+
+        return $chosen;
     }
 }

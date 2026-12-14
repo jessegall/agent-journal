@@ -23,6 +23,7 @@ use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Actors\Models\Actor;
+use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Dtos\ActorPayload;
@@ -33,6 +34,7 @@ use Domain\Scripts\Models\ScriptStoreValue;
 use Domain\Scripts\Runs\CachedBlock;
 use Domain\Scripts\Runs\CompiledScriptCache;
 use Domain\Scripts\Runs\KeptValue;
+use Domain\Scripts\Runs\StoreClear;
 use Domain\Scripts\Runs\StoreWrite;
 use Generator;
 use Override;
@@ -247,6 +249,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
         $names = ScriptNameResolver::ofRegistry($this->registry);
         $kept = $this->keptValuesOf($cached, $actor);
         $storeValues = array_map(static fn (KeptValue $value): mixed => $value->value(), $kept);
+        $storeStarts = array_map(static fn (KeptValue $value): mixed => $value->store->startValue(), $kept);
         $written = [];
 
         foreach ($trigger->trigger->valuesFor($occurrence, $actor) as $values) {
@@ -256,11 +259,21 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
                 'actor' => $payload,
             ];
 
-            foreach ($this->runner->run([$cached->block], $names, $objects, $recipient, $delivery) as $line => $given) {
+            $results = $this->runner->run([$cached->block], $names, $objects, $recipient, $delivery, $storeStarts);
+
+            foreach ($results as $line => $given) {
                 if ($given instanceof StoreWrite) {
-                    $written[$given->name] = $given->value;
+                    $written[$given->name] = $given;
 
                     $storeValues[$given->name] = $given->value;
+
+                    continue;
+                }
+
+                if ($given instanceof StoreClear) {
+                    $written[$given->name] = $given;
+
+                    $storeValues[$given->name] = $storeStarts[$given->name];
 
                     continue;
                 }
@@ -299,13 +312,26 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     }
 
     /**
-     * The commands that keep the values the run gave its stores.
+     * The command that deletes the value a cleared store kept; none when it kept none.
+     *
+     * @param  KeptValue  $kept
+     * @return iterable<int, DeleteScriptStoreValueCommand>
+     */
+    private function clearCommandsOf(KeptValue $kept): iterable
+    {
+        foreach ($kept->storeValue as $found) {
+            yield new DeleteScriptStoreValueCommand($found->id);
+        }
+    }
+
+    /**
+     * The commands that keep the last change the run made to each of its stores: a value it set, or a store it cleared.
      *
      * @param  CachedBlock  $cached
      * @param  Contracts\Actor  $actor
      * @param  array<string, KeptValue>  $kept
-     * @param  array<string, mixed>  $written
-     * @return Generator<int, SetScriptStoreValueCommand>
+     * @param  array<string, StoreWrite|StoreClear>  $written
+     * @return Generator<int, SetScriptStoreValueCommand|DeleteScriptStoreValueCommand>
      */
     private function storeCommandsOf(
         CachedBlock $cached,
@@ -313,7 +339,13 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
         array $kept,
         array $written,
     ): Generator {
-        foreach ($written as $name => $value) {
+        foreach ($written as $name => $change) {
+            if ($change instanceof StoreClear) {
+                yield from $this->clearCommandsOf($kept[$name]);
+
+                continue;
+            }
+
             $store = $kept[$name]->store;
             $actorId = Option::fromValue($store->actorIdFor($actor))->filter(static fn (string $id): bool => $id !== '');
             $storeValueId = $kept[$name]->storeValue->map(static fn (ScriptStoreValue $found): string => $found->id);
@@ -321,7 +353,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
             $data = SetScriptStoreValueData::from([
                 'name' => $store->name,
                 'value' => [
-                    'value' => $value,
+                    'value' => $change->value,
                 ],
             ]);
 

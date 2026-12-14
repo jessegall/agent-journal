@@ -71,11 +71,17 @@ interface ScriptValidation
     /**
      * Gives the script a store of the name, of the type its first value has, which every block reads.
      *
+     * @param  string  $words  the words that declare it, such as ACTOR STORE
      * @param  string  $name
      * @param  Option<ScriptType>  $type
      * @return void
      */
-    public function defineStore(string $name, Option $type): void;
+    public function defineStore(string $words, string $name, Option $type): void;
+
+    /**
+     * Adds a problem unless the script declares a store of the name with the words.
+     */
+    public function clearStore(string $words, string $name, int $line): void;
 
     /**
      * Adds a problem unless the script has a store of the name that takes a value of the type.

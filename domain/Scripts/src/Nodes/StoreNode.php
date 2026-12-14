@@ -128,6 +128,6 @@ abstract class StoreNode extends ScriptNode
             $validation->refuse($this->line, __('scripts.nodes.store_node.takes_value'));
         }
 
-        $validation->defineStore($this->nameInScript(), $this->start->typeIn($validation));
+        $validation->defineStore($this->keyword(), $this->nameInScript(), $this->start->typeIn($validation));
     }
 }

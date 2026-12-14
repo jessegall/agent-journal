@@ -37,12 +37,14 @@ final class ScriptEvaluation implements ScriptRun
      * @param  Option<ScriptRecipient>  $recipient  the type of actor the run is for; none in a test
      * @param  ScriptNameResolver  $names  the names the script knows, its commands among them
      * @param  ScriptDelivery  $scriptDelivery  whether the actor reads the run's text in its reply, or later
+     * @param  array<string, mixed>  $storeStarts  the first value of each store, by the name the script calls it
      */
     public function __construct(
         private readonly array $objects,
         public readonly Option $recipient,
         public readonly ScriptNameResolver $names,
         public readonly ScriptDelivery $scriptDelivery,
+        private readonly array $storeStarts,
     ) {}
 
     /**
@@ -224,5 +226,14 @@ final class ScriptEvaluation implements ScriptRun
     public function setStore(string $name, mixed $value): void
     {
         $this->frames[0][$name] = $value;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function clearStore(string $name): void
+    {
+        $this->frames[0][$name] = $this->storeStarts[$name] ?? null;
     }
 }

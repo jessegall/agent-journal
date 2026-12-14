@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Data\StoreValueData;
+use Domain\Scripts\Events\ScriptStoreValueDeleted;
 use Domain\Scripts\Events\ScriptStoreValueSet;
 use Domain\Scripts\Resources\ScriptStoreValueResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -96,6 +97,19 @@ final class ScriptStoreValue extends RootModel
 
         $this->save();
         $this->raise(new ScriptStoreValueSet($this->script_id, $this->id));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function delete(): bool
+    {
+        $deleted = (bool) parent::delete();
+
+        $this->raise(new ScriptStoreValueDeleted($this->script_id, $this->id));
+
+        return $deleted;
     }
 
     // ----------[ Getters ]----------

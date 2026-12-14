@@ -11,5 +11,10 @@ use App\Engine\Scripting\Enums\SyntaxPieceType;
  */
 final readonly class SyntaxPiece
 {
-    public function __construct(public SyntaxPieceType $type, public string $name) {}
+    /**
+     * @param  SyntaxPieceType  $type
+     * @param  string  $name
+     * @param  list<string>  $choices  the words the piece may be, for a choice
+     */
+    public function __construct(public SyntaxPieceType $type, public string $name, public array $choices = []) {}
 }

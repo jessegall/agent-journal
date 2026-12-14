@@ -166,6 +166,53 @@ final class ScriptsRootStateTest extends EngineTestCase
         ]);
     }
 
+    public function test_new_review_clears_the_count_of_that_agent_while_another_agent_keeps_its_count(): void
+    {
+        $this->actor();
+
+        $first = $this->agentActor();
+        $second = $this->agentActor();
+        $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nACTOR STORE stops = 0\n\nON StopRequested\n  SET stops = stops + 1\nEND\n\nON PromptSubmitted\n  REQUIRE hook.prompt IS \"new review\"\n  CLEAR ACTOR STORE stops\n  SEND \"stops={stops}\"\nEND\n";
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Third stop', 'source' => $source]));
+
+        $stop = new HookCall('Stop', '', None::create(), [], ToolType::Other, None::create());
+        $newReview = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'new review'], ToolType::Other, None::create());
+
+        $this->dispatch(new ListenHookCommand($first->getKey(), $stop));
+        $this->dispatch(new ListenHookCommand($second->getKey(), $stop));
+
+        $cleared = $this->dispatch(new ListenHookCommand($first->getKey(), $newReview));
+
+        $this->assertStringContainsString('stops=0', $cleared->context);
+        $this->assertDatabaseMissing('script_store_values', ['actor_id' => $first->getKey(), 'name' => 'stops']);
+        $this->assertDatabaseHas('script_store_values', [
+            'actor_id' => $second->getKey(),
+            'name' => 'stops',
+            'value' => '{"value":1}',
+        ]);
+    }
+
+    public function test_a_clear_then_a_set_in_one_block_ends_with_the_set(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nGLOBAL STORE reviews = 0\n\nON ToolRequested\n  SET reviews = reviews + 5\n  CLEAR GLOBAL STORE reviews\n  SET reviews = reviews + 1\nEND\n";
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Reviews', 'source' => $source]));
+
+        $tool = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
+
+        $this->dispatch(new ListenHookCommand($agent->getKey(), $tool));
+
+        $this->assertDatabaseHas('script_store_values', [
+            'script_id' => '',
+            'name' => 'reviews',
+            'value' => '{"value":1}',
+        ]);
+    }
+
     public function test_a_local_store_counts_every_run_of_the_script_and_a_later_line_reads_what_set_wrote(): void
     {
         $this->actor();

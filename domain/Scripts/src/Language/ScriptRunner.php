@@ -26,6 +26,7 @@ final readonly class ScriptRunner
      * @param  array<string, mixed>  $objects
      * @param  Option<ScriptRecipient>  $recipient  the type of actor the run is for; none in a test
      * @param  ScriptDelivery  $delivery  whether the actor reads the run's text in its reply, or later
+     * @param  array<string, mixed>  $storeStarts  the first value of each store, by the name the script calls it
      * @return iterable<int, ContextLine|StateResponse|Command>
      */
     public function run(
@@ -34,9 +35,10 @@ final readonly class ScriptRunner
         array $objects,
         Option $recipient,
         ScriptDelivery $delivery,
+        array $storeStarts,
     ): iterable {
         foreach ($blocks as $block) {
-            $evaluation = new ScriptEvaluation($objects, $recipient, $names, $delivery);
+            $evaluation = new ScriptEvaluation($objects, $recipient, $names, $delivery, $storeStarts);
 
             yield from $this->runBlock($block, $evaluation);
         }

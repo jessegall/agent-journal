@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Nodes;
+
+use App\Engine\Scripting\Contracts\ScriptRun;
+use App\Engine\Scripting\Contracts\ScriptValidation;
+use App\Engine\Scripting\ScriptNode;
+use Domain\Scripts\Keywords\ClearKeyword;
+use Domain\Scripts\Runs\StoreClear;
+use Override;
+
+/**
+ * CLEAR, which makes a store of the script start at its first value again: for the actor the block runs for, for an
+ * actor store.
+ */
+final class ClearNode extends ScriptNode
+{
+    /**
+     * @param  string  $store  the words of the store as the script declares it, such as ACTOR STORE
+     * @param  string  $name  the name the script calls the store
+     * @param  int  $line
+     */
+    public function __construct(
+        public readonly string $store,
+        public readonly string $name,
+        public readonly int $line,
+    ) {}
+
+    #[Override]
+    public function keyword(): string
+    {
+        return ClearKeyword::words();
+    }
+
+    #[Override]
+    public function summary(): string
+    {
+        return $this->name;
+    }
+
+    #[Override]
+    public function run(ScriptRun $run): iterable
+    {
+        $run->clearStore($this->name);
+
+        yield new StoreClear($this->name);
+    }
+
+    #[Override]
+    public function validateWith(ScriptValidation $validation): void
+    {
+        $validation->clearStore($this->store, $this->name, $this->line);
+    }
+}

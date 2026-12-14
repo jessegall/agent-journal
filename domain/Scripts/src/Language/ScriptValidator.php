@@ -88,6 +88,13 @@ final class ScriptValidator implements ScriptValidation
      */
     private array $stores = [];
 
+    /**
+     * The words that declare each store of the script, such as ACTOR STORE, by the name the script calls it.
+     *
+     * @var array<string, string>
+     */
+    private array $storeWords = [];
+
     private function __construct() {}
 
     /**
@@ -533,9 +540,11 @@ final class ScriptValidator implements ScriptValidation
      * {@inheritDoc}
      */
     #[Override]
-    public function defineStore(string $name, Option $type): void
+    public function defineStore(string $words, string $name, Option $type): void
     {
         $this->stores[$name] = $type;
+
+        $this->storeWords[$name] = $words;
 
         $this->frames[0][$name] = $type;
     }
@@ -572,6 +581,22 @@ final class ScriptValidator implements ScriptValidation
         $reason = __('scripts.language.validator.store_type', ['name' => $name, 'type' => $storeType->label()]);
 
         if ($isWrongType) {
+            $this->refuse($line, $reason);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function clearStore(string $words, string $name, int $line): void
+    {
+        $declared = Option::fromValue($this->storeWords[$name] ?? null);
+        $isDeclaredSo = $declared->filter(static fn (string $found): bool => $found === $words)->isDefined();
+
+        $reason = __('scripts.language.validator.clear_unknown_store', ['store' => $words, 'name' => $name]);
+
+        if (! $isDeclaredSo) {
             $this->refuse($line, $reason);
         }
     }

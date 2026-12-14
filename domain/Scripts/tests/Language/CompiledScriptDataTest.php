@@ -137,7 +137,7 @@ final class CompiledScriptDataTest extends EngineTestCase
         $line = $keyword::words();
 
         foreach ($syntax->piecesOnLine() as $piece) {
-            $line .= $this->separatorBefore($piece).self::PIECE_SAMPLES[$piece->type->value];
+            $line .= $this->separatorBefore($piece).$this->sampleOf($piece);
         }
 
         if (! $syntax->isBlock) {
@@ -147,6 +147,14 @@ final class CompiledScriptDataTest extends EngineTestCase
         $otherwise = $syntax->piecesAfterBlock() === [] ? '' : "  ELSE\n    SEND \"otherwise\"\n";
 
         return "ON Journal.Agents.Hooks.ToolRequested\n  {$line}\n    SEND \"inside\"\n{$otherwise}  END\nEND\n";
+    }
+
+    /**
+     * A sample of what the piece takes: its first choice for a choice.
+     */
+    private function sampleOf(SyntaxPiece $piece): string
+    {
+        return $piece->choices[0] ?? self::PIECE_SAMPLES[$piece->type->value];
     }
 
     /**

@@ -123,7 +123,7 @@ final readonly class ScriptTester
         $given = [];
 
         $names = ScriptNameResolver::ofRegistry($this->registry);
-        $results = $this->runner->run($blocks, $names, $objects, None::create(), ScriptDelivery::inReply());
+        $results = $this->runner->run($blocks, $names, $objects, None::create(), ScriptDelivery::inReply(), []);
 
         foreach ($results as $line => $value) {
             $given[] = [

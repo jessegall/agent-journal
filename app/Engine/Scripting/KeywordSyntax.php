@@ -57,7 +57,7 @@ final readonly class KeywordSyntax
      */
     public function withText(string $name): self
     {
-        return $this->with(SyntaxPieceType::Text, $name);
+        return $this->with(new SyntaxPiece(SyntaxPieceType::Text, $name));
     }
 
     /**
@@ -65,7 +65,7 @@ final readonly class KeywordSyntax
      */
     public function withValue(string $name): self
     {
-        return $this->with(SyntaxPieceType::Value, $name);
+        return $this->with(new SyntaxPiece(SyntaxPieceType::Value, $name));
     }
 
     /**
@@ -74,7 +74,7 @@ final readonly class KeywordSyntax
      */
     public function withCondition(string $name): self
     {
-        return $this->with(SyntaxPieceType::Condition, $name);
+        return $this->with(new SyntaxPiece(SyntaxPieceType::Condition, $name));
     }
 
     /**
@@ -82,7 +82,7 @@ final readonly class KeywordSyntax
      */
     public function withName(string $name): self
     {
-        return $this->with(SyntaxPieceType::Name, $name);
+        return $this->with(new SyntaxPiece(SyntaxPieceType::Name, $name));
     }
 
     /**
@@ -90,7 +90,7 @@ final readonly class KeywordSyntax
      */
     public function withArguments(string $name): self
     {
-        return $this->with(SyntaxPieceType::Arguments, $name);
+        return $this->with(new SyntaxPiece(SyntaxPieceType::Arguments, $name));
     }
 
     /**
@@ -98,7 +98,7 @@ final readonly class KeywordSyntax
      */
     public function withElse(string $name): self
     {
-        return $this->with(SyntaxPieceType::Else, $name);
+        return $this->with(new SyntaxPiece(SyntaxPieceType::Else, $name));
     }
 
     /**
@@ -106,7 +106,7 @@ final readonly class KeywordSyntax
      */
     public function withNewName(string $name): self
     {
-        return $this->with(SyntaxPieceType::NewName, $name);
+        return $this->with(new SyntaxPiece(SyntaxPieceType::NewName, $name));
     }
 
     /**
@@ -114,7 +114,19 @@ final readonly class KeywordSyntax
      */
     public function withAssignedValue(string $name): self
     {
-        return $this->with(SyntaxPieceType::AssignedValue, $name);
+        return $this->with(new SyntaxPiece(SyntaxPieceType::AssignedValue, $name));
+    }
+
+    /**
+     * The syntax that reads one of the choices, such as ACTOR STORE, which fills the node's value of the name.
+     *
+     * @param  string  $name
+     * @param  list<string>  $choices
+     * @return self
+     */
+    public function withChoice(string $name, array $choices): self
+    {
+        return $this->with(new SyntaxPiece(SyntaxPieceType::Choice, $name, $choices));
     }
 
     /**
@@ -122,7 +134,7 @@ final readonly class KeywordSyntax
      */
     public function withAlias(string $name): self
     {
-        return $this->with(SyntaxPieceType::Alias, $name);
+        return $this->with(new SyntaxPiece(SyntaxPieceType::Alias, $name));
     }
 
     /**
@@ -130,7 +142,7 @@ final readonly class KeywordSyntax
      */
     public function withList(string $name): self
     {
-        return $this->with(SyntaxPieceType::List, $name);
+        return $this->with(new SyntaxPiece(SyntaxPieceType::List, $name));
     }
 
     /**
@@ -188,8 +200,13 @@ final readonly class KeywordSyntax
     /**
      * The syntax with one more piece at its end.
      */
-    private function with(SyntaxPieceType $type, string $name): self
+    private function with(SyntaxPiece $piece): self
     {
-        return new self($this->isBlock, $this->isTopLevel, [...$this->pieces, new SyntaxPiece($type, $name)]);
+        return clone ($this, [
+            'pieces' => [
+                ...$this->pieces,
+                $piece,
+            ],
+        ]);
     }
 }
