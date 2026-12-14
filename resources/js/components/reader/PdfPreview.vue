@@ -24,7 +24,7 @@ const page = ref(1);
 
 // ----------[ Computed ]----------
 
-const pageSrc = computed(() => `${props.src}#${BARE_VIEWER}&page=${page.value}`);
+const pageSrc = computed(() => `${props.src}#page=${page.value}&${BARE_VIEWER}`);
 const pageLabel = computed(() => translate("core.frontend.reader.pdf_preview.page", { page: page.value }));
 
 // ----------[ Methods ]----------

@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\HandlerRegistry;
+use App\Engine\Reflection\Reflector;
 use App\Http\Actions\PageCommandInput;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedNotice;
@@ -53,23 +56,45 @@ final readonly class RunReaderActionController
         $result = $this->commands->dispatch($built);
         $notice = $this->noticeOf($command, $result, $request);
 
-        return $this->responseTo($command, $request, $notice);
+        return $this->responseTo($class, $request, $notice);
     }
 
     /**
      * Back to the page with the notice, or to the list when the action deleted the record the page showed.
+     *
+     * @param  class-string<Command>  $command
+     * @param  Request  $request
+     * @param  string  $notice
+     * @return RedirectResponse
      */
     private function responseTo(string $command, Request $request, string $notice): RedirectResponse
     {
         $target = $request->route('target');
 
-        $deletesRecord = is_string($target) && str_starts_with($command, self::DELETE);
+        $deletesRecord = is_string($target) && self::deletesItsTarget($command);
 
         if ($deletesRecord) {
             return $this->responder->afterDelete($target, $notice);
         }
 
         return $this->responder->backWithNotice($notice);
+    }
+
+    /**
+     * Whether the command deletes the record it targets, such as a project, and not a part of it, such as one of its copies.
+     *
+     * @param  class-string<Command>  $command
+     * @return bool
+     */
+    private static function deletesItsTarget(string $command): bool
+    {
+        foreach (Reflector::of($command)->properties() as $property) {
+            foreach ($property->findAttribute(Target::class) as $target) {
+                return class_basename($command) === self::DELETE.class_basename($target->class).'Command';
+            }
+        }
+
+        return false;
     }
 
     /**

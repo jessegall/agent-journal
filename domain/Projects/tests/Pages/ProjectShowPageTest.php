@@ -16,6 +16,7 @@ use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
+use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Domain\Projects\Commands\RestoreProjectLeftover\RestoreProjectLeftoverCommand;
@@ -175,6 +176,28 @@ final class ProjectShowPageTest extends EngineTestCase
                 ->where('deletions.deletions.0.deleteAction.href', fn (string $href): bool => str_contains($href, $digest))
                 ->where('deletions.deletions.1.recordId', $project->id)
                 ->where('deletions.deletions.1.title', __('projects.actions.delete_question'))));
+    }
+
+    public function test_deleting_a_copy_stays_on_the_project_and_deleting_the_project_goes_to_the_list(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $docker = $this->agentsDocker();
+        $copy = $this->readyCopy($project, $docker);
+        $digest = StorageContentsData::fromPrinted('new 12 notes.txt')->digest();
+
+        $docker->output = 'new 12 notes.txt';
+
+        $ofCopy = ReaderActionAddress::of(DeleteProjectStorageCommand::class, $project->id, ['storage' => $copy->id, 'agreedDigest' => $digest]);
+
+        $this->from("/projects/{$project->id}")->post($ofCopy)->assertRedirect("/projects/{$project->id}");
+
+        $empty = $this->domain(ProjectsApi::class)->create(CreateProjectData::from(['name' => 'Empty', 'folder' => '']));
+        $agreed = StorageContentsData::combined([])->digest();
+        $ofProject = ReaderActionAddress::of(DeleteProjectCommand::class, $empty->id, ['agreedDigest' => $agreed]);
+
+        $this->from("/projects/{$empty->id}")->post($ofProject)->assertRedirect('/projects');
     }
 
     public function test_a_linked_project_shows_the_line_that_opens_the_journal_in_its_folder_to_copy(): void
