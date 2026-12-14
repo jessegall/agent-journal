@@ -23,9 +23,9 @@ main() {
     [ -n "$commit" ] || fail "The download holds no commit: it is not a branch tarball from GitHub."
     if can_show_menu; then
         answers=$(show_install_menu "$private/release" "$HOME/agent-journal" "$(find_free_port "${JOURNAL_FIRST_PORT:-54700}")") ||
-            fail "Nothing was installed."
+            exit 1
         folder=$(menu_value "$answers" folder)
-        port=$(menu_value "$answers" port)
+        port=$(menu_value "$answers" address | sed 's/.*://')
     else
         folder=${JOURNAL_FOLDER:-$HOME/agent-journal}
         port=${APP_PORT:-$(choose_port)}
@@ -41,6 +41,7 @@ main() {
     migrate_database
     wait_for_install "http://127.0.0.1:$port"
     write_installed_commit "$commit"
+    forget_install_place
     print_address "http://localhost:$port" "$folder"
 }
 
@@ -79,6 +80,8 @@ load_libraries() {
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
     done
+    # shellcheck disable=SC1091
+    . "$1/installer/lib/install-menu.sh"
 }
 
 # The menu shows when a person sits at a terminal and names neither folder nor port; a headless install names them.
@@ -88,20 +91,15 @@ can_show_menu() {
     command -v jq >/dev/null 2>&1
 }
 
-# The menu draws on the terminal, through the library the branch shares with the local terminal.
+# The screens draw on the terminal, through the library the branch shares with the local terminal, from the screens
+# written ahead of time.
 show_install_menu() {
     local release=$1 JOURNAL_BUNDLE
     JOURNAL_BUNDLE=$release/resources/terminal
     export JOURNAL_BUNDLE
-    mkdir -p "$JOURNAL_BUNDLE/menus"
-    cp "$release/installer/menus/install.json" "$JOURNAL_BUNDLE/menus/install.json"
     # shellcheck disable=SC1091
     . "$JOURNAL_BUNDLE/lib/menu.sh"
-    show_menu install install_state "$release" "$2" "$3" </dev/tty 2>/dev/tty
-}
-
-install_state() {
-    jq -n --arg folder "$2" --arg port "$3" -f "$1/installer/install-state.jq"
+    install_menu_run "$release" "$2" "localhost:$3"
 }
 
 choose_port() {

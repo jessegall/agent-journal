@@ -80,11 +80,15 @@ menu_loop() {
     done
 }
 
-# Shows a screen the journal sent over the whole terminal and prints what was chosen as JSON. With --plain or a dumb
-# terminal it asks with numbered lines; with no terminal at all it ends with 2, as only a user can answer it.
+# Shows a screen over the whole terminal and prints what was chosen as JSON, its {state.<name>} marks filled from the
+# state file when one is given. Esc prints what was typed and ends with 1. With --plain or a dumb terminal it asks with
+# numbered lines; with no terminal at all it ends with 2, as only a user can answer it.
 screen_run() (
-    local screen=$1 saved_mode scratch status=0
+    local screen=$1 values=${2:-} saved_mode scratch status=0
     menu_has_terminal || return 2
+    if [ -n "$values" ]; then
+        screen=$(screen_filled "$screen" "$values") || return 1
+    fi
     if [ "${JOURNAL_PLAIN:-}" = yes ] || [ "${TERM:-dumb}" = dumb ]; then
         screen_ask_plainly "$screen"
         return $?
@@ -120,7 +124,10 @@ screen_loop() {
 
         key=$(menu_read_key "$scratch") || return 1
         case "$key" in
-            escape) return 1 ;;
+            escape)
+                printf '%s\n' "$state" | jq -c '{action: "quit", key: .focus, values, choices}'
+                return 1
+                ;;
             interrupt) return 130 ;;
             idle)
                 # A spinner turns a frame each tenth of a second the keyboard is quiet.
@@ -138,6 +145,14 @@ screen_loop() {
             return 0
         fi
     done
+}
+
+# A copy of the screen with its marks filled, beside the screen so it is removed with the scratch files of the caller.
+screen_filled() {
+    local filled
+    filled=$(mktemp "${TMPDIR:-/tmp}/journal-screen-filled.XXXXXXXX") || return 1
+    jq --argjson state "$(cat "$2")" -f "$JOURNAL_BUNDLE/screen-fill.jq" "$1" > "$filled" || return 1
+    printf '%s\n' "$filled"
 }
 
 # The screen as plain lines: its title, its notices, and its choices numbered; the number typed picks one.
