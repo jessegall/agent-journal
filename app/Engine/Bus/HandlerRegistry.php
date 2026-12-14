@@ -16,6 +16,7 @@ use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginCo
 use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLoginChallengeCommand;
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLoginCodeCommand;
+use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
 use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
@@ -93,6 +94,7 @@ final class HandlerRegistry
         RecordShellSegmentSignalCommand::class,
         RecordActorPresenceCommand::class,
         UpdateStaleActorPresencesCommand::class,
+        MarkActorOfflineCommand::class,
         RecordSetupProgressCommand::class,
         LearnShellClassificationCommand::class,
         ListenHookCommand::class,

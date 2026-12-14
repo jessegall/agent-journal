@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Presence\Commands\MarkActorOffline;
+
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CommandHandler;
+use App\Engine\Presence\Models\ActorPresence;
+use PhpOption\Option;
+
+#[Handles(MarkActorOfflineCommand::class)]
+final readonly class MarkActorOfflineHandler extends CommandHandler
+{
+    /**
+     * Takes the actor's presence offline, when it has one.
+     *
+     * @param  MarkActorOfflineCommand  $command
+     * @return Option<ActorPresence>
+     */
+    public function handle(MarkActorOfflineCommand $command): Option
+    {
+        $presence = ActorPresence::query()->ofActor($command->actorId)->option();
+
+        foreach ($presence as $found) {
+            $found->markOffline();
+        }
+
+        return $presence;
+    }
+}
