@@ -6,10 +6,10 @@ namespace Domain\Projects\Tests\Listeners;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Projects\Listeners\CloseProjectDock;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Listeners\CloseProjectDock;
 use Domain\Projects\ProjectsApi;
 
 #[Tests(CloseProjectDock::class)]

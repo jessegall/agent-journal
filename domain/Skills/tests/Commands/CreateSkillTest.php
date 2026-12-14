@@ -49,6 +49,7 @@ final class CreateSkillTest extends EngineTestCase
         ])));
 
         $this->assertSame('code-review', $first->folderName);
+
         $this->expectExceptionObject(SkillRefused::folderTaken('code review', 'Code Review', 'code-review'));
 
         $this->dispatch(new CreateSkillCommand(CreateSkillData::from([

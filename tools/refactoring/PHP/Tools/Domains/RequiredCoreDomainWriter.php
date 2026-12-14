@@ -26,6 +26,7 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class RequiredCoreDomainWriter extends RefactorTool
 {
+
     // ----------[ Steps ]----------
 
     /**
@@ -94,6 +95,7 @@ final class RequiredCoreDomainWriter extends RefactorTool
         }
 
         $optional->items = array_values(array_filter($optional->items, static fn (ArrayItem $item): bool => ! in_array($item, $core, true)));
+
         $required = self::listOf($declaration, 'required') ?? self::addList($declaration, 'required');
 
         array_push($required->items, ...$core);
@@ -158,12 +160,14 @@ final class RequiredCoreDomainWriter extends RefactorTool
         foreach ($class->attrGroups as $index => $group) {
             foreach ($group->attrs as $position => $attribute) {
                 $first = $attribute->args[0]->value ?? null;
+
                 $isCoreMark = $attribute->name->getLast() === 'RequiresOptionalDomain'
                     && $first instanceof ClassConstFetch
                     && OptionalCoreDomainValidator::isCore(DomainDependencyReader::classNamedBy($first));
 
                 if ($isCoreMark) {
                     unset($group->attrs[$position]);
+
                     $dropped = true;
                 }
             }

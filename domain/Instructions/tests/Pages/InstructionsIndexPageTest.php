@@ -48,7 +48,10 @@ final class InstructionsIndexPageTest extends EngineTestCase
         $this->get("/instructions?agent={$grace->getKey()}")->assertInertia(fn (AssertableInertia $page) => $page
             ->reloadOnly('preview', fn (AssertableInertia $reload) => $reload
                 ->where('preview.agentId', $grace->getKey())
-                ->where('preview.agents', fn (Collection $agents): bool => $agents->pluck('label')->sort()->values()->all() === ['Ada', 'Grace'])
+                ->where('preview.agents', fn (Collection $agents): bool => $agents->pluck('label')->sort()->values()->all() === [
+                    'Ada',
+                    'Grace',
+                ])
                 ->where('preview.pieces.0.key', 'access')
                 ->where('preview.pieces.0.source', __('core.instructions.section.journal'))));
 

@@ -35,7 +35,10 @@ final class LockFolderOfTerminalTest extends EngineTestCase
         $project = $this->readyProject();
         $runId = $this->startTerminal($terminal, $project);
 
-        $this->assertDatabaseHas('storage_locks', ['actor_id' => $terminal->getKey(), 'holder_name' => $terminal->name()]);
+        $this->assertDatabaseHas('storage_locks', [
+            'actor_id' => $terminal->getKey(),
+            'holder_name' => $terminal->name(),
+        ]);
 
         $call = new HookCall(HookType::SessionEnded->value, '', None::create(), [], ToolType::Other, None::create());
 

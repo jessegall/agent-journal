@@ -90,6 +90,7 @@ final class CodeScan
 
             if ($class instanceof Class_) {
                 $extends = $extends === '' ? ($class->extends?->toString() ?? '') : $extends;
+
                 array_push($groups, ...$this->groupsOf($class));
 
                 foreach ($class->implements as $interface) {

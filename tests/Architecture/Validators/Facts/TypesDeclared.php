@@ -1723,6 +1723,7 @@ final readonly class TypesDeclared extends CodeValidator
 
                 foreach ([$names, array_reverse($names)] as [$input, $resource]) {
                     $model = substr($resource, 0, -strlen('Resource'));
+
                     $isPair = str_ends_with($resource, 'Resource')
                         && in_array($input, ["Create{$model}", "Create{$model}Data"], true);
 

@@ -127,7 +127,11 @@ final class UpdateScriptTest extends EngineTestCase
     {
         $this->actor();
 
-        $data = CreateScriptData::from(['name' => 'Bound', 'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n"]);
+        $data = CreateScriptData::from([
+            'name' => 'Bound',
+            'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
+        ]);
+
         $script = $this->dispatch(new CreateScriptCommand(new Some('profile:01ARZ3NDEKTSV4RRFFQ69G5FAV'), $data));
 
         $this->actor();

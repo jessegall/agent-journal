@@ -22,8 +22,10 @@ return new class extends Migration
 
             $table->foreignUlid('project_id')->constrained('projects')->cascadeOnDelete();
             $table->foreignUlid('storage_id')->constrained('project_storage')->cascadeOnDelete();
+
             $table->ulid('operation_id');
             $table->ulid('generation');
+
             $table->text('location')->nullable();
             $table->string('digest', 64)->nullable();
             $table->text('key_reference')->nullable();

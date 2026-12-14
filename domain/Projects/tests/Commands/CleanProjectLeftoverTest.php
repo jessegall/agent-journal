@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CleanProjectLeftover\CleanProjectLeftoverCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Events\ProjectLeftoverCleaned;
-use App\Engine\Testing\Attributes\Tests;
-use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Jobs\RemoveProjectLeftover;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;

@@ -28,6 +28,7 @@ final class ConfirmProjectBackupTest extends EngineTestCase
         Bus::fake([BackUpProjectStorage::class]);
 
         $backup = $this->dispatch(new CreateProjectBackupCommand($project->id));
+
         $data = ConfirmProjectBackupData::from([
             'location' => "{$backup->id}.tar.age",
             'digest' => str_repeat('c', 64),

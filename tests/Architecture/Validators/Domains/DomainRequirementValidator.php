@@ -119,6 +119,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
 
             if ($className !== '' && ParsedFile::isLoadable($className) && ParsedFile::matchesType($className, Model::class)) {
                 $core = str_contains($className, 'Domain\\Core\\') ? ['core'] : [];
+
                 $facts[] = self::fact('model', $domain, [$class->name?->toString() ?? ''], $core);
             }
 
@@ -177,6 +178,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
             $model = self::modelHeldBy($hold['named'][0] ?? '', $models);
             $owner = $models[$model] ?? $hold['domain'];
             $optional = array_intersect($hold['marks'], $named['optional'][$hold['domain']] ?? []);
+
             $usableDomains = [
                 ...self::reachableFrom($named['requires'][$hold['domain']] ?? [], $named['requires']),
                 ...self::reachableFrom(array_values($optional), $named['requires']),

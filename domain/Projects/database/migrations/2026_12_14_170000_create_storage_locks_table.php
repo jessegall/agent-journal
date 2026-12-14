@@ -21,6 +21,7 @@ return new class extends Migration
 
             $table->foreignUlid('project_id')->constrained('projects')->cascadeOnDelete();
             $table->foreignUlid('storage_id')->constrained('project_storage')->cascadeOnDelete();
+
             $table->ulid('actor_id');
             $table->string('holder_name');
             $table->text('location');

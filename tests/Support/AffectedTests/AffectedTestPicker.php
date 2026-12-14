@@ -89,6 +89,7 @@ final readonly class AffectedTestPicker
             foreach ($users as $user) {
                 $via = array_values(array_filter($classes, fn (string $name): bool => in_array($user, $index->usersOf([$name]), true)));
                 $from = array_values(array_unique(array_filter(array_map(fn (string $name): string|null => $origin[$name] ?? null, $via))));
+
                 $trail[$user] = new TrailStep($user, $step, $via, $from);
             }
 

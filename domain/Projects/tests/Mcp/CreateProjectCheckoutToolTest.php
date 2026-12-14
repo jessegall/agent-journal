@@ -38,6 +38,7 @@ final class CreateProjectCheckoutToolTest extends EngineTestCase
     public function test_the_agent_gets_the_refusal_in_the_same_words(): void
     {
         $this->actor();
+
         $this->agentsDocker();
 
         $project = $this->projectIn('');

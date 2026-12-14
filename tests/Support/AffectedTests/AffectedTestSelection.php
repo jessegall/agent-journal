@@ -47,6 +47,7 @@ final readonly class AffectedTestSelection
             $methods = array_slice($test->methods, 0, $capacity);
             $leftOut += count($test->methods) - count($methods);
             $count += count($methods);
+
             $taken[] = new RankedTest($test->file, $test->class, $methods, $test->step, $test->connections);
         }
 
@@ -91,10 +92,12 @@ final readonly class AffectedTestSelection
             }
 
             $wanted[$file] = $this->trail[$file];
+
             array_push($queue, ...$this->trail[$file]->from);
         }
 
         $steps = array_values($wanted);
+
         usort($steps, fn (TrailStep $first, TrailStep $second): int => [$first->step, $first->file] <=> [$second->step, $second->file]);
 
         return $steps;
@@ -108,6 +111,7 @@ final readonly class AffectedTestSelection
     public function files(): array
     {
         $files = [...array_map(fn (RankedTest $test): string => $test->file, $this->tests), ...array_keys($this->alwaysRun)];
+
         sort($files);
 
         return array_values(array_unique($files));
@@ -130,10 +134,12 @@ final readonly class AffectedTestSelection
     public function filter(int $mostLength = 12000): string
     {
         $always = array_map(fn (FileSummary $facts): string => preg_quote($facts->declares[0] ?? '', '~').'::', array_values($this->alwaysRun));
+
         $perMethod = array_map(
             fn (RankedTest $test): string => preg_quote($test->class, '~').'::('.implode('|', array_map(fn (string $method): string => preg_quote($method, '~'), $test->methods)).')$',
             $this->tests,
         );
+
         $patterns = [...$perMethod, ...$always];
 
         if ($patterns !== [] && strlen(implode('|', $patterns)) > $mostLength) {

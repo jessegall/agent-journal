@@ -16,6 +16,7 @@ return new class extends Migration
         Schema::table('repository_imports', function (Blueprint $table): void {
             $table->string('branch')->default('');
             $table->string('commit', 64)->default('');
+
             $table->unique(['account_id', 'repository', 'commit']);
         });
     }

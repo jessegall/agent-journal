@@ -139,6 +139,7 @@ final class CloneRepositoryTest extends EngineTestCase
             'status' => 'failed',
             'note' => __('integrations.clone.commit_gone'),
         ]);
+
         $this->assertSame(ProjectStorageStatus::WaitingForFiles, $project->allVolumeStorages()->sole()->status);
     }
 

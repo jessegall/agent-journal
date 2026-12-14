@@ -30,11 +30,13 @@ final class RunningWorkReaderTest extends EngineTestCase
         Bus::fake([BackUpProjectStorage::class]);
 
         $this->dispatch(new CreateProjectBackupCommand($project->id));
+
         $this->workInRun($actor, 'chat:1');
 
         $lines = $this->app->make(RunningWorkReader::class)->lines();
 
         $this->assertCount(2, $lines);
+
         $this->assertContains(__('projects.running_storage_work.line', [
             'type' => 'backup',
             'number' => $project->number,

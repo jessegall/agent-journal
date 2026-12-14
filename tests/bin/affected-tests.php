@@ -120,6 +120,7 @@ fwrite(STDOUT, sprintf(
 
 foreach ($selection->trailToTests() as $step) {
     $via = $step->via === [] ? '' : ' via '.implode(', ', $step->via);
+
     fwrite(STDOUT, "  ring {$step->step}: {$step->file}{$via}\n");
 }
 

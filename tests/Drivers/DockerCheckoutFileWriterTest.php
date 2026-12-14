@@ -81,8 +81,10 @@ final class DockerCheckoutFileWriterTest extends EngineTestCase
         $incoming = "{$folder}-incoming";
 
         File::ensureDirectoryExists($folder);
+
         File::put($incoming, self::RULES);
         File::put("{$folder}/CLAUDE.md", 'old');
+
         symlink('/etc/hostname', "{$folder}/AGENTS.md");
 
         $this->assertSame('changed', $this->writerPrints($folder, $incoming, 'CLAUDE.md', hash('sha256', 'other')));
@@ -100,6 +102,7 @@ final class DockerCheckoutFileWriterTest extends EngineTestCase
     private function writerPrints(string $folder, string $incoming, string $file, string $seenHash): string
     {
         $script = base_path('app/Drivers/resources/checkout-files/checkout-files.sh');
+
         $environment = [
             'CHECKOUT' => $folder,
             'MODE' => 'replace',

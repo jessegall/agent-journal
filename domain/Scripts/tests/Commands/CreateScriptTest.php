@@ -60,10 +60,16 @@ final class CreateScriptTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->dispatch(new CreateScriptCommand(None::create(), CreateScriptData::from(['name' => 'Counting', 'source' => self::sharedStoreScript('0')])));
+        $this->dispatch(new CreateScriptCommand(None::create(), CreateScriptData::from([
+            'name' => 'Counting',
+            'source' => self::sharedStoreScript('0'),
+        ])));
 
         $this->assertThrows(
-            fn () => $this->dispatch(new CreateScriptCommand(None::create(), CreateScriptData::from(['name' => 'Labelling', 'source' => self::sharedStoreScript('"none"')]))),
+            fn () => $this->dispatch(new CreateScriptCommand(None::create(), CreateScriptData::from([
+                'name' => 'Labelling',
+                'source' => self::sharedStoreScript('"none"'),
+            ]))),
             ScriptRefused::class,
         );
 
@@ -128,10 +134,19 @@ final class CreateScriptTest extends EngineTestCase
     {
         $this->actor();
 
-        $data = CreateScriptData::from(['name' => 'Profile', 'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n"]);
+        $data = CreateScriptData::from([
+            'name' => 'Profile',
+            'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
+        ]);
+
         $script = $this->dispatch(new CreateScriptCommand(new Some('profile:01ARZ3NDEKTSV4RRFFQ69G5FAV'), $data));
 
-        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'binding_type' => 'profile', 'binding_id' => '01ARZ3NDEKTSV4RRFFQ69G5FAV']);
+        $this->assertDatabaseHas('scripts', [
+            'id' => $script->id,
+            'binding_type' => 'profile',
+            'binding_id' => '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+        ]);
+
         $this->assertSame([], $this->domain(CompiledScriptCache::class)->blocksOf('Journal.Agents.Hooks.StopRequested'));
 
         $this->get(route('scripts.index'))->assertInertia(fn (AssertableInertia $page) => $page

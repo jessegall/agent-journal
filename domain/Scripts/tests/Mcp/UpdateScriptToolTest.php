@@ -40,10 +40,7 @@ final class UpdateScriptToolTest extends EngineTestCase
             'source' => self::BROKEN,
         ])->assertHasErrors();
 
-        $this->assertDatabaseHas('scripts', [
-            'id' => $script->id,
-            'source' => $script->source,
-        ]);
+        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => $script->source]);
     }
 
     private function script(): ScriptResource

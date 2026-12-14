@@ -160,10 +160,6 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
     {
         $name = $this->app->make(ActorNameReader::class)->namesOf([$actorId])[$actorId];
 
-        return implode('/', [
-            'journal',
-            $project->number,
-            Str::slug($name),
-        ]);
+        return implode('/', ['journal', $project->number, Str::slug($name)]);
     }
 }

@@ -75,7 +75,11 @@ final class WriteProjectInstructionsTest extends EngineTestCase
      */
     private function edit(): WriteProjectInstructionsData
     {
-        return WriteProjectInstructionsData::from(['path' => 'CLAUDE.md', 'seenHash' => hash('sha256', ''), 'text' => '#Rules']);
+        return WriteProjectInstructionsData::from([
+            'path' => 'CLAUDE.md',
+            'seenHash' => hash('sha256', ''),
+            'text' => '#Rules',
+        ]);
     }
 
     /**
@@ -94,6 +98,9 @@ final class WriteProjectInstructionsTest extends EngineTestCase
 
         $this->dispatch(new ConfirmProjectCheckoutCommand($project->id, $checkout->id, $checkout->operation_id, $checkout->generation, $confirmData));
 
-        return [$project, $agent];
+        return [
+            $project,
+            $agent,
+        ];
     }
 }

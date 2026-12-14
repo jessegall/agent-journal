@@ -127,6 +127,7 @@ final class WorkingFolderReaderTest extends EngineTestCase
         $docker->volumes = [];
 
         $this->assertThrows(fn () => $this->app->make(WorkingFolderReader::class)->folderOf($actor), ProjectRefused::class);
+
         $project = Project::query()->findOrFail($checkout->project_id);
 
         $this->assertSame(ProjectStorageStatus::Missing, $project->getStorage($checkout->storage_id)->status);

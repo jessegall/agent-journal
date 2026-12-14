@@ -67,10 +67,12 @@ final class UpdateScriptTest extends TestCase
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertStringContainsString($this->installedCommit, $run->output);
+
         $this->assertSame([
             self::SAMPLE_DETAILS_FORMAT_SERVERVERSION,
             self::SAMPLE_COMPOSE_EXEC_RUNNING_WORK,
         ], array_slice($this->docker()->calls(), $calls));
+
         $this->assertSame($this->installedCommit, $this->commitFile());
     }
 
@@ -160,6 +162,7 @@ final class UpdateScriptTest extends TestCase
         $this->installation();
 
         mkdir($this->folder().'/projects/atlas', 0777, true);
+
         file_put_contents($this->folder().'/projects/atlas/notes.txt', "kept\n");
 
         $this->publishWebChange();
@@ -176,6 +179,7 @@ final class UpdateScriptTest extends TestCase
 
         mkdir($this->folder().'/projects/atlas', 0777, true);
         mkdir($this->folder().'/backups/projects', 0777, true);
+
         file_put_contents($this->folder().'/projects/atlas/notes.txt', "kept\n");
         file_put_contents($this->folder().'/backups/projects/b1.tar.age', "kept\n");
 
@@ -279,10 +283,12 @@ final class UpdateScriptTest extends TestCase
         $this->assertSame(1, $run->exitCode);
         $this->assertStringContainsString('Retry', $run->errorOutput);
         $this->assertSame($this->installedCommit, $this->commitFile());
+
         $this->assertSame([
             self::SAMPLE_DETAILS_FORMAT_SERVERVERSION,
             self::SAMPLE_COMPOSE_EXEC_RUNNING_WORK,
         ], array_slice($this->docker()->calls(), $calls));
+
         $this->assertFileExists($this->folder().'/services/web/old.txt');
     }
 

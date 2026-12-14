@@ -97,6 +97,7 @@ final readonly class TestSuiteConfiguration
             ...ParsedFile::filesMatching("{$this->root}/domain/Core/*/tests"),
             ...ParsedFile::filesMatching("{$this->root}/domain/*/tests"),
         ];
+
         $folders = [];
 
         foreach ($paths as $path) {

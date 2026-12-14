@@ -163,6 +163,10 @@ final class CompiledScriptDataTest extends EngineTestCase
      */
     private function separatorBefore(SyntaxPiece $piece): string
     {
-        return $piece->type->is(SyntaxPieceType::Arguments) ? '' : ' ';
+        if ($piece->type->is(SyntaxPieceType::Arguments)) {
+            return '';
+        }
+
+        return ' ';
     }
 }

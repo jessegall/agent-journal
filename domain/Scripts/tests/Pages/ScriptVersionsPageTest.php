@@ -25,7 +25,10 @@ final class ScriptVersionsPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Versions', 'source' => self::FIRST]));
+        $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
+            'name' => 'Versions',
+            'source' => self::FIRST,
+        ]));
 
         $this->dispatch(new UpdateScriptCommand($script->id, None::create(), UpdateScriptData::from(['source' => self::SECOND])));
 
@@ -43,11 +46,17 @@ final class ScriptVersionsPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Versions', 'source' => self::FIRST]));
+        $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
+            'name' => 'Versions',
+            'source' => self::FIRST,
+        ]));
 
         $this->dispatch(new UpdateScriptCommand($script->id, None::create(), UpdateScriptData::from(['source' => self::SECOND])));
 
-        $this->post(route('scripts.update', $script->id), ['source' => self::FIRST, 'baseSource' => self::SECOND])->assertRedirect();
+        $this->post(route('scripts.update', $script->id), [
+            'source' => self::FIRST,
+            'baseSource' => self::SECOND,
+        ])->assertRedirect();
 
         $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => self::FIRST]);
         $this->assertDatabaseCount('script_revisions', 3);

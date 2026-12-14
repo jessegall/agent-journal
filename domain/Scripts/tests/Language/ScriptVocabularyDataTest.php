@@ -44,7 +44,11 @@ final class ScriptVocabularyDataTest extends EngineTestCase
     {
         $language = ScriptVocabularyData::ofLanguage($this->domain(ScriptRegistry::class));
 
-        $words = array_map(static fn (ScriptWordData $word): string => $word->words, [...$language->keywords, ...$language->comparisons]);
+        $words = array_map(static fn (ScriptWordData $word): string => $word->words, [
+            ...$language->keywords,
+            ...$language->comparisons,
+        ]);
+
         $triggers = array_map(static fn (ScriptNameData $trigger): string => $trigger->name, $language->triggers);
 
         $this->assertContains('NOTE', $words);

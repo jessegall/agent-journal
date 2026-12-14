@@ -23,6 +23,7 @@ use Tools\Refactoring\PHP\Tools\Domains\RequiredCoreDomainWriter;
  */
 final readonly class OptionalCoreDomainValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     /**

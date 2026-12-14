@@ -24,6 +24,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class DomainCycleValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     /**
@@ -76,6 +77,7 @@ final readonly class DomainCycleValidator extends CodeValidator
 
         foreach (array_merge([], ...array_values($facts)) as $fact) {
             $depends[$fact['domain']] = $fact['depends'];
+
             $locations[$fact['domain']] = $fact['location'];
         }
 
@@ -84,6 +86,7 @@ final readonly class DomainCycleValidator extends CodeValidator
         foreach (array_keys($depends) as $domain) {
             foreach (self::cyclesFrom($domain, $depends) as $cycle) {
                 $names = implode(' -> ', array_map(self::shortNameOf(...), $cycle));
+
                 $faults[] = "{$locations[$cycle[0]]}\tDomains depend on each other: {$names}";
             }
         }
@@ -114,6 +117,7 @@ final readonly class DomainCycleValidator extends CodeValidator
     private static function cyclesFrom(string $start, array $depends): array
     {
         $cycles = [];
+
         $paths = [
             [$start],
         ];
@@ -149,6 +153,7 @@ final readonly class DomainCycleValidator extends CodeValidator
         }
 
         $first = array_search(min($domains), $domains, true);
+
         $turned = [
             ...array_slice($domains, (int) $first),
             ...array_slice($domains, 0, (int) $first),

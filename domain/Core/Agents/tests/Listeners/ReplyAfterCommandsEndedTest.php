@@ -41,6 +41,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
         $this->mock(ProcessLauncher::class)->shouldIgnoreMissing()->shouldReceive('canStartFor')->andReturnTrue();
 
         $processData = CreateBackgroundProcessData::from(['name' => 'server', 'command' => 'npm start']);
+
         $process = $this->asActor($agent, function () use ($agent, $processData) {
             $this->workInRun($agent, 'box:x');
 

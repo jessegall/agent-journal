@@ -20,13 +20,16 @@ return new class extends Migration
 
             $table->foreignUlid('project_id')->constrained('projects')->cascadeOnDelete();
             $table->ulid('actor_id');
+
             $table->foreignUlid('storage_id')->constrained('project_storage')->cascadeOnDelete();
             $table->foreignUlid('source_id')->constrained('project_storage')->cascadeOnDelete();
 
             $table->string('mode', 16);
             $table->string('status', 16);
+
             $table->ulid('operation_id');
             $table->ulid('generation');
+
             $table->string('start_commit', 64)->default('');
             $table->string('branch')->default('');
 

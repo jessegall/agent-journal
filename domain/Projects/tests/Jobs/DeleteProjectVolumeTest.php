@@ -139,6 +139,7 @@ final class DeleteProjectVolumeTest extends EngineTestCase
         $script = base_path('domain/Projects/resources/checkout/prepare.sh');
         $printed = Process::env(['MODE' => 'contents', 'SOURCE' => $folder])->run(['sh', $script])->throw()->output();
         $entries = StorageContentsData::fromPrinted($printed)->entries;
+
         $facts = array_map(static fn (StorageEntryData $entry): array => [
             $entry->type,
             $entry->name,

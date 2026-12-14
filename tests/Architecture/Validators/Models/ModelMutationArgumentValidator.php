@@ -41,6 +41,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ModelMutationArgumentValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     /**
@@ -98,6 +99,7 @@ final readonly class ModelMutationArgumentValidator extends CodeValidator
         foreach ($all as $fact) {
             if ($fact['type'] === 'model') {
                 $records[$fact['text']][] = $fact['name'];
+
                 $domainsOfModel[$fact['name']][] = $fact['text'];
             }
         }
@@ -107,6 +109,7 @@ final readonly class ModelMutationArgumentValidator extends CodeValidator
         foreach ($all as $fact) {
             $domain = substr($fact['type'], 3);
             $namesForeignModel = array_diff($domainsOfModel[ucfirst($fact['name'])] ?? [], [$domain]) !== [];
+
             $isModelId = str_starts_with($fact['type'], 'id:')
                 && ! $namesForeignModel
                 && self::endsWithAny(ucfirst($fact['name']), ['Actor', ...$records[$domain] ?? []]);

@@ -61,17 +61,12 @@ final class SendProjectTransferTest extends EngineTestCase
     public function test_files_sent_into_a_separate_copy_leave_the_project_files_as_they_were(): void
     {
         $this->actor();
+
         $project = $this->readyProject();
         $before = $project->checkoutSource();
         $transfer = $this->sendingTransferOf($project, true);
 
-        $this->runSend($project, $transfer, [
-            '',
-            '',
-            self::SERVER_LIST,
-            '',
-            self::MACHINE_LIST,
-        ]);
+        $this->runSend($project, $transfer, ['', '', self::SERVER_LIST, '', self::MACHINE_LIST]);
 
         $stored = $project->fresh();
         $copy = $stored->getStorage($stored->getOperation($transfer->operation_id->get())->storage_id);
@@ -114,7 +109,12 @@ final class SendProjectTransferTest extends EngineTestCase
 
         $this->assertInstanceOf(SeenDocker::class, $docker);
 
-        $docker->containerOutputs = [...array_fill(0, count($docker->startedContainers), ''), '', '', self::MACHINE_LIST];
+        $docker->containerOutputs = [
+            ...array_fill(0, count($docker->startedContainers), ''),
+            '',
+            '',
+            self::MACHINE_LIST,
+        ];
 
         $job = new SendFirstProjectTransfer($project->id, $operation->id);
 
@@ -176,7 +176,12 @@ final class SendProjectTransferTest extends EngineTestCase
         $before = Process::path("{$root}/target")->run(['git', 'rev-parse', 'HEAD'])->throw()->output();
         $result = Process::env(self::historyEnvironment($root))->run(['sh', base_path(self::APPLY_SCRIPT)]);
         $after = Process::path("{$root}/target")->run(['git', 'rev-parse', 'HEAD'])->throw()->output();
-        $machineRefs = Process::path("{$root}/target")->run(['git', 'for-each-ref', 'refs/remotes/machine'])->throw()->output();
+
+        $machineRefs = Process::path("{$root}/target")->run([
+            'git',
+            'for-each-ref',
+            'refs/remotes/machine',
+        ])->throw()->output();
 
         File::deleteDirectory($root);
 
@@ -188,17 +193,11 @@ final class SendProjectTransferTest extends EngineTestCase
     public function test_the_history_is_fetched_only_after_its_yes(): void
     {
         $this->actor();
+
         $project = $this->readyProject();
         $transfer = $this->sendingTransferOf($project, false, true);
 
-        $this->runSend($project, $transfer, [
-            '',
-            '',
-            self::SERVER_LIST,
-            '',
-            '',
-            self::MACHINE_LIST,
-        ]);
+        $this->runSend($project, $transfer, ['', '', self::SERVER_LIST, '', '', self::MACHINE_LIST]);
 
         $docker = $this->app->make(DockerService::class);
 
@@ -256,9 +255,12 @@ final class SendProjectTransferTest extends EngineTestCase
     {
         $transfer = $this->previewedTransferOf($project, self::MACHINE_LIST, self::SERVER_LIST);
         $digest = ListedFolder::fromPrinted(self::MACHINE_LIST)->digest;
+
         $data = ApplyProjectTransferData::from([
             'machineListDigest' => $digest,
-            'paths' => ['README'],
+            'paths' => [
+                'README',
+            ],
             'isSeparateCopy' => $isSeparateCopy,
             'includesHistory' => $includesHistory,
         ]);

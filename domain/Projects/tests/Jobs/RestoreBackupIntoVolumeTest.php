@@ -86,6 +86,7 @@ final class RestoreBackupIntoVolumeTest extends EngineTestCase
         $startedBefore = count($docker->startedContainers);
 
         $secrets->erase($backup->key_reference->get());
+
         $this->runJob($project, $operation);
 
         $ended = Project::query()->findOrFail($project->id)->getOperation($operation->id);

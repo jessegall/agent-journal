@@ -56,6 +56,7 @@ final class InstallScriptTest extends TestCase
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertFileExists($this->folder($docker).'/compose.yaml');
+
         $start = array_search(self::SAMPLE_COMPOSE_UP_D, $docker->calls(), true);
         $migration = array_search(self::SAMPLE_COMPOSE_MIGRATE, $docker->calls(), true);
 

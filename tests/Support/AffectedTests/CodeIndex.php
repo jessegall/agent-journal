@@ -174,6 +174,7 @@ final readonly class CodeIndex
             fn (string $file): string => '\\'.basename($file, '.php'),
             array_filter($changedFiles, fn (string $file): bool => str_ends_with($file, '.php') && ! is_file("{$root}/{$file}")),
         );
+
         $removed = array_filter(
             array_keys($this->users),
             fn (string $class): bool => array_any($removedNames, fn (string $name): bool => str_ends_with('\\'.$class, $name)),
