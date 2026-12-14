@@ -1,6 +1,6 @@
 #!/bin/sh
-# Runs the test suites the changed files belong to: each changed domain's own suite, the Engine suite for the engine and
-# the shared test support, and the App suite for the rest of the app. Extra arguments go to php artisan test.
+# Runs the test suites the changed files belong to: each changed domain's suite and those of the domains that name it in
+# their dependencies, one level deep, Engine for the engine and the test support, App for the rest of the app.
 set -u
 
 main() {
@@ -26,17 +26,43 @@ list_changed_files() {
 
 # The suite names the files belong to, joined by commas, each once and only when phpunit.xml declares it.
 suites_of() {
-    local root=$1 files=$2 file suite names=''
+    local root=$1 files=$2 file suite name changed='' names=''
     for file in $files; do
-        suite=$(suite_of "$file")
-        if [ -n "$suite" ] && grep -q "<testsuite name=\"$suite\">" "$root/phpunit.xml"; then
-            case ",$names," in
-                *",$suite,"*) ;;
-                *) names="${names:+$names,}$suite" ;;
-            esac
-        fi
+        changed=$(with_suite "$root" "$changed" "$(suite_of "$file")")
+    done
+    for suite in $(echo "$changed" | tr ',' ' '); do
+        for name in "$suite" $(dependents_of "$root" "$suite"); do
+            names=$(with_suite "$root" "$names" "$name")
+        done
     done
     printf '%s' "$names"
+}
+
+# The names with the suite added once, when phpunit.xml declares it.
+with_suite() {
+    local root=$1 names=$2 suite=$3
+    if [ -n "$suite" ] && grep -q "<testsuite name=\"$suite\">" "$root/phpunit.xml"; then
+        case ",$names," in
+            *",$suite,"*) ;;
+            *) names="${names:+$names,}$suite" ;;
+        esac
+    fi
+    printf '%s' "$names"
+}
+
+# The domains whose dependencies, required or optional, name the domain of that suite.
+dependents_of() {
+    local root=$1 suite=$2 class
+    for class in "$root"/domain/*/src/*Domain.php "$root"/domain/Core/*/src/*Domain.php; do
+        if dependencies_of "$class" | grep -q "[^A-Za-z]${suite}Domain::class"; then
+            basename "$(dirname "$(dirname "$class")")"
+        fi
+    done
+}
+
+# The lines of the domain class's dependencies method.
+dependencies_of() {
+    awk '/function dependencies\(/ { reading = 1 } reading { print } reading && /^    }/ { exit }' "$1"
 }
 
 # The suite one file belongs to, or nothing for a file no suite tests.

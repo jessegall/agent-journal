@@ -264,7 +264,8 @@ code. Read it before writing or changing a domain.
   is named: `php artisan test --testsuite=Scripts`. A new domain gets its suite with `php tools/refactor
   domain-test-suites --apply` (`DomainTestSuiteValidator`).
 - While working on a domain, and before a commit, run only the suites of what changed: `sh tools/changed-suite-tests.sh`
-  runs each changed domain's suite, Engine when the engine or the shared test support changed and App for the rest of
+  runs each changed domain's suite and those of the domains that name it in their dependencies, required or optional,
+  one level deep, Engine when the engine or the shared test support changed and App for the rest of
   the app. The whole run, every suite, is for the end of a plan.
 
 ## Old code
