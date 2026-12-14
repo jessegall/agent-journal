@@ -66,6 +66,29 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
         $this->assertSame('high', $response->json('values.effort'));
     }
 
+    public function test_a_model_changed_while_the_program_ran_is_used_when_the_chat_goes_on(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $chat = [
+            'command' => 'codex',
+            'name' => 'Grace',
+            'model' => 'gpt-6-luna',
+            'effort' => 'high',
+            'token_digest' => DriverRun::hashOf(self::TOKEN),
+            'start' => 'a1b2c3',
+        ];
+
+        $this->withToken($key)->postJson('/terminal/sessions', $chat)->assertOk();
+        $this->chooseModelInSettings('gpt-6.1-terra');
+        $this->withToken(self::TOKEN)->post(route('terminals.end'))->assertNoContent();
+
+        $continueAddress = route('terminals.chats.continue', self::closedChat()->id);
+        $response = $this->withToken($key)->postJson($continueAddress, ['machine' => 'laptop'])->assertOk();
+
+        $this->assertSame('gpt-6.1-terra', $response->json('values.model'));
+    }
+
     public function test_a_chat_of_another_folder_is_not_found(): void
     {
         $this->folderWithClosedChat();
@@ -78,5 +101,27 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
         $continueAddress = route('terminals.chats.continue', $chat->id);
 
         $this->withToken($secondKey)->postJson($continueAddress, ['machine' => 'laptop'])->assertNotFound();
+    }
+
+    /**
+     * Chooses the model on the settings screen of the running chat.
+     */
+    private function chooseModelInSettings(string $model): void
+    {
+        $settings = $this->withToken(self::TOKEN)->getJson('/terminal/menus/v1/settings')->assertOk();
+
+        $list = $this->withToken(self::TOKEN)->postJson('/terminal/menus/v1/settings', [
+            'version' => '1',
+            'screen' => 'settings',
+            'button' => 'model',
+            'values' => $settings->json('values'),
+        ])->assertSuccessful();
+
+        $this->withToken(self::TOKEN)->postJson('/terminal/menus/v1/settings', [
+            'version' => '1',
+            'screen' => 'start-choice',
+            'button' => $model,
+            'values' => $list->json('values'),
+        ])->assertSuccessful();
     }
 }
