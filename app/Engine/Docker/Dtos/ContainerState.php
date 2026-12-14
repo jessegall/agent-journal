@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Docker\Dtos;
 
 use App\Engine\Data\JournalDto;
+use Carbon\CarbonImmutable;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -24,6 +25,8 @@ final class ContainerState extends JournalDto
         public readonly string $status,
         #[MapInputName('StartedAt')]
         public readonly string $startedAt,
+        #[MapInputName('FinishedAt')]
+        public readonly string $finishedAt = '',
     ) {}
 
     /**
@@ -40,6 +43,14 @@ final class ContainerState extends JournalDto
     public function hasExited(): bool
     {
         return $this->status === 'exited' && ! str_starts_with($this->startedAt, '0001-01-01');
+    }
+
+    /**
+     * Whether the container's command ended before the time.
+     */
+    public function hasExitedBefore(CarbonImmutable $time): bool
+    {
+        return $this->hasExited() && CarbonImmutable::parse($this->finishedAt)->isBefore($time);
     }
 
     /**

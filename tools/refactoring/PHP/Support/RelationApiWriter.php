@@ -492,7 +492,39 @@ final class RelationApiWriter
     }
 
     /**
-     * The create method of a relation to a child whose static create takes this model first; none for any other.
+     * Whether the relation gives only some of the children that another relation of the model gives all of.
+     */
+    private function isNarrowed(Class_ $model, ClassMethod $method, string $related): bool
+    {
+        if ($this->isWhole($method)) {
+            return false;
+        }
+
+        foreach ($model->getMethods() as $other) {
+            $call = $this->relationCallOf($other);
+            $isSameChild = $call !== null && $this->classArgumentOf($call) === $related;
+
+            if ($isSameChild && $this->isWhole($other)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the relation returns its call as it is, with no condition or order after it.
+     */
+    private function isWhole(ClassMethod $method): bool
+    {
+        $statement = $method->stmts[0] ?? null;
+
+        return $statement instanceof Return_ && $statement->expr === $this->relationCallOf($method);
+    }
+
+    /**
+     * The create method of a relation to a child whose static create takes this model first; none for any other, nor for one
+     * that gives only a part of the children another relation gives.
      *
      * @param  Class_  $model
      * @param  ClassMethod  $method
@@ -507,7 +539,7 @@ final class RelationApiWriter
         $isOwning = $related !== null && in_array($type, self::OWNING_CALLS, true) && $call->var instanceof Variable;
         $constructor = $isOwning ? $this->childConstructorOf($related, $model) : null;
 
-        if ($constructor === null) {
+        if ($constructor === null || $this->isNarrowed($model, $method, $related)) {
             return null;
         }
 

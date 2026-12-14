@@ -91,6 +91,7 @@ final class ProjectReaderData extends RecordReaderData
         $lines = $storages->map(static fn (ProjectStorage $storage): ReaderLineData => self::lineOf($storage, $link))->values()->all();
 
         $backupLines = [
+            ...$project->findLastOperation()->filter(self::hasFailed(...))->map(self::failedWorkLineOf(...)),
             ...$project->findRunningBackup()->map(self::runningBackupLineOf(...)),
             ...$project->findLastBackup()->map(self::lastBackupLineOf(...)),
         ];
@@ -110,6 +111,22 @@ final class ProjectReaderData extends RecordReaderData
         }
 
         return $backup->restore_fault->getOrElse(__('projects.reader.backup_not_tested'));
+    }
+
+    /**
+     * Whether the work failed.
+     */
+    private static function hasFailed(StorageOperation $operation): bool
+    {
+        return $operation->hasFailed();
+    }
+
+    /**
+     * The work on the files that failed, with the reason.
+     */
+    private static function failedWorkLineOf(StorageOperation $operation): ReaderLineData
+    {
+        return ReaderLineData::from(['text' => $operation->type->failedLabel(), 'note' => $operation->outcome]);
     }
 
     /**

@@ -141,7 +141,8 @@ final class ProjectActionsData extends RecordActionsData
     }
 
     /**
-     * The actions with Back up and Move for a project whose files are ready, in a folder or a volume.
+     * The actions with Back up for a project whose files are ready, and with Move when they are in a folder: files in a
+     * volume are on the server's storage already.
      */
     private static function withFilesWorkOf(Project $project, self $actions): self
     {
@@ -149,7 +150,13 @@ final class ProjectActionsData extends RecordActionsData
             return $actions;
         }
 
-        return $actions->withAction(self::backUpActionOf($project))->withAction(self::moveActionOf($project));
+        $withBackup = $actions->withAction(self::backUpActionOf($project));
+
+        if ($project->hasFilesInVolume()) {
+            return $withBackup;
+        }
+
+        return $withBackup->withAction(self::moveActionOf($project));
     }
 
     /**

@@ -206,6 +206,22 @@ final class BackUpProjectStorageTest extends EngineTestCase
         $this->dispatch(new CreateStorageLockCommand($project->id, $folderId, $this->newActor()->getKey(), $lockData));
     }
 
+    public function test_a_backup_that_breaks_off_on_an_unforeseen_error_goes_on_later_and_says_so(): void
+    {
+        $this->actor();
+
+        [$project, $backup] = $this->startedBackup();
+
+        $job = new BackUpProjectStorage($project->id, $backup->operation_id);
+
+        $job->failed();
+
+        $operation = Project::query()->findOrFail($project->id)->getOperation($backup->operation_id);
+
+        $this->assertSame(StorageOperationStatus::Running, $operation->status);
+        $this->assertSame(__('projects.storage_job.trying_again'), $operation->outcome);
+    }
+
     public function test_a_git_lfs_pointer_is_named_and_the_backup_refused(): void
     {
         $this->actor();

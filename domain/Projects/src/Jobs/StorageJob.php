@@ -17,6 +17,7 @@ use Domain\Projects\Exceptions\StorageWorkWaiting;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageLock;
 use Domain\Projects\Models\StorageOperation;
+use Illuminate\Container\Container;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use PhpOption\None;
@@ -74,10 +75,21 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
      */
     final public function handle(CommandBus $commands): void
     {
-        $operation = Project::findById($this->projectId)->flatMap($this->operationIn(...))->filter(self::isRunning(...));
-
-        foreach ($operation as $running) {
+        foreach ($this->runningOperation() as $running) {
             $this->run($commands, $running);
+        }
+    }
+
+    /**
+     * Writes down that the work broke off on an error nobody foresaw and is tried again, as running work is.
+     */
+    final public function failed(): void
+    {
+        $commands = Container::getInstance()->make(CommandBus::class);
+        $outcome = __('projects.storage_job.trying_again');
+
+        foreach ($this->runningOperation() as $running) {
+            $this->record($commands, StorageOperationStatus::Running, $running->progress, $outcome, None::create());
         }
     }
 
@@ -130,6 +142,16 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
         ]);
 
         $commands->dispatch(new UpdateStorageOperationCommand($this->projectId, $this->operationId, $data));
+    }
+
+    /**
+     * The job's operation; none when it ended or is gone.
+     *
+     * @return Option<StorageOperation>
+     */
+    private function runningOperation(): Option
+    {
+        return Project::findById($this->projectId)->flatMap($this->operationIn(...))->filter(self::isRunning(...));
     }
 
     /**

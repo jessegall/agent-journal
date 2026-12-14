@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
-use Domain\Projects\Data\CreateStorageOperationData;
-use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageOperation;
 use PhpOption\Option;
 
@@ -44,17 +42,5 @@ trait ProjectPreparingOperationApi
     public function hasPreparingOperation(): bool
     {
         return $this->preparingOperation()->exists();
-    }
-
-    /**
-     * Creates a preparing operation of the record, with the record as its parent.
-     *
-     * @return StorageOperation
-     */
-    public function createPreparingOperation(
-        ProjectStorage $storage,
-        CreateStorageOperationData $data,
-    ): StorageOperation {
-        return StorageOperation::create($this, $storage, $data);
     }
 }

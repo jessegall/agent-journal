@@ -6,6 +6,8 @@
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
+/backups
+/projects
 /storage/*.key
 /storage/pail
 /vendor

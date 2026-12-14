@@ -231,6 +231,14 @@ final class RelationApi extends CodeGenerator
                 $this->assertStringContainsString('use ShelfRelationApi;', $tree->codeOf($this->path('Shelf.php')));
             }
 
+            public function test_a_relation_that_gives_a_part_of_the_children_creates_none(): void
+            {
+                $trait = $this->treeAfterRun()->codeOf($this->path('Concerns/Api/ShelfNewestBookApi.php'));
+
+                $this->assertStringContainsString('public function findNewestBook(): Option', $trait);
+                $this->assertStringNotContainsString('create', $trait);
+            }
+
             public function test_a_child_created_outside_its_parent_is_created_through_the_parent(): void
             {
                 $tree = $this->treeAfterRun();

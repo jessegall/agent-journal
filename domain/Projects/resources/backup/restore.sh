@@ -1,7 +1,7 @@
 #!/bin/sh
 # Restores BACKUP, checked against DIGEST and opened with KEY, into the empty RESTORE. With SOURCE it compares every file
 # with SOURCE (its type, bits, owner, link and digest) and prints restore equal or restore differs <path>; without it
-# prints restore unpacked. Prints restore damaged when the backup cannot be opened whole.
+# gives the files to the agents' own user and prints restore unpacked. Prints restore damaged when the backup cannot be opened whole.
 set -u
 
 main() {
@@ -9,7 +9,7 @@ main() {
     validate_digest "$BACKUP" || { echo "restore damaged"; return 0; }
     empty_folder "$RESTORE"
     unpack_backup "$BACKUP" "$RESTORE" || { echo "restore damaged"; return 0; }
-    [ -n "${SOURCE:-}" ] || { echo "restore unpacked"; return 0; }
+    [ -n "${SOURCE:-}" ] || { chown -R "$AGENT_OWNER" "$RESTORE" && echo "restore unpacked"; return 0; }
     difference=$(find_difference "$SOURCE" "$RESTORE")
     if [ -z "$difference" ]; then echo "restore equal"; else echo "restore differs $difference"; fi
 }

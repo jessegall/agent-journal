@@ -16,6 +16,11 @@ use Illuminate\Support\Str;
 final class ContainerStart extends JournalDto
 {
     /**
+     * The label of a container started for one piece of work, which removes it at its end.
+     */
+    public const string TEMPORARY_LABEL = 'journal.temporary';
+
+    /**
      * @param  string  $image
      * @param  string  $name
      * @param  list<string>  $command
@@ -106,6 +111,19 @@ final class ContainerStart extends JournalDto
     public function withLabels(array $labels): self
     {
         return clone ($this, ['labels' => [...$this->labels, ...$labels]]);
+    }
+
+    /**
+     * The same start for one piece of work that removes the container at its end.
+     */
+    public function asTemporary(): self
+    {
+        $labels = [
+            ...$this->labels,
+            self::TEMPORARY_LABEL => 'yes',
+        ];
+
+        return clone ($this, ['labels' => $labels]);
     }
 
     /**

@@ -18,6 +18,11 @@ final readonly class LanguageFile
     private const string DOTTED = '.';
 
     /**
+     * How many forms a text has that says something of its own for none.
+     */
+    private const int FORMS_OF_NONE_ONE_AND_MORE = 3;
+
+    /**
      * @param  array<string, string>  $texts  each text by its whole key
      */
     public function __construct(public array $texts) {}
@@ -65,7 +70,7 @@ final readonly class LanguageFile
         $segments = [];
 
         foreach ($this->texts as $key => $text) {
-            $segments[Str::before($key, self::DOTTED)][] = '    '.self::quoted($key).' => '.self::quoted($text).',';
+            $segments[Str::before($key, self::DOTTED)][] = '    '.self::quoted($key).' => '.self::quoted(self::withNamedCounts($text)).',';
         }
 
         $blocks = [];
@@ -75,6 +80,24 @@ final readonly class LanguageFile
         }
 
         return "<?php\n\ndeclare(strict_types=1);\n\nreturn [\n".implode("\n\n", $blocks)."\n];\n";
+    }
+
+    /**
+     * The text with the count of each of its three forms named. Without them Laravel takes the forms of the language, which
+     * are two in English, and gives the first form for one and the second for none.
+     */
+    private static function withNamedCounts(string $text): string
+    {
+        $forms = explode('|', $text);
+        $isNamed = str_starts_with($text, '{') || str_starts_with($text, '[');
+
+        if (count($forms) !== self::FORMS_OF_NONE_ONE_AND_MORE || $isNamed) {
+            return $text;
+        }
+
+        [$none, $one, $more] = $forms;
+
+        return "{0} {$none}|{1} {$one}|[2,*] {$more}";
     }
 
     /**

@@ -13,14 +13,18 @@ use App\Engine\Testing\FakeSecretStorage;
 use Domain\Projects\Commands\ConfirmProjectBackup\ConfirmProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
+use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Data\ConfirmProjectBackupData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\RequestFolderAccessData;
+use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Enums\BackupDisk;
+use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Jobs\InspectFolder;
@@ -80,6 +84,27 @@ trait SeedsStorage
         $this->app->make(Dispatcher::class)->dispatchSync(new InspectStorage($project->id));
 
         return $project->fresh();
+    }
+
+    /**
+     * Writes down that the storage was checked and found ready.
+     */
+    private function recordReady(ProjectStorage $storage): void
+    {
+        $ready = StorageInspectionData::from([
+            'storageId' => $storage->id,
+            'status' => ProjectStorageStatus::Ready,
+            'freeBytes' => None::create(),
+            'totalBytes' => None::create(),
+        ]);
+
+        $data = RecordStorageInspectionData::from([
+            'inspections' => [
+                $ready,
+            ],
+        ]);
+
+        $this->dispatch(new RecordStorageInspectionCommand($storage->project_id, $data));
     }
 
     /**

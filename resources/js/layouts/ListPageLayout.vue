@@ -143,7 +143,7 @@ function search(words: string): void {
             data-list-page
             data-list-page-blank
         >
-            <ListPageEmpty class="h-full" :notice="frame.empty" :action="primary" />
+            <ListPageEmpty class="h-full" :notice="frame.empty" :action="primary" :note="frame.note" />
         </div>
     </template>
     <template v-else>
@@ -186,7 +186,7 @@ function search(words: string): void {
                         <ListPageNoMatch :list-search="listSearch" @search="search" />
                     </template>
                     <template v-else-if="results.items.length === 0">
-                        <ListPageEmpty :notice="frame.empty" :action="primary" />
+                        <ListPageEmpty :notice="frame.empty" :action="primary" :note="frame.note" />
                     </template>
                     <slot v-else name="items">
                         <ListPageItems :frame="frame" :results="results" :selected-key="selectedKey" />

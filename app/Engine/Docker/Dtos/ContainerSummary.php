@@ -6,6 +6,7 @@ namespace App\Engine\Docker\Dtos;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Records\Attributes\ExternalId;
+use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\MapInputName;
 
 /**
@@ -40,6 +41,22 @@ final class ContainerSummary extends JournalDto
         #[MapInputName('Labels')]
         public readonly array $labels,
     ) {}
+
+    /**
+     * Whether the container was started for one piece of work.
+     */
+    public function isTemporary(): bool
+    {
+        return isset($this->labels[ContainerStart::TEMPORARY_LABEL]);
+    }
+
+    /**
+     * Whether Docker made the container before the time.
+     */
+    public function isMadeBefore(CarbonImmutable $time): bool
+    {
+        return $this->created < $time->getTimestamp();
+    }
 
     /**
      * When Docker made the container, as an ISO 8601 time.

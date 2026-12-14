@@ -276,7 +276,7 @@ return [
     'project_delete_dialog.agents' => 'Agents in this project',
     'project_delete_dialog.no_agent' => 'No agents in this project.',
     'project_delete_dialog.volume' => 'Only in :location',
-    'project_delete_dialog.backups' => 'No backup.|1 backup is kept.|:count backups are kept.',
+    'project_delete_dialog.backups' => '{0} No backup.|{1} 1 backup is kept.|[2,*] :count backups are kept.',
 
     // ----------[ Storage Status ]----------
 
@@ -436,6 +436,20 @@ return [
     // ----------[ Operation ]----------
 
     'operation.waiting_for_server' => 'Waiting for the server to release the folder.',
+
+    // ----------[ Storage Job ]----------
+
+    'storage_job.trying_again' => 'Something went wrong on the server. Trying again in a minute.',
+
+    // ----------[ Storage Operation Type ]----------
+
+    'storage_operation_type.failed_label.backup' => 'Backup failed',
+    'storage_operation_type.failed_label.copy' => 'Move failed',
+    'storage_operation_type.failed_label.delete' => 'Delete failed',
+    'storage_operation_type.failed_label.prepare' => 'Setup failed',
+    'storage_operation_type.failed_label.restore' => 'Restore failed',
+    'storage_operation_type.failed_label.transfer' => 'Transfer failed',
+    'storage_operation_type.failed_label.unlink' => 'Unlink failed',
 
     // ----------[ Project Connection ]----------
 

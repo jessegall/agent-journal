@@ -318,24 +318,6 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Writes down the work that moves the folder into a volume of its own, keeping the room it needs; refused while work goes
-     * on in the folder or an agent writes in it.
-     */
-    public function moveStorageIntoVolume(ProjectStorage $storage, DiskSpace $space, int $neededBytes): StorageOperation
-    {
-        $this->assertIdle($storage);
-
-        self::assertCapacityFor($space, $neededBytes);
-
-        $data = CreateStorageOperationData::of(StorageOperationType::MoveIntoVolume, $neededBytes);
-        $operation = $this->createOperation($storage, $data);
-
-        $this->raise(new StorageOperationCreated($this->id, $this->number));
-
-        return $operation;
-    }
-
-    /**
      * Writes a new folder of the project down, not yet inspected.
      */
     public function connectFolder(string $folder): ProjectStorage
@@ -626,13 +608,6 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
             $this->getStorage($operation->storage_id)->markFilled($this);
         }
 
-        $isMoved = $operation->type->is(StorageOperationType::MoveIntoVolume)
-            && $data->status->is(StorageOperationStatus::Done);
-
-        if ($isMoved) {
-            $this->getStorage($operation->storage_id)->becomeVolume($this);
-        }
-
         $isDelete = $operation->type->is(StorageOperationType::Delete);
         $isRefusedDelete = $isDelete && $data->status->is(StorageOperationStatus::Failed);
 
@@ -686,7 +661,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function leftovers(): CreateProjectLeftover
     {
-        $backups = $this->allBackups()->filter(self::isWritten(...))->values()->all();
+        $backups = $this->allWrittenBackups()->values()->all();
         $volumes = $this->allVolumeStorages()->flatMap(self::volumeOf(...))->values()->all();
         $folderGrants = $this->folderStorageIds();
 
@@ -700,6 +675,14 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether the project's current files are in a volume; refused when none are ready.
+     */
+    public function hasFilesInVolume(): bool
+    {
+        return $this->checkoutSource()->type->is(StorageType::Volume);
+    }
 
     /**
      * Whether the project's folder is linked.
@@ -828,18 +811,6 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     private function assertNoWorkOn(ProjectStorage $storage): void
     {
         if ($this->hasRunningOperationsOn($storage->id)) {
-            throw ProjectRefused::folderBusy();
-        }
-    }
-
-    /**
-     * Refuses a storage while work goes on in it or an agent writes in it.
-     */
-    private function assertIdle(ProjectStorage $storage): void
-    {
-        $isBusy = $this->hasRunningOperationsOn($storage->id) || $this->hasWritersIn($storage->id);
-
-        if ($isBusy) {
             throw ProjectRefused::folderBusy();
         }
     }
@@ -1332,6 +1303,16 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
+     * The backups that were written, the first made first; one that failed is not among them.
+     *
+     * @return HasMany<ProjectBackup, $this>
+     */
+    public function writtenBackups(): HasMany
+    {
+        return $this->hasMany(ProjectBackup::class, 'project_id')->whereNotNull('location')->oldest();
+    }
+
+    /**
      * The backup the operation writes.
      *
      * @param  string  $operationId
@@ -1362,6 +1343,16 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         return $this->hasOne(StorageOperation::class, 'project_id')
             ->where('type', StorageOperationType::Backup)
             ->where('status', StorageOperationStatus::Running);
+    }
+
+    /**
+     * The newest work on the project's storage, also when it ended.
+     *
+     * @return HasOne<StorageOperation, $this>
+     */
+    public function lastOperation(): HasOne
+    {
+        return $this->hasOne(StorageOperation::class, 'project_id')->orderByDesc('id');
     }
 
     /**
@@ -1446,20 +1437,6 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         return $this->hasMany(StorageOperation::class, 'project_id')
             ->where('storage_id', $storageId)
             ->where('status', StorageOperationStatus::Running);
-    }
-
-    /**
-     * The checkouts of agents that write in the storage itself.
-     *
-     * @param  string  $storageId
-     * @return HasMany<ProjectCheckout, $this>
-     */
-    public function writersIn(string $storageId): HasMany
-    {
-        return $this->hasMany(ProjectCheckout::class, 'project_id')
-            ->where('storage_id', $storageId)
-            ->where('mode', FolderMode::ProjectFolder)
-            ->where('status', '<>', ProjectCheckoutStatus::Ended);
     }
 
     /**
@@ -1561,13 +1538,5 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     private static function volumeOf(ProjectStorage $storage): array
     {
         return iterator_to_array($storage->volume, false);
-    }
-
-    /**
-     * Whether the backup was written.
-     */
-    private static function isWritten(ProjectBackup $backup): bool
-    {
-        return $backup->location->isDefined();
     }
 }

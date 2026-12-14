@@ -120,7 +120,9 @@ describe("ListPageLayout", () => {
             },
             views: [{ label: "Agents", href: "/agents", isCurrent: true }],
             filters: [{ label: "Mine", href: "/agents?filter=mine", isCurrent: false }],
-            dialogs: [{ name: "agent", component: { owner: null, path: "components/feedback/EmptyState" }, values: {} }],
+            dialogs: [
+                { name: "agent", component: { owner: null, path: "components/feedback/EmptyState" }, values: {} },
+            ],
             ...notices,
         });
         const view = mount(hosted(ListPage), {
@@ -192,6 +194,15 @@ describe("ListPageLayout", () => {
         expect(view.find("[data-page-primary-options]").exists()).toBe(false);
         expect(view.find("[data-page-filters]").exists()).toBe(false);
         expect(view.find("[data-reader-start]").exists()).toBe(false);
+    });
+
+    it("shows the page's note also when there is nothing to list", () => {
+        const note = "Cleaning up: Atlas.";
+        const view = mount(hosted(ListPage), {
+            props: listPageLayout({ ...notices, note, isBlank: true }),
+        });
+
+        expect(view.get("[data-list-page-empty] [data-list-page-note]").text()).toBe(note);
     });
 
     it("draws the named component beside an empty list, with the page's own props", async () => {

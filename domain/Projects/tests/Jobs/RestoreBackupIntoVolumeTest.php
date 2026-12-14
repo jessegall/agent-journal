@@ -17,6 +17,9 @@ use Domain\Projects\Jobs\RestoreBackupIntoVolume;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Resources\StorageOperationResource;
 use Domain\Projects\Tests\Support\SeedsStorage;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
 
 #[Tests(RestoreBackupIntoVolume::class)]
 final class RestoreBackupIntoVolumeTest extends EngineTestCase
@@ -51,6 +54,42 @@ final class RestoreBackupIntoVolumeTest extends EngineTestCase
         $this->assertArrayNotHasKey('SOURCE', $restore->environment);
         $this->assertSame($restored->location, $restore->mounts[1]->source);
         $this->assertSame(ProjectStorageStatus::Ready, $folder->fresh()->status);
+    }
+
+    public function test_the_restore_script_gives_the_files_to_the_agents_user_unless_it_only_tests(): void
+    {
+        $folder = sys_get_temp_dir().'/restore-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$folder}/source");
+        File::ensureDirectoryExists("{$folder}/restored");
+        File::ensureDirectoryExists("{$folder}/programs");
+
+        File::put("{$folder}/source/notes.md", 'Notes.');
+        File::put("{$folder}/programs/age", "#!/bin/sh\ncat \"\$4\"\n");
+
+        File::chmod("{$folder}/programs/age", 0755);
+
+        Process::run(['tar', '-C', "{$folder}/source", '-cf', "{$folder}/backup", '.'])->throw();
+
+        $environment = [
+            'BACKUP' => "{$folder}/backup",
+            'DIGEST' => hash_file('sha256', "{$folder}/backup"),
+            'KEY' => 'key',
+            'RESTORE' => "{$folder}/restored",
+            'AGENT_OWNER' => '10001:10001',
+            'PATH' => "{$folder}/programs:".getenv('PATH'),
+        ];
+
+        $script = base_path('domain/Projects/resources/backup/restore.sh');
+
+        $tested = Process::env([...$environment, 'SOURCE' => "{$folder}/source"])->run(['sh', $script])->throw();
+
+        $this->assertSame(['restore', 'equal'], explode(' ', trim($tested->output())));
+
+        $used = Process::env($environment)->run(['sh', $script])->throw();
+
+        $this->assertSame(['restore', 'unpacked'], explode(' ', trim($used->output())));
+        $this->assertSame(10001, fileowner("{$folder}/restored/notes.md"));
     }
 
     public function test_a_damaged_backup_fails_the_restore_with_the_reason(): void

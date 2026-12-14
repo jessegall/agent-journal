@@ -151,7 +151,7 @@ final readonly class ProjectDeletionsResolver implements PageResolver
             'lines' => $agentLines === [] ? [$noAgent] : $agentLines,
         ]);
 
-        $backupText = trans_choice('projects.project_delete_dialog.backups', $project->countBackups());
+        $backupText = trans_choice('projects.project_delete_dialog.backups', $project->countWrittenBackups());
 
         $backupSection = ReaderSectionData::from([
             'title' => __('projects.storage_delete_dialog.backup'),

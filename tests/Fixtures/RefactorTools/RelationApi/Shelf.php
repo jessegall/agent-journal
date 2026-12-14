@@ -7,6 +7,7 @@ namespace Tests\Fixtures\RefactorTools\RelationApi;
 use Spatie\LaravelData\Resource;
 use App\Engine\Domains\RootModel;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Tests\Fixtures\RefactorTools\RelationApi\Paint\Color;
 
 final class Shelf extends RootModel
@@ -14,6 +15,11 @@ final class Shelf extends RootModel
     public function books(): HasMany
     {
         return $this->hasMany(Book::class);
+    }
+
+    public function newestBook(): HasOne
+    {
+        return $this->hasOne(Book::class)->orderByDesc('id');
     }
 
     public function labels(): HasMany

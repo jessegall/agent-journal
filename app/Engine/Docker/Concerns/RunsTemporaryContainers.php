@@ -17,7 +17,8 @@ use Closure;
 trait RunsTemporaryContainers
 {
     /**
-     * Runs the work in a container started for it and removes the container afterwards.
+     * Runs the work in a container started for it and removes the container afterwards. The container carries a label, so one
+     * whose work broke off is found and removed later.
      *
      * @template TResult
      *
@@ -27,7 +28,7 @@ trait RunsTemporaryContainers
      */
     public function withTemporaryContainer(ContainerStart $start, Closure $work): mixed
     {
-        $container = $this->startContainer($start);
+        $container = $this->startContainer($start->asTemporary());
 
         try {
             return $work($container);

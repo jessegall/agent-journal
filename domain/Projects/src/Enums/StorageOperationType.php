@@ -29,7 +29,6 @@ enum StorageOperationType: string
     case PrepareCheckout = 'prepare-checkout';
     case Unlink = 'unlink';
     case Fill = 'fill';
-    case MoveIntoVolume = 'move-into-volume';
     case Backup = 'backup';
     case Restore = 'restore';
     case Delete = 'delete';
@@ -51,13 +50,28 @@ enum StorageOperationType: string
             self::PrepareCheckout => new Some(new PrepareProjectCheckout($projectId, $operationId)),
             self::Unlink => new Some(new UnlinkProjectFolder($projectId, $operationId)),
             self::Fill => None::create(),
-            self::MoveIntoVolume => new Some(new CopyFilesIntoVolume($projectId, $operationId)),
             self::Backup => new Some(new BackUpProjectStorage($projectId, $operationId)),
             self::Restore => new Some(new RestoreBackupIntoVolume($projectId, $operationId)),
             self::Delete => new Some(new DeleteProjectVolume($projectId, $operationId)),
             self::Copy => new Some(new CopyFilesIntoVolume($projectId, $operationId)),
             self::Transfer => new Some(new SendProjectTransfer($projectId, $operationId)),
             self::FirstTransfer => new Some(new SendFirstProjectTransfer($projectId, $operationId)),
+        };
+    }
+
+    /**
+     * What the project's page says when the work failed.
+     */
+    public function failedLabel(): string
+    {
+        return match ($this) {
+            self::PrepareVolume, self::PrepareCheckout => __('projects.storage_operation_type.failed_label.prepare'),
+            self::Unlink => __('projects.storage_operation_type.failed_label.unlink'),
+            self::Fill, self::Copy => __('projects.storage_operation_type.failed_label.copy'),
+            self::Backup => __('projects.storage_operation_type.failed_label.backup'),
+            self::Restore => __('projects.storage_operation_type.failed_label.restore'),
+            self::Delete => __('projects.storage_operation_type.failed_label.delete'),
+            self::Transfer, self::FirstTransfer => __('projects.storage_operation_type.failed_label.transfer'),
         };
     }
 

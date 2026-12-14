@@ -360,7 +360,7 @@ readonly progress: number,
 readonly outcome: string,
 };
 export type StorageOperationStatus = 'running' | 'done' | 'failed';
-export type StorageOperationType = 'prepare-volume' | 'prepare-checkout' | 'unlink' | 'fill' | 'move-into-volume' | 'backup' | 'restore' | 'delete' | 'copy' | 'transfer' | 'first-transfer';
+export type StorageOperationType = 'prepare-volume' | 'prepare-checkout' | 'unlink' | 'fill' | 'backup' | 'restore' | 'delete' | 'copy' | 'transfer' | 'first-transfer';
 export type StorageType = 'folder' | 'volume';
 export type TransferChangeData = {
 readonly path: string,

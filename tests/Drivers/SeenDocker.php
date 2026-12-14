@@ -11,6 +11,8 @@ use App\Engine\Docker\Data\MachineCapacityData;
 use App\Engine\Docker\Dtos\Container;
 use App\Engine\Docker\Dtos\ContainerInspection;
 use App\Engine\Docker\Dtos\ContainerStart;
+use App\Engine\Docker\Dtos\ContainerState;
+use App\Engine\Docker\Dtos\ContainerSummary;
 use App\Engine\Docker\Dtos\ExecStart;
 use App\Engine\Docker\Dtos\ExecState;
 use App\Engine\Docker\Dtos\Mount;
@@ -209,7 +211,41 @@ final class SeenDocker implements DockerService
     #[Override]
     public function containers(): array
     {
-        throw self::notMade(__FUNCTION__);
+        $summaries = [];
+
+        foreach ($this->kept as $name => $kept) {
+            $summaries[] = ContainerSummary::from([
+                'Id' => $kept->id,
+                'Names' => [
+                    "/{$name}",
+                ],
+                'Image' => $kept->config->image,
+                'State' => $kept->state->status,
+                'Status' => $kept->state->status,
+                'Created' => $kept->startedAt()->getTimestamp(),
+                'Labels' => $kept->config->labels,
+            ]);
+        }
+
+        return $summaries;
+    }
+
+    /**
+     * Ends the container now, as Docker reports it once its command is over.
+     */
+    public function endContainer(string $name): void
+    {
+        $kept = $this->kept[$name];
+
+        $state = ContainerState::from([
+            'Running' => false,
+            'ExitCode' => 0,
+            'Status' => 'exited',
+            'StartedAt' => $kept->state->startedAt,
+            'FinishedAt' => CarbonImmutable::now()->toIso8601ZuluString(),
+        ]);
+
+        $this->kept[$name] = new ContainerInspection($kept->id, $state, $kept->config, $kept->mounts);
     }
 
     /**

@@ -20,15 +20,21 @@ use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Domain\Projects\Commands\RestoreProjectLeftover\RestoreProjectLeftoverCommand;
+use Domain\Projects\Commands\SwitchProjectStorage\SwitchProjectStorageCommand;
+use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Data\ConfirmProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\StorageContentsData;
+use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dtos\ProjectConnection;
 use Domain\Projects\Enums\BackupDisk;
 use Domain\Projects\Enums\ProjectLinkStatus;
+use Domain\Projects\Enums\StorageOperationStatus;
+use Domain\Projects\Enums\StorageOperationType;
+use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Http\Pages\ProjectShowPage;
 use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Jobs\InspectFolder;
@@ -45,6 +51,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
+use PhpOption\None;
 
 #[Tests(ProjectShowPage::class)]
 final class ProjectShowPageTest extends EngineTestCase
@@ -126,7 +133,7 @@ final class ProjectShowPageTest extends EngineTestCase
                 && $line['action']['label'] === __('projects.actions.restore')
                 && $line['action']['confirm'] === __('projects.actions.restore_question')
                 && str_contains($line['action']['href'], $backup->id)))
-            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->flatten()->contains(__('projects.actions.back_up'))));
+            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->flatten()->containsStrict(__('projects.actions.back_up'))));
     }
 
     public function test_a_project_whose_files_are_a_volume_offers_back_up(): void
@@ -147,11 +154,13 @@ final class ProjectShowPageTest extends EngineTestCase
 
         new RestoreBackupIntoVolume($restored->id, $operation->id)->handle($this->app->make(CommandBus::class));
 
+        $this->recordReady(Project::query()->findOrFail($restored->id)->getStorage($operation->storage_id));
+
         $this->assertNotSame($project->id, $restored->id);
         $this->assertSame($backup->project_id, $project->id);
 
         $this->get("/projects/{$restored->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->flatten()->contains(__('projects.actions.back_up'))));
+            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->flatten()->containsStrict(__('projects.actions.back_up'))));
     }
 
     public function test_a_copy_offers_delete_whose_dialog_reads_what_would_be_lost_only_when_it_opens(): void
@@ -189,11 +198,18 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $docker->output = 'new 12 notes.txt';
 
-        $ofCopy = ReaderActionAddress::of(DeleteProjectStorageCommand::class, $project->id, ['storage' => $copy->id, 'agreedDigest' => $digest]);
+        $ofCopy = ReaderActionAddress::of(DeleteProjectStorageCommand::class, $project->id, [
+            'storage' => $copy->id,
+            'agreedDigest' => $digest,
+        ]);
 
         $this->from("/projects/{$project->id}")->post($ofCopy)->assertRedirect("/projects/{$project->id}");
 
-        $empty = $this->domain(ProjectsApi::class)->create(CreateProjectData::from(['name' => 'Empty', 'folder' => '']));
+        $empty = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
+            'name' => 'Empty',
+            'folder' => '',
+        ]));
+
         $agreed = StorageContentsData::combined([])->digest();
         $ofProject = ReaderActionAddress::of(DeleteProjectCommand::class, $empty->id, ['agreedDigest' => $agreed]);
 
@@ -241,7 +257,7 @@ final class ProjectShowPageTest extends EngineTestCase
                 ->where('transfers.transfers.1.command', 'journal tools preview get')));
     }
 
-    public function test_the_project_offers_move_and_using_restored_files(): void
+    public function test_the_project_offers_move_until_its_files_are_in_a_volume_and_using_restored_files(): void
     {
         $this->actor();
 
@@ -260,8 +276,16 @@ final class ProjectShowPageTest extends EngineTestCase
         $useLabel = __('projects.actions.use_files', ['location' => $restored->location]);
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->flatten()->contains(__('projects.actions.move'))
-                && $groups->flatten()->contains($useLabel)));
+            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->flatten()->containsStrict(__('projects.actions.move'))
+                && $groups->flatten()->containsStrict($useLabel)));
+
+        $this->recordReady($restored);
+
+        $this->dispatch(new SwitchProjectStorageCommand($project->id, $restored->id));
+
+        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->flatten()->doesntContainStrict(__('projects.actions.move'))
+                && $groups->flatten()->containsStrict(__('projects.actions.back_up'))));
     }
 
     public function test_a_backup_being_made_shows_how_far_it_came(): void
@@ -277,6 +301,44 @@ final class ProjectShowPageTest extends EngineTestCase
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.0.lines', fn (Collection $lines): bool => $lines->contains(static fn (array $line): bool => $line['text'] === __('projects.reader.backup_running')
                 && $line['note'] === __('projects.reader.backup_writing'))));
+    }
+
+    public function test_work_on_the_files_that_failed_shows_with_its_reason_until_newer_work_starts(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+
+        Bus::fake([BackUpProjectStorage::class]);
+
+        $this->dispatch(new CreateProjectBackupCommand($project->id));
+
+        $operation = Project::query()->findOrFail($project->id)->getRunningBackup();
+        $reason = ProjectRefused::backupLfs('video.mp4')->getMessage();
+
+        $failure = UpdateStorageOperationData::from([
+            'status' => StorageOperationStatus::Failed,
+            'progress' => 1,
+            'outcome' => $reason,
+            'volume' => None::create(),
+        ]);
+
+        $this->dispatch(new UpdateStorageOperationCommand($project->id, $operation->id, $failure));
+
+        $noBackup = trans_choice('projects.project_delete_dialog.backups', 0);
+
+        $isFailure = static fn (array $line): bool => $line['text'] === StorageOperationType::Backup->failedLabel()
+            && $line['note'] === $reason;
+
+        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.sections.0.lines', fn (Collection $lines): bool => $lines->contains($isFailure))
+            ->reloadOnly('deletions', fn (AssertableInertia $reload) => $reload
+                ->where('deletions.deletions', fn (Collection $deletions): bool => $deletions->flatten()->containsStrict($noBackup))));
+
+        $this->dispatch(new CreateProjectBackupCommand($project->id));
+
+        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.sections.0.lines', fn (Collection $lines): bool => $lines->doesntContain($isFailure)));
     }
 
     public function test_the_agents_working_here_show_their_folder_and_whether_they_write_and_review_reads_their_changes(): void

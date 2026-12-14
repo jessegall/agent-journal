@@ -52,7 +52,6 @@ use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
 use Domain\Projects\Commands\KeepProjectLinkFiles\KeepProjectLinkFilesCommand;
-use Domain\Projects\Commands\MoveProjectStorage\MoveProjectStorageCommand;
 use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RecordUnusedVolumes\RecordUnusedVolumesCommand;
@@ -162,7 +161,6 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
             CreateProjectCheckoutCommand::class,
             ConfirmProjectCheckoutCommand::class,
             CreateStorageOperationCommand::class,
-            MoveProjectStorageCommand::class,
             CreateStorageLockCommand::class,
             DeleteStorageLocksCommand::class,
             WriteProjectInstructionsCommand::class,

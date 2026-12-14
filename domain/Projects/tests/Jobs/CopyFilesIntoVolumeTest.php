@@ -10,10 +10,8 @@ use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CopyProjectStorage\CopyProjectStorageCommand;
-use Domain\Projects\Commands\MoveProjectStorage\MoveProjectStorageCommand;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
-use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\CopyFilesIntoVolume;
@@ -21,34 +19,15 @@ use Domain\Projects\Jobs\ResumeStorageWork;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
 
 #[Tests(CopyFilesIntoVolume::class)]
 final class CopyFilesIntoVolumeTest extends EngineTestCase
 {
     use SeedsStorage;
-
-    public function test_a_folder_is_copied_compared_and_then_the_project_points_at_its_volume(): void
-    {
-        $this->actor();
-
-        $project = $this->readyProject();
-        $docker = $this->movingDocker();
-        $folder = $project->getFolderStorage();
-
-        $this->runMove($project, $folder->id, $docker, 0);
-
-        $storage = $project->getStorage($folder->id);
-        [$copy, $compare] = $this->copyContainersOf($docker);
-
-        $this->assertSame('copy', $copy->environment['MODE']);
-        $this->assertSame('/projects/atlas', $copy->mounts[0]->source);
-        $this->assertTrue($copy->mounts[0]->isReadOnly);
-        $this->assertSame('compare', $compare->environment['MODE']);
-        $this->assertSame(StorageType::Volume, $storage->type);
-        $this->assertSame($copy->mounts[1]->source, $storage->location);
-        $this->assertSame(ProjectStorageStatus::Ready, $storage->status);
-    }
 
     public function test_a_move_copies_the_current_files_into_a_new_volume_and_leaves_them_as_they_are(): void
     {
@@ -65,8 +44,11 @@ final class CopyFilesIntoVolumeTest extends EngineTestCase
 
         $stored = Project::query()->findOrFail($project->id);
         $target = $stored->getStorage($stored->getOperation($copied->id)->storage_id);
-        [$copy] = $this->copyContainersOf($docker);
+        [$copy, $compare] = $this->copyContainersOf($docker);
 
+        $this->assertSame('copy', $copy->environment['MODE']);
+        $this->assertTrue($copy->mounts[0]->isReadOnly);
+        $this->assertSame('compare', $compare->environment['MODE']);
         $this->assertSame('/projects/atlas', $copy->mounts[0]->source);
         $this->assertSame($target->location, $copy->mounts[1]->source);
         $this->assertSame(VolumePurpose::Move, $target->purpose);
@@ -83,9 +65,14 @@ final class CopyFilesIntoVolumeTest extends EngineTestCase
         $docker = $this->movingDocker();
         $folder = $project->getFolderStorage();
 
-        $this->runMove($project, $folder->id, $docker, 1);
+        $copied = $this->dispatch(new CopyProjectStorageCommand($project->id));
+        $job = new CopyFilesIntoVolume($project->id, $copied->id);
 
-        $operation = $project->allOperations()->firstWhere('type', StorageOperationType::MoveIntoVolume);
+        $docker->exitCode = 1;
+
+        $job->handle($this->app->make(CommandBus::class));
+
+        $operation = Project::query()->findOrFail($project->id)->getOperation($copied->id);
 
         $this->assertSame(StorageOperationStatus::Failed, $operation->status);
         $this->assertSame(ProjectRefused::copyFailed()->getMessage(), $operation->outcome);
@@ -93,7 +80,36 @@ final class CopyFilesIntoVolumeTest extends EngineTestCase
         $this->assertSame('/projects/atlas', $project->getStorage($folder->id)->location);
     }
 
-    public function test_the_sweep_moves_a_folder_left_in_the_shared_projects_folder(): void
+    public function test_the_copy_script_gives_every_file_to_the_agents_user(): void
+    {
+        $folder = sys_get_temp_dir().'/copy-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$folder}/source/docs");
+        File::ensureDirectoryExists("{$folder}/target");
+
+        File::put("{$folder}/source/docs/notes.md", 'Notes.');
+
+        File::chmod("{$folder}/source/docs/notes.md", 0755);
+        File::link('/nowhere', "{$folder}/source/dangling");
+
+        $script = base_path('domain/Projects/resources/folder-copy/copy.sh');
+
+        $environment = [
+            'MODE' => 'copy',
+            'SOURCE' => "{$folder}/source",
+            'TARGET' => "{$folder}/target",
+            'AGENT_OWNER' => '10001:10001',
+        ];
+
+        Process::env($environment)->run(['sh', $script])->throw();
+
+        $this->assertSame(10001, fileowner("{$folder}/target/docs/notes.md"));
+        $this->assertSame(10001, fileowner("{$folder}/target"));
+        $this->assertTrue(is_executable("{$folder}/target/docs/notes.md"));
+        $this->assertSame('/nowhere', readlink("{$folder}/target/dangling"));
+    }
+
+    public function test_the_sweep_queues_a_copy_that_stopped_again_and_leaves_a_connected_folder_where_it_is(): void
     {
         $this->actor();
 
@@ -103,8 +119,14 @@ final class CopyFilesIntoVolumeTest extends EngineTestCase
 
         $this->app->call([new ResumeStorageWork(), 'handle']);
 
-        Bus::assertDispatched(CopyFilesIntoVolume::class);
-        $this->assertTrue($project->allOperations()->contains('type', StorageOperationType::MoveIntoVolume));
+        Bus::assertNotDispatched(CopyFilesIntoVolume::class);
+
+        $copied = $this->dispatch(new CopyProjectStorageCommand($project->id));
+
+        $this->app->call([new ResumeStorageWork(), 'handle']);
+
+        Bus::assertDispatchedTimes(CopyFilesIntoVolume::class, 2);
+        $this->assertSame($copied->id, $project->allOperations()->sole()->id);
     }
 
     /**
@@ -128,20 +150,5 @@ final class CopyFilesIntoVolumeTest extends EngineTestCase
         Bus::fake([CopyFilesIntoVolume::class]);
 
         return $this->agentsDocker();
-    }
-
-    /**
-     * Asks for the move and runs its job, with the Docker's containers then ending with the exit code.
-     */
-    private function runMove(Project $project, string $storageId, SeenDocker $docker, int $exitCode): void
-    {
-        $this->dispatch(new MoveProjectStorageCommand($project->id, $storageId));
-
-        $docker->exitCode = $exitCode;
-
-        $operation = $project->allOperations()->firstWhere('type', StorageOperationType::MoveIntoVolume);
-        $job = new CopyFilesIntoVolume($project->id, $operation->id);
-
-        $job->handle($this->app->make(CommandBus::class));
     }
 }

@@ -7,6 +7,7 @@ return [
     'pages' => [
         'index' => [
             'title' => 'Notes',
+            'count' => 'No notes|1 note|:count notes',
             'empty' => 'A note is a text you keep, '
                 .'and it\'s there until you delete it.',
         ],

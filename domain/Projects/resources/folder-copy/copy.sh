@@ -10,9 +10,11 @@ main() {
     esac
 }
 
-# Everything comes along: hidden and ignored files, the .git folder, links as links and executable bits.
+# Everything comes along: hidden and ignored files, the .git folder, links as links and executable bits. The agents' own
+# user owns the copy, as it works in it.
 copy_folder() {
     cp -a "$SOURCE/." "$TARGET/"
+    chown -R "$AGENT_OWNER" "$TARGET"
 }
 
 # Both hold the same names, link targets, sizes and SHA-256 digests.

@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
-use Domain\Projects\Data\CreateStorageOperationData;
-use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageOperation;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
@@ -96,15 +94,5 @@ trait ProjectRunningOperationsApi
     public function countRunningOperations(): int
     {
         return $this->runningOperations()->count();
-    }
-
-    /**
-     * Creates a running operation of the record, with the record as its parent.
-     *
-     * @return StorageOperation
-     */
-    public function createRunningOperation(ProjectStorage $storage, CreateStorageOperationData $data): StorageOperation
-    {
-        return StorageOperation::create($this, $storage, $data);
     }
 }

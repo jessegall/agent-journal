@@ -6,6 +6,8 @@ description of a tool, and what a state tells an agent. Skills stay whole Markdo
 - The texts of a domain stand in `domain/<Name>/lang/en/<name>.php`, those of the app in `lang/en/core.php`. The engine loads
   them with the domain, so they go off with it.
 - A language file is flat, with every key written out, and sorted: run `php tools/refactor language-files --apply`.
+- A text with a form of its own for none names its counts: `{0} No backup|{1} 1 backup|[2,*] :count backups`. The same tool
+  writes them.
 - A key says where the text is used: the owner, the folders and the class without the words that say nothing (Http, Data,
   Page, Controller), then the method. `domain/Tasks`, `TaskRefused::ended()` is `tasks.refused.ended`.
 - PHP looks a text up with `__('tasks.refused.ended', ['number' => $number])`. A value in a text is an argument such as

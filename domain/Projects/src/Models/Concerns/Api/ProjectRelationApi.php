@@ -26,9 +26,11 @@ trait ProjectRelationApi
     use ProjectTransfersTowardApi;
     use ProjectTransfersOfOperationApi;
     use ProjectBackupsApi;
+    use ProjectWrittenBackupsApi;
     use ProjectBackupsOfOperationApi;
     use ProjectLastBackupApi;
     use ProjectRunningBackupApi;
+    use ProjectLastOperationApi;
     use ProjectTestedBackupsOfApi;
     use ProjectFolderStoragesApi;
     use ProjectActiveCheckoutsOnApi;
@@ -36,7 +38,6 @@ trait ProjectRelationApi
     use ProjectCheckoutsOfOperationApi;
     use ProjectReadySourcesApi;
     use ProjectRunningOperationsOnApi;
-    use ProjectWritersInApi;
     use ProjectRunningFillOfApi;
     use ProjectFoldersAtApi;
 }

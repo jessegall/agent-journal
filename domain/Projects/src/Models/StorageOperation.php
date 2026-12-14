@@ -155,6 +155,14 @@ final class StorageOperation extends ChildModel
         return $this->status->is(StorageOperationStatus::Running);
     }
 
+    /**
+     * Whether the work ended without doing what it was for.
+     */
+    public function hasFailed(): bool
+    {
+        return $this->status->is(StorageOperationStatus::Failed);
+    }
+
     // ----------[ Getters ]----------
 
     /**

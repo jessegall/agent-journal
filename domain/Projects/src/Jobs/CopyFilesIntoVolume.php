@@ -21,8 +21,7 @@ use PhpOption\Some;
 
 /**
  * Copies a project's files into a volume: makes the volume, copies every file of the source into it and compares both, so
- * the volume is used only once they are equal. The source is the operation's own folder when it is moved into a volume of
- * its own, or the storage the operation copies from; it is never changed or deleted.
+ * the volume is used only once they are equal. The source is never changed or deleted.
  */
 class CopyFilesIntoVolume extends StorageJob
 {
@@ -113,11 +112,11 @@ class CopyFilesIntoVolume extends StorageJob
     }
 
     /**
-     * Where the agents' Docker finds the files the operation copies: the storage it copies from, else its own folder.
+     * Where the agents' Docker finds the files the operation copies.
      */
     private static function sourceOf(Project $project, StorageOperation $operation): string
     {
-        $sourceId = $operation->source_id->getOrElse($operation->storage_id);
+        $sourceId = $operation->source_id->getOrThrow(ProjectRefused::sourceUnreachable());
 
         return self::folderSources()->sourceOf($project->getStorage($sourceId));
     }

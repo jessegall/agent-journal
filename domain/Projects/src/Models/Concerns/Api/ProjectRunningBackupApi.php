@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
-use Domain\Projects\Data\CreateStorageOperationData;
-use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageOperation;
 use PhpOption\Option;
 
@@ -44,15 +42,5 @@ trait ProjectRunningBackupApi
     public function hasRunningBackup(): bool
     {
         return $this->runningBackup()->exists();
-    }
-
-    /**
-     * Creates a running backup of the record, with the record as its parent.
-     *
-     * @return StorageOperation
-     */
-    public function createRunningBackup(ProjectStorage $storage, CreateStorageOperationData $data): StorageOperation
-    {
-        return StorageOperation::create($this, $storage, $data);
     }
 }

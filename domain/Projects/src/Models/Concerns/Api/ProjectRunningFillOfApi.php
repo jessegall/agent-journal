@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
-use Domain\Projects\Data\CreateStorageOperationData;
-use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageOperation;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
@@ -70,15 +68,5 @@ trait ProjectRunningFillOfApi
     public function countRunningFillOf(string $storageId): int
     {
         return $this->runningFillOf($storageId)->count();
-    }
-
-    /**
-     * Creates a running fill of of the record, with the record as its parent.
-     *
-     * @return StorageOperation
-     */
-    public function createRunningFillOf(ProjectStorage $storage, CreateStorageOperationData $data): StorageOperation
-    {
-        return StorageOperation::create($this, $storage, $data);
     }
 }
