@@ -149,6 +149,7 @@ return [
 
     'states.messages_root.at_a_stop' => 'A new message came in. Work on it before you stop. The user gets what you just wrote, so do not repeat it.',
     'states.messages_root.while_working' => 'A new message came in while you work. Take it into account from here on and cover it in your reply.',
+    'states.root.wake' => 'A message is waiting for you in the journal. Read your messages with the journal\'s tool and answer them.',
     'states.root.stopped' => 'Your turn was stopped. Stop working now and wait for the next message.',
     'states.shell_line.on_tool_finished.text' => 'The journal could not classify the command `:text`. Classify it with :tool (the command as shown here and every action it takes) within your next :limit tool uses.',
     'states.shell_line.refusal' => 'Classify these shell commands with :tool first, each as shown: :commands.',

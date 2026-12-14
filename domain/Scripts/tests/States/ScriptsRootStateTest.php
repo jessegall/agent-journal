@@ -104,8 +104,9 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
+        $programHooks = array_filter(HookType::cases(), static fn (HookType $hookType): bool => $hookType->isNot(HookType::WakeRequested));
 
-        foreach (HookType::cases() as $hookType) {
+        foreach ($programHooks as $hookType) {
             $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON {$hookType->name}\n  SEND \"{$hookType->name}\"\nEND\n";
             $data = CreateScriptData::from(['name' => $hookType->name, 'source' => $source]);
 
@@ -114,7 +115,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $given = '';
 
-        foreach (HookType::cases() as $hookType) {
+        foreach ($programHooks as $hookType) {
             $call = new HookCall($hookType->value, 'Bash', None::create(), [], ToolType::Other, None::create());
             $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
             $given .= $response->context.$response->reason->getOrElse('');
@@ -123,7 +124,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $nextTool = new HookCall(HookType::ToolRequested->value, 'Bash', None::create(), [], ToolType::Other, None::create());
         $given .= $this->dispatch(new ListenHookCommand($agent->getKey(), $nextTool))->context;
 
-        foreach (HookType::cases() as $hookType) {
+        foreach ($programHooks as $hookType) {
             $this->assertStringContainsString($hookType->name, $given, $hookType->name);
         }
     }

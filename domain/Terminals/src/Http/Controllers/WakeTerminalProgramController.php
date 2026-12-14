@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Http\Controllers;
+
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\HookCall;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Enums\HookType;
+use App\Http\Middleware\ActAsDriverRun;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+
+/**
+ * Gives the waiter beside a program in a terminal the line that starts a turn of the program, or no content while no
+ * work waits for its agent.
+ */
+final readonly class WakeTerminalProgramController
+{
+    public function __construct(private CommandBus $commands) {}
+
+    /**
+     * The line for the program, or no content.
+     */
+    public function __invoke(Request $request): Response
+    {
+        $run = ActAsDriverRun::runOf($request);
+        $call = HookCall::ofHookType(HookType::WakeRequested);
+        $reply = $this->commands->dispatch(new ListenHookCommand($run->actor_id, $call));
+
+        if ($reply->context === '') {
+            return new Response(status: Response::HTTP_NO_CONTENT);
+        }
+
+        return new Response($reply->context, Response::HTTP_OK, ['Content-Type' => 'text/plain; charset=utf-8']);
+    }
+}

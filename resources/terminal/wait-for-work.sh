@@ -1,0 +1,94 @@
+#!/bin/sh
+# Waits beside a program in a terminal until work waits for its agent, then wakes the program: Claude through the exit
+# of its background hook, Codex by queueing the line for its conversation. One waiter lives for each chat.
+# Usage: wait-for-work.sh <claude|codex> <chat folder>
+set -u
+
+main() {
+    local program folder program_pid origin answer status delay
+    program=$1
+    folder=$2
+    program_pid=$PPID
+    origin=$(read_origin) || exit 0
+    take_lock "$folder" || exit 0
+    trap 'release_lock "$folder"' EXIT
+    answer="$folder/wake.answer"
+    delay=2
+    while program_lives "$program_pid"; do
+        status=$(ask_wake "$origin" "$answer")
+        case "$status" in
+            200) wake_program "$program" "$folder" "$answer"; delay=2 ;;
+            204) delay=2 ;;
+            401|403|404) exit 0 ;;
+            *) delay=$(longer_delay "$delay") ;;
+        esac
+        sleep "$delay"
+    done
+}
+
+read_origin() {
+    local file
+    file=${JOURNAL_ORIGIN_FILE:-}
+    [ -s "$file" ] || return 1
+    head -n 1 "$file"
+}
+
+# A lock folder holds the waiter's process id; a lock whose waiter is gone is taken over.
+take_lock() {
+    local lock holder
+    lock="$1/wake.lock"
+    if mkdir "$lock" 2> /dev/null; then
+        printf '%s\n' "$$" > "$lock/pid"
+        return 0
+    fi
+    holder=$(cat "$lock/pid" 2> /dev/null)
+    [ -n "$holder" ] && kill -0 "$holder" 2> /dev/null && return 1
+    rm -rf "$lock"
+    mkdir "$lock" 2> /dev/null || return 1
+    printf '%s\n' "$$" > "$lock/pid"
+}
+
+release_lock() {
+    rm -rf "$1/wake.lock" "$1/wake.answer"
+}
+
+program_lives() {
+    kill -0 "$1" 2> /dev/null
+}
+
+# The bearer reaches curl on its standard input, so no process listing shows it; -q skips every .curlrc.
+ask_wake() {
+    printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent \
+        --max-time 30 --connect-timeout 10 --max-redirs 0 --request POST \
+        --output "$2" --write-out '%{http_code}' "$1/hooks/journal/terminal-wake" || printf '000'
+}
+
+wake_program() {
+    case "$1" in
+        claude) wake_claude "$3" ;;
+        codex) wake_codex "$2" "$3" ;;
+    esac
+}
+
+# Claude starts a turn with what a background hook writes to its error output when the hook ends with 2.
+wake_claude() {
+    cat "$1" >&2
+    exit 2
+}
+
+# Codex takes a queued line as a turn of its own once it is idle and its prompt is empty.
+wake_codex() {
+    local thread
+    thread=$(cat "$1/session" 2> /dev/null)
+    [ -n "$thread" ] || return 0
+    env CODEX_HOME="$1" codex queue --thread "$thread" --message "$(cat "$2")" > /dev/null 2>&1 || return 0
+}
+
+longer_delay() {
+    local next
+    next=$(( $1 * 2 ))
+    [ "$next" -gt 30 ] && next=30
+    printf '%s\n' "$next"
+}
+
+main "$@"

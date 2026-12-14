@@ -7,6 +7,11 @@
                         "type": "command",
                         "command": "sh __HOOK__ claude SessionStart",
                         "timeout": 600
+                    },
+                    {
+                        "type": "command",
+                        "command": "sh __WAKE__ claude \"$CLAUDE_CONFIG_DIR\"",
+                        "asyncRewake": true
                     }
                 ]
             }
@@ -18,6 +23,11 @@
                         "type": "command",
                         "command": "sh __HOOK__ claude UserPromptSubmit",
                         "timeout": 600
+                    },
+                    {
+                        "type": "command",
+                        "command": "sh __WAKE__ claude \"$CLAUDE_CONFIG_DIR\"",
+                        "asyncRewake": true
                     }
                 ]
             }
@@ -51,6 +61,11 @@
                         "type": "command",
                         "command": "sh __HOOK__ claude Stop",
                         "timeout": 600
+                    },
+                    {
+                        "type": "command",
+                        "command": "sh __WAKE__ claude \"$CLAUDE_CONFIG_DIR\"",
+                        "asyncRewake": true
                     }
                 ]
             }

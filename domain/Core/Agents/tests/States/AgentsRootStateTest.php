@@ -13,8 +13,11 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
+use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use PhpOption\None;
@@ -51,6 +54,29 @@ final class AgentsRootStateTest extends EngineTestCase
         $reply = $this->toolRequestOf($actorId);
 
         $this->assertSame(HookDecision::Neutral, $reply->decision);
+    }
+
+    public function test_held_work_wakes_the_program_once_and_comes_at_its_next_tool(): void
+    {
+        $actorId = $this->agentActor()->getKey();
+        $notice = HoldAgentNoticeData::from(['source' => 'message:7', 'text' => 'Message 7 waits for you.']);
+
+        $this->assertSame('', $this->wakeOf($actorId)->context);
+
+        $this->dispatch(new HoldAgentNoticeCommand($actorId, $notice));
+
+        $this->assertSame(__('agents.states.root.wake'), $this->wakeOf($actorId)->context);
+        $this->assertSame('', $this->wakeOf($actorId)->context);
+        $this->assertStringContainsString($notice->text, $this->toolRequestOf($actorId)->context);
+        $this->assertSame('', $this->wakeOf($actorId)->context);
+    }
+
+    /**
+     * The answer to the waiter beside the actor's program asking whether work waits.
+     */
+    private function wakeOf(string $actorId): HookResponse
+    {
+        return $this->dispatch(new ListenHookCommand($actorId, HookCall::ofHookType(HookType::WakeRequested)));
     }
 
     /**

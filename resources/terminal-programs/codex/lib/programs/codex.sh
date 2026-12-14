@@ -27,5 +27,7 @@ launch_program() {
     # The bundle supplies the hooks and the chat directory is the project root for config discovery.
     set -- codex --no-daemon --dangerously-bypass-hook-trust --cd "$config" \
         --add-dir "$JOURNAL_PROJECT_ROOT" --model "$model" --config "model_reasoning_effort=\"$effort\"" "$@"
-    exec env PATH="$JOURNAL_BUNDLE/bin:$PATH" CODEX_HOME="$config" "$@"
+    # The waiter beside the program queues a line for its conversation when work waits; it ends with the program.
+    sh "$JOURNAL_BUNDLE/wait-for-work.sh" codex "$config" > /dev/null 2>&1 &
+    exec env PATH="$JOURNAL_BUNDLE/bin:$PATH" CODEX_HOME="$config" JOURNAL_SESSION_FILE="$config/session" "$@"
 }

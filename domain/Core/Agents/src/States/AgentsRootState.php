@@ -43,6 +43,11 @@ final class AgentsRootState extends ActorState
     public array $heldNotices = [];
 
     /**
+     * Whether the line for the work held now went out, so it goes out once.
+     */
+    public bool $isHeldWorkAnnounced = false;
+
+    /**
      * The digest of the journal's text last sent to an agent that runs in a place of its own.
      */
     public string $sentTextDigest = '';
@@ -119,6 +124,26 @@ final class AgentsRootState extends ActorState
         return $this->stopReplies();
     }
 
+    /**
+     * One line that starts a turn of the program in a terminal while work is held for it, once for the work held now.
+     *
+     * @param  HookCall  $call
+     * @return iterable<ContextLine>
+     */
+    #[Hook(HookType::WakeRequested)]
+    public function onWakeRequested(HookCall $call): iterable
+    {
+        $isWakeDue = $this->heldNotices !== [] && ! $this->isHeldWorkAnnounced;
+
+        if (! $isWakeDue) {
+            return;
+        }
+
+        $this->isHeldWorkAnnounced = true;
+
+        yield new ContextLine(__('agents.states.root.wake'));
+    }
+
     // ----------[ Events ]----------
 
     /**
@@ -133,6 +158,8 @@ final class AgentsRootState extends ActorState
 
         if ($isForActor) {
             $this->heldNotices[$event->source] = $event->text;
+
+            $this->isHeldWorkAnnounced = false;
         }
 
         return [];
@@ -192,6 +219,7 @@ final class AgentsRootState extends ActorState
         $lines = array_map(self::contextLineOf(...), $texts);
 
         $this->heldNotices = [];
+        $this->isHeldWorkAnnounced = false;
 
         return $lines;
     }

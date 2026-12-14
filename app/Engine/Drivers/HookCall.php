@@ -40,6 +40,11 @@ final readonly class HookCall
     private const string TOOL_RESPONSE = 'tool_response';
 
     /**
+     * The tool name of a hook call about no tool, as a program's payload gives it.
+     */
+    private const string NO_TOOL = '';
+
+    /**
      * @param  string  $event
      * @param  string  $toolName
      * @param  Option<ShellCall>  $shellCall
@@ -57,6 +62,21 @@ final readonly class HookCall
         public Option $toolSummary,
         public array $targetFiles = [],
     ) {}
+
+    /**
+     * A call of the hook type about no tool, the way a program sends a session start.
+     */
+    public static function ofHookType(HookType $hookType): self
+    {
+        return new self(
+            $hookType->value,
+            self::NO_TOOL,
+            None::create(),
+            [],
+            ToolType::Other,
+            None::create(),
+        );
+    }
 
     /**
      * Whether the call reports this moment; false for an event the journal does not know.

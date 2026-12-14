@@ -22,6 +22,7 @@ main() {
     start_file_scan "$hook_type" "$folder/payload"
     add_context_usage "$folder/payload"
     add_reported_window "$folder/payload"
+    keep_session "$folder/payload"
     status=$(relay_hook "$origin" "$protocol" "$folder" "$limit") || explain_curl_exit "$?" "$failure"
     verify_status "$status" "$failure"
     code=$(read_exit_code "$folder/reply") || fail "the journal's reply was unreadable" "$failure"
@@ -76,6 +77,15 @@ add_reported_window() {
         '. + ($reported[0] | {journal_context_percent: .percent, journal_context_window: .window}
             | with_entries(select(.value != null)))' "$1" > "$1.windowed" \
         && mv "$1.windowed" "$1"
+}
+
+# A program that is woken by queueing a line for its conversation, such as Codex, keeps its conversation's id in a file.
+keep_session() {
+    local session
+    [ -n "${JOURNAL_SESSION_FILE:-}" ] || return 0
+    session=$(jq -r '.session_id // empty' "$1" 2> /dev/null) || return 0
+    [ -n "$session" ] || return 0
+    printf '%s\n' "$session" > "$JOURNAL_SESSION_FILE"
 }
 
 # After a tool finishes, the working folder is scanned for the files that changed, detached so the hook never waits.
