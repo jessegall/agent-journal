@@ -172,9 +172,9 @@ final class ProjectShowPageTest extends EngineTestCase
         $project = $this->readyProject();
         $docker = $this->agentsDocker();
         $copy = $this->readyCopy($project, $docker);
-        $digest = StorageContentsData::fromPrinted('new 12 notes.txt')->digest();
+        $digest = StorageContentsData::fromPrinted("new 12 notes.txt\nfingerprint of-the-notes")->fingerprint;
 
-        $docker->output = 'new 12 notes.txt';
+        $docker->output = "new 12 notes.txt\nfingerprint of-the-notes";
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.0.lines', fn (Collection $lines): bool => $lines->contains(static fn (array $line): bool => $line['text'] === $copy->label()
@@ -196,9 +196,9 @@ final class ProjectShowPageTest extends EngineTestCase
         $project = $this->readyProject();
         $docker = $this->agentsDocker();
         $copy = $this->readyCopy($project, $docker);
-        $digest = StorageContentsData::fromPrinted('new 12 notes.txt')->digest();
+        $digest = StorageContentsData::fromPrinted("new 12 notes.txt\nfingerprint of-the-notes")->fingerprint;
 
-        $docker->output = 'new 12 notes.txt';
+        $docker->output = "new 12 notes.txt\nfingerprint of-the-notes";
 
         $ofCopy = ReaderActionAddress::of(DeleteProjectStorageCommand::class, $project->id, [
             'storage' => $copy->id,
@@ -212,7 +212,7 @@ final class ProjectShowPageTest extends EngineTestCase
             'folder' => '',
         ]));
 
-        $agreed = StorageContentsData::combined([])->digest();
+        $agreed = StorageContentsData::combined([])->fingerprint;
         $ofProject = ReaderActionAddress::of(DeleteProjectCommand::class, $empty->id, ['agreedDigest' => $agreed]);
 
         $this->from("/projects/{$empty->id}")->post($ofProject)->assertRedirect('/projects');

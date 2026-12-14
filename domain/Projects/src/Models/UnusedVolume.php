@@ -40,6 +40,7 @@ use PhpOption\Option;
  * @property Option<VolumeInspectionData> $inspection
  * @property Option<string> $scratch_volume_id
  * @property Option<string> $agent_name
+ * @property-read ScratchVolume|null $scratchVolume
  * @property-read ProjectStorage|null $storage
  *
  * @method static \App\Engine\Domains\ModelQuery<static> byName()

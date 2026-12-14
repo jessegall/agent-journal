@@ -49,7 +49,7 @@ final class DeleteProjectVolume extends StorageJob
         $source = self::container(FolderSourceResolver::class)->sourceOf($storage);
         $contents = self::container(CheckoutGitRunner::class)->contentsOf($source);
 
-        $contents->assertAgreed($agreed->digest());
+        $contents->assertAgreed($agreed->fingerprint);
 
         foreach ($storage->volume as $volume) {
             self::container(DockerService::class)->removeVolume(VolumeRemoval::from(['volume' => $volume]));

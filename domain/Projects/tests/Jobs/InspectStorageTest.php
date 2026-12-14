@@ -6,9 +6,7 @@ namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Projects\Dtos\CreateProjectStorage;
 use Domain\Projects\Enums\ProjectStorageStatus;
-use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Jobs\InspectStorage;
 use Domain\Projects\Jobs\ReadFolderAccess;
@@ -103,7 +101,7 @@ final class InspectStorageTest extends EngineTestCase
 
         $docker = $this->agentsDocker();
         $project = $this->projectIn('/projects/atlas');
-        $volume = $project->createStorage(CreateProjectStorage::of(StorageType::Volume, 'journal-atlas'));
+        $volume = $this->volumeStorage($project, 'journal-atlas');
 
         $this->assertSame(ProjectStorageStatus::Missing, $this->statusOfVolume($project));
 

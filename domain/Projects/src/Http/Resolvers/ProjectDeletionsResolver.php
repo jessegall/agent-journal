@@ -113,7 +113,7 @@ final readonly class ProjectDeletionsResolver implements PageResolver
 
         $values = [
             'storage' => $storage->id,
-            'agreedDigest' => $contents->digest(),
+            'agreedDigest' => $contents->fingerprint,
             'notice' => __('projects.storage_delete_dialog.deleting'),
         ];
 
@@ -163,7 +163,7 @@ final readonly class ProjectDeletionsResolver implements PageResolver
         ]);
 
         $values = [
-            'agreedDigest' => StorageContentsData::combined(array_values($contents))->digest(),
+            'agreedDigest' => StorageContentsData::combined(array_values($contents))->fingerprint,
             'notice' => __('projects.actions.deleted'),
         ];
 
@@ -270,7 +270,7 @@ final readonly class ProjectDeletionsResolver implements PageResolver
     {
         return match ($entry->type) {
             StorageEntryType::New, StorageEntryType::Ignored => Number::fileSize($entry->amount),
-            StorageEntryType::SideBranch => trans_choice('projects.storage_delete_dialog.commits', $entry->amount),
+            StorageEntryType::BranchCommits, StorageEntryType::SideBranch => trans_choice('projects.storage_delete_dialog.commits', $entry->amount),
             default => '',
         };
     }
@@ -285,6 +285,7 @@ final readonly class ProjectDeletionsResolver implements PageResolver
             StorageEntryType::Changed => __('projects.storage_delete_dialog.changed'),
             StorageEntryType::New => __('projects.storage_delete_dialog.new'),
             StorageEntryType::Ignored => __('projects.storage_delete_dialog.ignored'),
+            StorageEntryType::BranchCommits => __('projects.storage_delete_dialog.branch_commits'),
             StorageEntryType::SideBranch => __('projects.storage_delete_dialog.side'),
             StorageEntryType::Stash => __('projects.storage_delete_dialog.stash'),
             StorageEntryType::ReflogCommit => __('projects.storage_delete_dialog.reflog'),

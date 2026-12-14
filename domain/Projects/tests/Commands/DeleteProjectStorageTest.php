@@ -25,7 +25,7 @@ final class DeleteProjectStorageTest extends EngineTestCase
 {
     use SeedsStorage;
 
-    private const string CONTENTS = "new 12 notes.txt\nstash 0 stash@{0} WIP on main";
+    private const string CONTENTS = "new 12 notes.txt\nstash 0 stash@{0} WIP on main\nfingerprint of-the-notes";
 
     public function test_a_copy_is_deleted_with_exactly_the_contents_its_owner_saw(): void
     {
@@ -44,7 +44,7 @@ final class DeleteProjectStorageTest extends EngineTestCase
         $stored = Project::query()->findOrFail($project->id)->getOperation($operation->id);
 
         $this->assertSame(StorageOperationType::Delete, $stored->type);
-        $this->assertSame($seen->digest(), $stored->agreed_files->get()->digest());
+        $this->assertSame($seen->fingerprint, $stored->agreed_files->get()->fingerprint);
         $this->assertSame(ProjectStorageStatus::Deleting, $copy->fresh()->status);
         Bus::assertDispatched(DeleteProjectVolume::class);
     }
@@ -58,7 +58,7 @@ final class DeleteProjectStorageTest extends EngineTestCase
         $copy = $this->readyCopy($project, $docker);
         $seen = StorageContentsData::fromPrinted(self::CONTENTS);
 
-        $docker->output = self::CONTENTS."\nnew 40 later.txt";
+        $docker->output = "new 12 notes.txt\nnew 40 later.txt\nfingerprint of-more";
 
         $this->expectExceptionObject(ProjectRefused::filesChangedSinceLooked());
 
@@ -78,7 +78,7 @@ final class DeleteProjectStorageTest extends EngineTestCase
 
         $this->expectExceptionObject(ProjectRefused::storageNotDeletable());
 
-        $this->dispatch(new DeleteProjectStorageCommand($project->id, $folder->id, $this->agreedTo(StorageContentsData::fromPrinted(''))));
+        $this->dispatch(new DeleteProjectStorageCommand($project->id, $folder->id, $this->agreedTo(StorageContentsData::fromPrinted('fingerprint of-nothing'))));
     }
 
     public function test_a_copy_a_newer_version_made_is_never_deleted_and_says_to_update(): void
@@ -92,7 +92,7 @@ final class DeleteProjectStorageTest extends EngineTestCase
 
         $this->expectExceptionObject(StorageFormatRefused::newer());
 
-        $this->dispatch(new DeleteProjectStorageCommand($project->id, $copy->id, $this->agreedTo(StorageContentsData::fromPrinted(''))));
+        $this->dispatch(new DeleteProjectStorageCommand($project->id, $copy->id, $this->agreedTo(StorageContentsData::fromPrinted('fingerprint of-nothing'))));
     }
 
     /**
@@ -100,6 +100,6 @@ final class DeleteProjectStorageTest extends EngineTestCase
      */
     private function agreedTo(StorageContentsData $contents): DeleteProjectStorageData
     {
-        return DeleteProjectStorageData::from(['agreedDigest' => $contents->digest()]);
+        return DeleteProjectStorageData::from(['agreedDigest' => $contents->fingerprint]);
     }
 }

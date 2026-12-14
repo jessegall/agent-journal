@@ -12,8 +12,6 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Projects\Dtos\CreateProjectStorage;
-use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Jobs\InspectInstallationStorage;
 use Domain\Projects\Models\UnusedVolume;
@@ -37,9 +35,9 @@ final class InspectInstallationStorageTest extends EngineTestCase
 
         $docker = $this->agentsDocker();
         $project = $this->projectIn('/projects/atlas');
-        $known = $project->createStorage(CreateProjectStorage::of(StorageType::Volume, 'journal-known'));
+        $known = $this->volumeStorage($project, 'journal-known');
 
-        $project->createStorage(CreateProjectStorage::of(StorageType::Volume, 'journal-changed'));
+        $this->volumeStorage($project, 'journal-changed');
 
         $docker->volumes = [
             $this->volumeOfInstallation('journal-known', [

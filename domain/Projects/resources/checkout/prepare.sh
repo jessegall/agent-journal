@@ -1,8 +1,11 @@
 #!/bin/sh
 # Reads the commit and branch of SOURCE (MODE read), makes a separate copy of it in COPY on a branch named from BRANCH (MODE
-# copy), prints "changed <path>" per changed file of SOURCE (MODE status), or prints what would be lost with SOURCE (MODE
-# contents). Exits 3 for no Git, 4 for no commit.
+# copy), prints "changed <path>" per changed file of SOURCE (MODE status), or prints what would be lost with SOURCE and its
+# fingerprint (MODE contents). Exits 3 for no Git, 4 for no commit.
 set -eu
+
+# The ref that marks the commit a separate copy was made at.
+COPY_START=refs/journal/start
 
 main() {
     local folder
@@ -13,6 +16,7 @@ main() {
             ;;
         contents)
             print_contents "$SOURCE"
+            echo "fingerprint $(print_identity "$SOURCE" | sha256sum | cut -d ' ' -f 1)"
             return 0
             ;;
         copy)
@@ -37,6 +41,7 @@ make_copy() {
         git clone --quiet --no-hardlinks "$SOURCE" "$COPY"
         git -C "$COPY" remote remove origin
         git -C "$COPY" checkout --quiet -b "$(free_branch)"
+        git -C "$COPY" update-ref "$COPY_START" HEAD
     fi
     chown -R "$AGENT_OWNER" "$COPY"
 }
@@ -54,19 +59,28 @@ free_branch() {
 # One line per changed, staged or new file of the folder, taking no lock; nothing for a folder without Git.
 print_changes() {
     local line
-    git --no-optional-locks -C "$1" status --porcelain 2>/dev/null | while IFS= read -r line; do
+    print_status "$1" 2>/dev/null | while IFS= read -r line; do
         echo "changed ${line#???}"
     done
 }
 
+# The status of Git, one path per line as it is written on disk, a renamed file as a new one and a deleted one.
+print_status() {
+    local folder=$1
+    shift
+    git --no-optional-locks -C "$folder" status --porcelain -z --no-renames "$@" | tr '\0' '\n'
+}
+
 # Every file, commit and stash that is only in the folder, one per line: staged, changed, new and ignored files, the
-# commits of other branches, the stash, and commits only the reflog still lists. Every file is new in a folder without Git.
+# commits of this and other branches, the stash, and commits only the reflog still lists. Every file is new in a folder
+# without Git.
 print_contents() {
     if ! git -C "$1" rev-parse --git-dir > /dev/null 2>&1; then
         (cd "$1" && find . -type f | sort | while IFS= read -r path; do print_file new "${path#./}"; done)
         return 0
     fi
     print_file_states "$1"
+    print_branch_commits "$1"
     print_side_branches "$1"
     git -C "$1" stash list --format='stash 0 %gd %s'
     print_reflog_commits "$1"
@@ -75,7 +89,7 @@ print_contents() {
 # A staged, changed, new or ignored file, from its two letters of git status.
 print_file_states() {
     local line state path
-    git --no-optional-locks -C "$1" status --porcelain --untracked-files=all --ignored=matching | while IFS= read -r line; do
+    print_status "$1" --untracked-files=all --ignored=matching | while IFS= read -r line; do
         state=${line%"${line#??}"}
         path=${line#???}
         case "$state" in
@@ -104,6 +118,13 @@ print_file() {
     echo "$1 $(stat -c %s "$2") $2"
 }
 
+# The current branch with the number of its commits no remote has; in a separate copy, those made since it was made.
+print_branch_commits() {
+    local count
+    count=$(git -C "$1" rev-list --count HEAD --not --remotes --glob='refs/journal/*' 2>/dev/null || echo 0)
+    [ "$count" = 0 ] || echo "commits $count $(git -C "$1" branch --show-current)"
+}
+
 # Each other branch with the number of its commits the current one does not have.
 print_side_branches() {
     local branch count
@@ -119,6 +140,37 @@ print_reflog_commits() {
     git -C "$1" rev-list --reflog --not --all 2>/dev/null | while IFS= read -r commit; do
         echo "reflog 0 $(git -C "$1" log -1 --format='%h %s' "$commit")"
     done
+}
+
+# All that makes the folder what it is, for its fingerprint: the refs, the stash, the commits only the reflog lists and
+# the staged files by what they hold, and every other file by its mode and content.
+print_identity() {
+    if git -C "$1" rev-parse --git-dir > /dev/null 2>&1; then
+        git -C "$1" for-each-ref
+        git -C "$1" rev-parse --verify --quiet HEAD || true
+        git -C "$1" stash list --format=%H
+        git -C "$1" rev-list --reflog --not --all 2>/dev/null || true
+        git -C "$1" ls-files --stage
+        (cd "$1" && git ls-files -z --modified --others | print_file_identities)
+    else
+        (cd "$1" && find . ! -type d -print0 | print_file_identities)
+    fi
+}
+
+# The mode, the content and for a link the target of each file whose path is given, ended by a zero byte; a path that
+# ends in a slash is a repository of its own, whose files are read too.
+print_file_identities() {
+    local path list
+    list=$(mktemp)
+    tr '\0' '\n' | sort -u | while IFS= read -r path; do
+        case "$path" in
+            */) find "$path" ! -type d -print0 | tr '\0' '\n' | sort ;;
+            *) printf '%s\n' "$path" ;;
+        esac
+    done | tr '\n' '\0' > "$list"
+    xargs -0 -r stat -c '%f %N' < "$list" 2>/dev/null || true
+    xargs -0 -r sha256sum < "$list" 2>/dev/null || true
+    rm -f "$list"
 }
 
 # The commit and branch of the folder; both empty for a folder without Git or without a commit.

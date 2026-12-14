@@ -23,9 +23,11 @@ use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\RequestFolderAccessData;
 use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Data\UpdateStorageOperationData;
+use Domain\Projects\Dtos\CreateProjectStorage;
 use Domain\Projects\Enums\BackupDisk;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
+use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Jobs\InspectStorage;
@@ -65,6 +67,14 @@ trait SeedsStorage
         $this->dispatch(new RequestFolderAccessCommand($project->id, RequestFolderAccessData::from(['folder' => $folder])));
 
         return $project->allStorages()->sole();
+    }
+
+    /**
+     * A volume of the project with the name, not checked yet.
+     */
+    private function volumeStorage(Project $project, string $name): ProjectStorage
+    {
+        return ProjectStorage::create($project, CreateProjectStorage::of(StorageType::Volume, $name));
     }
 
     /**

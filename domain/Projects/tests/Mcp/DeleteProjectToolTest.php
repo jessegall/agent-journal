@@ -37,7 +37,7 @@ final class DeleteProjectToolTest extends EngineTestCase
 
         $this->readyCopy($project, $docker);
 
-        $docker->output = 'new 12 notes.txt';
+        $docker->output = "new 12 notes.txt\nfingerprint of-the-notes";
 
         JournalServer::tool(DeleteProjectTool::class, ['project' => $project->id])
             ->assertHasErrors([ProjectRefused::lossNeedsUser()->getMessage()]);

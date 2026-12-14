@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Drivers\SeenDocker;
 
 #[Tests(DeleteProjectVolume::class)]
@@ -35,7 +36,9 @@ final class DeleteProjectVolumeTest extends EngineTestCase
 {
     use SeedsStorage;
 
-    private const string CONTENTS = 'new 12 notes.txt';
+    private const string SPACED_NAME = 'my notes.txt';
+
+    private const string CONTENTS = "new 12 notes.txt\nfingerprint of-the-notes";
 
     public function test_the_volume_and_its_storage_go_once_the_contents_are_the_agreed_ones(): void
     {
@@ -83,7 +86,7 @@ final class DeleteProjectVolumeTest extends EngineTestCase
         $copy = $this->readyCopy($project, $docker);
         $operation = $this->agreedDelete($project, $copy, $docker);
 
-        $docker->output = self::CONTENTS."\nchanged 0 notes.txt";
+        $docker->output = "new 12 notes.txt\nfingerprint of-other-notes";
 
         $this->runJob($project, $operation);
 
@@ -122,23 +125,18 @@ final class DeleteProjectVolumeTest extends EngineTestCase
 
     public function test_the_script_names_what_only_the_folder_holds(): void
     {
-        $folder = sys_get_temp_dir().'/contents-'.Str::random(8);
-        $git = 'git -c user.name=t -c user.email=t@t';
+        $folder = $this->repository();
 
-        File::ensureDirectoryExists($folder);
-
-        Process::path($folder)->run("git init -q -b main && {$git} commit -q --allow-empty -m start")->throw();
-        Process::path($folder)->run("git checkout -q -b side && {$git} commit -q --allow-empty -m idea && git checkout -q main")->throw();
-        Process::path($folder)->run("echo a > kept.txt && git add kept.txt && {$git} commit -q -m kept && echo b > kept.txt && {$git} stash -q")->throw();
-        Process::path($folder)->run("{$git} commit -q --allow-empty -m lost && git reset -q --hard HEAD~1")->throw();
+        $this->inFolder($folder, 'git checkout -q -b side && git commit -q --allow-empty -m idea && git checkout -q main');
+        $this->inFolder($folder, 'echo a > kept.txt && git add kept.txt && git commit -q -m kept && echo b > kept.txt && git stash -q');
+        $this->inFolder($folder, 'git commit -q --allow-empty -m lost && git reset -q --hard HEAD~1');
 
         File::put("{$folder}/.gitignore", "build/\n");
         File::ensureDirectoryExists("{$folder}/build");
         File::put("{$folder}/build/out.txt", 'abc');
+        File::put($folder.'/'.self::SPACED_NAME, 'four');
 
-        $script = base_path('domain/Projects/resources/checkout/prepare.sh');
-        $printed = Process::env(['MODE' => 'contents', 'SOURCE' => $folder])->run(['sh', $script])->throw()->output();
-        $entries = StorageContentsData::fromPrinted($printed)->entries;
+        $entries = $this->contentsOf($folder)->entries;
 
         $facts = array_map(static fn (StorageEntryData $entry): array => [
             $entry->type,
@@ -147,12 +145,114 @@ final class DeleteProjectVolumeTest extends EngineTestCase
         ], $entries);
 
         $this->assertSame([StorageEntryType::New, '.gitignore', 7], $facts[0]);
-        $this->assertSame([StorageEntryType::Ignored, 'build/out.txt', 3], $facts[1]);
-        $this->assertSame([StorageEntryType::SideBranch, 'side', 1], $facts[2]);
-        $this->assertSame(StorageEntryType::Stash, $entries[3]->type);
-        $this->assertStringStartsWith('stash@{0}', $entries[3]->name);
-        $this->assertSame(StorageEntryType::ReflogCommit, $entries[4]->type);
-        $this->assertStringEndsWith('lost', $entries[4]->name);
+        $this->assertSame([StorageEntryType::New, self::SPACED_NAME, 4], $facts[1]);
+        $this->assertSame([StorageEntryType::Ignored, 'build/out.txt', 3], $facts[2]);
+        $this->assertSame([StorageEntryType::BranchCommits, 'main', 2], $facts[3]);
+        $this->assertSame([StorageEntryType::SideBranch, 'side', 1], $facts[4]);
+        $this->assertSame(StorageEntryType::Stash, $entries[5]->type);
+        $this->assertStringStartsWith('stash@{0}', $entries[5]->name);
+        $this->assertSame(StorageEntryType::ReflogCommit, $entries[6]->type);
+        $this->assertStringEndsWith('lost', $entries[6]->name);
+    }
+
+    public function test_a_separate_copy_names_only_the_commits_made_in_it(): void
+    {
+        $folder = $this->repository();
+        $copy = "{$folder}-copy";
+
+        $this->inFolder($folder, 'git commit -q --allow-empty -m second');
+        $this->script(['MODE' => 'copy', 'SOURCE' => $folder, 'COPY' => $copy, 'BRANCH' => 'work', 'AGENT_OWNER' => (string) getmyuid()]);
+
+        $this->assertSame([], $this->contentsOf($copy)->entries);
+
+        $this->inFolder($copy, 'git commit -q --allow-empty -m made-here');
+
+        $made = $this->contentsOf($copy)->entries;
+
+        $this->assertCount(1, $made);
+        $this->assertSame([StorageEntryType::BranchCommits, 'work', 1], [$made[0]->type, $made[0]->name, $made[0]->amount]);
+    }
+
+    #[DataProvider('changesAfterLooking')]
+    public function test_the_fingerprint_changes_with_what_the_list_does_not_show(string $change): void
+    {
+        $folder = $this->repository();
+
+        $this->inFolder($folder, 'echo one > kept.txt && git add kept.txt && git commit -q -m kept && echo two > kept.txt');
+        $this->inFolder($folder, 'echo abc > new.txt && echo build > .gitignore && mkdir build && echo abc > build/out.txt');
+        $this->inFolder($folder, 'git checkout -q -b side && git commit -q --allow-empty -m idea && git checkout -q main');
+
+        $seen = $this->contentsOf($folder);
+
+        $this->assertSame($seen->fingerprint, $this->contentsOf($folder)->fingerprint);
+
+        $this->inFolder($folder, $change);
+
+        $now = $this->contentsOf($folder);
+
+        $this->assertEquals($seen->entries, $now->entries);
+        $this->assertNotSame($seen->fingerprint, $now->fingerprint);
+    }
+
+    /**
+     * Changes that leave every line of the list as it was.
+     *
+     * @return array<string, array{string}>
+     */
+    public static function changesAfterLooking(): array
+    {
+        return [
+            'a changed file edited once more' => ['echo six > kept.txt'],
+            'a new file of the same length with other content' => ['echo xyz > new.txt'],
+            'an ignored file of the same length with other content' => ['echo xyz > build/out.txt'],
+            'a new file that became a program' => ['chmod +x new.txt'],
+            'another branch with as many other commits' => [
+                'git branch -f side main && git checkout -q side 2>/dev/null; git stash -q; git checkout -q side; git commit -q --allow-empty -m other; git checkout -q main; git stash pop -q; git reflog expire --expire=now --all; git gc -q --prune=now',
+            ],
+        ];
+    }
+
+    /**
+     * A repository with one commit on main.
+     */
+    private function repository(): string
+    {
+        $folder = sys_get_temp_dir().'/contents-'.Str::random(8);
+
+        File::ensureDirectoryExists($folder);
+
+        $this->inFolder($folder, 'git init -q -b main && git commit -q --allow-empty -m start');
+
+        return $folder;
+    }
+
+    /**
+     * Runs the line in the folder as a Git user.
+     */
+    private function inFolder(string $folder, string $line): void
+    {
+        $names = ['GIT_AUTHOR_NAME' => 't', 'GIT_AUTHOR_EMAIL' => 't@t', 'GIT_COMMITTER_NAME' => 't', 'GIT_COMMITTER_EMAIL' => 't@t'];
+
+        Process::path($folder)->env($names)->run($line)->throw();
+    }
+
+    /**
+     * What the script says the folder holds.
+     */
+    private function contentsOf(string $folder): StorageContentsData
+    {
+        return StorageContentsData::fromPrinted($this->script(['MODE' => 'contents', 'SOURCE' => $folder]));
+    }
+
+    /**
+     * What the script prints with these values.
+     *
+     * @param  array<string, string>  $values
+     * @return string
+     */
+    private function script(array $values): string
+    {
+        return Process::env($values)->run(['sh', base_path('domain/Projects/resources/checkout/prepare.sh')])->throw()->output();
     }
 
     /**
@@ -164,7 +264,7 @@ final class DeleteProjectVolumeTest extends EngineTestCase
 
         Bus::fake([DeleteProjectVolume::class]);
 
-        $data = DeleteProjectStorageData::from(['agreedDigest' => StorageContentsData::fromPrinted(self::CONTENTS)->digest()]);
+        $data = DeleteProjectStorageData::from(['agreedDigest' => StorageContentsData::fromPrinted(self::CONTENTS)->fingerprint]);
 
         return $this->dispatch(new DeleteProjectStorageCommand($project->id, $copy->id, $data));
     }

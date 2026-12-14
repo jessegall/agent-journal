@@ -6,6 +6,7 @@ namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Illuminate\Support\Str;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -16,24 +17,40 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class StorageContentsData extends JournalData
 {
     /**
+     * What the line with the fingerprint starts with.
+     */
+    private const string FINGERPRINT = 'fingerprint ';
+
+    /**
      * @param  list<StorageEntryData>  $entries
+     * @param  string  $fingerprint
      */
     public function __construct(
         #[DataCollectionOf(StorageEntryData::class)]
         public readonly array $entries,
+        public readonly string $fingerprint,
     ) {}
 
     /**
-     * The contents the checkout script printed, one entry per line.
+     * The contents the checkout script printed: one entry per line, and the fingerprint of all of it on the last one.
+     *
+     * @param  string  $printed
+     * @return self
+     *
+     * @throws ProjectRefused when the script printed no fingerprint
      */
     public static function fromPrinted(string $printed): self
     {
         $text = trim($printed);
         $lines = explode("\n", $text);
-        $filledLines = array_filter($lines);
-        $entries = array_values($filledLines);
+        $entries = array_slice($lines, 0, -1);
+        $last = $lines[count($lines) - 1];
 
-        return self::from(['entries' => $entries]);
+        if (! str_starts_with($last, self::FINGERPRINT)) {
+            throw ProjectRefused::changesUnread();
+        }
+
+        return self::from(['entries' => $entries, 'fingerprint' => Str::after($last, self::FINGERPRINT)]);
     }
 
     /**
@@ -44,18 +61,21 @@ final class StorageContentsData extends JournalData
      */
     public static function combined(array $contents): self
     {
-        $entryLists = array_map(static fn (self $storage): array => $storage->entries, $contents);
+        $entryLists = array_column($contents, 'entries');
         $entries = array_merge(...$entryLists);
 
-        return self::from(['entries' => $entries]);
+        $fingerprintList = array_column($contents, 'fingerprint');
+        $fingerprints = implode(' ', $fingerprintList);
+
+        return self::from(['entries' => $entries, 'fingerprint' => hash('sha256', $fingerprints)]);
     }
 
     /**
-     * A short fingerprint of the contents, the same for the same entries.
+     * Whether the folder still holds exactly what its owner agreed to lose.
      */
-    public function digest(): string
+    public function isAgreed(string $agreedFingerprint): bool
     {
-        return hash('sha256', $this->toJson());
+        return $this->fingerprint === $agreedFingerprint;
     }
 
     /**
@@ -63,9 +83,7 @@ final class StorageContentsData extends JournalData
      */
     public function assertAgreed(string $agreedDigest): void
     {
-        $isAgreed = $this->digest() === $agreedDigest;
-
-        if (! $isAgreed) {
+        if (! $this->isAgreed($agreedDigest)) {
             throw ProjectRefused::filesChangedSinceLooked();
         }
     }

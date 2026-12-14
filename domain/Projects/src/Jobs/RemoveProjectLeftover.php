@@ -6,13 +6,15 @@ namespace Domain\Projects\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Docker\Data\VolumeInspectionData;
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dtos\VolumeRemoval;
 use App\Engine\Docker\UnchangedVolumeRemover;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Shell\ProcessReader;
 use Domain\Projects\Commands\CleanProjectLeftover\CleanProjectLeftoverCommand;
+use Domain\Projects\Data\LeftoverVolumeData;
 use Domain\Projects\Models\ProjectLeftover;
+use Domain\Projects\Support\CheckoutGitRunner;
 use Domain\Projects\Support\FolderAccessGateway;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -55,7 +57,8 @@ final class RemoveProjectLeftover implements BusMessage, ShouldBeUnique, ShouldQ
 
     /**
      * Whether the leftovers are gone after this run: none while an agent still works in a volume, else the volumes are
-     * deleted and the folder access is asked to go.
+     * deleted and the folder access is asked to go. A volume that holds something else than its owner agreed to lose is
+     * left, and shows in Unused files.
      */
     private static function cleanUp(ProjectLeftover $leftover): bool
     {
@@ -64,7 +67,7 @@ final class RemoveProjectLeftover implements BusMessage, ShouldBeUnique, ShouldQ
         }
 
         foreach ($leftover->volumes as $volume) {
-            self::removeJournalVolume($volume);
+            self::removeAgreedVolume($volume);
         }
 
         return self::isFolderAccessGone($leftover);
@@ -85,18 +88,28 @@ final class RemoveProjectLeftover implements BusMessage, ShouldBeUnique, ShouldQ
     /**
      * The volume's name in Docker.
      */
-    private static function nameOf(VolumeInspectionData $volume): string
+    private static function nameOf(LeftoverVolumeData $left): string
     {
-        return $volume->name;
+        return $left->volume->name;
     }
 
     /**
-     * Deletes the volume when it is still the one the journal made; a volume made again by someone else is left alone,
-     * and one a container still uses fails this run, so a later run deletes it.
+     * Deletes the volume when it is still the one the journal made and holds what its owner agreed to lose; another one is
+     * left alone, and one a container still uses fails this run, so a later run deletes it.
      */
-    private static function removeJournalVolume(VolumeInspectionData $volume): void
+    private static function removeAgreedVolume(LeftoverVolumeData $left): void
     {
-        self::container(UnchangedVolumeRemover::class)->remove(VolumeRemoval::from(['volume' => $volume]));
+        $isThere = self::container(DockerService::class)->inspectVolume($left->volume->name)->isDefined();
+
+        if (! $isThere) {
+            return;
+        }
+
+        $contents = self::container(CheckoutGitRunner::class)->contentsOf($left->volume->name);
+
+        if ($contents->isAgreed($left->agreedFingerprint)) {
+            self::container(UnchangedVolumeRemover::class)->remove(VolumeRemoval::from(['volume' => $left->volume]));
+        }
     }
 
     /**

@@ -38,6 +38,20 @@ final class RemoveProjectLeftoverTest extends EngineTestCase
         $this->assertTrue(ProjectLeftover::query()->findOrFail($deletedId)->is_cleaned);
     }
 
+    public function test_a_volume_whose_files_changed_after_the_delete_was_agreed_is_left_for_unused_files(): void
+    {
+        $this->actor();
+
+        [$deletedId, , $docker] = $this->deletedProjectWithCopy();
+
+        $docker->output = 'fingerprint of-other-files';
+
+        $this->runJob($deletedId);
+
+        $this->assertSame([], $docker->removedVolumes);
+        $this->assertTrue(ProjectLeftover::query()->findOrFail($deletedId)->is_cleaned);
+    }
+
     public function test_the_cleanup_waits_while_an_agent_still_works_in_a_volume_and_runs_again_later(): void
     {
         $actor = $this->actor();
@@ -65,11 +79,11 @@ final class RemoveProjectLeftoverTest extends EngineTestCase
         $docker = $this->agentsDocker();
         $copy = $this->readyCopy($project, $docker);
 
-        $docker->output = '';
+        $docker->output = 'fingerprint of-nothing';
 
         Bus::fake([RemoveProjectLeftover::class]);
 
-        $agreed = StorageContentsData::combined([StorageContentsData::fromPrinted('')])->digest();
+        $agreed = StorageContentsData::combined([StorageContentsData::fromPrinted('fingerprint of-nothing')])->fingerprint;
         $deleted = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::from(['agreedDigest' => $agreed])));
 
         return [

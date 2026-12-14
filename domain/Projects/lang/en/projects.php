@@ -236,6 +236,7 @@ return [
     'storage_delete_dialog.changed' => 'Changed files',
     'storage_delete_dialog.new' => 'New files',
     'storage_delete_dialog.ignored' => 'Ignored files',
+    'storage_delete_dialog.branch_commits' => 'Commits only here',
     'storage_delete_dialog.side' => 'Commits on other branches',
     'storage_delete_dialog.stash' => 'Stashed changes',
     'storage_delete_dialog.reflog' => 'Unreachable commits (reflog)',

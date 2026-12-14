@@ -24,7 +24,7 @@ final class DeleteProjectTest extends EngineTestCase
 {
     use SeedsStorage;
 
-    private const string CONTENTS = 'new 12 notes.txt';
+    private const string CONTENTS = "new 12 notes.txt\nfingerprint of-the-notes";
 
     public function test_the_project_goes_and_what_is_left_of_it_is_written_down_for_its_cleanup(): void
     {
@@ -80,11 +80,11 @@ final class DeleteProjectTest extends EngineTestCase
 
         Bus::fake([RemoveProjectLeftover::class]);
 
-        $agreed = StorageContentsData::combined([StorageContentsData::fromPrinted(self::CONTENTS)])->digest();
+        $agreed = StorageContentsData::combined([StorageContentsData::fromPrinted(self::CONTENTS)])->fingerprint;
         $deleted = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::from(['agreedDigest' => $agreed])));
         $left = ProjectLeftover::query()->findOrFail($deleted->id);
 
-        $this->assertSame($copy->location, $left->volumes->all()[0]->name);
+        $this->assertSame($copy->location, $left->volumes->all()[0]->volume->name);
         $this->assertCount(1, $left->backups);
         $this->assertDatabaseCount('projects', 0);
     }

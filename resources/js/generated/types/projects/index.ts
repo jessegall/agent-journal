@@ -1,4 +1,4 @@
-import { SetupHeaderData, SetupStepLayoutData, FolderMode, VolumeInspectionData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, DeletionsData } from '../core';
+import { SetupHeaderData, SetupStepLayoutData, FolderMode, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, DeletionsData } from '../core';
 export type ApplyProjectTransferData = {
 readonly machineListDigest: string,
 readonly paths: string[],
@@ -43,7 +43,7 @@ export type CreateProjectLeftover = {
 readonly projectName: string,
 readonly projectNumber: number,
 readonly backups: LeftoverBackupData[],
-readonly volumes: VolumeInspectionData[],
+readonly volumes: LeftoverVolumeData[],
 readonly folderGrants: string[],
 };
 export type CreateProjectStorage = {
@@ -109,6 +109,10 @@ readonly keyReference: string,
 readonly disk: string,
 readonly isRestoreTested: boolean,
 readonly madeAt: string,
+};
+export type LeftoverVolumeData = {
+readonly volume: VolumeInspectionData,
+readonly agreedFingerprint: string,
 };
 export type ListedFile = {
 readonly mode: string,
@@ -327,13 +331,14 @@ readonly projectId: string,
 };
 export type StorageContentsData = {
 readonly entries: StorageEntryData[],
+readonly fingerprint: string,
 };
 export type StorageEntryData = {
 readonly type: StorageEntryType,
 readonly name: string,
 readonly amount: number,
 };
-export type StorageEntryType = 'staged' | 'changed' | 'new' | 'ignored' | 'side' | 'stash' | 'reflog';
+export type StorageEntryType = 'staged' | 'changed' | 'new' | 'ignored' | 'commits' | 'side' | 'stash' | 'reflog';
 export type StorageInspectionData = {
 readonly storageId: string,
 readonly status: ProjectStorageStatus,

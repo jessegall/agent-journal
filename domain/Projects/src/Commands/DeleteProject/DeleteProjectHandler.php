@@ -34,9 +34,10 @@ final readonly class DeleteProjectHandler extends CommandHandler
      */
     public function handle(Actor $actor, Project $project, DeleteProjectData $data): Generator
     {
-        $deleted = ProjectLeftover::create($actor, $project);
+        $contents = $this->contentsOf($project);
+        $deleted = ProjectLeftover::create($actor, $project, $contents);
 
-        $project->deleteAgreed($this->contentsOf($project), $data);
+        $project->deleteAgreed($contents, $data);
 
         yield new RemoveProjectLeftover($deleted->id);
 
@@ -44,17 +45,17 @@ final readonly class DeleteProjectHandler extends CommandHandler
     }
 
     /**
-     * What only each volume of the project holds.
+     * What only each volume of the project holds, by the id of its storage.
      *
      * @param  Project  $project
-     * @return list<StorageContentsData>
+     * @return array<string, StorageContentsData>
      */
     private function contentsOf(Project $project): array
     {
         $contents = [];
 
         foreach ($project->allVolumeStorages() as $storage) {
-            $contents[] = $this->git->contentsOf($this->folderSources->sourceOf($storage));
+            $contents[$storage->id] = $this->git->contentsOf($this->folderSources->sourceOf($storage));
         }
 
         return $contents;

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Dtos;
 
 use App\Engine\Data\JournalDto;
-use App\Engine\Docker\Data\VolumeInspectionData;
 use Domain\Projects\Data\LeftoverBackupData;
+use Domain\Projects\Data\LeftoverVolumeData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Present;
@@ -21,7 +21,7 @@ final class CreateProjectLeftover extends JournalDto
      * @param  string  $projectName
      * @param  int  $projectNumber
      * @param  list<LeftoverBackupData>  $backups
-     * @param  list<VolumeInspectionData>  $volumes
+     * @param  list<LeftoverVolumeData>  $volumes
      * @param  list<string>  $folderGrants
      */
     public function __construct(
@@ -32,7 +32,7 @@ final class CreateProjectLeftover extends JournalDto
         #[DataCollectionOf(LeftoverBackupData::class)]
         public readonly array $backups,
         #[Present]
-        #[DataCollectionOf(VolumeInspectionData::class)]
+        #[DataCollectionOf(LeftoverVolumeData::class)]
         public readonly array $volumes,
         #[Present]
         public readonly array $folderGrants,

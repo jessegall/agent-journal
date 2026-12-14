@@ -17,6 +17,7 @@ enum StorageEntryType: string
     case Changed = 'changed';
     case New = 'new';
     case Ignored = 'ignored';
+    case BranchCommits = 'commits';
     case SideBranch = 'side';
     case Stash = 'stash';
     case ReflogCommit = 'reflog';

@@ -269,7 +269,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * Deletes the project once what only its volumes hold is agreed to be lost; nothing to lose needs no agreement.
      *
-     * @param  list<StorageContentsData>  $contents
+     * @param  array<string, StorageContentsData>  $contents
      * @param  DeleteProjectData  $data
      * @return void
      */
@@ -676,13 +676,26 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * What is left of the project once it is deleted: its name and number, its backups, its volumes and the folders the
-     * server gives the agents' Docker.
+     * What is left of the project once it is deleted: its name and number, its backups, its volumes with the contents its
+     * owner agreed to lose, by the id of their storage, and the folders the server gives it.
+     *
+     * @param  array<string, StorageContentsData>  $contents
+     * @return CreateProjectLeftover
      */
-    public function leftovers(): CreateProjectLeftover
+    public function leftovers(array $contents): CreateProjectLeftover
     {
         $backups = $this->allWrittenBackups()->values()->all();
-        $volumes = $this->allVolumeStorages()->flatMap(self::volumeOf(...))->values()->all();
+        $volumes = [];
+
+        foreach ($this->allVolumeStorages() as $storage) {
+            foreach ($storage->volume as $volume) {
+                $volumes[] = [
+                    'volume' => $volume,
+                    'agreedFingerprint' => $contents[$storage->id]->fingerprint,
+                ];
+            }
+        }
+
         $folderGrants = $this->folderStorageIds();
 
         return CreateProjectLeftover::from([
@@ -879,7 +892,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      * Refuses to delete the project when its volumes hold work that is nowhere else and its owner did not agree to lose
      * exactly that; an agent never agrees, so only a user can delete such a project.
      *
-     * @param  list<StorageContentsData>  $contents
+     * @param  array<string, StorageContentsData>  $contents
      * @param  string  $agreedDigest
      */
     private function assertLossAgreed(array $contents, string $agreedDigest): void
@@ -894,7 +907,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
             throw ProjectRefused::lossNeedsUser();
         }
 
-        StorageContentsData::combined($contents)->assertAgreed($agreedDigest);
+        StorageContentsData::combined(array_values($contents))->assertAgreed($agreedDigest);
     }
 
     /**
@@ -1574,16 +1587,5 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     protected function listable(Builder $query): void
     {
         $query->with(['link', 'folderStorage']);
-    }
-
-    /**
-     * The volume the storage holds its files in, as the journal saw it when it made it; none before it is made.
-     *
-     * @param  ProjectStorage  $storage
-     * @return list<VolumeInspectionData>
-     */
-    private static function volumeOf(ProjectStorage $storage): array
-    {
-        return iterator_to_array($storage->volume, false);
     }
 }

@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Domain\Projects\Models;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
 use Domain\Projects\Data\LeftoverBackupData;
+use Domain\Projects\Data\LeftoverVolumeData;
+use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Events\ProjectLeftoverCleaned;
 use Domain\Projects\Events\ProjectLeftoverCreated;
 use Domain\Projects\Resources\ProjectLeftoverResource;
@@ -30,7 +31,7 @@ use Spatie\LaravelData\DataCollection;
  * @property int $project_number
  * @property string $actor_id
  * @property DataCollection<int, LeftoverBackupData> $backups
- * @property DataCollection<int, VolumeInspectionData> $volumes
+ * @property DataCollection<int, LeftoverVolumeData> $volumes
  * @property list<string> $folder_grants
  * @property bool $is_cleaned
  * @property Carbon|null $created_at
@@ -71,7 +72,7 @@ final class ProjectLeftover extends RootModel
     {
         return [
             'backups' => DataCollection::class.':'.LeftoverBackupData::class,
-            'volumes' => DataCollection::class.':'.VolumeInspectionData::class,
+            'volumes' => DataCollection::class.':'.LeftoverVolumeData::class,
             'folder_grants' => 'array',
             'is_cleaned' => 'boolean',
         ];
@@ -80,13 +81,18 @@ final class ProjectLeftover extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * What is left of the project the actor deleted.
+     * What is left of the project the actor deletes, whose volumes hold these contents, by the id of their storage.
+     *
+     * @param  Actor  $actor
+     * @param  Project  $project
+     * @param  array<string, StorageContentsData>  $contents
+     * @return self
      */
-    public static function create(Actor $actor, Project $project): self
+    public static function create(Actor $actor, Project $project, array $contents): self
     {
         $deleted = new self();
 
-        $deleted->fillFromData($project->leftovers());
+        $deleted->fillFromData($project->leftovers($contents));
 
         $deleted->project_id = $project->id;
         $deleted->actor_id = $actor->getKey();
