@@ -12,6 +12,7 @@ use App\Engine\Instructions\Dtos\Instruction;
 use App\Engine\Instructions\Enums\InstructionSection;
 use App\Engine\Projects\Contracts\CheckoutFileReader;
 use Override;
+use PhpOption\None;
 
 /**
  * The project's own instruction files that the agent's program reads, each once and under its path, as they are in the
@@ -55,6 +56,7 @@ final readonly class ProjectInstructionSource implements InstructionSource
                     'key' => $path,
                     'section' => InstructionSection::Project,
                     'text' => $this->imports->expand($actor, $format, $path, $text),
+                    'authorId' => None::create(),
                 ]);
             }
 

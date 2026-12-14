@@ -52,10 +52,7 @@ final class SkillFileSourceTest extends EngineTestCase
 
         $this->assertSame(['skills/code-review/SKILL.md'], array_keys($files));
 
-        $frontMatter = Yaml::dump([
-            'name' => 'code-review',
-            'description' => 'Read before reviewing code.',
-        ]);
+        $frontMatter = Yaml::dump(['name' => 'code-review', 'description' => 'Read before reviewing code.']);
 
         $fileSections = explode(self::FRONT_MATTER_MARK, $files['skills/code-review/SKILL.md']);
         $bodyBelowMark = PHP_EOL.self::BODY;
@@ -84,8 +81,19 @@ final class SkillFileSourceTest extends EngineTestCase
         $this->actor();
 
         $skills = $this->domain(SkillsApi::class);
-        $edited = $skills->create(CreateSkillData::from(['name' => 'Deploy', 'description' => 'Read before deploying.', 'body' => 'deploy-v1']));
-        $corrected = $skills->create(CreateSkillData::from(['name' => 'Review', 'description' => 'Read before reviewing.', 'body' => 'review-v1']));
+
+        $edited = $skills->create(CreateSkillData::from([
+            'name' => 'Deploy',
+            'description' => 'Read before deploying.',
+            'body' => 'deploy-v1',
+        ]));
+
+        $corrected = $skills->create(CreateSkillData::from([
+            'name' => 'Review',
+            'description' => 'Read before reviewing.',
+            'body' => 'review-v1',
+        ]));
+
         $agent = $this->agentOnClaude();
         $installer = $this->app->make(AgentFileInstaller::class);
 
@@ -110,6 +118,61 @@ final class SkillFileSourceTest extends EngineTestCase
         $this->assertSame('deploy-v1', $deployByItself);
         $this->assertSame('review-v2', $reviewByItself);
         $this->assertSame('deploy-v2', $deployByHand);
+    }
+
+    public function test_a_skill_an_agent_deleted_stays_until_a_user_reviewed_it(): void
+    {
+        $root = sys_get_temp_dir().'/publishing-'.Str::random(8);
+
+        config(['journal.publishing.root' => $root]);
+
+        $this->actor();
+
+        $skills = $this->domain(SkillsApi::class);
+
+        $byAgent = $skills->create(CreateSkillData::from([
+            'name' => 'Deploy',
+            'description' => 'Read before deploying.',
+            'body' => 'deploy-v1',
+        ]));
+
+        $byUser = $skills->create(CreateSkillData::from([
+            'name' => 'Review',
+            'description' => 'Read before reviewing.',
+            'body' => 'review-v1',
+        ]));
+
+        $agent = $this->agentOnClaude();
+        $installer = $this->app->make(AgentFileInstaller::class);
+
+        $installer->install($agent, 0);
+
+        $this->asActor($agent, fn () => $skills->delete($byAgent->id));
+
+        $skills->delete($byUser->id);
+
+        $installer->install($agent, 0, PublicationMode::Automatically);
+
+        $published = $this->app->make(PublishedFileReader::class);
+        $deployPath = PublicationPath::of(PublicationRoot::ProgramHome, 'skills/deploy/SKILL.md');
+        $reviewPath = PublicationPath::of(PublicationRoot::ProgramHome, 'skills/review/SKILL.md');
+        $deployByItself = $this->bodyOf($published->read($agent->getKey(), $deployPath));
+        $reviewByItself = $published->read($agent->getKey(), $reviewPath);
+
+        $installer->install($agent, 0);
+
+        $deployByHand = $published->read($agent->getKey(), $deployPath);
+
+        $installer->install($agent, 0, PublicationMode::Automatically);
+
+        $deployAfterReview = $published->read($agent->getKey(), $deployPath);
+
+        File::deleteDirectory($root);
+
+        $this->assertSame('deploy-v1', $deployByItself);
+        $this->assertTrue($reviewByItself->isEmpty());
+        $this->assertTrue($deployByHand->isEmpty());
+        $this->assertTrue($deployAfterReview->isEmpty());
     }
 
     /**

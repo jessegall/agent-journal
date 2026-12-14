@@ -43,7 +43,20 @@ final readonly class InstructionComposer
      */
     public function textFor(Actor $actor): string
     {
-        $sections = array_map(self::sectionOf(...), $this->readingOrderFor($actor));
+        return $this->textOf($this->readingOrderFor($actor));
+    }
+
+    /**
+     * The pieces as one text, in reading order.
+     *
+     * @param  list<Instruction>  $pieces
+     * @return string
+     */
+    public function textOf(array $pieces): string
+    {
+        usort($pieces, self::inOrder(...));
+
+        $sections = array_map(self::sectionOf(...), $pieces);
 
         return implode("\n\n", $sections);
     }

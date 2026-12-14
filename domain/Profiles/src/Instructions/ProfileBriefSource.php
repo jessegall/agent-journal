@@ -51,6 +51,7 @@ final readonly class ProfileBriefSource implements InstructionSource
             'key' => 'profile',
             'section' => InstructionSection::Brief,
             'text' => $profile->brief,
+            'authorId' => $profile->text_actor_id,
         ]);
     }
 }

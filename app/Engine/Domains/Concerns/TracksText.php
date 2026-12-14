@@ -6,6 +6,7 @@ namespace App\Engine\Domains\Concerns;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use Illuminate\Container\Container;
+use PhpOption\Some;
 
 /**
  * Keeps the digest of the text an agent reads of a record, and the actor who wrote it last, in text_digest and
@@ -32,6 +33,9 @@ trait TracksText
         }
 
         $this->text_digest = $digest;
-        $this->text_actor_id = Container::getInstance()->make(CurrentActor::class)->actor()->getKey();
+
+        $actor = Container::getInstance()->make(CurrentActor::class)->actor();
+
+        $this->text_actor_id = new Some($actor->getKey());
     }
 }

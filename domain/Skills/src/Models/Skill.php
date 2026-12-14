@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Models;
 
+use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
@@ -53,7 +54,7 @@ use PhpOption\Option;
  * @property Carbon|null $updated_at
  * @property bool $is_required
  * @property string|null $text_digest
- * @property string|null $text_actor_id
+ * @property Option<string> $text_actor_id
  * @property string $folder_name
  * @property-read Collection<int, SkillReader> $readers
  * @property-read int|null $readers_count
@@ -99,6 +100,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
     {
         return [
             'is_required' => 'boolean',
+            'text_actor_id' => OptionCast::class,
         ];
     }
 

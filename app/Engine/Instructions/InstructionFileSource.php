@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace App\Engine\Instructions;
 
+use App\Engine\Instructions\Dtos\Instruction;
+use App\Engine\Instructions\Dtos\PublishedInstructionFile;
+use App\Engine\Publishing\AgentEditReader;
 use App\Engine\Publishing\Contracts\AgentFileSource;
 use App\Engine\Publishing\Dtos\AgentFile;
 use App\Engine\Publishing\Dtos\PublicationPath;
 use App\Engine\Publishing\Dtos\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
+use App\Engine\Publishing\PublishedFileReader;
 use Override;
+use PhpOption\None;
 
 /**
  * Gives a container agent the journal's composed text as one AGENTS.md, which its program reads from its home file.
@@ -19,7 +24,11 @@ final readonly class InstructionFileSource implements AgentFileSource
 {
     private const string FILE_NAME = 'AGENTS.md';
 
-    public function __construct(private InstructionComposer $composer) {}
+    public function __construct(
+        private InstructionComposer $composer,
+        private PublishedFileReader $published,
+        private AgentEditReader $agentEdits,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -28,7 +37,44 @@ final readonly class InstructionFileSource implements AgentFileSource
     public function filesFor(PublicationRequest $request): iterable
     {
         $path = PublicationPath::of(PublicationRoot::ProgramHome, self::FILE_NAME);
+        $pieces = $this->composer->readingOrderFor($request->actor);
 
-        yield AgentFile::of($path, $this->composer->textFor($request->actor), PublicationMode::Automatically);
+        if ($request->isAutomatic()) {
+            $textInUse = $this->published->read($request->actor->getKey(), $path)->getOrElse('');
+            $pieces = $this->withoutAgentEdits($pieces, PublishedInstructionFile::fromText($textInUse));
+        }
+
+        yield AgentFile::of($path, $this->composer->textOf($pieces), PublicationMode::Automatically);
+    }
+
+    /**
+     * The pieces as the version in use has them where an agent changed or removed them last, and as they are elsewhere. A
+     * piece an agent added stays out.
+     *
+     * @param  list<Instruction>  $pieces
+     * @param  PublishedInstructionFile  $inUse
+     * @return list<Instruction>
+     */
+    private function withoutAgentEdits(array $pieces, PublishedInstructionFile $inUse): array
+    {
+        $given = [];
+
+        foreach ($pieces as $piece) {
+            if ($this->agentEdits->isAgentEdit($piece->authorId)) {
+                array_push($given, ...$inUse->textOf($piece->key)->map($piece->withText(...)));
+            } else {
+                $given[] = $piece;
+            }
+        }
+
+        $currentKeys = array_map(static fn (Instruction $piece): string => $piece->key, $pieces);
+
+        foreach (array_diff($this->agentEdits->removedKeys(), $currentKeys) as $key) {
+            foreach ($inUse->textOf($key) as $text) {
+                $given[] = Instruction::ofUser($key, $text, None::create());
+            }
+        }
+
+        return $given;
     }
 }

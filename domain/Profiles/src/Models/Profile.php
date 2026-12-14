@@ -64,7 +64,7 @@ use Spatie\LaravelData\DataCollection;
  * @property Option<string> $key
  * @property string $effort
  * @property string|null $text_digest
- * @property string|null $text_actor_id
+ * @property Option<string> $text_actor_id
  * @property list<string> $excluded_instructions
  * @property-read Collection<int, AgentProfile> $agents
  * @property-read int|null $agents_count
@@ -124,6 +124,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     {
         return [
             'key' => OptionCast::class,
+            'text_actor_id' => OptionCast::class,
             'program' => AccountProvider::class,
             'is_main_agent' => 'boolean',
             'access' => ProfileAccessData::class,

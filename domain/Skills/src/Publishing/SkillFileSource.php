@@ -7,6 +7,7 @@ namespace Domain\Skills\Publishing;
 use App\Engine\Actors\ActorProgramReader;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Projects\Contracts\CheckoutFileReader;
+use App\Engine\Publishing\AgentEditReader;
 use App\Engine\Publishing\Contracts\AgentFileSource;
 use App\Engine\Publishing\Dtos\AgentFile;
 use App\Engine\Publishing\Dtos\PublicationPath;
@@ -14,9 +15,10 @@ use App\Engine\Publishing\Dtos\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\PublishedFileReader;
-use Domain\Core\Agents\AgentsApi;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Support\SkillFolderName;
+use Generator;
+use Illuminate\Support\Collection;
 use Override;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -38,7 +40,7 @@ final readonly class SkillFileSource implements AgentFileSource
         private ActorProgramReader $programs,
         private CheckoutFileReader $files,
         private PublishedFileReader $published,
-        private AgentsApi $agents,
+        private AgentEditReader $agentEdits,
     ) {}
 
     /**
@@ -48,8 +50,13 @@ final readonly class SkillFileSource implements AgentFileSource
     public function filesFor(PublicationRequest $request): iterable
     {
         $projectSkills = $this->projectSkillsOf($request->actor);
+        $skills = Skill::query()->oldestNumberFirst()->get();
 
-        foreach (Skill::query()->oldestNumberFirst()->get() as $skill) {
+        if ($request->isAutomatic()) {
+            yield from $this->removedByAgents($request->actor, $skills);
+        }
+
+        foreach ($skills as $skill) {
             if (in_array($skill->folder_name, $projectSkills, true)) {
                 continue;
             }
@@ -89,13 +96,43 @@ final readonly class SkillFileSource implements AgentFileSource
      */
     private function textGivenTo(PublicationRequest $request, Skill $skill): Option
     {
-        $isAgentEdit = $request->isAutomatic() && $this->agents->isAgent((string) $skill->text_actor_id);
+        $isAgentEdit = $request->isAutomatic() && $this->agentEdits->isAgentEdit($skill->text_actor_id);
 
         if ($isAgentEdit) {
             return $this->published->read($request->actor->getKey(), self::pathOf($skill));
         }
 
         return new Some(self::textOf($skill));
+    }
+
+    /**
+     * The skills an agent deleted, as the agent of the files still has them in use.
+     *
+     * @param  Actor  $actor
+     * @param  Collection<int, Skill>  $skills
+     * @return Generator<int, AgentFile>
+     */
+    private function removedByAgents(Actor $actor, Collection $skills): Generator
+    {
+        $currentPaths = $skills->map(static fn (Skill $skill): string => self::pathOf($skill)->relative)->all();
+
+        $removedKeys = array_filter($this->agentEdits->removedKeys(), self::isSkillPath(...));
+
+        foreach (array_diff($removedKeys, $currentPaths) as $path) {
+            $destination = PublicationPath::of(PublicationRoot::ProgramHome, $path);
+
+            foreach ($this->published->read($actor->getKey(), $destination) as $text) {
+                yield AgentFile::of($destination, $text, PublicationMode::Automatically);
+            }
+        }
+    }
+
+    /**
+     * Whether a removed text was a skill's file.
+     */
+    private static function isSkillPath(string $key): bool
+    {
+        return str_starts_with($key, self::FOLDER.'/');
     }
 
     /**

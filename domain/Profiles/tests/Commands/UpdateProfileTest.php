@@ -69,10 +69,10 @@ final class UpdateProfileTest extends EngineTestCase
 
         $this->assertSame([
             $before->text_digest,
-            $before->text_actor_id,
+            $before->text_actor_id->get(),
         ], [
             $renamed->text_digest,
-            $renamed->text_actor_id,
+            $renamed->text_actor_id->get(),
         ]);
     }
 

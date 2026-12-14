@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Models;
 
+use App\Casts\OptionCast;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Concerns\TracksText;
 use App\Engine\Domains\RootModel;
 use App\Engine\Instructions\Dtos\Instruction;
-use App\Engine\Instructions\Enums\InstructionSection;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -30,6 +30,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
+use PhpOption\Option;
 
 /**
  * A piece of instructions a user wrote for every agent, read in the user part under its own key.
@@ -38,7 +39,7 @@ use Override;
  * @property string $name
  * @property string $body
  * @property string|null $text_digest
- * @property string|null $text_actor_id
+ * @property Option<string> $text_actor_id
  * @property bool $is_enabled
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -77,6 +78,7 @@ final class UserInstruction extends RootModel implements ActionableRecord, Liste
     {
         return [
             'is_enabled' => 'boolean',
+            'text_actor_id' => OptionCast::class,
         ];
     }
 
@@ -191,11 +193,17 @@ final class UserInstruction extends RootModel implements ActionableRecord, Liste
      */
     public function asInstruction(): Instruction
     {
-        return Instruction::from([
-            'key' => "user/{$this->id}",
-            'section' => InstructionSection::User,
-            'text' => "# {$this->name}\n\n{$this->body}",
-        ]);
+        $text = "# {$this->name}\n\n{$this->body}";
+
+        return Instruction::ofUser($this->instructionKey(), $text, $this->text_actor_id);
+    }
+
+    /**
+     * The key the piece has in the agents' instructions.
+     */
+    public function instructionKey(): string
+    {
+        return "user/{$this->id}";
     }
 
     // ----------[ Internals ]----------

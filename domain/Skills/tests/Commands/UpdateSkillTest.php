@@ -44,17 +44,17 @@ final class UpdateSkillTest extends EngineTestCase
         $changed = Skill::query()->findOrFail($skill->id);
 
         $this->assertNotSame($before, $changed->text_digest);
-        $this->assertSame($agent->getKey(), $changed->text_actor_id);
+        $this->assertSame($agent->getKey(), $changed->text_actor_id->get());
     }
 
     public function test_the_same_text_keeps_who_wrote_it(): void
     {
         $skill = $this->skill();
-        $writer = Skill::query()->findOrFail($skill->id)->text_actor_id;
+        $writer = Skill::query()->findOrFail($skill->id)->text_actor_id->get();
 
         $this->asActor($this->newActor(), fn () => $this->dispatch(new UpdateSkillCommand($skill->id, new UpdateSkillData(body: self::BODY))));
 
-        $this->assertSame($writer, Skill::query()->findOrFail($skill->id)->text_actor_id);
+        $this->assertSame($writer, Skill::query()->findOrFail($skill->id)->text_actor_id->get());
     }
 
     private function skill(): SkillResource

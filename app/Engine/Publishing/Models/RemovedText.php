@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Publishing\Models;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\RootModel;
+use App\Engine\Publishing\Data\CreateRemovedTextData;
+use App\Engine\Publishing\Resources\RemovedTextResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Override;
+
+/**
+ * A text of the agents' files that was removed, and who removed it, so a removal by an agent waits for a user's review.
+ *
+ * @property string $id
+ * @property string $key
+ * @property string $actor_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
+ */
+#[Table('removed_texts')]
+final class RemovedText extends RootModel
+{
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * The removal of a text by the actor.
+     */
+    public static function create(Actor $actor, CreateRemovedTextData $data): self
+    {
+        $removed = new self();
+
+        $removed->fillFromData($data);
+
+        $removed->actor_id = $actor->getKey();
+
+        $removed->save();
+
+        return $removed;
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): RemovedTextResource
+    {
+        return RemovedTextResource::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * The removals in the order they happened.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestFirst(Builder $query): void
+    {
+        $query->orderBy('id');
+    }
+}

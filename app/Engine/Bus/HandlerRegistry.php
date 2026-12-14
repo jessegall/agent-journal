@@ -20,6 +20,7 @@ use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
 use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
+use App\Engine\Publishing\Commands\CreateRemovedText\CreateRemovedTextCommand;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use App\Engine\Publishing\Commands\UpdateAgentPublication\UpdateAgentPublicationCommand;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
@@ -79,6 +80,7 @@ final class HandlerRegistry
         CreateDriverRunCommand::class,
         EndDriverRunCommand::class,
         CreatePublicationVersionCommand::class,
+        CreateRemovedTextCommand::class,
         PublishAgentFilesCommand::class,
         UpdateAgentPublicationCommand::class,
         StopDriverRunCommand::class,
