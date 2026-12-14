@@ -164,9 +164,9 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->asActor($different, fn () => $inboxes->read($chat->id));
 
-        $unread->assertInertia(fn (AssertableInertia $page) => $page->where('entries.items.0.isRead', false));
+        $unread->assertInertia(fn (AssertableInertia $page) => $page->where('entries.items.0.delivery.state', 'delivered'));
 
-        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('entries.items.0.isRead', true));
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('entries.items.0.delivery.state', 'read'));
     }
 
     public function test_the_agent_menu_offers_its_providers_models_and_efforts(): void

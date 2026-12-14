@@ -6,6 +6,7 @@ import DriverMark from "@components/icon/DriverMark.vue";
 import Popover from "@components/menu/Popover.vue";
 import ChatChoiceSelect from "../form/ChatChoiceSelect.vue";
 import AgentPanelItems from "./AgentPanelItems.vue";
+import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import type { ChatAgentBarData, ChatAgentData, ChatConversationData } from "@generated/types/chat";
 
@@ -61,6 +62,7 @@ function showPanel(key: string): void {
                     </template>
                     <template #subline>{{ agent.line }}</template>
                 </NameBlock>
+                <ItemMenuButton :mark="agent.contextMenu" :subject="agent.name" />
                 <IconButton icon="arrow" :label="bar.openAgentLabel" size="sm" :href="agent.href" data-agent-open />
             </div>
             <template v-if="agent.settings.length > 0">

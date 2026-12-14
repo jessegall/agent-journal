@@ -16,6 +16,7 @@ use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Data\ChatShellSegmentData;
 use Domain\Chat\Entries\Dtos\ChatEntryPage;
 use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Support\AwayAgentReader;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
@@ -36,6 +37,7 @@ final readonly class ChatEntryReader
         private ToolLabelReader $labels,
         private DriverRegistry $drivers,
         private ShellSegmentCache $segments,
+        private AwayAgentReader $awayAgents,
     ) {}
 
     /**
@@ -65,6 +67,8 @@ final readonly class ChatEntryReader
         $authorsByActorId = $this->authorsOf($actorIds);
         $messagesById = $replied->keyBy('id')->all();
         $unreadIds = self::idsOf($inbox->getMessagesAwaitingReaders($viewer, $messageIds));
+        $repliedIds = self::repliedIdsOf($inbox->getReceivedReplies($viewer, $messageIds));
+        $isAgentAway = $this->awayAgents->agentOf($inbox)->isDefined();
         $uploadsByMessage = self::uploadsByMessage($inbox->getUploadsOfMessages($messageIds));
         $cardsByRecord = $this->cards->cardsOf($records);
         $reactionsByMessage = self::reactionsByMessage($inbox->getReactionsOfMessages($messageIds));
@@ -75,6 +79,8 @@ final readonly class ChatEntryReader
             $viewer->getKey(),
             $messagesById,
             $unreadIds,
+            $repliedIds,
+            $isAgentAway,
             $uploadsByMessage,
             $cardsByRecord,
             $reactionsByMessage,

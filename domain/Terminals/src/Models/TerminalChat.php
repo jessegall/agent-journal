@@ -17,9 +17,11 @@ use Domain\Terminals\Events\TerminalChatConnectionRenewed;
 use Domain\Terminals\Events\TerminalChatContinuationAllowed;
 use Domain\Terminals\Events\TerminalChatContinuationRequested;
 use Domain\Terminals\Events\TerminalChatCreated;
+use Domain\Terminals\Events\TerminalChatDeleted;
 use Domain\Terminals\Events\TerminalChatDisconnected;
 use Domain\Terminals\Events\TerminalChatReconnected;
 use Domain\Terminals\Exceptions\TerminalChatContinuationRefused;
+use Domain\Terminals\Exceptions\TerminalChatRefused;
 use Domain\Terminals\Resources\TerminalChatResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -225,6 +227,21 @@ final class TerminalChat extends RootModel
         $this->raise(new TerminalChatReconnected($this->id, $this->agent_actor_id, $run->id));
     }
 
+    /**
+     * Takes the chat out of its terminal, which must be closed. Raises the event for it.
+     */
+    #[Override]
+    public function delete(): bool
+    {
+        $this->assertClosed();
+
+        $deleted = (bool) parent::delete();
+
+        $this->raise(new TerminalChatDeleted($this->id, $this->agent_actor_id, $this->inbox_id));
+
+        return $deleted;
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -255,6 +272,16 @@ final class TerminalChat extends RootModel
     {
         if ($this->is_connected) {
             throw TerminalChatContinuationRefused::stillOpen();
+        }
+    }
+
+    /**
+     * Refuses to take the chat out of a terminal that still has it open.
+     */
+    private function assertClosed(): void
+    {
+        if ($this->is_connected) {
+            throw TerminalChatRefused::stillOpen();
         }
     }
 

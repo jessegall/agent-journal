@@ -13,6 +13,7 @@ use App\Http\Data\RecordCardData;
 use App\Http\Data\TextBlockData;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Enums\ChatEntryType;
+use Domain\Chat\Enums\MessageDelivery;
 use Domain\Chat\Http\Menus\MarkMenu;
 use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Core\Inboxes\Models\Message;
@@ -49,7 +50,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  Option<Icon>  $icon  the icon of a mark; none for a message
      * @param  list<ChatMarkDetailData>  $details
      * @param  Option<ChatReplyData>  $replyTo  the message a message answers; none for a mark or a first word
-     * @param  bool  $isRead  whether every other member of the chat has read the message; true for a mark
+     * @param  MessageDeliveryData  $delivery  how far the message has come to the other members; read for a mark
      * @param  list<ChatAttachmentData>  $attachments  the files given with a message; none for a mark
      * @param  Option<RecordCardData>  $card  the card of the record the entry gives a place; none for any other entry
      * @param  list<ChatReactionData>  $reactions  the reactions under a message; none for any other entry
@@ -82,7 +83,7 @@ final class ChatEntryData extends JournalData implements Contextual
         public readonly array $details,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $replyTo,
-        public readonly bool $isRead,
+        public readonly MessageDeliveryData $delivery,
         #[DataCollectionOf(ChatAttachmentData::class)]
         public readonly array $attachments,
         #[WithCastAndTransformer(OptionCast::class)]
@@ -102,7 +103,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  ChatAuthorData  $author
      * @param  bool  $isByViewer
      * @param  Option<ChatReplyData>  $replyTo
-     * @param  bool  $isRead
+     * @param  MessageDelivery  $delivery
      * @param  list<ChatAttachmentData>  $attachments
      * @param  list<ChatReactionData>  $reactions
      * @return self
@@ -112,7 +113,7 @@ final class ChatEntryData extends JournalData implements Contextual
         ChatAuthorData $author,
         bool $isByViewer,
         Option $replyTo,
-        bool $isRead,
+        MessageDelivery $delivery,
         array $attachments,
         array $reactions,
     ): self {
@@ -120,6 +121,8 @@ final class ChatEntryData extends JournalData implements Contextual
         $textBlocks = TextBlockData::listOf($message->body, $message->id);
         $at = $message->created_at->toIso8601String();
         $position = ChronologicalPosition::of($message)->toText();
+
+        $shownDelivery = MessageDeliveryData::of($delivery);
 
         return new self(
             $message->id,
@@ -134,7 +137,7 @@ final class ChatEntryData extends JournalData implements Contextual
             None::create(),
             [],
             $replyTo,
-            $isRead,
+            $shownDelivery,
             $attachments,
             None::create(),
             $reactions,
@@ -177,6 +180,8 @@ final class ChatEntryData extends JournalData implements Contextual
 
         $type = ChatEntryType::Mark;
 
+        $delivery = MessageDeliveryData::of(MessageDelivery::Read);
+
         return new self(
             $id,
             $position,
@@ -190,7 +195,7 @@ final class ChatEntryData extends JournalData implements Contextual
             $shownIcon,
             $details,
             $replyTo,
-            true,
+            $delivery,
             [],
             None::create(),
             [],
@@ -216,6 +221,8 @@ final class ChatEntryData extends JournalData implements Contextual
 
         $replyTo = None::create();
 
+        $delivery = MessageDeliveryData::of(MessageDelivery::Read);
+
         return new self(
             $id,
             $position,
@@ -229,7 +236,7 @@ final class ChatEntryData extends JournalData implements Contextual
             $icon,
             [],
             $replyTo,
-            true,
+            $delivery,
             [],
             $shownCard,
         );

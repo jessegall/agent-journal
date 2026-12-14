@@ -282,6 +282,9 @@ readonly command: string,
 export type CreatePublicationVersionData = {
 readonly files: PublishedFileData[],
 };
+export type CreateRemovedTextData = {
+readonly key: string,
+};
 export type CreateSetupRun = {
 readonly setup: string,
 };
@@ -536,6 +539,7 @@ export type Instruction = {
 readonly key: string,
 readonly section: InstructionSection,
 readonly text: string,
+readonly authorId: string | null,
 };
 export type InstructionFileFormat = {
 readonly files: string[],
@@ -1008,6 +1012,9 @@ readonly destination: string,
 readonly digest: string,
 readonly bytes: number,
 };
+export type PublishedInstructionFile = {
+readonly texts: Record<string, string>,
+};
 export type ReaderFieldData = {
 readonly label: string,
 readonly value: string,
@@ -1083,6 +1090,11 @@ readonly sourceSpan: undefined,
 readonly hereDocument: HereDocument | null,
 };
 export type RedirectType = '&>>' | '<<<' | '<<-' | '&>' | '>>' | '>|' | '<&' | '>&' | '<>' | '<<' | '<' | '>';
+export type RemovedTextResource = {
+readonly id: string,
+readonly key: string,
+readonly actorId: string,
+};
 export type ReportedConfig = {
 readonly image: string,
 readonly command: string[],

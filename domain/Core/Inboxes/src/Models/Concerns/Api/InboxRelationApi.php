@@ -23,6 +23,7 @@ trait InboxRelationApi
     use InboxMessagesReadByApi;
     use InboxUnreadMessagesApi;
     use InboxMessagesAwaitingReadersApi;
+    use InboxReceivedRepliesApi;
     use InboxUploadsApi;
     use InboxUploadsOfMessagesApi;
 }

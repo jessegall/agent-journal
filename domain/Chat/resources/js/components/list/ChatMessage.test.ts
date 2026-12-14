@@ -61,7 +61,7 @@ const agentMessage: ChatEntryData = {
     icon: null,
     details: [],
     replyTo: null,
-    isRead: false,
+    delivery: { state: "delivered", label: "Delivered", isRead: false },
     attachments: [],
     card: null,
     position: "2026-12-11T10:00:00.000000Z,01JAAAAAAAAAAAAAAAAAAAAAAA",
@@ -106,12 +106,21 @@ describe("ChatMessage", () => {
         expect(message.emitted("quote")).toHaveLength(1);
     });
 
-    it("marks your own message delivered, and read once the others read it", () => {
-        const delivered = draw({ message: { ...agentMessage, isByViewer: true }, continuesRun: false });
-        const read = draw({ message: { ...agentMessage, isByViewer: true, isRead: true }, continuesRun: false });
+    it.each([
+        ["waiting", "Waiting for the agent", 1],
+        ["delivered", "Delivered", 1],
+        ["read", "Read", 2],
+        ["replied", "Answered", 2],
+    ])("says how far your own message has come: %s", (state, label, signs) => {
+        const message = draw({
+            message: { ...agentMessage, isByViewer: true, delivery: { state, label, isRead: signs === 2 } },
+            continuesRun: false,
+        });
+        const delivery = message.get("[data-chat-delivery]");
 
-        expect(delivered.get("[data-chat-delivery]").attributes("data-chat-delivery")).toBe("delivered");
-        expect(read.get("[data-chat-delivery]").attributes("data-chat-delivery")).toBe("read");
+        expect(delivery.attributes("data-chat-delivery")).toBe(state);
+        expect(delivery.attributes("aria-label")).toBe(label);
+        expect(delivery.findAll("svg")).toHaveLength(signs);
     });
 
     it("lists the files given with it, each a download with dots named after it", () => {

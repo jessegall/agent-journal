@@ -115,6 +115,7 @@ return [
     'agent_bar.thinking_label' => 'Thinking',
     'agent_bar.waiting_label' => 'Waiting',
     'agent_bar.working_label' => 'Working',
+    'agent_bar.until_back' => 'Until the agent is back',
 
     // ----------[ Author ]----------
 
@@ -270,4 +271,11 @@ return [
     'terminal_command_menu.collapse' => 'Collapse',
     'terminal_command_menu.copy_command' => 'Copy command',
     'terminal_command_menu.expand' => 'Expand',
+
+    // ----------[ Message Delivery ]----------
+
+    'message_delivery.waiting' => 'Waiting for the agent',
+    'message_delivery.delivered' => 'Delivered',
+    'message_delivery.read' => 'Read',
+    'message_delivery.replied' => 'Answered',
 ];

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -15,7 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * settings it can change, such as its model and effort.
  */
 #[TypeScript]
-final class ChatAgentData extends JournalData
+final class ChatAgentData extends JournalData implements Contextual
 {
     /**
      * @param  string  $actorId
@@ -24,6 +25,7 @@ final class ChatAgentData extends JournalData
      * @param  string  $line
      * @param  string  $href
      * @param  list<ChatAgentSettingData>  $settings
+     * @param  string  $contextMenu  the mark of the agent's own menu
      */
     public function __construct(
         #[Ulid]
@@ -34,5 +36,6 @@ final class ChatAgentData extends JournalData
         public readonly string $href,
         #[DataCollectionOf(ChatAgentSettingData::class)]
         public readonly array $settings,
+        public readonly string $contextMenu,
     ) {}
 }

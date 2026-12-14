@@ -2,13 +2,16 @@
 import { mount } from "@vue/test-utils";
 import { nextTick } from "vue";
 import { expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
+    usePage: () => ({ props: { shell } }),
     router: { post: vi.fn() },
 }));
 
 const { default: ChatAgentBar } = await import("./ChatAgentBar.vue");
+const { menuHosted } = await import("@shared/testing/pageActionHost");
 
 const bar = {
     isWorking: true,
@@ -19,6 +22,7 @@ const bar = {
         mark: { label: "Claude", markUrl: "/claude.svg", hasBrandColours: true },
         line: "Claude · sonnet",
         href: "/agents/a1",
+        contextMenu: "record/agent:a1",
         settings: [
             {
                 title: "Model",
@@ -43,7 +47,8 @@ const panels = [
 ];
 
 it("shows what the agent is doing and opens its menu with its page and the panels of the page", async () => {
-    const view = mount(ChatAgentBar, { props: { bar, panels }, attachTo: document.body });
+    const page = mount(menuHosted(ChatAgentBar), { props: { bar, panels }, attachTo: document.body });
+    const view = page.findComponent(ChatAgentBar);
 
     expect(view.get("[data-running-command]").text()).toBe("Working");
 
@@ -56,11 +61,11 @@ it("shows what the agent is doing and opens its menu with its page and the panel
     expect(items.map((item) => item.textContent?.trim())).toEqual(["Activity", "Terminal"]);
     (document.querySelector("[data-agent-panel='terminal']") as HTMLButtonElement).click();
     expect(view.emitted("panel")).toEqual([["terminal"]]);
-    view.unmount();
+    page.unmount();
 });
 
 it("lists no panels where the page opens none beside the chat", async () => {
-    const view = mount(ChatAgentBar, { props: { bar, panels: [] }, attachTo: document.body });
+    const view = mount(menuHosted(ChatAgentBar), { props: { bar, panels: [] }, attachTo: document.body });
     await view.get("[data-agent-menu-trigger]").trigger("click");
 
     expect(document.querySelector("[data-agent-open]")).not.toBeNull();

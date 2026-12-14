@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Actors\ActorResolver;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Presence\PresenceReader;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatAgentData;
@@ -17,6 +19,7 @@ use Domain\Chat\Data\ChatAgentSettingData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Support\AgentWaitCache;
+use Domain\Chat\Support\AwayAgentReader;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
@@ -43,6 +46,8 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         private AccountProviderRegistry $providers,
         private AgentWaitCache $waits,
         private PresenceReader $presence,
+        private ActorResolver $actors,
+        private AwayAgentReader $awayAgents,
     ) {}
 
     /**
@@ -55,7 +60,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         $foundAgent = $this->agentOf($inbox);
         $agent = $foundAgent->map($this->chatAgentOf(...));
         $stop = $this->stopButtonOf($inbox->id);
-        $waitingFor = $foundAgent->flatMap($this->waitOf(...));
+        $waitingFor = $foundAgent->flatMap($this->waitOf(...))->orElse($this->returnAwaitedIn($inbox));
         $isOffline = $foundAgent->filterNot($this->isOnline(...))->isDefined();
         $restingLabel = $isOffline ? self::OFFLINE : self::IDLE;
 
@@ -98,6 +103,20 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     private function waitOf(Agent $agent): Option
     {
         return $this->waits->waitOf($agent->actor_id);
+    }
+
+    /**
+     * That the chat waits until its agent is back, while that agent is away and has messages to read.
+     *
+     * @param  Inbox  $inbox
+     * @return Option<string>
+     */
+    private function returnAwaitedIn(Inbox $inbox): Option
+    {
+        return $this->awayAgents
+            ->agentOf($inbox)
+            ->filter(fn (Agent $agent): bool => $inbox->hasUnreadMessages($this->actors->actorOf($agent->actor_id)))
+            ->map(static fn (): string => __('chat.agent_bar.until_back'));
     }
 
     /**
@@ -145,6 +164,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             'line' => $line,
             'href' => $href,
             'settings' => $settings,
+            'contextMenu' => RecordMenu::markOf($agent),
         ]);
     }
 

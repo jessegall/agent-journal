@@ -14,6 +14,7 @@ use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatReactionData;
 use Domain\Chat\Data\ChatReplyData;
 use Domain\Chat\Data\ChatShellSegmentData;
+use Domain\Chat\Enums\MessageDelivery;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Message;
@@ -31,6 +32,8 @@ final readonly class ChatEntryFactory
      * @param  string  $viewerId
      * @param  array<string, Message>  $messagesById
      * @param  list<string>  $unreadIds  the messages some member other than the viewer has not read yet
+     * @param  list<string>  $repliedIds  the messages another member replied to
+     * @param  bool  $isAgentAway  whether the chat's agent is away
      * @param  array<string, list<Upload>>  $uploadsByMessage
      * @param  array<string, RecordCardData>  $cardsByRecord  the cards of the records the marks name, by their reference
      * @param  array<string, list<MessageReaction>>  $reactionsByMessage
@@ -42,6 +45,8 @@ final readonly class ChatEntryFactory
         private string $viewerId,
         private array $messagesById,
         private array $unreadIds,
+        private array $repliedIds,
+        private bool $isAgentAway,
         private array $uploadsByMessage,
         private array $cardsByRecord,
         private array $reactionsByMessage,
@@ -69,7 +74,7 @@ final readonly class ChatEntryFactory
         $author = $this->authorOf($message->actor_id);
         $isByViewer = $this->isViewer($message->actor_id);
         $replyTo = $message->replies_to_message_id->flatMap($this->messageOf(...))->map($this->replyOf(...));
-        $isRead = ! in_array($message->id, $this->unreadIds, true);
+        $delivery = $this->deliveryOf($message);
         $attachments = $this->attachmentsOf($message);
         $reactions = $this->reactionsOf($message);
 
@@ -78,10 +83,25 @@ final readonly class ChatEntryFactory
             $author,
             $isByViewer,
             $replyTo,
-            $isRead,
+            $delivery,
             $attachments,
             $reactions,
         );
+    }
+
+    /**
+     * How far the message has come to the other members.
+     */
+    private function deliveryOf(Message $message): MessageDelivery
+    {
+        $isUnread = in_array($message->id, $this->unreadIds, true);
+
+        return match (true) {
+            in_array($message->id, $this->repliedIds, true) => MessageDelivery::Replied,
+            ! $isUnread => MessageDelivery::Read,
+            $this->isAgentAway => MessageDelivery::Waiting,
+            default => MessageDelivery::Delivered,
+        };
     }
 
     /**

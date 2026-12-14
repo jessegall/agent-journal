@@ -45,6 +45,7 @@ readonly mark: DriverMarkData,
 readonly line: string,
 readonly href: string,
 readonly settings: ChatAgentSettingData[],
+readonly contextMenu: string,
 };
 export type ChatAgentSettingData = {
 readonly title: string,
@@ -101,7 +102,7 @@ readonly at: string,
 readonly icon: Icon | null,
 readonly details: ChatMarkDetailData[],
 readonly replyTo: ChatReplyData | null,
-readonly isRead: boolean,
+readonly delivery: MessageDeliveryData,
 readonly attachments: ChatAttachmentData[],
 readonly card: RecordCardData | null,
 readonly reactions: ChatReactionData[],
@@ -395,6 +396,12 @@ selectedKey: string | null,
 };
 export type FloatingDockItemsPropsData = {
 floatingDockItems: DockItemData[],
+};
+export type MessageDelivery = 'waiting' | 'delivered' | 'read' | 'replied';
+export type MessageDeliveryData = {
+readonly state: MessageDelivery,
+readonly label: string,
+readonly isRead: boolean,
 };
 export type NewChatAccountData = {
 readonly id: string,

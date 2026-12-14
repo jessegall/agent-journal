@@ -1,0 +1,91 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Tests\Commands;
+
+use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\AgentRunnerResolver;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Terminals\Commands\DeleteTerminalChat\DeleteTerminalChatCommand;
+use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
+use Domain\Terminals\Events\TerminalChatDeleted;
+use Domain\Terminals\Exceptions\TerminalChatRefused;
+use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+
+#[Tests(DeleteTerminalChatCommand::class)]
+final class DeleteTerminalChatTest extends EngineTestCase
+{
+    use SeedsAccounts;
+    use StartsTerminalChats;
+
+    public function test_the_agent_goes_on_in_the_journal_on_an_account_it_holds(): void
+    {
+        $chat = $this->closedChat();
+        $accountId = $this->codexAccount('Work');
+
+        $this->recordEvents();
+
+        $this->dispatch(new DeleteTerminalChatCommand($chat->id));
+
+        $agent = Agent::query()->ofActorIds([$chat->agent_actor_id])->firstOrFail();
+        $account = Account::query()->findOrFail($accountId);
+
+        $this->assertDatabaseMissing('terminal_chats', ['id' => $chat->id]);
+        $this->assertTrue($this->domain(AgentRunnerResolver::class)->claimingRunnerOf($chat->agent_actor_id)->isEmpty());
+        $this->assertSame($accountId, $agent->account_id);
+        $this->assertSame($account->provider->agentDriver(), $agent->driver);
+        $this->assertRaised(TerminalChatDeleted::class, fn (TerminalChatDeleted $event): bool => $event->inboxId === $chat->inbox_id);
+    }
+
+    public function test_without_an_account_the_journal_holds_nothing_changes(): void
+    {
+        $chat = $this->closedChat();
+
+        $this->assertRefused(TerminalChatRefused::accountMissing('Codex'), $chat);
+    }
+
+    public function test_a_chat_that_is_open_in_its_terminal_is_refused(): void
+    {
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
+
+        $this->codexAccount('Work');
+
+        $this->assertRefused(TerminalChatRefused::stillOpen(), $chat);
+    }
+
+    /**
+     * A chat whose terminal closed.
+     */
+    private function closedChat(): TerminalChat
+    {
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
+
+        $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
+
+        return $chat->fresh();
+    }
+
+    /**
+     * Asserts the chat stays with its terminal, for the reason given.
+     */
+    private function assertRefused(TerminalChatRefused $reason, TerminalChat $chat): void
+    {
+        try {
+            $this->dispatch(new DeleteTerminalChatCommand($chat->id));
+
+            $this->fail();
+        } catch (DomainRefusal $refusal) {
+            $this->assertSame($reason->getMessage(), $refusal->getMessage());
+        }
+
+        $this->assertDatabaseHas('terminal_chats', ['id' => $chat->id]);
+    }
+}

@@ -46,8 +46,6 @@ const emit = defineEmits<{
     react: [reaction: string];
 }>();
 
-const DELIVERED_LABEL = "Delivered";
-const READ_LABEL = "Read";
 const BRAND_LOOK = "max-w-full self-end rounded-[10px_10px_4px_10px] bg-bubble";
 const DIFFERENT_LOOK = "w-fit max-w-[92%] self-start rounded-[10px_10px_10px_4px] bg-bubble-agent";
 const RUN_LOOK = "-mt-1.5 rounded-tl-[4px]";
@@ -71,6 +69,7 @@ const messageTarget = useMenuTarget(() => ({
 // ----------[ Computed ]----------
 
 const time = computed(() => clockTime(props.message.at));
+const isWaiting = computed(() => props.message.delivery.state === "waiting");
 
 const look = computed(() => {
     if (props.message.isByViewer) {
@@ -160,13 +159,13 @@ function runControl(control: MenuItemData): void {
             <p class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]" v-text="message.text" />
             <span
                 class="flex items-center gap-0.5 self-end text-badge text-text-3"
-                :title="message.isRead ? READ_LABEL : DELIVERED_LABEL"
-                :aria-label="message.isRead ? READ_LABEL : DELIVERED_LABEL"
-                :data-chat-delivery="message.isRead ? 'read' : 'delivered'"
+                :title="message.delivery.label"
+                :aria-label="message.delivery.label"
+                :data-chat-delivery="message.delivery.state"
             >
                 <span>{{ time }}</span>
-                <Icon name="tick" :size="12" :class="message.isRead && 'text-brand'" />
-                <template v-if="message.isRead">
+                <Icon :name="isWaiting ? 'clock' : 'tick'" :size="12" :class="message.delivery.isRead && 'text-brand'" />
+                <template v-if="message.delivery.isRead">
                     <Icon name="tick" :size="12" class="-ml-2 text-brand" />
                 </template>
             </span>

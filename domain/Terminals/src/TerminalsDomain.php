@@ -13,6 +13,7 @@ use App\Engine\Drivers\Contracts\AgentRunnerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use App\Engine\Sessions\Events\DriverRunEnded;
+use App\Http\Menus\Contracts\MenuAdditionProvider;
 use App\Http\Pages\Contracts\ReaderAdditionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use App\Http\TerminalMenus\Contracts\PregeneratedFileProvider;
@@ -22,6 +23,7 @@ use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
 use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
+use Domain\Terminals\Commands\DeleteTerminalChat\DeleteTerminalChatCommand;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
@@ -30,6 +32,7 @@ use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 use Domain\Terminals\Events\TerminalChatCreated;
 use Domain\Terminals\Files\ClientFilesFile;
 use Domain\Terminals\Http\Additions\ContinuationReaderAddition;
+use Domain\Terminals\Http\Additions\TerminalAgentMenuAddition;
 use Domain\Terminals\Jobs\EndQuietTerminalRun;
 use Domain\Terminals\Listeners\DisconnectChatOfEndedRun;
 use Domain\Terminals\Listeners\TerminalProfileAssigner;
@@ -43,7 +46,7 @@ use Override;
  * The Terminals domain: Claude or Codex started on the user's own machine, in a linked folder, as an agent of the
  * journal.
  */
-final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, PregeneratedFileProvider, ReaderAdditionProvider, ScheduledJobProvider, ScreenProvider
+final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, MenuAdditionProvider, PregeneratedFileProvider, ReaderAdditionProvider, ScheduledJobProvider, ScreenProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -74,6 +77,7 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, Pre
             StartTerminalSessionCommand::class,
             RenewTerminalChatConnectionCommand::class,
             DisconnectTerminalChatCommand::class,
+            DeleteTerminalChatCommand::class,
             RequestTerminalChatContinuationCommand::class,
             AllowTerminalChatContinuationCommand::class,
             ReconnectTerminalChatCommand::class,
@@ -164,6 +168,14 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, Pre
     {
         return [
             ClientFilesFile::class,
+        ];
+    }
+
+    #[Override]
+    public function menuAdditions(): array
+    {
+        return [
+            TerminalAgentMenuAddition::class,
         ];
     }
 

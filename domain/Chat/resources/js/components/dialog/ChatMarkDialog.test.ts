@@ -20,7 +20,7 @@ const mark = {
     icon: "bulb" as const,
     details: [{ label: "Memory", value: "Keep the tests fast" }],
     replyTo: null,
-    isRead: false,
+    delivery: { state: "read" as const, label: "Read", isRead: true },
     attachments: [],
     card: null,
     position: "2026-12-11T10:00:00.000000Z,01JAAAAAAAAAAAAAAAAAAAAAAA",

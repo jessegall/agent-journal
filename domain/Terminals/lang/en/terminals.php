@@ -105,4 +105,15 @@ return [
     'continuation.line' => ':chat in the terminal on :machine',
     'continuation.code' => 'Code :code',
     'continuation.allow' => 'Allow',
+
+    // ----------[ Run Without ]----------
+
+    'run_without.label' => 'Run without terminal',
+    'run_without.question' => 'Let this agent go on without the terminal? It then runs in the journal and cannot be opened in the terminal again.',
+    'run_without.still_open' => 'Close the terminal first.',
+
+    // ----------[ Refused ]----------
+
+    'refused.account_missing' => 'Connect a :program account first: the journal cannot use the sign-in of your machine.',
+    'refused.still_open' => 'This conversation is still open in a terminal. Close it there first.',
 ];

@@ -365,6 +365,18 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
+     * The replies another actor than the viewer wrote to these messages.
+     *
+     * @param  Actor  $viewer
+     * @param  list<string>  $ids
+     * @return HasMany<Message, $this>
+     */
+    public function receivedReplies(Actor $viewer, array $ids): HasMany
+    {
+        return $this->messages()->replyingTo($ids)->writtenByOthersThan($viewer);
+    }
+
+    /**
      * The inbox's uploads.
      *
      * @return HasMany<Upload, $this>

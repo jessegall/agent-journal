@@ -65,8 +65,10 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> readBy(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> replyingTo(list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> unreadBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> unreadByOthersThan(\App\Engine\Actors\Contracts\Actor $viewer)
+ * @method static \App\Engine\Domains\ModelQuery<static> writtenByOthersThan(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenSince(\PhpOption\Option<\Carbon\CarbonInterface> $since)
  *
  * @mixin \Eloquent
@@ -383,6 +385,30 @@ final class Message extends ChildModel
     protected function readBy(Builder $query, Actor $actor): void
     {
         $query->whereNot(static fn (Builder $messages) => $messages->unreadBy($actor));
+    }
+
+    /**
+     * Limits the query to the replies to these messages.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function replyingTo(Builder $query, array $ids): void
+    {
+        $query->whereIn('replies_to_message_id', $ids);
+    }
+
+    /**
+     * Limits the query to the messages other actors wrote.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     */
+    #[Scope]
+    protected function writtenByOthersThan(Builder $query, Actor $actor): void
+    {
+        $query->whereNot('actor_id', $actor->getKey());
     }
 
     /**
