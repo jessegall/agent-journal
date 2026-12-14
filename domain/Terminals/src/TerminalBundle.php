@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Terminals;
 
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use Domain\Terminals\Dtos\TerminalProgram;
 use Domain\Terminals\Exceptions\TerminalBundleUnreadable;
 use Illuminate\Filesystem\Filesystem;

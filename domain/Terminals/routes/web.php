@@ -23,7 +23,9 @@ Route::withoutMiddleware(['auth', PreventRequestForgery::class])->middleware('th
 
     Route::post('/terminal/sessions', StartTerminalSessionController::class)->name('terminals.sessions');
 
-    Route::get('/terminal/menus/start', ShowStartMenuController::class)->name('terminals.menus.start');
+    // No cache keeps the start screen: it shows the folder's own choices.
+    Route::get('/terminal/menus/v1/start', ShowStartMenuController::class)
+        ->middleware('cache.headers:no_store')->name('terminals.menus.start');
 });
 
 // The waiter beside a program in a terminal asks, with the run's token, whether work waits for the program's agent.

@@ -9,6 +9,7 @@ use App\Drivers\Listeners\StopRequestedTurn;
 use App\Engine\Docker\Contracts;
 use App\Engine\Docker\LoggingDockerService;
 use App\Engine\Domains\RequestContainerListener;
+use App\Engine\Drivers\Accounts;
 use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
@@ -48,6 +49,8 @@ final class DriverServiceProvider extends ServiceProvider
             AccountProviderRegistry::class,
             static fn (): AccountProviderRegistry => new AccountProviderRegistry(self::PROVIDERS),
         );
+
+        $this->app->alias(AccountProviderRegistry::class, Accounts\Contracts\AccountProviderRegistry::class);
 
         $this->bindDockerImplementations();
     }

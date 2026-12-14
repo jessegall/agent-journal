@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Drivers\Accounts\Contracts;
+
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Contracts\ProviderHookProtocol;
+use PhpOption\Option;
+
+/**
+ * Every account provider by the key it is stored under, the way domains read them.
+ */
+interface AccountProviderRegistry
+{
+    /**
+     * The provider stored under the key.
+     */
+    public function of(string $key): AccountProvider;
+
+    /**
+     * Every provider, in the order they are listed.
+     *
+     * @return list<AccountProvider>
+     */
+    public function all(): array;
+
+    /**
+     * The keys every provider is stored under.
+     *
+     * @return list<string>
+     */
+    public function keys(): array;
+
+    /**
+     * The drivers of every provider.
+     *
+     * @return list<class-string<Driver>>
+     */
+    public function drivers(): array;
+
+    /**
+     * The hooks of each provider, by the provider's key.
+     *
+     * @return array<string, class-string<ProviderHookProtocol>>
+     */
+    public function hookProtocols(): array;
+
+    /**
+     * The provider whose agents run on the driver; none for a driver no provider's agents use.
+     *
+     * @param  string  $driver
+     * @return Option<AccountProvider>
+     */
+    public function ofAgentDriver(string $driver): Option;
+}

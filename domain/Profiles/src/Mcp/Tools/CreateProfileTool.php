@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Mcp\Tools;
 
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Mcp\CommandTool;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Mcp\ProfileSchema;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Requests;
 
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Illuminate\Support\Str;

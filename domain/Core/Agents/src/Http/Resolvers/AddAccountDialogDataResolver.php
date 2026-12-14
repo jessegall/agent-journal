@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Http\Resolvers;
 
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Override;

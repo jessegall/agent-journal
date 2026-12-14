@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts\Providers;
 
+use App\Engine\Drivers\Accounts\Contracts;
 use App\Engine\Drivers\Accounts\Exceptions\AccountProviderMissing;
 use App\Engine\Drivers\ClassesByKey;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -15,7 +17,7 @@ use PhpOption\Some;
 /**
  * Every account provider by the key it is stored under. Each is listed once, and brings its drivers and its hooks.
  */
-final readonly class AccountProviderRegistry
+final readonly class AccountProviderRegistry implements Contracts\AccountProviderRegistry
 {
     /**
      * @var array<string, class-string<AccountProvider>>
@@ -33,6 +35,7 @@ final readonly class AccountProviderRegistry
     /**
      * The provider stored under the key.
      */
+    #[Override]
     public function of(string $key): AccountProvider
     {
         $class = $this->providers[$key] ?? throw AccountProviderMissing::forKey($key);
@@ -45,6 +48,7 @@ final readonly class AccountProviderRegistry
      *
      * @return list<AccountProvider>
      */
+    #[Override]
     public function all(): array
     {
         $classes = array_values($this->providers);
@@ -57,6 +61,7 @@ final readonly class AccountProviderRegistry
      *
      * @return list<string>
      */
+    #[Override]
     public function keys(): array
     {
         return array_keys($this->providers);
@@ -67,6 +72,7 @@ final readonly class AccountProviderRegistry
      *
      * @return list<class-string<Driver>>
      */
+    #[Override]
     public function drivers(): array
     {
         $drivers = array_map(static fn (AccountProvider $provider): array => $provider->drivers(), $this->all());
@@ -79,6 +85,7 @@ final readonly class AccountProviderRegistry
      *
      * @return array<string, class-string<ProviderHookProtocol>>
      */
+    #[Override]
     public function hookProtocols(): array
     {
         $protocols = [];
@@ -96,6 +103,7 @@ final readonly class AccountProviderRegistry
      * @param  string  $driver
      * @return Option<AccountProvider>
      */
+    #[Override]
     public function ofAgentDriver(string $driver): Option
     {
         foreach ($this->all() as $provider) {

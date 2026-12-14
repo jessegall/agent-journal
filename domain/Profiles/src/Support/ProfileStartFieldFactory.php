@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Support;
 
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationOptionData;
 use Domain\Profiles\Models\Profile;

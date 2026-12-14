@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Models\Account;
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use Domain\Chat\Dtos\ChosenAccount;
 use Domain\Profiles\Data\CreateProfileData;
 
