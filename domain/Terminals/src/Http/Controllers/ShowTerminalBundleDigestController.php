@@ -20,7 +20,7 @@ final readonly class ShowTerminalBundleDigestController
      */
     public function __invoke(TerminalRequest $request): JsonResponse
     {
-        $request->project();
+        $request->servedProject();
 
         return new JsonResponse(['digest' => $this->bundle->digest()]);
     }

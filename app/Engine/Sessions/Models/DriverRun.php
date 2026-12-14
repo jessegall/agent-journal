@@ -56,6 +56,8 @@ use PhpOption\Option;
  * @property bool $is_stop_requested
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
  * @property-read int|null $file_changes_count
+ * @property-read Collection<int, DriverRunFileChange> $fileChangesInOrder
+ * @property-read int|null $file_changes_in_order_count
  * @property-read Collection<int, DriverRunHookCall> $hookCalls
  * @property-read int|null $hook_calls_count
  * @property-read Collection<int, DriverRunHookCall> $newestHookCalls

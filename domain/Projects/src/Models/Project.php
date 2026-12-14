@@ -35,6 +35,7 @@ use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dtos\CreateProjectLeftover;
 use Domain\Projects\Dtos\CreateProjectStorage;
+use Domain\Projects\Enums\LinkedClient;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Enums\ProjectStorageStatus;
@@ -101,6 +102,7 @@ use PhpOption\Some;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> linkedByKeyDigest(string $digest)
+ * @method static \App\Engine\Domains\ModelQuery<static> linkedByServedKeyDigest(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> listable()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -1502,6 +1504,20 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     {
         $query->whereHas('link', static function (Builder $link) use ($digest): void {
             $link->where('key_digest', $digest);
+        });
+    }
+
+    /**
+     * Keeps the project whose linked folder holds the key of the digest and starts the journal with the served launcher.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $digest
+     */
+    #[Scope]
+    protected function linkedByServedKeyDigest(Builder $query, string $digest): void
+    {
+        $query->whereHas('link', static function (Builder $link) use ($digest): void {
+            $link->where('key_digest', $digest)->where('client', LinkedClient::Served->value);
         });
     }
 

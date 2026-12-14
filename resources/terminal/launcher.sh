@@ -18,6 +18,7 @@ main() {
     fi
 
     key=$(cat "$JOURNAL_SERVER_FOLDER/key")
+    tell_old_link
     refuse_shared_connection
     offer_old_logins_removal
     program=$(choose_program "$origin" "${1:-}") || exit $?
@@ -44,6 +45,13 @@ main() {
         stop_unregistered
     config=$(write_chat_config "$origin" "$session") || stop_unconfigured
     run_program "$program" "$config" "$token" "$model" "$effort" "$@"
+}
+
+# A folder linked before the client was installed runs the launcher the journal serves, which holds no repository file;
+# one line says how to move it to the installed client.
+tell_old_link() {
+    [ -f "$JOURNAL_BUNDLE/repository" ] && return 0
+    printf '%s\n' "This folder was linked with an older journal command: link it again from its project page to install the new one." >&2
 }
 
 choose_program() {

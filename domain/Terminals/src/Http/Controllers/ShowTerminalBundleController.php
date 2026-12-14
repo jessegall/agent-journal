@@ -21,7 +21,7 @@ final readonly class ShowTerminalBundleController
      */
     public function __invoke(TerminalRequest $request, string $digest): BinaryFileResponse
     {
-        $request->project();
+        $request->servedProject();
 
         $isOutdated = $this->bundle->digest() !== $digest;
 

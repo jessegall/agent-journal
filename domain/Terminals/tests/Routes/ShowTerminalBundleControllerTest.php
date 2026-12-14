@@ -27,7 +27,7 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
 
     public function test_the_archive_under_its_digest_holds_the_launcher_and_the_hook_relay(): void
     {
-        $key = $this->linkedFolderKey($this->actor());
+        $key = $this->servedFolderKey($this->actor());
         $digest = $this->app->make(TerminalBundle::class)->digest();
 
         $response = $this->withToken($key)->get("/terminal/bundle/{$digest}")->assertOk();
@@ -56,7 +56,7 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
 
     public function test_the_project_tools_offer_sending_and_getting_files(): void
     {
-        $key = $this->linkedFolderKey($this->actor());
+        $key = $this->servedFolderKey($this->actor());
         $digest = $this->app->make(TerminalBundle::class)->digest();
 
         $response = $this->withToken($key)->get("/terminal/bundle/{$digest}")->assertOk();
@@ -73,7 +73,7 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
 
     public function test_an_old_digest_is_not_found(): void
     {
-        $key = $this->linkedFolderKey($this->actor());
+        $key = $this->servedFolderKey($this->actor());
 
         $this->withExceptionHandling();
 

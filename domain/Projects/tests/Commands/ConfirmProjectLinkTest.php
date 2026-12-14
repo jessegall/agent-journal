@@ -7,6 +7,7 @@ namespace Domain\Projects\Tests\Commands;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
+use Domain\Projects\Enums\LinkedClient;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Tests\Support\SeedsLinks;
@@ -30,6 +31,7 @@ final class ConfirmProjectLinkTest extends EngineTestCase
         $this->assertSame('/Users/someone/journal', $link->folder->get());
         $this->assertSame('git@example.com:someone/journal.git', $link->remote->get());
         $this->assertSame($project->id, $found->get()->id);
+        $this->assertTrue($link->client->is(LinkedClient::Installed));
     }
 
     public function test_a_project_made_without_a_folder_takes_the_folder_and_name_of_its_first_link(): void
