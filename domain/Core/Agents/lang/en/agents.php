@@ -12,6 +12,7 @@ return [
     'scripting.tool_values.tool' => 'The name of the tool, such as Bash.',
     'scripting.tool_values.command' => 'The shell command the tool runs; empty when it runs none.',
     'scripting.stop_values.event' => 'The name the program gives the hook.',
+    'scripting.stop_values.changed_files' => 'The files the agent changed in this run, relative to its folder.',
     'scripting.stop_values.closing_words' => 'The last thing the agent wrote before it wanted to stop.',
     'scripting.stop_values.is_after_refused_stop' => 'Whether a stop was refused just before.',
 

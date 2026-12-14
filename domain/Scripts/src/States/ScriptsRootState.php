@@ -122,9 +122,19 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): iterable
     {
+        $lines = [];
+
         foreach ($this->runHook(HookType::StopRequested, $call) as $given) {
-            yield from $this->atStop($given);
+            if ($given instanceof ContextLine) {
+                $lines[] = $given->text;
+
+                continue;
+            }
+
+            yield $given;
         }
+
+        yield from $this->refusalOf($lines);
     }
 
     /**
@@ -160,27 +170,26 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     // ----------[ Internals ]----------
 
     /**
-     * What a script gives at a stop: a line the agent reads refuses the stop, so the agent goes on and reads it, once a
-     * turn for each text; everything else as it is.
+     * The one refusal of a stop that carries every line the scripts sent at it, each text once a turn, so the agent
+     * goes on and reads them; none when every line was sent before.
      *
-     * @param  mixed  $given
+     * @param  list<string>  $lines
      * @return iterable<mixed>
      */
-    private function atStop(mixed $given): iterable
+    private function refusalOf(array $lines): iterable
     {
-        if (! $given instanceof ContextLine) {
-            yield $given;
+        $newLines = array_values(array_unique(array_diff($lines, $this->sentAtStop)));
 
+        if ($newLines === []) {
             return;
         }
 
-        if (in_array($given->text, $this->sentAtStop, true)) {
-            return;
-        }
+        $this->sentAtStop = [
+            ...$this->sentAtStop,
+            ...$newLines,
+        ];
 
-        $this->sentAtStop[] = $given->text;
-
-        yield StateResponse::refuseStop($given->text);
+        yield StateResponse::refuseStop(implode("\n", $newLines));
     }
 
     /**

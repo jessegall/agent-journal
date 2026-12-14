@@ -153,6 +153,19 @@ final readonly class DriverRunStore implements ResourceStore
     }
 
     /**
+     * The files the actor's open run changed, relative to its folder; none while the actor runs nothing.
+     *
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    public function changedFilesOfActor(string $actorId): array
+    {
+        $openRun = DriverRun::query()->openOfActor($actorId)->newestFirst()->option();
+
+        return $openRun->map(static fn (DriverRun $run): array => $run->changedFilePaths())->getOrElse([]);
+    }
+
+    /**
      * Whether a run that has not ended works in one of the folders.
      *
      * @param  list<string>  $folders

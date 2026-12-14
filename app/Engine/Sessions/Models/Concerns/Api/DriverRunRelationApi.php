@@ -13,6 +13,7 @@ use App\Engine\Attributes\Generated;
 trait DriverRunRelationApi
 {
     use DriverRunFileChangesApi;
+    use DriverRunFileChangesInOrderApi;
     use DriverRunNewestFileChangesApi;
     use DriverRunHookCallsApi;
     use DriverRunHookCallsAfterApi;

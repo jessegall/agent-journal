@@ -4,9 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\States;
 
+use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Drivers\Data\FileChangeData;
+use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
+use App\Engine\Sessions\Data\RecordFileChangesData;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\Tests;
@@ -24,6 +31,7 @@ use Domain\Scripts\States\ScriptsRootState;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use PhpOption\None;
+use PhpOption\Some;
 
 #[Tests(ScriptsRootState::class)]
 final class ScriptsRootStateTest extends EngineTestCase
@@ -35,6 +43,10 @@ final class ScriptsRootStateTest extends EngineTestCase
     private const string SAMPLE_TASK = 'Answer it';
 
     private const string SAMPLE_SEEN = 'Seen.';
+
+    private const string RUN_FOLDER = '/workspace/shop';
+
+    private const string LOOK_AGAIN = 'Read {file} once more before you stop.';
 
     public function test_a_saved_script_returns_an_agent_s_hook(): void
     {
@@ -166,6 +178,55 @@ final class ScriptsRootStateTest extends EngineTestCase
         ]);
     }
 
+    public function test_a_stop_names_each_php_file_the_agent_changed_outside_vendor(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON StopRequested\n  FOR EACH file IN hook.changedFiles\n    IF file ENDS WITH \".php\" AND NOT (file STARTS WITH \"vendor/\")\n      SEND \"".self::LOOK_AGAIN."\"\n    END\n  END\nEND\n";
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Look again', 'source' => $source]));
+
+        $runId = $this->openRunOf($agent);
+
+        $changes = [
+            $this->changedFile(self::RUN_FOLDER.'/app/Order.php'),
+            $this->changedFile(self::RUN_FOLDER.'/vendor/acme/Lib.php'),
+            $this->changedFile(self::RUN_FOLDER.'/app/Invoice.php'),
+            $this->changedFile(self::RUN_FOLDER.'/notes.md'),
+        ];
+
+        $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::from(['changes' => $changes])));
+
+        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $this->stopCall()));
+        $given = $response->context.$response->reason->getOrElse('');
+
+        $orderLine = str_replace('{file}', 'app/Order.php', self::LOOK_AGAIN);
+        $invoiceLine = str_replace('{file}', 'app/Invoice.php', self::LOOK_AGAIN);
+
+        $this->assertStringContainsString($orderLine, $given);
+        $this->assertStringContainsString($invoiceLine, $given);
+        $this->assertStringNotContainsString('vendor/', $given);
+        $this->assertStringNotContainsString('notes.md', $given);
+    }
+
+    public function test_a_stop_without_changed_files_sends_nothing(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON StopRequested\n  FOR EACH file IN hook.changedFiles\n    SEND \"".self::LOOK_AGAIN."\"\n  END\nEND\n";
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Look again', 'source' => $source]));
+
+        $this->openRunOf($agent);
+
+        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $this->stopCall()));
+
+        $this->assertNotSame(HookDecision::Deny, $response->decision);
+        $this->assertSame('', $response->context);
+    }
+
     public function test_new_review_clears_the_count_of_that_agent_while_another_agent_keeps_its_count(): void
     {
         $this->actor();
@@ -186,6 +247,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->assertStringContainsString('stops=0', $cleared->context);
         $this->assertDatabaseMissing('script_store_values', ['actor_id' => $first->getKey(), 'name' => 'stops']);
+
         $this->assertDatabaseHas('script_store_values', [
             'actor_id' => $second->getKey(),
             'name' => 'stops',
@@ -391,5 +453,39 @@ final class ScriptsRootStateTest extends EngineTestCase
             'name' => 'Answer each message',
             'source' => $source,
         ]));
+    }
+
+    /**
+     * Opens a run of the agent in the run folder, and gives its id.
+     */
+    private function openRunOf(Actor $agent): string
+    {
+        $workingFolder = new Some(self::RUN_FOLDER);
+        $command = new CreateDriverRunCommand($agent->getKey(), 'stop', DriverRun::hashOf('token'), StreamJsonDriver::class, $workingFolder);
+
+        return $this->dispatch($command)->id;
+    }
+
+    /**
+     * A one-line change of the file at the path.
+     */
+    private function changedFile(string $path): FileChangeData
+    {
+        return new FileChangeData($path, FileChangeType::Update, 1, 1, []);
+    }
+
+    /**
+     * The hook call of an agent that wants to stop.
+     */
+    private function stopCall(): HookCall
+    {
+        return new HookCall(
+            'Stop',
+            '',
+            None::create(),
+            [],
+            ToolType::Other,
+            None::create(),
+        );
     }
 }

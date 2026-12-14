@@ -240,6 +240,20 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * The paths of the files the run changed, each once in the order it was first changed: relative to the run's
+     * working folder, and whole for a file outside it.
+     *
+     * @return list<string>
+     */
+    public function changedFilePaths(): array
+    {
+        $folder = $this->working_folder->map(self::folderPrefixOf(...))->getOrElse('');
+        $paths = $this->allFileChangesInOrder()->pluck('path')->unique()->values()->all();
+
+        return array_map(static fn (string $path): string => self::pathWithin($folder, $path), $paths);
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -279,6 +293,16 @@ final class DriverRun extends RootModel
     public function fileChanges(): HasMany
     {
         return $this->hasMany(DriverRunFileChange::class, 'driver_run_id');
+    }
+
+    /**
+     * The files the run changed, in the order they were recorded.
+     *
+     * @return HasMany<DriverRunFileChange, $this>
+     */
+    public function fileChangesInOrder(): HasMany
+    {
+        return $this->fileChanges()->oldestFirst();
     }
 
     /**
@@ -370,6 +394,28 @@ final class DriverRun extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The folder with one slash at its end.
+     */
+    private static function folderPrefixOf(string $folder): string
+    {
+        return rtrim($folder, '/').'/';
+    }
+
+    /**
+     * The path relative to the folder when it lies inside it, else whole.
+     */
+    private static function pathWithin(string $folder, string $path): string
+    {
+        $isInsideFolder = $folder !== '' && str_starts_with($path, $folder);
+
+        if ($isInsideFolder) {
+            return substr($path, strlen($folder));
+        }
+
+        return $path;
+    }
 
     /**
      * Each tool request with what its tool answered when it finished, matched by the tool call's id.

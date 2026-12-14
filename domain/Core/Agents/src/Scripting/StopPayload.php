@@ -13,6 +13,12 @@ use App\Engine\Scripting\Attributes\Help;
  */
 final class StopPayload extends JournalDto
 {
+    /**
+     * @param  string  $event
+     * @param  string  $closingWords
+     * @param  bool  $isAfterRefusedStop
+     * @param  list<string>  $changedFiles
+     */
     public function __construct(
         #[Help('agents.scripting.stop_values.event')]
         public readonly string $event,
@@ -20,15 +26,21 @@ final class StopPayload extends JournalDto
         public readonly string $closingWords,
         #[Help('agents.scripting.stop_values.is_after_refused_stop')]
         public readonly bool $isAfterRefusedStop,
+        #[Help('agents.scripting.stop_values.changed_files')]
+        public readonly array $changedFiles,
     ) {}
 
     /**
-     * The values of the hook call.
+     * The values of the hook call, with the files the agent's run changed.
+     *
+     * @param  HookCall  $call
+     * @param  list<string>  $changedFiles
+     * @return self
      */
-    public static function fromHookCall(HookCall $call): self
+    public static function fromHookCall(HookCall $call, array $changedFiles): self
     {
         $closingWords = (string) $call->closingWords();
 
-        return new self($call->event, $closingWords, $call->isAfterRefusedStop());
+        return new self($call->event, $closingWords, $call->isAfterRefusedStop(), $changedFiles);
     }
 }

@@ -4,14 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Scripting;
 
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Sessions\DriverRunStore;
 use App\Engine\States\Enums\HookType;
 use Override;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The hook StopRequested.
  */
 final readonly class StopRequestedTrigger extends HookTrigger
 {
+    public function __construct(
+        private DriverRunStore $runs,
+    ) {}
+
     /**
      * {@inheritDoc}
      */
@@ -37,5 +45,16 @@ final readonly class StopRequestedTrigger extends HookTrigger
     public function values(): string
     {
         return StopPayload::class;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function valuesFor(object $occurrence, Actor $actor): Option
+    {
+        $changedFiles = $this->runs->changedFilesOfActor($actor->getKey());
+
+        return new Some(StopPayload::from($occurrence, $changedFiles));
     }
 }

@@ -104,6 +104,17 @@ final class DriverRunFileChange extends ChildModel
     // ----------[ Scopes ]----------
 
     /**
+     * Orders the changes in the order they were recorded.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestFirst(Builder $query): void
+    {
+        $query->orderBy('created_at')->orderBy('id');
+    }
+
+    /**
      * Orders the changes newest first.
      *
      * @param  Builder<self>  $query
