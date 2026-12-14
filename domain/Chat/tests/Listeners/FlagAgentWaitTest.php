@@ -16,14 +16,16 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Listeners\FlagAgentWait;
 use Domain\Chat\Support\AgentWaitCache;
-use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Data\StartAgentWaitData;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use PhpOption\None;
 
 #[Tests(FlagAgentWait::class)]
 final class FlagAgentWaitTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     private const string SEGMENT = '01JSEGMENTAAAAAAAAAAAAAAAA';
 
     private const string COMMAND = 'npm test';
@@ -32,7 +34,7 @@ final class FlagAgentWaitTest extends EngineTestCase
 
     public function test_what_an_agent_waits_for_is_kept_until_the_wait_ends(): void
     {
-        $actorId = $this->domain(ActorsApi::class)->create()->id;
+        $actorId = $this->agentOn($this->codexAccount('Waits'))->actorId;
         $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => self::COMMAND])];
 
         $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', self::COMMAND, self::COMMAND, $segments));

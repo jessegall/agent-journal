@@ -16,12 +16,12 @@ use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Data\StartAgentWaitData;
 use Domain\Core\Agents\Events\AgentWaitEnded;
 use Domain\Core\Agents\Jobs\ReplyToFinishedWait;
 use Domain\Core\Agents\States\WaitingState;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\Queue;
 use PhpOption\None;
 use PhpOption\Some;
@@ -29,6 +29,8 @@ use PhpOption\Some;
 #[Tests(WaitingState::class)]
 final class WaitingStateTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     private const string SEGMENT = '01JSEGMENTAAAAAAAAAAAAAAAA';
 
     private const string INBOX_ID = '01JBBBBBBBBBBBBBBBBBBBBBBB';
@@ -103,7 +105,7 @@ final class WaitingStateTest extends EngineTestCase
      */
     private function waitingActor(): string
     {
-        $actorId = $this->domain(ActorsApi::class)->create()->id;
+        $actorId = $this->agentOn($this->codexAccount('Waits'))->actorId;
         $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => self::COMMAND])];
 
         $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', self::COMMAND, self::COMMAND, $segments));

@@ -4,19 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Commands\StartAgentWait;
 
-use App\Engine\Bus\Command;
-use App\Engine\Bus\Concerns\HasAuthenticatedActor;
-use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use Domain\Core\Agents\Commands\AgentAuthenticatedCommand;
 use Domain\Core\Agents\Data\StartAgentWaitData;
 use PhpOption\Option;
 
 /**
  * Records that the acting agent waits for one of its running commands, so it may stop until the command ends.
  */
-final readonly class StartAgentWaitCommand extends Command implements AuthenticatedCommand
+final readonly class StartAgentWaitCommand extends AgentAuthenticatedCommand
 {
-    use HasAuthenticatedActor;
-
     /**
      * @param  StartAgentWaitData  $data
      * @param  Option<string>  $inboxId  the inbox the agent works in and goes on in after the command; none outside one
