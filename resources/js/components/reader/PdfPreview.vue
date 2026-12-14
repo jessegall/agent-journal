@@ -5,7 +5,8 @@ import PreviewBar from "@components/reader/PreviewBar.vue";
 import { translate } from "@shared/translate";
 
 /**
- * A PDF shown by the browser one page at a time, with buttons to the previous and the next page.
+ * A PDF shown by the browser one page at a time, without the browser's own toolbar and page strip, with buttons to the
+ * previous and the next page.
  */
 
 // ----------[ Setup ]----------
@@ -15,13 +16,15 @@ const props = defineProps<{
     name: string;
 }>();
 
+const BARE_VIEWER = "toolbar=0&navpanes=0&view=FitH";
+
 // ----------[ State ]----------
 
 const page = ref(1);
 
 // ----------[ Computed ]----------
 
-const pageSrc = computed(() => `${props.src}#page=${page.value}`);
+const pageSrc = computed(() => `${props.src}#${BARE_VIEWER}&page=${page.value}`);
 const pageLabel = computed(() => translate("core.frontend.reader.pdf_preview.page", { page: page.value }));
 
 // ----------[ Methods ]----------

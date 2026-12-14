@@ -12,15 +12,21 @@ describe("PdfPreview", () => {
     it("shows the first page, and turns to the next and back", async () => {
         const view = mount(PdfPreview, { props: { src: "/files/u1/content", name: "invoice.pdf" } });
 
-        expect(view.get("[data-pdf-frame]").attributes("src")).toBe("/files/u1/content#page=1");
+        expect(view.get("[data-pdf-frame]").attributes("src")).toBe(
+            "/files/u1/content#toolbar=0&navpanes=0&view=FitH&page=1",
+        );
         expect(view.get("[data-pdf-previous]").attributes("disabled")).toBeDefined();
 
         await view.get("[data-pdf-next]").trigger("click");
 
-        expect(view.get("[data-pdf-frame]").attributes("src")).toBe("/files/u1/content#page=2");
+        expect(view.get("[data-pdf-frame]").attributes("src")).toBe(
+            "/files/u1/content#toolbar=0&navpanes=0&view=FitH&page=2",
+        );
 
         await view.get("[data-pdf-previous]").trigger("click");
 
-        expect(view.get("[data-pdf-frame]").attributes("src")).toBe("/files/u1/content#page=1");
+        expect(view.get("[data-pdf-frame]").attributes("src")).toBe(
+            "/files/u1/content#toolbar=0&navpanes=0&view=FitH&page=1",
+        );
     });
 });
