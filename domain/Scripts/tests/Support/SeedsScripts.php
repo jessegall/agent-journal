@@ -65,11 +65,13 @@ trait SeedsScripts
     protected function greetingCase(): array
     {
         return [
-            'trigger' => 'PromptSubmitted',
+            'trigger' => 'Journal.Agents.Hooks.PromptSubmitted',
             'situation' => 'a question',
             'expected' => 'output',
             'expectedText' => self::GREETING,
-            'prompt' => 'Hello',
+            'values' => [
+                'prompt' => 'Hello',
+            ],
         ];
     }
 
@@ -81,10 +83,12 @@ trait SeedsScripts
     protected function failingCase(): array
     {
         return [
-            'trigger' => 'StopRequested',
+            'trigger' => 'Journal.Agents.Hooks.StopRequested',
             'situation' => 'a stop halfway',
             'expected' => 'nothing',
-            'closingWords' => 'halfway',
+            'values' => [
+                'closingWords' => 'halfway',
+            ],
         ];
     }
 }

@@ -4,42 +4,37 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
-use App\Engine\Bus\Command;
 use App\Engine\Scripting\RegisteredScope;
 use App\Engine\Scripting\RegisteredTrigger;
 use App\Engine\Scripting\ScriptDelivery;
 use App\Engine\Scripting\ScriptRegistry;
-use App\Engine\States\ContextLine;
-use App\Engine\States\StateResponse;
 use Domain\Scripts\Data\CompiledScriptData;
 use Domain\Scripts\Data\ScriptTestCaseData;
 use Domain\Scripts\Data\ScriptTestResultData;
 use Domain\Scripts\Dtos\ActorPayload;
-use Domain\Scripts\Enums\ScriptTestOutcome;
 use Domain\Scripts\Runs\StoreClear;
 use Domain\Scripts\Runs\StoreWrite;
 use PhpOption\None;
 use PhpOption\Option;
+use ReflectionClass;
+use ReflectionNamedType;
 
 /**
- * Runs a script on the cases of a test. The script runs as it does for an agent, but nothing it gives is carried out.
+ * Runs a script on the cases of a test. The script runs as it does for an actor of the case's type, but nothing it gives
+ * is carried out and no store keeps a value.
  */
 final readonly class ScriptTester
 {
     /**
-     * The key of the scope a test runs a script in.
+     * The id of the actor a test runs a script as, which no actor has.
      */
-    private const string AGENT_SCOPE = 'Agent';
-
-    /**
-     * The id of the agent a test runs a script as, which no actor has.
-     */
-    private const string TEST_AGENT_ID = 'test';
+    private const string TEST_ACTOR_ID = 'test';
 
     public function __construct(private ScriptRunner $runner, private ScriptRegistry $registry) {}
 
     /**
-     * What the script did in each case, in their order.
+     * What the script did in each case, in their order; the stores carry what one case set over to the next, and
+     * nothing is kept after the test.
      *
      * @param  CompiledScriptData  $script
      * @param  list<ScriptTestCaseData>  $cases
@@ -47,90 +42,77 @@ final readonly class ScriptTester
      */
     public function resultsOf(CompiledScriptData $script, array $cases): array
     {
-        return array_map(
-            fn (ScriptTestCaseData $case): ScriptTestResultData => $this->resultOf($script, $case),
-            $cases,
-        );
+        $stores = self::startsOf($script);
+        $results = [];
+
+        foreach ($cases as $case) {
+            $tried = $this->tryCase($script, $case, $stores);
+            $stores = $tried->stores;
+
+            $results[] = $tried->resultOf($case);
+        }
+
+        return $results;
     }
 
     /**
-     * What the script did in the case.
-     */
-    private function resultOf(CompiledScriptData $script, ScriptTestCaseData $case): ScriptTestResultData
-    {
-        $given = $this->givenIn($script, $case);
-        $values = array_column($given, 'value');
-        $commands = array_map(class_basename(...), self::ofType(Command::class, $values));
-        $refusals = array_map(self::reasonOf(...), self::ofType(StateResponse::class, $values));
-        $lines = array_column(self::ofType(ContextLine::class, $values), 'text');
-
-        $outputs = [
-            ...$lines,
-            ...$refusals,
-        ];
-
-        $outcome = self::outcomeOf($given, $refusals);
-
-        return ScriptTestResultData::from([
-            'case' => $case,
-            'outcome' => $outcome,
-            'hasPassed' => $case->isMetBy($outcome, [...$outputs, ...$commands]),
-            'outputs' => $outputs,
-            'commands' => $commands,
-            'lines' => array_column($given, 'line'),
-        ]);
-    }
-
-    /**
-     * Everything the script gives for the hook, with the line of the statement that gave it.
+     * What the script did in the case, given what its stores hold.
      *
      * @param  CompiledScriptData  $script
      * @param  ScriptTestCaseData  $case
-     * @return list<array{line: int, value: ContextLine|StateResponse|Command}>
+     * @param  array<string, mixed>  $stores
+     * @return TriedCase
      */
-    private function givenIn(CompiledScriptData $script, ScriptTestCaseData $case): array
+    private function tryCase(CompiledScriptData $script, ScriptTestCaseData $case, array $stores): TriedCase
     {
-        $given = [];
+        $tried = new TriedCase([], $stores);
 
-        foreach ($case->hookType() as $hookType) {
-            foreach ($this->registry->triggersFor($hookType) as $trigger) {
-                $given = [
-                    ...$given,
-                    ...$this->givenFor($script, $trigger, $case),
-                ];
-            }
+        foreach ($this->triggerNamed($case->trigger) as $trigger) {
+            $tried = $this->tryTrigger($script, $trigger, $case, $stores);
         }
 
-        return $given;
+        return $tried;
     }
 
     /**
-     * Everything the script gives for the case's hook call with the values of the trigger.
+     * Everything the script gives for the trigger with the case's values, and what its stores hold after it.
      *
      * @param  CompiledScriptData  $script
      * @param  RegisteredTrigger  $trigger
      * @param  ScriptTestCaseData  $case
-     * @return list<array{line: int, value: ContextLine|StateResponse|Command}>
+     * @param  array<string, mixed>  $stores
+     * @return TriedCase
      */
-    private function givenFor(CompiledScriptData $script, RegisteredTrigger $trigger, ScriptTestCaseData $case): array
+    private function tryTrigger(CompiledScriptData $script, RegisteredTrigger $trigger, ScriptTestCaseData $case, array $stores): TriedCase
     {
-        $values = $trigger->trigger->values()::from($case->hookCall());
+        $valuesClass = $trigger->trigger->values();
+        $values = $valuesClass::from([
+            ...self::emptyValuesOf($valuesClass),
+            ...$case->values,
+        ]);
         $blocks = $script->blocksOf($trigger->name());
+        $starts = self::startsOf($script);
 
         $objects = [
-            'hook' => $values,
-            'actor' => $this->testAgent(),
+            ...$stores,
+            $trigger->valuesName() => $values,
+            'actor' => $this->testActor($case->actorTypeKey()),
         ];
 
+        $names = ScriptNameResolver::ofRegistry($this->registry);
+        $results = $this->runner->run($blocks, $names, $objects, None::create(), ScriptDelivery::inReply(), $starts);
         $given = [];
 
-        $names = ScriptNameResolver::ofRegistry($this->registry);
-        $results = $this->runner->run($blocks, $names, $objects, None::create(), ScriptDelivery::inReply(), []);
-
         foreach ($results as $line => $value) {
-            $isStoreChange = $value instanceof StoreWrite || $value instanceof StoreClear;
+            if ($value instanceof StoreWrite) {
+                $stores[$value->name] = $value->value;
 
-            if ($isStoreChange) {
+                continue;
+            }
+
+            if ($value instanceof StoreClear) {
+                $stores[$value->name] = $starts[$value->name] ?? null;
+
                 continue;
             }
 
@@ -140,63 +122,85 @@ final readonly class ScriptTester
             ];
         }
 
-        return $given;
+        return new TriedCase($given, $stores);
     }
 
     /**
-     * The agent a test runs a script as, of the scope that names agents.
+     * The registered trigger of the full name; none for a name nothing registered.
+     *
+     * @return Option<RegisteredTrigger>
      */
-    private function testAgent(): ActorPayload
+    private function triggerNamed(string $name): Option
     {
-        $scope = array_find($this->registry->scopes(), static fn (RegisteredScope $found): bool => $found->key() === self::AGENT_SCOPE);
-        $type = Option::fromValue($scope)->map(static fn (RegisteredScope $found): string => $found->name())->getOrElse(self::AGENT_SCOPE);
+        $trigger = array_find($this->registry->triggers(), static fn (RegisteredTrigger $found): bool => $found->name() === $name);
+
+        return Option::fromValue($trigger);
+    }
+
+    /**
+     * A value for each property of the values class, empty for its type, so a case names only the values it is about.
+     *
+     * @param  class-string  $valuesClass
+     * @return array<string, mixed>
+     */
+    private static function emptyValuesOf(string $valuesClass): array
+    {
+        $empty = [];
+        $parameters = new ReflectionClass($valuesClass)->getConstructor()?->getParameters() ?? [];
+
+        foreach ($parameters as $parameter) {
+            $type = $parameter->getType();
+            $typeName = $type instanceof ReflectionNamedType ? $type->getName() : 'mixed';
+
+            $empty[$parameter->getName()] = self::emptyOf($typeName);
+        }
+
+        return $empty;
+    }
+
+    /**
+     * The empty value of a type: an empty text, no, zero or an empty list.
+     */
+    private static function emptyOf(string $typeName): mixed
+    {
+        return match ($typeName) {
+            'string' => '',
+            'bool' => false,
+            'int' => 0,
+            'float' => 0.0,
+            'array' => [],
+            default => null,
+        };
+    }
+
+    /**
+     * The first value of each store of the script, by the name the script calls it.
+     *
+     * @return array<string, mixed>
+     */
+    private static function startsOf(CompiledScriptData $script): array
+    {
+        $starts = [];
+
+        foreach ($script->stores as $store) {
+            $starts[$store->nameInScript()] = $store->startValue();
+        }
+
+        return $starts;
+    }
+
+    /**
+     * The actor a test runs a script as, of the type the key names, which no actor is.
+     */
+    private function testActor(string $typeKey): ActorPayload
+    {
+        $scope = array_find($this->registry->scopes(), static fn (RegisteredScope $found): bool => $found->key() === $typeKey);
+        $type = Option::fromValue($scope)->map(static fn (RegisteredScope $found): string => $found->name())->getOrElse($typeKey);
 
         return ActorPayload::from([
-            'id' => self::TEST_AGENT_ID,
+            'id' => self::TEST_ACTOR_ID,
             'name' => __('scripts.language.script_tester.test_agent'),
             'type' => $type,
         ]);
-    }
-
-    /**
-     * The words a refusal gives the agent.
-     */
-    private static function reasonOf(StateResponse $refusal): string
-    {
-        return $refusal->reason->getOrElse('');
-    }
-
-    /**
-     * The values of one type, in their order.
-     *
-     * @template T of object
-     *
-     * @param  class-string<T>  $type
-     * @param  list<object>  $values
-     * @return list<T>
-     */
-    private static function ofType(string $type, array $values): array
-    {
-        return array_values(array_filter($values, static fn (object $value): bool => $value instanceof $type));
-    }
-
-    /**
-     * What the script did as a whole: a refusal outweighs the rest.
-     *
-     * @param  list<mixed>  $given
-     * @param  list<string>  $refusals
-     * @return ScriptTestOutcome
-     */
-    private static function outcomeOf(array $given, array $refusals): ScriptTestOutcome
-    {
-        if ($refusals !== []) {
-            return ScriptTestOutcome::Refusal;
-        }
-
-        if ($given !== []) {
-            return ScriptTestOutcome::Output;
-        }
-
-        return ScriptTestOutcome::Nothing;
     }
 }

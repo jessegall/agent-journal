@@ -32,7 +32,7 @@ final class ScriptTestPageTest extends EngineTestCase
         $script = $this->script();
 
         $case = [
-            'trigger' => 'PromptSubmitted',
+            'trigger' => 'Journal.Agents.Hooks.PromptSubmitted',
             'situation' => 'a question',
             'expected' => 'output',
         ];

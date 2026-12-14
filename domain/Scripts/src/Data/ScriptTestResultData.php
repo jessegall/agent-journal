@@ -20,6 +20,7 @@ final class ScriptTestResultData extends JournalData
      * @param  list<string>  $outputs  each line for the agent, or why the hook was refused
      * @param  list<string>  $commands  the name of each command the script would run
      * @param  list<int>  $lines  the line of each statement that gave something
+     * @param  array<string, mixed>  $stores  what each store would hold after the case, by the name the script calls it
      */
     public function __construct(
         public readonly ScriptTestCaseData $case,
@@ -28,5 +29,6 @@ final class ScriptTestResultData extends JournalData
         public readonly array $outputs = [],
         public readonly array $commands = [],
         public readonly array $lines = [],
+        public readonly array $stores = [],
     ) {}
 }

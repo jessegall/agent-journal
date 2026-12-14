@@ -42,11 +42,13 @@ final class CreateScriptTestRunTest extends EngineTestCase
         $this->actor();
 
         $case = [
-            'trigger' => 'StopRequested',
+            'trigger' => 'Journal.Agents.Hooks.StopRequested',
             'situation' => 'a finished stop',
             'expected' => 'output',
             'expectedText' => 'CreateMessageCommand',
-            'closingWords' => 'done',
+            'values' => [
+                'closingWords' => 'done',
+            ],
         ];
 
         $run = $this->testRunOf($this->script(), [$case]);

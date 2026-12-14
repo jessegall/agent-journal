@@ -1,0 +1,94 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Language;
+
+use App\Engine\Bus\Command;
+use App\Engine\States\ContextLine;
+use App\Engine\States\StateResponse;
+use Domain\Scripts\Data\ScriptTestCaseData;
+use Domain\Scripts\Data\ScriptTestResultData;
+use Domain\Scripts\Enums\ScriptTestOutcome;
+
+/**
+ * What a script gave in one case of a test, each with the line of the statement that gave it, and what its stores hold
+ * after the case.
+ */
+final readonly class TriedCase
+{
+    /**
+     * @param  list<array{line: int, value: mixed}>  $given
+     * @param  array<string, mixed>  $stores
+     */
+    public function __construct(public array $given, public array $stores) {}
+
+    /**
+     * The case's result: the outcome, whether it meets the case, the lines and commands, and the stores.
+     */
+    public function resultOf(ScriptTestCaseData $case): ScriptTestResultData
+    {
+        $values = array_column($this->given, 'value');
+        $commands = array_map(class_basename(...), self::ofType(Command::class, $values));
+        $refusals = array_map(self::reasonOf(...), self::ofType(StateResponse::class, $values));
+        $lines = array_column(self::ofType(ContextLine::class, $values), 'text');
+
+        $outputs = [
+            ...$lines,
+            ...$refusals,
+        ];
+
+        $outcome = $this->outcomeOf($refusals);
+
+        return ScriptTestResultData::from([
+            'case' => $case,
+            'outcome' => $outcome,
+            'hasPassed' => $case->isMetBy($outcome, [...$outputs, ...$commands]),
+            'outputs' => $outputs,
+            'commands' => $commands,
+            'lines' => array_column($this->given, 'line'),
+            'stores' => $this->stores,
+        ]);
+    }
+
+    /**
+     * What the script did as a whole: a refusal outweighs the rest.
+     *
+     * @param  list<string>  $refusals
+     * @return ScriptTestOutcome
+     */
+    private function outcomeOf(array $refusals): ScriptTestOutcome
+    {
+        if ($refusals !== []) {
+            return ScriptTestOutcome::Refusal;
+        }
+
+        if ($this->given !== []) {
+            return ScriptTestOutcome::Output;
+        }
+
+        return ScriptTestOutcome::Nothing;
+    }
+
+    /**
+     * The words a refusal gives the agent.
+     */
+    private static function reasonOf(StateResponse $refusal): string
+    {
+        return $refusal->reason->getOrElse('');
+    }
+
+    /**
+     * The values of one type, in their order.
+     *
+     * @template T of object
+     *
+     * @param  class-string<T>  $type
+     * @param  list<mixed>  $values
+     * @return list<T>
+     */
+    private static function ofType(string $type, array $values): array
+    {
+        return array_values(array_filter($values, static fn (mixed $value): bool => $value instanceof $type));
+    }
+}
