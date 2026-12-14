@@ -12,10 +12,10 @@ use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use App\Engine\Settings\InstallationId;
-use Domain\Projects\Data\ConfirmProjectBackupData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\LeftoverBackupData;
-use Domain\Projects\Data\UpdateProjectBackupData;
+use Domain\Projects\Data\TestedRestoreData;
+use Domain\Projects\Data\WrittenBackupData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\RestoreBackupIntoVolume;
 use Domain\Projects\Models\Project;
@@ -84,15 +84,16 @@ final readonly class RestoreProjectLeftoverHandler extends CommandHandler
         $backup = ProjectBackup::create($project, $storage, $operation);
         $keyReference = $this->secrets->seal($key, "project:{$project->id}");
 
-        $confirmed = ConfirmProjectBackupData::from([
+        $written = WrittenBackupData::from([
             'location' => $facts->location,
             'digest' => $facts->digest,
             'keyReference' => $keyReference,
             'disk' => $facts->disk,
         ]);
 
-        $backup->confirm($project, $confirmed);
-        $backup->updateWith($project, UpdateProjectBackupData::from(['isRestoreTested' => $facts->isRestoreTested]));
+        $backup->markWritten($project, $written);
+        $backup->markTested($project, TestedRestoreData::from(['isRestoreTested' => $facts->isRestoreTested]));
+
         $backup->restoreWith($project, $operation);
     }
 

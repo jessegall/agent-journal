@@ -11,7 +11,7 @@ use Spatie\LaravelData\Optional;
 /**
  * How the test restore of a backup went: whether every file came back equal, and why not when it did not.
  */
-final class UpdateProjectBackupData extends JournalData
+final class TestedRestoreData extends JournalData
 {
     public function __construct(
         public readonly bool $isRestoreTested,

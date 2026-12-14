@@ -4,16 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Jobs;
 
-use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Exceptions\SecretKeyMissing;
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
-use Domain\Projects\Commands\ConfirmProjectBackup\ConfirmProjectBackupCommand;
-use Domain\Projects\Commands\UpdateProjectBackup\UpdateProjectBackupCommand;
-use Domain\Projects\Data\ConfirmProjectBackupData;
-use Domain\Projects\Data\UpdateProjectBackupData;
+use Domain\Projects\Data\StorageStepResultData;
+use Domain\Projects\Data\TestedRestoreData;
+use Domain\Projects\Data\WrittenBackupData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
@@ -53,12 +50,8 @@ final class BackUpProjectStorage extends StorageJob
 
     /**
      * Writes the backup, seals its key and keeps where it lies.
-     *
-     * @param  Project  $project
-     * @param  StorageOperation  $operation
-     * @return Option<VolumeInspectionData>
      */
-    private function writeBackup(Project $project, StorageOperation $operation): Option
+    private function writeBackup(Project $project, StorageOperation $operation): StorageStepResultData
     {
         $backup = $project->firstBackupsOfOperation($operation->id)->getOrThrow(ProjectRefused::backupUnsaved());
         $storage = $project->getStorage($operation->storage_id);
@@ -67,38 +60,30 @@ final class BackUpProjectStorage extends StorageJob
 
         $report->assertWritten();
 
-        $data = ConfirmProjectBackupData::from([
+        $written = WrittenBackupData::from([
             'location' => $report->location(),
             'digest' => $report->digest(),
             'keyReference' => self::sealed($report->key(), $project->id),
             'disk' => $report->disk(),
         ]);
 
-        self::container(CommandBus::class)->dispatch(new ConfirmProjectBackupCommand($project->id, $backup->id, $data));
-
-        return None::create();
+        return StorageStepResultData::ofWrittenBackup($written);
     }
 
     /**
      * Restores the backup once into a new volume, compares it with the folder and keeps whether all came back equal.
-     *
-     * @param  Project  $project
-     * @param  StorageOperation  $operation
-     * @return Option<VolumeInspectionData>
      */
-    private function testRestore(Project $project, StorageOperation $operation): Option
+    private function testRestore(Project $project, StorageOperation $operation): StorageStepResultData
     {
         $backup = $project->firstBackupsOfOperation($operation->id)->getOrThrow(ProjectRefused::backupUnsaved());
         $fault = self::restoreFaultOf($project, $backup);
 
-        $data = UpdateProjectBackupData::from([
+        $tested = TestedRestoreData::from([
             'isRestoreTested' => $fault->isEmpty(),
             'restoreFault' => $fault->getOrElse(Optional::create()),
         ]);
 
-        self::container(CommandBus::class)->dispatch(new UpdateProjectBackupCommand($project->id, $backup->id, $data));
-
-        return None::create();
+        return StorageStepResultData::ofTestedRestore($tested);
     }
 
     /**

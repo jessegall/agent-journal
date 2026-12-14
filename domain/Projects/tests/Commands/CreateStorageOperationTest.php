@@ -12,6 +12,7 @@ use Domain\Projects\Commands\CreateStorageOperation\CreateStorageOperationComman
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateStorageOperationData;
+use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
@@ -22,7 +23,6 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
-use PhpOption\None;
 
 #[Tests(CreateStorageOperationCommand::class)]
 final class CreateStorageOperationTest extends EngineTestCase
@@ -45,7 +45,7 @@ final class CreateStorageOperationTest extends EngineTestCase
             'status' => StorageOperationStatus::Done,
             'progress' => 1,
             'outcome' => '',
-            'volume' => None::create(),
+            'result' => StorageStepResultData::nothing(),
         ]);
 
         $this->dispatch(new UpdateStorageOperationCommand($project->id, $fill->id, $data));

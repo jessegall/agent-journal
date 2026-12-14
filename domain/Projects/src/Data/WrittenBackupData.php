@@ -11,7 +11,7 @@ use Spatie\LaravelData\Attributes\Validation\Filled;
 /**
  * Where a finished backup lies, its digest, the reference of the sealed key that opens it and where it lies.
  */
-final class ConfirmProjectBackupData extends JournalData
+final class WrittenBackupData extends JournalData
 {
     public function __construct(
         #[Filled]

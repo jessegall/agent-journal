@@ -124,14 +124,14 @@ final class StorageOperation extends ChildModel
     }
 
     /**
-     * Keeps how far the work came, or how it ended; the same end again changes nothing.
+     * Keeps how far the work came, or how it ended, and gives back whether this was new; the same end again changes nothing.
      */
-    public function updateWith(Project $project, UpdateStorageOperationData $data): void
+    public function updateWith(Project $project, UpdateStorageOperationData $data): bool
     {
-        $isSameEnd = $this->status === $data->status && ! $this->isRunning();
+        $isSameEnd = $this->status->is($data->status) && ! $this->isRunning();
 
         if ($isSameEnd) {
-            return;
+            return false;
         }
 
         $this->assertRunning();
@@ -143,6 +143,8 @@ final class StorageOperation extends ChildModel
         $this->save();
 
         $this->raise(new StorageOperationUpdated($project->id, $project->number));
+
+        return true;
     }
 
     // ----------[ Predicates ]----------
@@ -153,6 +155,14 @@ final class StorageOperation extends ChildModel
     public function isRunning(): bool
     {
         return $this->status->is(StorageOperationStatus::Running);
+    }
+
+    /**
+     * Whether the work is about the storage as it is now, and not about files it held before.
+     */
+    public function isOfSameGeneration(ProjectStorage $storage): bool
+    {
+        return $storage->generation === $this->generation;
     }
 
     /**

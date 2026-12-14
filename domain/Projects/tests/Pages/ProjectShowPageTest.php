@@ -11,7 +11,6 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Actors\Data\UpdateActorData;
-use Domain\Projects\Commands\ConfirmProjectCheckout\ConfirmProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
@@ -23,13 +22,14 @@ use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Domain\Projects\Commands\RestoreProjectLeftover\RestoreProjectLeftoverCommand;
 use Domain\Projects\Commands\SwitchProjectStorage\SwitchProjectStorageCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
-use Domain\Projects\Data\ConfirmProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Data\DeleteProjectData;
+use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Data\RequestFolderAccessData;
 use Domain\Projects\Data\StorageContentsData;
+use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dtos\ProjectConnection;
 use Domain\Projects\Enums\BackupDisk;
@@ -46,6 +46,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
+use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
@@ -53,11 +54,11 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
-use PhpOption\None;
 
 #[Tests(ProjectShowPage::class)]
 final class ProjectShowPageTest extends EngineTestCase
 {
+    use EndsStorageWork;
     use SeedsTransfers;
 
     public function test_the_project_shows_beside_the_list(): void
@@ -375,7 +376,7 @@ final class ProjectShowPageTest extends EngineTestCase
             'status' => StorageOperationStatus::Failed,
             'progress' => 1,
             'outcome' => $reason,
-            'volume' => None::create(),
+            'result' => StorageStepResultData::nothing(),
         ]);
 
         $this->dispatch(new UpdateStorageOperationCommand($project->id, $operation->id, $failure));
@@ -409,10 +410,11 @@ final class ProjectShowPageTest extends EngineTestCase
         $checkoutData = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
         $checkout = $this->asActor($writer, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $checkoutData)));
         $stored = ProjectCheckout::query()->findOrFail($checkout->id);
-        $confirmData = ConfirmProjectCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
+        $confirmData = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
         $lockData = CreateStorageLockData::from(['holderName' => 'Ada']);
 
-        $this->dispatch(new ConfirmProjectCheckoutCommand($project->id, $stored->id, $stored->operation_id, $stored->generation, $confirmData));
+        $this->confirmCheckout($stored, $confirmData);
+
         $this->dispatch(new CreateStorageLockCommand($project->id, $stored->storage_id, $writer->getKey(), $lockData));
 
         $docker = $this->agentsDocker();

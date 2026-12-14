@@ -11,18 +11,19 @@ use App\Engine\Instructions\Exceptions\InstructionRefused;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Projects\Commands\ConfirmProjectCheckout\ConfirmProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
-use Domain\Projects\Data\ConfirmProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
+use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Instructions\ImportExpander;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Tests\Drivers\SeenDocker;
 
 #[Tests(ImportExpander::class)]
 final class ImportExpanderTest extends EngineTestCase
 {
+    use EndsStorageWork;
     use SeedsStorage;
 
     public function test_an_import_is_read_relative_to_the_file_that_holds_it_and_replaced_by_its_text(): void
@@ -89,9 +90,9 @@ final class ImportExpanderTest extends EngineTestCase
         $data = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
         $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
         $checkout = Project::query()->findOrFail($project->id)->getCheckout($created->id);
-        $confirmData = ConfirmProjectCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
+        $confirmData = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
 
-        $this->dispatch(new ConfirmProjectCheckoutCommand($project->id, $checkout->id, $checkout->operation_id, $checkout->generation, $confirmData));
+        $this->confirmCheckout($checkout, $confirmData);
 
         $docker = $this->app->make(DockerService::class);
 

@@ -76,6 +76,14 @@ enum StorageOperationType: string
     }
 
     /**
+     * Whether the work brings in files from a user's machine.
+     */
+    public function isTransfer(): bool
+    {
+        return $this->isOneOf(self::Transfer, self::FirstTransfer);
+    }
+
+    /**
      * Whether the storage goes once the work is done.
      */
     public function removesStorage(): bool

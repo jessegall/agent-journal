@@ -10,19 +10,17 @@ use App\Engine\Docker\Dtos\VolumeInspection;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Settings\InstallationId;
 use App\Engine\Testing\FakeSecretStorage;
-use Domain\Projects\Commands\ConfirmProjectBackup\ConfirmProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
-use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
-use Domain\Projects\Data\ConfirmProjectBackupData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\RequestFolderAccessData;
 use Domain\Projects\Data\StorageInspectionData;
-use Domain\Projects\Data\UpdateStorageOperationData;
+use Domain\Projects\Data\StorageStepResultData;
+use Domain\Projects\Data\WrittenBackupData;
 use Domain\Projects\Dtos\CreateProjectStorage;
 use Domain\Projects\Enums\BackupDisk;
 use Domain\Projects\Enums\ProjectStorageStatus;
@@ -48,6 +46,8 @@ use Tests\Drivers\SeenDocker;
  */
 trait SeedsStorage
 {
+    use EndsStorageWork;
+
     /**
      * A project whose files are in the folder.
      */
@@ -153,35 +153,33 @@ trait SeedsStorage
     }
 
     /**
-     * A backup of the project's folder that was written and ended, its key sealed in the secrets.
+     * A backup of the project's folder that was written and ended, its key sealed in the secrets; its restore was not tested
+     * unless a result of that is given.
      */
-    private function writtenBackup(Project $project, FakeSecretStorage $secrets): ProjectBackup
-    {
+    private function writtenBackup(
+        Project $project,
+        FakeSecretStorage $secrets,
+        StorageStepResultData|null $lastResult = null,
+    ): ProjectBackup {
         Bus::fake([BackUpProjectStorage::class, RestoreBackupIntoVolume::class]);
 
         $created = $this->dispatch(new CreateProjectBackupCommand($project->id));
 
-        $data = ConfirmProjectBackupData::from([
+        $written = WrittenBackupData::from([
             'location' => "{$created->id}.tar.age",
             'digest' => str_repeat('a', 64),
             'keyReference' => $secrets->seal('AGE-SECRET-KEY-1TESTKEYTESTKEYTESTKEY', "project:{$project->id}"),
             'disk' => BackupDisk::Other,
         ]);
 
-        $this->dispatch(new ConfirmProjectBackupCommand($project->id, $created->id, $data));
-
         $backup = ProjectBackup::query()->findOrFail($created->id);
+        $writing = StorageStepResultData::ofWrittenBackup($written);
+        $ending = $lastResult ?? StorageStepResultData::nothing();
 
-        $done = UpdateStorageOperationData::from([
-            'status' => StorageOperationStatus::Done,
-            'progress' => 3,
-            'outcome' => '',
-            'volume' => None::create(),
-        ]);
+        $this->recordWork($project->id, $backup->operation_id, StorageOperationStatus::Running, $writing, 2);
+        $this->recordWork($project->id, $backup->operation_id, StorageOperationStatus::Done, $ending, 3);
 
-        $this->dispatch(new UpdateStorageOperationCommand($project->id, $backup->operation_id, $done));
-
-        return $backup;
+        return ProjectBackup::query()->findOrFail($created->id);
     }
 
     /**

@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace Domain\Projects\Jobs;
 
 use App\Engine\Actors\ActorNameReader;
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Exceptions\VolumeRefused;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Settings\InstallationId;
-use Domain\Projects\Commands\ConfirmProjectCheckout\ConfirmProjectCheckoutCommand;
-use Domain\Projects\Data\ConfirmProjectCheckoutData;
+use Domain\Projects\Data\PreparedCheckoutData;
+use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\StorageOperation;
@@ -22,7 +21,6 @@ use Illuminate\Container\Container;
 use Illuminate\Support\Str;
 use Override;
 use PhpOption\None;
-use PhpOption\Option;
 use PhpOption\Some;
 
 /**
@@ -41,18 +39,14 @@ final class PrepareProjectCheckout extends StorageJob
     {
         return [
             $this->makeCopy(...),
-            $this->confirmCheckout(...),
+            $this->readCheckout(...),
         ];
     }
 
     /**
      * Clones the source into the volume of a separate copy; a checkout of the project folder needs nothing here.
-     *
-     * @param  Project  $project
-     * @param  StorageOperation  $operation
-     * @return Option<VolumeInspectionData>
      */
-    private function makeCopy(Project $project, StorageOperation $operation): Option
+    private function makeCopy(Project $project, StorageOperation $operation): StorageStepResultData
     {
         $checkout = self::checkoutOf($project, $operation);
 
@@ -64,32 +58,26 @@ final class PrepareProjectCheckout extends StorageJob
             self::gitRunner()->copy($source, $volume->name, self::branchOf($project, $checkout));
         }
 
-        return None::create();
+        return StorageStepResultData::nothing();
     }
 
     /**
-     * Reads where the checkout starts and confirms it; a separate copy also gives the facts of its volume.
-     *
-     * @param  Project  $project
-     * @param  StorageOperation  $operation
-     * @return Option<VolumeInspectionData>
+     * Reads where the checkout starts; a separate copy also gives the facts of its volume.
      */
-    private function confirmCheckout(Project $project, StorageOperation $operation): Option
+    private function readCheckout(Project $project, StorageOperation $operation): StorageStepResultData
     {
         $checkout = self::checkoutOf($project, $operation);
         $storage = $project->getStorage($checkout->storage_id);
         $start = self::gitRunner()->read(self::folderSources()->sourceOf($storage));
-        $data = ConfirmProjectCheckoutData::from(['commit' => $start->commit, 'branch' => $start->branch]);
-
-        self::commands()->dispatch(new ConfirmProjectCheckoutCommand($project->id, $checkout->id, $operation->id, $checkout->generation, $data));
+        $prepared = PreparedCheckoutData::from(['commit' => $start->commit, 'branch' => $start->branch]);
 
         if ($checkout->mode->is(FolderMode::ProjectFolder)) {
-            return None::create();
+            return StorageStepResultData::ofPreparedCheckout($prepared, None::create());
         }
 
         $volume = self::docker()->inspectVolume($storage->location)->getOrThrow(VolumeRefused::gone($storage->location));
 
-        return new Some(VolumeInspectionData::from($volume));
+        return StorageStepResultData::ofPreparedCheckout($prepared, new Some(VolumeInspectionData::from($volume)));
     }
 
     /**
@@ -133,14 +121,6 @@ final class PrepareProjectCheckout extends StorageJob
     private static function folderSources(): FolderSourceResolver
     {
         return Container::getInstance()->make(FolderSourceResolver::class);
-    }
-
-    /**
-     * The bus that confirms the checkout.
-     */
-    private static function commands(): CommandBus
-    {
-        return Container::getInstance()->make(CommandBus::class);
     }
 
     /**

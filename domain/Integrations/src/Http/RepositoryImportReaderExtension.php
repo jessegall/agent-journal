@@ -34,17 +34,32 @@ final readonly class RepositoryImportReaderExtension implements ReaderExtension
             return $reader;
         }
 
-        $extended = $reader;
+        $cloning = RepositoryImport::query()->cloningInto($record->id)->option();
+        $failed = RepositoryImport::query()->failedInto($record->id)->option();
 
-        foreach (RepositoryImport::query()->cloningInto($record->id)->option() as $import) {
-            $extended = $extended->withField(__('integrations.reader_extension.cloning'), self::cloningOf($import));
-        }
+        $withClone = $cloning->map(
+            fn (RepositoryImport $import): RecordReaderData => self::withClone($reader, $import),
+        )->getOrElse($reader);
 
-        foreach (RepositoryImport::query()->failedInto($record->id)->option() as $import) {
-            $extended = $extended->withField(__('integrations.reader_extension.clone_failed'), $import->note);
-        }
+        return $failed->map(
+            fn (RepositoryImport $import): RecordReaderData => self::withFailure($withClone, $import),
+        )->getOrElse($withClone);
+    }
 
-        return $extended;
+    /**
+     * The reader with what is being cloned.
+     */
+    private static function withClone(RecordReaderData $reader, RepositoryImport $import): RecordReaderData
+    {
+        return $reader->withField(__('integrations.reader_extension.cloning'), self::cloningOf($import));
+    }
+
+    /**
+     * The reader with why the clone failed.
+     */
+    private static function withFailure(RecordReaderData $reader, RepositoryImport $import): RecordReaderData
+    {
+        return $reader->withField(__('integrations.reader_extension.clone_failed'), $import->note);
     }
 
     /**

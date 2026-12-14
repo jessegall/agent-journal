@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Jobs;
 
-use App\Engine\Docker\Data\VolumeInspectionData;
+use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Dtos\ListedFolder;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
@@ -15,7 +15,6 @@ use Domain\Projects\Support\TransferApplier;
 use Illuminate\Container\Container;
 use Override;
 use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * Sends the files a transfer chose into a copy of the project's current files, with the machine's history when the owner
@@ -43,50 +42,38 @@ class SendProjectTransfer extends CopyFilesIntoVolume
 
     /**
      * Refuses a copy whose files changed since the preview, so nothing the owner did not see is overwritten.
-     *
-     * @param  Project  $project
-     * @param  StorageOperation  $operation
-     * @return Option<VolumeInspectionData>
      */
-    private function compareWithPreview(Project $project, StorageOperation $operation): Option
+    private function compareWithPreview(Project $project, StorageOperation $operation): StorageStepResultData
     {
         $listed = self::listedCopyOf($project, $operation);
 
         self::transferOf($project, $operation)->assertPreviewedAs($listed);
 
-        return None::create();
+        return StorageStepResultData::nothing();
     }
 
     /**
      * Fetches the machine's history into the copy when the owner agreed to send it; nothing otherwise.
-     *
-     * @param  Project  $project
-     * @param  StorageOperation  $operation
-     * @return Option<VolumeInspectionData>
      */
-    protected function fetchHistory(Project $project, StorageOperation $operation): Option
+    protected function fetchHistory(Project $project, StorageOperation $operation): StorageStepResultData
     {
         $transfer = self::transferOf($project, $operation);
 
         if (! $transfer->includes_history) {
-            return None::create();
+            return StorageStepResultData::nothing();
         }
 
         if (! self::applier()->fetchHistory($transfer->id, self::volumeOf($project, $operation))) {
             throw ProjectRefused::transferHistoryRefused();
         }
 
-        return None::create();
+        return StorageStepResultData::nothing();
     }
 
     /**
      * Writes the chosen files into the copy; written again after a stop halfway, as the same files.
-     *
-     * @param  Project  $project
-     * @param  StorageOperation  $operation
-     * @return Option<VolumeInspectionData>
      */
-    protected function writeFiles(Project $project, StorageOperation $operation): Option
+    protected function writeFiles(Project $project, StorageOperation $operation): StorageStepResultData
     {
         $transfer = self::transferOf($project, $operation);
         $volume = self::volumeOf($project, $operation);
@@ -95,17 +82,13 @@ class SendProjectTransfer extends CopyFilesIntoVolume
             throw ProjectRefused::copyFailed();
         }
 
-        return None::create();
+        return StorageStepResultData::nothing();
     }
 
     /**
      * Checks each chosen file arrived as it is on the machine, and gives the copy's facts once it did.
-     *
-     * @param  Project  $project
-     * @param  StorageOperation  $operation
-     * @return Option<VolumeInspectionData>
      */
-    protected function compareWithMachine(Project $project, StorageOperation $operation): Option
+    protected function compareWithMachine(Project $project, StorageOperation $operation): StorageStepResultData
     {
         $listed = self::listedCopyOf($project, $operation);
 

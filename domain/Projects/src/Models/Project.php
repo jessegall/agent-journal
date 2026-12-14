@@ -31,6 +31,7 @@ use Domain\Projects\Data\ProjectListItemData;
 use Domain\Projects\Data\ProjectReaderData;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\StorageContentsData;
+use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Data\UpdateStorageOperationData;
@@ -612,66 +613,109 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Keeps how far the work came, and the volume it made once it ends with one.
+     * Keeps how far the work came with what its step gave, and lets its end take effect once. Work about files that were
+     * replaced since it started changes nothing but its own row.
      */
     public function updateOperation(StorageOperation $operation, UpdateStorageOperationData $data): void
     {
-        $operation->updateWith($this, $data);
+        if (! $operation->updateWith($this, $data)) {
+            return;
+        }
 
-        foreach ($data->volume as $volume) {
+        $storage = $this->getStorage($operation->storage_id);
+
+        if (! $operation->isOfSameGeneration($storage)) {
+            return;
+        }
+
+        $this->keepResultOf($operation, $data->result);
+
+        match ($data->status) {
+            StorageOperationStatus::Running => null,
+            StorageOperationStatus::Done => $this->finishWork($operation, $storage),
+            StorageOperationStatus::Failed => $this->giveUpWork($operation, $storage),
+        };
+    }
+
+    /**
+     * Keeps what a step of the work gave where it belongs: on the storage, the backup or the checkout.
+     */
+    private function keepResultOf(StorageOperation $operation, StorageStepResultData $result): void
+    {
+        foreach ($result->volume as $volume) {
             $this->recordVolumeOf($operation->storage_id, $volume);
         }
 
-        $isFilled = $operation->type->is(StorageOperationType::Fill) && $data->status->is(StorageOperationStatus::Done);
-
-        if ($isFilled) {
-            $this->getStorage($operation->storage_id)->markFilled($this);
+        foreach ($result->writtenBackup as $written) {
+            $this->firstBackupsOfOperation($operation->id)->get()->markWritten($this, $written);
         }
 
-        $isDelete = $operation->type->is(StorageOperationType::Delete);
-        $isRefusedDelete = $isDelete && $data->status->is(StorageOperationStatus::Failed);
-
-        if ($isRefusedDelete) {
-            $this->getStorage($operation->storage_id)->cancelDeletion($this);
+        foreach ($result->testedRestore as $tested) {
+            $this->firstBackupsOfOperation($operation->id)->get()->markTested($this, $tested);
         }
 
-        $isRemoval = $data->status->is(StorageOperationStatus::Done) && $operation->type->removesStorage();
-
-        if ($isRemoval) {
-            $this->getStorage($operation->storage_id)->delete();
-
-            $this->raise(new ProjectStorageUpdated($this->id, $this->number));
-        }
-
-        $isDeleted = $isDelete && $data->status->is(StorageOperationStatus::Done);
-
-        if ($isDeleted) {
-            $this->raise(new ProjectStorageDeleted($this->id, $this->number));
-        }
-
-        if ($operation->type->isOneOf(StorageOperationType::Transfer, StorageOperationType::FirstTransfer)) {
-            $this->endTransferOf($operation, $data->status);
+        foreach ($result->preparedCheckout as $prepared) {
+            foreach ($this->getCheckoutsOfOperation($operation->id) as $checkout) {
+                $checkout->confirm($this, $prepared);
+            }
         }
     }
 
     /**
-     * Uses the files a transfer sent once its work is done, unless they went into a separate copy, and marks the transfer
-     * as arrived or failed.
+     * What follows once the work is done: the files are filled, gone or sent.
      */
-    private function endTransferOf(StorageOperation $operation, StorageOperationStatus $status): void
+    private function finishWork(StorageOperation $operation, ProjectStorage $storage): void
     {
-        foreach ($this->getTransfersOfOperation($operation->id) as $transfer) {
-            $isIntoProjectFiles = $status->is(StorageOperationStatus::Done) && ! $transfer->is_separate_copy;
+        if ($operation->type->is(StorageOperationType::Fill)) {
+            $storage->markFilled($this);
+        }
 
-            if ($isIntoProjectFiles) {
-                $this->useStorage($this->getStorage($operation->storage_id));
-            }
+        if ($operation->type->removesStorage()) {
+            $storage->delete();
 
-            if ($status->is(StorageOperationStatus::Done)) {
-                $transfer->complete($this);
-            } elseif ($status->is(StorageOperationStatus::Failed)) {
+            $this->raise(new ProjectStorageUpdated($this->id, $this->number));
+        }
+
+        if ($operation->type->is(StorageOperationType::Delete)) {
+            $this->raise(new ProjectStorageDeleted($this->id, $this->number));
+        }
+
+        if ($operation->type->isTransfer()) {
+            $this->completeTransferOf($operation, $storage);
+        }
+    }
+
+    /**
+     * What follows once the work failed: files that were to go stay, and the transfer or the checkout that waited for it fails.
+     */
+    private function giveUpWork(StorageOperation $operation, ProjectStorage $storage): void
+    {
+        if ($operation->type->is(StorageOperationType::Delete)) {
+            $storage->cancelDeletion($this);
+        }
+
+        if ($operation->type->isTransfer()) {
+            foreach ($this->getTransfersOfOperation($operation->id) as $transfer) {
                 $transfer->fail($this);
             }
+        }
+
+        foreach ($this->getCheckoutsOfOperation($operation->id) as $checkout) {
+            $checkout->fail($this);
+        }
+    }
+
+    /**
+     * Marks the transfer as arrived and uses the files it sent, unless they went into a separate copy.
+     */
+    private function completeTransferOf(StorageOperation $operation, ProjectStorage $storage): void
+    {
+        foreach ($this->getTransfersOfOperation($operation->id) as $transfer) {
+            if (! $transfer->is_separate_copy) {
+                $this->useStorage($storage);
+            }
+
+            $transfer->complete($this);
         }
     }
 

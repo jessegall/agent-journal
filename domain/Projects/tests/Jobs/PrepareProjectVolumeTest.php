@@ -55,6 +55,21 @@ final class PrepareProjectVolumeTest extends EngineTestCase
         $this->assertSame(StorageOperationStatus::Done, $project->allOperations()->sole()->status);
     }
 
+    public function test_work_whose_steps_are_done_but_whose_end_was_never_saved_still_gives_its_volume(): void
+    {
+        $project = $this->preparing();
+        $storage = $project->allVolumeStorages()->sole();
+
+        $this->docker->ensureVolume($storage->reservation($this->installationId()));
+
+        $project->allOperations()->sole()->forceFill(['progress' => 2])->save();
+
+        $this->runJob($project);
+
+        $this->assertTrue($storage->fresh()->volume->isDefined());
+        $this->assertSame(ProjectStorageStatus::Ready, $storage->fresh()->status);
+    }
+
     public function test_a_volume_of_that_name_with_wrong_labels_is_never_used_and_never_deleted(): void
     {
         $project = $this->preparing();

@@ -8,13 +8,11 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Exceptions\VolumeRefused;
 use App\Engine\Settings\InstallationId;
+use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
 use Illuminate\Container\Container;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Makes the empty volume of a project's storage, and checks that the volume Docker holds under that name is the one it made.
@@ -35,35 +33,27 @@ final class PrepareProjectVolume extends StorageJob
 
     /**
      * Asks Docker for the volume; a retry gets the one made before.
-     *
-     * @param  Project  $project
-     * @param  StorageOperation  $operation
-     * @return Option<VolumeInspectionData>
      */
-    private function makeVolume(Project $project, StorageOperation $operation): Option
+    private function makeVolume(Project $project, StorageOperation $operation): StorageStepResultData
     {
         $storage = $project->getStorage($operation->storage_id);
 
         self::docker()->ensureVolume($storage->reservation(self::installationId()));
 
-        return None::create();
+        return StorageStepResultData::nothing();
     }
 
     /**
      * Reads the volume back and gives its facts, once its name and labels are the ones it was made with.
-     *
-     * @param  Project  $project
-     * @param  StorageOperation  $operation
-     * @return Option<VolumeInspectionData>
      */
-    private function verifyVolume(Project $project, StorageOperation $operation): Option
+    private function verifyVolume(Project $project, StorageOperation $operation): StorageStepResultData
     {
         $reservation = $project->getStorage($operation->storage_id)->reservation(self::installationId());
         $volume = self::docker()->inspectVolume($reservation->name())->getOrThrow(VolumeRefused::gone($reservation->name()));
 
         $reservation->assertMade($volume);
 
-        return new Some(VolumeInspectionData::from($volume));
+        return StorageStepResultData::ofVolume(VolumeInspectionData::from($volume));
     }
 
     /**

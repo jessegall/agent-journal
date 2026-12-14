@@ -7,14 +7,13 @@ namespace Domain\Projects\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Projects\Enums\FolderMode;
-use Domain\Projects\Data\ConfirmProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
+use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Events\ProjectCheckoutConfirmed;
 use Domain\Projects\Events\ProjectCheckoutCreated;
 use Domain\Projects\Events\ProjectCheckoutEnded;
 use Domain\Projects\Events\ProjectCheckoutFailed;
-use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Resources\ProjectCheckoutResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -113,18 +112,11 @@ final class ProjectCheckout extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Takes the result of the work that prepared the checkout; the same result again changes nothing, and a result about
-     * another operation or an older generation is refused.
+     * Takes where the prepared checkout starts; one that ended while it was prepared stays ended.
      */
-    public function confirm(
-        Project $project,
-        StorageOperation $operation,
-        string $generationId,
-        ConfirmProjectCheckoutData $data,
-    ): void {
-        $this->assertResultOf($operation->id, $generationId);
-
-        if ($this->status->is(ProjectCheckoutStatus::Ready)) {
+    public function confirm(Project $project, PreparedCheckoutData $data): void
+    {
+        if (! $this->isActive()) {
             return;
         }
 
@@ -214,20 +206,6 @@ final class ProjectCheckout extends RootModel
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class, 'project_id');
-    }
-
-    // ----------[ Asserts ]----------
-
-    /**
-     * Refuses a result about another operation, or about a generation of the storage the checkout no longer waits for.
-     */
-    private function assertResultOf(string $operationId, string $generationId): void
-    {
-        $isAnotherResult = $this->operation_id !== $operationId || $this->generation !== $generationId;
-
-        if ($isAnotherResult) {
-            throw ProjectRefused::olderCheckoutResult();
-        }
     }
 
     // ----------[ Scopes ]----------

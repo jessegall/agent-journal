@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Jobs;
 
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Dtos\VolumeRemoval;
+use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
@@ -14,8 +14,6 @@ use Domain\Projects\Support\CheckoutGitRunner;
 use Domain\Projects\Support\FolderSourceResolver;
 use Illuminate\Container\Container;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
 
 /**
  * Deletes a separate copy or volume once no agent writes in it and its contents are exactly what its owner agreed to lose.
@@ -37,12 +35,8 @@ final class DeleteProjectVolume extends StorageJob
     /**
      * Compares the volume with the agreed contents and deletes it only when they are the same; a volume made again under
      * its name is left alone.
-     *
-     * @param  Project  $project
-     * @param  StorageOperation  $operation
-     * @return Option<VolumeInspectionData>
      */
-    private function deleteAgreedVolume(Project $project, StorageOperation $operation): Option
+    private function deleteAgreedVolume(Project $project, StorageOperation $operation): StorageStepResultData
     {
         $storage = $project->getStorage($operation->storage_id);
         $agreed = $operation->agreed_files->getOrThrow(ProjectRefused::filesChangedSinceLooked());
@@ -55,7 +49,7 @@ final class DeleteProjectVolume extends StorageJob
             self::container(DockerService::class)->removeVolume(VolumeRemoval::from(['volume' => $volume]));
         }
 
-        return None::create();
+        return StorageStepResultData::nothing();
     }
 
     /**

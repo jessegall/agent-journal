@@ -10,11 +10,11 @@ use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
+use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\ProjectsApi;
 use Generator;
-use PhpOption\None;
 
 #[Handles(UpdateRepositoryImportCommand::class)]
 final readonly class UpdateRepositoryImportHandler extends CommandHandler
@@ -54,7 +54,7 @@ final readonly class UpdateRepositoryImportHandler extends CommandHandler
             'status' => $status,
             'progress' => 1,
             'outcome' => $data->note,
-            'volume' => None::create(),
+            'result' => StorageStepResultData::nothing(),
         ]);
     }
 }

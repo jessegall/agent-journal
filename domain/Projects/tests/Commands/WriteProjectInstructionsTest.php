@@ -9,21 +9,22 @@ use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Projects\Exceptions\CheckoutFileRefused;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Projects\Commands\ConfirmProjectCheckout\ConfirmProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\WriteProjectInstructions\WriteProjectInstructionsCommand;
-use Domain\Projects\Data\ConfirmProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateStorageLockData;
+use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Data\WriteProjectInstructionsData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsStorage;
 
 #[Tests(WriteProjectInstructionsCommand::class)]
 final class WriteProjectInstructionsTest extends EngineTestCase
 {
+    use EndsStorageWork;
     use SeedsStorage;
 
     public function test_the_agents_instruction_file_is_written_while_no_agent_writes_in_its_folder(): void
@@ -94,9 +95,9 @@ final class WriteProjectInstructionsTest extends EngineTestCase
         $data = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
         $created = $this->asActor($agent, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data)));
         $checkout = Project::query()->findOrFail($project->id)->getCheckout($created->id);
-        $confirmData = ConfirmProjectCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
+        $confirmData = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
 
-        $this->dispatch(new ConfirmProjectCheckoutCommand($project->id, $checkout->id, $checkout->operation_id, $checkout->generation, $confirmData));
+        $this->confirmCheckout($checkout, $confirmData);
 
         return [
             $project,

@@ -6,8 +6,8 @@ namespace Domain\Projects\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Domains\RootModel;
-use Domain\Projects\Data\ConfirmProjectBackupData;
-use Domain\Projects\Data\UpdateProjectBackupData;
+use Domain\Projects\Data\TestedRestoreData;
+use Domain\Projects\Data\WrittenBackupData;
 use Domain\Projects\Enums\BackupDisk;
 use Domain\Projects\Events\ProjectBackupConfirmed;
 use Domain\Projects\Events\ProjectBackupCreated;
@@ -101,7 +101,7 @@ final class ProjectBackup extends RootModel
     /**
      * Takes where the written backup lies, its digest, the reference of its key and its disk.
      */
-    public function confirm(Project $project, ConfirmProjectBackupData $data): void
+    public function markWritten(Project $project, WrittenBackupData $data): void
     {
         $this->location = new Some($data->location);
         $this->digest = new Some($data->digest);
@@ -116,7 +116,7 @@ final class ProjectBackup extends RootModel
     /**
      * Takes how the test restore went.
      */
-    public function updateWith(Project $project, UpdateProjectBackupData $data): void
+    public function markTested(Project $project, TestedRestoreData $data): void
     {
         $this->fillFromData($data);
 

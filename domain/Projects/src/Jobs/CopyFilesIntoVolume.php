@@ -8,6 +8,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Exceptions\VolumeRefused;
 use App\Engine\Settings\InstallationId;
+use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
@@ -15,9 +16,6 @@ use Domain\Projects\Support\FolderCopier;
 use Domain\Projects\Support\FolderSourceResolver;
 use Illuminate\Container\Container;
 use Override;
-use PhpOption\None;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Copies a project's files into a volume: makes the volume, copies every file of the source into it and compares both, so
@@ -40,28 +38,20 @@ class CopyFilesIntoVolume extends StorageJob
 
     /**
      * Asks Docker for the volume; a retry gets the one made before.
-     *
-     * @param  Project  $project
-     * @param  StorageOperation  $operation
-     * @return Option<VolumeInspectionData>
      */
-    protected function makeVolume(Project $project, StorageOperation $operation): Option
+    protected function makeVolume(Project $project, StorageOperation $operation): StorageStepResultData
     {
         $reservation = $project->getStorage($operation->storage_id)->reservation(self::installationId());
 
         $reservation->assertMade(self::docker()->ensureVolume($reservation));
 
-        return None::create();
+        return StorageStepResultData::nothing();
     }
 
     /**
      * Copies the folder into the volume; a copy that stopped halfway is copied again over it.
-     *
-     * @param  Project  $project
-     * @param  StorageOperation  $operation
-     * @return Option<VolumeInspectionData>
      */
-    protected function copyFiles(Project $project, StorageOperation $operation): Option
+    protected function copyFiles(Project $project, StorageOperation $operation): StorageStepResultData
     {
         $volume = self::volumeOf($project, $operation);
 
@@ -69,17 +59,13 @@ class CopyFilesIntoVolume extends StorageJob
             throw ProjectRefused::copyFailed();
         }
 
-        return None::create();
+        return StorageStepResultData::nothing();
     }
 
     /**
      * Compares the volume with the folder and gives the volume's facts once they hold the same files.
-     *
-     * @param  Project  $project
-     * @param  StorageOperation  $operation
-     * @return Option<VolumeInspectionData>
      */
-    protected function compareFiles(Project $project, StorageOperation $operation): Option
+    protected function compareFiles(Project $project, StorageOperation $operation): StorageStepResultData
     {
         $volume = self::volumeOf($project, $operation);
 
@@ -92,15 +78,12 @@ class CopyFilesIntoVolume extends StorageJob
 
     /**
      * The facts Docker gives of the volume the work made.
-     *
-     * @param  string  $volume
-     * @return Option<VolumeInspectionData>
      */
-    protected static function inspectionOf(string $volume): Option
+    protected static function inspectionOf(string $volume): StorageStepResultData
     {
         $inspection = self::docker()->inspectVolume($volume)->getOrThrow(VolumeRefused::gone($volume));
 
-        return new Some(VolumeInspectionData::from($inspection));
+        return StorageStepResultData::ofVolume(VolumeInspectionData::from($inspection));
     }
 
     /**

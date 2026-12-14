@@ -248,14 +248,6 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
-     * The refusal of a checkout's result about another operation or an older generation of its storage.
-     */
-    public static function olderCheckoutResult(): self
-    {
-        return new self('project.older_checkout_result', __('projects.refused.older_checkout_result'));
-    }
-
-    /**
      * The refusal of a separate copy of a folder without Git.
      */
     public static function noGit(): self

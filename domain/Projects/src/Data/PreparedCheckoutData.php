@@ -12,7 +12,7 @@ use Spatie\LaravelData\Attributes\Validation\Regex;
 /**
  * What the prepared checkout starts from: its commit and its branch, both empty for a folder without Git.
  */
-final class ConfirmProjectCheckoutData extends JournalData
+final class PreparedCheckoutData extends JournalData
 {
     public function __construct(
         #[Present, Regex('/^([0-9a-f]{40}|[0-9a-f]{64})?$/')]

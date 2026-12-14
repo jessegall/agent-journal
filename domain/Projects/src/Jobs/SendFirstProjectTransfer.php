@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Jobs;
 
-use App\Engine\Docker\Data\VolumeInspectionData;
+use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
@@ -36,12 +36,8 @@ final class SendFirstProjectTransfer extends SendProjectTransfer
 
     /**
      * Fills the volume from the link's remote; cloned again over an empty volume after a stop halfway.
-     *
-     * @param  Project  $project
-     * @param  StorageOperation  $operation
-     * @return Option<VolumeInspectionData>
      */
-    private function cloneRemote(Project $project, StorageOperation $operation): Option
+    private function cloneRemote(Project $project, StorageOperation $operation): StorageStepResultData
     {
         $transfer = self::transferOf($project, $operation);
         $remote = $project->findLink()->flatMap(static fn ($link): Option => $link->remote);
@@ -51,6 +47,6 @@ final class SendFirstProjectTransfer extends SendProjectTransfer
             throw ProjectRefused::transferRemoteUnreachable();
         }
 
-        return None::create();
+        return StorageStepResultData::nothing();
     }
 }

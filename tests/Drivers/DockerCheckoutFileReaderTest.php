@@ -10,11 +10,11 @@ use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Projects\Exceptions\CheckoutFileRefused;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Projects\Commands\ConfirmProjectCheckout\ConfirmProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
-use Domain\Projects\Data\ConfirmProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
+use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -23,6 +23,7 @@ use Illuminate\Support\Str;
 #[Tests(DockerCheckoutFileReader::class)]
 final class DockerCheckoutFileReaderTest extends EngineTestCase
 {
+    use EndsStorageWork;
     use SeedsStorage;
 
     private const string INSTRUCTIONS = "#Agents\nWork-in-small-steps.\n";
@@ -222,8 +223,8 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
         $data = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
         $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
         $checkout = Project::query()->findOrFail($project->id)->getCheckout($created->id);
-        $confirmData = ConfirmProjectCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
+        $confirmData = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
 
-        $this->dispatch(new ConfirmProjectCheckoutCommand($project->id, $checkout->id, $checkout->operation_id, $checkout->generation, $confirmData));
+        $this->confirmCheckout($checkout, $confirmData);
     }
 }

@@ -36,8 +36,6 @@ use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
 use Domain\Projects\Commands\CancelProjectLink\CancelProjectLinkCommand;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
 use Domain\Projects\Commands\CleanProjectLeftover\CleanProjectLeftoverCommand;
-use Domain\Projects\Commands\ConfirmProjectBackup\ConfirmProjectBackupCommand;
-use Domain\Projects\Commands\ConfirmProjectCheckout\ConfirmProjectCheckoutCommand;
 use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
 use Domain\Projects\Commands\CopyProjectStorage\CopyProjectStorageCommand;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
@@ -63,7 +61,6 @@ use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionComman
 use Domain\Projects\Commands\SwitchProjectStorage\SwitchProjectStorageCommand;
 use Domain\Projects\Commands\UnlinkProjectStorage\UnlinkProjectStorageCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
-use Domain\Projects\Commands\UpdateProjectBackup\UpdateProjectBackupCommand;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
@@ -160,7 +157,6 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
             KeepProjectLinkFilesCommand::class,
             UnlinkProjectStorageCommand::class,
             CreateProjectCheckoutCommand::class,
-            ConfirmProjectCheckoutCommand::class,
             CreateStorageOperationCommand::class,
             CreateStorageLockCommand::class,
             DeleteStorageLocksCommand::class,
@@ -169,8 +165,6 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
             CreateProjectTransferCommand::class,
             ApplyProjectTransferCommand::class,
             ChooseProjectTransferCommand::class,
-            ConfirmProjectBackupCommand::class,
-            UpdateProjectBackupCommand::class,
             UpdateProjectTransferCommand::class,
             RestoreProjectBackupCommand::class,
             DeleteProjectStorageCommand::class,

@@ -94,7 +94,6 @@ return [
     'refused.no_checkout' => 'This agent does not work in this project.',
     'refused.folder_changed' => 'This agent\'s folder is missing or has changed, so it cannot start. Reconnect or restore it on the project page.',
     'refused.folder_locked_by' => ':name is working in this folder. Use a separate copy, or wait until it is done.',
-    'refused.older_checkout_result' => 'This result is outdated and was ignored.',
     'refused.no_git' => 'This folder is not a Git repository, so it cannot be copied separately. Run git init and make a first commit, or use the project folder.',
     'refused.empty_repository' => 'This repository has no commits yet, so it cannot be copied separately. Make a first commit, or use the project folder.',
     'refused.checkout_not_prepared' => 'Git could not prepare this folder. Try again in a moment.',

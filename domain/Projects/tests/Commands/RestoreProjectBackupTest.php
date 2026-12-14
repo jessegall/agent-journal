@@ -9,8 +9,8 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
-use Domain\Projects\Commands\UpdateProjectBackup\UpdateProjectBackupCommand;
-use Domain\Projects\Data\UpdateProjectBackupData;
+use Domain\Projects\Data\StorageStepResultData;
+use Domain\Projects\Data\TestedRestoreData;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Enums\StorageType;
@@ -79,11 +79,9 @@ final class RestoreProjectBackupTest extends EngineTestCase
         $this->actor();
 
         $project = $this->readyProject();
-        $backup = $this->writtenBackup($project, $this->fakeSecrets());
         $fault = __('projects.project_backup_report.restore_damaged');
-        $data = UpdateProjectBackupData::from(['isRestoreTested' => false, 'restoreFault' => $fault]);
-
-        $this->dispatch(new UpdateProjectBackupCommand($project->id, $backup->id, $data));
+        $tested = TestedRestoreData::from(['isRestoreTested' => false, 'restoreFault' => $fault]);
+        $backup = $this->writtenBackup($project, $this->fakeSecrets(), StorageStepResultData::ofTestedRestore($tested));
 
         $this->expectExceptionObject(ProjectRefused::backupDamaged());
 

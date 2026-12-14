@@ -10,6 +10,7 @@ use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use App\Engine\Settings\InstallationId;
+use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
@@ -17,8 +18,6 @@ use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Support\ProjectBackupRunner;
 use Illuminate\Container\Container;
 use Override;
-use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Restores a backup into the new volume of its operation, beside the project's current files, which it never touches.
@@ -38,12 +37,8 @@ final class RestoreBackupIntoVolume extends StorageJob
 
     /**
      * Unpacks the backup into the volume, and gives the volume once every file came back.
-     *
-     * @param  Project  $project
-     * @param  StorageOperation  $operation
-     * @return Option<VolumeInspectionData>
      */
-    private function restoreBackup(Project $project, StorageOperation $operation): Option
+    private function restoreBackup(Project $project, StorageOperation $operation): StorageStepResultData
     {
         $backup = $project->firstBackupsRestoredBy($operation->id)->getOrThrow(ProjectRefused::backupUnsaved());
         $installationId = self::container(InstallationId::class)->value();
@@ -55,7 +50,7 @@ final class RestoreBackupIntoVolume extends StorageJob
 
         $report->assertUnpacked();
 
-        return new Some(VolumeInspectionData::fromVolumeInspection($volume));
+        return StorageStepResultData::ofVolume(VolumeInspectionData::fromVolumeInspection($volume));
     }
 
     /**

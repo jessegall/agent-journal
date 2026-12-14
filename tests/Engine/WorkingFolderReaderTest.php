@@ -10,12 +10,11 @@ use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Projects\Commands\ConfirmProjectCheckout\ConfirmProjectCheckoutCommand;
 use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
-use Domain\Projects\Data\ConfirmProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
+use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Enums\ProjectStorageStatus;
@@ -26,6 +25,7 @@ use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Support\ConnectionFolderResolver;
 use Domain\Projects\Support\ProjectFolderSource;
+use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use PhpOption\None;
@@ -33,6 +33,7 @@ use PhpOption\None;
 #[EngineTest(WorkingFolderReader::class)]
 final class WorkingFolderReaderTest extends EngineTestCase
 {
+    use EndsStorageWork;
     use SeedsLinks;
     use SeedsStorage;
 
@@ -49,9 +50,9 @@ final class WorkingFolderReaderTest extends EngineTestCase
         $actor = $this->actor();
         $checkout = $this->checkoutOf(FolderMode::ProjectFolder);
 
-        $data = ConfirmProjectCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
+        $data = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
 
-        $this->dispatch(new ConfirmProjectCheckoutCommand($checkout->project_id, $checkout->id, $checkout->operation_id, $checkout->generation, $data));
+        $this->confirmCheckout($checkout, $data);
 
         $folder = $this->app->make(WorkingFolderReader::class)->folderOf($actor);
 
@@ -67,9 +68,9 @@ final class WorkingFolderReaderTest extends EngineTestCase
 
         $this->linkProject($checkout->project);
 
-        $data = ConfirmProjectCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
+        $data = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
 
-        $this->dispatch(new ConfirmProjectCheckoutCommand($checkout->project_id, $checkout->id, $checkout->operation_id, $checkout->generation, $data));
+        $this->confirmCheckout($checkout, $data);
 
         $folder = $this->app->make(WorkingFolderReader::class)->folderOf($actor);
         $targets = array_map(self::targetOf(...), $folder->mounts);
@@ -94,9 +95,9 @@ final class WorkingFolderReaderTest extends EngineTestCase
     {
         $actor = $this->actor();
         $checkout = $this->checkoutOf(FolderMode::ProjectFolder);
-        $confirmData = ConfirmProjectCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
+        $confirmData = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
 
-        $this->dispatch(new ConfirmProjectCheckoutCommand($checkout->project_id, $checkout->id, $checkout->operation_id, $checkout->generation, $confirmData));
+        $this->confirmCheckout($checkout, $confirmData);
 
         $inspection = StorageInspectionData::from([
             'storageId' => $checkout->storage_id,

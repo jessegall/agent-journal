@@ -11,12 +11,12 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
-use Domain\Projects\Commands\ConfirmProjectCheckout\ConfirmProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
-use Domain\Projects\Data\ConfirmProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
+use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Instructions\ProjectInstructionsPreviewExtension;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
@@ -24,6 +24,7 @@ use Inertia\Testing\AssertableInertia;
 #[Tests(ProjectInstructionsPreviewExtension::class)]
 final class ProjectInstructionsPreviewExtensionTest extends EngineTestCase
 {
+    use EndsStorageWork;
     use SeedsStorage;
 
     private const string RULES = "#Rules\n";
@@ -46,9 +47,9 @@ final class ProjectInstructionsPreviewExtensionTest extends EngineTestCase
         $data = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
         $created = $this->asActor($agent, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data)));
         $checkout = Project::query()->findOrFail($project->id)->getCheckout($created->id);
-        $confirmData = ConfirmProjectCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
+        $confirmData = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
 
-        $this->dispatch(new ConfirmProjectCheckoutCommand($project->id, $checkout->id, $checkout->operation_id, $checkout->generation, $confirmData));
+        $this->confirmCheckout($checkout, $confirmData);
 
         $docker = $this->agentsDocker();
 
