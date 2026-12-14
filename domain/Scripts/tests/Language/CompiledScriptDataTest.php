@@ -32,6 +32,9 @@ final class CompiledScriptDataTest extends EngineTestCase
         SyntaxPieceType::Condition->value => 'NOT (hook.command IS "a" OR hook.command IS EMPTY) AND hook.command IS ONE OF ("a", 2)',
         SyntaxPieceType::Name->value => 'Journal.Inboxes.Commands.CreateMessage',
         SyntaxPieceType::Arguments->value => '(inboxId: hook.command, body: "text")',
+        SyntaxPieceType::NewName->value => 'item',
+        SyntaxPieceType::AssignedValue->value => '= hook.command',
+        SyntaxPieceType::List->value => 'IN hook.files',
     ];
 
     public function test_every_statement_a_keyword_makes_is_read_back_as_it_was_stored(): void
@@ -78,6 +81,7 @@ final class CompiledScriptDataTest extends EngineTestCase
         $this->assertSame('done', $statement['condition']['right']['value']);
         $this->assertSame('SEND', $statement['children'][0]['type']);
         $this->assertSame(5, $statement['children'][0]['line']);
+
         $this->assertSame([
             'Journal.Actors.Scope.Agent',
             'Journal.Agents.Hooks.StopRequested',
@@ -85,6 +89,7 @@ final class CompiledScriptDataTest extends EngineTestCase
             'IS',
             'SEND',
         ], $stored['uses']);
+
         $this->assertInstanceOf(IfNode::class, CompiledScriptData::from($stored)->blocks[0]->children[0]);
     }
 

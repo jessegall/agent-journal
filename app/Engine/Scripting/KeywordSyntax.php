@@ -102,6 +102,30 @@ final readonly class KeywordSyntax
     }
 
     /**
+     * The syntax that reads a name the keyword gives a value, such as total in VAR total = 0.
+     */
+    public function withNewName(string $name): self
+    {
+        return $this->with(SyntaxPieceType::NewName, $name);
+    }
+
+    /**
+     * The syntax that reads = and the value after it.
+     */
+    public function withAssignedValue(string $name): self
+    {
+        return $this->with(SyntaxPieceType::AssignedValue, $name);
+    }
+
+    /**
+     * The syntax that reads IN and the list after it.
+     */
+    public function withList(string $name): self
+    {
+        return $this->with(SyntaxPieceType::List, $name);
+    }
+
+    /**
      * The pieces on the word's own line.
      *
      * @return list<SyntaxPiece>

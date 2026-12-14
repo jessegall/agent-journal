@@ -6,6 +6,7 @@ namespace App\Engine\Scripting\Contracts;
 
 use App\Engine\Bus\Command;
 use App\Engine\Scripting\ScriptDelivery;
+use App\Engine\Scripting\ScriptNode;
 use App\Engine\States\ContextLine;
 
 /**
@@ -20,6 +21,28 @@ interface ScriptRun
      * @return mixed
      */
     public function valueAt(array $path): mixed;
+
+    /**
+     * Runs the statements with the names given to them, which the run forgets after the last one.
+     *
+     * @param  list<ScriptNode>  $statements
+     * @param  array<string, mixed>  $names
+     * @return iterable<mixed>
+     */
+    public function runBlock(array $statements, array $names): iterable;
+
+    /**
+     * Gives the name a value until the end of the block that runs.
+     */
+    public function defineName(string $name, mixed $value): void;
+
+    /**
+     * The items of a list value, in their order; none for a value that is no list.
+     *
+     * @param  mixed  $list
+     * @return list<mixed>
+     */
+    public function itemsOf(mixed $list): array;
 
     /**
      * The text as a line the actor reads.

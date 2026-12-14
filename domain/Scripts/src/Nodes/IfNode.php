@@ -97,9 +97,7 @@ final class IfNode extends ScriptNode
     {
         $chosen = $this->condition->holds($run) ? $this->children : $this->otherwise;
 
-        foreach ($chosen as $statement) {
-            yield from $statement->run($run);
-        }
+        yield from $run->runBlock($chosen, []);
     }
 
     /**
@@ -110,12 +108,8 @@ final class IfNode extends ScriptNode
     {
         $this->condition->validateWith($validation);
 
-        foreach ([
-            ...$this->children,
-            ...$this->otherwise,
-        ] as $statement) {
-            $statement->validateWith($validation);
-        }
+        $validation->validateBlock($this->children, []);
+        $validation->validateBlock($this->otherwise, []);
     }
 
     /**

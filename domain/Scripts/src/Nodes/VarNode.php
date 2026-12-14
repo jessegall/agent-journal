@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Nodes;
+
+use App\Engine\Scripting\Contracts\ScriptRun;
+use App\Engine\Scripting\Contracts\ScriptValidation;
+use App\Engine\Scripting\ScriptNode;
+use Domain\Scripts\Keywords\VarKeyword;
+use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
+use Override;
+
+/**
+ * VAR, which gives a name a value that never changes, until the end of the block it stands in.
+ */
+final class VarNode extends ScriptNode
+{
+    public function __construct(
+        public readonly string $name,
+        public readonly OperandNode $value,
+        public readonly int $line,
+    ) {}
+
+    #[Override]
+    public function keyword(): string
+    {
+        return VarKeyword::words();
+    }
+
+    #[Override]
+    public function summary(): string
+    {
+        return $this->name;
+    }
+
+    #[Override]
+    public function run(ScriptRun $run): iterable
+    {
+        $run->defineName($this->name, $this->value->valueIn($run));
+
+        return [];
+    }
+
+    #[Override]
+    public function validateWith(ScriptValidation $validation): void
+    {
+        $this->value->validateWith($validation);
+
+        $validation->defineName($this->name, $this->value->typeIn($validation));
+    }
+}

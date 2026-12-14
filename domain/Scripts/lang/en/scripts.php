@@ -52,6 +52,9 @@ return [
     'language.grammar.parsers.statement.parse.refuse' => 'Expected a statement.',
     'language.guide.text' => "A script holds USE lines and handlers. A handler starts with ON and a trigger, and ends with END:\n\nUSE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON PromptSubmitted\n  IF hook.prompt IS \"deploy\"\n    SEND \"Read the rollout checklist first.\"\n  ELSE\n    SEND \"Say what you are about to change.\"\n  END\nEND\n\nUSE names a group of triggers and makes them known by their last part. Without it a trigger is written out in full, such as Journal.Agents.Hooks.PromptSubmitted. GLOBAL SCOPE says whom the script runs for; without it, it runs for nobody.\n\nStatements, one to a line:\n:statements\n\nConditions compare a value with these:\n:comparisons\nAND, OR, NOT and parentheses join them, as deep as you like. A yes or no value alone is a condition. There is no null: IS EMPTY asks whether something is there.\n\nA hook handler reads the values of its trigger as hook, an event handler as event:\n:triggers\n\nA text stands in double quotes. A line that starts with # is a note.",
     'language.syntax_error' => 'Line :script_line: :reason',
+    'language.grammar.parsers.syntax_reader.takes_new_name' => 'Write a name of one word here, without a dot.',
+    'language.grammar.parsers.syntax_reader.takes_assigned_value' => 'Write = and a value here.',
+    'language.grammar.parsers.syntax_reader.takes_list' => 'Write IN and a list here.',
 
     // ----------[ Keywords ]----------
 
@@ -65,10 +68,13 @@ return [
     'keywords.on_keyword.help' => 'ON trigger, END runs the statements below it each time the trigger happens.',
     'keywords.use_keyword.help' => 'USE Journal.Agents.Hooks makes the triggers of that group known by their last part.',
     'keywords.if_keyword.help' => 'IF condition, ELSE, END runs the statements below it when the condition holds, and those after ELSE when it does not. They nest four deep.',
+    'keywords.var_keyword.help' => 'VAR total = hook.count gives a name a value that never changes, until the end of the block it stands in.',
+    'keywords.for_each_keyword.help' => 'FOR EACH file IN hook.files, END runs the statements below it once for each item of the list, under that name; at most 100 rounds.',
 
     // ----------[ Nodes ]----------
 
     'nodes.stop_node.reason' => 'A script ended the turn.',
+    'nodes.for_each_node.takes_list' => 'FOR EACH walks a list, not a :type.',
 
     // ----------[ Comparisons ]----------
 

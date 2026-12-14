@@ -18,6 +18,16 @@ use Domain\Scripts\Language\Lexing\ScriptTokenType;
  */
 final readonly class SyntaxReader
 {
+    /**
+     * The key of the text that says = and a value belong here.
+     */
+    private const string ASSIGNED_VALUE_REASON = 'scripts.language.grammar.parsers.syntax_reader.takes_assigned_value';
+
+    /**
+     * The key of the text that says IN and a list belong here.
+     */
+    private const string LIST_REASON = 'scripts.language.grammar.parsers.syntax_reader.takes_list';
+
     private const int TEXT_LIMIT = 4096;
 
     /**
@@ -66,6 +76,15 @@ final readonly class SyntaxReader
             ],
             SyntaxPieceType::Else => [
                 $piece->name => $this->otherwise($cursor),
+            ],
+            SyntaxPieceType::NewName => [
+                $piece->name => $this->newName($cursor),
+            ],
+            SyntaxPieceType::AssignedValue => [
+                $piece->name => $this->valueAfter($cursor, '=', self::ASSIGNED_VALUE_REASON),
+            ],
+            SyntaxPieceType::List => [
+                $piece->name => $this->valueAfter($cursor, 'IN', self::LIST_REASON),
             ],
         };
     }
@@ -221,5 +240,31 @@ final readonly class SyntaxReader
         }
 
         return $cursor->next()->text;
+    }
+
+    /**
+     * A name the line gives a value, which is one word without a dot.
+     */
+    private function newName(ParseCursor $cursor): string
+    {
+        $reason = __('scripts.language.grammar.parsers.syntax_reader.takes_new_name');
+        $name = $this->name($cursor, $reason);
+
+        if (str_contains($name, '.')) {
+            $cursor->refuse($reason);
+        }
+
+        return $name;
+    }
+
+    /**
+     * The value after the word that opens it, such as = or IN, refused with the text of the key when the word is not
+     * there.
+     */
+    private function valueAfter(ParseCursor $cursor, string $word, string $reasonKey): OperandNode
+    {
+        $cursor->expect($word, __($reasonKey));
+
+        return $this->value($cursor);
     }
 }

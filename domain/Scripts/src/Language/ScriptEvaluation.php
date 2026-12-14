@@ -21,8 +21,17 @@ use Throwable;
  *
  * @phpstan-type ScriptOutput ContextLine|StateResponse|Command
  */
-final readonly class ScriptEvaluation implements ScriptRun
+final class ScriptEvaluation implements ScriptRun
 {
+    /**
+     * The names each running block gave a value, the innermost block last.
+     *
+     * @var list<array<string, mixed>>
+     */
+    private array $frames = [
+        [],
+    ];
+
     /**
      * @param  array<string, mixed>  $objects
      * @param  Option<ScriptRecipient>  $recipient  the type of actor the run is for; none in a test
@@ -30,10 +39,10 @@ final readonly class ScriptEvaluation implements ScriptRun
      * @param  ScriptDelivery  $scriptDelivery  whether the actor reads the run's text in its reply, or later
      */
     public function __construct(
-        private array $objects,
-        public Option $recipient,
-        public ScriptNameResolver $names,
-        public ScriptDelivery $scriptDelivery,
+        private readonly array $objects,
+        public readonly Option $recipient,
+        public readonly ScriptNameResolver $names,
+        public readonly ScriptDelivery $scriptDelivery,
     ) {}
 
     /**
@@ -42,7 +51,7 @@ final readonly class ScriptEvaluation implements ScriptRun
     #[Override]
     public function valueAt(array $path): mixed
     {
-        $value = $this->objects;
+        $value = $this->holderOf($path[0]);
 
         foreach ($path as $name) {
             $value = self::valueIn($value, $name);
@@ -153,5 +162,58 @@ final readonly class ScriptEvaluation implements ScriptRun
         return [
             $first => $values[''],
         ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function runBlock(array $statements, array $names): iterable
+    {
+        $this->frames[] = $names;
+
+        try {
+            foreach ($statements as $statement) {
+                yield from $statement->run($this);
+            }
+        } finally {
+            array_pop($this->frames);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function defineName(string $name, mixed $value): void
+    {
+        $this->frames[array_key_last($this->frames)][$name] = $value;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function itemsOf(mixed $list): array
+    {
+        if (! is_iterable($list)) {
+            return [];
+        }
+
+        return array_values([...$list]);
+    }
+
+    /**
+     * What holds the first name of a path: the innermost block that gave it a value, or the objects of the run.
+     *
+     * @param  string  $name
+     * @return array<string, mixed>
+     */
+    private function holderOf(string $name): array
+    {
+        $frames = array_reverse($this->frames);
+        $frame = array_find($frames, static fn (array $found): bool => array_key_exists($name, $found));
+
+        return $frame ?? $this->objects;
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Scripting\Contracts;
 
 use App\Engine\Scripting\Enums\ScriptType;
+use App\Engine\Scripting\ScriptNode;
 use PhpOption\Option;
 
 /**
@@ -47,4 +48,23 @@ interface ScriptValidation
      * Adds a problem at the line.
      */
     public function refuse(int $line, string $reason): void;
+
+    /**
+     * Validates the statements with the names given to them, each with its type when it is known, and forgets the names
+     * after them.
+     *
+     * @param  list<ScriptNode>  $statements
+     * @param  array<string, Option<ScriptType>>  $names
+     * @return void
+     */
+    public function validateBlock(array $statements, array $names): void;
+
+    /**
+     * Gives the name its type, when known, until the end of the block being validated.
+     *
+     * @param  string  $name
+     * @param  Option<ScriptType>  $type
+     * @return void
+     */
+    public function defineName(string $name, Option $type): void;
 }

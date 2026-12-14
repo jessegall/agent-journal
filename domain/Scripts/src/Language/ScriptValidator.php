@@ -14,6 +14,7 @@ use App\Engine\Scripting\RegisteredDispatch;
 use App\Engine\Scripting\RegisteredTrigger;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Override;
+use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
@@ -71,6 +72,15 @@ final class ScriptValidator implements ScriptValidation
      */
     private array $valueTypes = [];
 
+    /**
+     * The names each block being validated gave, with their types when known, the innermost block last.
+     *
+     * @var list<array<string, Option<ScriptType>>>
+     */
+    private array $frames = [
+        [],
+    ];
+
     private function __construct() {}
 
     /**
@@ -112,6 +122,10 @@ final class ScriptValidator implements ScriptValidation
     #[Override]
     public function field(array $path, int $line): void
     {
+        if ($this->isDefinedName($path[0])) {
+            return;
+        }
+
         $known = [
             $this->valuesName => $this->valueNames,
             self::ACTOR => self::ACTOR_VALUES,
@@ -165,6 +179,10 @@ final class ScriptValidator implements ScriptValidation
     #[Override]
     public function valueType(array $path): Option
     {
+        if ($this->isDefinedName($path[0])) {
+            return $this->typeOfName($path);
+        }
+
         if ($path[0] === self::ACTOR) {
             return new Some(ScriptType::Text);
         }
@@ -446,5 +464,57 @@ final class ScriptValidator implements ScriptValidation
         }
 
         return $types;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function validateBlock(array $statements, array $names): void
+    {
+        $this->frames[] = $names;
+
+        foreach ($statements as $statement) {
+            $statement->validateWith($this);
+        }
+
+        array_pop($this->frames);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function defineName(string $name, Option $type): void
+    {
+        $this->frames[array_key_last($this->frames)][$name] = $type;
+    }
+
+    /**
+     * Whether a block being validated gave the name a value.
+     */
+    private function isDefinedName(string $name): bool
+    {
+        return array_any($this->frames, static fn (array $frame): bool => array_key_exists($name, $frame));
+    }
+
+    /**
+     * The type of a name a block gave a value, when the path reads the name itself and its type is known.
+     *
+     * @param  non-empty-list<string>  $path
+     * @return Option<ScriptType>
+     */
+    private function typeOfName(array $path): Option
+    {
+        $readsBeyondTheName = count($path) > 1;
+
+        if ($readsBeyondTheName) {
+            return None::create();
+        }
+
+        $frames = array_reverse($this->frames);
+        $frame = array_find($frames, static fn (array $found): bool => array_key_exists($path[0], $found));
+
+        return Option::fromValue($frame)->flatMap(static fn (array $found): Option => $found[$path[0]]);
     }
 }

@@ -17,6 +17,7 @@ use Domain\Scripts\Language\ParsedScript;
 use Domain\Scripts\Language\ScriptRunner;
 use Domain\Scripts\Language\ScriptValidator;
 use Domain\Scripts\Nodes\BlockNode;
+use Domain\Scripts\Nodes\ForEachNode;
 use PhpOption\None;
 
 #[Tests(ScriptRunner::class)]
@@ -227,6 +228,29 @@ final class ScriptRunnerTest extends EngineTestCase
         $this->assertEquals([new ContextLine('Read the handover before you start.')], $yields);
     }
 
+    public function test_a_loop_runs_once_for_each_item_with_a_var_in_each_round(): void
+    {
+        $source = "ON Journal.Agents.Hooks.ToolRequested\n  FOR EACH file IN hook.files\n    VAR shown = file\n    SEND \"Changed {shown}\"\n  END\nEND";
+
+        $this->assertEquals([new ContextLine('Changed a.php'), new ContextLine('Changed b.php')], $this->runWith($source, ['a.php', 'b.php']));
+    }
+
+    public function test_a_loop_stops_after_a_hundred_rounds(): void
+    {
+        $source = "ON Journal.Agents.Hooks.ToolRequested\n  FOR EACH file IN hook.files\n    SEND file\n  END\nEND";
+        $files = array_map(strval(...), range(1, ForEachNode::ROUND_LIMIT + 50));
+
+        $this->assertCount(ForEachNode::ROUND_LIMIT, $this->runWith($source, $files));
+    }
+
+    public function test_a_loop_inside_a_loop_keeps_each_name(): void
+    {
+        $source = "ON Journal.Agents.Hooks.ToolRequested\n  FOR EACH first IN hook.files\n    FOR EACH second IN hook.files\n      SEND \"{first}{second}\"\n    END\n  END\nEND";
+        $texts = array_column($this->runWith($source, ['a', 'b']), 'text');
+
+        $this->assertSame(['aa', 'ab', 'ba', 'bb'], $texts);
+    }
+
     public function test_a_text_puts_in_the_value_of_each_name(): void
     {
         $script = ScriptParser::parse("ON Journal.Agents.Hooks.ToolRequested\n  SEND \"You ran {hook.command} with {hook.tool}.\"\nEND");
@@ -277,5 +301,28 @@ final class ScriptRunnerTest extends EngineTestCase
         $trigger = 'Journal.Agents.Hooks.'.$hookType->name;
 
         return array_values(array_filter($script->blocks(), static fn (BlockNode $block): bool => $block->trigger === $trigger));
+    }
+
+    /**
+     * What the script gives for a tool call whose hook holds the list of files.
+     *
+     * @param  string  $source
+     * @param  list<string>  $files
+     * @return list<mixed>
+     */
+    private function runWith(string $source, array $files): array
+    {
+        $script = ScriptParser::parse($source);
+        $blocks = self::blocksOf($script, HookType::ToolRequested);
+
+        $objects = [
+            'hook' => [
+                'files' => $files,
+            ],
+        ];
+
+        return [
+            ...new ScriptRunner()->run($blocks, $script->names, $objects, None::create(), ScriptDelivery::inReply()),
+        ];
     }
 }

@@ -101,7 +101,7 @@ final class ScriptLexerTest extends EngineTestCase
 
     public function test_a_character_that_means_nothing_is_a_single_token(): void
     {
-        $this->assertSame([['Name', 'a'], ['Unreadable', '='], ['Name', 'b']], $this->tokensOf('a = b'));
+        $this->assertSame([['Name', 'a'], ['Unreadable', '!'], ['Name', 'b']], $this->tokensOf('a ! b'));
     }
 
     /**

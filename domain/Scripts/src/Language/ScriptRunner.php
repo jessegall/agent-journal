@@ -35,9 +35,9 @@ final readonly class ScriptRunner
         Option $recipient,
         ScriptDelivery $delivery,
     ): iterable {
-        $evaluation = new ScriptEvaluation($objects, $recipient, $names, $delivery);
-
         foreach ($blocks as $block) {
+            $evaluation = new ScriptEvaluation($objects, $recipient, $names, $delivery);
+
             yield from $this->runBlock($block, $evaluation);
         }
     }

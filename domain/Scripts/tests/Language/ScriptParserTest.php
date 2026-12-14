@@ -98,6 +98,18 @@ final class ScriptParserTest extends EngineTestCase
         $this->assertSame(6, $handler->endLine);
     }
 
+    public function test_a_var_is_known_in_its_block_and_unknown_after_its_end(): void
+    {
+        $source = "ON Journal.Agents.Hooks.StopRequested\n  FOR EACH word IN (\"a\", \"b\")\n    VAR shown = word\n    SEND \"{shown}\"\n  END\n  SEND \"{shown}\"\nEND";
+
+        $this->assertSame(6, $this->refusedLineOf($source));
+    }
+
+    public function test_a_loop_over_what_is_no_list_is_refused(): void
+    {
+        $this->assertSame(2, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  FOR EACH word IN \"a\"\n    SEND word\n  END\nEND"));
+    }
+
     public function test_the_validator_gives_every_problem_with_its_line(): void
     {
         $source = "ON Journal.Agents.Hooks.StopRequested\n  IF task.id\n  END\n  DISPATCH No.Command()\n  IF hook.nothing\n  END\nEND\n\nON No.Such.Trigger\nEND";

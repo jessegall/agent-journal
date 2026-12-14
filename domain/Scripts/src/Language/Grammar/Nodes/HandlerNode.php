@@ -101,9 +101,7 @@ final class HandlerNode extends ScriptNode implements Node
     #[Override]
     public function validateWith(ScriptValidation $validation): void
     {
-        foreach ($this->statements as $statement) {
-            $statement->validateWith($validation);
-        }
+        $validation->validateBlock($this->statements, []);
     }
 
     /**
