@@ -26,8 +26,10 @@ use Domain\Skills\Events\SkillCreated;
 use Domain\Skills\Events\SkillDeleted;
 use Domain\Skills\Events\SkillRead;
 use Domain\Skills\Events\SkillUpdated;
+use Domain\Skills\Exceptions\SkillRefused;
 use Domain\Skills\Models\Concerns\Api\SkillRelationApi;
 use Domain\Skills\Resources\SkillResource;
+use Domain\Skills\Support\SkillFolderName;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -35,6 +37,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
+use PhpOption\Option;
 
 /**
  * Instructions an agent reads before a kind of work: a name, when to read it, and its Markdown body. The root of the
@@ -51,6 +54,7 @@ use Override;
  * @property bool $is_required
  * @property string|null $text_digest
  * @property string|null $text_actor_id
+ * @property string $folder_name
  * @property-read Collection<int, SkillReader> $readers
  * @property-read int|null $readers_count
  *
@@ -61,6 +65,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> oldestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> required()
+ * @method static \App\Engine\Domains\ModelQuery<static> withFolderOf(string $name)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent
@@ -85,7 +90,9 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
     ];
 
     /**
-     * {@inheritDoc}
+     * @column folder_name string
+     *
+     * @return array<string, string>
      */
     #[Override]
     protected function casts(): array
@@ -98,13 +105,23 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
     // ----------[ Constructors ]----------
 
     /**
-     * A new skill with the next skill number.
+     * A new skill with the next skill number and the folder name of its name; refused when another skill has that folder
+     * name.
+     *
+     * @param  Actor  $actor
+     * @param  Option<self>  $sameFolder
+     * @param  CreateSkillData  $data
+     * @return self
      */
-    public static function create(Actor $actor, CreateSkillData $data): self
+    public static function create(Actor $actor, Option $sameFolder, CreateSkillData $data): self
     {
         $skill = new self();
 
+        $skill->assertFolderFree($data->name, $sameFolder);
+
         $skill->fillFromData($data);
+
+        $skill->folder_name = SkillFolderName::of($skill->name);
 
         $skill->actor_id = $actor->getKey();
 
@@ -122,11 +139,21 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
     // ----------[ Mutations ]----------
 
     /**
-     * Changes the skill by the given values and raises its update event.
+     * Changes the skill by the given values, its folder name with its name, and raises its update event; refused when
+     * another skill has the new folder name.
+     *
+     * @param  Option<self>  $sameFolder
+     * @param  UpdateSkillData  $data
+     * @return void
      */
-    public function updateWith(UpdateSkillData $data): void
+    public function updateWith(Option $sameFolder, UpdateSkillData $data): void
     {
+        $this->assertFolderFree($data->nameOr($this->name), $sameFolder);
+
         $this->fillFromData($data);
+
+        $this->folder_name = SkillFolderName::of($this->name);
+
         $this->trackText();
         $this->save();
         $this->raise(new SkillUpdated($this->id, $this->number));
@@ -210,6 +237,22 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
         return $this->hasMany(SkillReader::class);
     }
 
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a name whose folder name another skill has, naming both skills.
+     *
+     * @param  string  $name
+     * @param  Option<self>  $sameFolder
+     * @return void
+     */
+    private function assertFolderFree(string $name, Option $sameFolder): void
+    {
+        foreach ($sameFolder->filter(fn (self $other): bool => $other->id !== $this->id) as $other) {
+            throw SkillRefused::folderTaken($name, $other->name, $other->folder_name);
+        }
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -245,6 +288,19 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
     protected function oldestNumberFirst(Builder $query): void
     {
         $query->orderBy('number');
+    }
+
+    /**
+     * Limits the skills to the one with the folder name of a skill of that name; a folder name is always in lower case.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $name
+     * @return void
+     */
+    #[Scope]
+    protected function withFolderOf(Builder $query, string $name): void
+    {
+        $query->where('folder_name', SkillFolderName::of($name));
     }
 
     /**

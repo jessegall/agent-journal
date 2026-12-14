@@ -24,7 +24,7 @@ final class SkillShowPageTest extends EngineTestCase
             ->component('list/Index')
             ->where('selectedKey', $skill->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
-            ->where('reader.meta', "Skill {$skill->number}")
+            ->where('reader.meta', __('skills.from_skill.with_meta', ['number' => $skill->number, 'folder' => $skill->folderName]))
             ->where('reader.title', 'Messages')
             ->where('reader.subtitle', 'Read before answering messages.')
             ->where('reader.state.label', 'Optional')

@@ -26,4 +26,16 @@ final class UpdateSkillData extends JournalData
         #[MapInputName('required')]
         public readonly bool|Optional $isRequired = new Optional(),
     ) {}
+
+    /**
+     * The new name, or the current one when the name does not change.
+     */
+    public function nameOr(string $current): string
+    {
+        if ($this->name instanceof Optional) {
+            return $current;
+        }
+
+        return $this->name;
+    }
 }

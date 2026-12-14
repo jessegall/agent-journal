@@ -17,7 +17,9 @@ final readonly class UpdateSkillHandler extends CommandHandler
      */
     public function handle(Skill $skill, UpdateSkillData $data): Skill
     {
-        $skill->updateWith($data);
+        $sameFolder = Skill::query()->withFolderOf($data->nameOr($skill->name))->option();
+
+        $skill->updateWith($sameFolder, $data);
 
         return $skill;
     }

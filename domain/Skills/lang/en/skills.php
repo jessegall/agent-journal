@@ -31,7 +31,7 @@ return [
 
     // ----------[ From Skill ]----------
 
-    'from_skill.with_meta' => 'Skill :number',
+    'from_skill.with_meta' => 'Skill :number · folder :folder',
 
     // ----------[ Mcp ]----------
 
@@ -79,4 +79,8 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Skills',
+
+    // ----------[ Refused ]----------
+
+    'refused.folder_taken' => ':name would use the folder :folder, which :other uses already. Give it another name.',
 ];

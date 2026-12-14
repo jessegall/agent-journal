@@ -23,7 +23,7 @@ use Spatie\LaravelData\DataCollection;
  * @property string $publication_id
  * @property int $number
  * @property string $digest
- * @property list<PublishedFileData> $files
+ * @property DataCollection<int, PublishedFileData> $files
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read AgentPublication $root

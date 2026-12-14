@@ -25,6 +25,7 @@ final class SkillResource extends JournalResource implements ActionNotice, Creat
         public readonly string $actorId,
         public readonly int $number,
         public readonly string $name,
+        public readonly string $folderName,
         public readonly string $description,
         public readonly string $body,
         public readonly bool $isRequired,

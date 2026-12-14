@@ -19,9 +19,9 @@ final class SkillsIndexPageTest extends EngineTestCase
 {
     public function test_the_skills_show_newest_number_first(): void
     {
-        $this->skill();
+        $this->skill('Messages');
 
-        $newest = $this->skill();
+        $newest = $this->skill('Tasks');
 
         $this->get('/skills')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
@@ -30,12 +30,12 @@ final class SkillsIndexPageTest extends EngineTestCase
             ->where('results.items.0.key', $newest->id));
     }
 
-    private function skill(): SkillResource
+    private function skill(string $name): SkillResource
     {
         $this->actor();
 
         return $this->domain(SkillsApi::class)->create(CreateSkillData::from([
-            'name' => 'Messages',
+            'name' => $name,
             'description' => 'Read before answering messages.',
             'body' => '# Messages',
         ]));

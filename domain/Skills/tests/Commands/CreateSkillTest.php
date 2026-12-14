@@ -9,6 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Events\SkillCreated;
+use Domain\Skills\Exceptions\SkillRefused;
 use Illuminate\Validation\ValidationException;
 
 #[Tests(CreateSkillCommand::class)]
@@ -27,14 +28,34 @@ final class CreateSkillTest extends EngineTestCase
         ])));
 
         $second = $this->dispatch(new CreateSkillCommand(CreateSkillData::from([
-            'name' => 'Messages',
-            'description' => 'Read before answering messages.',
-            'body' => '# Messages',
+            'name' => 'Tasks',
+            'description' => 'Read before taking a task.',
+            'body' => '# Tasks',
         ])));
 
         $this->assertSame('Messages', $first->name);
         $this->assertSame($first->number + 1, $second->number);
         $this->assertRaised(SkillCreated::class, fn (SkillCreated $event) => $event->number === $second->number);
+    }
+
+    public function test_a_skill_whose_folder_name_another_skill_has_is_refused_whatever_its_capitals(): void
+    {
+        $this->actor();
+
+        $first = $this->dispatch(new CreateSkillCommand(CreateSkillData::from([
+            'name' => 'Code Review',
+            'description' => 'Read before reviewing code.',
+            'body' => '# Review',
+        ])));
+
+        $this->assertSame('code-review', $first->folderName);
+        $this->expectExceptionObject(SkillRefused::folderTaken('code review', 'Code Review', 'code-review'));
+
+        $this->dispatch(new CreateSkillCommand(CreateSkillData::from([
+            'name' => 'code review',
+            'description' => 'Read before reviewing code.',
+            'body' => '# Review',
+        ])));
     }
 
     public function test_a_blank_name_is_refused(): void
