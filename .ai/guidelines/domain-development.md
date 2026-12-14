@@ -169,7 +169,9 @@ code. Read it before writing or changing a domain.
   jobs goes (`QueueOnlyCommandValidator`). A command a page or a tool dispatches is its way in, and may only queue one.
 - Two writes (a dispatched command or an API's write) are never called from one method outside a command handler:
   an API, a listener, a controller or a job dispatches one command (`WritesOutsideHandlersValidator`).
-- No permissions: every signed-in actor may run every command.
+- No permissions: every signed-in actor may run every command. The one exception is a script that belongs to a record,
+  such as a profile: only the actor the record's `ScriptBinding` allows (`canEdit`) changes, tests or deletes it, and
+  the model refuses anyone else.
 
 ## Agents and accounts
 

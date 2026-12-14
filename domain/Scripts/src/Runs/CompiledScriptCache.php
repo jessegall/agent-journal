@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Runs;
 
+use App\Engine\Records\RecordReference;
 use App\Engine\Scripting\ScriptRegistry;
 use Domain\Scripts\Data\CompiledScriptData;
 use Domain\Scripts\Dtos\ScriptVocabulary;
@@ -77,7 +78,7 @@ final class CompiledScriptCache
         $scripts = [];
         $vocabulary = ScriptVocabulary::of($this->registry);
 
-        foreach (Script::query()->global()->newestFirst()->get() as $script) {
+        foreach (Script::query()->newestFirst()->get() as $script) {
             foreach (array_slice($script->newestRevisionIds(), 0, 1) as $revisionId) {
                 $cached = $this->heldOrLoaded($script, $revisionId);
 
@@ -111,6 +112,7 @@ final class CompiledScriptCache
         }
 
         $compiled = $script->getNewestRevision($revisionId)->compiled;
+        $binding = $script->binding()->map(static fn (RecordReference $record): string => "{$record->type}:{$record->id}")->getOrElse('');
 
         return $compiled->map(static fn (CompiledScriptData $found): CachedScript => new CachedScript(
             $script->id,
@@ -118,6 +120,7 @@ final class CompiledScriptCache
             $revisionId,
             $script->actor_id,
             $found,
+            $binding,
         ));
     }
 }

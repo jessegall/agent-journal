@@ -43,4 +43,12 @@ final class ScriptRefused extends DomainRefusal
     {
         return new self('script.changed_since', __('scripts.refused.changed_since'), 'source');
     }
+
+    /**
+     * The refusal for a change to a script of a record by somebody who may not change it.
+     */
+    public static function notEditable(): self
+    {
+        return new self('script.not_editable', __('scripts.refused.not_editable'), 'source');
+    }
 }

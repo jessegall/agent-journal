@@ -19,6 +19,7 @@ final readonly class CachedBlock
      * @param  string  $ownerId
      * @param  list<StoreNode>  $stores
      * @param  BlockNode  $block
+     * @param  string  $binding  the record the script belongs to, written type:id; empty for a script of everybody
      */
     public function __construct(
         public string $scriptId,
@@ -26,5 +27,6 @@ final readonly class CachedBlock
         public string $ownerId,
         public array $stores,
         public BlockNode $block,
+        public string $binding,
     ) {}
 }

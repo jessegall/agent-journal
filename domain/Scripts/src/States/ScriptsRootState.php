@@ -13,6 +13,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Scripting\Contracts\ScriptRecipient;
 use App\Engine\Scripting\RegisteredScope;
 use App\Engine\Scripting\RegisteredTrigger;
+use App\Engine\Scripting\ScriptBindingRegistry;
 use App\Engine\Scripting\ScriptDelivery;
 use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\States\ActorState;
@@ -65,6 +66,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
         private readonly ScriptRegistry $registry,
         private readonly CompiledScriptCache $compiledScripts,
         private readonly ScriptChain $chain,
+        private readonly ScriptBindingRegistry $bindings,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -271,6 +273,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
         }
 
         $actor = $this->actors->actorOf($this->actorId);
+        $records = $this->bindings->recordsOf($actor);
 
         foreach ($this->typeOf($actor) as $type) {
             foreach ($this->registry->triggersFor($source) as $trigger) {
@@ -278,7 +281,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
 
                 $chosen = array_filter(
                     $blocks,
-                    fn (CachedBlock $cached): bool => $this->runsFor($cached, $trigger, $actor, $type),
+                    fn (CachedBlock $cached): bool => self::isBoundFor($cached, $records) && $this->runsFor($cached, $trigger, $actor, $type),
                 );
 
                 foreach ($chosen as $cached) {
@@ -473,6 +476,18 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
 
             yield new SetScriptStoreValueCommand($scriptId, $actorId, $storeValueId, $data);
         }
+    }
+
+    /**
+     * Whether the block's script is of everybody, or belongs to one of the records the actor has.
+     *
+     * @param  CachedBlock  $cached
+     * @param  list<string>  $records
+     * @return bool
+     */
+    private static function isBoundFor(CachedBlock $cached, array $records): bool
+    {
+        return $cached->binding === '' || in_array($cached->binding, $records, true);
     }
 
     /**

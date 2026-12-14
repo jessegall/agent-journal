@@ -6,6 +6,7 @@ namespace Domain\Scripts\Tests\Commands;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\UpdateScriptData;
@@ -119,5 +120,19 @@ final class UpdateScriptTest extends EngineTestCase
             'name' => 'Review',
             'source' => $source,
         ]));
+    }
+
+    public function test_a_script_of_a_record_only_its_creator_may_change_is_refused_to_another(): void
+    {
+        $this->actor();
+
+        $data = CreateScriptData::from(['name' => 'Bound', 'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n"]);
+        $script = $this->dispatch(new CreateScriptCommand(new Some('profile:01ARZ3NDEKTSV4RRFFQ69G5FAV'), $data));
+
+        $this->actor();
+
+        $changed = UpdateScriptData::from(['name' => 'Taken']);
+
+        $this->assertThrows(fn () => $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $changed)), ScriptRefused::class);
     }
 }

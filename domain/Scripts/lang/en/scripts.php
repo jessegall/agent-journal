@@ -305,6 +305,7 @@ return [
 
     // ----------[ Refused ]----------
 
+    'refused.not_editable' => 'Only the creator of what this script belongs to can change it.',
     'refused.changed_since' => 'The script changed since you started. Both texts stand side by side: choose what to keep and save again.',
     'refused.shared_store_type' => 'The store :store keeps another type in the script :script. Start it at a value of that type.',
 

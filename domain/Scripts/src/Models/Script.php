@@ -20,6 +20,7 @@ use Domain\Scripts\Data\ScriptActionsData;
 use Domain\Scripts\Data\ScriptListItemData;
 use Domain\Scripts\Data\ScriptReaderData;
 use Domain\Scripts\Data\UpdateScriptData;
+use Domain\Scripts\Dtos\ScriptEditRight;
 use Domain\Scripts\Dtos\ScriptVocabulary;
 use Domain\Scripts\Dtos\SeenSource;
 use Domain\Scripts\Events\ScriptCompiled;
@@ -38,7 +39,9 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * A saved script: its name and its source, which reads as the script language. The root of the Scripts domain.
@@ -338,6 +341,30 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
                 throw ScriptRefused::sharedStoreType($store, $saved->name);
             }
         }
+    }
+
+    /**
+     * Refuses a change by an actor who may not change the script.
+     */
+    public function refuseWithout(ScriptEditRight $right): void
+    {
+        if (! $right->isAllowed) {
+            throw ScriptRefused::notEditable();
+        }
+    }
+
+    /**
+     * The record the script belongs to; none for a script of everybody.
+     *
+     * @return Option<RecordReference>
+     */
+    public function binding(): Option
+    {
+        if ($this->binding_type === '') {
+            return None::create();
+        }
+
+        return new Some(new RecordReference($this->binding_type, $this->binding_id));
     }
 
     // ----------[ Scopes ]----------
