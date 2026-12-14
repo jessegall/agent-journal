@@ -12,13 +12,17 @@ use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
+use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Mcp\Tools\StartAgentWaitTool;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 
 #[Tests(StartAgentWaitTool::class)]
 final class StartAgentWaitToolTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     private const string SEGMENT = '01JSEGMENTAAAAAAAAAAAAAAAA';
 
     private const string COMMAND = 'npm test';
@@ -27,8 +31,10 @@ final class StartAgentWaitToolTest extends EngineTestCase
 
     public function test_the_acting_agent_waits_for_its_running_command(): void
     {
-        $actor = $this->actor();
-        $actorId = $actor->getKey();
+        $this->actor();
+
+        $actorId = $this->agentOn($this->codexAccount('Waits'))->actorId;
+        $actor = $this->domain(ActorsApi::class)->findOrFail($actorId);
 
         $this->workInRun($actor, InboxSubject::of(self::INBOX_ID));
 
@@ -43,10 +49,10 @@ final class StartAgentWaitToolTest extends EngineTestCase
 
         $this->recordEvents();
 
-        JournalServer::tool(StartAgentWaitTool::class, [
+        $this->asActor($actor, fn () => JournalServer::tool(StartAgentWaitTool::class, [
             'command' => self::COMMAND,
             'title' => 'tests',
-        ])->assertHasNoErrors();
+        ])->assertHasNoErrors());
 
         $this->assertRaised(AgentWaitStarted::class, fn (AgentWaitStarted $created): bool => $created->actorId === $actorId
             && $created->inboxId->get() === self::INBOX_ID);
