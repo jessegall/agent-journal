@@ -8,7 +8,6 @@ use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
-use Domain\Chat\Commands\RecordChatMarkReply\RecordChatMarkReplyCommand;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\InboxesApi;
 use Generator;
@@ -46,6 +45,6 @@ final readonly class CreateQuestionAnswerMessageHandler extends CommandHandler
     {
         $message = yield $this->inboxes->createMessageCommand($mark->inbox_id, $command->data, None::create());
 
-        yield new RecordChatMarkReplyCommand($command->markId, $message->id);
+        $mark->recordReply($message->id);
     }
 }

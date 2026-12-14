@@ -7,9 +7,7 @@ namespace Domain\Chat\Commands\CreateChatMessage;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Bus\Contracts\BusMessage;
-use Domain\Core\Inboxes\Data\CreateMessageData;
-use Domain\Core\Inboxes\Data\CreateUploadData;
+use Domain\Chat\Commands\Concerns\WritesChatMessages;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Generator;
@@ -17,6 +15,8 @@ use Generator;
 #[Handles(CreateChatMessageCommand::class)]
 final readonly class CreateChatMessageHandler extends CommandHandler
 {
+    use WritesChatMessages;
+
     public function __construct(private InboxesApi $inboxes) {}
 
     /**
@@ -27,31 +27,8 @@ final readonly class CreateChatMessageHandler extends CommandHandler
      */
     public function handle(CreateChatMessageCommand $command): Generator
     {
-        return yield $this->atomic($this->stepsOf($command));
-    }
+        $steps = $this->messageSteps($command->inboxId, $command->data, $command->repliesToMessageId);
 
-    /**
-     * Stores each file of the message, then writes the message with the stored files.
-     *
-     * @param  CreateChatMessageCommand  $command
-     * @return Generator<int, BusMessage, mixed, void>
-     */
-    private function stepsOf(CreateChatMessageCommand $command): Generator
-    {
-        $uploadIds = [];
-
-        foreach ($command->data->files as $file) {
-            $data = CreateUploadData::from(['file' => $file]);
-
-            $upload = yield $this->inboxes->createUploadCommand($command->inboxId, $data);
-
-            $uploadIds[] = $upload->id;
-        }
-
-        $data = CreateMessageData::from(['body' => $command->data->body]);
-
-        $repliesToMessageId = $command->repliesToMessageId;
-
-        yield $this->inboxes->createMessageCommand($command->inboxId, $data, $repliesToMessageId, $uploadIds);
+        return yield $this->atomic($steps);
     }
 }

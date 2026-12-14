@@ -24,9 +24,6 @@ final readonly class CreateStorageLockHandler extends CommandHandler
         CreateStorageLockData $data,
     ): StorageLock {
         $storage = $project->getStorage($command->storageId);
-
-        $project->assertNoBackupRunningOn($storage);
-
         $held = StorageLock::query()->onStorage($command->storageId)->ofActor($command->actorId)->option();
 
         if ($held->isDefined()) {
@@ -35,6 +32,6 @@ final readonly class CreateStorageLockHandler extends CommandHandler
 
         $heldLocks = StorageLock::query()->heldNear($storage->location, $storage->identity)->get()->all();
 
-        return StorageLock::create($storage, $actor, $heldLocks, $data);
+        return StorageLock::create($project, $storage, $actor, $heldLocks, $data);
     }
 }

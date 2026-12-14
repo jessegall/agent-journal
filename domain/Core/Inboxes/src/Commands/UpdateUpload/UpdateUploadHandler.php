@@ -18,9 +18,7 @@ final readonly class UpdateUploadHandler extends CommandHandler
      */
     public function handle(Inbox $inbox, Upload $upload, Actor $actor): Upload
     {
-        $inbox->assertMember($actor);
-
-        $upload->share();
+        $upload->share($inbox, $actor);
 
         return $upload;
     }

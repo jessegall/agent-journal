@@ -37,8 +37,6 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
      */
     public function handle(RepositoryImport $import, Actor $actor): Generator
     {
-        $import->assertFailed();
-
         $account = $import->account;
         $token = $this->secrets->open($account->secretReference(), $account->secretOwner());
         $preview = $this->github->previewOf($token, $import->repository);
@@ -51,7 +49,7 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
 
         $fill = yield $this->atomic($this->stepsOf($import->project_id->get()));
 
-        $again = RepositoryImport::create($account, $actor, $fill, $values);
+        $again = RepositoryImport::createRetryOf($import, $actor, $fill, $values);
 
         yield new CloneRepository($again->id);
 

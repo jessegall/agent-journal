@@ -18,7 +18,7 @@ final readonly class SwitchProjectStorageHandler extends CommandHandler
      */
     public function handle(SwitchProjectStorageCommand $command, Project $project): ProjectStorage
     {
-        $current = $project->assertCheckoutSource();
+        $current = $project->checkoutSource();
         $heldLocks = StorageLock::query()->heldNear($current->location, $current->identity)->get()->all();
 
         $storage = $project->getStorage($command->storageId);

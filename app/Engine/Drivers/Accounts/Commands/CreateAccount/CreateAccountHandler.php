@@ -7,6 +7,7 @@ namespace App\Engine\Drivers\Accounts\Commands\CreateAccount;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
+use App\Engine\Drivers\Accounts\Dtos\LoginFilePresence;
 use App\Engine\Drivers\Accounts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
 
@@ -24,10 +25,10 @@ final readonly class CreateAccountHandler extends CommandHandler
 
         $this->logins->write($command->accountId, $data->provider, $login);
 
-        $isLoginHeld = $this->logins->hasLogin($command->accountId, $data->provider);
+        $presence = LoginFilePresence::from([
+            'isHeld' => $this->logins->hasLogin($command->accountId, $data->provider),
+        ]);
 
-        Account::assertLoginHeld($command->accountId, $data->provider, $isLoginHeld);
-
-        return Account::create($command->accountId, $data);
+        return Account::create($command->accountId, $presence, $data);
     }
 }

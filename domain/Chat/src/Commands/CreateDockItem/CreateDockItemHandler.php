@@ -23,10 +23,20 @@ final readonly class CreateDockItemHandler extends CommandHandler
     /**
      * Docks the record in the chat, or shows its closed card again, and gives back the card.
      */
-    public function handle(CreateDockItemCommand $command, Inbox $inbox, Actor $actor, CreateDockItemData $data): DockItem
-    {
+    public function handle(
+        CreateDockItemCommand $command,
+        Inbox $inbox,
+        Actor $actor,
+        CreateDockItemData $data,
+    ): DockItem {
         $record = RecordReference::fromText($data->record);
-        $openItems = DockItem::query()->openIn($command->inboxId)->ofCardedTypes($this->cards->cardedTypes())->get()->all();
+
+        $openItems = DockItem::query()
+            ->openIn($command->inboxId)
+            ->ofCardedTypes($this->cards->cardedTypes())
+            ->get()
+            ->all();
+
         $existing = DockItem::query()->ofRecordIn($command->inboxId, $record)->option();
 
         return self::dockedItem($existing, $inbox, $actor, $data, $openItems);
@@ -42,8 +52,13 @@ final readonly class CreateDockItemHandler extends CommandHandler
      * @param  array<int, DockItem>  $openItems
      * @return DockItem
      */
-    private static function dockedItem(Option $existing, Inbox $inbox, Actor $actor, CreateDockItemData $data, array $openItems): DockItem
-    {
+    private static function dockedItem(
+        Option $existing,
+        Inbox $inbox,
+        Actor $actor,
+        CreateDockItemData $data,
+        array $openItems,
+    ): DockItem {
         if ($existing->isDefined()) {
             $item = $existing->get();
 
@@ -55,9 +70,7 @@ final readonly class CreateDockItemHandler extends CommandHandler
         $record = RecordReference::fromText($data->record);
         $markInboxIds = ChatMark::query()->holdingRecord($record)->get()->map(self::inboxIdOf(...))->all();
 
-        $inbox->assertMember($actor);
-
-        return DockItem::create($inbox, $openItems, $markInboxIds, $data);
+        return DockItem::createForMember($inbox, $actor, $openItems, $markInboxIds, $data);
     }
 
     /**

@@ -33,10 +33,10 @@ final readonly class WriteProjectInstructionsHandler extends CommandHandler
         $storage = $project->getStorage($checkout->storage_id);
         $heldLocks = StorageLock::query()->heldNear($storage->location, $storage->identity)->get()->all();
 
-        StorageLock::assertNotHeldByOthers($heldLocks, $actor->getKey());
+        $writable = $checkout->writableBy($actor, $heldLocks);
 
         $this->files->replace($agent, $data->path, $data->seenHash, $data->text);
 
-        return $checkout;
+        return $writable;
     }
 }

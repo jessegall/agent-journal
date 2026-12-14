@@ -52,7 +52,7 @@ final class SwitchProjectStorageTest extends EngineTestCase
 
         $this->assertSame(VolumePurpose::Repository, $restored->fresh()->purpose);
         $this->assertSame(VolumePurpose::Previous, $folder->fresh()->purpose);
-        $this->assertSame($restored->id, Project::query()->findOrFail($project->id)->assertCheckoutSource()->id);
+        $this->assertSame($restored->id, Project::query()->findOrFail($project->id)->checkoutSource()->id);
         $this->assertSame(ProjectCheckoutStatus::Ended, $project->getCheckout($checkout->id)->status);
         $this->assertRaised(ProjectStorageSwitched::class);
     }
@@ -66,7 +66,9 @@ final class SwitchProjectStorageTest extends EngineTestCase
         $restored = $this->restoredStorage($project);
         $lockData = CreateStorageLockData::from(['holderName' => 'Ada']);
 
-        $this->dispatch(new CreateStorageLockCommand($project->id, $folder->id, $this->newActor()->getKey(), $lockData));
+        $this->dispatch(
+            new CreateStorageLockCommand($project->id, $folder->id, $this->newActor()->getKey(), $lockData),
+        );
 
         $this->expectExceptionObject(ProjectRefused::folderLockedBy('Ada'));
 

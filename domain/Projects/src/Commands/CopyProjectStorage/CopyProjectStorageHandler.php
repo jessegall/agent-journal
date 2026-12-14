@@ -34,7 +34,7 @@ final readonly class CopyProjectStorageHandler extends CommandHandler
      */
     public function handle(CopyProjectStorageCommand $command, Project $project): Generator
     {
-        $source = $project->assertCheckoutSource();
+        $source = $project->checkoutSource();
         $heldLocks = StorageLock::query()->heldNear($source->location, $source->identity)->get()->all();
         $installationId = $this->installation->value();
         $space = $this->disk->space();

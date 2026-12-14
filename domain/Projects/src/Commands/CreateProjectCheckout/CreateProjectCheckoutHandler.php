@@ -32,15 +32,19 @@ final readonly class CreateProjectCheckoutHandler extends CommandHandler
     /**
      * The actor's new checkout, being prepared by its job after the commit.
      */
-    public function handle(CreateProjectCheckoutCommand $command, Actor $actor, Project $project, CreateProjectCheckoutData $data): Generator
-    {
+    public function handle(
+        CreateProjectCheckoutCommand $command,
+        Actor $actor,
+        Project $project,
+        CreateProjectCheckoutData $data,
+    ): Generator {
         $actorId = $actor->getKey();
 
         foreach ($project->getActiveCheckoutsOf($actorId) as $ended) {
             $ended->end($project);
         }
 
-        $source = $project->assertCheckoutSource();
+        $source = $project->checkoutSource();
         $operation = $this->operationOn($project, $source, $actorId, $data);
 
         $checkout = ProjectCheckout::create($project, $actor, $source, $operation, $data);

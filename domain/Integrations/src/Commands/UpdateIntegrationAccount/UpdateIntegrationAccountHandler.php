@@ -20,9 +20,8 @@ final readonly class UpdateIntegrationAccountHandler extends CommandHandler
      */
     public function handle(IntegrationAccount $account, UpdateIntegrationAccountData $data): IntegrationAccount
     {
-        $account->assertAcceptsCode($data->code);
-
-        $sealed = $this->sealer->seal($data->token, $account->secretOwner());
+        $waiting = $account->acceptingCode($data->code);
+        $sealed = $this->sealer->seal($data->token, $waiting->secretOwner());
 
         $account->updateWith($data, $sealed);
 

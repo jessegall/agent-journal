@@ -23,7 +23,7 @@ final readonly class CreateProjectBackupHandler extends CommandHandler
      */
     public function handle(CreateProjectBackupCommand $command, Project $project): Generator
     {
-        $source = $project->assertCheckoutSource();
+        $source = $project->checkoutSource();
         $operation = $project->startBackupOf($source);
         $backup = ProjectBackup::create($project, $source, $operation);
 

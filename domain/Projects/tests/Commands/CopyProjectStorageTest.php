@@ -38,7 +38,7 @@ final class CopyProjectStorageTest extends EngineTestCase
         $this->assertSame(StorageOperationType::Copy, $operation->type);
         $this->assertSame($folder->id, $operation->source_id->get());
         $this->assertSame(VolumePurpose::Move, $target->purpose);
-        $this->assertSame($folder->id, Project::query()->findOrFail($project->id)->assertCheckoutSource()->id);
+        $this->assertSame($folder->id, Project::query()->findOrFail($project->id)->checkoutSource()->id);
         Bus::assertDispatched(CopyFilesIntoVolume::class);
     }
 
@@ -50,7 +50,9 @@ final class CopyProjectStorageTest extends EngineTestCase
         $folder = Project::query()->findOrFail($project->id)->getFolderStorage();
         $lockData = CreateStorageLockData::from(['holderName' => 'Ada']);
 
-        $this->dispatch(new CreateStorageLockCommand($project->id, $folder->id, $this->newActor()->getKey(), $lockData));
+        $this->dispatch(
+            new CreateStorageLockCommand($project->id, $folder->id, $this->newActor()->getKey(), $lockData),
+        );
 
         $this->expectExceptionObject(ProjectRefused::folderLockedBy('Ada'));
 

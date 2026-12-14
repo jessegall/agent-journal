@@ -137,6 +137,16 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     // ----------[ Mutations ]----------
 
     /**
+     * The account, to seal a token for; refused unless it waits for the code given.
+     */
+    public function acceptingCode(string $code): self
+    {
+        $this->assertAcceptsCode($code);
+
+        return $this;
+    }
+
+    /**
      * Connects the account with the identity of its token and the reference of the sealed token, and spends its code.
      */
     public function updateWith(UpdateIntegrationAccountData $data, SealedGithubToken $sealed): void

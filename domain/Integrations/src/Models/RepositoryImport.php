@@ -123,6 +123,27 @@ final class RepositoryImport extends RootModel implements NumberedRecord
         return $import;
     }
 
+    /**
+     * A new waiting import of the repository a failed import could not clone, for the same account; refused while the
+     * import has not failed.
+     *
+     * @param  RepositoryImport  $failed
+     * @param  Actor  $actor
+     * @param  StorageOperationResource  $fill
+     * @param  CreateRepositoryImportData  $data
+     * @return self
+     */
+    public static function createRetryOf(
+        RepositoryImport $failed,
+        Actor $actor,
+        StorageOperationResource $fill,
+        CreateRepositoryImportData $data,
+    ): self {
+        $failed->assertFailed();
+
+        return self::create($failed->account, $actor, $fill, $data);
+    }
+
     // ----------[ Mutations ]----------
 
     /**

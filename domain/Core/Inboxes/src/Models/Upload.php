@@ -150,8 +150,9 @@ final class Upload extends ChildModel implements PreviewableFile
     /**
      * Moves the file to the shared folder, where every agent finds it.
      */
-    public function share(): void
+    public function share(Inbox $inbox, Actor $actor): void
     {
+        $inbox->assertMember($actor);
         $this->assertNotShared();
 
         $sharedPath = self::SHARED_FOLDER.'/'.Str::ulid().'/'.basename($this->stored_path);

@@ -47,8 +47,9 @@ code. Read it before writing or changing a domain.
   an `Option` holding an id, and never a loose value such as a number, a text, a switch, an enum or a time: those are
   columns and stand in the Data (`ModelConstructorArgumentValidator`). This holds because a command's Data carries no id
   either: the handler receives the models the bus loaded from the command's ids and hands them to `create`. Only the
-  row's own id, which a command gives as a parameter, may stand first. A check a constructor needs from outside, such as
-  whether a login lies in its folder, is a model method of its own the handler calls first, never a switch passed in.
+  row's own id, which a command gives as a parameter, may stand first. What a constructor needs to know from
+  outside, such as whether a login lies in its folder, the handler hands it as a value object (`LoginFilePresence`), and the
+  constructor asserts on it; the handler asserts nothing itself (`HandlerAssertValidator`).
 - The same holds for every method that changes a model (`updateWith`, a verb of its own): it takes the records it works on
   and the change's Data where one exists, never their ids and never loose values. `Project::moveStorageIntoVolume`
   takes the `ProjectStorage`, not its id (`ModelMutationArgumentValidator`). The handler finds a child through its root
@@ -141,7 +142,7 @@ code. Read it before writing or changing a domain.
   its id; the caller reads the id (`HandlerReturnsRecordValidator`).
 - When `handle()` takes the command it handles, the command is its first parameter (`HandlerCommandFirstValidator`, `php tools/refactor handler-command-first --apply`).
 - A model does the whole change itself, its related records included: a handler never splits it into small commands of
-  its own domain, also not in an atomic batch (`OwnCommandYieldValidator`). Cancelling a link is the model's own method,
+  its own domain, also not in an atomic batch (`DomainCommandYieldValidator`). Cancelling a link is the model's own method,
   never a `CancelProjectLink` command a handler yields.
 - A command never dispatches another. A handler may yield commands, events or jobs: they are sent after the commit,
   never awaited. Each command is one transaction. Follow-up work in another domain is a listener that dispatches that

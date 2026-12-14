@@ -61,6 +61,7 @@ final class StorageLock extends RootModel
     /**
      * The actor's lock on the folder, refused while another actor holds one of these.
      *
+     * @param  Project  $project
      * @param  ProjectStorage  $storage
      * @param  Actor  $actor
      * @param  array<int, self>  $heldLocks  the locks on the folder, a folder around it or one inside it
@@ -68,11 +69,14 @@ final class StorageLock extends RootModel
      * @return self
      */
     public static function create(
+        Project $project,
         ProjectStorage $storage,
         Actor $actor,
         array $heldLocks,
         CreateStorageLockData $data,
     ): self {
+        $project->assertNoBackupRunningOn($storage);
+
         self::assertNotHeldByOthers($heldLocks, $actor->getKey());
 
         $lock = new self();

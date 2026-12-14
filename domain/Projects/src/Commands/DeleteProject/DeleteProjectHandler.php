@@ -34,11 +34,9 @@ final readonly class DeleteProjectHandler extends CommandHandler
      */
     public function handle(Actor $actor, Project $project, DeleteProjectData $data): Generator
     {
-        $project->assertLossAgreed($this->contentsOf($project), $data->agreedDigest);
-
         $deleted = ProjectLeftover::create($actor, $project);
 
-        $project->delete();
+        $project->deleteAgreed($this->contentsOf($project), $data);
 
         yield new RemoveProjectLeftover($deleted->id);
 

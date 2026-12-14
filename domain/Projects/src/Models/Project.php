@@ -22,6 +22,7 @@ use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateStorageOperationData;
+use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\DeleteProjectStorageData;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectListItemData;
@@ -246,6 +247,20 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
+     * Deletes the project once what only its volumes hold is agreed to be lost; nothing to lose needs no agreement.
+     *
+     * @param  list<StorageContentsData>  $contents
+     * @param  DeleteProjectData  $data
+     * @return void
+     */
+    public function deleteAgreed(array $contents, DeleteProjectData $data): void
+    {
+        $this->assertLossAgreed($contents, $data->agreedDigest);
+
+        $this->delete();
+    }
+
+    /**
      * Writes down a volume for the project's files and the work that makes it, keeping the room it needs on a disk with that
      * space; the volume it has already when it asks again.
      */
@@ -458,7 +473,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     ): StorageOperation {
         StorageLock::assertNoneHeld($heldLocks);
 
-        $source = $this->assertCheckoutSource();
+        $source = $this->checkoutSource();
 
         $operation = $this->startVolumeWork(
             $installationId,
@@ -489,7 +504,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
 
         StorageLock::assertNoneHeld($heldLocks);
 
-        $current = $this->assertCheckoutSource();
+        $current = $this->checkoutSource();
 
         foreach ($this->getActiveCheckoutsOn($current->id) as $checkout) {
             $checkout->end($this);
@@ -726,6 +741,26 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         return ProjectListItemData::from($this);
     }
 
+    /**
+     * The folder of the project to delete, refused when it cannot be deleted, such as a folder of the machine.
+     */
+    public function deletableStorage(string $storageId): ProjectStorage
+    {
+        $storage = $this->getStorage($storageId);
+
+        $storage->assertDeletable();
+
+        return $storage;
+    }
+
+    /**
+     * The folder a checkout is made from, refused when the agents reach none.
+     */
+    public function checkoutSource(): ProjectStorage
+    {
+        return $this->firstReadySource()->getOrThrow(ProjectRefused::sourceUnreachable());
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -793,14 +828,6 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * The folder a checkout is made from, refused when the agents reach none.
-     */
-    public function assertCheckoutSource(): ProjectStorage
-    {
-        return $this->firstReadySource()->getOrThrow(ProjectRefused::sourceUnreachable());
-    }
-
-    /**
      * Refuses a folder the project has already.
      */
     private function assertFolderNotConnected(string $folder): void
@@ -827,7 +854,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      * @param  list<StorageContentsData>  $contents
      * @param  string  $agreedDigest
      */
-    public function assertLossAgreed(array $contents, string $agreedDigest): void
+    private function assertLossAgreed(array $contents, string $agreedDigest): void
     {
         $losesWork = array_any($contents, static fn (StorageContentsData $volume): bool => $volume->entries !== []);
 

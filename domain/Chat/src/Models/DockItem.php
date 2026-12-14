@@ -97,6 +97,28 @@ final class DockItem extends RootModel
     // ----------[ Constructors ]----------
 
     /**
+     * Docks the record in the inbox for a member of it; anyone else is refused.
+     *
+     * @param  Inbox  $inbox
+     * @param  Actor  $actor
+     * @param  array<int, DockItem>  $openItems
+     * @param  array<int, string>  $markInboxIds
+     * @param  CreateDockItemData  $data
+     * @return self
+     */
+    public static function createForMember(
+        Inbox $inbox,
+        Actor $actor,
+        array $openItems,
+        array $markInboxIds,
+        CreateDockItemData $data,
+    ): self {
+        $inbox->assertMember($actor);
+
+        return self::create($inbox, $openItems, $markInboxIds, $data);
+    }
+
+    /**
      * Docks the record in the inbox, making room among its open cards when six are there.
      *
      * @param  Inbox  $inbox
@@ -350,7 +372,11 @@ final class DockItem extends RootModel
         array $openItems,
         array $markInboxIds,
     ): bool {
-        return $existing->isEmpty() && self::isDockableIn($record, $inboxId, $markInboxIds) && self::hasSpaceAmong($openItems);
+        return $existing->isEmpty() && self::isDockableIn(
+            $record,
+            $inboxId,
+            $markInboxIds,
+        ) && self::hasSpaceAmong($openItems);
     }
 
     /**

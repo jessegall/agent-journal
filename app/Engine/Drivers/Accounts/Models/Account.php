@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
+use App\Engine\Drivers\Accounts\Dtos\LoginFilePresence;
 use App\Engine\Drivers\Accounts\Events\AccountCreated;
 use App\Engine\Drivers\Accounts\Events\AccountDeleted;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
@@ -63,8 +64,10 @@ final class Account extends RootModel
     /**
      * The login in this folder as an account; refused when the folder holds no login of its provider.
      */
-    public static function create(string $id, CreateAccountData $data): self
+    public static function create(string $id, LoginFilePresence $login, CreateAccountData $data): self
     {
+        self::assertLoginHeld($id, $data->provider, $login);
+
         $account = new self();
 
         $account->id = $id;
@@ -162,9 +165,9 @@ final class Account extends RootModel
     /**
      * Refuses an account whose folder holds no login of its provider.
      */
-    public static function assertLoginHeld(string $id, AccountProvider $provider, bool $isLoginHeld): void
+    private static function assertLoginHeld(string $id, AccountProvider $provider, LoginFilePresence $login): void
     {
-        if (! $isLoginHeld) {
+        if (! $login->isHeld) {
             throw AccountRefused::loginMissing($id, $provider->key());
         }
     }

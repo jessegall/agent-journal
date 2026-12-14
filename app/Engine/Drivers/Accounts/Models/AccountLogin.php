@@ -147,12 +147,22 @@ final class AccountLogin extends RootModel
         return AccountLoginResource::from($this);
     }
 
+    /**
+     * The login, to hand a pasted code; refused unless it waits for one.
+     */
+    public function acceptingCode(): self
+    {
+        $this->assertTakesCode();
+
+        return $this;
+    }
+
     // ----------[ Asserts ]----------
 
     /**
      * Refused when the login waits for no code from the user.
      */
-    public function assertTakesCode(): void
+    private function assertTakesCode(): void
     {
         $isWaitingForCode = $this->status->is(AccountLoginStatus::Waiting) && $this->provider->takesLoginCode();
 
