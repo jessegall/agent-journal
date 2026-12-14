@@ -55,11 +55,16 @@ return [
     'language.grammar.parsers.syntax_reader.takes_new_name' => 'Write a name of one word here, without a dot.',
     'language.grammar.parsers.syntax_reader.takes_assigned_value' => 'Write = and a value here.',
     'language.grammar.parsers.syntax_reader.takes_list' => 'Write IN and a list here.',
-    'language.validator.unknown_store' => 'The script has no store :name. Add a LOCAL STORE or an ACTOR STORE for it.',
     'language.validator.store_type' => 'The store :name keeps a :type.',
     'language.grammar.nodes.arithmetic.takes_numbers' => '+ and - work on numbers, not a :type.',
     'language.validator.clear_unknown_store' => 'The script has no :store :name to clear.',
     'language.grammar.parsers.syntax_reader.takes_choice' => 'Write one of :choices here.',
+    'language.validator.unknown_store' => 'There is no store called :name. Add LOCAL STORE :name = 0 at the top.',
+    'language.validator.store_name_taken' => 'There is a store called :name already, on line :line. Give this one another name here: :words :kept AS another_:kept.',
+    'language.validator.store_twice' => 'This store is here already, on line :line, as :name. Use that name.',
+    'language.validator.name_of_store' => ':name is a store of this script. Give the :words another name.',
+    'language.validator.name_taken' => ':name is a name of a block this one stands in. Give the :words another name.',
+    'language.validator.set_of_var' => ':name is a VAR and never changes. Use a STORE for a value that does.',
 
     // ----------[ Keywords ]----------
 

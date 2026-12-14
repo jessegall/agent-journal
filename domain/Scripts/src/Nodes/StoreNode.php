@@ -10,6 +10,7 @@ use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\Enums\ScriptType;
 use App\Engine\Scripting\ScriptNode;
+use App\Engine\Scripting\StoreDeclaration;
 use Domain\Scripts\Language\Grammar\Nodes\LiteralNode;
 use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
 use Override;
@@ -128,6 +129,10 @@ abstract class StoreNode extends ScriptNode
             $validation->refuse($this->line, __('scripts.nodes.store_node.takes_value'));
         }
 
-        $validation->defineStore($this->keyword(), $this->nameInScript(), $this->start->typeIn($validation));
+        $type = $this->start->typeIn($validation);
+
+        $declaration = new StoreDeclaration($this->keyword(), $this->name, $this->nameInScript(), $type, $this->line);
+
+        $validation->defineStore($declaration);
     }
 }

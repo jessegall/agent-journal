@@ -46,6 +46,7 @@ final class VarNode extends ScriptNode
     public function validateWith(ScriptValidation $validation): void
     {
         $this->value->validateWith($validation);
+        $validation->validateNewName($this->keyword(), $this->name, $this->line);
 
         $validation->defineName($this->name, $this->value->typeIn($validation));
     }

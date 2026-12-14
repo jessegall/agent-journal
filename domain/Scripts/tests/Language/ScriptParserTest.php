@@ -123,6 +123,24 @@ final class ScriptParserTest extends EngineTestCase
         $this->assertSame(4, $this->refusedLineOf("ACTOR STORE stops = 0\n\nON Journal.Agents.Hooks.StopRequested\n  CLEAR LOCAL STORE stops\nEND"));
     }
 
+    public function test_each_name_stands_for_one_value_in_a_script(): void
+    {
+        $handler = "\n\nON Journal.Agents.Hooks.StopRequested\n  STOP\nEND";
+
+        $this->assertSame(3, $this->refusedLineOf("GLOBAL STORE reviews = 0\n\nLOCAL STORE reviews = 0".$handler));
+        $this->assertSame(3, $this->refusedLineOf("LOCAL STORE reviews AS a = 0\n\nLOCAL STORE reviews AS b = 0".$handler));
+        $this->assertSame(4, $this->refusedLineOf("ACTOR STORE stops = 0\n\nON Journal.Agents.Hooks.StopRequested\n  VAR stops = 1\nEND"));
+        $this->assertSame(3, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  FOR EACH word IN (\"a\")\n    VAR word = 1\n  END\nEND"));
+        $this->assertSame(3, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  VAR count = 1\n  SET count = 2\nEND"));
+    }
+
+    public function test_a_var_stands_in_two_blocks_side_by_side_and_as_names_a_second_store(): void
+    {
+        $source = "GLOBAL STORE reviews = 0\n\nLOCAL STORE reviews AS local_reviews = 0\n\nON Journal.Agents.Hooks.StopRequested\n  IF true\n    VAR total = 1\n  END\n  IF true\n    VAR total = 2\n  END\n  SET local_reviews = reviews + 1\nEND";
+
+        $this->assertSame([], ScriptValidator::problemsOf(ScriptParser::parse($source)));
+    }
+
     public function test_the_validator_gives_every_problem_with_its_line(): void
     {
         $source = "ON Journal.Agents.Hooks.StopRequested\n  IF task.id\n  END\n  DISPATCH No.Command()\n  IF hook.nothing\n  END\nEND\n\nON No.Such.Trigger\nEND";

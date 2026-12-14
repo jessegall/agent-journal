@@ -12,6 +12,7 @@ use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\Enums\ScriptType;
 use App\Engine\Scripting\RegisteredDispatch;
 use App\Engine\Scripting\RegisteredTrigger;
+use App\Engine\Scripting\StoreDeclaration;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Override;
 use PhpOption\None;
@@ -94,6 +95,20 @@ final class ScriptValidator implements ScriptValidation
      * @var array<string, string>
      */
     private array $storeWords = [];
+
+    /**
+     * The line that declares each store, by the name the script calls it.
+     *
+     * @var array<string, int>
+     */
+    private array $storeLines = [];
+
+    /**
+     * The name the script calls each store, by the words that declare it and the name it is kept as.
+     *
+     * @var array<string, string>
+     */
+    private array $storeNamesByKept = [];
 
     private function __construct() {}
 
@@ -540,13 +555,23 @@ final class ScriptValidator implements ScriptValidation
      * {@inheritDoc}
      */
     #[Override]
-    public function defineStore(string $words, string $name, Option $type): void
+    public function defineStore(StoreDeclaration $store): void
     {
-        $this->stores[$name] = $type;
+        foreach ($this->storeProblemOf($store) as $reason) {
+            $this->refuse($store->line, $reason);
 
-        $this->storeWords[$name] = $words;
+            return;
+        }
 
-        $this->frames[0][$name] = $type;
+        $this->storeLines[$store->name] = $store->line;
+
+        $this->storeNamesByKept[$store->key()] = $store->name;
+
+        $this->stores[$store->name] = $store->type;
+
+        $this->storeWords[$store->name] = $store->words;
+
+        $this->frames[0][$store->name] = $store->type;
     }
 
     /**
@@ -556,7 +581,7 @@ final class ScriptValidator implements ScriptValidation
     public function setStore(string $name, Option $type, int $line): void
     {
         if (! array_key_exists($name, $this->stores)) {
-            $this->refuse($line, __('scripts.language.validator.unknown_store', ['name' => $name]));
+            $this->refuseSetOfNoStore($name, $line);
 
             return;
         }
@@ -599,5 +624,64 @@ final class ScriptValidator implements ScriptValidation
         if (! $isDeclaredSo) {
             $this->refuse($line, $reason);
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function validateNewName(string $words, string $name, int $line): void
+    {
+        if (array_key_exists($name, $this->stores)) {
+            $this->refuse($line, __('scripts.language.validator.name_of_store', ['name' => $name, 'words' => $words]));
+
+            return;
+        }
+
+        if ($this->isDefinedName($name)) {
+            $this->refuse($line, __('scripts.language.validator.name_taken', ['name' => $name, 'words' => $words]));
+        }
+    }
+
+    /**
+     * Adds the problem of a SET on a name that is no store: a VAR, which never changes, or a name nothing declares.
+     */
+    private function refuseSetOfNoStore(string $name, int $line): void
+    {
+        if ($this->isDefinedName($name)) {
+            $this->refuse($line, __('scripts.language.validator.set_of_var', ['name' => $name]));
+
+            return;
+        }
+
+        $this->refuse($line, __('scripts.language.validator.unknown_store', ['name' => $name]));
+    }
+
+    /**
+     * Why the store cannot be declared: its name is a store's already, or the store is there under another name; none
+     * when it can.
+     *
+     * @param  StoreDeclaration  $store
+     * @return Option<string>
+     */
+    private function storeProblemOf(StoreDeclaration $store): Option
+    {
+        if (array_key_exists($store->name, $this->stores)) {
+            $nameTaken = __('scripts.language.validator.store_name_taken', [
+                'name' => $store->name,
+                'line' => $this->storeLines[$store->name],
+                'words' => $store->words,
+                'kept' => $store->keptName,
+            ]);
+
+            return new Some($nameTaken);
+        }
+
+        $declaredAs = Option::fromValue($this->storeNamesByKept[$store->key()] ?? null);
+
+        return $declaredAs->map(fn (string $found): string => __('scripts.language.validator.store_twice', [
+            'line' => $this->storeLines[$found],
+            'name' => $found,
+        ]));
     }
 }

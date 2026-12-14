@@ -96,6 +96,8 @@ final class ForEachNode extends ScriptNode
             }
         }
 
+        $validation->validateNewName($this->keyword(), $this->name, $this->line);
+
         $validation->validateBlock($this->children, [$this->name => None::create()]);
     }
 }

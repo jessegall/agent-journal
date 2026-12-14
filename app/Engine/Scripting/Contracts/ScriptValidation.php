@@ -6,6 +6,7 @@ namespace App\Engine\Scripting\Contracts;
 
 use App\Engine\Scripting\Enums\ScriptType;
 use App\Engine\Scripting\ScriptNode;
+use App\Engine\Scripting\StoreDeclaration;
 use PhpOption\Option;
 
 /**
@@ -69,14 +70,15 @@ interface ScriptValidation
     public function defineName(string $name, Option $type): void;
 
     /**
-     * Gives the script a store of the name, of the type its first value has, which every block reads.
-     *
-     * @param  string  $words  the words that declare it, such as ACTOR STORE
-     * @param  string  $name
-     * @param  Option<ScriptType>  $type
-     * @return void
+     * Gives the script a store, of the type its first value has, which every block reads; refused when its name or the
+     * store itself is there already.
      */
-    public function defineStore(string $words, string $name, Option $type): void;
+    public function defineStore(StoreDeclaration $store): void;
+
+    /**
+     * Adds a problem when the name a VAR or a loop gives is a store's or one of a block it stands in.
+     */
+    public function validateNewName(string $words, string $name, int $line): void;
 
     /**
      * Adds a problem unless the script declares a store of the name with the words.
