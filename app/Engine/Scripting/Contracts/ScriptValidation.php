@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Scripting\Contracts;
 
+use App\Engine\Actors\Contracts\ActorType;
 use App\Engine\Scripting\Enums\ScriptType;
 use App\Engine\Scripting\ScriptNode;
 use App\Engine\Scripting\StoreDeclaration;
@@ -69,6 +70,31 @@ interface ScriptValidation
      * @return void
      */
     public function validateBlock(array $statements, array $names): void;
+
+    /**
+     * Validates the statements of a branch that runs only for actors in the scope, when a scope is named.
+     *
+     * @param  list<ScriptNode>  $statements
+     * @param  Option<string>  $scopeName
+     */
+    public function validateBlockInScope(array $statements, Option $scopeName): void;
+
+    /**
+     * Validates the statements of a branch that runs only for actors outside the scope, when a scope is named.
+     *
+     * @param  list<ScriptNode>  $statements
+     * @param  Option<string>  $scopeName
+     */
+    public function validateBlockOutsideScope(array $statements, Option $scopeName): void;
+
+    /**
+     * Adds a problem when the block can run for a type of actor the line has no meaning for.
+     *
+     * @param  list<class-string<ActorType>>  $types  the types of actor the line works for; none for every type
+     * @param  string  $words
+     * @param  int  $line
+     */
+    public function requireActorTypes(array $types, string $words, int $line): void;
 
     /**
      * Gives the name its type, when known, until the end of the block being validated.

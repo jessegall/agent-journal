@@ -10,9 +10,12 @@ use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\Enums\ScriptType;
+use App\Engine\Scripting\RegisteredScope;
 use App\Engine\Scripting\RegisteredTrigger;
+use App\Engine\Scripting\ScriptNode;
 use App\Engine\Scripting\StoreDeclaration;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
+use Domain\Scripts\Exceptions\ScriptValidatorBroken;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
@@ -52,6 +55,16 @@ final class ScriptValidator implements ScriptValidation
      * The resolver of the names the script being validated writes, its commands among them.
      */
     private ScriptNameResolver $names;
+
+    /**
+     * The keys of the types of actor each block being validated can run for, such as Agent, the innermost last; none
+     * when it runs for nobody.
+     *
+     * @var list<list<string>>
+     */
+    private array $actorTypeFrames = [
+        [],
+    ];
 
     /**
      * The name the values of the handler being validated have in it: hook or event.
@@ -457,6 +470,11 @@ final class ScriptValidator implements ScriptValidation
         }
 
         $trigger = $handler->trigger->get();
+        $scopeTypes = $script->scopeNameOf($handler)->flatMap($this->typesOfScope(...))->getOrElse([]);
+
+        $this->actorTypeFrames = [
+            self::sharedTypes($scopeTypes, $trigger->trigger->recipients()),
+        ];
 
         $this->valuesName = $trigger->valuesName();
         $this->valueNames = self::valueNamesOf($trigger);
@@ -518,6 +536,140 @@ final class ScriptValidator implements ScriptValidation
         }
 
         return $types;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function validateBlockInScope(array $statements, Option $scopeName): void
+    {
+        $types = $scopeName->flatMap($this->typesOfScope(...));
+        $held = $this->actorTypes();
+        $narrowed = $types->map(static fn (array $found): array => self::sharedTypes($held, $found));
+
+        $this->validateBlockFor($statements, $narrowed->getOrElse($held));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function validateBlockOutsideScope(array $statements, Option $scopeName): void
+    {
+        $types = $scopeName->flatMap($this->typesOfScope(...));
+        $held = $this->actorTypes();
+        $narrowed = $types->map(static fn (array $found): array => self::typesOutside($held, $found));
+
+        $this->validateBlockFor($statements, $narrowed->getOrElse($held));
+    }
+
+    /**
+     * Validates the statements of a branch that runs only for the types of actor given.
+     *
+     * @param  list<ScriptNode>  $statements
+     * @param  list<string>  $types
+     */
+    private function validateBlockFor(array $statements, array $types): void
+    {
+        $this->actorTypeFrames[] = $types;
+
+        $this->validateBlock($statements, []);
+
+        array_pop($this->actorTypeFrames);
+    }
+
+    /**
+     * The keys of the types of actor the innermost block being validated can run for.
+     *
+     * @return list<string>
+     */
+    private function actorTypes(): array
+    {
+        return array_last($this->actorTypeFrames) ?? throw ScriptValidatorBroken::withoutActorTypes();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function requireActorTypes(array $types, string $words, int $line): void
+    {
+        $keys = array_map(static fn (string $type): string => $type::key(), $types);
+        $outside = self::typesOutside($this->actorTypes(), $keys);
+        $isForEveryType = $keys === [] || $outside === [];
+
+        if ($isForEveryType) {
+            return;
+        }
+
+        $this->refuseForTypes($keys, $outside, $words, $line);
+    }
+
+    /**
+     * Adds the problem of a line that works for the types of actor named, in a block that can also run for the types
+     * outside them.
+     *
+     * @param  list<string>  $types
+     * @param  list<string>  $outside
+     * @param  string  $words
+     * @param  int  $line
+     */
+    private function refuseForTypes(array $types, array $outside, string $words, int $line): void
+    {
+        $typeList = implode(', ', $types);
+        $outsideList = implode(', ', $outside);
+
+        $values = [
+            'words' => $words,
+            'types' => $typeList,
+            'others' => $outsideList,
+        ];
+
+        $reason = __('scripts.language.validator.actor_types', $values);
+
+        $this->refuse($line, $reason);
+    }
+
+    /**
+     * The types of actor of the first list that the second holds too.
+     *
+     * @param  list<string>  $types
+     * @param  list<string>  $kept
+     * @return list<string>
+     */
+    private static function sharedTypes(array $types, array $kept): array
+    {
+        $shared = array_intersect($types, $kept);
+
+        return array_values($shared);
+    }
+
+    /**
+     * The types of actor of the first list that the second leaves out.
+     *
+     * @param  list<string>  $types
+     * @param  list<string>  $left
+     * @return list<string>
+     */
+    private static function typesOutside(array $types, array $left): array
+    {
+        $outside = array_diff($types, $left);
+
+        return array_values($outside);
+    }
+
+    /**
+     * The keys of the types of actor the scope of that name holds; none for a scope the journal does not have.
+     *
+     * @param  string  $scopeName
+     * @return Option<list<string>>
+     */
+    private function typesOfScope(string $scopeName): Option
+    {
+        $scope = $this->names->scopeOf($scopeName);
+
+        return $scope->map(static fn (RegisteredScope $found): array => $found->scope->recipients());
     }
 
     /**

@@ -50,7 +50,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
     private const string URGENT_SCRIPT = 'Urgent';
 
-    private const string REDIRECT_SCRIPT = "USE Journal.Inboxes.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.Me\n\nON MessageCreated\n  REDIRECT Chat event.inboxId\nEND\n";
+    private const string REDIRECT_SCRIPT = "USE Journal.Inboxes.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.Me\n\nON MessageCreated\n  IF actor.type IS \"Journal.Actors.Scope.User\"\n    REDIRECT Chat event.inboxId\n  END\nEND\n";
 
     private const string URGENT_BODY = 'This is urgent';
 
@@ -282,6 +282,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             $user,
             $colleague,
         ]);
+
         $message = CreateMessageData::from(['body' => self::SAMPLE_TASK]);
 
         $this->asActor($colleague, fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, $message));
@@ -310,6 +311,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             $colleague,
             $outsider,
         ]);
+
         $message = CreateMessageData::from(['body' => self::SAMPLE_TASK]);
 
         $this->asActor($colleague, fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, $message));

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Scripting\Contracts;
 
+use App\Engine\Actors\Contracts\ActorType;
 use App\Engine\Scripting\KeywordSyntax;
 use App\Engine\Scripting\ScriptNode;
 
@@ -25,7 +26,7 @@ interface ScriptKeyword
     /**
      * The types of actor the word has a meaning for; every type when it names none.
      *
-     * @return list<class-string>
+     * @return list<class-string<ActorType>>
      */
     public function recipients(): array;
 

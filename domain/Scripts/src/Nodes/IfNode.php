@@ -108,8 +108,8 @@ final class IfNode extends ScriptNode
     {
         $this->condition->validateWith($validation);
 
-        $validation->validateBlock($this->children, []);
-        $validation->validateBlock($this->otherwise, []);
+        $validation->validateBlockInScope($this->children, $this->condition->testedActorScope());
+        $validation->validateBlockOutsideScope($this->otherwise, $this->condition->onlyTestedActorScope());
     }
 
     /**

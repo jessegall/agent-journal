@@ -40,5 +40,7 @@ final class StopNode extends ScriptNode
     public function validateWith(ScriptValidation $validation): void
     {
         $validation->refuseUnderEvent($this->line, StopKeyword::words());
+
+        $validation->requireActorTypes(new StopKeyword()->recipients(), StopKeyword::words(), $this->line);
     }
 }

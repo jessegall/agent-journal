@@ -9,6 +9,9 @@ use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\Enums\ScriptType;
 use Override;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\MapInputName;
 
@@ -17,6 +20,19 @@ use Spatie\LaravelData\Attributes\MapInputName;
  */
 final class ComparisonNode extends ConditionNode
 {
+    /**
+     * The field that holds the scope that names the actor's type.
+     */
+    private const array ACTOR_TYPE = [
+        'actor',
+        'type',
+    ];
+
+    /**
+     * The comparison that asks for one value.
+     */
+    private const string IS = 'IS';
+
     public function __construct(
         public readonly OperandNode $left,
         #[Hidden, MapInputName('type')]
@@ -98,5 +114,32 @@ final class ComparisonNode extends ConditionNode
     private function comparison(): ScriptComparison
     {
         return self::registry()->conditionOf($this->comparisonWords, ScriptComparison::class)->get();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function testedActorScope(): Option
+    {
+        $isActorType = $this->left instanceof FieldNode && $this->left->path === self::ACTOR_TYPE;
+        $isScopeName = $this->right instanceof LiteralNode && is_string($this->right->value);
+
+        $isTypeTest = $isActorType && $isScopeName && $this->comparisonWords === self::IS;
+
+        if (! $isTypeTest) {
+            return None::create();
+        }
+
+        return new Some($this->right->value);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function onlyTestedActorScope(): Option
+    {
+        return $this->testedActorScope();
     }
 }

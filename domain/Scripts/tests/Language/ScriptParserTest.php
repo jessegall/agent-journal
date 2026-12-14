@@ -341,6 +341,31 @@ final class ScriptParserTest extends EngineTestCase
     /**
      * The line a script is refused at.
      */
+    public function test_a_line_that_cannot_work_for_an_actor_of_the_block_is_refused(): void
+    {
+        $redirectForAgents = "USE Journal.Inboxes.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON MessageCreated\n  REDIRECT Chat event.inboxId\nEND\n";
+        $stopForUsers = "USE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.User\n\nON MessageCreated\n  STOP\nEND\n";
+        $redirectForAny = "USE Journal.Inboxes.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.Any\n\nON MessageCreated\n  REDIRECT Chat event.inboxId\nEND\n";
+
+        $this->assertSame(7, $this->refusedLineOf($redirectForAgents));
+        $this->assertSame(6, $this->refusedLineOf($stopForUsers));
+        $this->assertSame(7, $this->refusedLineOf($redirectForAny));
+    }
+
+    public function test_an_if_on_the_actor_type_narrows_its_branch_and_its_else_to_the_rest(): void
+    {
+        $inIf = "USE Journal.Inboxes.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.Any\n\nON MessageCreated\n  IF actor.type IS \"Journal.Actors.Scope.User\"\n    REDIRECT Chat event.inboxId\n  END\nEND\n";
+        $inElse = "USE Journal.Inboxes.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.Any\n\nON MessageCreated\n  IF actor.type IS \"Journal.Actors.Scope.Agent\" AND event.number IS 1\n    SEND \"First\"\n  ELSE\n    REDIRECT Chat event.inboxId\n  END\nEND\n";
+        $throughOr = "USE Journal.Inboxes.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.Any\n\nON MessageCreated\n  IF actor.type IS \"Journal.Actors.Scope.User\" OR event.number IS 1\n    REDIRECT Chat event.inboxId\n  END\nEND\n";
+
+        $plainElse = "USE Journal.Inboxes.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.Any\n\nON MessageCreated\n  IF actor.type IS \"Journal.Actors.Scope.Agent\"\n    SEND \"First\"\n  ELSE\n    REDIRECT Chat event.inboxId\n  END\nEND\n";
+
+        $this->assertSame([], ScriptValidator::problemsOf(ScriptParser::parse($inIf)));
+        $this->assertSame([], ScriptValidator::problemsOf(ScriptParser::parse($plainElse)));
+        $this->assertSame(10, $this->refusedLineOf($inElse));
+        $this->assertSame(8, $this->refusedLineOf($throughOr));
+    }
+
     private function refusedLineOf(string $source): int
     {
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));

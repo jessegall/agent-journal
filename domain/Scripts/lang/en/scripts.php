@@ -8,6 +8,7 @@ return [
     'language.evaluation.command_of.failure' => 'The command :name could not be built: :reason',
     'language.script_name_resolver.problem_with.unknown_command' => 'No command is named :name.',
     'language.script_name_resolver.problem_with.unknown_page' => 'No page is named :name.',
+    'language.validator.actor_types' => ':words only works for :types, and this block can also run for :others. Put it in IF actor.type IS "Journal.Actors.Scope.:types".',
     'language.validator.command.unknown_value' => ':command takes no value :name.',
     'language.validator.command.missing_value' => ':command needs the value :name.',
     'language.validator.command.wrong_type' => ':name takes a :type.',

@@ -6,6 +6,7 @@ namespace Domain\Scripts\Keywords;
 
 use App\Engine\Scripting\Contracts\ScriptKeyword;
 use App\Engine\Scripting\KeywordSyntax;
+use Domain\Core\Agents\Scripting\AgentRecipient;
 use Domain\Scripts\Nodes\StopNode;
 use Override;
 
@@ -29,7 +30,9 @@ final readonly class StopKeyword implements ScriptKeyword
     #[Override]
     public function recipients(): array
     {
-        return [];
+        return [
+            AgentRecipient::class,
+        ];
     }
 
     #[Override]

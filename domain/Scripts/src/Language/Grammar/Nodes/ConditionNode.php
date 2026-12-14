@@ -12,6 +12,8 @@ use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\ScriptRegistry;
 use Illuminate\Container\Container;
 use Override;
+use PhpOption\None;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\PropertyForMorph;
 use Spatie\LaravelData\Contracts\PropertyMorphableData;
@@ -61,6 +63,28 @@ abstract class ConditionNode extends JournalData implements PropertyMorphableDat
      * Hands the validator what the condition names.
      */
     abstract public function validateWith(ScriptValidation $validation): void;
+
+    /**
+     * The scope the condition asks the actor to be in, such as Journal.Actors.Scope.Agent; none when it asks nothing
+     * about the actor's type, or nothing that holds for certain.
+     *
+     * @return Option<string>
+     */
+    public function testedActorScope(): Option
+    {
+        return None::create();
+    }
+
+    /**
+     * The scope the condition asks the actor to be in when it asks nothing else, so failing it means the actor is
+     * outside that scope; none otherwise.
+     *
+     * @return Option<string>
+     */
+    public function onlyTestedActorScope(): Option
+    {
+        return None::create();
+    }
 
     /**
      * The registered words the condition needs.
