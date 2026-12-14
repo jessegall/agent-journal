@@ -22,15 +22,17 @@ $root = dirname(__DIR__, 2);
 require $root.'/vendor/autoload.php';
 require __DIR__.'/test-runs.php';
 
-// Picking the tests lists files through the journal's own folder walker, which the application provides.
-$application = require $root.'/bootstrap/app.php';
-$application->make(Kernel::class)->bootstrap();
-
-// The test runs get the shell's environment with APP_ENV testing, so phpunit.xml chooses their database.
+// The test runs get the shell's environment with APP_ENV testing, so phpunit.xml chooses their database, settings and
+// queue. It is read before the application starts: starting it puts the .env values into the environment, and a run
+// that got them would queue its jobs on the development stack's queue instead of running them (task 6080).
 $environment = [
     ...getenv(),
     'APP_ENV' => 'testing',
 ];
+
+// The worker databases are reached through the application's own database settings.
+$application = require $root.'/bootstrap/app.php';
+$application->make(Kernel::class)->bootstrap();
 
 $arguments = array_slice($_SERVER['argv'] ?? [], 1);
 $since = null;
