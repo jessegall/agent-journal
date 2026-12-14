@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Bus;
 #[EngineTest(PublishAgentFilesCommand::class)]
 final class PublishAgentFilesTest extends EngineTestCase
 {
-    public function test_each_agent_that_started_before_gets_the_next_delivery_and_one_that_never_started_is_left_out(): void
+    public function test_each_agent_gets_the_next_delivery_and_one_that_never_started_gets_its_publication(): void
     {
         Bus::fake([InstallAgentPublication::class]);
 
@@ -28,8 +28,8 @@ final class PublishAgentFilesTest extends EngineTestCase
         $this->dispatch(new PublishAgentFilesCommand([$started, $neverStarted]));
 
         $this->assertDatabaseHas('agent_publications', ['actor_id' => $started, 'requested_number' => 1]);
-        $this->assertDatabaseMissing('agent_publications', ['actor_id' => $neverStarted]);
+        $this->assertDatabaseHas('agent_publications', ['actor_id' => $neverStarted, 'requested_number' => 1]);
         Bus::assertDispatched(InstallAgentPublication::class, static fn (InstallAgentPublication $job): bool => $job->actorId === $started && $job->requestNumber === 1);
-        Bus::assertDispatchedTimes(InstallAgentPublication::class, 1);
+        Bus::assertDispatchedTimes(InstallAgentPublication::class, 2);
     }
 }

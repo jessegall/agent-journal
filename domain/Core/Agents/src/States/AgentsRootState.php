@@ -42,6 +42,11 @@ final class AgentsRootState extends ActorState
      */
     public array $heldNotices = [];
 
+    /**
+     * The digest of the journal's text last sent to an agent that runs in a place of its own.
+     */
+    public string $sentTextDigest = '';
+
     public function __construct(
         private readonly StateBuilder $states,
         private readonly CurrentInbox $inbox,
@@ -95,6 +100,7 @@ final class AgentsRootState extends ActorState
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): iterable
     {
+        yield from $this->newerTextLines();
         yield from $this->heldNoticeLines();
         yield from $this->stopReplies();
     }
@@ -202,7 +208,45 @@ final class AgentsRootState extends ActorState
             return [];
         }
 
-        return $this->publishedText->textOf($this->actorId)->map(self::contextLinesOf(...))->getOrElse([]);
+        $text = $this->publishedText->textOf($this->actorId);
+
+        $this->sentTextDigest = $text->map(self::digestOf(...))->getOrElse('');
+
+        return $text->map(self::contextLinesOf(...))->getOrElse([]);
+    }
+
+    /**
+     * The journal's text of a newer version published to an agent that runs in a place of its own, sent once; none for
+     * an agent in a container or one whose version did not change.
+     *
+     * @return list<ContextLine>
+     */
+    private function newerTextLines(): array
+    {
+        $isElsewhere = $this->runners->claimingRunnerOf($this->actorId)->isDefined();
+
+        if (! $isElsewhere) {
+            return [];
+        }
+
+        $pinned = $this->publishedText->pinnedTextOf($this->actorId);
+        $newer = $pinned->filter(fn (string $text): bool => self::digestOf($text) !== $this->sentTextDigest);
+
+        foreach ($newer as $text) {
+            $this->sentTextDigest = self::digestOf($text);
+
+            return self::contextLinesOf($text);
+        }
+
+        return [];
+    }
+
+    /**
+     * The digest of a text.
+     */
+    private static function digestOf(string $text): string
+    {
+        return hash('sha256', $text);
     }
 
     /**

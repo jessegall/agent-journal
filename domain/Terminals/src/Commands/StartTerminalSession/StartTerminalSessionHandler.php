@@ -12,6 +12,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -117,6 +118,8 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         $runReference = new RecordReference(self::RUN_TYPE, $run->id);
 
         TerminalChat::create($actor, $project, $agent, $inboxReference, $runReference, $command->chat);
+
+        yield new PublishAgentFilesCommand([$participant->id]);
 
         return $run;
     }

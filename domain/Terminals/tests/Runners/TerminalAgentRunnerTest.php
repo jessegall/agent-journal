@@ -9,6 +9,8 @@ use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Instructions\InstructionComposer;
+use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
+use App\Engine\Publishing\Jobs\InstallAgentPublication;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
@@ -19,12 +21,15 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
+use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\TerminalAgentRunner;
+use Illuminate\Support\Facades\Bus;
 use PhpOption\None;
 
 #[Tests(TerminalAgentRunner::class)]
@@ -81,6 +86,40 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $journalText = $this->app->make(InstructionComposer::class)->textFor($agent);
 
         $this->assertStringContainsString($journalText, $context);
+    }
+
+    public function test_a_version_published_to_a_terminal_agent_reaches_it_once_at_its_next_tool_call(): void
+    {
+        Bus::fake([InstallAgentPublication::class]);
+
+        $run = $this->startedChat();
+        $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
+
+        $this->app->call([new InstallAgentPublication($run->actorId, 1), 'handle']);
+
+        $sessionStart = new HookCall('SessionStart', '', None::create(), ['source' => 'startup'], ToolType::Other, None::create());
+        $toolCall = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
+
+        $this->dispatch(new ListenHookCommand($run->actorId, $sessionStart));
+
+        $unchanged = $this->dispatch(new ListenHookCommand($run->actorId, $toolCall))->context;
+
+        $this->dispatch(new CreateUserInstructionCommand(CreateUserInstructionData::from([
+            'name' => 'Deploy',
+            'body' => 'Deploy only from the main branch.',
+        ])));
+
+        $this->dispatch(new PublishAgentFilesCommand([$run->actorId]));
+
+        $this->app->call([new InstallAgentPublication($run->actorId, 2), 'handle']);
+
+        $newerText = $this->app->make(InstructionComposer::class)->textFor($agent);
+        $published = $this->dispatch(new ListenHookCommand($run->actorId, $toolCall))->context;
+        $again = $this->dispatch(new ListenHookCommand($run->actorId, $toolCall))->context;
+
+        $this->assertStringNotContainsString($newerText, $unchanged);
+        $this->assertStringContainsString($newerText, $published);
+        $this->assertStringNotContainsString($newerText, $again);
     }
 
     /**

@@ -43,6 +43,19 @@ final readonly class PublishedTextReader
     }
 
     /**
+     * The journal's text of the version the agent has in use; none without one.
+     *
+     * @param  string  $actorId
+     * @return Option<string>
+     */
+    public function pinnedTextOf(string $actorId): Option
+    {
+        $path = PublicationPath::of(PublicationRoot::ProgramHome, self::FILE_NAME);
+
+        return $this->published->read($actorId, $path);
+    }
+
+    /**
      * The text of the file at the path as the agent's files would be composed now.
      *
      * @param  string  $actorId
