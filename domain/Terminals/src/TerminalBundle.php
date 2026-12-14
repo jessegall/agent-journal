@@ -9,6 +9,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use Domain\Terminals\Dtos\TerminalProgram;
 use Domain\Terminals\Exceptions\TerminalBundleUnreadable;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Str;
 use PharData;
 
 /**
@@ -29,6 +30,10 @@ final readonly class TerminalBundle
     ];
 
     private const string PROGRAMS_NAME = 'drivers.json';
+
+    private const string RELEASE_LIST_PATH = 'installer/client-files.txt';
+
+    private const string RELEASE_PROGRAMS_PATH = 'installer/client-drivers.json';
 
     public function __construct(private Filesystem $files, private AccountProviderRegistry $providers) {}
 
@@ -63,24 +68,31 @@ final readonly class TerminalBundle
     }
 
     /**
+     * The files a machine installs from a release of the journal's repository, by their path in the repository: the list
+     * of every file of the bundle with its place in the repository, and the list of programs.
+     *
+     * @return array<string, string>
+     */
+    public function releaseFiles(): array
+    {
+        $sources = $this->sources();
+        $names = array_keys($sources);
+        $lines = array_map(self::releaseLineOf(...), $names, $sources);
+
+        return [
+            self::RELEASE_LIST_PATH => implode("\n", $lines)."\n",
+            self::RELEASE_PROGRAMS_PATH => $this->programs()."\n",
+        ];
+    }
+
+    /**
      * Every file of the bundle: its path in the bundle and its text.
      *
      * @return array<string, string>
      */
     private function contents(): array
     {
-        $contents = $this->filesIn(base_path(self::LAUNCHER_FOLDER));
-
-        foreach (self::SHARED_FILES as $name => $path) {
-            $contents[$name] = $this->files->get(base_path($path));
-        }
-
-        foreach ($this->providers->all() as $provider) {
-            $contents = [
-                ...$contents,
-                ...$this->filesOf($provider),
-            ];
-        }
+        $contents = array_map($this->files->get(...), $this->sources());
 
         $contents[self::PROGRAMS_NAME] = $this->programs();
 
@@ -90,37 +102,63 @@ final readonly class TerminalBundle
     }
 
     /**
-     * The files a program brings to a terminal: its own, and those it shares with its image.
+     * Every file of the bundle but the list of programs: its path in the bundle and its path on disk.
+     *
+     * @return array<string, string>
+     */
+    private function sources(): array
+    {
+        $sources = $this->pathsIn(base_path(self::LAUNCHER_FOLDER));
+
+        foreach (self::SHARED_FILES as $name => $path) {
+            $sources[$name] = base_path($path);
+        }
+
+        foreach ($this->providers->all() as $provider) {
+            $sources = [
+                ...$sources,
+                ...$this->pathsOf($provider),
+            ];
+        }
+
+        ksort($sources);
+
+        return $sources;
+    }
+
+    /**
+     * The files a program brings to a terminal, its own and those it shares with its image: their path in the bundle and
+     * on disk.
      *
      * @param  AccountProvider  $provider
      * @return array<string, string>
      */
-    private function filesOf(AccountProvider $provider): array
+    private function pathsOf(AccountProvider $provider): array
     {
-        $contents = $this->filesIn($provider->terminalFolder());
+        $paths = $this->pathsIn($provider->terminalFolder());
 
         foreach ($provider->sharedTerminalFiles() as $name => $file) {
-            $contents[$name] = $this->files->get("{$provider->resourceFolder()}/{$file}");
+            $paths[$name] = "{$provider->resourceFolder()}/{$file}";
         }
 
-        return $contents;
+        return $paths;
     }
 
     /**
-     * Every file under the folder: its path in the folder and its text.
+     * Every file under the folder: its path in the folder and its path on disk.
      *
      * @param  string  $folder
      * @return array<string, string>
      */
-    private function filesIn(string $folder): array
+    private function pathsIn(string $folder): array
     {
-        $contents = [];
+        $paths = [];
 
         foreach ($this->files->allFiles($folder) as $file) {
-            $contents[$file->getRelativePathname()] = $this->files->get($file->getPathname());
+            $paths[$file->getRelativePathname()] = $file->getPathname();
         }
 
-        return $contents;
+        return $paths;
     }
 
     /**
@@ -164,6 +202,16 @@ final readonly class TerminalBundle
         $lines = array_map(self::lineOf(...), array_keys($contents), $contents);
 
         return hash('sha256', implode("\n", $lines));
+    }
+
+    /**
+     * One file of the release list: its path in the bundle and its path in the repository, apart by a tab.
+     */
+    private static function releaseLineOf(string $name, string $path): string
+    {
+        $repositoryPath = Str::after($path, base_path().'/');
+
+        return "{$name}\t{$repositoryPath}";
     }
 
     /**

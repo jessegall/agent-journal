@@ -1,10 +1,10 @@
 #!/bin/sh
 # Refuses a commit whose CLAUDE.md holds anything but the import of AGENTS.md, so the guidelines load once, and writes
-# the terminal screens made ahead of time into the commit when their PHP or texts are staged.
+# the files made ahead of time, such as the terminal screens and the client's file list, into the commit.
 
 main() {
     refuse_filled_claude_file
-    write_terminal_menus
+    write_pregenerated_files
 }
 
 refuse_filled_claude_file() {
@@ -16,20 +16,18 @@ refuse_filled_claude_file() {
     fi
 }
 
-# A screen's JSON is never edited by hand: its file is made from the screen and staged with the change that caused it.
-write_terminal_menus() {
-    local staged paths
-    staged=$(git diff --cached --name-only -- app/Http/TerminalMenus lang) || return 0
-    [ -n "$staged" ] || return 0
-    paths=$(run_artisan terminal:menus --paths) || refuse_menus "the screens could not be listed"
+# A file made ahead of time is never edited by hand: it is made from the code and staged with the change that caused it.
+write_pregenerated_files() {
+    local paths
+    paths=$(run_artisan terminal:files --paths) || refuse_pregenerated_files "the files made ahead of time could not be listed"
     if [ -n "$(git diff --name-only -- $paths)" ]; then
-        refuse_menus "a screen's JSON has a change of its own; take it back with git checkout"
+        refuse_pregenerated_files "a file made ahead of time has a change of its own; take it back with git checkout"
     fi
-    run_artisan terminal:menus > /dev/null || refuse_menus "the screens could not be written"
+    run_artisan terminal:files > /dev/null || refuse_pregenerated_files "the files made ahead of time could not be written"
     git add -- $paths
 }
 
-# The screens are made where the app runs, as it reads its own cache; a checkout without Docker uses its own PHP.
+# The files are made where the app runs, as it reads its own cache; a checkout without Docker uses its own PHP.
 run_artisan() {
     if command -v docker > /dev/null 2>&1 && [ -f tools/container-run.sh ]; then
         sh tools/container-run.sh app -- php artisan "$@"
@@ -38,8 +36,8 @@ run_artisan() {
     fi
 }
 
-refuse_menus() {
-    echo "The terminal screens made ahead of time were not written: $1." >&2
+refuse_pregenerated_files() {
+    echo "The files made ahead of time were not written: $1." >&2
     exit 1
 }
 

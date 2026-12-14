@@ -19,6 +19,8 @@ use PharData;
 #[Tests(ShowTerminalBundleController::class)]
 final class ShowTerminalBundleControllerTest extends EngineTestCase
 {
+    private const string SAMPLE_COMMIT = '0123456789abcdef0123456789abcdef01234567';
+
     private const string SAMPLE_BEARER = 'Bearer ';
 
     use LinksFolders;
@@ -78,12 +80,11 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
         $this->withToken($key)->get('/terminal/bundle/'.str_repeat('0', 64))->assertNotFound();
     }
 
-    public function test_the_journal_command_downloads_the_bundle_registers_the_chat_and_starts_the_program(): void
+    public function test_the_journal_command_runs_the_installed_client_registers_the_chat_and_starts_the_program(): void
     {
         $home = sys_get_temp_dir().'/terminal-'.Str::random(8);
         $project = "{$home}/project";
         $bundle = $this->app->make(TerminalBundle::class);
-        $digest = $bundle->digest();
         $router = base_path('tests/Fixtures/Terminals/terminal-journal.php');
 
         $journal = StandInServer::start($router, [
@@ -110,14 +111,22 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
             'HOME' => $home,
             'PATH' => $path,
             'XDG_STATE_HOME' => "{$home}/state",
+            'XDG_DATA_HOME' => "{$home}/data",
         ];
+
+        $installer = '. installer/lib/client.sh && install_client "$1" "$2" "$3" "$4"';
+
+        Process::path(base_path())
+            ->env($environment)
+            ->run(['sh', '-c', $installer, 'install-client', base_path(), self::SAMPLE_COMMIT, 'file:///nowhere', 'version-6'])
+            ->throw();
 
         $result = Process::path($project)->env($environment)->run(['sh', '.journal/journal']);
 
         $journal->stop();
 
         $this->assertTrue($result->successful(), $result->errorOutput());
-        $this->assertFileExists("{$server}/bundles/{$digest}/launcher.sh");
+        $this->assertDirectoryDoesNotExist("{$server}/bundles");
 
         $report = File::json("{$home}/report.json");
 

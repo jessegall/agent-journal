@@ -1,10 +1,10 @@
 #!/bin/sh
-# Journal linked project script. Selects a server in .journal and checks its launcher bundle before running it.
+# Journal linked project script. Selects a server in .journal and runs the journal's client installed on this computer.
 set +x
 set -u
 
 main() {
-    local project folder requested server origin key digest bundle
+    local project folder requested server origin key client
     project=$(cd -P "$(dirname "$0")/.." && pwd -P) || exit 1
     folder="$project/.journal"
     requested=
@@ -19,19 +19,24 @@ main() {
     case "$origin" in http://*|https://*) ;; *) exit 1 ;; esac
     case "$key" in *[!0-9a-f]*) exit 1 ;; esac
     [ "${#key}" -eq 64 ] || exit 1
-    digest=$(read_served_digest "$origin" "$key") || stop_unreached "$origin"
-    bundle="$server/bundles/$digest"
-    [ -f "$bundle/launcher.sh" ] || install_bundle "$server/bundles" "$origin" "$key" "$digest" || exit 1
-    JOURNAL_PROJECT_ROOT=$project JOURNAL_SERVER_FOLDER=$server JOURNAL_BUNDLE=$bundle \
-        exec sh "$bundle/launcher.sh" "$@"
+    client=$(installed_client) || stop_uninstalled
+    JOURNAL_PROJECT_ROOT=$project JOURNAL_SERVER_FOLDER=$server JOURNAL_BUNDLE=$client \
+        exec sh "$client/launcher.sh" "$@"
 }
 
-sha256_of() {
-    if command -v sha256sum > /dev/null 2>&1; then
-        sha256sum | cut -c1-64
-    else
-        shasum -a 256 | cut -c1-64
-    fi
+# The client the installer or a folder's link put on this computer, which current names.
+installed_client() {
+    local clients commit
+    clients="${XDG_DATA_HOME:-$HOME/.local/share}/journal"
+    commit=$(cat "$clients/current" 2> /dev/null) || return 1
+    case "$commit" in *[!0-9a-f]* | '') return 1 ;; esac
+    [ -f "$clients/$commit/launcher.sh" ] || return 1
+    printf '%s\n' "$clients/$commit"
+}
+
+stop_uninstalled() {
+    printf '%s\n' "journal: the journal's files are not installed on this computer; run the folder's link line from the project page again." >&2
+    exit 1
 }
 
 is_linked_server() {
@@ -87,71 +92,6 @@ choose_server() {
     done
     printf '%s\n' 'journal: choose a server number from the list.' >&2
     return 1
-}
-
-# The key reaches curl on its standard input, so no process listing shows it; -q skips every .curlrc.
-fetch_with_key() {
-    local address key
-    address=$1
-    key=$2
-    shift 2
-    printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --fail --max-time 20 "$@" "$address"
-}
-
-read_served_digest() {
-    local reply digest
-    reply=$(fetch_with_key "$1/terminal/bundle" "$2") || return 1
-    digest=$(printf '%s' "$reply" | sed -n 's/.*"digest":"\([0-9a-f]\{64\}\)".*/\1/p')
-    [ -n "$digest" ] || return 1
-    printf '%s\n' "$digest"
-}
-
-stop_unreached() {
-    printf 'journal: the journal at %s could not be reached; nothing was started.\n' "$1" >&2
-    exit 1
-}
-
-# One installer per digest; the lock is let go before the launcher runs, as no trap runs on exec.
-install_bundle() (
-    local bundles=$1 origin=$2 key=$3 digest=$4 lock stage=
-    lock="$bundles/.lock.$digest"
-    umask 077
-    mkdir -p "$bundles" || return 1
-    acquire_lock "$lock" || return 1
-    trap 'rm -rf -- "$lock" ${stage:+"$stage"}' EXIT
-    trap 'exit 1' INT TERM HUP
-    if [ ! -f "$bundles/$digest/launcher.sh" ]; then
-        stage=$(mktemp -d "$bundles/.$digest.XXXXXX") || return 1
-        download_bundle "$origin" "$key" "$digest" "$stage"
-        mv "$stage" "$bundles/$digest" || return 1
-        stage=
-    fi
-)
-
-# A staged download is checked against its digest before it is published.
-download_bundle() {
-    fetch_with_key "$1/terminal/bundle/$3" "$2" --output "$4/bundle.tar" || stop_unreached "$1"
-    [ "$(sha256_of < "$4/bundle.tar")" = "$3" ] || refuse_download
-    tar -xf "$4/bundle.tar" -C "$4" && rm "$4/bundle.tar" && [ -f "$4/launcher.sh" ] || refuse_download
-}
-
-# A lock whose holder is gone is taken over.
-acquire_lock() {
-    local holder
-    until mkdir "$1" 2> /dev/null; do
-        holder=$(cat "$1/pid" 2> /dev/null)
-        if [ -z "$holder" ] || ! kill -0 "$holder" 2> /dev/null; then
-            rm -rf "$1"
-            continue
-        fi
-        sleep 1
-    done
-    printf '%s\n' "$$" > "$1/pid"
-}
-
-refuse_download() {
-    printf "journal: the journal's launcher did not match its digest; nothing was started. Run journal again.\n" >&2
-    exit 1
 }
 
 main "$@"

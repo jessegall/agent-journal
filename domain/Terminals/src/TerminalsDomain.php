@@ -13,6 +13,7 @@ use App\Engine\Drivers\Contracts\AgentRunnerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use App\Engine\Sessions\Events\DriverRunEnded;
+use App\Http\TerminalMenus\Contracts\PregeneratedFileProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
@@ -20,6 +21,8 @@ use Domain\Projects\ProjectsDomain;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
+use Domain\Terminals\Files\ClientFilesFile;
+use Domain\Terminals\Files\ClientProgramsFile;
 use Domain\Terminals\Jobs\EndQuietTerminalRun;
 use Domain\Terminals\Listeners\DisconnectChatOfEndedRun;
 use Domain\Terminals\Runners\TerminalAgentRunner;
@@ -29,7 +32,7 @@ use Override;
  * The Terminals domain: Claude or Codex started on the user's own machine, in a linked folder, as an agent of the
  * journal.
  */
-final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, ScheduledJobProvider
+final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, PregeneratedFileProvider, ScheduledJobProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -133,6 +136,15 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, Sch
     {
         return [
             ScheduledJob::from(['job' => EndQuietTerminalRun::class, 'minutes' => 1]),
+        ];
+    }
+
+    #[Override]
+    public function pregeneratedFiles(): array
+    {
+        return [
+            ClientFilesFile::class,
+            ClientProgramsFile::class,
         ];
     }
 }

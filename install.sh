@@ -41,6 +41,7 @@ main() {
     place_release "$private/release" "$folder"
     cd "$folder"
     write_environment "$folder" "$port"
+    remember_release "$repository" "$branch"
     write_credentials_key
     if [ "$shown" = yes ]; then
         install_until_done "$private/release" || fail "Nothing more was done. Run the install line again to go on."
@@ -48,6 +49,8 @@ main() {
         run_install_steps "$port"
     fi
     write_installed_commit "$commit"
+    install_client "$private/release" "$commit" "$repository" "$branch" ||
+        echo "The journal command could not be installed on this computer; linking a folder installs it."
     forget_install_place
     port=$(read_setting APP_PORT)
     if [ "$shown" = yes ]; then
@@ -99,6 +102,14 @@ load_libraries() {
     . "$1/installer/lib/install-menu.sh"
     # shellcheck disable=SC1091
     . "$1/installer/lib/install-docker.sh"
+    # shellcheck disable=SC1091
+    . "$1/installer/lib/client.sh"
+}
+
+# The journal keeps where it was installed from, so a computer that links a folder installs its client from there too.
+remember_release() {
+    set_setting JOURNAL_REPOSITORY "$1"
+    set_setting JOURNAL_BRANCH "$2"
 }
 
 # The menu shows when a person sits at a terminal and names neither folder nor port; a headless install names them.

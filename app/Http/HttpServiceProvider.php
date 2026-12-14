@@ -12,7 +12,7 @@ use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\RecordCards\RecordCardRegistry;
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\Contracts\ChildScreenProvider;
-use App\Http\TerminalMenus\Console\TerminalMenuWriter;
+use App\Http\TerminalMenus\Console\TerminalFileWriter;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Routing\Route;
@@ -75,7 +75,7 @@ final class HttpServiceProvider extends ServiceProvider
     private function registerConsoleCommands(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([TerminalMenuWriter::class]);
+            $this->commands([TerminalFileWriter::class]);
         }
     }
 

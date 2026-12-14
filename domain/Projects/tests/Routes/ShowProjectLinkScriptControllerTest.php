@@ -19,6 +19,8 @@ use Illuminate\Support\Str;
 #[Tests(ShowProjectLinkScriptController::class)]
 final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 {
+    private const string SAMPLE_COMMIT = '0123456789abcdef0123456789abcdef01234567';
+
     private const string SAMPLE_BEARER = 'Bearer ';
 
     public function test_a_waiting_code_gets_its_link_script(): void
@@ -67,15 +69,24 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $router = base_path('tests/Fixtures/Projects/link-journal.php');
         $journal = StandInServer::start($router, ['REPORT_FILE' => "{$home}/report.json"]);
 
-        File::put("{$home}/link.sh", $this->scriptFor($journal->address('/link'), $journal->address('/status'), 'http://journal.test'));
+        $commit = $this->releaseIn($home);
+
+        File::put("{$home}/link.sh", $this->scriptFor($journal->address('/link'), $journal->address('/status'), 'http://journal.test', "file://{$home}/repository"));
 
         $result = Process::path($folder)
-            ->env(['HOME' => $home, 'JOURNAL_BIN_FOLDER' => "{$home}/bin"])
+            ->env(['HOME' => $home, 'JOURNAL_BIN_FOLDER' => "{$home}/bin", 'XDG_DATA_HOME' => "{$home}/.local/share"])
             ->run(['sh', "{$home}/link.sh"]);
 
         $journal->stop();
 
         $this->assertTrue($result->successful(), $result->errorOutput());
+
+        $client = "{$home}/.local/share/journal";
+
+        $this->assertSame("{$commit}\n", File::get("{$client}/current"));
+        $this->assertFileEquals(base_path('resources/terminal/launcher.sh'), "{$client}/{$commit}/launcher.sh");
+        $this->assertSame("[]\n", File::get("{$client}/{$commit}/drivers.json"));
+        $this->assertSame("file://{$home}/repository\n", File::get("{$client}/{$commit}/repository"));
 
         $report = File::json("{$home}/report.json");
 
@@ -106,6 +117,9 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $another = "#!/bin/sh\necho another\n";
 
         File::put("{$home}/bin/journal", $another);
+        File::ensureDirectoryExists("{$home}/.local/share/journal/".self::SAMPLE_COMMIT);
+        File::put("{$home}/.local/share/journal/".self::SAMPLE_COMMIT.'/launcher.sh', "#!/bin/sh\n");
+        File::put("{$home}/.local/share/journal/current", self::SAMPLE_COMMIT."\n");
 
         $router = base_path('tests/Fixtures/Projects/link-journal.php');
         $journal = StandInServer::start($router, ['REPORT_FILE' => "{$home}/report.json"]);
@@ -113,13 +127,14 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         File::put("{$home}/link.sh", $this->scriptFor($journal->address('/link'), $journal->address('/status'), 'http://journal.test'));
 
         $result = Process::path($folder)
-            ->env(['HOME' => $home, 'JOURNAL_BIN_FOLDER' => "{$home}/bin"])
+            ->env(['HOME' => $home, 'JOURNAL_BIN_FOLDER' => "{$home}/bin", 'XDG_DATA_HOME' => "{$home}/.local/share"])
             ->run(['sh', "{$home}/link.sh"]);
 
         $journal->stop();
 
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertSame($another, File::get("{$home}/bin/journal"));
+        $this->assertStringNotContainsString('Installing', $result->output());
         $this->assertStringContainsString('.journal/journal', $result->output());
         $this->assertFileEquals(base_path('resources/host-scripts/journal-stub.sh'), "{$folder}/.journal/journal");
     }
@@ -141,7 +156,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         File::put("{$home}/link.sh", $this->scriptFor($journal->address('/link'), $journal->address('/status'), 'http://journal.test'));
 
         $result = Process::path($folder)
-            ->env(['HOME' => $home, 'JOURNAL_BIN_FOLDER' => "{$home}/bin"])
+            ->env(['HOME' => $home, 'JOURNAL_BIN_FOLDER' => "{$home}/bin", 'XDG_DATA_HOME' => "{$home}/.local/share"])
             ->run(['sh', "{$home}/link.sh"]);
 
         $journal->stop();
@@ -199,7 +214,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
     /**
      * The link script as the journal serves it, pointed at the stand-in journal.
      */
-    private function scriptFor(string $linkAddress, string $statusAddress, string $journalAddress): string
+    private function scriptFor(string $linkAddress, string $statusAddress, string $journalAddress, string $repository = 'file:///nowhere'): string
     {
         $view = base_path('domain/Projects/resources/views/project-link-script.blade.php');
 
@@ -211,8 +226,52 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
             'serverName' => 'journal.test',
             'projectCommand' => File::get(base_path('resources/host-scripts/journal-stub.sh')),
             'journalCommand' => File::get(base_path('resources/host-scripts/journal-launcher.sh')),
+            'repository' => $repository,
+            'branch' => 'version-6',
         ];
 
         return $this->app->make(Factory::class)->file($view, $data)->render();
+    }
+
+    /**
+     * A repository under the home folder whose version-6 release holds a client of one file, as git archive makes it;
+     * gives the release's commit.
+     */
+    private function releaseIn(string $home): string
+    {
+        $source = "{$home}/release-source";
+
+        File::ensureDirectoryExists("{$source}/installer/lib");
+        File::ensureDirectoryExists("{$source}/scripts/lib");
+        File::ensureDirectoryExists("{$source}/resources/terminal");
+        File::copy(base_path('installer/lib/client.sh'), "{$source}/installer/lib/client.sh");
+        File::copy(base_path('scripts/lib/release.sh'), "{$source}/scripts/lib/release.sh");
+        File::copy(base_path('resources/terminal/launcher.sh'), "{$source}/resources/terminal/launcher.sh");
+        File::put("{$source}/installer/client-files.txt", "launcher.sh\tresources/terminal/launcher.sh\n");
+        File::put("{$source}/installer/client-drivers.json", "[]\n");
+
+        Process::path($source)->run(['git', 'init', '--quiet'])->throw();
+        Process::path($source)->run(['git', 'add', '.'])->throw();
+        Process::path($source)
+            ->run([
+                'git',
+                '-c',
+                'user.name=Tester',
+                '-c',
+                'user.email=tester@example.com',
+                'commit',
+                '--quiet',
+                '-m',
+                'Release',
+            ])
+            ->throw();
+
+        File::ensureDirectoryExists("{$home}/repository/archive/refs/heads");
+
+        $tarball = "{$home}/repository/archive/refs/heads/version-6.tar.gz";
+
+        Process::path($source)->run(['git', 'archive', '--format=tar.gz', '--prefix=agent-journal-version-6/', '-o', $tarball, 'HEAD'])->throw();
+
+        return trim(Process::path($source)->run(['git', 'rev-parse', 'HEAD'])->throw()->output());
     }
 }

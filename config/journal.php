@@ -24,6 +24,15 @@ use Domain\Terminals\TerminalsDomain;
 return [
 
     /*
+     * Where the journal was installed from: a computer that links a folder installs the journal's client from the same
+     * repository and branch. The installer writes JOURNAL_REPOSITORY and JOURNAL_BRANCH.
+     */
+    'release' => [
+        'repository' => env('JOURNAL_REPOSITORY', 'https://github.com/jessegall/agent-journal'),
+        'branch' => env('JOURNAL_BRANCH', 'version-6'),
+    ],
+
+    /*
      * The system bridge: a folder of the user's machine the installer shares with the journal, read only, so the
      * folder picker can show the machine's folders. The installer turns it on with JOURNAL_SYSTEM_BRIDGE=on.
      */

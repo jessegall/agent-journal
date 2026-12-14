@@ -6,6 +6,7 @@ namespace Domain\Projects\Http\Controllers;
 
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\ConnectionFolderResolver;
+use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Response;
@@ -23,7 +24,14 @@ final readonly class ShowProjectLinkScriptController
 
     private const string LAUNCHER_PATH = 'resources/host-scripts/journal-launcher.sh';
 
-    public function __construct(private Factory $views, private Filesystem $files) {}
+    public function __construct(
+        private Factory $views,
+        private Filesystem $files,
+        #[Config('journal.release.repository')]
+        private string $repository,
+        #[Config('journal.release.branch')]
+        private string $branch,
+    ) {}
 
     /**
      * Answers the script that reports its folder to the link route and keeps what the journal answers.
@@ -40,6 +48,8 @@ final readonly class ShowProjectLinkScriptController
             'serverName' => ConnectionFolderResolver::nameOf(url('/')),
             'projectCommand' => $this->files->get(base_path(self::PROJECT_STUB_PATH)),
             'journalCommand' => $this->files->get(base_path(self::LAUNCHER_PATH)),
+            'repository' => $this->repository,
+            'branch' => $this->branch,
         ];
 
         $script = $this->views->file(dirname(__DIR__, 3).'/'.self::SCRIPT_VIEW_PATH, $data)->render();

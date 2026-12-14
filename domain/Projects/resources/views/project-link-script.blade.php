@@ -1,6 +1,7 @@
 #!/bin/sh
 # Links the folder it runs in to a journal project: reports the computer and folder, waits until the owner confirms them on
-# the project page, keeps the journal's key, copies the project and adds the journal command that starts a chat here.
+# the project page, keeps the journal's key, installs the journal's client from its release when this computer has none,
+# and adds the journal command that starts a chat here.
 set -eu
 
 LINK_ADDRESS='{{ $linkAddress }}'
@@ -8,6 +9,8 @@ STATUS_ADDRESS='{{ $statusAddress }}'
 JOURNAL_ADDRESS='{{ $journalAddress }}'
 CODE='{{ $code }}'
 SERVER='{{ $serverName }}'
+REPOSITORY='{{ $repository }}'
+BRANCH='{{ $branch }}'
 
 main() {
     local folder remote answer key
@@ -22,6 +25,7 @@ main() {
     exclude_journal_files
     install_project_command
     install_journal_command
+    has_client || install_client_from_release
     printf 'This folder is linked to the journal at %s.\n' "$JOURNAL_ADDRESS"
 }
 
@@ -104,6 +108,32 @@ install_journal_command() {
 {!! $journalCommand !!}JOURNAL_COMMAND
     chmod 755 "$bin/journal"
 }
+
+# A client another link or the installer put on this computer is used as it is.
+has_client() {
+    local clients commit
+    clients="${XDG_DATA_HOME:-$HOME/.local/share}/journal"
+    commit=$(cat "$clients/current" 2> /dev/null) || return 1
+    [ -f "$clients/$commit/launcher.sh" ]
+}
+
+# Downloads the release the journal was installed from and installs its client; the release brings its own installer.
+install_client_from_release() (
+    local private commit
+    command -v tar > /dev/null 2>&1 || fail "tar is missing"
+    private=$(mktemp -d)
+    trap 'rm -rf -- "$private"' EXIT
+    printf 'Installing the journal command on this computer.\n'
+    curl -fsSL "$REPOSITORY/archive/refs/heads/$BRANCH.tar.gz" -o "$private/release.tar.gz" ||
+        fail "the journal's release could not be downloaded: check your internet connection and run the line again"
+    mkdir "$private/release"
+    tar -xzf "$private/release.tar.gz" --strip-components=1 -C "$private/release" || fail "the journal's release could not be unpacked"
+    . "$private/release/scripts/lib/release.sh"
+    . "$private/release/installer/lib/client.sh"
+    commit=$(commit_of_release "$private/release.tar.gz")
+    [ -n "$commit" ] || fail "the journal's release holds no commit"
+    install_client "$private/release" "$commit" "$REPOSITORY" "$BRANCH" || fail "the journal command could not be installed"
+)
 
 fail() {
     printf 'The link failed: %s.\n' "$1" >&2

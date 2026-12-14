@@ -1,0 +1,39 @@
+# Installs the journal's client, the files the journal command runs on this computer, from an unpacked release of the
+# journal's repository into ~/.local/share/journal/<commit>, and makes it the one the command runs.
+# Sourced by install.sh and by a folder's link script.
+
+# The folder every installed client lies in, one folder for each commit.
+client_folder() {
+    printf '%s/journal\n' "${XDG_DATA_HOME:-$HOME/.local/share}"
+}
+
+# Copies each file of the release's list to its place in the client, then points current at it: a half copied client is
+# never the one that runs.
+install_client() {
+    local release=$1 commit=$2 repository=$3 branch=$4 clients staged
+    clients=$(client_folder)
+    mkdir -p "$clients" && chmod 700 "$clients" || return 1
+    if [ ! -f "$clients/$commit/launcher.sh" ]; then
+        staged=$(mktemp -d "$clients/.$commit.XXXXXXXX") || return 1
+        copy_client_files "$release" "$staged" || {
+            rm -rf -- "$staged"
+            return 1
+        }
+        printf '%s\n' "$repository" > "$staged/repository"
+        printf '%s\n' "$branch" > "$staged/branch"
+        rm -rf -- "${clients:?}/$commit"
+        mv "$staged" "$clients/$commit" || return 1
+    fi
+    printf '%s\n' "$commit" > "$clients/current.new" && mv "$clients/current.new" "$clients/current"
+}
+
+# Each line of the list holds the file's place in the client and its path in the release, apart by a tab.
+copy_client_files() {
+    local release=$1 client=$2 target source tab
+    tab=$(printf '\t')
+    while IFS=$tab read -r target source; do
+        [ -n "$target" ] || continue
+        mkdir -p "$client/$(dirname "$target")" && cp "$release/$source" "$client/$target" || return 1
+    done < "$release/installer/client-files.txt"
+    cp "$release/installer/client-drivers.json" "$client/drivers.json"
+}
