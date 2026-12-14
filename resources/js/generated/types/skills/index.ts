@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, PublicationReviewData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
 export type CreateSkillData = {
 readonly name: string,
 readonly description: string,
@@ -40,17 +40,25 @@ readonly id: string,
 readonly skillId: string,
 readonly actorId: string,
 };
+export type SkillReading = {
+readonly id: string,
+readonly number: number,
+readonly name: string,
+readonly body: string,
+};
 export type SkillResource = {
 readonly id: string,
 readonly actorId: string,
 readonly number: number,
 readonly name: string,
+readonly folderName: string,
 readonly description: string,
 readonly body: string,
 readonly isRequired: boolean,
 };
 export type SkillShowPage = {
 reader?: RecordReaderData,
+review?: PublicationReviewData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
@@ -60,6 +68,7 @@ dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type SkillsIndexPage = {
+review?: PublicationReviewData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
@@ -69,6 +78,7 @@ dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type SkillsPageLayout = {
+review?: PublicationReviewData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,

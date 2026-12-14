@@ -73,9 +73,7 @@ final class InstructionPreviewData extends JournalData
      */
     public static function pageDialog(string $name): PageDialogData
     {
-        $component = PageComponentData::from(['owner' => null, 'path' => self::DIALOG_COMPONENT]);
-
-        return PageDialogData::from(['name' => $name, 'component' => $component]);
+        return PageDialogData::ofCoreComponent($name, self::DIALOG_COMPONENT);
     }
 
     /**

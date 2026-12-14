@@ -12,7 +12,10 @@ use App\Http\Data\InstructionPreviewData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
+use App\Http\Data\PublicationReviewData;
 use App\Http\Layouts\ListPageLayout;
+use App\Http\Pages\Concerns\HasPublicationReview;
+use App\Http\Publishing\PublicationReviewResolver;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Http\Resolvers\InstructionPreviewResolver;
 use Domain\Instructions\Models\UserInstruction;
@@ -27,6 +30,14 @@ use Override;
  */
 abstract class InstructionsPageLayout extends ListPageLayout
 {
+    use HasPublicationReview;
+
+    /**
+     * What each agent would get differently, read only when Review changes opens.
+     */
+    #[DataResolver(PublicationReviewResolver::class)]
+    public OptionalProp|PublicationReviewData $review;
+
     /**
      * The name the Preview action opens its dialog by.
      */
@@ -67,7 +78,7 @@ abstract class InstructionsPageLayout extends ListPageLayout
         $upload = PageActionData::dialog(__('instructions.actions.upload'), InstructionFormFactory::UPLOAD_DIALOG);
         $preview = PageActionData::dialog(__('instructions.actions.preview'), self::PREVIEW_DIALOG);
 
-        return PageActionSetData::withOptions($primary, [$upload, $preview]);
+        return PageActionSetData::withOptions($primary, [$upload, $preview, $this->reviewAction()]);
     }
 
     #[Override]
@@ -75,6 +86,7 @@ abstract class InstructionsPageLayout extends ListPageLayout
     {
         return [
             InstructionPreviewData::pageDialog(self::PREVIEW_DIALOG),
+            $this->reviewDialog(),
         ];
     }
 

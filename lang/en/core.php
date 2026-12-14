@@ -125,6 +125,16 @@ return [
     'child_pages.panel.close_label' => 'Close panel',
     'child_pages.panel.width_label' => 'Resize panel',
 
+    // ----------[ Publishing ]----------
+
+    'publishing.review.action' => 'Review changes',
+    'publishing.review.added' => 'New',
+    'publishing.review.changed' => 'Changed',
+    'publishing.review.confirm' => 'Publish to :count agent?|Publish to :count agents?',
+    'publishing.review.publish' => 'Publish to :count agent|Publish to :count agents',
+    'publishing.review.removed' => 'Gone',
+    'publishing.review.up_to_date' => 'Every agent has the newest instructions and skills.',
+
     // ----------[ Controllers ]----------
 
     'controllers.publishing.published' => 'Publishing to the agents. Each reads the new files from its next turn.',
@@ -240,6 +250,9 @@ return [
     'frontend.form.folder_field.no_folder_chosen' => 'No folder chosen',
     'frontend.form.folder_field.select' => 'Select',
     'frontend.form.folder_field.cancel' => 'Cancel',
+    'frontend.publishing.publication_review_dialog.close' => 'Close',
+    'frontend.publishing.publication_review_dialog.reading' => 'Loading',
+    'frontend.publishing.publication_review_dialog.title' => 'Review changes',
     'frontend.instructions.instruction_preview_dialog.agent' => 'Choose an agent',
     'frontend.instructions.instruction_preview_dialog.close' => 'Close',
     'frontend.instructions.instruction_preview_dialog.reading' => 'Loading',

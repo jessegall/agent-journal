@@ -2,6 +2,8 @@ import { SetupHeaderData, SetupStepLayoutData, FolderMode, VolumeInspectionData,
 export type ApplyProjectTransferData = {
 readonly machineListDigest: string,
 readonly paths: string[],
+readonly isSeparateCopy: boolean,
+readonly includesHistory: boolean,
 };
 export type BackupDisk = 'other' | 'same' | 'unknown';
 export type CheckoutChangesData = {
@@ -358,7 +360,7 @@ readonly progress: number,
 readonly outcome: string,
 };
 export type StorageOperationStatus = 'running' | 'done' | 'failed';
-export type StorageOperationType = 'prepare-volume' | 'prepare-checkout' | 'unlink' | 'fill' | 'move-into-volume' | 'backup' | 'restore' | 'delete' | 'copy' | 'transfer';
+export type StorageOperationType = 'prepare-volume' | 'prepare-checkout' | 'unlink' | 'fill' | 'move-into-volume' | 'backup' | 'restore' | 'delete' | 'copy' | 'transfer' | 'first-transfer';
 export type StorageType = 'folder' | 'volume';
 export type TransferChangeData = {
 readonly path: string,

@@ -31,6 +31,23 @@ export type ActorPresenceResource = {
 readonly actorId: string,
 readonly isOnline: boolean,
 };
+export type AgentChangesData = {
+readonly actorId: string,
+readonly name: string,
+readonly files: PublishedFileChangeData[],
+};
+export type AgentFile = {
+readonly path: PublicationPath,
+readonly text: string,
+readonly mode: PublicationMode,
+};
+export type AgentPublicationResource = {
+readonly id: string,
+readonly actorId: string,
+readonly selectedDigest: string | null,
+readonly requestedNumber: number,
+readonly deliveryFailure: string | null,
+};
 export type AgentSessionResource = {
 readonly id: string,
 readonly actorId: string,
@@ -111,7 +128,7 @@ export type CheckoutFileOutput = {
 readonly status: CheckoutFileStatus,
 readonly body: string,
 };
-export type CheckoutFileStatus = 'file' | 'missing' | 'too_large' | 'too_many' | 'outside' | 'written' | 'changed';
+export type CheckoutFileStatus = 'file' | 'missing' | 'too_large' | 'too_many' | 'outside' | 'written' | 'changed' | 'private';
 export type ChildPageTabData = {
 readonly key: string,
 readonly label: string,
@@ -261,6 +278,9 @@ readonly provider: string,
 export type CreateProcess = {
 readonly toolCallId: string,
 readonly command: string,
+};
+export type CreatePublicationVersionData = {
+readonly files: PublishedFileData[],
 };
 export type CreateSetupRun = {
 readonly setup: string,
@@ -887,6 +907,39 @@ export type ProgramRuleSetData = {
 readonly spellings: string[],
 readonly rules: ClassificationRuleData[],
 };
+export type PublicationDelivery = {
+readonly requestNumber: number,
+};
+export type PublicationMode = 'automatically' | 'by_hand';
+export type PublicationPath = {
+readonly root: PublicationRoot,
+readonly relative: string,
+};
+export type PublicationRequest = {
+readonly actor: undefined,
+};
+export type PublicationReviewData = {
+readonly agents: AgentChangesData[],
+readonly publish: PageActionData | null,
+readonly upToDate: string,
+};
+export type PublicationRoot = 'program_home';
+export type PublicationVersionResource = {
+readonly id: string,
+readonly number: number,
+readonly digest: string,
+};
+export type PublishedFileChangeData = {
+readonly path: string,
+readonly change: string,
+readonly size: string,
+readonly lines: string,
+};
+export type PublishedFileData = {
+readonly destination: string,
+readonly digest: string,
+readonly bytes: number,
+};
 export type ReaderFieldData = {
 readonly label: string,
 readonly value: string,
@@ -1165,6 +1218,10 @@ readonly type: UnsupportedConstructType,
 readonly span: undefined,
 };
 export type UnsupportedConstructType = 'loop' | 'conditional' | 'case' | 'arithmetic_command' | 'function';
+export type UpdateAgentPublicationData = {
+readonly requestNumber: number,
+readonly deliveryFailure: string,
+};
 export type ViewerData = {
 readonly type: string,
 readonly id: string,

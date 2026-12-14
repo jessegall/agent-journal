@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
+use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\Data\UpdateAgentPublicationData;
 use App\Engine\Publishing\Dtos\PublicationDelivery;
 use App\Engine\Publishing\Events\PublicationDeliveryFailed;
@@ -156,6 +157,16 @@ final class AgentPublication extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * The files of the version in use; none before the first delivery.
+     *
+     * @return list<PublishedFileData>
+     */
+    public function filesInUse(): array
+    {
+        return $this->allNewestVersion()->filter($this->isInUse(...))->flatMap(self::filesOf(...))->values()->all();
+    }
+
+    /**
      * The digest of the version in use; none before the first delivery.
      *
      * @return Option<string>
@@ -189,6 +200,27 @@ final class AgentPublication extends RootModel
     // ----------[ Internals ]----------
 
     /**
+     * Whether the version is the one in use.
+     */
+    private function isInUse(PublicationVersion $version): bool
+    {
+        $sameDigest = $this->selected_digest->filter(static fn (string $digest): bool => $digest === $version->digest);
+
+        return $sameDigest->isDefined();
+    }
+
+    /**
+     * The files the version holds.
+     *
+     * @param  PublicationVersion  $version
+     * @return list<PublishedFileData>
+     */
+    private static function filesOf(PublicationVersion $version): array
+    {
+        return $version->files->items();
+    }
+
+    /**
      * The next version, holding the files.
      */
     private function createNewVersion(CreatePublicationVersionData $data): PublicationVersion
@@ -213,6 +245,18 @@ final class AgentPublication extends RootModel
     protected function ofActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
+    }
+
+    /**
+     * Limits the publications to those with a version in use.
+     *
+     * @param  Builder<self>  $query
+     * @return void
+     */
+    #[Scope]
+    protected function inUse(Builder $query): void
+    {
+        $query->whereNotNull('selected_digest');
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Publishing;
 
 use App\Engine\Publishing\Contracts\FilePublisher;
+use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\Dtos\PublicationPath;
 use App\Engine\Publishing\Models\AgentPublication;
 use PhpOption\Option;
@@ -22,6 +23,29 @@ final readonly class PublishedFileReader
     public function hasVersionInUse(string $actorId): bool
     {
         return $this->digestInUse($actorId)->isDefined();
+    }
+
+    /**
+     * The ids of the agents that have a version of their files in use.
+     *
+     * @return list<string>
+     */
+    public function actorIdsWithVersionInUse(): array
+    {
+        return AgentPublication::query()->inUse()->pluck('actor_id')->all();
+    }
+
+    /**
+     * The files of the agent's version in use; none without one.
+     *
+     * @param  string  $actorId
+     * @return list<PublishedFileData>
+     */
+    public function filesInUse(string $actorId): array
+    {
+        $publication = AgentPublication::query()->ofActor($actorId)->option();
+
+        return $publication->map(self::filesInUseOf(...))->getOrElse([]);
     }
 
     /**
@@ -49,6 +73,17 @@ final readonly class PublishedFileReader
     private function digestInUse(string $actorId): Option
     {
         return AgentPublication::query()->ofActor($actorId)->option()->flatMap(self::selectedDigestOf(...));
+    }
+
+    /**
+     * The files of the publication's version in use.
+     *
+     * @param  AgentPublication  $publication
+     * @return list<PublishedFileData>
+     */
+    private static function filesInUseOf(AgentPublication $publication): array
+    {
+        return $publication->filesInUse();
     }
 
     /**

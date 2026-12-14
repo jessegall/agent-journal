@@ -38,4 +38,14 @@ final class PageDialogData extends JournalData
     {
         return new self($name, PageComponentData::ofPage($page, $component), $values);
     }
+
+    /**
+     * The dialog drawn by a component of the shared library, a path from resources/js, under its name.
+     */
+    public static function ofCoreComponent(string $name, string $component): self
+    {
+        $drawnBy = PageComponentData::from(['owner' => null, 'path' => $component]);
+
+        return new self($name, $drawnBy, []);
+    }
 }

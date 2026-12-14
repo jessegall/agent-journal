@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Tests\Pages;
 
+use App\Engine\Publishing\AgentFileInstaller;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
@@ -12,6 +13,8 @@ use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Http\Pages\SkillsIndexPage;
 use Domain\Skills\Resources\SkillResource;
 use Domain\Skills\SkillsApi;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(SkillsIndexPage::class)]
@@ -28,6 +31,31 @@ final class SkillsIndexPageTest extends EngineTestCase
             ->where('frame.title', 'Skills')
             ->has('results.items', 2)
             ->where('results.items.0.key', $newest->id));
+    }
+
+    public function test_review_changes_is_read_only_when_it_opens_and_names_each_agent_with_a_new_skill(): void
+    {
+        $root = sys_get_temp_dir().'/publishing-'.Str::random(8);
+
+        config(['journal.publishing.root' => $root]);
+
+        $actor = $this->actor();
+
+        $this->app->make(AgentFileInstaller::class)->install($actor, 0);
+
+        $this->skill('Deploy');
+
+        $response = $this->get('/skills');
+
+        File::deleteDirectory($root);
+
+        $response->assertInertia(fn (AssertableInertia $page) => $page
+            ->missing('review')
+            ->reloadOnly('review', fn (AssertableInertia $reload) => $reload
+                ->has('review.agents', 1)
+                ->where('review.agents.0.actorId', $actor->getKey())
+                ->where('review.agents.0.files.0.path', 'skills/deploy/SKILL.md')
+                ->has('review.publish')));
     }
 
     private function skill(string $name): SkillResource

@@ -46,6 +46,16 @@ final class PublicationPath extends JournalDto
     }
 
     /**
+     * The path a version lists by its key, its root first.
+     */
+    public static function fromKey(string $key): self
+    {
+        [$root, $relative] = explode('/', $key, 2);
+
+        return self::of(PublicationRoot::from($root), $relative);
+    }
+
+    /**
      * The path as the version lists it, its root first.
      */
     public function key(): string
