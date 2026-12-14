@@ -4,17 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Commands\DeleteProject;
 
-use App\Engine\Bus\AtomicCommandBatch;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Projects\Commands\CreateProjectLeftover\CreateProjectLeftoverCommand;
-use App\Engine\Projects\Data\CreateProjectLeftoverData;
-use App\Engine\Projects\Resources\ProjectLeftoverResource;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Jobs\RemoveProjectLeftover;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectLeftover;
 use Domain\Projects\Support\CheckoutGitRunner;
 use Domain\Projects\Support\FolderSourceResolver;
 use Generator;
@@ -30,20 +27,18 @@ final readonly class DeleteProjectHandler extends CommandHandler
     /**
      * Deletes the project and writes down what is left of it in the same transaction; its cleanup runs after the commit.
      *
-     * @param  DeleteProjectCommand  $command
+     * @param  Actor  $actor
      * @param  Project  $project
      * @param  DeleteProjectData  $data
-     * @return Generator<int, AtomicCommandBatch|RemoveProjectLeftover, mixed, ProjectLeftoverResource>
+     * @return Generator<int, RemoveProjectLeftover, mixed, ProjectLeftover>
      */
-    public function handle(DeleteProjectCommand $command, Project $project, DeleteProjectData $data): Generator
+    public function handle(Actor $actor, Project $project, DeleteProjectData $data): Generator
     {
         $project->assertLossAgreed($this->contentsOf($project), $data->agreedDigest);
 
-        $leftovers = $project->leftovers();
+        $deleted = ProjectLeftover::create($actor, $project);
 
         $project->delete();
-
-        $deleted = yield $this->atomic(self::stepsOf($command->projectId, $leftovers));
 
         yield new RemoveProjectLeftover($deleted->id);
 
@@ -65,17 +60,5 @@ final readonly class DeleteProjectHandler extends CommandHandler
         }
 
         return $contents;
-    }
-
-    /**
-     * Writes down what is left of the project.
-     *
-     * @param  string  $projectId
-     * @param  CreateProjectLeftoverData  $leftovers
-     * @return Generator<int, BusMessage, mixed, ProjectLeftoverResource>
-     */
-    private static function stepsOf(string $projectId, CreateProjectLeftoverData $leftovers): Generator
-    {
-        return yield new CreateProjectLeftoverCommand($projectId, $leftovers);
     }
 }

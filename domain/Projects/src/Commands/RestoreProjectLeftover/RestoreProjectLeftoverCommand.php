@@ -7,8 +7,8 @@ namespace Domain\Projects\Commands\RestoreProjectLeftover;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
-use App\Engine\Projects\Models\ProjectLeftover;
 use Domain\Projects\Commands\ProjectCommand;
+use Domain\Projects\Models\ProjectLeftover;
 
 /**
  * Restores the newest backup of a deleted project as a new project with its own ids; its folders are connected anew.

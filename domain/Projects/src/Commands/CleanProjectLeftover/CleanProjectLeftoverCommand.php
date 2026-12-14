@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Projects\Commands\CleanProjectLeftover;
+namespace Domain\Projects\Commands\CleanProjectLeftover;
 
 use App\Engine\Bus\Attributes\Target;
-use App\Engine\Projects\Commands\ProjectLeftoverCommand;
-use App\Engine\Projects\Models\ProjectLeftover;
+use Domain\Projects\Commands\ProjectLeftoverCommand;
+use Domain\Projects\Models\ProjectLeftover;
 
 /**
  * Writes down that every volume and folder access of a deleted project is cleaned up.

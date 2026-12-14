@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Projects\Data;
+namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
 use Carbon\CarbonImmutable;
+use Domain\Projects\Models\ProjectBackup;
 
 /**
  * The facts of a backup of a deleted project that are needed to find and restore it: where it lies, its digest, the
@@ -21,4 +22,19 @@ final class LeftoverBackupData extends JournalData
         public readonly bool $isRestoreTested,
         public readonly CarbonImmutable $madeAt,
     ) {}
+
+    /**
+     * The facts of the backup kept once its project is deleted.
+     */
+    public static function fromProjectBackup(ProjectBackup $backup): self
+    {
+        return self::from([
+            'location' => $backup->location->get(),
+            'digest' => $backup->digest->get(),
+            'keyReference' => $backup->key_reference->get(),
+            'disk' => $backup->disk->value,
+            'isRestoreTested' => $backup->is_restore_tested,
+            'madeAt' => $backup->created_at?->toImmutable(),
+        ]);
+    }
 }

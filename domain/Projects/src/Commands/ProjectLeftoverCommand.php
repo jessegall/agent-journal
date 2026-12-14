@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Projects\Commands;
+namespace Domain\Projects\Commands;
 
 use App\Engine\Bus\Command;
 

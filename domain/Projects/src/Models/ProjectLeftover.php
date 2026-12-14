@@ -2,17 +2,16 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Projects\Models;
+namespace Domain\Projects\Models;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
-use App\Engine\Projects\Data\CreateProjectLeftoverData;
-use App\Engine\Projects\Data\LeftoverBackupData;
-use App\Engine\Projects\Events\ProjectLeftoverCleaned;
-use App\Engine\Projects\Events\ProjectLeftoverCreated;
-use App\Engine\Projects\Resources\ProjectLeftoverResource;
+use Domain\Projects\Data\LeftoverBackupData;
+use Domain\Projects\Events\ProjectLeftoverCleaned;
+use Domain\Projects\Events\ProjectLeftoverCreated;
+use Domain\Projects\Resources\ProjectLeftoverResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -83,18 +82,18 @@ final class ProjectLeftover extends RootModel
     /**
      * What is left of the project the actor deleted.
      */
-    public static function create(Actor $actor, string $projectId, CreateProjectLeftoverData $data): self
+    public static function create(Actor $actor, Project $project): self
     {
         $deleted = new self();
 
-        $deleted->fillFromData($data);
+        $deleted->fillFromData($project->leftovers());
 
-        $deleted->project_id = $projectId;
+        $deleted->project_id = $project->id;
         $deleted->actor_id = $actor->getKey();
 
         $deleted->save();
 
-        $deleted->raise(new ProjectLeftoverCreated($deleted->id, $projectId));
+        $deleted->raise(new ProjectLeftoverCreated($deleted->id, $project->id));
 
         return $deleted;
     }

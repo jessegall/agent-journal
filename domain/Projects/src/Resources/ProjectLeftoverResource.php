@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Projects\Resources;
+namespace Domain\Projects\Resources;
 
 use App\Engine\Data\JournalResource;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

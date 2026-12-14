@@ -4,23 +4,27 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
-use App\Engine\Projects\Commands\CleanProjectLeftover\CleanProjectLeftoverCommand;
-use App\Engine\Projects\Commands\CreateProjectLeftover\CreateProjectLeftoverCommand;
-use App\Engine\Projects\Data\CreateProjectLeftoverData;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
+use Domain\Projects\Commands\CleanProjectLeftover\CleanProjectLeftoverCommand;
+use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\RecordUnusedVolumes\RecordUnusedVolumesCommand;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
+use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\RecordUnusedVolumesData;
 use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Http\Pages\UnusedFilesPage;
-use Illuminate\Support\Str;
+use Domain\Projects\Jobs\RemoveProjectLeftover;
+use Domain\Projects\Tests\Support\SeedsStorage;
+use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(UnusedFilesPage::class)]
 final class UnusedFilesPageTest extends EngineTestCase
 {
+    use SeedsStorage;
+
     public function test_a_volume_that_needs_a_look_shows_with_its_reason_and_no_delete(): void
     {
         $this->actor();
@@ -54,17 +58,12 @@ final class UnusedFilesPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $data = CreateProjectLeftoverData::from([
-            'projectName' => 'Atlas',
-            'projectNumber' => 3,
-            'backups' => [],
-            'volumes' => [],
-            'folderGrants' => [],
-        ]);
+        $project = $this->readyProject();
 
-        $projectId = Str::lower((string) Str::ulid());
-        $deleted = $this->dispatch(new CreateProjectLeftoverCommand($projectId, $data));
-        $named = __('projects.pages.unused_files.leftover', ['name' => 'Atlas', 'number' => 3]);
+        Bus::fake([RemoveProjectLeftover::class]);
+
+        $deleted = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::from([])));
+        $named = __('projects.pages.unused_files.leftover', ['name' => $project->name, 'number' => $project->number]);
         $note = __('projects.pages.unused_files.leftovers', ['projects' => $named]);
 
         $this->get(route('projects.unused-files'))->assertInertia(static fn (AssertableInertia $page) => $page

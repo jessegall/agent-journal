@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Projects\Events;
+namespace Domain\Projects\Events;
 
 /**
  * A project was deleted, and what is left of it waits to be cleaned up.

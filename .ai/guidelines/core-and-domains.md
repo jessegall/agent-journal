@@ -8,8 +8,9 @@
   2. One way in: it depends only on core and on the domains it declares as required in `dependencies()`.
   A domain uses no class of a domain its `dependencies()` do not require, directly or through a domain it requires (`DomainRequirementValidator`).
   It holds no id of such a domain's records either, in a column, a property, a command or an event: holding the id is
-  crossing the boundary as much as naming the class. A record of a core domain therefore never keeps the id of a record
-  of another domain, and the engine none of any domain. The domain that owns the subject keeps the link: projects carry
+  crossing the boundary as much as naming the class (`DomainRequirementValidator` reads every id property and column).
+  A record of a core domain therefore never keeps the id of a record of another domain, and the engine none but a core
+  domain's, which always runs; an engine contract a domain fills in may name the id it declares. The domain that owns the subject keeps the link: projects carry
   their agents, so the agents table holds no project and no folder, and the chat that starts an agent in a project raises
   `ChatStartedInProject` for the Projects domain to act on.
 - A core domain always runs, so a domain lists it under `required` in `dependencies()`, never `optional`, and no class is

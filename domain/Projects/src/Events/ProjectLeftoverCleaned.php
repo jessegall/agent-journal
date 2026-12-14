@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Projects\Events;
+namespace Domain\Projects\Events;
 
 /**
  * Everything left of a deleted project was cleaned up; its backups stay.

@@ -13,8 +13,6 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
-use App\Engine\Projects\Data\CreateProjectLeftoverData;
-use App\Engine\Projects\Data\LeftoverBackupData;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -32,6 +30,7 @@ use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Data\UpdateStorageOperationData;
+use Domain\Projects\Dtos\CreateProjectLeftover;
 use Domain\Projects\Dtos\CreateProjectStorage;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\ProjectLinkStatus;
@@ -642,13 +641,13 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      * What is left of the project once it is deleted: its name and number, its backups, its volumes and the folders the
      * server gives the agents' Docker.
      */
-    public function leftovers(): CreateProjectLeftoverData
+    public function leftovers(): CreateProjectLeftover
     {
-        $backups = $this->allBackups()->filter(self::isWritten(...))->map(self::deletedBackupOf(...))->values()->all();
+        $backups = $this->allBackups()->filter(self::isWritten(...))->values()->all();
         $volumes = $this->allVolumeStorages()->flatMap(self::volumeOf(...))->values()->all();
         $folderGrants = $this->folderStorageIds();
 
-        return CreateProjectLeftoverData::from([
+        return CreateProjectLeftover::from([
             'projectName' => $this->name,
             'projectNumber' => $this->number,
             'backups' => $backups,
@@ -1417,20 +1416,5 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     private static function isWritten(ProjectBackup $backup): bool
     {
         return $backup->location->isDefined();
-    }
-
-    /**
-     * The facts of the backup kept once the project is deleted.
-     */
-    private static function deletedBackupOf(ProjectBackup $backup): LeftoverBackupData
-    {
-        return LeftoverBackupData::from([
-            'location' => $backup->location->get(),
-            'digest' => $backup->digest->get(),
-            'keyReference' => $backup->key_reference->get(),
-            'disk' => $backup->disk->value,
-            'isRestoreTested' => $backup->is_restore_tested,
-            'madeAt' => $backup->created_at?->toImmutable(),
-        ]);
     }
 }

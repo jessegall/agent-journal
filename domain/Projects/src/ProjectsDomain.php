@@ -31,6 +31,7 @@ use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
 use Domain\Projects\Commands\CancelProjectLink\CancelProjectLinkCommand;
+use Domain\Projects\Commands\CleanProjectLeftover\CleanProjectLeftoverCommand;
 use Domain\Projects\Commands\ConfirmProjectBackup\ConfirmProjectBackupCommand;
 use Domain\Projects\Commands\ConfirmProjectCheckout\ConfirmProjectCheckoutCommand;
 use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
@@ -118,6 +119,7 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
             CreateProjectCommand::class,
             UpdateProjectCommand::class,
             DeleteProjectCommand::class,
+            CleanProjectLeftoverCommand::class,
             CreateProjectLinkCommand::class,
             UpdateProjectLinkCommand::class,
             ConfirmProjectLinkCommand::class,

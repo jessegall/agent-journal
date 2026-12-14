@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Projects\Data;
+namespace Domain\Projects\Dtos;
 
-use App\Engine\Data\JournalData;
+use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Data\VolumeInspectionData;
+use Domain\Projects\Data\LeftoverBackupData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Present;
@@ -14,7 +15,7 @@ use Spatie\LaravelData\Attributes\Validation\Present;
  * What is left of a project once it is deleted: the name and number it had, its backups, and the volumes and folder access
  * still to clean up.
  */
-final class CreateProjectLeftoverData extends JournalData
+final class CreateProjectLeftover extends JournalDto
 {
     /**
      * @param  string  $projectName
