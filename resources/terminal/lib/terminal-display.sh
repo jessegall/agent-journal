@@ -1,9 +1,12 @@
 #!/bin/sh
-# Shows a program run behind the terminal, and its settings in its place when F12 is pressed; one loop reads every key.
+# Shows a program run behind the terminal, and its settings in its place when the switch key is pressed; one loop reads
+# every key.
 # Usage: terminal-display.sh <program> [arguments...]
 set -u
 
-FUNCTION_KEY=$(printf '\033[24~')
+. "$(dirname "$0")/switch-key.sh"
+
+SWITCH_KEY=$(switch_key_bytes "${JOURNAL_SWITCH_KEY:-F12}")
 PASTE_START=$(printf '\033[200~')
 PASTE_END=$(printf '\033[201~')
 
@@ -119,7 +122,8 @@ stty_of() {
     esac
 }
 
-# Reads what is typed until the program ends and passes it on; F12 shows the settings in its place until they are left.
+# Reads what is typed until the program ends and passes it on; the switch key shows the settings in its place until
+# they are left.
 # Large reads and the shell's own matching keep a long paste fast.
 read_keys() {
     local folder=$1 program_pid=$2 is_pasting=no text
@@ -131,7 +135,7 @@ read_keys() {
     done
 }
 
-# Whether a paste is still open after the chunk: a paste's own text may hold the bytes of F12.
+# Whether a paste is still open after the chunk: a paste's own text may hold the bytes of the switch key.
 paste_state() {
     case "$1" in
         *"$PASTE_END"*) printf 'no' ;;
@@ -140,12 +144,12 @@ paste_state() {
     esac
 }
 
-# Passes the keys on unchanged, unless F12 outside a paste asks for the settings: the program keeps working, what it
+# Passes the keys on unchanged, unless the switch key outside a paste asks for the settings: the program keeps working, what it
 # writes meanwhile is kept, and it is drawn again when they are left.
 pass_to_program() {
     local folder=$1 text=$2 is_pasting=$3
     case "$is_pasting:$text" in
-        no:*"$FUNCTION_KEY"*)
+        no:*"$SWITCH_KEY"*)
             hide_program "$folder"
             sh "$(dirname "$0")/../settings-screen.sh" < /dev/tty
             stty raw -echo min 1 time 0 < /dev/tty

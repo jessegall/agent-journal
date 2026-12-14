@@ -29,6 +29,18 @@ final class ShowSettingsMenuControllerTest extends EngineTestCase
         $this->assertSame('gpt-6-luna', $settings->json('values.model'));
     }
 
+    public function test_the_settings_name_the_terminals_switch_key_and_none_when_switching_is_off(): void
+    {
+        $this->actor();
+        $this->startedChat('first-token', 'first');
+
+        $withF5 = $this->withToken('first-token')->withHeader('Journal-Switch-Key', 'F5')->getJson(self::SETTINGS);
+        $withOff = $this->withToken('first-token')->withHeader('Journal-Switch-Key', 'off')->getJson(self::SETTINGS);
+
+        $this->assertSame(['Enter', 'F5', 'Esc'], array_column($withF5->json('sections.4.keys'), 'key'));
+        $this->assertSame(['Enter', 'Esc'], array_column($withOff->json('sections.4.keys'), 'key'));
+    }
+
     public function test_a_request_without_a_runs_token_is_refused(): void
     {
         $this->actor();

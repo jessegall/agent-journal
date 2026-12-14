@@ -95,7 +95,7 @@ final readonly class ChooseSettingsMenuController
 
         $this->keep($agent, $chosen);
 
-        return $this->settings->settingsMenuOf($run)->toMenuResponse();
+        return $this->settings->settingsMenuOf($run, $request->switchKey())->toMenuResponse();
     }
 
     /**

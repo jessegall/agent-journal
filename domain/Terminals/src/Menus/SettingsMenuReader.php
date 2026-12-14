@@ -40,9 +40,9 @@ final readonly class SettingsMenuReader
     ) {}
 
     /**
-     * The settings screen of the run's conversation.
+     * The settings screen of the run's conversation, naming the key its terminal switches back with.
      */
-    public function settingsMenuOf(DriverRun $run): SettingsMenu
+    public function settingsMenuOf(DriverRun $run, string $switchKey): SettingsMenu
     {
         $agent = $this->agentOfRun($run);
         $project = $this->projectOf($run);
@@ -52,7 +52,7 @@ final readonly class SettingsMenuReader
         $line = "{$project->name} · {$agent->name}";
         $chosen = $this->start->valuesOf($project, $selection);
 
-        return new SettingsMenu($line, $program, $items, $chosen);
+        return new SettingsMenu($line, $program, $items, $chosen, $switchKey);
     }
 
     /**

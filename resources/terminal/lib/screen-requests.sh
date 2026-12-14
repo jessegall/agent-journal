@@ -18,6 +18,7 @@ fetch_screen() {
     esac
     status=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --max-time "$deadline" \
         --max-filesize 65536 --header 'Accept: application/json' --header "Journal-Screen-Sections: $DRAWN_SECTIONS" \
+        --header "Journal-Switch-Key: ${JOURNAL_SWITCH_KEY:-F12}" \
         --dump-header "$file.headers" --output "$file.raw" --write-out '%{http_code} %{content_type}' "$origin$path") ||
         status='000 none'
     case "$status" in
@@ -56,7 +57,8 @@ post_choice() {
         '{version: "1", screen: $screen, button: $button, values: (.values // {})}' "$made") || return 1
     status=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --max-time 20 \
         --max-filesize 65536 --header 'Accept: application/json' --header 'Content-Type: application/json' \
-        --header "Journal-Screen-Sections: $DRAWN_SECTIONS" --data "$body" --output "$file.raw" \
+        --header "Journal-Screen-Sections: $DRAWN_SECTIONS" \
+        --header "Journal-Switch-Key: ${JOURNAL_SWITCH_KEY:-F12}" --data "$body" --output "$file.raw" \
         --write-out '%{http_code}' "$origin$address") || status=000
     case "$status" in
         200 | 201) ;;

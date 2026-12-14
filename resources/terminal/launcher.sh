@@ -8,6 +8,7 @@ set -u
 . "$JOURNAL_BUNDLE/lib/connection-check.sh"
 . "$JOURNAL_BUNDLE/lib/project-tools-menu.sh"
 . "$JOURNAL_BUNDLE/lib/screen-requests.sh"
+. "$JOURNAL_BUNDLE/lib/switch-key.sh"
 
 # The addresses of the start screen and of the folder's conversations.
 START_SCREEN=/terminal/menus/v1/start
@@ -24,6 +25,10 @@ main() {
     fi
     if [ "${1:-}" = settings ]; then
         open_settings
+        exit $?
+    fi
+    if [ "${1:-}" = switch-key ]; then
+        sh "$JOURNAL_BUNDLE/switch-key.sh"
         exit $?
     fi
 
@@ -554,7 +559,8 @@ open_settings() {
         *) config=$(choose_running_chat "$runs") || return 0 ;;
     esac
     token=$(cat "$config/token") || return 1
-    env JOURNAL_TOKEN="$token" JOURNAL_ORIGIN_FILE="$JOURNAL_SERVER_FOLDER/origin" sh "$JOURNAL_BUNDLE/settings-screen.sh"
+    env JOURNAL_TOKEN="$token" JOURNAL_ORIGIN_FILE="$JOURNAL_SERVER_FOLDER/origin" JOURNAL_SWITCH_KEY=off \
+        sh "$JOURNAL_BUNDLE/settings-screen.sh"
 }
 
 # The chat folders of the conversations that run in this folder now, one to a line.
@@ -581,10 +587,14 @@ choose_running_chat() {
     printf '%s\n' "$answer" | jq -er '.key | select(. != null and . != "")'
 }
 
-# Runs the program where F12 shows its settings over it: in the journal's own tmux on macOS, as the trial found script
-# cannot switch there, under script on Linux, and plainly where neither is there or no user is at the terminal.
+# Runs the program where the switch key shows its settings over it: in the journal's own tmux on macOS, as the trial
+# found script cannot switch there, under script on Linux, and plainly where neither is there, switching is off or no
+# user is at the terminal.
 run_shown() {
-    if ! menu_has_terminal; then
+    local JOURNAL_SWITCH_KEY
+    JOURNAL_SWITCH_KEY=$(switch_key)
+    export JOURNAL_SWITCH_KEY
+    if ! menu_has_terminal || [ "$JOURNAL_SWITCH_KEY" = off ]; then
         "$@"
         return
     fi
@@ -602,7 +612,8 @@ run_shown() {
             fi
             ;;
     esac
-    printf 'F12 cannot open the settings in this terminal. Open them with journal settings in another terminal.\n' >&2
+    printf '%s cannot open the settings in this terminal. Open them with journal settings in another terminal.\n' \
+        "$JOURNAL_SWITCH_KEY" >&2
     "$@"
 }
 

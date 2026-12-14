@@ -1,5 +1,5 @@
 #!/bin/sh
-# Shows a program and its settings as two windows of a tmux server of the journal's own; F12 switches between them.
+# Shows a program and its settings as two windows of a tmux server of the journal's own; the switch key switches between them.
 # Usage: terminal-tmux.sh <program> [arguments...]
 set -u
 
@@ -54,9 +54,9 @@ add_second_screen() {
     tmux -S "$1" new-window -d -t "$SESSION" -n settings "sh $(dirname "$0")/../settings-screen.sh loop $1"
 }
 
-# F12 switches between the two windows on every key table; the user's own tmux keeps its keys.
+# The switch key switches between the two windows on every key table; the user's own tmux keeps its keys.
 bind_switch_keys() {
-    tmux -S "$1" bind-key -n F12 if-shell -F '#{==:#{window_name},program}' 'select-window -t settings' 'select-window -t program'
+    tmux -S "$1" bind-key -n "${JOURNAL_SWITCH_KEY:-F12}" if-shell -F '#{==:#{window_name},program}' 'select-window -t settings' 'select-window -t program'
 }
 
 # The program's exit status, which its window wrote when it ended; 0 when nothing was written.
