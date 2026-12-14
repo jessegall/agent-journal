@@ -51,6 +51,7 @@ final readonly class PageComponentScan extends CodeValidator
     }
 
     /**
+     * @param  string  $path
      * @return array{owner: null, path: string}
      */
     private static function ownedByTheFile(string $path): array
@@ -132,6 +133,7 @@ final readonly class PageComponentScan extends CodeValidator
             /**
              * Each named component under the root whose file is not there, as "naming file: component file".
              *
+             * @param  string  $root
              * @return list<string>
              */
             private function missingUnder(string $root): array
@@ -179,6 +181,7 @@ final readonly class PageComponentScan extends CodeValidator
             }
 
             /**
+             * @param  string  $namingFile
              * @return string
              */
             private function domainOf(string $namingFile): string

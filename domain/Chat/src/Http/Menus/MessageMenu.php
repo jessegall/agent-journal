@@ -89,6 +89,7 @@ final readonly class MessageMenu implements ContextMenu, LazyMenu
     /**
      * One item per reaction the message can be given.
      *
+     * @param  Message  $message
      * @return list<MenuItemData>
      */
     private static function reactionsOf(Message $message): array

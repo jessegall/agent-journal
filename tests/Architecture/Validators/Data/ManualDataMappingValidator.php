@@ -94,6 +94,8 @@ final readonly class ManualDataMappingValidator extends CodeValidator
     /**
      * The map() and array_map() calls whose callback only makes a Data item from the item it is given.
      *
+     * @param  Class_  $class
+     * @param  string  $className
      * @return list<string>
      */
     private static function mappedCallbacksIn(Class_ $class, string $className): array
@@ -115,6 +117,8 @@ final readonly class ManualDataMappingValidator extends CodeValidator
     /**
      * The loops whose only statement adds a Data item made from the loop's own key or value.
      *
+     * @param  Class_  $class
+     * @param  string  $className
      * @return list<string>
      */
     private static function mappingLoopsIn(Class_ $class, string $className): array
@@ -226,6 +230,7 @@ final readonly class ManualDataMappingValidator extends CodeValidator
     /**
      * The names of a loop's key and value variables.
      *
+     * @param  Foreach_  $loop
      * @return list<string>
      */
     private static function loopVariableNames(Foreach_ $loop): array
@@ -247,7 +252,9 @@ final readonly class ManualDataMappingValidator extends CodeValidator
     /**
      * The Data class an expression builds an item of, with nothing but the given variables as its arguments.
      *
+     * @param  Expr  $expression
      * @param  list<string>  $names
+     * @param  string  $className
      * @return string|null
      */
     private static function dataClassMadeFrom(Expr $expression, array $names, string $className): string|null

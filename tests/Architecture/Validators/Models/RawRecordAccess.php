@@ -120,6 +120,8 @@ final readonly class RawRecordAccess extends CodeValidator
     }
 
     /**
+     * @param  StaticCall  $call
+     * @param  Identifier  $name
      * @return bool
      */
     private function isRecordQuery(StaticCall $call, Identifier $name): bool
@@ -160,6 +162,9 @@ final readonly class RawRecordAccess extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
+     * @param  MethodCall|StaticCall  $call
+     * @param  string  $recordAccessExpression
      * @return Violation
      */
     private function violation(ParsedFile $file, MethodCall|StaticCall $call, string $recordAccessExpression): Violation

@@ -148,6 +148,7 @@ final readonly class ComponentScript
     }
 
     /**
+     * @param  ScriptStatement  $statement
      * @return bool
      */
     private static function isImport(ScriptStatement $statement): bool
@@ -187,6 +188,8 @@ final readonly class ComponentScript
     /**
      * Each statement with the comment above it; a comment with nothing under it is the last, without code.
      *
+     * @param  string  $body
+     * @param  int  $line
      * @return list<ScriptStatement>
      */
     private static function statementsIn(string $body, int $line): array

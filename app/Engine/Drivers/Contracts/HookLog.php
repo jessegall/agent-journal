@@ -15,6 +15,8 @@ interface HookLog
      * The calls of the run the token names that are numbered after the given number, in their order; none for a run
      * that is not there.
      *
+     * @param  string  $token
+     * @param  int  $number
      * @return list<DriverRunHookCallResource>
      */
     public function callsAfter(string $token, int $number): array;

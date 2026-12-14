@@ -38,8 +38,10 @@ final readonly class SourceLayout
     /**
      * An element with its attributes and its content, on one line when it fits.
      *
+     * @param  string  $tag
      * @param  list<string>  $attributes
      * @param  list<string>  $content  each element or text in it, laid out one step deeper than the indent
+     * @param  string  $indent
      * @return string
      */
     public static function element(string $tag, array $attributes, array $content, string $indent): string

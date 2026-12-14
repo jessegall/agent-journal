@@ -77,6 +77,7 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  string  $name
      * @return string
      */
     private static function className(string $name): string

@@ -45,6 +45,7 @@ final readonly class ScriptNameResolver
     /**
      * The trigger the written name stands for; none when the script does not name one.
      *
+     * @param  string  $name
      * @return Option<RegisteredTrigger>
      */
     public function triggerOf(string $name): Option
@@ -55,6 +56,7 @@ final readonly class ScriptNameResolver
     /**
      * The scope the written name stands for; none when the script does not name one.
      *
+     * @param  string  $name
      * @return Option<RegisteredScope>
      */
     public function scopeOf(string $name): Option
@@ -65,6 +67,7 @@ final readonly class ScriptNameResolver
     /**
      * The command the written name stands for; none when the script does not name one.
      *
+     * @param  string  $name
      * @return Option<RegisteredDispatch>
      */
     public function commandOf(string $name): Option
@@ -122,6 +125,7 @@ final readonly class ScriptNameResolver
      *
      * @template T of RegisteredName
      *
+     * @param  string  $name
      * @param  list<T>  $registered
      * @return Option<T>
      */
@@ -136,7 +140,9 @@ final readonly class ScriptNameResolver
     /**
      * Why none of the list stands for the written name: two groups share it, a USE is missing, or nothing has it.
      *
+     * @param  string  $name
      * @param  list<RegisteredName>  $registered
+     * @param  string  $unknownKey
      * @return string
      */
     private function problemWith(string $name, array $registered, string $unknownKey): string
@@ -165,6 +171,7 @@ final readonly class ScriptNameResolver
      *
      * @template T of RegisteredName
      *
+     * @param  string  $name
      * @param  list<T>  $registered
      * @return list<T>
      */

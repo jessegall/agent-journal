@@ -21,6 +21,8 @@ final readonly class DriverKeyCast implements Cast
     /**
      * The driver class the value names.
      *
+     * @param  DataProperty  $property
+     * @param  mixed  $value
      * @param  array<string, mixed>  $properties
      * @param  CreationContext<*>  $context
      * @return class-string<Driver>

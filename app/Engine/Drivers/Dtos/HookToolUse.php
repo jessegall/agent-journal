@@ -15,6 +15,8 @@ final class HookToolUse extends JournalDto
 {
     /**
      * @param  Option<string>  $toolUseId
+     * @param  string  $input
+     * @param  string  $output
      * @param  Option<string>  $printed  none when the tool printed nothing
      */
     public function __construct(

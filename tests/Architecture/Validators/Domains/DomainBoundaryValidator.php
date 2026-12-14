@@ -89,6 +89,8 @@ final readonly class DomainBoundaryValidator extends CodeValidator
     /**
      * The faults of one class of the domain.
      *
+     * @param  Class_  $class
+     * @param  string  $domain
      * @return list<string>
      */
     private static function faultsOf(Class_ $class, string $domain): array

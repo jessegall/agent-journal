@@ -141,6 +141,8 @@ final readonly class OptionalDomainValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $path
+     * @param  ClassLike|null  $class
      * @param  array<Node>  $nodes
      * @return ClassFact
      */
@@ -269,6 +271,7 @@ final readonly class OptionalDomainValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $class
      * @return string
      */
     private static function domainOf(string $class): string

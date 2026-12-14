@@ -18,6 +18,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ListFiltersData extends JournalData
 {
     /**
+     * @param  string  $listHref
      * @param  list<PageLinkData>  $choices
      * @param  Option<ListSearchData>  $search  the list's search; none for a list that cannot be searched
      */

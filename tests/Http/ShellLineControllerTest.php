@@ -124,6 +124,7 @@ final class ShellLineControllerTest extends EngineTestCase
     /**
      * Runs the journal shell with the folder's curl, origin file and a token.
      *
+     * @param  string  $folder
      * @param  list<string>  $arguments
      * @return ProcessResult
      */

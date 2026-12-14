@@ -102,6 +102,7 @@ final readonly class ConditionChainValidator extends CodeValidator
     /**
      * How many conditions each chain directly in the element has, by the line it starts on.
      *
+     * @param  VueElement  $parent
      * @return array<int, int>
      */
     private static function chainsIn(VueElement $parent): array

@@ -52,6 +52,7 @@ final readonly class SymbolReader implements TokenReader
     /**
      * The symbol at the cursor, or none.
      *
+     * @param  ScriptCursor  $cursor
      * @return Option<string>
      */
     private function symbolAt(ScriptCursor $cursor): Option

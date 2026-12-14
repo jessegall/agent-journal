@@ -19,6 +19,7 @@ trait InboxMembershipsOfApi
     /**
      * The records of membershipsOf(), in its order.
      *
+     * @param  Actor  $actor
      * @return Collection<int, InboxMember>
      */
     public function getMembershipsOf(Actor $actor): Collection
@@ -29,6 +30,7 @@ trait InboxMembershipsOfApi
     /**
      * The first record of membershipsOf(); none when it holds none.
      *
+     * @param  Actor  $actor
      * @return Option<InboxMember>
      */
     public function firstMembershipsOf(Actor $actor): Option
@@ -39,6 +41,7 @@ trait InboxMembershipsOfApi
     /**
      * The ids of the records of membershipsOf(), in its order.
      *
+     * @param  Actor  $actor
      * @return list<string>
      */
     public function membershipsOfIds(Actor $actor): array
@@ -49,6 +52,7 @@ trait InboxMembershipsOfApi
     /**
      * Whether membershipsOf() holds any record.
      *
+     * @param  Actor  $actor
      * @return bool
      */
     public function hasMembershipsOf(Actor $actor): bool
@@ -59,6 +63,7 @@ trait InboxMembershipsOfApi
     /**
      * How many records membershipsOf() holds.
      *
+     * @param  Actor  $actor
      * @return int
      */
     public function countMembershipsOf(Actor $actor): int

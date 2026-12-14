@@ -17,7 +17,10 @@ use PhpOption\Option;
 final class Redirect extends JournalDto
 {
     /**
+     * @param  RedirectType  $type
      * @param  Option<int>  $descriptor
+     * @param  Argument  $target
+     * @param  SourceSpan  $span
      * @param  Option<HereDocument>  $hereDocument
      */
     public function __construct(
@@ -52,6 +55,7 @@ final class Redirect extends JournalDto
     /**
      * The body of a here document read as an argument.
      *
+     * @param  HereDocument  $hereDocument
      * @return Option<Argument>
      */
     private static function bodyArgumentOf(HereDocument $hereDocument): Option

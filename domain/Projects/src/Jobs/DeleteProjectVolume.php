@@ -38,6 +38,8 @@ final class DeleteProjectVolume extends StorageJob
      * Compares the volume with the agreed contents and deletes it only when they are the same; a volume made again under
      * its name is left alone.
      *
+     * @param  Project  $project
+     * @param  StorageOperation  $operation
      * @return Option<VolumeInspectionData>
      */
     private function deleteAgreedVolume(Project $project, StorageOperation $operation): Option

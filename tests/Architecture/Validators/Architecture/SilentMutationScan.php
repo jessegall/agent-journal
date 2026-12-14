@@ -81,6 +81,7 @@ final readonly class SilentMutationScan extends CodeValidator
     }
 
     /**
+     * @param  Class_  $class
      * @return array<string, ClassMethod>
      */
     private function methodsOf(Class_ $class): array
@@ -97,6 +98,7 @@ final readonly class SilentMutationScan extends CodeValidator
     /**
      * Whether the method, or a method of its own class it calls on $this, holds a call the check accepts.
      *
+     * @param  string  $name
      * @param  array<string, ClassMethod>  $methods
      * @param  callable(Node): bool  $validation
      * @param  list<string>  $seen
@@ -127,6 +129,7 @@ final readonly class SilentMutationScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private function isSelfCall(Node $node): bool
@@ -140,6 +143,7 @@ final readonly class SilentMutationScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $call
      * @return bool
      */
     private function writesItsRecord(Node $call): bool
@@ -150,6 +154,7 @@ final readonly class SilentMutationScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $call
      * @return bool
      */
     private function raises(Node $call): bool
@@ -158,6 +163,7 @@ final readonly class SilentMutationScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $call
      * @return string
      */
     private function calledName(Node $call): string

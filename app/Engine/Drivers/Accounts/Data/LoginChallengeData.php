@@ -17,6 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class LoginChallengeData extends JournalData
 {
     /**
+     * @param  string  $url
      * @param  Option<string>  $code  the code to enter at the address; none for a login that gives a code back instead
      */
     public function __construct(

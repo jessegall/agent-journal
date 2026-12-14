@@ -19,6 +19,8 @@ final class SectionFaultFinder
      * The faults of a class's sections as "line<TAB>fault": an unknown section name, a section written twice or out of
      * order, and what the method check says of each method in the section it sits in (none above the first marker).
      *
+     * @param  string  $source
+     * @param  Class_  $class
      * @param  list<string>  $order
      * @param  Closure(ClassMethod, string|null): (string|null)  $methodFault
      * @return list<string>

@@ -15,6 +15,7 @@ use UnitEnum;
 final class PublicPropertiesNormalizer implements Normalizer
 {
     /**
+     * @param  mixed  $value
      * @return array<string, mixed>|null
      */
     #[Override]
@@ -29,6 +30,8 @@ final class PublicPropertiesNormalizer implements Normalizer
 
     /**
      * Whether the value is no object whose public properties can be read, such as a scalar or an enum case.
+     *
+     * @param  mixed  $value
      *
      * @phpstan-assert-if-false =object $value
      *

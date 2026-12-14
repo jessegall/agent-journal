@@ -51,6 +51,7 @@ final readonly class SocketTerminal implements TerminalConnection
      * Whether the stream has something to read before the seconds run out.
      *
      * @param  resource  $stream
+     * @param  float  $seconds
      * @return bool
      */
     private static function isReadableWithin($stream, float $seconds): bool

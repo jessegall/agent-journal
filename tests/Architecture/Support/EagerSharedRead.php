@@ -153,6 +153,7 @@ final readonly class EagerSharedRead
     }
 
     /**
+     * @param  StaticCall  $call
      * @return bool
      */
     private static function isInertiaShare(StaticCall $call): bool
@@ -164,6 +165,7 @@ final readonly class EagerSharedRead
     }
 
     /**
+     * @param  Class_  $class
      * @return bool
      */
     private static function isPageLike(Class_ $class): bool
@@ -174,6 +176,7 @@ final readonly class EagerSharedRead
     }
 
     /**
+     * @param  Class_  $class
      * @return list<ClassMethod>
      */
     private static function eagerMethodsOf(Class_ $class): array
@@ -184,6 +187,8 @@ final readonly class EagerSharedRead
     }
 
     /**
+     * @param  Node  $read
+     * @param  Node  $scope
      * @return bool
      */
     private static function isInsideClosure(Node $read, Node $scope): bool
@@ -202,6 +207,7 @@ final readonly class EagerSharedRead
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isRead(Node $node): bool
@@ -214,6 +220,7 @@ final readonly class EagerSharedRead
     }
 
     /**
+     * @param  StaticCall  $call
      * @return bool
      */
     private static function isStaticRead(StaticCall $call): bool
@@ -231,6 +238,7 @@ final readonly class EagerSharedRead
     }
 
     /**
+     * @param  MethodCall  $call
      * @return bool
      */
     private static function isBuilderTerminal(MethodCall $call): bool
@@ -256,6 +264,7 @@ final readonly class EagerSharedRead
     }
 
     /**
+     * @param  StaticCall  $call
      * @return bool
      */
     private static function startsBuilder(StaticCall $call): bool
@@ -287,6 +296,7 @@ final readonly class EagerSharedRead
     }
 
     /**
+     * @param  mixed  $name
      * @return bool
      */
     private static function hasRole(mixed $name): bool

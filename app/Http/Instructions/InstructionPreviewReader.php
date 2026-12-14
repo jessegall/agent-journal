@@ -37,6 +37,8 @@ final readonly class InstructionPreviewReader
     /**
      * What the agent reads, shown with its access, among the agents to choose from.
      *
+     * @param  Actor  $agent
+     * @param  string  $agentName
      * @param  list<CreationOptionData>  $agents
      * @return InstructionPreviewData
      */
@@ -85,7 +87,9 @@ final readonly class InstructionPreviewReader
      * Which pieces to shorten, the largest first, when the text is longer than the agent's program reads; none when it
      * fits or the program reads it whole.
      *
+     * @param  Actor  $agent
      * @param  list<Instruction>  $pieces
+     * @param  int  $bytes
      * @return Option<string>
      */
     private function tooLongNoteOf(Actor $agent, array $pieces, int $bytes): Option
@@ -117,6 +121,7 @@ final readonly class InstructionPreviewReader
     /**
      * How many bytes of instructions the provider's program reads; none when it reads them whole.
      *
+     * @param  AccountProvider  $provider
      * @return Option<int>
      */
     private static function byteLimitOf(AccountProvider $provider): Option

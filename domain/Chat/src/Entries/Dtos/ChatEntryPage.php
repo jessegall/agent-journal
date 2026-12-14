@@ -19,6 +19,7 @@ final class ChatEntryPage extends JournalDto
     /**
      * @param  Collection<int, Message|ChatMark>  $records
      * @param  Option<ChronologicalPosition>  $previous  none when the page begins at the start of the chat
+     * @param  bool  $hasNewer
      */
     public function __construct(
         public readonly Collection $records,

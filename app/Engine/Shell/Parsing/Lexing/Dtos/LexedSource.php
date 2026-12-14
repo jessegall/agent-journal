@@ -14,6 +14,8 @@ use App\Engine\Shell\Parsing\Enums\ShellDialect;
 final class LexedSource extends JournalDto
 {
     /**
+     * @param  string  $source
+     * @param  ShellDialect  $dialect
      * @param  list<Token>  $tokens
      */
     public function __construct(

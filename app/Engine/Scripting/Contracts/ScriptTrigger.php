@@ -42,6 +42,8 @@ interface ScriptTrigger
     /**
      * The values for this actor; none when the actor may not see it, and then nothing runs.
      *
+     * @param  object  $occurrence
+     * @param  Actor  $actor
      * @return Option<object>
      */
     public function valuesFor(object $occurrence, Actor $actor): Option;

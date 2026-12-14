@@ -107,6 +107,7 @@ final class SqlNameReader
     /**
      * Every name the file's SQL declares, placed at the line of the string that holds it.
      *
+     * @param  string  $path
      * @param  array<Node>  $statements
      * @return list<DeclaredName>
      */
@@ -165,6 +166,9 @@ final class SqlNameReader
     /**
      * The names one string declares, when it is SQL: a raw string always is, any other when a statement starts it.
      *
+     * @param  string  $sql
+     * @param  string  $location
+     * @param  bool  $isRaw
      * @return list<DeclaredName>
      */
     private static function namesOfSql(string $sql, string $location, bool $isRaw): array
@@ -202,6 +206,8 @@ final class SqlNameReader
     /**
      * The parameters of a function's parameter list, each the first word of its part.
      *
+     * @param  string  $parameters
+     * @param  string  $location
      * @return list<DeclaredName>
      */
     private static function parametersOf(string $parameters, string $location): array
@@ -223,6 +229,8 @@ final class SqlNameReader
     /**
      * The first group of every match of the pattern, leaving out SQL keywords.
      *
+     * @param  string  $pattern
+     * @param  string  $sql
      * @return list<string>
      */
     private static function matchesOf(string $pattern, string $sql): array

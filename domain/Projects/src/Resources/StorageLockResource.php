@@ -19,6 +19,12 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class StorageLockResource extends JournalResource
 {
     /**
+     * @param  string  $id
+     * @param  string  $projectId
+     * @param  string  $storageId
+     * @param  string  $actorId
+     * @param  string  $holderName
+     * @param  string  $location
      * @param  Option<string>  $identity
      */
     public function __construct(

@@ -75,6 +75,7 @@ final readonly class CollectionValuesValidator extends CodeValidator
     /**
      * Whether the node is array_values() around a call of all() with no arguments.
      *
+     * @param  Node  $node
      * @return bool
      */
     public static function isValuesOfAll(Node $node): bool

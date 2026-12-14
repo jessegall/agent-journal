@@ -38,6 +38,7 @@ final readonly class PageDataResolverNameScan extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<string>
      */
     #[Override]
@@ -65,6 +66,7 @@ final readonly class PageDataResolverNameScan extends CodeValidator
     }
 
     /**
+     * @param  Class_  $class
      * @return bool
      */
     private static function isMisnamed(Class_ $class): bool

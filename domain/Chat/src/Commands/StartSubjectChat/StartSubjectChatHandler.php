@@ -22,6 +22,7 @@ final readonly class StartSubjectChatHandler extends CommandHandler
     /**
      * Starts the chat and writes its first message, and gives back the inbox.
      *
+     * @param  StartSubjectChatCommand  $command
      * @return Generator<int, AtomicCommandBatch, InboxResource, InboxResource>
      */
     public function handle(StartSubjectChatCommand $command): Generator
@@ -32,6 +33,7 @@ final readonly class StartSubjectChatHandler extends CommandHandler
     /**
      * Brings the hidden profile, creates the chat about the record on it and writes the message in it.
      *
+     * @param  StartSubjectChatCommand  $command
      * @return Generator<int, BusMessage, mixed, InboxResource>
      */
     private static function stepsOf(StartSubjectChatCommand $command): Generator

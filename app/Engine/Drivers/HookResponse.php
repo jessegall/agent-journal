@@ -14,7 +14,9 @@ use PhpOption\Option;
 final readonly class HookResponse
 {
     /**
+     * @param  HookDecision  $decision
      * @param  Option<string>  $reason
+     * @param  string  $context
      * @param  Option<string>  $shellCommand  the line the requested shell tool runs in place of the one asked for
      */
     public function __construct(

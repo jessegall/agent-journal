@@ -109,6 +109,9 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
     /**
      * A new agent for an actor that has none yet, with the next agent number.
      *
+     * @param  Actor  $actor
+     * @param  Account  $account
+     * @param  CreateAgentData  $data
      * @return self
      */
     public static function create(Actor $actor, Account $account, CreateAgentData $data): self
@@ -244,6 +247,8 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
      * How the agent runs a turn in an inbox: its driver, account, model and effort, in the folder it works in, with the
      * folders mounted for it.
      *
+     * @param  string  $inboxId
+     * @param  string  $workingFolder
      * @param  list<Mount>  $mounts
      * @return SessionSettings
      */
@@ -316,6 +321,7 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
      * Limits the query to the agents on the account.
      *
      * @param  Builder<self>  $query
+     * @param  string  $accountId
      */
     #[Scope]
     protected function onAccount(Builder $query, string $accountId): void

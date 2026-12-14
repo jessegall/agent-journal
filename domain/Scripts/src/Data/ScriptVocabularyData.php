@@ -44,6 +44,7 @@ final class ScriptVocabularyData extends JournalData
     /**
      * The words of a keyword and those its syntax adds.
      *
+     * @param  ScriptKeyword  $keyword
      * @return list<string>
      */
     private static function wordsOf(ScriptKeyword $keyword): array
@@ -57,6 +58,7 @@ final class ScriptVocabularyData extends JournalData
     /**
      * The names a script may give a trigger after ON: its last part and its full name.
      *
+     * @param  RegisteredTrigger  $registered
      * @return list<string>
      */
     private static function namesOf(RegisteredTrigger $registered): array

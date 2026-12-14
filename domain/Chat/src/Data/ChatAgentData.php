@@ -18,6 +18,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatAgentData extends JournalData
 {
     /**
+     * @param  string  $actorId
+     * @param  string  $name
+     * @param  DriverMarkData  $mark
+     * @param  string  $line
+     * @param  string  $href
      * @param  list<ChatAgentSettingData>  $settings
      */
     public function __construct(

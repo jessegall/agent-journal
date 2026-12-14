@@ -37,6 +37,7 @@ final class DerivedPropertyMover extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function moveValues(CodebaseTree $tree): void
@@ -51,6 +52,9 @@ final class DerivedPropertyMover extends RefactorTool
     }
 
     /**
+     * @param  DerivedProperty  $property
+     * @param  VueFile  $parent
+     * @param  VueTree  $files
      * @return void
      */
     private function move(DerivedProperty $property, VueFile $parent, VueTree $files): void

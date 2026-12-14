@@ -114,6 +114,7 @@ final class CodebaseTree
      * The tree of the project's PHP code under its root, or of the given folders and files of it only; the fixtures are
      * in it only when a given path names them.
      *
+     * @param  string  $root
      * @param  list<string>  $only  folders and files relative to the root
      * @return self
      */
@@ -301,6 +302,7 @@ final class CodebaseTree
     /**
      * Adds a new file a step wrote, such as a command; the next commit prints it.
      *
+     * @param  string  $path
      * @param  list<Stmt>  $statements
      * @return TreeFile
      */
@@ -359,6 +361,7 @@ final class CodebaseTree
     /**
      * The text files under a folder whose base names match one of the patterns, such as *.md or *.vue.
      *
+     * @param  string  $folder
      * @param  non-empty-list<string>  $patterns
      * @return list<TreeFile>
      */
@@ -418,6 +421,7 @@ final class CodebaseTree
     }
 
     /**
+     * @param  string  $path
      * @return bool
      */
     private static function isNoFixture(string $path): bool
@@ -426,6 +430,7 @@ final class CodebaseTree
     }
 
     /**
+     * @param  string  $code
      * @param  string|list<string>|null  $words
      * @return bool
      */
@@ -455,6 +460,7 @@ final class CodebaseTree
     }
 
     /**
+     * @param  TreeFile  $file
      * @return void
      */
     private function keepWhenTouched(TreeFile $file): void
@@ -476,6 +482,8 @@ final class CodebaseTree
     }
 
     /**
+     * @param  string  $path
+     * @param  string  $code
      * @param  list<Node>  $original
      * @return TreeFile
      */

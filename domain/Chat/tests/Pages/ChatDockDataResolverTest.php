@@ -75,6 +75,7 @@ final class ChatDockDataResolverTest extends EngineTestCase
     /**
      * Pinned cards of the records in the chat, as they were stored while their domain was on, by their count.
      *
+     * @param  string  $chatId
      * @param  list<string>  $records
      * @return int
      */

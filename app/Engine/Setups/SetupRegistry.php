@@ -45,6 +45,7 @@ final readonly class SetupRegistry
     /**
      * The setup of the key a user can start; none for a key the journal does not offer.
      *
+     * @param  string  $key
      * @return Option<Setup>
      */
     public function find(string $key): Option
@@ -57,6 +58,7 @@ final readonly class SetupRegistry
     /**
      * Where the page of a request stands in its setup; none for a page outside the stages.
      *
+     * @param  Request  $request
      * @return Option<SetupPosition>
      */
     public function positionOf(Request $request): Option

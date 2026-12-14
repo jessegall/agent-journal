@@ -60,6 +60,7 @@ final class FilledOptionWriter extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function writePlainValues(CodebaseTree $tree): void
@@ -117,6 +118,9 @@ final class FilledOptionWriter extends RefactorTool
     /**
      * The file and method that declare the target.
      *
+     * @param  CodebaseTree  $tree
+     * @param  string  $className
+     * @param  string  $methodName
      * @return array{TreeFile, ClassMethod}|null
      */
     private function declarationOf(CodebaseTree $tree, string $className, string $methodName): array|null
@@ -144,6 +148,8 @@ final class FilledOptionWriter extends RefactorTool
     /**
      * The type the doc comment names inside Option<...> for the parameter, as a node and as text; null for none.
      *
+     * @param  ClassMethod  $method
+     * @param  string  $name
      * @return array{node: Name|Node\Identifier, text: string}|null
      */
     private static function plainTypeOf(ClassMethod $method, string $name): array|null
@@ -233,6 +239,8 @@ final class FilledOptionWriter extends RefactorTool
      * The argument that fills the parameter: the one named for it, or the one in its place.
      *
      * @param  list<Arg>  $arguments
+     * @param  int  $position
+     * @param  string  $name
      * @return Arg|null
      */
     private static function argumentAt(array $arguments, int $position, string $name): Arg|null

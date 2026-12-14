@@ -93,6 +93,7 @@ final class ModelFieldRule
     }
 
     /**
+     * @param  string  $finding
      * @return string
      */
     private static function locationOf(string $finding): string

@@ -11,6 +11,7 @@ final readonly class NullComparison
 {
     /**
      * @param  int  $start  where the comparison starts in the file
+     * @param  int  $line
      * @param  string  $written  the comparison
      * @param  string|null  $short  the value itself, or its denial; none when the type of the value is not known
      */

@@ -12,6 +12,9 @@ use PhpOption\Option;
 final readonly class HookCallRefused implements DriverRunEvent
 {
     /**
+     * @param  string  $runId
+     * @param  string  $actorId
+     * @param  string  $subject
      * @param  Option<string>  $toolUseId  the id of the refused tool call; none for a refused stop
      * @param  string  $reason  what the agent read
      */

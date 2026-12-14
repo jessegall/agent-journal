@@ -192,6 +192,7 @@ final readonly class CoreDomainWordValidator extends CodeValidator
      * The words of a text, lowercase: split at every character that is not a letter and before every capital letter
      * that starts a word, with each run of words that a model's name joins kept together as well.
      *
+     * @param  string  $text
      * @return list<string>
      */
     private static function wordsOf(string $text): array

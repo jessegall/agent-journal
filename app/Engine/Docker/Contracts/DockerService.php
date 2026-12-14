@@ -46,6 +46,7 @@ interface DockerService
      *
      * @template TResult
      *
+     * @param  ContainerStart  $start
      * @param  Closure(Container): TResult  $work
      * @return TResult
      */
@@ -119,6 +120,7 @@ interface DockerService
      * (the stream, then the length) and that many bytes. A read waits at most a second, so it may return no bytes
      * while the run is silent; the stream ends when the run does.
      *
+     * @param  string  $execId
      * @return ExecOutput
      *
      * @throws ExecStreamFailed
@@ -153,6 +155,7 @@ interface DockerService
     /**
      * Every volume that carries the installation's label, also one no container uses.
      *
+     * @param  string  $installationId
      * @return list<VolumeInspection>
      */
     public function volumes(string $installationId): array;
@@ -161,6 +164,7 @@ interface DockerService
      * Makes the empty volume of a reservation, or returns the one it made before; a volume of that name that it did not make is
      * refused.
      *
+     * @param  VolumeReservation  $reservation
      * @return VolumeInspection
      *
      * @throws VolumeRefused
@@ -170,12 +174,15 @@ interface DockerService
     /**
      * The facts Docker gives about a volume; none when it does not exist.
      *
+     * @param  string  $name
      * @return Option<VolumeInspection>
      */
     public function inspectVolume(string $name): Option;
 
     /**
      * Deletes a volume the journal made, once nothing uses it; a volume that is gone already counts as deleted.
+     *
+     * @param  VolumeRemoval  $removal
      *
      * @throws VolumeRefused when a volume of that name is not the one the journal made
      */

@@ -17,9 +17,18 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatAgentBarData extends JournalData
 {
     /**
+     * @param  bool  $isWorking
+     * @param  string  $restingLabel
      * @param  Option<ChatAgentData>  $agent  the chat's agent; none for a chat without one
+     * @param  string  $menuLabel
+     * @param  string  $openAgentLabel
+     * @param  string  $workingLabel
+     * @param  string  $thinkingLabel
      * @param  Option<ChatStopData>  $stop  the way to stop the agent; none while it is idle
+     * @param  string  $waitingLabel
      * @param  Option<string>  $waitingFor  what the agent says it waits for; none while it waits for nothing
+     * @param  string  $stoppingLabel
+     * @param  bool  $isOffline
      */
     public function __construct(
         public readonly bool $isWorking,

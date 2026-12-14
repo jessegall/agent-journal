@@ -29,6 +29,8 @@ final readonly class Trimmed implements Cast, GetsCast
     /**
      * The text without the blanks around it; any other value as it is.
      *
+     * @param  DataProperty  $property
+     * @param  mixed  $value
      * @param  array<string, mixed>  $properties
      * @param  CreationContext<*>  $context
      * @return mixed

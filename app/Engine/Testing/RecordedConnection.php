@@ -134,6 +134,7 @@ final class RecordedConnection implements ProgramConnection
      * The lines of the recording in one direction.
      *
      * @param  list<array{direction: string, line: string}>  $entries
+     * @param  string  $direction
      * @return list<string>
      */
     private static function linesOf(array $entries, string $direction): array
@@ -146,6 +147,8 @@ final class RecordedConnection implements ProgramConnection
     /**
      * Whether the expected value is a text that stands for a fake value.
      *
+     * @param  mixed  $expected
+     *
      * @phpstan-assert-if-true =string $expected
      *
      * @return bool
@@ -157,6 +160,9 @@ final class RecordedConnection implements ProgramConnection
 
     /**
      * Whether the expected and the written value are not both arrays.
+     *
+     * @param  mixed  $expected
+     * @param  mixed  $written
      *
      * @phpstan-assert-if-false =array<array-key, mixed> $expected
      * @phpstan-assert-if-false =array<array-key, mixed> $written

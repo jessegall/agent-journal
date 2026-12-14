@@ -131,6 +131,7 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<array{kind: string, scope: string, name: string, items: list<string>}>
      */
     private function pageFacts(ParsedFile $file): array
@@ -164,6 +165,7 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<array{kind: string, scope: string, name: string, items: list<string>}>
      */
     private function objectFacts(ParsedFile $file): array
@@ -310,6 +312,7 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
             }
 
             /**
+             * @param  string  $root
              * @param  list<string>  $coreSources  the folders of the page objects of the core's pages
              * @param  list<string>  $paths  the folders of the pages and of the page objects
              * @return list<string>
@@ -322,6 +325,8 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
             }
 
             /**
+             * @param  string  $path
+             * @param  string  $component
              * @return string
              */
             private function unrenderedFault(string $path, string $component): string
@@ -330,6 +335,9 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
             }
 
             /**
+             * @param  string  $path
+             * @param  string  $page
+             * @param  string  $base
              * @return string
              */
             private function unextendedFault(string $path, string $page, string $base): string

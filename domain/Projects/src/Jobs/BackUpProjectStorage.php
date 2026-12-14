@@ -54,6 +54,8 @@ final class BackUpProjectStorage extends StorageJob
     /**
      * Writes the backup, seals its key and keeps where it lies.
      *
+     * @param  Project  $project
+     * @param  StorageOperation  $operation
      * @return Option<VolumeInspectionData>
      */
     private function writeBackup(Project $project, StorageOperation $operation): Option
@@ -80,6 +82,8 @@ final class BackUpProjectStorage extends StorageJob
     /**
      * Restores the backup once into a new volume, compares it with the folder and keeps whether all came back equal.
      *
+     * @param  Project  $project
+     * @param  StorageOperation  $operation
      * @return Option<VolumeInspectionData>
      */
     private function testRestore(Project $project, StorageOperation $operation): Option
@@ -100,6 +104,8 @@ final class BackUpProjectStorage extends StorageJob
     /**
      * Why the backup could not be restored equal; none when every file came back as it is in the folder.
      *
+     * @param  Project  $project
+     * @param  ProjectBackup  $backup
      * @return Option<string>
      */
     private static function restoreFaultOf(Project $project, ProjectBackup $backup): Option

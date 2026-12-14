@@ -60,6 +60,7 @@ final class PlaceholderFillerTest extends EngineTestCase
     /**
      * A placeholder of that key that gives the value.
      *
+     * @param  string  $key
      * @param  Option<string>  $value
      * @return InstructionPlaceholder
      */
@@ -68,6 +69,7 @@ final class PlaceholderFillerTest extends EngineTestCase
         return new readonly class($key, $value) implements InstructionPlaceholder
         {
             /**
+             * @param  string  $name
              * @param  Option<string>  $value
              */
             public function __construct(private string $name, private Option $value) {}

@@ -136,6 +136,7 @@ final readonly class NameGrammarValidator extends CodeValidator
     /**
      * The PHP names of the file, kept as facts until the trait overrides of every file are known.
      *
+     * @param  ParsedFile  $file
      * @return list<Fact>
      */
     private static function phpFactsOf(ParsedFile $file): array
@@ -151,6 +152,7 @@ final readonly class NameGrammarValidator extends CodeValidator
     /**
      * The names the file's SQL strings and heredocs declare, each as a fact.
      *
+     * @param  ParsedFile  $file
      * @return list<Fact>
      */
     private static function sqlFactsOf(ParsedFile $file): array

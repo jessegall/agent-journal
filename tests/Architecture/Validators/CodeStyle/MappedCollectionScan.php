@@ -87,6 +87,8 @@ final readonly class MappedCollectionScan extends CodeValidator
      * Each value handed to a property of a value built in the function: the keys of an X::from([...]) and the
      * arguments of a new X(...).
      *
+     * @param  FunctionLike  $function
+     * @param  string  $className
      * @return list<array{string, string, Expr}>
      */
     private static function slotsBuiltIn(FunctionLike $function, string $className): array
@@ -107,6 +109,8 @@ final readonly class MappedCollectionScan extends CodeValidator
     }
 
     /**
+     * @param  New_|StaticCall  $build
+     * @param  string  $class
      * @return list<array{string, string, Expr}>
      */
     private static function slotsOf(New_|StaticCall $build, string $class): array
@@ -186,6 +190,7 @@ final readonly class MappedCollectionScan extends CodeValidator
     }
 
     /**
+     * @param  Expr  $value
      * @return Expr
      */
     private static function unwrapped(Expr $value): Expr
@@ -235,6 +240,7 @@ final readonly class MappedCollectionScan extends CodeValidator
     }
 
     /**
+     * @param  ArrowFunction|Closure  $callback
      * @return Expr|null
      */
     private static function bodyOf(ArrowFunction|Closure $callback): Expr|null
@@ -249,6 +255,7 @@ final readonly class MappedCollectionScan extends CodeValidator
     }
 
     /**
+     * @param  StaticCall  $call
      * @return bool
      */
     private static function isFactory(StaticCall $call): bool
@@ -257,6 +264,8 @@ final readonly class MappedCollectionScan extends CodeValidator
     }
 
     /**
+     * @param  StaticCall|MethodCall  $call
+     * @param  string  $name
      * @return bool
      */
     private static function isNamed(StaticCall|MethodCall $call, string $name): bool
@@ -265,6 +274,7 @@ final readonly class MappedCollectionScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isBuild(Node $node): bool
@@ -289,6 +299,7 @@ final readonly class MappedCollectionScan extends CodeValidator
     }
 
     /**
+     * @param  Node\Param  $parameter
      * @return string
      */
     private static function parameterName(Node\Param $parameter): string
@@ -297,6 +308,7 @@ final readonly class MappedCollectionScan extends CodeValidator
     }
 
     /**
+     * @param  Arg  $argument
      * @return string
      */
     private static function handedName(Arg $argument): string

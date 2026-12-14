@@ -30,6 +30,7 @@ final readonly class DriverRunStore implements ResourceStore
      * The tools of the types the runs of the subject used, such as the commands they ran, the newest first, each with
      * how it finished.
      *
+     * @param  string  $subject
      * @param  list<ToolType>  $types
      * @return list<DriverRunToolCall>
      */
@@ -44,7 +45,9 @@ final readonly class DriverRunStore implements ResourceStore
     /**
      * One tool call of the given types among the newest of the subject's runs; none for one that is not among them.
      *
+     * @param  string  $subject
      * @param  list<ToolType>  $types
+     * @param  string  $requestId
      * @return Option<DriverRunToolCall>
      */
     public function toolCallOf(string $subject, array $types, string $requestId): Option
@@ -58,6 +61,7 @@ final readonly class DriverRunStore implements ResourceStore
     /**
      * The files the runs of the subject changed, the newest first.
      *
+     * @param  string  $subject
      * @return list<DriverRunFileChangeResource>
      */
     public function fileChangesOf(string $subject): array
@@ -70,6 +74,8 @@ final readonly class DriverRunStore implements ResourceStore
     /**
      * One file change among the newest of the subject's runs; none for one that is not among them.
      *
+     * @param  string  $subject
+     * @param  string  $changeId
      * @return Option<DriverRunFileChangeResource>
      */
     public function fileChangeOf(string $subject, string $changeId): Option
@@ -83,6 +89,7 @@ final readonly class DriverRunStore implements ResourceStore
     /**
      * The subject of the run the process ran in; none for a process that is gone.
      *
+     * @param  string  $processId
      * @return Option<string>
      */
     public function subjectOfProcess(string $processId): Option
@@ -104,6 +111,7 @@ final readonly class DriverRunStore implements ResourceStore
     /**
      * The run whose turn works for the subject now; none when no turn runs.
      *
+     * @param  string  $subject
      * @return Option<DriverRun>
      */
     public function workingRunOf(string $subject): Option
@@ -114,6 +122,7 @@ final readonly class DriverRunStore implements ResourceStore
     /**
      * The run the token was made for, while it has not ended; none for an unknown or an empty token.
      *
+     * @param  string  $token
      * @return Option<DriverRun>
      */
     public function openRunWithToken(string $token): Option
@@ -124,6 +133,7 @@ final readonly class DriverRunStore implements ResourceStore
     /**
      * The run the token was made for, also when it has ended: a command it started in the background reports with it later.
      *
+     * @param  string  $token
      * @return Option<DriverRun>
      */
     public function runWithToken(string $token): Option
@@ -134,6 +144,7 @@ final readonly class DriverRunStore implements ResourceStore
     /**
      * The newest run of the actor that has not ended; none while the actor runs nothing.
      *
+     * @param  string  $actorId
      * @return Option<DriverRun>
      */
     public function openRunOfActor(string $actorId): Option
@@ -176,6 +187,7 @@ final readonly class DriverRunStore implements ResourceStore
     /**
      * The runs of the subject, the newest first.
      *
+     * @param  string  $subject
      * @return Collection<int, DriverRun>
      */
     private static function runsOf(string $subject): Collection

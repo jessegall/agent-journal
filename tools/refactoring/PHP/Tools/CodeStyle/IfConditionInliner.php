@@ -38,6 +38,7 @@ final class IfConditionInliner extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function fold(CodebaseTree $tree): void
@@ -50,6 +51,7 @@ final class IfConditionInliner extends RefactorTool
     }
 
     /**
+     * @param  FunctionLike  $function
      * @return bool
      */
     private static function hasStatements(FunctionLike $function): bool
@@ -60,6 +62,8 @@ final class IfConditionInliner extends RefactorTool
     /**
      * The function and every statement of it that holds a list of statements.
      *
+     * @param  TreeFile  $file
+     * @param  FunctionLike  $function
      * @return list<Node>
      */
     private static function holdersIn(TreeFile $file, FunctionLike $function): array
@@ -73,6 +77,7 @@ final class IfConditionInliner extends RefactorTool
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function holdsStatements(Node $node): bool
@@ -84,6 +89,8 @@ final class IfConditionInliner extends RefactorTool
     }
 
     /**
+     * @param  Node  $node
+     * @param  FunctionLike  $function
      * @return bool
      */
     private static function isInside(Node $node, FunctionLike $function): bool
@@ -199,6 +206,7 @@ final class IfConditionInliner extends RefactorTool
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isCallOrClosure(Node $node): bool
@@ -209,6 +217,7 @@ final class IfConditionInliner extends RefactorTool
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isClosureOrItsCall(Node $node): bool
@@ -219,6 +228,8 @@ final class IfConditionInliner extends RefactorTool
     }
 
     /**
+     * @param  FunctionLike  $function
+     * @param  string  $name
      * @return int
      */
     private static function usesOf(FunctionLike $function, string $name): int

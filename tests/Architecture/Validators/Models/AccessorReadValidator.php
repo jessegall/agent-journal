@@ -125,6 +125,7 @@ final readonly class AccessorReadValidator extends CodeValidator
     /**
      * The camel case Attribute accessors each model of the file declares, by the model's class name.
      *
+     * @param  ParsedFile  $file
      * @return array<string, list<string>>
      */
     private static function accessorsOf(ParsedFile $file): array
@@ -153,6 +154,7 @@ final readonly class AccessorReadValidator extends CodeValidator
      * The camel case property reads of the file whose receiver has a known class: $this inside a class, or a parameter
      * declared with a class. Each is its line, the receiver's class and the property's name.
      *
+     * @param  ParsedFile  $file
      * @return list<array{int, string, string}>
      */
     private static function typedReads(ParsedFile $file): array
@@ -191,6 +193,7 @@ final readonly class AccessorReadValidator extends CodeValidator
     /**
      * The parameters of a function or closure declared with a class, by the parameter's name.
      *
+     * @param  FunctionLike  $function
      * @return array<string, string>
      */
     private static function parameterClasses(FunctionLike $function): array
@@ -211,6 +214,7 @@ final readonly class AccessorReadValidator extends CodeValidator
     /**
      * The variable and the property a node reads by their written names; none for any other node.
      *
+     * @param  Node  $node
      * @return Option<array{string, string}>
      */
     private static function namedReadOf(Node $node): Option
@@ -312,6 +316,7 @@ final readonly class AccessorReadValidator extends CodeValidator
             }
 
             /**
+             * @param  string  ...$paths
              * @return string
              */
             private function validateOutput(string ...$paths): string

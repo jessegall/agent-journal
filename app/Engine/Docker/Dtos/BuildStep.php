@@ -20,6 +20,8 @@ final class BuildStep extends JournalDto
     /**
      * Throws when Docker reported an error for this step.
      *
+     * @param  DockerImage  $image
+     *
      * @throws ImageBuildFailed when Docker reported this step's error
      */
     public function assertSucceeded(DockerImage $image): void

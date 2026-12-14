@@ -48,8 +48,12 @@ trait SeedsToolCalls
     /**
      * Records a tool request and the call made as it finished, both under the tool call's id.
      *
+     * @param  string  $runId
+     * @param  string  $toolCallId
      * @param  array<string, mixed>  $input
      * @param  array<string, mixed>  $response
+     * @param  string  $toolName
+     * @param  ToolType  $type
      */
     protected function finishTool(
         string $runId,

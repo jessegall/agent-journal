@@ -29,6 +29,7 @@ final readonly class ScriptRegistry
     /**
      * The keyword of the words; none when no domain adds them.
      *
+     * @param  string  $words
      * @return Option<ScriptKeyword>
      */
     public function keywordOf(string $words): Option
@@ -139,6 +140,7 @@ final readonly class ScriptRegistry
     /**
      * The type of actor of the key; none when no domain adds it.
      *
+     * @param  string  $key
      * @return Option<ScriptRecipient>
      */
     public function recipientOf(string $key): Option
@@ -181,6 +183,7 @@ final readonly class ScriptRegistry
     /**
      * The triggers one domain adds, those of a class that does not load left out.
      *
+     * @param  ScriptTriggerProvider  $domain
      * @return list<RegisteredTrigger>
      */
     private function triggersOf(ScriptTriggerProvider $domain): array

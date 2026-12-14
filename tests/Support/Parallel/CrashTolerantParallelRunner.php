@@ -16,6 +16,7 @@ final class CrashTolerantParallelRunner extends ParallelRunner
 {
     /**
      * @param  Options  $options
+     * @param  OutputInterface  $output
      */
     public function __construct($options, OutputInterface $output)
     {

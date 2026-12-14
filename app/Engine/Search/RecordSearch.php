@@ -29,6 +29,7 @@ abstract readonly class RecordSearch implements SearchProvider
     /**
      * The records that hold the words.
      *
+     * @param  string  $words
      * @return ModelQuery<TModel>
      */
     abstract protected function matching(string $words): ModelQuery;

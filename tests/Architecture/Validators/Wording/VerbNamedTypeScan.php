@@ -168,6 +168,7 @@ final readonly class VerbNamedTypeScan extends CodeValidator
     }
 
     /**
+     * @param  Class_  $class
      * @return bool
      */
     private static function isAttribute(Class_ $class): bool

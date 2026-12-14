@@ -48,6 +48,7 @@ final class IfQuestionAssertion
     }
 
     /**
+     * @param  string  $native
      * @return string
      */
     public static function documentedType(string $native): string
@@ -80,6 +81,8 @@ final class IfQuestionAssertion
     }
 
     /**
+     * @param  string  $type
+     * @param  string|null  $other
      * @return bool
      */
     private static function negates(string $type, string|null $other = null): bool
@@ -167,6 +170,7 @@ final class IfQuestionAssertion
     }
 
     /**
+     * @param  Expr  $value
      * @return string|null
      */
     private static function literalType(Expr $value): string|null

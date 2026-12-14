@@ -15,6 +15,9 @@ use PhpOption\Option;
 final class ShellLine extends JournalDto
 {
     /**
+     * @param  string  $source
+     * @param  ShellDialect  $dialect
+     * @param  LineOutcome  $outcome
      * @param  list<CommandSegment>  $segments
      * @param  Option<Diagnostic>  $diagnostic
      * @param  list<Redirect>  $compoundRedirects  the redirects of its subshells and groups

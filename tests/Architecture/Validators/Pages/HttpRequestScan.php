@@ -126,6 +126,7 @@ final readonly class HttpRequestScan extends CodeValidator
     /**
      * Whether the call sends a request: a send verb whose chain starts at the HTTP client with no send before it.
      *
+     * @param  Expr\MethodCall|Expr\StaticCall  $call
      * @param  list<string>  $clientProperties
      * @param  list<string>  $clientMethods
      * @return bool
@@ -161,6 +162,7 @@ final readonly class HttpRequestScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\MethodCall|Expr\StaticCall  $call
      * @return bool
      */
     private static function isSend(Expr\MethodCall|Expr\StaticCall $call): bool
@@ -169,6 +171,7 @@ final readonly class HttpRequestScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\StaticCall  $call
      * @return bool
      */
     private static function isFacade(Expr\StaticCall $call): bool
@@ -180,6 +183,7 @@ final readonly class HttpRequestScan extends CodeValidator
      * Whether the expression is the HTTP client itself: $this->http of a client property, or $this->client() of a
      * method that returns one.
      *
+     * @param  Node  $receiver
      * @param  list<string>  $clientProperties
      * @param  list<string>  $clientMethods
      * @return bool
@@ -202,6 +206,7 @@ final readonly class HttpRequestScan extends CodeValidator
     /**
      * The names of the class's properties typed as the HTTP client, promoted ones included.
      *
+     * @param  Stmt\ClassLike  $class
      * @return list<string>
      */
     private static function clientProperties(Stmt\ClassLike $class): array
@@ -231,6 +236,7 @@ final readonly class HttpRequestScan extends CodeValidator
     /**
      * The names of the class's methods that return the HTTP client.
      *
+     * @param  Stmt\ClassLike  $class
      * @return list<string>
      */
     private static function clientMethods(Stmt\ClassLike $class): array
@@ -247,6 +253,7 @@ final readonly class HttpRequestScan extends CodeValidator
     }
 
     /**
+     * @param  Node\Identifier|Node\Name|Node\ComplexType  $type
      * @return bool
      */
     private static function isClientType(Node\Identifier|Node\Name|Node\ComplexType $type): bool

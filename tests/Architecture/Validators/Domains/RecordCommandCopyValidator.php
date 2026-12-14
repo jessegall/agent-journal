@@ -114,6 +114,7 @@ final readonly class RecordCommandCopyValidator extends CodeValidator
      *
      * @param  Fact  $command
      * @param  Fact  $generic
+     * @param  string  $verb
      */
     private static function repeats(array $command, array $generic, string $verb): bool
     {
@@ -156,6 +157,10 @@ final readonly class RecordCommandCopyValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $module
+     * @param  string  $name
+     * @param  bool  $isGeneric
+     * @param  string  $location
      * @return Fact
      */
     private static function fact(string $module, string $name, bool $isGeneric, string $location): array

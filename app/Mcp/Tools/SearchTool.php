@@ -84,6 +84,7 @@ final class SearchTool extends JournalTool implements LabelledTool, SummarizedTo
     /**
      * Gives a hit as its record, title and line, the line left out when the hit has none.
      *
+     * @param  SearchHit  $hit
      * @return array{record: string, title: string, line?: string}
      */
     private static function hitOf(SearchHit $hit): array

@@ -34,6 +34,7 @@ final class OwnerModuleWriter extends ModuleWriter
      * The owners' modules and the module that re-exports them all.
      *
      * @param  array<Transformed>  $transformed
+     * @param  TransformedCollection  $transformedCollection
      * @return array<WriteableFile>
      */
     #[Override]

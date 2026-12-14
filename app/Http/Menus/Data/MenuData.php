@@ -18,6 +18,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class MenuData extends JournalData
 {
     /**
+     * @param  string  $key
+     * @param  string  $subject
      * @param  list<MenuGroupData>  $groups
      * @param  list<CreationFormData>  $forms
      */
@@ -33,6 +35,8 @@ final class MenuData extends JournalData
     /**
      * A menu about the subject with its groups and forms.
      *
+     * @param  string  $key
+     * @param  string  $subject
      * @param  list<MenuGroupData>  $groups
      * @param  list<CreationFormData>  $forms
      * @return self
@@ -89,6 +93,7 @@ final class MenuData extends JournalData
     /**
      * The groups with one more before the group of the delete, which stays last.
      *
+     * @param  MenuGroupData  $group
      * @return list<MenuGroupData>
      */
     private function groupsWith(MenuGroupData $group): array

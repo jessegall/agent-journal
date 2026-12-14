@@ -17,8 +17,11 @@ use Override;
 final class IfNode extends ScriptNode
 {
     /**
+     * @param  ConditionNode  $condition
+     * @param  string  $conditionText
      * @param  list<ScriptNode>  $children
      * @param  list<ScriptNode>  $otherwise
+     * @param  int  $line
      */
     public function __construct(
         public readonly ConditionNode $condition,

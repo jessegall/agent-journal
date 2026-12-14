@@ -69,6 +69,7 @@ final readonly class ParameterCommentScan extends CodeValidator
     }
 
     /**
+     * @param  string  $line
      * @return bool
      */
     private function isComment(string $line): bool
@@ -118,6 +119,7 @@ final readonly class ParameterCommentScan extends CodeValidator
             /**
              * Each comment inside a parameter list under the folders, as "file:line" from the root.
              *
+             * @param  string  $root
              * @param  list<string>  $folders
              * @return list<string>
              */
@@ -140,6 +142,7 @@ final readonly class ParameterCommentScan extends CodeValidator
             }
 
             /**
+             * @param  string  $root
              * @return list<string>
              */
             private function domainSources(string $root): array

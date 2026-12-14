@@ -195,6 +195,8 @@ final readonly class PageSelectionValidator extends CodeValidator
     /**
      * The facts of the classes a PHP file declares: their parent, component and public props.
      *
+     * @param  ParsedFile  $file
+     * @param  string  $path
      * @return list<array<string, mixed>>
      */
     private static function classFacts(ParsedFile $file, string $path): array
@@ -274,6 +276,7 @@ final readonly class PageSelectionValidator extends CodeValidator
     /**
      * Every class name a file writes.
      *
+     * @param  ParsedFile  $file
      * @return list<string>
      */
     private static function namesUsedBy(ParsedFile $file): array
@@ -309,6 +312,7 @@ final readonly class PageSelectionValidator extends CodeValidator
     /**
      * The props the class declares: each public property and promoted parameter that is sent.
      *
+     * @param  Class_  $class
      * @return list<array{name: string, isLazy: bool, resolver: string|null}>
      */
     private static function propsDeclaredBy(Class_ $class): array
@@ -345,6 +349,8 @@ final readonly class PageSelectionValidator extends CodeValidator
     /**
      * One prop, or none when it is hidden from the page.
      *
+     * @param  string  $name
+     * @param  Name|Identifier|UnionType|IntersectionType|ComplexType|null  $type
      * @param  array<AttributeGroup>  $groups
      * @return array{name: string, isLazy: bool, resolver: string|null}|null
      */
@@ -400,6 +406,8 @@ final readonly class PageSelectionValidator extends CodeValidator
     /**
      * The facts of a frontend file: the selections it makes and the words it reads.
      *
+     * @param  ParsedFile  $file
+     * @param  string  $path
      * @return list<array<string, mixed>>
      */
     private static function frontendFacts(ParsedFile $file, string $path): array
@@ -488,6 +496,7 @@ final readonly class PageSelectionValidator extends CodeValidator
     /**
      * The selections of reload, visit and link lists, such as only: ["a", "b"].
      *
+     * @param  string  $code
      * @return list<array{trigger: string, keys: list<string>, offset: int, length: int}>
      */
     private static function reloadSelections(string $code): array
@@ -505,6 +514,7 @@ final readonly class PageSelectionValidator extends CodeValidator
     /**
      * The selections of Deferred, WhenVisible and InfiniteScroll data attributes.
      *
+     * @param  string  $code
      * @return list<array{trigger: string, keys: list<string>, offset: int, length: int}>
      */
     private static function dataSelections(string $code): array
@@ -522,6 +532,7 @@ final readonly class PageSelectionValidator extends CodeValidator
     /**
      * The selections of useProp calls.
      *
+     * @param  string  $code
      * @return list<array{trigger: string, keys: list<string>, offset: int, length: int}>
      */
     private static function readSelections(string $code): array
@@ -541,6 +552,7 @@ final readonly class PageSelectionValidator extends CodeValidator
     /**
      * The plain string literals inside a piece of code.
      *
+     * @param  string  $text
      * @return list<string>
      */
     private static function literalsIn(string $text): array
@@ -553,6 +565,7 @@ final readonly class PageSelectionValidator extends CodeValidator
     /**
      * Every word the code writes, a kebab-case word also as its camelCase prop name.
      *
+     * @param  string  $code
      * @return list<string>
      */
     private static function wordsOf(string $code): array
@@ -618,6 +631,7 @@ final readonly class PageSelectionValidator extends CodeValidator
     /**
      * The component the class or its nearest parent names.
      *
+     * @param  string  $name
      * @param  array<string, array<string, mixed>>  $classes
      * @return string|null
      */
@@ -635,6 +649,7 @@ final readonly class PageSelectionValidator extends CodeValidator
     /**
      * Whether the class descends from the page object base.
      *
+     * @param  string  $name
      * @param  array<string, array<string, mixed>>  $classes
      * @return bool
      */
@@ -648,6 +663,7 @@ final readonly class PageSelectionValidator extends CodeValidator
     /**
      * The class and each parent we hold facts of, nearest first.
      *
+     * @param  string  $name
      * @param  array<string, array<string, mixed>>  $classes
      * @return list<array<string, mixed>>
      */
@@ -667,6 +683,7 @@ final readonly class PageSelectionValidator extends CodeValidator
     /**
      * The props of the class with those it inherits, by name.
      *
+     * @param  string  $name
      * @param  array<string, array<string, mixed>>  $classes
      * @return array<string, array{isLazy: bool, resolver: string|null, owner: string}>
      */
@@ -762,6 +779,8 @@ final readonly class PageSelectionValidator extends CodeValidator
     /**
      * Each sibling prop whose resolver the selected prop's resolver also uses.
      *
+     * @param  string  $at
+     * @param  string  $root
      * @param  array<string, array{isLazy: bool, resolver: string|null, owner: string}>  $declared
      * @param  array<string, array<string, mixed>>  $classes
      * @return list<string>
@@ -789,6 +808,7 @@ final readonly class PageSelectionValidator extends CodeValidator
     /**
      * The classes a resolver names, with those the resolvers it names name in turn.
      *
+     * @param  string  $resolver
      * @param  array<string, array<string, mixed>>  $classes
      * @return list<string>
      */
@@ -813,6 +833,7 @@ final readonly class PageSelectionValidator extends CodeValidator
      * Whether the selection loads the prop beside others and no file of its pages reads it.
      *
      * @param  array<string, mixed>  $selection
+     * @param  string  $root
      * @param  list<array<string, mixed>>  $reads
      * @return bool
      */

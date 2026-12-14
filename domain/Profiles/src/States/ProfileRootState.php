@@ -62,6 +62,7 @@ final class ProfileRootState extends ActorState
     /**
      * Refuses a tool the agent's profile does not allow.
      *
+     * @param  HookCall  $call
      * @return iterable<StateResponse>
      */
     #[Hook(HookType::ToolRequested)]
@@ -82,6 +83,7 @@ final class ProfileRootState extends ActorState
     /**
      * Counts a file an edit tool changed at once, before the scan of the folder records it.
      *
+     * @param  HookCall  $call
      * @return iterable<never>
      */
     #[Hook(HookType::ToolFinished)]
@@ -98,6 +100,7 @@ final class ProfileRootState extends ActorState
      * Sends the agent back to the requirements that have not passed; after a few times in a row it stops and the profile's
      * owner is notified.
      *
+     * @param  HookCall  $call
      * @return iterable<StateResponse|CreateNotificationCommand>
      */
     #[Hook(HookType::StopRequested)]
@@ -129,6 +132,7 @@ final class ProfileRootState extends ActorState
     /**
      * Makes every requirement due again when the agent changed files, with whatever tool.
      *
+     * @param  FileChangesRecorded  $event
      * @return iterable<never>
      */
     public function onFileChangesRecorded(FileChangesRecorded $event): iterable
@@ -145,6 +149,7 @@ final class ProfileRootState extends ActorState
     /**
      * Keeps a command of the agent that ended well, and has nothing due once every requirement did.
      *
+     * @param  ShellSegmentStopped  $event
      * @return iterable<never>
      */
     public function onShellSegmentStopped(ShellSegmentStopped $event): iterable
@@ -164,6 +169,7 @@ final class ProfileRootState extends ActorState
     /**
      * The notice for the owner of the profile, which names the requirements that did not pass.
      *
+     * @param  Profile  $profile
      * @param  list<ProfileRequirementData>  $due
      * @return CreateNotificationData
      */
@@ -211,6 +217,7 @@ final class ProfileRootState extends ActorState
     /**
      * The profile's requirements that have not passed since the last change; none while nothing changed.
      *
+     * @param  Profile  $profile
      * @return list<ProfileRequirementData>
      */
     private function dueRequirements(Profile $profile): array

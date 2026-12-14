@@ -269,6 +269,7 @@ final readonly class ModelWriteScan extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<Type>
      */
     public static function of(ParsedFile $file): array
@@ -318,6 +319,7 @@ final readonly class ModelWriteScan extends CodeValidator
     /**
      * The class and method of a static call, when the code names both.
      *
+     * @param  Node  $call
      * @return array{string, string}|null
      */
     private static function staticCallOf(Node $call): array|null
@@ -337,6 +339,7 @@ final readonly class ModelWriteScan extends CodeValidator
     }
 
     /**
+     * @param  Stmt\Class_|Stmt\Trait_  $type
      * @return Type
      */
     private function typeOf(Stmt\Class_|Stmt\Trait_ $type): array
@@ -374,6 +377,8 @@ final readonly class ModelWriteScan extends CodeValidator
     /**
      * The static methods that answer a new row of the class: every return gives back new self or a variable given it.
      *
+     * @param  Stmt\Class_|Stmt\Trait_  $type
+     * @param  string  $name
      * @return list<string>
      */
     private function recordMakersOf(Stmt\Class_|Stmt\Trait_ $type, string $name): array
@@ -419,6 +424,8 @@ final readonly class ModelWriteScan extends CodeValidator
     }
 
     /**
+     * @param  MethodReceiverReader  $context
+     * @param  Stmt\ClassMethod  $method
      * @return Method
      */
     private function methodOf(MethodReceiverReader $context, Stmt\ClassMethod $method): array
@@ -470,6 +477,8 @@ final readonly class ModelWriteScan extends CodeValidator
     /**
      * What the call writes outside its own row, as the forms the report names.
      *
+     * @param  Expr\CallLike  $call
+     * @param  MethodReceiverReader  $context
      * @return list<string>
      */
     private function writesOf(Expr\CallLike $call, MethodReceiverReader $context): array
@@ -485,6 +494,8 @@ final readonly class ModelWriteScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\MethodCall|Expr\NullsafeMethodCall  $call
+     * @param  MethodReceiverReader  $context
      * @return list<string>
      */
     private function methodWrites(Expr\MethodCall|Expr\NullsafeMethodCall $call, MethodReceiverReader $context): array
@@ -526,6 +537,8 @@ final readonly class ModelWriteScan extends CodeValidator
     }
 
     /**
+     * @param  string  $method
+     * @param  MethodReceiverReader  $context
      * @return list<string>
      */
     private function selfRecordWrites(string $method, MethodReceiverReader $context): array
@@ -548,6 +561,9 @@ final readonly class ModelWriteScan extends CodeValidator
     }
 
     /**
+     * @param  string  $method
+     * @param  Expr\MethodCall|Expr\NullsafeMethodCall  $call
+     * @param  MethodReceiverReader  $context
      * @return list<string>
      */
     private function queryWrites(
@@ -567,6 +583,8 @@ final readonly class ModelWriteScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\StaticCall  $call
+     * @param  MethodReceiverReader  $context
      * @return list<string>
      */
     private function staticWrites(Expr\StaticCall $call, MethodReceiverReader $context): array
@@ -590,6 +608,9 @@ final readonly class ModelWriteScan extends CodeValidator
     }
 
     /**
+     * @param  string  $method
+     * @param  Expr\StaticCall  $call
+     * @param  MethodReceiverReader  $context
      * @return list<string>
      */
     private function selfStaticWrites(string $method, Expr\StaticCall $call, MethodReceiverReader $context): array
@@ -609,6 +630,8 @@ final readonly class ModelWriteScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\FuncCall  $call
+     * @param  MethodReceiverReader  $context
      * @return list<string>
      */
     private function functionWrites(Expr\FuncCall $call, MethodReceiverReader $context): array
@@ -639,6 +662,7 @@ final readonly class ModelWriteScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\New_  $call
      * @return list<string>
      */
     private function newWrites(Expr\New_ $call): array
@@ -655,6 +679,7 @@ final readonly class ModelWriteScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\MethodCall|Expr\NullsafeMethodCall  $call
      * @return bool
      */
     private function takesWritingService(Expr\MethodCall|Expr\NullsafeMethodCall $call): bool
@@ -690,6 +715,8 @@ final readonly class ModelWriteScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\CallLike  $call
+     * @param  MethodReceiverReader  $context
      * @return bool
      */
     private function writesSelfRecord(Expr\CallLike $call, MethodReceiverReader $context): bool
@@ -734,6 +761,8 @@ final readonly class ModelWriteScan extends CodeValidator
     /**
      * A call of a named method on a receiver other than this object, with the receiver's class where it is known.
      *
+     * @param  Expr\CallLike  $call
+     * @param  MethodReceiverReader  $context
      * @return array{class: string|null, method: string}|null
      */
     private function outsideCallOf(Expr\CallLike $call, MethodReceiverReader $context): array|null
@@ -771,6 +800,7 @@ final readonly class ModelWriteScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\CallLike  $call
      * @return string
      */
     private function evidenceOf(Expr\CallLike $call): string

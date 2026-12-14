@@ -37,6 +37,8 @@ final readonly class ProjectInstructionSource implements InstructionSource
     /**
      * The files of the format the folder holds, in their order; the first one alone when the program reads only one.
      *
+     * @param  Actor  $actor
+     * @param  InstructionFileFormat  $format
      * @return list<Instruction>
      */
     private function piecesOf(Actor $actor, InstructionFileFormat $format): array

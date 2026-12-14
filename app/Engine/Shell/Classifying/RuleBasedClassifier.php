@@ -77,6 +77,7 @@ final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
      * What a command does, its program first, or unknown past the depth limit.
      *
      * @param  list<Argument>  $command
+     * @param  int  $depth
      * @return SegmentClassification
      */
     public function classifyCommand(array $command, int $depth): SegmentClassification
@@ -133,6 +134,7 @@ final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
     /**
      * The reasons a segment's assignments and redirects leave.
      *
+     * @param  CommandSegment  $segment
      * @return list<UnresolvedReason>
      */
     private function unresolvedAround(CommandSegment $segment): array

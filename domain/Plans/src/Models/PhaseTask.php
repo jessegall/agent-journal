@@ -122,6 +122,7 @@ final class PhaseTask extends ChildModel
      * Limits the query to the places that hold the task.
      *
      * @param  Builder<self>  $query
+     * @param  string  $taskId
      */
     #[Scope]
     protected function ofTask(Builder $query, string $taskId): void

@@ -371,6 +371,7 @@ final class Upload extends ChildModel implements PreviewableFile
      * Limits the query to the files whose MIME type starts with the text, such as image/.
      *
      * @param  Builder<self>  $query
+     * @param  string  $prefix
      */
     #[Scope]
     protected function withMimeTypePrefix(Builder $query, string $prefix): void
@@ -405,6 +406,7 @@ final class Upload extends ChildModel implements PreviewableFile
      * extensions.
      *
      * @param  Builder<self>  $query
+     * @param  string  $prefix
      * @param  list<string>  $extensions
      */
     #[Scope]

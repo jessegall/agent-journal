@@ -36,6 +36,7 @@ final readonly class SafeMarkdown
      * The text as blocks, parsed once: the code blocks at its top level apart, with their text, and the safe HTML of
      * everything between them; one block of HTML for a text without a code block.
      *
+     * @param  string  $markdown
      * @return list<MarkdownBlock>
      */
     public static function blocksOf(string $markdown): array
@@ -50,6 +51,7 @@ final readonly class SafeMarkdown
     /**
      * The code blocks among the nodes apart, and the safe HTML of the nodes between them.
      *
+     * @param  HtmlRenderer  $renderer
      * @param  iterable<Node>  $nodes
      * @return list<MarkdownBlock>
      */
@@ -85,6 +87,7 @@ final readonly class SafeMarkdown
     /**
      * The safe HTML of the nodes as one block; none for no nodes.
      *
+     * @param  HtmlRenderer  $renderer
      * @param  list<Node>  $nodes
      * @return list<MarkdownBlock>
      */

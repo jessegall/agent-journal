@@ -42,6 +42,7 @@ final class NotificationBellPropsData extends JournalData implements ProvidesIne
     /**
      * The props as the page shares them, each property a top-level prop of its own.
      *
+     * @param  RenderContext  $context
      * @return array<string, mixed>
      */
     #[Override]

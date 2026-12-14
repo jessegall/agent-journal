@@ -330,6 +330,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $source
      * @param  list<Action>  $actions
      */
     #[DataProvider('familyActions')]
@@ -641,6 +642,8 @@ final class RuleBasedClassifierTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $source
+     * @param  string|null  $program
      * @param  list<UnresolvedReason>  $unresolved
      * @param  list<Action>  $actions
      */
@@ -731,6 +734,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
     /**
      * What the classifier made of a line, in the shape of an expectation.
      *
+     * @param  LineClassification  $classification
      * @return array<string, mixed>
      */
     private function summaryOf(LineClassification $classification): array
@@ -745,6 +749,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
     /**
      * One classified segment in the shape of an expectation.
      *
+     * @param  SegmentClassification  $segment
      * @return array<string, mixed>
      */
     private function segmentSummary(SegmentClassification $segment): array
@@ -794,6 +799,7 @@ final class RuleBasedClassifierTest extends EngineTestCase
     /**
      * One decoded corpus line.
      *
+     * @param  string  $line
      * @return array<string, mixed>
      */
     private function decoded(string $line): array

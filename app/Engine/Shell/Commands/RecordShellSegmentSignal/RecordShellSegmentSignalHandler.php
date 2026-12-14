@@ -20,6 +20,8 @@ final readonly class RecordShellSegmentSignalHandler extends CommandHandler
     /**
      * Records the segment's start, or its stop and exit code, and raises the matching event.
      *
+     * @param  RecordShellSegmentSignalCommand  $command
+     * @param  RecordShellSegmentSignalData  $data
      * @return iterable<ShellSegmentStarted|ShellSegmentStopped>
      */
     public function handle(RecordShellSegmentSignalCommand $command, RecordShellSegmentSignalData $data): iterable

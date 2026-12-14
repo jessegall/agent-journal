@@ -78,6 +78,7 @@ final class RecordDataWriter extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function moveBuilders(CodebaseTree $tree): void
@@ -96,6 +97,11 @@ final class RecordDataWriter extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
+     * @param  TreeFile  $file
+     * @param  Class_  $class
+     * @param  ClassMethod  $builder
+     * @param  string  $suffix
      * @return void
      */
     private function moveBuilder(CodebaseTree $tree, TreeFile $file, Class_ $class, ClassMethod $builder, string $suffix): void
@@ -153,6 +159,8 @@ final class RecordDataWriter extends RefactorTool
     /**
      * Collects the private methods and constants that only the builder, and what moves with it, uses.
      *
+     * @param  Class_  $class
+     * @param  ClassMethod  $builder
      * @param  list<string>  $methods
      * @param  list<string>  $constants
      */
@@ -299,6 +307,8 @@ final class RecordDataWriter extends RefactorTool
      * Whether the moved methods already use the local a clash with the model's variable would be renamed to.
      *
      * @param  list<ClassMethod>  $methods
+     * @param  string  $renamed
+     * @param  string  $variable
      * @return bool
      */
     private static function isLocalTaken(array $methods, string $renamed, string $variable): bool
@@ -328,6 +338,7 @@ final class RecordDataWriter extends RefactorTool
     /**
      * Copies of the moved methods that are not static, which take the model as their first value, by name.
      *
+     * @param  Class_  $class
      * @param  list<string>  $methods
      * @return array<string, ClassMethod>
      */
@@ -349,6 +360,7 @@ final class RecordDataWriter extends RefactorTool
     /**
      * Copies of the moved constants, as the Data class declares them.
      *
+     * @param  Class_  $class
      * @param  list<string>  $names
      * @return list<ClassConst>
      */
@@ -429,6 +441,10 @@ final class RecordDataWriter extends RefactorTool
     /**
      * Adds the members to the Data class, writing the class first when it does not exist.
      *
+     * @param  CodebaseTree  $tree
+     * @param  string  $folder
+     * @param  RecordDataContext  $context
+     * @param  string  $short
      * @param  list<Stmt>  $members
      * @return TreeFile
      */
@@ -475,6 +491,9 @@ final class RecordDataWriter extends RefactorTool
     /**
      * Imports into the Data file each class the moved methods name only in their doc comments, such as a type in a
      *
+     * @param  CodebaseTree  $tree
+     * @param  TreeFile  $modelFile
+     * @param  TreeFile  $dataFile
      * @param  list<ClassMethod>  $moved
      * @return tag, as the model's file imports it or as it sits beside the model.
      */
@@ -570,6 +589,7 @@ final class RecordDataWriter extends RefactorTool
     /**
      * Makes public each private method and constant the moved code still reads through the model.
      *
+     * @param  Class_  $class
      * @param  list<ClassMethod>  $moved
      * @param  list<string>  $methods
      * @param  list<string>  $constants
@@ -598,6 +618,7 @@ final class RecordDataWriter extends RefactorTool
     /**
      * Takes the moved methods and constants out of the model.
      *
+     * @param  Class_  $class
      * @param  list<string>  $methods
      * @param  list<string>  $constants
      */

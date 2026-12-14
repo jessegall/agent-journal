@@ -22,6 +22,8 @@ final class ChatShellSegmentData extends JournalData
     private const int MILLISECONDS_PER_SECOND = 1000;
 
     /**
+     * @param  string  $text
+     * @param  bool  $isRunning
      * @param  Option<int>  $milliseconds  how long the segment ran; none until it stopped
      * @param  Option<int>  $exitCode  none until it stopped
      */
@@ -47,6 +49,7 @@ final class ChatShellSegmentData extends JournalData
     /**
      * How many milliseconds a segment ran, or none until it started and stopped.
      *
+     * @param  ShellSegmentTime  $time
      * @return Option<int>
      */
     private static function millisecondsOf(ShellSegmentTime $time): Option

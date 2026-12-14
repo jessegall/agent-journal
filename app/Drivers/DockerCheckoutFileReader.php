@@ -56,6 +56,7 @@ final readonly class DockerCheckoutFileReader implements CheckoutFileReader
     /**
      * What the script printed seeing the folder read only.
      *
+     * @param  WorkingFolder  $folder
      * @param  array<string, string>  $environment
      * @return CheckoutFileOutput
      */

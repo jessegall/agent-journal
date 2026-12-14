@@ -71,6 +71,7 @@ final class UnreadLoadRemover extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function clearUsage(CodebaseTree $tree): void
@@ -83,6 +84,7 @@ final class UnreadLoadRemover extends RefactorTool implements ArgumentReceiver
     /**
      * Each load, by handler, parameter and relationship, and whether any run read it.
      *
+     * @param  CodebaseTree  $tree
      * @return array<string, bool>
      */
     private function usageIn(CodebaseTree $tree): array
@@ -102,6 +104,7 @@ final class UnreadLoadRemover extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  TreeFile  $file
      * @return list<string>
      */
     private static function linesOf(TreeFile $file): array

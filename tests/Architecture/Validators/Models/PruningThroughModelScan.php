@@ -38,6 +38,7 @@ final readonly class PruningThroughModelScan extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<string>
      */
     #[Override]
@@ -50,6 +51,7 @@ final readonly class PruningThroughModelScan extends CodeValidator
     }
 
     /**
+     * @param  Class_  $class
      * @return bool
      */
     private static function isPruner(Class_ $class): bool
@@ -62,6 +64,7 @@ final readonly class PruningThroughModelScan extends CodeValidator
     }
 
     /**
+     * @param  Class_  $class
      * @return bool
      */
     private static function deletes(Class_ $class): bool
@@ -72,6 +75,7 @@ final readonly class PruningThroughModelScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\MethodCall  $call
      * @return bool
      */
     private static function isDelete(Expr\MethodCall $call): bool

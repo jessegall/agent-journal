@@ -13,6 +13,7 @@ final class ScheduledJob extends JournalDto
 {
     /**
      * @param  class-string  $job
+     * @param  int  $minutes
      */
     public function __construct(
         public readonly string $job,

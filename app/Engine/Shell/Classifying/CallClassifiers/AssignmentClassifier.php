@@ -40,6 +40,7 @@ final readonly class AssignmentClassifier
     /**
      * Why an assignment to the variable leaves its command unknown, or nothing when it is harmless.
      *
+     * @param  string  $variable
      * @return list<UnresolvedReason>
      */
     public function unresolvedOf(string $variable): array

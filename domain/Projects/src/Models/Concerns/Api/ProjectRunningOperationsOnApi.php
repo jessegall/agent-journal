@@ -20,6 +20,7 @@ trait ProjectRunningOperationsOnApi
     /**
      * The records of runningOperationsOn(), in its order.
      *
+     * @param  string  $storageId
      * @return Collection<int, StorageOperation>
      */
     public function getRunningOperationsOn(string $storageId): Collection
@@ -30,6 +31,7 @@ trait ProjectRunningOperationsOnApi
     /**
      * The first record of runningOperationsOn(); none when it holds none.
      *
+     * @param  string  $storageId
      * @return Option<StorageOperation>
      */
     public function firstRunningOperationsOn(string $storageId): Option
@@ -40,6 +42,7 @@ trait ProjectRunningOperationsOnApi
     /**
      * The ids of the records of runningOperationsOn(), in its order.
      *
+     * @param  string  $storageId
      * @return list<string>
      */
     public function runningOperationsOnIds(string $storageId): array
@@ -50,6 +53,7 @@ trait ProjectRunningOperationsOnApi
     /**
      * Whether runningOperationsOn() holds any record.
      *
+     * @param  string  $storageId
      * @return bool
      */
     public function hasRunningOperationsOn(string $storageId): bool
@@ -60,6 +64,7 @@ trait ProjectRunningOperationsOnApi
     /**
      * How many records runningOperationsOn() holds.
      *
+     * @param  string  $storageId
      * @return int
      */
     public function countRunningOperationsOn(string $storageId): int

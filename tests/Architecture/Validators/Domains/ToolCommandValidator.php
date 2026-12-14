@@ -152,6 +152,7 @@ final readonly class ToolCommandValidator extends CodeValidator
     /**
      * The value of each local by its name; null when a statement before the return does anything else.
      *
+     * @param  ClassMethod  $method
      * @return array<string, Expr>|null
      */
     private static function localsOf(ClassMethod $method): array|null
@@ -209,6 +210,7 @@ final readonly class ToolCommandValidator extends CodeValidator
     /**
      * The names of the command's constructor parameters, in their order.
      *
+     * @param  string  $command
      * @return list<string>
      */
     private static function parameterNamesOf(string $command): array

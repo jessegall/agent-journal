@@ -16,6 +16,8 @@ final readonly class UnlinkProjectStorageHandler extends CommandHandler
     /**
      * Writes the unlink down, queues its work and gives the project back.
      *
+     * @param  UnlinkProjectStorageCommand  $command
+     * @param  Project  $project
      * @return Generator<int, BusMessage, mixed, Project>
      */
     public function handle(UnlinkProjectStorageCommand $command, Project $project): Generator

@@ -92,6 +92,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      * The files the tool is about to change, from the root of the project; from the agent's own folder while the root is
      * not known.
      *
+     * @param  HookPayload  $hook
      * @param  Option<string>  $projectFolder
      * @return list<string>
      */
@@ -107,6 +108,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      * The files the tool is about to change, as the program names them: the one path an edit tool is given; none for a
      * tool that changes no file.
      *
+     * @param  HookPayload  $hook
      * @return list<string>
      */
     protected function targetPathsOf(HookPayload $hook): array
@@ -123,6 +125,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     /**
      * The few words of the tool's input that say what the call does; none for a tool this program names no key for.
      *
+     * @param  HookPayload  $hook
      * @return Option<string>
      */
     private function detailOf(HookPayload $hook): Option
@@ -142,6 +145,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      * The inputs of the tool that may say what a call does, in the order they are tried; none for a tool this program
      * names no key for.
      *
+     * @param  string  $toolName
      * @return list<string>
      */
     private function detailKeysOf(string $toolName): array
@@ -212,6 +216,8 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     /**
      * Gives the reply to a hook call that lets the program go on: the context lines it reads, as JSON for a tool hook. A program that cannot run a rewritten shell line runs the line it asked for.
      *
+     * @param  HookCall  $call
+     * @param  HookResponse  $response
      * @return array{stdout: string, stderr: string, exitCode: int}
      */
     protected function passedReplyOf(HookCall $call, HookResponse $response): array
@@ -233,6 +239,8 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     /**
      * The reply to a tool hook with context lines, which a program reads only from the hook's JSON output.
      *
+     * @param  HookCall  $call
+     * @param  HookResponse  $response
      * @return array{stdout: string, stderr: string, exitCode: int}
      */
     private function toolReplyOf(HookCall $call, HookResponse $response): array
@@ -257,6 +265,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     /**
      * Gives the shell call the payload holds, or none when the tool is not the shell.
      *
+     * @param  HookPayload  $hook
      * @return Option<ShellCall>
      */
     private function shellCallOf(HookPayload $hook): Option

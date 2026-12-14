@@ -14,6 +14,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ScriptTestItemData extends JournalData
 {
     /**
+     * @param  string  $trigger
+     * @param  string  $situation
+     * @param  bool  $hasPassed
+     * @param  string  $resultLabel
+     * @param  string  $given
+     * @param  string  $expected
      * @param  string  $commands  the commands the script would run; empty for none
      * @param  list<int>  $lines  the lines that gave something
      */

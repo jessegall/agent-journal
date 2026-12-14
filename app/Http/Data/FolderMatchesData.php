@@ -15,7 +15,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class FolderMatchesData extends JournalData
 {
     /**
+     * @param  string  $words
      * @param  list<string>  $folders
+     * @param  string  $label
+     * @param  string  $noMatchText
+     * @param  string|null  $failure
      */
     public function __construct(
         public readonly string $words,

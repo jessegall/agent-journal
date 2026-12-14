@@ -27,6 +27,8 @@ final readonly class JournalReferenceScan
     /**
      * Each reference in the file's comments, as path:line.
      *
+     * @param  string  $path
+     * @param  string  $source
      * @return list<string>
      */
     public static function in(string $path, string $source): array
@@ -53,6 +55,8 @@ final readonly class JournalReferenceScan
     /**
      * The file's comments, and a PHP file's strings too, each with the line it starts on; a guideline is all text.
      *
+     * @param  string  $path
+     * @param  string  $source
      * @return list<array{int, string}>
      */
     private static function comments(string $path, string $source): array
@@ -87,6 +91,7 @@ final readonly class JournalReferenceScan
     /**
      * The comments and strings of a PHP file, each with the line it starts on.
      *
+     * @param  string  $source
      * @return list<array{int, string}>
      */
     private static function phpTexts(string $source): array

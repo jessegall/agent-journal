@@ -20,6 +20,7 @@ trait StaysEnded
     /**
      * Refuses a move to the next status once this one has ended, with the model's own refusal of it.
      *
+     * @param  self  $next
      * @param  Closure(): Throwable  $refusal
      */
     public function assertCanChangeTo(self $next, Closure $refusal): void

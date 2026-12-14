@@ -73,6 +73,7 @@ final class ParsedFile
     ) {}
 
     /**
+     * @param  string  $path
      * @return self
      */
     public static function fromPath(string $path): self
@@ -87,6 +88,8 @@ final class ParsedFile
     }
 
     /**
+     * @param  string  $path
+     * @param  string  $code
      * @return self
      */
     public static function fromCode(string $path, string $code): self
@@ -148,6 +151,7 @@ final class ParsedFile
     /**
      * The reflection of a class the file names, such as its parent or a type it uses, when PHP can load it.
      *
+     * @param  string  $class
      * @return Option<Reflector<object>>
      */
     public function reflectorOf(string $class): Option
@@ -172,6 +176,8 @@ final class ParsedFile
     /**
      * Whether a class, interface, trait or enum of the name can be loaded.
      *
+     * @param  string  $name
+     *
      * @phpstan-assert-if-true class-string $name
      *
      * @return bool
@@ -183,6 +189,8 @@ final class ParsedFile
 
     /**
      * Whether a class, and not an interface, trait or enum, of the name can be loaded.
+     *
+     * @param  string  $name
      *
      * @phpstan-assert-if-true class-string $name
      *
@@ -206,6 +214,7 @@ final class ParsedFile
      *
      * @template S of object
      *
+     * @param  string  $name
      * @param  class-string<S>  $type
      * @return bool
      *
@@ -228,6 +237,7 @@ final class ParsedFile
     /**
      * The files that match the pattern, as glob reads it, listed once a process for every rule.
      *
+     * @param  string  $pattern
      * @return list<string>
      */
     public static function filesMatching(string $pattern): array
@@ -236,6 +246,7 @@ final class ParsedFile
     }
 
     /**
+     * @param  ClassLike  $declaration
      * @return bool
      */
     private static function isNamed(ClassLike $declaration): bool
@@ -244,6 +255,7 @@ final class ParsedFile
     }
 
     /**
+     * @param  ClassLike  $declaration
      * @return string
      */
     private static function nameOf(ClassLike $declaration): string

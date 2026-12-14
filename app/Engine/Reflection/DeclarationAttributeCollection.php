@@ -110,6 +110,7 @@ final class DeclarationAttributeCollection
      *
      * @template A of object
      *
+     * @param  AttributeMatch  $match
      * @param  class-string<A>  $type
      * @return AttributeCollection<A>
      */
@@ -133,6 +134,7 @@ final class DeclarationAttributeCollection
      *
      * @template A of object
      *
+     * @param  AttributeMatch  $match
      * @param  class-string<A>  $type
      * @return AttributeCollection<A>
      */

@@ -23,6 +23,8 @@ final class Book extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
+     * @param  Box  $box
+     * @param  string  $title
      * @return self
      */
     public static function create(Box $box, string $title): self

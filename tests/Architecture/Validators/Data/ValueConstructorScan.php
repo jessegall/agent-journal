@@ -200,6 +200,8 @@ final readonly class ValueConstructorScan extends CodeValidator
     }
 
     /**
+     * @param  Expr|null  $expression
+     * @param  Name  $class
      * @return bool
      */
     private static function buildsClass(Expr|null $expression, Name $class): bool
@@ -218,6 +220,7 @@ final readonly class ValueConstructorScan extends CodeValidator
     }
 
     /**
+     * @param  Name  $name
      * @return bool
      */
     private static function isValueClass(Name $name): bool

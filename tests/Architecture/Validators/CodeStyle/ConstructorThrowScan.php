@@ -62,6 +62,8 @@ final readonly class ConstructorThrowScan extends CodeValidator
     }
 
     /**
+     * @param  ClassLike  $declared
+     * @param  ClassMethod  $constructor
      * @return bool
      */
     private static function throwsIn(ClassLike $declared, ClassMethod $constructor): bool
@@ -114,6 +116,7 @@ final readonly class ConstructorThrowScan extends CodeValidator
     }
 
     /**
+     * @param  MethodCall|StaticCall  $call
      * @return string
      */
     private static function calledName(MethodCall|StaticCall $call): string

@@ -58,6 +58,7 @@ final class MemoryRootState extends ActorState
     /**
      * Shows the agent its heaviest active memories, at most the injected limit.
      *
+     * @param  HookCall  $call
      * @return iterable<ContextLine|FadeMemoriesCommand>
      */
     #[Hook(HookType::SessionStarted)]
@@ -84,6 +85,7 @@ final class MemoryRootState extends ActorState
     /**
      * Asks the agent to weigh its memories when its context passed a mark.
      *
+     * @param  HookCall  $call
      * @return iterable<ContextLine>
      */
     #[Hook(HookType::PromptSubmitted)]
@@ -95,6 +97,7 @@ final class MemoryRootState extends ActorState
     /**
      * Counts the tool use and asks the agent to weigh its memories when its context passed a mark.
      *
+     * @param  HookCall  $call
      * @return iterable<ContextLine>
      */
     #[Hook(HookType::ToolFinished)]
@@ -108,6 +111,7 @@ final class MemoryRootState extends ActorState
     /**
      * Holds the agent once when it worked long without making or weighing a memory.
      *
+     * @param  HookCall  $call
      * @return iterable<StateResponse>
      */
     #[Hook(HookType::StopRequested)]
@@ -131,6 +135,7 @@ final class MemoryRootState extends ActorState
     /**
      * Starts the count again when the agent made a memory.
      *
+     * @param  MemoryCreated  $event
      * @return iterable<never>
      */
     public function onMemoryCreated(MemoryCreated $event): iterable
@@ -141,6 +146,7 @@ final class MemoryRootState extends ActorState
     /**
      * Starts the count again when the agent weighed memories.
      *
+     * @param  MemoriesWeighed  $event
      * @return iterable<never>
      */
     public function onMemoriesWeighed(MemoriesWeighed $event): iterable
@@ -169,6 +175,7 @@ final class MemoryRootState extends ActorState
     /**
      * Forgets the tool uses and the hold when the event is about this state's agent.
      *
+     * @param  string  $actorId
      * @return iterable<never>
      */
     private function startCountAgainFor(string $actorId): iterable
@@ -184,6 +191,7 @@ final class MemoryRootState extends ActorState
     /**
      * A line asking the agent to weigh its memories, the first time its context passes a mark it had not passed yet.
      *
+     * @param  HookCall  $call
      * @return iterable<ContextLine>
      */
     private function reviewAtMark(HookCall $call): iterable

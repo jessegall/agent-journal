@@ -21,6 +21,8 @@ final class WalkTimer
     private static array $counts = [];
 
     /**
+     * @param  string  $segment
+     * @param  float  $started
      * @return void
      */
     public static function add(string $segment, float $started): void
@@ -32,6 +34,7 @@ final class WalkTimer
     /**
      * One line per part, the slowest first, as "12.3s  part (count)".
      *
+     * @param  int  $limit
      * @return list<string>
      */
     public static function lines(int $limit): array

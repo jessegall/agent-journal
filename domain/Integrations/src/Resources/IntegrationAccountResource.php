@@ -22,6 +22,11 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class IntegrationAccountResource extends JournalResource
 {
     /**
+     * @param  string  $id
+     * @param  string  $actorId
+     * @param  int  $number
+     * @param  IntegrationProvider  $provider
+     * @param  IntegrationAccountStatus  $status
      * @param  Option<string>  $login
      * @param  Option<string>  $remoteId
      * @param  Option<string>  $connectCommand

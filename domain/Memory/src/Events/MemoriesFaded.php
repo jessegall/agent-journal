@@ -10,6 +10,7 @@ namespace Domain\Memory\Events;
 final readonly class MemoriesFaded implements MemoryEvent
 {
     /**
+     * @param  string  $actorId
      * @param  list<string>  $memoryIds  every memory that was faded or lost a weight
      * @param  list<string>  $fadedIds  the memories that were removed
      */

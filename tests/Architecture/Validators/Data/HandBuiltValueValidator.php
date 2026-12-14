@@ -180,6 +180,7 @@ final readonly class HandBuiltValueValidator extends CodeValidator
      * Each new of a named class, with the class it stands in.
      *
      * @param  array<Node>  $statements
+     * @param  string  $path
      * @return list<NewFact>
      */
     public static function newFactsIn(array $statements, string $path): array
@@ -213,6 +214,7 @@ final readonly class HandBuiltValueValidator extends CodeValidator
     /**
      * Whether the class stands on a value class base, through its parents.
      *
+     * @param  string  $name
      * @param  array<string, string>  $parents
      * @return bool
      */
@@ -286,6 +288,7 @@ final readonly class HandBuiltValueValidator extends CodeValidator
     /**
      * The constructor parameter names of the class, in order.
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     public static function parameterNamesOf(Class_ $class): array

@@ -76,7 +76,9 @@ final class FilePreviewData extends JournalData
     /**
      * What every preview of the file holds: how it shows, its name, its text, its language and its address.
      *
+     * @param  PreviewableFile  $file
      * @param  Option<string>  $text
+     * @param  string  $contentHref
      * @return self
      */
     private static function basedOn(PreviewableFile $file, Option $text, string $contentHref): self
@@ -118,6 +120,8 @@ final class FilePreviewData extends JournalData
     /**
      * The address an image or a PDF loads from; none for a file of another type.
      *
+     * @param  FilePreviewType  $type
+     * @param  string  $contentHref
      * @return Option<string>
      */
     private static function contentHrefOf(FilePreviewType $type, string $contentHref): Option
@@ -132,6 +136,7 @@ final class FilePreviewData extends JournalData
     /**
      * The safe HTML of a Markdown file's text; none for a file of another type.
      *
+     * @param  FilePreviewType  $type
      * @param  Option<string>  $text
      * @return Option<string>
      */
@@ -147,6 +152,8 @@ final class FilePreviewData extends JournalData
     /**
      * The download of a file that is still stored; none for a file whose copy is gone.
      *
+     * @param  FilePreviewType  $type
+     * @param  string  $downloadHref
      * @return Option<PageActionData>
      */
     private static function downloadOf(FilePreviewType $type, string $downloadHref): Option
@@ -163,6 +170,8 @@ final class FilePreviewData extends JournalData
     /**
      * Why the file shows nothing: it has no preview, it is too large or its copy is gone; none for a file that shows.
      *
+     * @param  FilePreviewType  $type
+     * @param  PreviewableFile  $file
      * @return Option<PageNoticeData>
      */
     private static function noticeOf(FilePreviewType $type, PreviewableFile $file): Option

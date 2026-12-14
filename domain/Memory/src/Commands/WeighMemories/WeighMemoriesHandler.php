@@ -16,7 +16,9 @@ final readonly class WeighMemoriesHandler extends CommandHandler
     /**
      * Gives the actor's memories their new weights.
      *
+     * @param  Actor  $actor
      * @param  list<Memory>  $memories
+     * @param  WeighMemoriesData  $data
      */
     public function handle(Actor $actor, array $memories, WeighMemoriesData $data): void
     {

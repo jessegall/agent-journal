@@ -54,6 +54,7 @@ final readonly class CommandCard implements RecordCard
     /**
      * The card of the process, opening the terminal of its run's chat.
      *
+     * @param  ProcessResource  $process
      * @param  array<string, DriverRun>  $runsById
      * @return CommandCardData
      */
@@ -92,6 +93,7 @@ final readonly class CommandCard implements RecordCard
     /**
      * The chat the run worked in; none for a run of anything else.
      *
+     * @param  DriverRun  $run
      * @return Option<string>
      */
     private static function inboxIdOf(DriverRun $run): Option

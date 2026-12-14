@@ -68,6 +68,10 @@ final class UpdateStorageOperationTest extends EngineTestCase
     }
 
     /**
+     * @param  Project  $project
+     * @param  string  $operationId
+     * @param  StorageOperationStatus  $status
+     * @param  int  $progress
      * @return void
      */
     private function update(Project $project, string $operationId, StorageOperationStatus $status, int $progress): void

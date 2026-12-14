@@ -97,6 +97,7 @@ final readonly class ToolDataValidator extends CodeValidator
     /**
      * The value classes a tool builds from its request by hand, each with the method that does.
      *
+     * @param  Class_  $class
      * @return list<array{ClassMethod, StaticCall|New_}>
      */
     public static function handBuiltIn(Class_ $class): array
@@ -139,6 +140,7 @@ final readonly class ToolDataValidator extends CodeValidator
     /**
      * Every place in the method that builds a value class.
      *
+     * @param  ClassMethod  $method
      * @return list<StaticCall|New_>
      */
     private static function buildsIn(ClassMethod $method): array

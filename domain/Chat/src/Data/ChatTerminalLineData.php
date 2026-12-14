@@ -26,8 +26,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatTerminalLineData extends JournalData implements Contextual
 {
     /**
+     * @param  string  $key
+     * @param  ChatTerminalPrompt  $prompt
+     * @param  string  $text
      * @param  Option<string>  $output  none while the command runs, when it printed nothing, and for a file
      * @param  Option<string>  $refusal
+     * @param  string|null  $contextMenu
      */
     public function __construct(
         #[Ulid]

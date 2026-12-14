@@ -15,7 +15,12 @@ use Spatie\LaravelData\Attributes\MapInputName;
 final class ContainerSummary extends JournalDto
 {
     /**
+     * @param  string  $id
      * @param  list<string>  $names
+     * @param  string  $image
+     * @param  string  $state
+     * @param  string  $status
+     * @param  int  $created
      * @param  array<string, string>  $labels
      */
     public function __construct(

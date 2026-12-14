@@ -15,6 +15,8 @@ final readonly class OptionalInput
     /**
      * The text the request sends under the key; none when it is missing or empty.
      *
+     * @param  Request  $request
+     * @param  string  $key
      * @return Option<string>
      */
     public static function stringOf(Request $request, string $key): Option

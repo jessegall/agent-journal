@@ -44,6 +44,7 @@ final readonly class VariadicIdParameter
      * Each parameter of ids the method declares the wrong way; none for a constructor, and none for a method that takes
      * two lists of ids, since only one parameter can be variadic.
      *
+     * @param  Stmt\ClassMethod|Stmt\Function_  $method
      * @return list<Param>
      */
     public static function faultsOf(Stmt\ClassMethod|Stmt\Function_ $method): array
@@ -84,6 +85,7 @@ final readonly class VariadicIdParameter
     }
 
     /**
+     * @param  Param  $parameter
      * @return bool
      */
     private static function isFault(Param $parameter): bool
@@ -102,6 +104,7 @@ final readonly class VariadicIdParameter
     }
 
     /**
+     * @param  Param  $parameter
      * @return bool
      */
     private static function isIdList(Param $parameter): bool
@@ -112,6 +115,7 @@ final readonly class VariadicIdParameter
     }
 
     /**
+     * @param  Node  $type
      * @return string
      */
     private static function nameOfType(Node $type): string

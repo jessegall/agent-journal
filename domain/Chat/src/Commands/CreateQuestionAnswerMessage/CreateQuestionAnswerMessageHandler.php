@@ -20,6 +20,8 @@ final readonly class CreateQuestionAnswerMessageHandler extends CommandHandler
     /**
      * Writes the answer and records it on the mark in one transaction; a mark that holds an answer is left alone.
      *
+     * @param  CreateQuestionAnswerMessageCommand  $command
+     * @param  ChatMark  $mark
      * @return Generator<int, AtomicCommandBatch, ChatMark, ChatMark>
      */
     public function handle(CreateQuestionAnswerMessageCommand $command, ChatMark $mark): Generator
@@ -34,6 +36,8 @@ final readonly class CreateQuestionAnswerMessageHandler extends CommandHandler
     /**
      * Writes the message in the mark's chat, then records it on the mark.
      *
+     * @param  CreateQuestionAnswerMessageCommand  $command
+     * @param  ChatMark  $mark
      * @return Generator<int, BusMessage, mixed, void>
      */
     private static function stepsOf(CreateQuestionAnswerMessageCommand $command, ChatMark $mark): Generator

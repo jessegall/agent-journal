@@ -130,6 +130,7 @@ final readonly class RecordVerbValidator extends CodeValidator
     /**
      * Whether the name ends in one of the records, alone or as several of them.
      *
+     * @param  string  $name
      * @param  list<string>  $records
      * @return bool
      */

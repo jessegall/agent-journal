@@ -24,6 +24,8 @@ final readonly class VisibleRecordReader
     /**
      * The record the reference names, as the actor may see it.
      *
+     * @param  RecordReference  $reference
+     * @param  Actor  $actor
      * @return Option<Model>
      */
     public function find(RecordReference $reference, Actor $actor): Option
@@ -35,6 +37,7 @@ final readonly class VisibleRecordReader
      * The records of the class the actor may see: only those a restricted record lets the actor see.
      *
      * @param  class-string<Model>  $class
+     * @param  Actor  $actor
      * @return Builder<covariant Model>
      */
     private static function queryFor(string $class, Actor $actor): Builder

@@ -17,6 +17,7 @@ final class StartAccountLoginRequest extends FormRequest
     /**
      * The provider is one the journal runs; the name is a short text.
      *
+     * @param  AccountProviderRegistry  $providers
      * @return array<string, list<mixed>>
      */
     public function rules(AccountProviderRegistry $providers): array

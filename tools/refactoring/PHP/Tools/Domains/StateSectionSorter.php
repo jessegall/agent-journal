@@ -34,6 +34,7 @@ final class StateSectionSorter extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function sortStates(CodebaseTree $tree): void

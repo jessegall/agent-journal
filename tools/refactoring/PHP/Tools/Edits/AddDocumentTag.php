@@ -66,6 +66,7 @@ final class AddDocumentTag extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function addTags(CodebaseTree $tree): void
@@ -126,6 +127,7 @@ final class AddDocumentTag extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  string  $code
      * @param  array<int, string>  $insertions
      * @return string
      */

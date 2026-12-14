@@ -101,6 +101,7 @@ trait ScriptTestRunsApi
     /**
      * Creates a test run of the record, with the record as its parent.
      *
+     * @param  Actor  $actor
      * @param  list<ScriptTestResultData>  $results
      * @return ScriptTestRun
      */

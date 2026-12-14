@@ -90,6 +90,7 @@ final class WaitingState extends ActorState
     /**
      * Ends the wait as a new turn begins: the command ended, or a message came in.
      *
+     * @param  HookCall  $call
      * @return iterable<never>
      */
     #[Hook(HookType::SessionStarted)]
@@ -103,6 +104,7 @@ final class WaitingState extends ActorState
     /**
      * Adds a notice that the command ended to the next tool the agent uses while it still works.
      *
+     * @param  HookCall  $call
      * @return iterable<ContextLine>
      */
     #[Hook(HookType::ToolFinished)]
@@ -120,6 +122,7 @@ final class WaitingState extends ActorState
     /**
      * Lets the agent end its turn while the command runs; once it ended, keeps the agent working to read it.
      *
+     * @param  HookCall  $call
      * @return iterable<StateResponse>
      */
     #[Hook(HookType::StopRequested)]
@@ -143,6 +146,7 @@ final class WaitingState extends ActorState
     /**
      * Records that the command ended, and starts a new turn in the same inbox when the agent's turn is over.
      *
+     * @param  ShellSegmentStopped  $event
      * @return iterable<ReplyToFinishedWait>
      */
     public function onShellSegmentStopped(ShellSegmentStopped $event): iterable

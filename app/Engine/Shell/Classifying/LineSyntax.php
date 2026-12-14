@@ -20,6 +20,7 @@ final readonly class LineSyntax
     /**
      * The actions the line's syntax adds to what its segments do.
      *
+     * @param  ShellLine  $line
      * @return list<Action>
      */
     public function actionsOf(ShellLine $line): array

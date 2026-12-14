@@ -33,6 +33,7 @@ final class RuleMatch
     private int $closestLength = -1;
 
     /**
+     * @param  string  $program
      * @param  list<Argument>  $arguments
      */
     public function __construct(
@@ -85,7 +86,10 @@ final class RuleMatch
     /**
      * Keeps the rule when the arguments fit it, or its refusal when it is the furthest match so far.
      *
+     * @param  ClassificationRuleData  $rule
+     * @param  ArgumentReading  $reading
      * @param  Option<UnresolvedReason>  $refusal
+     * @param  int  $length
      */
     private function keep(ClassificationRuleData $rule, ArgumentReading $reading, Option $refusal, int $length): void
     {

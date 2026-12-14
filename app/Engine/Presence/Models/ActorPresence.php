@@ -124,6 +124,7 @@ final class ActorPresence extends RootModel
      * The presence of one actor.
      *
      * @param  Builder<self>  $query
+     * @param  string  $actorId
      */
     #[Scope]
     protected function ofActor(Builder $query, string $actorId): void
@@ -135,6 +136,7 @@ final class ActorPresence extends RootModel
      * The online actors whose last sign is older than the time given.
      *
      * @param  Builder<self>  $query
+     * @param  Carbon  $since
      */
     #[Scope]
     protected function onlineWithoutSignSince(Builder $query, Carbon $since): void

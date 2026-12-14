@@ -80,6 +80,7 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function renameKeys(CodebaseTree $tree): void
@@ -108,6 +109,7 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  StaticCall  $call
      * @return string|null
      */
     private static function calledClass(StaticCall $call): string|null
@@ -137,6 +139,7 @@ final class DataKeyRenamer extends RefactorTool implements ArgumentReceiver
      * Renames the keys of an array literal, also one wrapped in a call such as array_filter([...]) or a list of such
      * arrays; answers whether it renamed any.
      *
+     * @param  Expr  $value
      * @param  array<string, string>  $renamed
      * @return bool
      */

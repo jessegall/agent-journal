@@ -23,7 +23,14 @@ final class ScriptTestCaseData extends JournalData
 {
     /**
      * @param  string  $trigger  the hook's name as a script writes it after ON, such as StopRequested
+     * @param  string  $situation
+     * @param  ScriptTestOutcome  $expected
      * @param  string  $expectedText  a text the script's output must hold
+     * @param  string|Optional  $tool
+     * @param  string|Optional  $command
+     * @param  string|Optional  $prompt
+     * @param  string|Optional  $closingWords
+     * @param  bool  $isAfterRefusedStop
      */
     public function __construct(
         #[Max(60)]
@@ -67,6 +74,7 @@ final class ScriptTestCaseData extends JournalData
     /**
      * Whether the script did what the case expects: the same outcome, with the expected text in what it gave.
      *
+     * @param  ScriptTestOutcome  $outcome
      * @param  list<string>  $given  its lines, refusals and commands
      * @return bool
      */
@@ -117,6 +125,7 @@ final class ScriptTestCaseData extends JournalData
     /**
      * The text of a value the case may leave out; none for an empty one too.
      *
+     * @param  string|Optional  $value
      * @return Option<string>
      */
     private static function textIn(string|Optional $value): Option

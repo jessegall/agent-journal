@@ -62,6 +62,7 @@ final readonly class RenamingToArrayScan extends CodeValidator
     }
 
     /**
+     * @param  ClassMethod  $method
      * @return bool
      */
     private static function isOnlyRenaming(ClassMethod $method): bool

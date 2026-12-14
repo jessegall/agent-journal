@@ -50,6 +50,7 @@ final class SectionDividerSyntax
     /**
      * The lines of the line comments between the members of the class itself.
      *
+     * @param  ClassLike  $class
      * @return list<int>
      */
     public static function commentLinesOf(ClassLike $class): array
@@ -110,6 +111,7 @@ final class SectionDividerSyntax
     /**
      * The line comments above the member, by line.
      *
+     * @param  Node  $member
      * @return array<int, string>
      */
     private static function lineCommentsOf(Node $member): array

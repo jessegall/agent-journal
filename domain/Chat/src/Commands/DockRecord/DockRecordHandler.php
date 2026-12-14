@@ -27,6 +27,8 @@ final readonly class DockRecordHandler extends CommandHandler
      * Docks the record when it fits, and gives back the new card, or none; a record that is not ready yet is offered
      * again once its wait is over.
      *
+     * @param  DockRecordCommand  $command
+     * @param  Inbox  $inbox
      * @return Generator<int, BusMessage, mixed, Option<DockItem>>
      */
     public function handle(DockRecordCommand $command, Inbox $inbox): Generator
@@ -45,6 +47,8 @@ final readonly class DockRecordHandler extends CommandHandler
     /**
      * The new card of the record that is ready, when it fits quietly, or none.
      *
+     * @param  DockRecordCommand  $command
+     * @param  Inbox  $inbox
      * @return Option<DockItem>
      */
     private function dockNow(DockRecordCommand $command, Inbox $inbox): Option
@@ -67,6 +71,8 @@ final readonly class DockRecordHandler extends CommandHandler
     /**
      * The new card when the record fits quietly, or none.
      *
+     * @param  DockRecordCommand  $command
+     * @param  Inbox  $inbox
      * @param  Option<DockItem>  $existing
      * @param  array<int, DockItem>  $openItems
      * @param  array<int, string>  $markInboxIds

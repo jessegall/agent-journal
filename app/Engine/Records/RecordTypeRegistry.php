@@ -36,6 +36,7 @@ final readonly class RecordTypeRegistry
     /**
      * The class of the records of a type, refusing a type no domain offers.
      *
+     * @param  string  $type
      * @return class-string<RootModel>
      */
     public function classOf(string $type): string
@@ -46,6 +47,7 @@ final readonly class RecordTypeRegistry
     /**
      * The class of the records of a type; none for a type no domain offers.
      *
+     * @param  string  $type
      * @return Option<class-string<RootModel>>
      */
     public function findClassOf(string $type): Option
@@ -96,6 +98,8 @@ final readonly class RecordTypeRegistry
 
     /**
      * Whether the class is missing or is no root model.
+     *
+     * @param  string|null  $class
      *
      * @phpstan-assert-if-false class-string<RootModel> $class
      *

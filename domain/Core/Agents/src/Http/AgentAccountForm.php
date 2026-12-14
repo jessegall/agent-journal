@@ -22,6 +22,7 @@ final readonly class AgentAccountForm
     private const string ACCOUNT = 'account';
 
     /**
+     * @param  Agent  $agent
      * @param  Collection<int, Account>  $accounts
      */
     private function __construct(private Agent $agent, private Collection $accounts) {}

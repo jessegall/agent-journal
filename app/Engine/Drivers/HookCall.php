@@ -40,8 +40,11 @@ final readonly class HookCall
     private const string TOOL_RESPONSE = 'tool_response';
 
     /**
+     * @param  string  $event
+     * @param  string  $toolName
      * @param  Option<ShellCall>  $shellCall
      * @param  array<string, mixed>  $payload
+     * @param  ToolType  $toolType
      * @param  Option<string>  $toolSummary  the few words of the tool's input that say what the call does
      * @param  list<string>  $targetFiles  the files the call changes, from the root of the project; one outside it whole
      */
@@ -194,6 +197,8 @@ final readonly class HookCall
     /**
      * Whether the reported value is a whole or a decimal number.
      *
+     * @param  mixed  $reported
+     *
      * @phpstan-assert-if-false !=int $reported
      *
      * @return bool
@@ -205,6 +210,9 @@ final readonly class HookCall
 
     /**
      * Whether the token count or the window is no whole number, or the window is not above zero.
+     *
+     * @param  mixed  $tokens
+     * @param  mixed  $window
      *
      * @phpstan-assert-if-false =int $tokens
      * @phpstan-assert-if-false =int $window
@@ -219,6 +227,7 @@ final readonly class HookCall
     /**
      * The blocks of a tool's answer; none for an answer that is not a list of blocks.
      *
+     * @param  mixed  $response
      * @return array<int|string, mixed>
      */
     private static function blocksOf(mixed $response): array

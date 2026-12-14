@@ -56,6 +56,7 @@ final readonly class IdentifierScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isNamed(Node $node): bool
@@ -64,6 +65,7 @@ final readonly class IdentifierScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return string
      */
     private static function nameOf(Node $node): string

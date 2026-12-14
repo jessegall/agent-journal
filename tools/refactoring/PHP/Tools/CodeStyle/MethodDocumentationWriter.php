@@ -95,6 +95,7 @@ final class MethodDocumentationWriter extends RefactorTool
     /**
      * The tags of the comment, each with its text.
      *
+     * @param  string  $comment
      * @return list<string>
      */
     private static function tagsOf(string $comment): array
@@ -108,6 +109,7 @@ final class MethodDocumentationWriter extends RefactorTool
      * The lines of the file, with none in place of each line of the class's doc blocks.
      *
      * @param  array<int, string|null>  $lines
+     * @param  ClassLike  $class
      * @return array<int, string|null>
      */
     private static function withoutBlocks(array $lines, ClassLike $class): array
@@ -127,6 +129,8 @@ final class MethodDocumentationWriter extends RefactorTool
      * The lines of the file, with a doc block above each method of the class that has none.
      *
      * @param  array<int, string|null>  $lines
+     * @param  TreeFile  $file
+     * @param  ClassLike  $class
      * @return array<int, string|null>
      */
     private static function withBlocks(array $lines, TreeFile $file, ClassLike $class): array

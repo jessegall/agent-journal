@@ -48,6 +48,8 @@ final class PrepareProjectCheckout extends StorageJob
     /**
      * Clones the source into the volume of a separate copy; a checkout of the project folder needs nothing here.
      *
+     * @param  Project  $project
+     * @param  StorageOperation  $operation
      * @return Option<VolumeInspectionData>
      */
     private function makeCopy(Project $project, StorageOperation $operation): Option
@@ -68,6 +70,8 @@ final class PrepareProjectCheckout extends StorageJob
     /**
      * Reads where the checkout starts and confirms it; a separate copy also gives the facts of its volume.
      *
+     * @param  Project  $project
+     * @param  StorageOperation  $operation
      * @return Option<VolumeInspectionData>
      */
     private function confirmCheckout(Project $project, StorageOperation $operation): Option

@@ -52,6 +52,7 @@ final class StatementSpacer extends RefactorTool
     /**
      * The code with a blank line after each of the line numbers.
      *
+     * @param  string  $code
      * @param  list<int>  $lineNumbers
      * @return string
      */

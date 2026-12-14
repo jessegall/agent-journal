@@ -52,6 +52,7 @@ final readonly class InboxesApi implements DomainApi
     /**
      * The inbox with the id, or none.
      *
+     * @param  string  $id
      * @return Option<Inbox>
      */
     public function find(string $id): Option
@@ -78,6 +79,7 @@ final readonly class InboxesApi implements DomainApi
     /**
      * The inboxes the actor is a member of.
      *
+     * @param  Actor  $actor
      * @return Collection<int, Inbox>
      */
     public function forActor(Actor $actor): Collection
@@ -89,6 +91,7 @@ final readonly class InboxesApi implements DomainApi
      * The newest of these inboxes the actor is a member of, if there is one.
      *
      * @param  list<string>  $ids
+     * @param  Actor  $member
      * @return Option<Inbox>
      */
     public function newestOf(array $ids, Actor $member): Option
@@ -99,6 +102,9 @@ final readonly class InboxesApi implements DomainApi
     /**
      * One page of the inboxes the member is in whose label holds the words, newest first, each with its unread count.
      *
+     * @param  Actor  $member
+     * @param  int  $size
+     * @param  string  $words
      * @return LengthAwarePaginator<int, Inbox>
      */
     public function paginator(Actor $member, int $size, string $words): LengthAwarePaginator
@@ -115,6 +121,8 @@ final readonly class InboxesApi implements DomainApi
      * The actor's newest inboxes it has not hidden, at most the limit, each with its members and how many of its
      * messages the actor has not read.
      *
+     * @param  Actor  $actor
+     * @param  int  $limit
      * @return Collection<int, Inbox>
      */
     public function newestShownWithUnreadCounts(Actor $actor, int $limit): Collection
@@ -140,6 +148,10 @@ final readonly class InboxesApi implements DomainApi
      * One page of the files given in the member's inboxes whose name holds the words and that the filter shows, newest
      * first.
      *
+     * @param  Actor  $member
+     * @param  int  $size
+     * @param  string  $words
+     * @param  ListFilter  $filter
      * @return LengthAwarePaginator<int, Upload>
      */
     public function uploadPaginator(Actor $member, int $size, string $words, ListFilter $filter): LengthAwarePaginator
@@ -156,7 +168,10 @@ final readonly class InboxesApi implements DomainApi
      * The last messages of the inbox the reader wrote or has read, the oldest first: those after the time, or of the whole
      * inbox without one.
      *
+     * @param  string  $inboxId
+     * @param  Actor  $reader
      * @param  Option<CarbonInterface>  $since
+     * @param  int  $limit
      * @return Collection<int, Message>
      */
     public function lastReadMessages(string $inboxId, Actor $reader, Option $since, int $limit): Collection
@@ -170,6 +185,7 @@ final readonly class InboxesApi implements DomainApi
      * The folders of the uploads volume a member's files lie in: the shared folder, then the folder of each of its
      * inboxes that holds a file.
      *
+     * @param  Actor  $member
      * @return list<string>
      */
     public function uploadFoldersOf(Actor $member): array
@@ -187,6 +203,8 @@ final readonly class InboxesApi implements DomainApi
     /**
      * The ids of the inbox's messages another actor wrote that the actor has not read, oldest first.
      *
+     * @param  string  $inboxId
+     * @param  Actor  $actor
      * @return list<string>
      */
     public function unreadMessageIdsOf(string $inboxId, Actor $actor): array
@@ -199,6 +217,7 @@ final readonly class InboxesApi implements DomainApi
     /**
      * The ids of the actors in the inbox.
      *
+     * @param  string  $inboxId
      * @return list<string>
      */
     public function memberIdsOf(string $inboxId): array
@@ -221,6 +240,8 @@ final readonly class InboxesApi implements DomainApi
     /**
      * The inbox when the viewer is shown it; none for one the viewer is not in, has hidden, or that is gone.
      *
+     * @param  Actor  $viewer
+     * @param  string  $inboxId
      * @return Option<Inbox>
      */
     public function shownInboxOf(Actor $viewer, string $inboxId): Option
@@ -231,6 +252,8 @@ final readonly class InboxesApi implements DomainApi
     /**
      * One upload by its id, read through an inbox the viewer is shown; none for an upload elsewhere or gone.
      *
+     * @param  Actor  $viewer
+     * @param  string  $uploadId
      * @return Option<Upload>
      */
     public function shownUploadOf(Actor $viewer, string $uploadId): Option
@@ -243,6 +266,8 @@ final readonly class InboxesApi implements DomainApi
     /**
      * One message by its id, read through an inbox the viewer is shown; none for a message elsewhere or gone.
      *
+     * @param  Actor  $viewer
+     * @param  string  $messageId
      * @return Option<Message>
      */
     public function shownMessageOf(Actor $viewer, string $messageId): Option
@@ -269,6 +294,7 @@ final readonly class InboxesApi implements DomainApi
     /**
      * Creates an inbox with the actor and the given members.
      *
+     * @param  CreateInboxData  $data
      * @param  list<Actor>  $members
      * @return InboxResource
      */

@@ -14,6 +14,8 @@ use PhpOption\Option;
 final readonly class ShellCall
 {
     /**
+     * @param  string  $toolCallId
+     * @param  string  $command
      * @param  Option<string>  $output
      */
     public function __construct(public string $toolCallId, public string $command, public Option $output) {}

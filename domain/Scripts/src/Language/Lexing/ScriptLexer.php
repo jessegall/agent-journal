@@ -40,6 +40,7 @@ final readonly class ScriptLexer
     /**
      * The tokens of a script in the order they were written.
      *
+     * @param  ScriptSource  $source
      * @return list<ScriptToken>
      */
     public function lex(ScriptSource $source): array

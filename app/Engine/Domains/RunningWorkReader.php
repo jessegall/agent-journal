@@ -55,6 +55,7 @@ final readonly class RunningWorkReader
     /**
      * The domain's sources of running work.
      *
+     * @param  RunningWorkSourceProvider  $domain
      * @return list<class-string<RunningWorkSource>>
      */
     private static function sourcesOf(RunningWorkSourceProvider $domain): array

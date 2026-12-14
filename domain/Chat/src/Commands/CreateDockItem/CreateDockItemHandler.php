@@ -36,6 +36,9 @@ final readonly class CreateDockItemHandler extends CommandHandler
      * The closed card shown again, or a new card when the record was never docked in the chat.
      *
      * @param  Option<DockItem>  $existing
+     * @param  Inbox  $inbox
+     * @param  Actor  $actor
+     * @param  CreateDockItemData  $data
      * @param  array<int, DockItem>  $openItems
      * @return DockItem
      */

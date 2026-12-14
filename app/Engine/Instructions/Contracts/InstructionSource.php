@@ -15,6 +15,7 @@ interface InstructionSource
     /**
      * The pieces of instructions the actor gets from this source.
      *
+     * @param  Actor  $actor
      * @return list<Instruction>
      */
     public function instructionsFor(Actor $actor): array;

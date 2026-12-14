@@ -19,6 +19,7 @@ final class ShownFileHeaderBuilder
     /**
      * The headers of a shown file of the mime type: its type, no guessing of another, and the image policy for an image.
      *
+     * @param  string  $mimeType
      * @return array<string, string>
      */
     public static function of(string $mimeType): array

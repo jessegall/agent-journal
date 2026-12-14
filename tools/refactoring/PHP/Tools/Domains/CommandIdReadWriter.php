@@ -47,6 +47,7 @@ final class CommandIdReadWriter extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function readIdsFromCommands(CodebaseTree $tree): void
@@ -74,6 +75,8 @@ final class CommandIdReadWriter extends RefactorTool
     /**
      * Rewrites one handler's id reads, by the property each handle() parameter is bound from.
      *
+     * @param  Class_  $class
+     * @param  string  $command
      * @param  array<string, string>  $properties  the command property, by the handle() parameter it binds
      * @return bool
      */
@@ -170,6 +173,8 @@ final class CommandIdReadWriter extends RefactorTool
     /**
      * Every read of the variable in the method.
      *
+     * @param  ClassMethod  $method
+     * @param  string  $name
      * @return list<Variable>
      */
     private static function usesOf(ClassMethod $method, string $name): array

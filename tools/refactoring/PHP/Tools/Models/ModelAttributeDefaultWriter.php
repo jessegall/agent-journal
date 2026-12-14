@@ -53,6 +53,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function moveDefaults(CodebaseTree $tree): void
@@ -83,6 +84,8 @@ final class ModelAttributeDefaultWriter extends RefactorTool
      * The text edits of one model, by their start: each default's line taken out of create(), and the $attributes
      * property put before the class's first method.
      *
+     * @param  Class_  $class
+     * @param  string  $code
      * @return array<int, array{int, string}>
      */
     private function editsOf(Class_ $class, string $code): array
@@ -139,6 +142,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
      * The assignments of a fixed value to a column of the new row in the model's static create(); none for a class that
      * is no model or has no such method.
      *
+     * @param  Class_  $class
      * @return list<Expression>
      */
     public static function fixedDefaultsOf(Class_ $class): array
@@ -187,6 +191,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
     /**
      * The columns the model's $attributes names already.
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function declaredColumnsOf(Class_ $class): array
@@ -206,6 +211,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
      * Each fixed default with its column and its value's text.
      *
      * @param  list<Expression>  $statements
+     * @param  string  $code
      * @return list<array{Expression, string, string}>
      */
     private function defaultsIn(array $statements, string $code): array
@@ -251,6 +257,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
     }
 
     /**
+     * @param  Node  $value
      * @return bool
      */
     private static function isConstant(Node $value): bool
@@ -316,6 +323,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
     }
 
     /**
+     * @param  Class_  $class
      * @return bool
      */
     private static function isModel(Class_ $class): bool

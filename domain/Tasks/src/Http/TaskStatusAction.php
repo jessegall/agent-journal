@@ -29,6 +29,7 @@ enum TaskStatusAction: string implements RecordAction
     /**
      * The actions a task in this status offers, the leading one first.
      *
+     * @param  TaskStatus  $status
      * @return list<self>
      */
     public static function offeredFor(TaskStatus $status): array

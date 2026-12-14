@@ -96,6 +96,7 @@ final class TrailingNullEdit
     }
 
     /**
+     * @param  ReflectedParameter  $parameter
      * @return bool
      */
     private static function defaultsToNull(ReflectedParameter $parameter): bool
@@ -104,6 +105,7 @@ final class TrailingNullEdit
     }
 
     /**
+     * @param  string  $file
      * @return bool
      */
     private static function isProjectCode(string $file): bool

@@ -55,6 +55,7 @@ final readonly class RedirectReader implements TokenReader
     /**
      * The redirect written at the cursor, its descriptor digits skipped, or none.
      *
+     * @param  LexingCursor  $cursor
      * @return Option<RedirectType>
      */
     private function redirectAt(LexingCursor $cursor): Option
@@ -68,6 +69,7 @@ final readonly class RedirectReader implements TokenReader
     /**
      * The redirect written at the cursor, with no descriptor before it.
      *
+     * @param  LexingCursor  $cursor
      * @return Option<RedirectType>
      */
     private function typeAt(LexingCursor $cursor): Option
@@ -80,6 +82,7 @@ final readonly class RedirectReader implements TokenReader
     /**
      * The longest redirect operator the text starts with.
      *
+     * @param  string  $text
      * @return Option<RedirectType>
      */
     private function typeStarting(string $text): Option
@@ -96,6 +99,7 @@ final readonly class RedirectReader implements TokenReader
     /**
      * The descriptor number written at the cursor, or none.
      *
+     * @param  LexingCursor  $cursor
      * @return Option<int>
      */
     private function descriptorAt(LexingCursor $cursor): Option

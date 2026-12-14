@@ -94,6 +94,7 @@ final class ModelResourceRule
     /**
      * Whether the class extends DomainModel, directly or through classes the scan read.
      *
+     * @param  string  $class
      * @param  array<string, string>  $parents
      * @return bool
      */

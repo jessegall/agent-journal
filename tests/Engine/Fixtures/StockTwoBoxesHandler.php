@@ -12,6 +12,7 @@ use Generator;
 final readonly class StockTwoBoxesHandler extends CommandHandler
 {
     /**
+     * @param  StockTwoBoxesCommand  $command
      * @return Generator<int, StockBoxCommand, mixed, Box>
      */
     public function handle(StockTwoBoxesCommand $command): Generator

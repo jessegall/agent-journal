@@ -18,6 +18,7 @@ final readonly class StartAgentWaitCommand extends Command implements Authentica
     use HasAuthenticatedActor;
 
     /**
+     * @param  StartAgentWaitData  $data
      * @param  Option<string>  $inboxId  the inbox the agent works in and goes on in after the command; none outside one
      */
     public function __construct(

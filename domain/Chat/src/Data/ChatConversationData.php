@@ -27,10 +27,17 @@ final class ChatConversationData extends JournalData
     use ChatConversationDataBuilder;
 
     /**
+     * @param  string  $key
+     * @param  string  $title
      * @param  Option<string>  $firstUnreadKey  the first message the viewer has not read; none when all are read
      * @param  list<ChildPageTabData>  $panels
      * @param  list<string>  $reactions  the emoji a message can be given
      * @param  list<MenuItemData>  $messageControls  the toolbar of every message, as its menu names it
+     * @param  string  $emptyText
+     * @param  string  $composerPlaceholder
+     * @param  string  $sendLabel
+     * @param  string  $markWhenLabel
+     * @param  string  $markSegmentsLabel
      */
     public function __construct(
         #[Ulid]

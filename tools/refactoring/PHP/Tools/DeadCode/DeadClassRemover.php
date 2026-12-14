@@ -39,6 +39,7 @@ final class DeadClassRemover extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function deleteDeadClasses(CodebaseTree $tree): void

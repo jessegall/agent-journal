@@ -118,6 +118,9 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  CodebaseTree  $tree
+     * @param  TreeFile  $file
+     * @param  string  $tester
      * @return void
      */
     private function pickTest(CodebaseTree $tree, TreeFile $file, string $tester): void
@@ -183,6 +186,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  ClassMethod  $method
      * @return bool
      */
     private static function isTest(ClassMethod $method): bool
@@ -225,6 +229,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     /**
      * The files of the rule folders that mention one of the words, each kept by the tree once a step changed it.
      *
+     * @param  CodebaseTree  $tree
      * @param  list<string>  $words
      * @return Generator<int, TreeFile>
      */
@@ -261,6 +266,8 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  CodebaseTree  $tree
+     * @param  TreeFile  $file
      * @return void
      */
     private function layOut(CodebaseTree $tree, TreeFile $file): void
@@ -441,6 +448,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     // ----------[ The test that moves ]----------
 
     /**
+     * @param  TreeFile  $file
      * @return Class_
      */
     private static function classIn(TreeFile $file): Class_
@@ -487,6 +495,8 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  string  $validator
+     * @param  string  $stem
      * @return bool
      */
     private function isNamedAs(string $validator, string $stem): bool
@@ -554,6 +564,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  Node  $node
      * @param  list<string>  $methods
      * @param  list<string>  $properties
      */
@@ -595,6 +606,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  string  $method
      * @param  list<string>  $methods
      * @return bool
      */
@@ -705,6 +717,8 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  string  $text
+     * @param  int  $spaces
      * @return string
      */
     private static function indented(string $text, int $spaces): string
@@ -740,7 +754,9 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
      * The code split around the class body with the members cut out of it and the dividers gone: the code before the
      * body's first member, the body, and the closing brace with what follows.
      *
+     * @param  string  $code
      * @param  list<ClassMethod>  $members
+     * @param  Class_  $class
      * @param  list<string>  $dividers
      * @return array{before: string, body: string, after: string}
      */
@@ -772,6 +788,9 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     /**
      * The imports the moved test needs in the validator's file: each the members use and the file lacks.
      *
+     * @param  TreeFile  $validator
+     * @param  TreeFile  $test
+     * @param  string  $validatorName
      * @return list<string> import lines
      */
     private function importsFor(TreeFile $validator, TreeFile $test, string $validatorName): array
@@ -806,6 +825,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  TreeFile  $test
      * @return string
      */
     private static function membersText(TreeFile $test): string
@@ -844,6 +864,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  string  $character
      * @return bool
      */
     private static function isNameSegment(string $character): bool
@@ -854,6 +875,7 @@ abstract class TestSectionWriter extends RefactorTool implements FailureSkipper
     /**
      * The code before the class body with the imports added after its last import.
      *
+     * @param  string  $before
      * @param  list<string>  $imports
      * @return string
      */

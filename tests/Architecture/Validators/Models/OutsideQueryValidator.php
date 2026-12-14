@@ -313,6 +313,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
     /**
      * The scopes the model's parents declare, up the chain of the models the facts hold.
      *
+     * @param  string  $model
      * @param  array<string, string>  $parents
      * @param  array<string, list<string>>  $scopes
      * @return list<string>
@@ -332,6 +333,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
      * The chain that ends in the call, as data: its line, its writer, the model its query() names, its first call's
      * name and the names of its calls, a dynamic one as null.
      *
+     * @param  MethodCall  $last
      * @return Chain
      */
     private static function chainOf(MethodCall $last): array
@@ -456,6 +458,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
     /**
      * Whether a name is a scope of any model, as a relation's chain may call its related model's scopes.
      *
+     * @param  string  $name
      * @param  array<string, list<string>>  $scopes
      * @return bool
      */
@@ -465,6 +468,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
     }
 
     /**
+     * @param  string|null  $writer
      * @param  array<string, list<string>>  $modelTraits
      * @return bool
      */
@@ -474,6 +478,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
     }
 
     /**
+     * @param  Class_|Trait_  $class
      * @return list<string>
      */
     private static function traitsOf(Class_|Trait_ $class): array
@@ -776,6 +781,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
             }
 
             /**
+             * @param  string  ...$paths
              * @return string
              */
             private function validateOutput(string ...$paths): string

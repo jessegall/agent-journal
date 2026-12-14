@@ -78,6 +78,7 @@ final readonly class ComparedValueScan extends CodeValidator
     /**
      * The operands the node compares against.
      *
+     * @param  Node  $node
      * @return list<Node>
      */
     private static function comparedIn(Node $node): array
@@ -97,6 +98,7 @@ final readonly class ComparedValueScan extends CodeValidator
     }
 
     /**
+     * @param  FuncCall  $call
      * @return list<Node>
      */
     private static function listedIn(FuncCall $call): array
@@ -111,6 +113,7 @@ final readonly class ComparedValueScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $operand
      * @return string|null
      */
     private static function valueOf(Node $operand): string|null
@@ -258,6 +261,7 @@ final readonly class ComparedValueScan extends CodeValidator
             /**
              * The KEY and PROVIDER words a class of a driver's folder declares, and the key a driver states.
              *
+             * @param  string  $file
              * @return list<string>
              */
             private function identitiesOf(string $file): array

@@ -24,7 +24,9 @@ final class CallArgumentReorderer extends RefactorTool implements ArgumentReceiv
     // ----------[ Steps ]----------
 
     /**
+     * @param  string  $method
      * @param  list<int>  $order  the old position of the argument that takes each new position
+     * @param  string  $newName
      */
     public function __construct(
         private readonly string $method,
@@ -64,6 +66,7 @@ final class CallArgumentReorderer extends RefactorTool implements ArgumentReceiv
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function reorder(CodebaseTree $tree): void

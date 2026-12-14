@@ -57,6 +57,7 @@ final readonly class ContainerTagScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isTagCall(Node $node): bool
@@ -67,6 +68,7 @@ final readonly class ContainerTagScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $call
      * @return array{line: int, use: string, tag: string}
      */
     private static function resultOf(Node $call): array
@@ -85,6 +87,7 @@ final readonly class ContainerTagScan extends CodeValidator
     }
 
     /**
+     * @param  mixed  $argument
      * @return string
      */
     private static function tagOf(mixed $argument): string

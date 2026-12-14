@@ -80,6 +80,7 @@ final readonly class HandBuiltRequestScan extends CodeValidator
     /**
      * The function calls of the function's body.
      *
+     * @param  Node\FunctionLike  $function
      * @return array<FuncCall>
      */
     private static function functionCallsIn(Node\FunctionLike $function): array
@@ -88,6 +89,7 @@ final readonly class HandBuiltRequestScan extends CodeValidator
     }
 
     /**
+     * @param  FuncCall  $call
      * @param  list<string>  $names
      * @return bool
      */
@@ -97,6 +99,7 @@ final readonly class HandBuiltRequestScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function holdsRequestLine(Node $node): bool

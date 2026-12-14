@@ -24,6 +24,7 @@ final class LocalArgumentNamer
     /**
      * Each local to rename in the method: its name, the name it takes, and the line it is assigned on.
      *
+     * @param  ClassMethod  $method
      * @param  Closure(string): (list<string>|null)  $parametersOf  the constructor's parameter names of a class, null
      *                                                              when they cannot be read
      * @return list<array{string, string, int}>
@@ -80,6 +81,8 @@ final class LocalArgumentNamer
      * that set it apart from them, then the parameter's name ($loginPath and $sessionsPath filling $source become
      * $loginSource and $sessionsSource).
      *
+     * @param  string  $local
+     * @param  string  $parameter
      * @param  list<string>  $group  every local filling a parameter of that name
      * @return string
      */
@@ -101,6 +104,7 @@ final class LocalArgumentNamer
     /**
      * The words of a camel-case name, each starting where a capital letter starts one.
      *
+     * @param  string  $name
      * @return list<string>
      */
     private static function wordsOf(string $name): array
@@ -121,6 +125,7 @@ final class LocalArgumentNamer
     /**
      * The locals the method assigns exactly once, by name, with the line of that assignment; its parameters left out.
      *
+     * @param  ClassMethod  $method
      * @return array<string, int>
      */
     private static function singleAssignmentsIn(ClassMethod $method): array
@@ -147,6 +152,7 @@ final class LocalArgumentNamer
     /**
      * Every variable name the method holds, its parameters included.
      *
+     * @param  ClassMethod  $method
      * @return array<string, true>
      */
     private static function variableNamesIn(ClassMethod $method): array

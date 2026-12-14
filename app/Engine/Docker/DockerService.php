@@ -228,6 +228,7 @@ final readonly class DockerService implements Contracts\DockerService
     }
 
     /**
+     * @param  string  $execId
      * @return ExecOutput
      *
      * @throws ExecStreamFailed
@@ -287,6 +288,7 @@ final readonly class DockerService implements Contracts\DockerService
      * Compares the mounts Docker made with the ones requested before the container starts. A missing or unexpected
      * mount removes the container, so a command never runs with a folder it was not given or without one it was.
      *
+     * @param  Container  $container
      * @param  list<Mount>  $requested
      *
      * @throws MountsRefused

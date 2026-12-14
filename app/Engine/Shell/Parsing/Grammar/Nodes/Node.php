@@ -16,6 +16,7 @@ interface Node
     /**
      * The segments under this node in order, its last one joined to what follows by the join given.
      *
+     * @param  Join  $after
      * @return list<CommandSegment>
      */
     public function segments(Join $after): array;

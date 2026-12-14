@@ -82,6 +82,7 @@ final class SkillReader extends ChildModel
      * Limits the query to the reads of the actor.
      *
      * @param  Builder<self>  $query
+     * @param  Actor  $actor
      */
     #[Scope]
     protected function ofActor(Builder $query, Actor $actor): void

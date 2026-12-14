@@ -418,6 +418,7 @@ final class ScanCache
      * @param  array<string, array<string, list<mixed>|null>>  $cached
      * @param  list<string>  $identities
      * @param  list<int>  $indexes
+     * @param  string  $checkoutPath
      * @return bool
      */
     private static function isMissingIn(array $cached, array $identities, array $indexes, string $checkoutPath): bool
@@ -437,6 +438,8 @@ final class ScanCache
      * @param  list<array<string, list<mixed>>>  $byScan
      * @param  list<string>  $identities
      * @param  list<int>  $indexes
+     * @param  string  $path
+     * @param  string  $checkoutPath
      * @param  array<string, array<string, list<mixed>|null>>  $cached
      *
      * @param-out list<array<string, list<mixed>>> $byScan
@@ -465,6 +468,9 @@ final class ScanCache
      * @param  list<FileScan<mixed>>  $scans
      * @param  list<string>  $identities
      * @param  list<int>  $indexes
+     * @param  string  $path
+     * @param  string  $code
+     * @param  string  $checkoutPath
      * @param  array<string, array<string, string>>  $fingerprints
      * @param  array<string, array<string, list<mixed>|null>>  $cached
      *
@@ -567,6 +573,8 @@ final class ScanCache
      * file a dependent scan reads with it.
      *
      * @param  FileScan<mixed>  $scan
+     * @param  string  $path
+     * @param  string  $code
      * @return string
      */
     private static function fingerprintOf(FileScan $scan, string $path, string $code): string

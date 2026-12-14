@@ -30,6 +30,8 @@ final readonly class DriverRunHookLog implements HookLog
     /**
      * The hook calls the run recorded after the one with the number.
      *
+     * @param  DriverRun  $run
+     * @param  int  $number
      * @return list<DriverRunHookCallResource>
      */
     private static function callsOf(DriverRun $run, int $number): array

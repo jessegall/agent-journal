@@ -286,6 +286,7 @@ final readonly class EventGroupValidator extends CodeValidator
 
     /**
      * @param  array<string, list<array{type: string, class: class-string, folder: string}>>  $facts
+     * @param  string  $type
      * @return list<class-string>
      */
     private function classesOf(array $facts, string $type): array
@@ -306,6 +307,7 @@ final readonly class EventGroupValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $group
      * @param  list<class-string>  $events
      * @return bool
      */
@@ -318,6 +320,7 @@ final readonly class EventGroupValidator extends CodeValidator
      * Whether the event implements the group.
      *
      * @param  class-string  $event
+     * @param  string  $group
      * @return bool
      */
     private static function joins(string $event, string $group): bool
@@ -375,6 +378,7 @@ final readonly class EventGroupValidator extends CodeValidator
     }
 
     /**
+     * @param  ReflectedProperty  $property
      * @return string
      */
     private static function describe(ReflectedProperty $property): string
@@ -385,6 +389,7 @@ final readonly class EventGroupValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $namespace
      * @return bool
      */
     private static function isEventsNamespace(string $namespace): bool
@@ -408,6 +413,7 @@ final readonly class EventGroupValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $path
      * @return bool
      */
     private static function isContract(string $path): bool

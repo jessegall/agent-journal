@@ -84,6 +84,8 @@ final readonly class RawNavigationScan extends CodeValidator
     }
 
     /**
+     * @param  string  $pattern
+     * @param  string  $source
      * @return list<int>
      */
     private function linesInMatches(string $pattern, string $source): array
@@ -102,6 +104,8 @@ final readonly class RawNavigationScan extends CodeValidator
     }
 
     /**
+     * @param  string  $code
+     * @param  int  $firstLine
      * @return list<int>
      */
     private function linesIn(string $code, int $firstLine): array
@@ -188,6 +192,7 @@ final readonly class RawNavigationScan extends CodeValidator
             }
 
             /**
+             * @param  string  $path
              * @return bool
              */
             private function isApplicationSource(string $path): bool

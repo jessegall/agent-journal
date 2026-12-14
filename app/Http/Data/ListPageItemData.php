@@ -18,6 +18,14 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 class ListPageItemData extends JournalData implements Contextual
 {
     /**
+     * @param  string  $key
+     * @param  string  $label
+     * @param  string|null  $line
+     * @param  string  $href
+     * @param  Icon  $icon
+     * @param  string|null  $mark
+     * @param  string|null  $markLabel
+     * @param  string|null  $contextMenu
      * @param  list<PageActionData>  $actions
      */
     public function __construct(

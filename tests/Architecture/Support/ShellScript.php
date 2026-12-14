@@ -46,6 +46,7 @@ final class ShellScript
     private const string MAIN_CALL = 'main "$@"';
 
     /**
+     * @param  string  $path
      * @param  list<string>  $lines
      */
     private function __construct(public readonly string $path, private readonly array $lines) {}
@@ -221,6 +222,7 @@ final class ShellScript
     }
 
     /**
+     * @param  string  $command
      * @return bool
      */
     private static function pipesGitIntoQuietGrep(string $command): bool
@@ -233,6 +235,7 @@ final class ShellScript
     }
 
     /**
+     * @param  string  $command
      * @return bool
      */
     private static function substitutesJson(string $command): bool
@@ -338,6 +341,7 @@ PATTERN;
     /**
      * The variables a line sets: by assignment, as a loop's variable, or as what read fills.
      *
+     * @param  string  $line
      * @return list<string>
      */
     private static function assignedIn(string $line): array
@@ -369,6 +373,7 @@ PATTERN;
     }
 
     /**
+     * @param  string  $line
      * @return string
      */
     private static function withoutQuotes(string $line): string
@@ -400,6 +405,8 @@ PATTERN;
     }
 
     /**
+     * @param  string  $path
+     * @param  string  $code
      * @return self
      */
     private static function fromCode(string $path, string $code): self
@@ -416,6 +423,7 @@ PATTERN;
     }
 
     /**
+     * @param  string  $path
      * @return list<string>
      */
     private static function filesUnder(string $path): array

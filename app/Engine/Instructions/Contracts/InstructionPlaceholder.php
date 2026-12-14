@@ -25,6 +25,7 @@ interface InstructionPlaceholder
     /**
      * The value for the actor; none when the actor has none, which leaves the line out.
      *
+     * @param  Actor  $actor
      * @return Option<string>
      */
     public function valueFor(Actor $actor): Option;

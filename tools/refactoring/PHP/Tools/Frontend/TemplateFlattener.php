@@ -91,6 +91,7 @@ final class TemplateFlattener extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function flattenTemplates(CodebaseTree $tree): void
@@ -112,6 +113,8 @@ final class TemplateFlattener extends RefactorTool implements ArgumentReceiver
     /**
      * A component for each piece of the file that has to move, the pieces apart from each other.
      *
+     * @param  VueFile  $file
+     * @param  ScriptTypeReader  $types
      * @param  list<string>  $taken  the names components have already
      * @return list<PieceComponent>
      */
@@ -149,7 +152,10 @@ final class TemplateFlattener extends RefactorTool implements ArgumentReceiver
     /**
      * The component that takes the markup out: that of the piece the list names, else of the one that needs the least.
      *
+     * @param  VueFile  $file
+     * @param  DeepMarkup  $markup
      * @param  list<DeepMarkup>  $deep  all that stands too deep in the file
+     * @param  ScriptTypeReader  $types
      * @param  list<string>  $taken
      * @return PieceComponent
      *
@@ -193,6 +199,8 @@ final class TemplateFlattener extends RefactorTool implements ArgumentReceiver
     /**
      * Each piece around the markup that is flat enough itself: an element, or all that stands in one, the largest first.
      *
+     * @param  VueFile  $file
+     * @param  DeepMarkup  $markup
      * @return list<TemplatePiece>
      */
     private static function piecesAround(VueFile $file, DeepMarkup $markup): array
@@ -234,6 +242,8 @@ final class TemplateFlattener extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  PieceDraft  $draft
+     * @param  ScriptTypeReader  $types
      * @param  list<string>  $taken
      * @return PieceComponent
      *
@@ -261,6 +271,7 @@ final class TemplateFlattener extends RefactorTool implements ArgumentReceiver
     /**
      * A name from the mark of the piece, or from the slot it fills.
      *
+     * @param  TemplatePiece  $piece
      * @return string
      *
      * @throws MarkupLeft
@@ -301,7 +312,9 @@ final class TemplateFlattener extends RefactorTool implements ArgumentReceiver
     /**
      * Writes the components, and the file that now uses them.
      *
+     * @param  VueFile  $file
      * @param  list<PieceComponent>  $components
+     * @param  VueTree  $files
      */
     private function write(VueFile $file, array $components, VueTree $files): void
     {

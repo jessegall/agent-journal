@@ -99,6 +99,7 @@ final readonly class FirstWrappedInOptionValidator extends CodeValidator
     /**
      * The Option::fromValue calls of the class that wrap a model query's first(), directly or through a local.
      *
+     * @param  Class_  $class
      * @return list<StaticCall>
      */
     public static function wrapsIn(Class_ $class): array

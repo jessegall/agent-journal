@@ -117,6 +117,7 @@ final class RecordedDocker
     /**
      * Runs the shell script with this world's PATH, a home folder of its own and the given environment.
      *
+     * @param  string  $script
      * @param  array<string, string>  $environment
      * @return ShellRun
      */
@@ -156,6 +157,7 @@ final class RecordedDocker
     /**
      * The lines of a file the fake docker writes, without blank ones; none when it wrote no such file.
      *
+     * @param  string  $file
      * @return list<string>
      */
     private function linesOf(string $file): array

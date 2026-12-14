@@ -286,6 +286,7 @@ final readonly class AffectedTestPicker
      * The test files among the files one step reached, the file naming more of the step's classes first, then by path.
      *
      * @param  list<string>  $paths
+     * @param  int  $step
      * @param  list<string>  $classes  the classes whose users this step reached
      * @param  array<string, TestFile>  $tests
      * @return list<RankedTest>

@@ -34,7 +34,8 @@
   constants, attribute order, standalone attributes, ternary returns, model sections, blank lines between statements, and
   array lines. No php-cs-fixer.
 - A doc comment that carries tags (`@param`, `@template`, `@phpstan-assert`) also states its `@return`
-  (`ReturnTagValidator`, `php tools/refactor return-tags --apply`). Pint keeps a `@return` that repeats the native type.
+  (`ReturnTagValidator`, `php tools/refactor return-tags --apply`), and names every parameter of its method with an
+  `@param` line, in the parameters' order (`ParameterTagValidator`, `php tools/refactor parameter-tags --apply`). Pint keeps a `@return` that repeats the native type.
 - Model docs are generated: `composer models:docs` writes each model's doc block from scratch (ide-helper with `--reset`
   and the hooks in `tools/model-docs`) and the scopes stub file (`php tools/refactor scope-stubs --apply`). State a column type the generator cannot know with an
   `@column <name> <type>` line in the model's `casts()` doc comment, and declare a count a scope selects as an integer

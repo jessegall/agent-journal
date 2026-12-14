@@ -20,6 +20,9 @@ final readonly class CreateAgentHandler extends CommandHandler
     /**
      * Creates the agent for the actor with the next number, and gives the actor its name.
      *
+     * @param  Actor  $participant
+     * @param  Account  $account
+     * @param  CreateAgentData  $data
      * @return Generator<int, BusMessage, mixed, Agent>
      */
     public function handle(Actor $participant, Account $account, CreateAgentData $data): Generator

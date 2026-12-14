@@ -19,6 +19,7 @@ trait InboxMessagesAwaitingReadersApi
     /**
      * The records of messagesAwaitingReaders(), in its order.
      *
+     * @param  Actor  $viewer
      * @param  list<string>  $ids
      * @return Collection<int, Message>
      */
@@ -30,6 +31,7 @@ trait InboxMessagesAwaitingReadersApi
     /**
      * The first record of messagesAwaitingReaders(); none when it holds none.
      *
+     * @param  Actor  $viewer
      * @param  list<string>  $ids
      * @return Option<Message>
      */
@@ -41,6 +43,7 @@ trait InboxMessagesAwaitingReadersApi
     /**
      * The ids of the records of messagesAwaitingReaders(), in its order.
      *
+     * @param  Actor  $viewer
      * @param  list<string>  $ids
      * @return list<string>
      */
@@ -52,6 +55,7 @@ trait InboxMessagesAwaitingReadersApi
     /**
      * Whether messagesAwaitingReaders() holds any record.
      *
+     * @param  Actor  $viewer
      * @param  list<string>  $ids
      * @return bool
      */
@@ -63,6 +67,7 @@ trait InboxMessagesAwaitingReadersApi
     /**
      * How many records messagesAwaitingReaders() holds.
      *
+     * @param  Actor  $viewer
      * @param  list<string>  $ids
      * @return int
      */

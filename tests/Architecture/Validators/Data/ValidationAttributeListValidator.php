@@ -123,6 +123,7 @@ final readonly class ValidationAttributeListValidator extends CodeValidator
     /**
      * The properties and the promoted parameters of the class that carry attributes.
      *
+     * @param  Class_  $class
      * @return list<Property|Param>
      */
     private static function holdersOf(Class_ $class): array
@@ -144,6 +145,7 @@ final readonly class ValidationAttributeListValidator extends CodeValidator
     /**
      * The constructor's parameters that are properties too.
      *
+     * @param  Class_  $class
      * @return list<Param>
      */
     private static function promotedParametersOf(Class_ $class): array
@@ -157,6 +159,7 @@ final readonly class ValidationAttributeListValidator extends CodeValidator
      * The lists the holder should have: all the validation attributes in one list where the first of them stands, and every
      * other attribute out of it, in the list it stood in.
      *
+     * @param  Property|Param  $holder
      * @return list<AttributeGroup>
      */
     private static function groupsFor(Property|Param $holder): array

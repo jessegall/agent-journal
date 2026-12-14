@@ -153,6 +153,7 @@ final class FallbackClassifierTest extends EngineTestCase
     /**
      * Stores a labelled shape, as the seeder or a learned answer would.
      *
+     * @param  string  $shape
      * @param  list<Action>  $actions
      */
     private function storeShape(string $shape, array $actions): void

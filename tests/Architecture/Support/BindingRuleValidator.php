@@ -90,6 +90,7 @@ final readonly class BindingRuleValidator
     }
 
     /**
+     * @param  BindingDefinition  $definition
      * @return list<Violation>
      */
     private function violationsOf(BindingDefinition $definition): array
@@ -150,6 +151,7 @@ final readonly class BindingRuleValidator
     /**
      * The per-request services a singleton reaches through its constructor, following #[Bind] targets.
      *
+     * @param  BindingDefinition  $singleton
      * @param  list<BindingDefinition>  $definitions
      * @return list<Violation>
      */
@@ -185,6 +187,7 @@ final readonly class BindingRuleValidator
     }
 
     /**
+     * @param  string  $class
      * @param  list<string>  $scoped
      * @param  list<string>  $visited
      * @return string|null
@@ -246,6 +249,7 @@ final readonly class BindingRuleValidator
     /**
      * The bindings one file registers, through an attribute or a provider call.
      *
+     * @param  ParsedFile  $file
      * @return list<BindingDefinition>
      */
     public static function definitionsIn(ParsedFile $file): array
@@ -257,6 +261,7 @@ final readonly class BindingRuleValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<BindingDefinition>
      */
     private static function attributeDefinitions(ParsedFile $file): array
@@ -292,6 +297,7 @@ final readonly class BindingRuleValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<BindingDefinition>
      */
     private static function providerDefinitions(ParsedFile $file): array
@@ -334,6 +340,7 @@ final readonly class BindingRuleValidator
     }
 
     /**
+     * @param  Node|null  $argument
      * @return string|null
      */
     private static function classStringOf(Node|null $argument = null): string|null
@@ -349,6 +356,7 @@ final readonly class BindingRuleValidator
     }
 
     /**
+     * @param  string  $name
      * @return string|null
      */
     private static function bindTargetOf(string $name): string|null
@@ -363,6 +371,7 @@ final readonly class BindingRuleValidator
     }
 
     /**
+     * @param  string|null  $name
      * @return bool
      */
     private static function isScopedClass(string|null $name = null): bool
@@ -371,6 +380,7 @@ final readonly class BindingRuleValidator
     }
 
     /**
+     * @param  string  $name
      * @return bool
      */
     private function isCoreExport(string $name): bool
@@ -379,6 +389,7 @@ final readonly class BindingRuleValidator
     }
 
     /**
+     * @param  string  $file
      * @return string
      */
     private function ownerNameOf(string $file): string
@@ -389,6 +400,7 @@ final readonly class BindingRuleValidator
     }
 
     /**
+     * @param  string  $name
      * @return string
      */
     private function ownerNameOfClass(string $name): string
@@ -397,6 +409,7 @@ final readonly class BindingRuleValidator
     }
 
     /**
+     * @param  string  $file
      * @return string
      */
     private static function namespaceOf(string $file): string
@@ -405,6 +418,8 @@ final readonly class BindingRuleValidator
     }
 
     /**
+     * @param  string  $name
+     *
      * @phpstan-assert-if-true class-string $name
      *
      * @return bool

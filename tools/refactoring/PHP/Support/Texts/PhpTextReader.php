@@ -106,6 +106,7 @@ final readonly class PhpTextReader
      * Every text of the file, a name or a code left out.
      *
      * @param  array<Node>  $statements
+     * @param  string  $path
      * @return list<ProjectText>
      */
     public function textsOf(array $statements, string $path): array
@@ -254,6 +255,7 @@ final readonly class PhpTextReader
     /**
      * The class and every class it extends.
      *
+     * @param  string  $class
      * @return list<string>
      */
     public static function ancestorsOf(string $class): array
@@ -366,6 +368,7 @@ final readonly class PhpTextReader
     }
 
     /**
+     * @param  Node  $call
      * @return string
      */
     private function callNameOf(Node $call): string
@@ -426,6 +429,7 @@ final readonly class PhpTextReader
     }
 
     /**
+     * @param  string  $name
      * @return bool
      */
     private function namesText(string $name): bool
@@ -442,6 +446,7 @@ final readonly class PhpTextReader
     }
 
     /**
+     * @param  string  $words
      * @return bool
      */
     private function hasWords(string $words): bool

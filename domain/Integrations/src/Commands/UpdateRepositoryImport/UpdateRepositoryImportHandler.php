@@ -22,6 +22,8 @@ final readonly class UpdateRepositoryImportHandler extends CommandHandler
      * The import with its new status; the work that fills its project's volume ends with it, so a good clone's files are
      * ready.
      *
+     * @param  RepositoryImport  $import
+     * @param  UpdateRepositoryImportData  $data
      * @return Generator<int, UpdateStorageOperationCommand, mixed, RepositoryImport>
      */
     public function handle(RepositoryImport $import, UpdateRepositoryImportData $data): Generator

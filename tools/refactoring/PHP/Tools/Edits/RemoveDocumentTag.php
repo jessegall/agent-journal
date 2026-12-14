@@ -55,6 +55,7 @@ final class RemoveDocumentTag extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function removeTags(CodebaseTree $tree): void

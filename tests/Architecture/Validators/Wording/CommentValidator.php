@@ -108,6 +108,8 @@ final readonly class CommentValidator extends CodeValidator
      * Each comment of the file with the line it starts on and its prose: consecutive // lines are one comment; a
      * config file's block comments document its settings as the packages ship them and are kept as written.
      *
+     * @param  ParsedFile  $file
+     * @param  bool  $isConfig
      * @return list<array{int, list<string>}>
      */
     private static function commentsOf(ParsedFile $file, bool $isConfig): array
@@ -157,6 +159,7 @@ final readonly class CommentValidator extends CodeValidator
     /**
      * The comments the tree holds, each once, in the order they stand in the file.
      *
+     * @param  ParsedFile  $file
      * @return list<Comment>
      */
     private static function commentsInOrder(ParsedFile $file): array
@@ -176,6 +179,7 @@ final readonly class CommentValidator extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function hasComments(Node $node): bool

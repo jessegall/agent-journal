@@ -12,6 +12,10 @@ final readonly class VueImport
     /**
      * @param  string|null  $default  the name of the file's own export, none when only named ones are imported
      * @param  list<string>  $named
+     * @param  string  $specifier
+     * @param  bool  $isType
+     * @param  int  $start
+     * @param  int  $end
      */
     public function __construct(
         public string|null $default,

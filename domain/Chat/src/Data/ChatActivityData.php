@@ -22,7 +22,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatActivityData extends JournalData
 {
     /**
+     * @param  string  $key
+     * @param  string  $label
      * @param  Option<string>  $line
+     * @param  Icon  $icon
+     * @param  string  $input
      * @param  Option<string>  $output
      */
     public function __construct(

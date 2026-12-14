@@ -28,6 +28,8 @@ final readonly class CopyProjectStorageHandler extends CommandHandler
     /**
      * The work that copies the project's current files, done by its job after the commit.
      *
+     * @param  CopyProjectStorageCommand  $command
+     * @param  Project  $project
      * @return Generator<int, CopyFilesIntoVolume, mixed, StorageOperation>
      */
     public function handle(CopyProjectStorageCommand $command, Project $project): Generator

@@ -21,8 +21,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatTabData extends JournalData
 {
     /**
+     * @param  string  $key
+     * @param  string  $label
+     * @param  string  $href
+     * @param  string  $closeUrl
      * @param  Option<int>  $count  the messages the viewer has not read; none when every one is read
      * @param  Option<DriverMarkData>  $mark  the driver's mark of the chat's agent; none for a chat without one
+     * @param  bool  $isWorking
      */
     public function __construct(
         #[Ulid]
@@ -40,7 +45,9 @@ final class ChatTabData extends JournalData
     /**
      * The tab of an inbox's chat, read with its unread count, with its agent's mark and whether that agent works.
      *
+     * @param  Inbox  $inbox
      * @param  Option<DriverMarkData>  $mark
+     * @param  bool  $isWorking
      * @return self
      */
     public static function ofInbox(Inbox $inbox, Option $mark, bool $isWorking): self

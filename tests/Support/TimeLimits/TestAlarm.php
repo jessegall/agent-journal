@@ -43,6 +43,7 @@ final class TestAlarm
     }
 
     /**
+     * @param  string  $test
      * @return void
      */
     public static function armForPreparation(string $test): void
@@ -51,6 +52,8 @@ final class TestAlarm
     }
 
     /**
+     * @param  string  $className
+     * @param  string  $methodName
      * @return void
      */
     public static function armForTest(string $className, string $methodName): void
@@ -85,6 +88,8 @@ final class TestAlarm
     }
 
     /**
+     * @param  string  $className
+     * @param  string  $methodName
      * @return int
      */
     public static function secondsFor(string $className, string $methodName): int
@@ -108,6 +113,7 @@ final class TestAlarm
     }
 
     /**
+     * @param  int  $seconds
      * @param  callable(): never  $whenRunOut
      */
     private static function arm(int $seconds, callable $whenRunOut): void

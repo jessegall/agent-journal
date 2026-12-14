@@ -42,6 +42,8 @@ final class CopyFilesIntoVolume extends StorageJob
     /**
      * Asks Docker for the volume; a retry gets the one made before.
      *
+     * @param  Project  $project
+     * @param  StorageOperation  $operation
      * @return Option<VolumeInspectionData>
      */
     private function makeVolume(Project $project, StorageOperation $operation): Option
@@ -56,6 +58,8 @@ final class CopyFilesIntoVolume extends StorageJob
     /**
      * Copies the folder into the volume; a copy that stopped halfway is copied again over it.
      *
+     * @param  Project  $project
+     * @param  StorageOperation  $operation
      * @return Option<VolumeInspectionData>
      */
     private function copyFiles(Project $project, StorageOperation $operation): Option
@@ -72,6 +76,8 @@ final class CopyFilesIntoVolume extends StorageJob
     /**
      * Compares the volume with the folder and gives the volume's facts once they hold the same files.
      *
+     * @param  Project  $project
+     * @param  StorageOperation  $operation
      * @return Option<VolumeInspectionData>
      */
     private function compareFiles(Project $project, StorageOperation $operation): Option

@@ -58,6 +58,7 @@ final readonly class DockerClient
     /**
      * Builds the image from its Dockerfile with the Dockerfile's folder as the context, and returns each step of it.
      *
+     * @param  DockerImage  $image
      * @return array<int, BuildStep>
      */
     public function buildImage(DockerImage $image): array
@@ -98,6 +99,7 @@ final readonly class DockerClient
      * The steps a build answered with: one JSON object per line rather than one document, so each line is decoded on
      * its own; a failed step says so in its error field.
      *
+     * @param  Response  $response
      * @return list<BuildStep>
      */
     private static function stepsOf(Response $response): array
@@ -214,6 +216,7 @@ final readonly class DockerClient
     /**
      * Makes the volume with the labels, or gives the one of that name Docker holds already, whatever its labels.
      *
+     * @param  string  $name
      * @param  array<string, string>  $labels
      * @return VolumeInspection
      */
@@ -227,6 +230,7 @@ final readonly class DockerClient
     /**
      * The volume of that name; none when Docker holds none.
      *
+     * @param  string  $name
      * @return Option<VolumeInspection>
      */
     public function findVolume(string $name): Option
@@ -255,6 +259,7 @@ final readonly class DockerClient
     /**
      * Every volume that carries the installation's label.
      *
+     * @param  string  $installationId
      * @return list<VolumeInspection>
      */
     public function listVolumes(string $installationId): array

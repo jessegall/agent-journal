@@ -72,6 +72,8 @@ final class MessageMenuTest extends EngineTestCase
     /**
      * The menu of the message, as the actor opens it.
      *
+     * @param  string  $messageId
+     * @param  Actor  $actor
      * @return Option<MenuData>
      */
     private function open(string $messageId, Actor $actor): Option

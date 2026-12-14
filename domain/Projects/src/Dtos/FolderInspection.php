@@ -17,7 +17,9 @@ final class FolderInspection extends JournalDto
     private const string FAULT = 'fault ';
 
     /**
+     * @param  string  $identity
      * @param  list<string>  $faults
+     * @param  bool  $isFinished
      */
     public function __construct(
         public readonly string $identity,

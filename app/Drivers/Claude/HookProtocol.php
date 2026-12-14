@@ -59,6 +59,8 @@ final readonly class HookProtocol extends JsonHookProtocol
      * Claude reads a tool hook's context lines, and runs a rewritten shell line in place of the one it asked for, only
      * from the hook's own output.
      *
+     * @param  HookCall  $call
+     * @param  HookResponse  $response
      * @return array{stdout: string, stderr: string, exitCode: int}
      */
     #[Override]
@@ -91,6 +93,8 @@ final readonly class HookProtocol extends JsonHookProtocol
     /**
      * The part of the reply that has Claude run the rewritten shell line; nothing when the line was not rewritten.
      *
+     * @param  HookCall  $call
+     * @param  HookResponse  $response
      * @return array<string, mixed>
      */
     private function rewriteOf(HookCall $call, HookResponse $response): array

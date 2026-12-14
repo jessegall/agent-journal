@@ -87,7 +87,9 @@ final class Draft extends RootModel
     /**
      * A new draft waiting for its drafter in the chat; refused when there is no chat to ask in.
      *
+     * @param  Actor  $actor
      * @param  Option<string>  $chatId
+     * @param  CreateDraftData  $data
      * @return self
      */
     public static function create(Actor $actor, Option $chatId, CreateDraftData $data): self
@@ -242,6 +244,7 @@ final class Draft extends RootModel
      * The drafts of the actor.
      *
      * @param  Builder<self>  $query
+     * @param  string  $actorId
      */
     #[Scope]
     protected function ownedBy(Builder $query, string $actorId): void
@@ -264,6 +267,7 @@ final class Draft extends RootModel
      * The drafts that wait for their drafter's answer in the chat.
      *
      * @param  Builder<self>  $query
+     * @param  string  $inboxId
      */
     #[Scope]
     protected function waitingInChat(Builder $query, string $inboxId): void
@@ -275,6 +279,7 @@ final class Draft extends RootModel
      * The drafts made before the time.
      *
      * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
      */
     #[Scope]
     protected function createdBefore(Builder $query, CarbonInterface $time): void

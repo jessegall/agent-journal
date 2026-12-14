@@ -170,6 +170,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     /**
      * The methods of the file's models that create or change the model. Each does its whole job itself, however long.
      *
+     * @param  ParsedFile  $file
      * @return list<ClassMethod>
      */
     private static function modelChangesIn(ParsedFile $file): array
@@ -203,6 +204,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     }
 
     /**
+     * @param  ClassMethod  $method
      * @return bool
      */
     private static function isPublicStory(ClassMethod $method): bool
@@ -211,6 +213,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     }
 
     /**
+     * @param  ClassMethod  $method
      * @return list<array{line: int, method: string, fault: string}>
      */
     private static function faultsOf(ClassMethod $method): array
@@ -284,6 +287,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     /**
      * The statements inside a filling if, none for a lone property set.
      *
+     * @param  Stmt  $statement
      * @return list<Stmt>
      */
     private static function bodyOf(Stmt $statement): array
@@ -325,6 +329,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     }
 
     /**
+     * @param  Stmt  $statement
      * @return bool
      */
     private static function isCountedStatement(Stmt $statement): bool
@@ -352,6 +357,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     }
 
     /**
+     * @param  YieldFrom  $yielded
      * @return bool
      */
     private static function handsOnToMethod(YieldFrom $yielded): bool
@@ -367,6 +373,8 @@ final readonly class PublicMethodStoryScan extends CodeValidator
 
     /**
      * @param  array<int, Node>  $faultyNodes
+     * @param  ClassMethod  $method
+     * @param  string  $fault
      * @return list<array{line: int, method: string, fault: string}>
      */
     private static function faultsAt(array $faultyNodes, ClassMethod $method, string $fault): array
@@ -385,6 +393,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     }
 
     /**
+     * @param  FuncCall  $call
      * @return bool
      */
     private static function holdsListOrTextCall(FuncCall $call): bool
@@ -397,6 +406,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     }
 
     /**
+     * @param  Arg  $argument
      * @return bool
      */
     private static function isListOrTextArgument(Arg $argument): bool
@@ -405,6 +415,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     }
 
     /**
+     * @param  FuncCall  $call
      * @return bool
      */
     private static function isListOrTextCall(FuncCall $call): bool
@@ -419,6 +430,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     }
 
     /**
+     * @param  string  $name
      * @return bool
      */
     private static function startsLikeListOrTextFunction(string $name): bool
@@ -433,6 +445,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     }
 
     /**
+     * @param  Array_  $array
      * @return bool
      */
     private static function spreadsTwoCalls(Array_ $array): bool
@@ -443,6 +456,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     }
 
     /**
+     * @param  ArrayItem  $item
      * @return bool
      */
     private static function isSpreadCall(ArrayItem $item): bool
@@ -451,6 +465,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     }
 
     /**
+     * @param  Ternary  $ternary
      * @return bool
      */
     private static function choosesBetweenCalls(Ternary $ternary): bool
@@ -592,6 +607,7 @@ final readonly class PublicMethodStoryScan extends CodeValidator
             }
 
             /**
+             * @param  string  $fault
              * @return bool
              */
             private static function isShortMethodFault(string $fault): bool

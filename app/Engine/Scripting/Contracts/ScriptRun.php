@@ -33,6 +33,7 @@ interface ScriptRun
     /**
      * The command a script names with its values, which the actor runs, or a line saying why it could not be built.
      *
+     * @param  string  $name
      * @param  array<string, mixed>  $values  by their names; one value without a name under the empty name
      * @return Command|ContextLine
      */

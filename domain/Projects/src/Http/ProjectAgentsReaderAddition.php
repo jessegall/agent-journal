@@ -60,6 +60,7 @@ final readonly class ProjectAgentsReaderAddition implements ReaderAddition
     /**
      * One line per checkout: the agent's name, where it works and what goes on.
      *
+     * @param  string  $projectId
      * @param  array<int, ProjectCheckout>  $checkouts
      * @return list<ReaderLineData>
      */

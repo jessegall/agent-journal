@@ -42,6 +42,7 @@ final class ValueFromWriter extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function buildWithFrom(CodebaseTree $tree): void
@@ -92,6 +93,7 @@ final class ValueFromWriter extends RefactorTool
     /**
      * The arguments keyed by the parameters they fill; none when an argument spreads or fills no parameter.
      *
+     * @param  New_  $new
      * @param  list<string>  $names
      * @return list<ArrayItem>|null
      */

@@ -20,6 +20,9 @@ final readonly class ConstructorParameterRemover
     /**
      * Removes the parameter and its arguments, and gives each file and class it left with the parameter as it was.
      *
+     * @param  CodebaseTree  $tree
+     * @param  string  $className
+     * @param  string  $name
      * @return list<array{TreeFile, Class_, Param}>
      */
     public static function remove(CodebaseTree $tree, string $className, string $name): array

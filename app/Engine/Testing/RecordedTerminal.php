@@ -33,6 +33,7 @@ final class RecordedTerminal implements TerminalConnection
 
     /**
      * @param  list<array{direction: string, line: string}>  $entries  each line a JSON string of the bytes
+     * @param  RecordedHookLog  $hookLog
      */
     public function __construct(array $entries, private readonly RecordedHookLog $hookLog = new RecordedHookLog())
     {
@@ -81,6 +82,7 @@ final class RecordedTerminal implements TerminalConnection
      * The recorded bytes of one direction, in order.
      *
      * @param  list<array{direction: string, line: string}>  $entries
+     * @param  string  $direction
      * @return list<string>
      */
     private static function bytesOf(array $entries, string $direction): array
@@ -139,6 +141,7 @@ final class RecordedTerminal implements TerminalConnection
      * Whether the entry went in the direction.
      *
      * @param  array<array-key, mixed>  $entry
+     * @param  string  $direction
      * @return bool
      */
     private static function isInDirection(array $entry, string $direction): bool

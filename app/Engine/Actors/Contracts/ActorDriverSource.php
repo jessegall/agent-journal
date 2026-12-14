@@ -15,6 +15,7 @@ interface ActorDriverSource
     /**
      * The driver the actor runs on; none for an actor this source does not know.
      *
+     * @param  Actor  $actor
      * @return Option<class-string<Driver>>
      */
     public function driverOf(Actor $actor): Option;

@@ -16,6 +16,8 @@ final readonly class AffectedTestSelection
      * The taken test files, relative to the project root and in rank order, each with its class and taken methods.
      *
      * @param  array<string, array{class: string, methods: list<string>}>  $testsByFile
+     * @param  int  $leftOut
+     * @param  int  $reach
      * @param  array<string, array{class: string, methods: list<string>}>  $architectureByFile  the architecture tests,
      *                                                                                          taken whole
      */
@@ -42,6 +44,8 @@ final readonly class AffectedTestSelection
      * first methods, and every method past the most counts as left out.
      *
      * @param  list<RankedTest>  $ranked
+     * @param  int  $most
+     * @param  int  $reach
      * @return self
      */
     public static function nearestOf(array $ranked, int $most, int $reach): self

@@ -171,6 +171,8 @@ final class ModelSectionReader
     /**
      * The model's constructors: its public static methods under the Constructors marker.
      *
+     * @param  string  $source
+     * @param  Class_  $class
      * @return list<ClassMethod>
      */
     private static function constructorsOf(string $source, Class_ $class): array
@@ -188,6 +190,8 @@ final class ModelSectionReader
      * The model's row builders that only one constructor of the model calls, once, as [line, builder, constructor]: such
      * a builder is inlined into that constructor, unless something outside the model calls it.
      *
+     * @param  string  $source
+     * @param  Class_  $class
      * @return list<array{0: int, 1: string, 2: string}>
      */
     public static function builderCandidates(string $source, Class_ $class): array
@@ -254,6 +258,7 @@ final class ModelSectionReader
     /**
      * The arguments of the assert a statement calls; none when it calls none.
      *
+     * @param  Node\Stmt  $statement
      * @return array<Node\Arg>
      */
     private static function assertedArgumentsOf(Node\Stmt $statement): array
@@ -308,6 +313,7 @@ final class ModelSectionReader
      * precondition, so it never takes a nullable model; a method calls its own asserts before its work; and a row read
      * that is judged for absence right after it is a firstOr or findOr that fails with the exception's throwing().
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function assertFaultsOf(Class_ $class): array
@@ -418,6 +424,8 @@ final class ModelSectionReader
     /**
      * The faults of a model's sections as "line<TAB>fault".
      *
+     * @param  string  $source
+     * @param  Class_  $class
      * @return list<string>
      */
     public static function faultsOf(string $source, Class_ $class): array
@@ -498,6 +506,7 @@ final class ModelSectionReader
     /**
      * The sections the source's markers open, by the offset where each marker line starts.
      *
+     * @param  string  $source
      * @return array<int, string>
      */
     public static function markedSections(string $source): array
@@ -520,6 +529,7 @@ final class ModelSectionReader
      * place; none under a section placed by looks, an unknown one or no marker, so the method is placed by its looks.
      *
      * @param  array<int, string>  $marked
+     * @param  ClassMethod  $method
      * @return string|null
      */
     private static function currentSectionOf(array $marked, ClassMethod $method): string|null
@@ -547,6 +557,8 @@ final class ModelSectionReader
      * put it, any other method in the section it already sits in, or where its looks put it.
      *
      * @param  array<int, string>  $marked
+     * @param  ClassMethod  $method
+     * @param  string  $body
      * @return string
      */
     private static function placedSection(array $marked, ClassMethod $method, string $body): string

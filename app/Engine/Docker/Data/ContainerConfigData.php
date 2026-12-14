@@ -15,9 +15,12 @@ use stdClass;
 final class ContainerConfigData extends JournalData
 {
     /**
+     * @param  string  $image
      * @param  list<string>  $command
      * @param  list<string>  $environment  each variable as NAME=value
      * @param  stdClass  $labels  an object, so no labels still go out as {}
+     * @param  string  $workingFolder
+     * @param  HostConfigData  $hostConfig
      */
     public function __construct(
         #[MapOutputName('Image')]

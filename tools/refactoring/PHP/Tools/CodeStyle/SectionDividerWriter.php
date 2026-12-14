@@ -69,6 +69,7 @@ final class SectionDividerWriter extends RefactorTool
     /**
      * The code with each of the lines replaced by its divider, keeping the line's indent.
      *
+     * @param  string  $code
      * @param  array<int, string>  $rewrites
      * @return string
      */

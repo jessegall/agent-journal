@@ -102,8 +102,10 @@ trait InboxMessagesApi
     /**
      * Creates a message of the record, with the record as its parent.
      *
+     * @param  Actor  $actor
      * @param  Option<Message>  $repliesTo
      * @param  list<Upload>  $uploads
+     * @param  CreateMessageData  $data
      * @return Message
      */
     public function createMessage(Actor $actor, Option $repliesTo, array $uploads, CreateMessageData $data): Message

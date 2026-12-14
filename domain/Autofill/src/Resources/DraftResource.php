@@ -22,6 +22,11 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class DraftResource extends JournalResource
 {
     /**
+     * @param  string  $id
+     * @param  string  $actorId
+     * @param  string  $dialog
+     * @param  string  $sentence
+     * @param  DialogDraftStatus  $status
      * @param  list<DraftValueData>  $values
      * @param  Option<string>  $refusal
      */

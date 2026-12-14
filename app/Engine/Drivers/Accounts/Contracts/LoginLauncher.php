@@ -37,6 +37,9 @@ interface LoginLauncher
      * Keeps the login file the program wrote as the account's, removes the container, and gives the login; none when
      * no login came.
      *
+     * @param  string  $loginId
+     * @param  AccountProvider  $provider
+     * @param  string  $containerId
      * @return Option<string>
      */
     public function finish(string $loginId, AccountProvider $provider, string $containerId): Option;

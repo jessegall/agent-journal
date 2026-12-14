@@ -187,6 +187,7 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
      * Keeps the notifications addressed to the recipient.
      *
      * @param  Builder<self>  $query
+     * @param  string  $recipient
      */
     #[Scope]
     protected function addressedTo(Builder $query, string $recipient): void
@@ -211,6 +212,7 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
      * Keeps the notifications for the actor that are still unread.
      *
      * @param  Builder<self>  $query
+     * @param  string  $recipient
      */
     #[Scope]
     protected function unreadFor(Builder $query, string $recipient): void

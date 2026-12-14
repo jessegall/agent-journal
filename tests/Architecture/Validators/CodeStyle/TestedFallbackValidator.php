@@ -131,6 +131,7 @@ final readonly class TestedFallbackValidator extends CodeValidator
     /**
      * The variable a statement makes with a fallback and that fallback; none for any other statement.
      *
+     * @param  Stmt  $statement
      * @return array{0: string, 1: Expr}|null
      */
     private static function fallbackOf(Stmt $statement): array|null

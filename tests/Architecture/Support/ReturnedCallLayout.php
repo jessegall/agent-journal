@@ -42,6 +42,7 @@ final class ReturnedCallLayout
     /**
      * Each returned or yielded call that stands another way, with its line, its position in the code and its right text.
      *
+     * @param  string  $code
      * @param  list<Node>  $statements
      * @return list<array{line: int, start: int, end: int, text: string}>
      */
@@ -130,6 +131,7 @@ final class ReturnedCallLayout
     }
 
     /**
+     * @param  Node  $statement
      * @return bool
      */
     private static function takesManyArguments(Node $statement): bool

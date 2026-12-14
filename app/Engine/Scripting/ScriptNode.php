@@ -30,6 +30,7 @@ abstract class ScriptNode
     /**
      * Runs the statement and gives what it says to the actor or sends to the bus.
      *
+     * @param  ScriptRun  $run
      * @return iterable<mixed>
      */
     abstract public function run(ScriptRun $run): iterable;

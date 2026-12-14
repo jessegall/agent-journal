@@ -48,6 +48,7 @@ final readonly class CallGraphScan extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<GraphFact>
      */
     #[Override]
@@ -71,6 +72,9 @@ final readonly class CallGraphScan extends CodeValidator
     }
 
     /**
+     * @param  string  $class
+     * @param  Stmt\ClassMethod  $method
+     * @param  ParsedFile  $file
      * @return list<GraphFact>
      */
     private static function factsOf(string $class, Stmt\ClassMethod $method, ParsedFile $file): array
@@ -147,6 +151,8 @@ final readonly class CallGraphScan extends CodeValidator
     }
 
     /**
+     * @param  string  $receiver
+     * @param  string  $name
      * @return string
      */
     private static function readCodeOwnerOf(string $receiver, string $name): string
@@ -169,6 +175,7 @@ final readonly class CallGraphScan extends CodeValidator
 
     /**
      * @param  Reflector<object>  $class
+     * @param  string  $file
      * @return string|null
      */
     private static function traitHolding(Reflector $class, string $file): string|null
@@ -207,6 +214,8 @@ final readonly class CallGraphScan extends CodeValidator
     }
 
     /**
+     * @param  Stmt\ClassMethod  $method
+     * @param  ParsedFile  $file
      * @return bool
      */
     private static function writes(Stmt\ClassMethod $method, ParsedFile $file): bool
@@ -218,6 +227,7 @@ final readonly class CallGraphScan extends CodeValidator
     }
 
     /**
+     * @param  Stmt\ClassMethod  $method
      * @return list<Stmt\ClassMethod>
      */
     private static function privateMethodsCalled(Stmt\ClassMethod $method): array

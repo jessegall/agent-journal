@@ -153,6 +153,7 @@ abstract readonly class AccountProvider implements Castable
     /**
      * What the login asks the user to do, read from what it printed without its colours; none until it printed it.
      *
+     * @param  string  $output
      * @return Option<LoginChallengeData>
      */
     abstract public function loginChallengeIn(string $output): Option;
@@ -170,6 +171,7 @@ abstract readonly class AccountProvider implements Castable
     /**
      * The name of whoever the login file belongs to, such as their email; none when the file does not say.
      *
+     * @param  string  $login
      * @return Option<string>
      */
     abstract public function accountNameIn(string $login): Option;

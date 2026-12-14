@@ -18,6 +18,7 @@ trait ProjectBackupsRestoredByApi
     /**
      * The records of backupsRestoredBy(), in its order.
      *
+     * @param  string  $operationId
      * @return Collection<int, ProjectBackup>
      */
     public function getBackupsRestoredBy(string $operationId): Collection
@@ -28,6 +29,7 @@ trait ProjectBackupsRestoredByApi
     /**
      * The first record of backupsRestoredBy(); none when it holds none.
      *
+     * @param  string  $operationId
      * @return Option<ProjectBackup>
      */
     public function firstBackupsRestoredBy(string $operationId): Option
@@ -38,6 +40,7 @@ trait ProjectBackupsRestoredByApi
     /**
      * The ids of the records of backupsRestoredBy(), in its order.
      *
+     * @param  string  $operationId
      * @return list<string>
      */
     public function backupsRestoredByIds(string $operationId): array
@@ -48,6 +51,7 @@ trait ProjectBackupsRestoredByApi
     /**
      * Whether backupsRestoredBy() holds any record.
      *
+     * @param  string  $operationId
      * @return bool
      */
     public function hasBackupsRestoredBy(string $operationId): bool
@@ -58,6 +62,7 @@ trait ProjectBackupsRestoredByApi
     /**
      * How many records backupsRestoredBy() holds.
      *
+     * @param  string  $operationId
      * @return int
      */
     public function countBackupsRestoredBy(string $operationId): int

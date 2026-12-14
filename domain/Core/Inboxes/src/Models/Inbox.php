@@ -275,6 +275,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     /**
      * The membership of the actor; nothing for an actor who is no member.
      *
+     * @param  Actor  $actor
      * @return HasMany<InboxMember, $this>
      */
     public function membershipsOf(Actor $actor): HasMany
@@ -296,6 +297,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      * The messages nearest before the position, or the last ones for none, at most the limit, the last first.
      *
      * @param  Option<ChronologicalPosition>  $position
+     * @param  int  $limit
      * @return HasMany<Message, $this>
      */
     public function messagesBefore(Option $position, int $limit): HasMany
@@ -307,6 +309,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      * The messages nearest after the position, or the first ones for none, at most the limit, the first first.
      *
      * @param  Option<ChronologicalPosition>  $position
+     * @param  int  $limit
      * @return HasMany<Message, $this>
      */
     public function messagesAfter(Option $position, int $limit): HasMany
@@ -328,7 +331,9 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      * The newest messages the actor wrote or has read, at most the limit: those after the time, or of the whole inbox
      * without one.
      *
+     * @param  Actor  $reader
      * @param  Option<CarbonInterface>  $since
+     * @param  int  $limit
      * @return HasMany<Message, $this>
      */
     public function messagesReadBy(Actor $reader, Option $since, int $limit): HasMany
@@ -339,6 +344,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     /**
      * The messages another actor wrote that the actor has not read, the oldest first.
      *
+     * @param  Actor  $actor
      * @return HasMany<Message, $this>
      */
     public function unreadMessages(Actor $actor): HasMany
@@ -349,6 +355,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     /**
      * Those of these messages that a member other than the viewer has not read yet.
      *
+     * @param  Actor  $viewer
      * @param  list<string>  $ids
      * @return HasMany<Message, $this>
      */
@@ -405,6 +412,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     /**
      * The inboxes the actor is a member of, also those the member hid.
      *
+     * @param  Actor  $actor
      * @return Builder<covariant Model>
      */
     #[Override]
@@ -419,6 +427,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      * Limits the query to the inboxes the actor is a member of.
      *
      * @param  Builder<self>  $query
+     * @param  Actor  $actor
      */
     #[Scope]
     protected function withMember(Builder $query, Actor $actor): void
@@ -430,6 +439,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      * Limits the query to the inboxes the actor is a member of and has not hidden from its open chats.
      *
      * @param  Builder<self>  $query
+     * @param  Actor  $actor
      */
     #[Scope]
     protected function shownTo(Builder $query, Actor $actor): void
@@ -443,6 +453,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      * Limits the query to the inbox that holds the upload.
      *
      * @param  Builder<self>  $query
+     * @param  string  $uploadId
      */
     #[Scope]
     protected function holdingUpload(Builder $query, string $uploadId): void
@@ -454,6 +465,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      * Limits the query to the inbox that holds the message.
      *
      * @param  Builder<self>  $query
+     * @param  string  $messageId
      */
     #[Scope]
     protected function holdingMessage(Builder $query, string $messageId): void
@@ -476,6 +488,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      * Limits the messages to those the actor has not read.
      *
      * @param  Builder<Message>  $messages
+     * @param  Actor  $actor
      * @return Builder<Message>
      */
     private static function unreadMessagesOf(Builder $messages, Actor $actor): Builder
@@ -487,6 +500,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      * Adds to each inbox how many messages the actor has not read, as unread_count.
      *
      * @param  Builder<self>  $query
+     * @param  Actor  $actor
      */
     #[Scope]
     protected function withUnreadCount(Builder $query, Actor $actor): void

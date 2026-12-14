@@ -25,6 +25,9 @@ final readonly class AccountProviderCast implements Cast, CastsAttributes, Trans
     public function __construct(private AccountProviderRegistry $providers) {}
 
     /**
+     * @param  Model  $model
+     * @param  string  $key
+     * @param  mixed  $value
      * @param  array<string, mixed>  $attributes
      * @return AccountProvider
      */
@@ -35,6 +38,9 @@ final readonly class AccountProviderCast implements Cast, CastsAttributes, Trans
     }
 
     /**
+     * @param  Model  $model
+     * @param  string  $key
+     * @param  mixed  $value
      * @param  array<string, mixed>  $attributes
      * @return string
      */
@@ -45,6 +51,8 @@ final readonly class AccountProviderCast implements Cast, CastsAttributes, Trans
     }
 
     /**
+     * @param  DataProperty  $property
+     * @param  mixed  $value
      * @param  array<string, mixed>  $properties
      * @param  CreationContext<*>  $context
      * @return AccountProvider

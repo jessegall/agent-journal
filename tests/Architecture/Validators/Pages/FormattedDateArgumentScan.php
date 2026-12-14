@@ -74,6 +74,7 @@ final readonly class FormattedDateArgumentScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isBuild(Node $node): bool
@@ -84,6 +85,7 @@ final readonly class FormattedDateArgumentScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isFormatting(Node $node): bool

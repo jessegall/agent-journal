@@ -34,6 +34,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
 
     /**
      * @param  array<string, string>  $moves  old path to new path, from the project's root
+     * @param  string  $root
      */
     public function __construct(private readonly array $moves, private readonly string $root) {}
 
@@ -73,6 +74,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function moveFiles(CodebaseTree $tree): void
@@ -142,6 +144,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  string  $path
      * @return string
      */
     private function testOf(string $path): string
@@ -152,6 +155,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
     /**
      * The import aliases and the folders they name, longest first.
      *
+     * @param  string  $source
      * @return array<string, string>
      */
     private function aliasesOf(string $source): array
@@ -170,6 +174,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return list<TreeFile>
      */
     private function frontendFiles(CodebaseTree $tree): array
@@ -184,6 +189,9 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  string  $source
+     * @param  string  $file
+     * @param  string  $destination
      * @param  array<string, string>  $moves
      * @param  array<string, string>  $aliases
      * @return string
@@ -202,6 +210,9 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
      * The specifier an import needs once the moves are made: unchanged unless it names a moved file, or is relative
      * from a file that moves.
      *
+     * @param  string  $specifier
+     * @param  string  $file
+     * @param  string  $destination
      * @param  array<string, string>  $moves
      * @param  array<string, string>  $aliases
      * @return string
@@ -227,6 +238,8 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
     /**
      * The project path an import names, or none for a package.
      *
+     * @param  string  $specifier
+     * @param  string  $file
      * @param  array<string, string>  $aliases
      * @return string|null
      */
@@ -249,6 +262,8 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
      * How a file at the destination imports the target: relatively when the target sits in its folder or below, else
      * through an alias that holds the target.
      *
+     * @param  string  $target
+     * @param  string  $destination
      * @param  array<string, string>  $aliases
      * @return string
      */
@@ -270,6 +285,8 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  string  $from
+     * @param  string  $to
      * @return string
      */
     private function relativePath(string $from, string $to): string
@@ -292,6 +309,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  string  $path
      * @return string
      */
     private function normalised(string $path): string
@@ -377,6 +395,8 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
             }
 
             /**
+             * @param  string  $path
+             * @param  string  $source
              * @return void
              */
             private function write(string $path, string $source): void
@@ -394,6 +414,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
             /**
              * The files the run touched, by path.
              *
+             * @param  string  $pair
              * @return array<string, TreeFile>
              */
             private function move(string $pair): array

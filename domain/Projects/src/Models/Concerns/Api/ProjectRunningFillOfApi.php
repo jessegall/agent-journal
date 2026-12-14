@@ -20,6 +20,7 @@ trait ProjectRunningFillOfApi
     /**
      * The records of runningFillOf(), in its order.
      *
+     * @param  string  $storageId
      * @return Collection<int, StorageOperation>
      */
     public function getRunningFillOf(string $storageId): Collection
@@ -30,6 +31,7 @@ trait ProjectRunningFillOfApi
     /**
      * The first record of runningFillOf(); none when it holds none.
      *
+     * @param  string  $storageId
      * @return Option<StorageOperation>
      */
     public function firstRunningFillOf(string $storageId): Option
@@ -40,6 +42,7 @@ trait ProjectRunningFillOfApi
     /**
      * The ids of the records of runningFillOf(), in its order.
      *
+     * @param  string  $storageId
      * @return list<string>
      */
     public function runningFillOfIds(string $storageId): array
@@ -50,6 +53,7 @@ trait ProjectRunningFillOfApi
     /**
      * Whether runningFillOf() holds any record.
      *
+     * @param  string  $storageId
      * @return bool
      */
     public function hasRunningFillOf(string $storageId): bool
@@ -60,6 +64,7 @@ trait ProjectRunningFillOfApi
     /**
      * How many records runningFillOf() holds.
      *
+     * @param  string  $storageId
      * @return int
      */
     public function countRunningFillOf(string $storageId): int

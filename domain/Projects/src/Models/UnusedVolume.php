@@ -116,6 +116,7 @@ final class UnusedVolume extends RootModel implements ListedRecord
      * Keeps the volume of that name.
      *
      * @param  Builder<self>  $query
+     * @param  string  $name
      */
     #[Scope]
     protected function named(Builder $query, string $name): void
@@ -151,6 +152,7 @@ final class UnusedVolume extends RootModel implements ListedRecord
      * Keeps the volumes an inspection first found before the time.
      *
      * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
      */
     #[Scope]
     protected function seenBefore(Builder $query, CarbonInterface $time): void

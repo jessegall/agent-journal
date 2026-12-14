@@ -83,6 +83,7 @@ final readonly class EagerPageValueScan extends CodeValidator
     }
 
     /**
+     * @param  Class_  $class
      * @return list<array{line: int, fault: string}>
      */
     private static function faultsOf(Class_ $class): array
@@ -135,6 +136,7 @@ final readonly class EagerPageValueScan extends CodeValidator
     }
 
     /**
+     * @param  Param|Property  $property
      * @return bool
      */
     private static function isHidden(Param|Property $property): bool
@@ -151,6 +153,7 @@ final readonly class EagerPageValueScan extends CodeValidator
     }
 
     /**
+     * @param  Node|null  $type
      * @return bool
      */
     private static function isLazyOrScalar(Node|null $type = null): bool
@@ -162,6 +165,7 @@ final readonly class EagerPageValueScan extends CodeValidator
     }
 
     /**
+     * @param  Node|null  $type
      * @return string
      */
     private static function faultOf(Node|null $type = null): string
@@ -176,6 +180,7 @@ final readonly class EagerPageValueScan extends CodeValidator
     /**
      * The type names a property's type is made of, by their short name; none for an untyped property.
      *
+     * @param  Node|null  $type
      * @return list<string>
      */
     private static function membersOf(Node|null $type = null): array
@@ -193,6 +198,7 @@ final readonly class EagerPageValueScan extends CodeValidator
     }
 
     /**
+     * @param  Class_  $class
      * @return list<Param>
      */
     private static function promotedParameters(Class_ $class): array
@@ -207,6 +213,7 @@ final readonly class EagerPageValueScan extends CodeValidator
     }
 
     /**
+     * @param  Param  $parameter
      * @return bool
      */
     private static function isPromoted(Param $parameter): bool

@@ -19,6 +19,7 @@ use PhpParser\Node\Stmt\ClassMethod;
 final class StateEventParameter
 {
     /**
+     * @param  Param  $parameter
      * @return bool
      */
     public static function matches(Param $parameter): bool

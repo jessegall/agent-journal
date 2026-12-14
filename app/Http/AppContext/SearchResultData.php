@@ -20,7 +20,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class SearchResultData extends JournalData implements Contextual
 {
     /**
+     * @param  string  $key
+     * @param  string  $title
      * @param  Option<string>  $line
+     * @param  string  $address
+     * @param  string|null  $contextMenu
      */
     public function __construct(
         public readonly string $key,

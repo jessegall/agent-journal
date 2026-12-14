@@ -18,6 +18,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class NewChatAccountData extends JournalData
 {
     /**
+     * @param  string  $id
+     * @param  string  $label
+     * @param  DriverMarkData  $mark
      * @param  list<string>  $models
      * @param  list<string>  $efforts
      */

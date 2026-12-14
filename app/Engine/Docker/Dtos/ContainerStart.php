@@ -16,12 +16,16 @@ use Illuminate\Support\Str;
 final class ContainerStart extends JournalDto
 {
     /**
+     * @param  string  $image
+     * @param  string  $name
      * @param  list<string>  $command
      * @param  array<string, string>  $environment
      * @param  array<string, string>  $hosts  each host name with the address it resolves to
      * @param  list<Mount>  $mounts
      * @param  array<string, string>  $labels  what the container is for, so it can be found by it again
      * @param  string|null  $workingFolder  where the command starts, or the image's own when none is given
+     * @param  ContainerLimit|null  $limit
+     * @param  bool  $isOffline
      */
     public function __construct(
         public readonly string $image,
@@ -47,6 +51,7 @@ final class ContainerStart extends JournalDto
     /**
      * A container that runs its image's own command once, from the root folder, under a name of its own.
      *
+     * @param  string  $image
      * @param  array<string, string>  $environment
      * @param  list<Mount>  $mounts
      * @return self
@@ -153,6 +158,7 @@ final class ContainerStart extends JournalDto
      * Each name joined to its value by the separator.
      *
      * @param  array<string, string>  $values
+     * @param  string  $separator
      * @return list<string>
      */
     private static function joined(array $values, string $separator): array

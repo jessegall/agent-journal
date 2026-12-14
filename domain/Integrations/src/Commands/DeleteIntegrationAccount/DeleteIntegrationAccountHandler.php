@@ -15,6 +15,7 @@ final readonly class DeleteIntegrationAccountHandler extends CommandHandler
     /**
      * Deletes the account, and erases the token it held, when it held one.
      *
+     * @param  IntegrationAccount  $account
      * @return iterable<EraseAccountToken>
      */
     public function handle(IntegrationAccount $account): iterable

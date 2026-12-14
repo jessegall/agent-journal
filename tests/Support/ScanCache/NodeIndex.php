@@ -154,6 +154,7 @@ final class NodeIndex
     }
 
     /**
+     * @param  mixed  $value
      * @return bool
      */
     private static function isNode(mixed $value): bool
@@ -166,6 +167,7 @@ final class NodeIndex
      *
      * @template TNode of Node
      *
+     * @param  Node  $node
      * @param  class-string<TNode>  $type
      * @return list<TNode>
      */
@@ -192,6 +194,7 @@ final class NodeIndex
     /**
      * The node and every node under it, in document order, read from its tree's one layout.
      *
+     * @param  Node  $node
      * @return list<Node>
      */
     private static function subtreeOf(Node $node): array
@@ -238,6 +241,8 @@ final class NodeIndex
     }
 
     /**
+     * @param  Node  $node
+     * @param  Node  $top
      * @param  list<Node>  $layout
      */
     private static function addToLayout(Node $node, Node $top, array &$layout): void

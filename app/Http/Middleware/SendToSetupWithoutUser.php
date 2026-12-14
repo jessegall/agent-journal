@@ -22,6 +22,7 @@ final readonly class SendToSetupWithoutUser
     /**
      * Sends every request to the setup page while the journal has no user.
      *
+     * @param  Request  $request
      * @param  Closure(Request): Response  $next
      * @return Response
      */

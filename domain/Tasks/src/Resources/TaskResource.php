@@ -23,6 +23,12 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class TaskResource extends JournalResource implements ActionNotice, CreatedNotice
 {
     /**
+     * @param  string  $id
+     * @param  string  $actorId
+     * @param  int  $number
+     * @param  string  $title
+     * @param  string  $brief
+     * @param  TaskStatus  $status
      * @param  Option<string>  $outcome
      */
     public function __construct(

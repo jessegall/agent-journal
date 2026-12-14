@@ -17,6 +17,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ScriptFlowStepData extends JournalData
 {
     /**
+     * @param  string  $keyword
+     * @param  string  $text
+     * @param  int  $line
      * @param  list<ScriptFlowStepData>  $yes
      * @param  list<ScriptFlowStepData>  $no
      */

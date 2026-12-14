@@ -17,6 +17,7 @@ trait MatchesWords
      * Keeps the rows whose words column holds the words.
      *
      * @param  Builder<static>  $query
+     * @param  string  $words
      */
     #[Scope]
     protected function containingWords(Builder $query, string $words): void

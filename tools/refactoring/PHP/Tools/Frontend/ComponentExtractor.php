@@ -108,6 +108,7 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function extractComponents(CodebaseTree $tree): void
@@ -152,6 +153,7 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
     /**
      * Every Vue file of the tree, by its path from the project's folder: those it was made of, or else the whole frontend.
      *
+     * @param  CodebaseTree  $tree
      * @return array<string, TreeFile>
      */
     private function filesOf(CodebaseTree $tree): array
@@ -198,7 +200,10 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
     /**
      * The component for a group of shared markup.
      *
+     * @param  MarkupGroup  $group
      * @param  array<string, TreeFile>  $files
+     * @param  CodebaseTree  $tree
+     * @param  string  $project
      * @param  list<string>  $taken
      * @param  list<ExtractedComponent>  $components  the components of the larger groups
      * @return ExtractedComponent
@@ -304,6 +309,8 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
     /**
      * Refuses a component that would be worse than the copies.
      *
+     * @param  ComponentDraft  $draft
+     *
      * @throws MarkupLeft
      */
     private static function assertWorthwhile(ComponentDraft $draft): void
@@ -331,6 +338,7 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
      * or the shared components.
      *
      * @param  non-empty-list<MarkupOccurrence>  $occurrences
+     * @param  string  $type
      * @return string
      */
     private static function folderFor(array $occurrences, string $type): string
@@ -352,6 +360,8 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
      *
      * @param  list<ExtractedComponent>  $components
      * @param  array<string, TreeFile>  $files
+     * @param  CodebaseTree  $tree
+     * @param  string  $project
      */
     private function write(array $components, array $files, CodebaseTree $tree, string $project): void
     {
@@ -441,6 +451,7 @@ final class ComponentExtractor extends RefactorTool implements ArgumentReceiver
             }
 
             /**
+             * @param  string  ...$paths
              * @return list<string>
              */
             private static function inFixtures(string ...$paths): array

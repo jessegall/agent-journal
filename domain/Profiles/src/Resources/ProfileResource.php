@@ -21,6 +21,15 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class ProfileResource extends JournalResource implements ActionNotice
 {
     /**
+     * @param  string  $id
+     * @param  string  $actorId
+     * @param  int  $number
+     * @param  string  $name
+     * @param  string  $program
+     * @param  string  $model
+     * @param  string  $effort
+     * @param  string  $brief
+     * @param  ProfileAccessData  $access
      * @param  list<ProfileRequirementData>  $requirements
      */
     public function __construct(

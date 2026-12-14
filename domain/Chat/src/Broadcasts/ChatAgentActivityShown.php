@@ -19,6 +19,7 @@ final readonly class ChatAgentActivityShown implements ShouldBroadcastNow
     public const string PAGE_FIELD = 'agentActivity';
 
     /**
+     * @param  string  $userId
      * @param  list<ChatAgentActivityData>  $recent
      */
     public function __construct(public string $userId, public array $recent) {}
@@ -61,6 +62,7 @@ final readonly class ChatAgentActivityShown implements ShouldBroadcastNow
     /**
      * One command as the page reads it.
      *
+     * @param  ChatAgentActivityData  $activity
      * @return array<string, mixed>
      */
     private static function arrayOf(ChatAgentActivityData $activity): array

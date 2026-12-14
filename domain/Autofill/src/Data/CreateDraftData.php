@@ -15,7 +15,9 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 final class CreateDraftData extends JournalData
 {
     /**
+     * @param  string  $dialog
      * @param  list<DraftFieldData>  $fields
+     * @param  string  $sentence
      */
     public function __construct(
         #[Max(120)]

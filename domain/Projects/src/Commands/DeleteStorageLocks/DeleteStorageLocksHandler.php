@@ -14,6 +14,7 @@ final readonly class DeleteStorageLocksHandler extends CommandHandler
     /**
      * Deletes the actor's locks and gives them back.
      *
+     * @param  DeleteStorageLocksCommand  $command
      * @return array<int, StorageLock>
      */
     public function handle(DeleteStorageLocksCommand $command): array

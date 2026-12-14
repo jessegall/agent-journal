@@ -15,6 +15,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ReaderSectionData extends JournalData
 {
     /**
+     * @param  string  $title
      * @param  list<ReaderLineData>  $lines
      */
     public function __construct(

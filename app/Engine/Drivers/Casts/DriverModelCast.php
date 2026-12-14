@@ -18,6 +18,8 @@ use Override;
 final readonly class DriverModelCast implements CastsAttributes
 {
     /**
+     * @param  Model  $model
+     * @param  string  $key
      * @param  string  $value
      * @param  array<string, mixed>  $attributes
      * @return DriverModel
@@ -37,6 +39,8 @@ final readonly class DriverModelCast implements CastsAttributes
     /**
      * The name of the model; one given by its name is refused when the provider does not offer it.
      *
+     * @param  Model  $model
+     * @param  string  $key
      * @param  DriverModel|string  $value
      * @param  array<string, mixed>  $attributes
      * @return string

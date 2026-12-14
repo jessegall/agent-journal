@@ -85,6 +85,7 @@ final class ArgumentCursor
      * The arguments after the cursor up to the first of these texts, the cursor moved onto that text; none when no
      * argument after the cursor is one of them.
      *
+     * @param  string  ...$texts
      * @return Option<list<Argument>>
      */
     public function takeUntil(string ...$texts): Option
@@ -113,6 +114,7 @@ final class ArgumentCursor
     /**
      * The text an argument stands for, or none.
      *
+     * @param  Argument  $argument
      * @return Option<string>
      */
     private static function literalOf(Argument $argument): Option

@@ -35,6 +35,7 @@ final readonly class VueTemplateReader
     /**
      * What stands in the file's own template, blank text left out; empty for a file without one.
      *
+     * @param  string  $code
      * @return list<VueElement|VueText>
      */
     public static function contentOf(string $code): array
@@ -126,7 +127,11 @@ final readonly class VueTemplateReader
     /**
      * Closes the last open element of the tag and puts it in the one around it; gives it back when none is around it.
      *
+     * @param  string  $code
      * @param  list<array<string, mixed>>  $open
+     * @param  string  $tag
+     * @param  int  $closeStart
+     * @param  int  $end
      * @return VueElement|null
      */
     private static function closed(string $code, array &$open, string $tag, int $closeStart, int $end): VueElement|null
@@ -158,7 +163,9 @@ final readonly class VueTemplateReader
     /**
      * Puts the text since the last tag in the open element.
      *
+     * @param  string  $code
      * @param  list<array<string, mixed>>  $open
+     * @param  int  $offset
      */
     private static function addTextBefore(string $code, array &$open, int $offset): void
     {
@@ -176,6 +183,8 @@ final readonly class VueTemplateReader
 
     /**
      * @param  array<string, mixed>  $element
+     * @param  int  $closeStart
+     * @param  int  $end
      * @return VueElement
      */
     private static function built(array $element, int $closeStart, int $end): VueElement
@@ -193,6 +202,8 @@ final readonly class VueTemplateReader
     }
 
     /**
+     * @param  string  $written
+     * @param  int  $offset
      * @return list<VueAttribute>
      */
     private static function attributesOf(string $written, int $offset): array

@@ -118,6 +118,7 @@ final readonly class FluentChainValidator extends CodeValidator
     /**
      * Each fault as Class::method and what is wrong with it.
      *
+     * @param  array  $facts
      * @param  array<string, list<array{class: string, short: string, methods: list<array{name: string,
      *     returned: string|null, isGetter: bool}>}>>  $facts
      * @return list<string>
@@ -150,6 +151,8 @@ final readonly class FluentChainValidator extends CodeValidator
     }
 
     /**
+     * @param  ReflectedMethod  $method
+     * @param  string  $class
      * @return bool
      */
     private static function returnsItself(ReflectedMethod $method, string $class): bool

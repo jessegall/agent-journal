@@ -86,6 +86,7 @@ final readonly class FindCallClassifier implements CallClassifier
     /**
      * The actions one of find's own arguments adds.
      *
+     * @param  string  $text
      * @return list<Action>
      */
     private function actionsOf(string $text): array

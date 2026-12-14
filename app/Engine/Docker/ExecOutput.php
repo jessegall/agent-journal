@@ -26,6 +26,7 @@ final readonly class ExecOutput
     /**
      * Reads up to the byte limit of the run's output.
      *
+     * @param  int  $byteLimit
      * @return string
      *
      * @throws ExecStreamFailed
@@ -92,6 +93,8 @@ final readonly class ExecOutput
 
     /**
      * Whether the reply is a failure instead of a response.
+     *
+     * @param  mixed  $reply
      *
      * @phpstan-assert-if-true Throwable $reply
      *

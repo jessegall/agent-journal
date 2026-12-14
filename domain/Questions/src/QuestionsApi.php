@@ -29,6 +29,7 @@ final readonly class QuestionsApi implements DomainApi
     /**
      * The question with the id, if there is one.
      *
+     * @param  string  $id
      * @return Option<Question>
      */
     public function find(string $id): Option

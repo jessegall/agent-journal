@@ -247,6 +247,7 @@ final readonly class ScriptShapeValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $path
      * @return bool
      */
     private static function isLeftOut(string $path): bool
@@ -264,6 +265,7 @@ final readonly class ScriptShapeValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $path
      * @return string
      */
     private static function relative(string $path): string
@@ -274,6 +276,8 @@ final readonly class ScriptShapeValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $path
+     * @param  string  $code
      * @return list<array{string, int}> the text of each script and where it starts in the file
      */
     private static function scriptsOf(string $path, string $code): array
@@ -296,6 +300,9 @@ final readonly class ScriptShapeValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $code
+     * @param  string  $script
+     * @param  int  $base
      * @return list<array{line: int, shape: string}>
      */
     private static function shapesIn(string $code, string $script, int $base): array
@@ -336,6 +343,7 @@ final readonly class ScriptShapeValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $script
      * @return list<array{raw: string, word: string, start: int, newline: bool}>
      */
     private static function tokensOf(string $script): array
@@ -384,6 +392,7 @@ final readonly class ScriptShapeValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $raw
      * @return string
      */
     private static function identifierWord(string $raw): string
@@ -413,6 +422,7 @@ final readonly class ScriptShapeValidator extends CodeValidator
 
     /**
      * @param  list<array{raw: string, word: string, start: int, newline: bool}>  $tokens
+     * @param  int  $location
      * @return bool
      */
     private static function opensBlock(array $tokens, int $location): bool
@@ -429,6 +439,8 @@ final readonly class ScriptShapeValidator extends CodeValidator
     /**
      * @param  list<array{raw: string, word: string, start: int, newline: bool}>  $tokens
      * @param  array<int, int>  $pairs
+     * @param  int  $from
+     * @param  int  $to
      * @return array{start: int, shape: string}|null
      */
     private static function shapeOf(array $tokens, array $pairs, int $from, int $to): array|null
@@ -467,6 +479,8 @@ final readonly class ScriptShapeValidator extends CodeValidator
     /**
      * @param  list<array{raw: string, word: string, start: int, newline: bool}>  $tokens
      * @param  array<int, int>  $pairs
+     * @param  int  $from
+     * @param  int  $to
      * @return list<array{int, int}> where each statement of the range begins and ends
      */
     private static function statementsIn(array $tokens, array $pairs, int $from, int $to): array
@@ -514,6 +528,8 @@ final readonly class ScriptShapeValidator extends CodeValidator
      * from, or at a new line that does not go on from the line before.
      *
      * @param  list<array{raw: string, word: string, start: int, newline: bool}>  $tokens
+     * @param  int  $location
+     * @param  bool  $closesBlock
      * @return bool
      */
     private static function endsAt(array $tokens, int $location, bool $closesBlock): bool

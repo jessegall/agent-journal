@@ -26,6 +26,8 @@ final readonly class TurnQueue
     /**
      * Runs the turn as the agent when it has no other running; else queues the job again for a moment later.
      *
+     * @param  string  $actorId
+     * @param  ShouldQueue  $job
      * @param  Closure(): void  $turn
      */
     public function run(string $actorId, ShouldQueue $job, Closure $turn): void

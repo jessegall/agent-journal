@@ -61,6 +61,7 @@ final readonly class TestClassMethodScan extends CodeValidator
     }
 
     /**
+     * @param  Class_  $class
      * @return list<array{name: string, line: int, protected: bool}>
      */
     private function declaredMethodsOf(Class_ $class): array
@@ -229,6 +230,7 @@ final readonly class TestClassMethodScan extends CodeValidator
             }
 
             /**
+             * @param  string  $class
              * @param  array<string, string|null>  $parents
              * @return bool
              */

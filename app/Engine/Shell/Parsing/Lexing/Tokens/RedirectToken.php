@@ -18,7 +18,9 @@ use PhpOption\Option;
 final class RedirectToken extends JournalDto implements Token
 {
     /**
+     * @param  RedirectType  $type
      * @param  Option<int>  $descriptor
+     * @param  SourceSpan  $sourceSpan
      * @param  Option<HereDocument>  $hereDocument
      */
     public function __construct(

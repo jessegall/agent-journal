@@ -35,6 +35,7 @@ final class ModelSectionSorter extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function sortModels(CodebaseTree $tree): void

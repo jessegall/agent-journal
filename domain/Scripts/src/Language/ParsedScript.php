@@ -22,8 +22,10 @@ final readonly class ParsedScript
 {
     /**
      * @param  list<HandlerNode>  $handlers
+     * @param  ScriptNameResolver  $names
      * @param  list<ScriptNode>  $lines
      * @param  list<ScriptSyntaxError>  $mistakes  what did not read, in the order it was found
+     * @param  string  $text
      */
     public function __construct(
         public array $handlers,
@@ -36,6 +38,7 @@ final readonly class ParsedScript
     /**
      * The handlers that wait for the source, in the order they were written.
      *
+     * @param  string|HookType  $source
      * @return list<HandlerNode>
      */
     public function handlersOf(string|HookType $source): array
@@ -48,6 +51,7 @@ final readonly class ParsedScript
     /**
      * The trigger of the source the script waits for; none when no handler waits for it.
      *
+     * @param  string|HookType  $source
      * @return Option<RegisteredTrigger>
      */
     public function triggerOf(string|HookType $source): Option
@@ -72,6 +76,7 @@ final readonly class ParsedScript
     /**
      * The scope the LOCAL SCOPE above the handler names, else the one of the script; none when neither names one.
      *
+     * @param  HandlerNode  $handler
      * @return Option<string>
      */
     public function scopeNameOf(HandlerNode $handler): Option
@@ -86,6 +91,7 @@ final readonly class ParsedScript
     /**
      * The LOCAL SCOPE that stands above the handler, with nothing else between them; none without one.
      *
+     * @param  HandlerNode  $handler
      * @return Option<LocalScopeNode>
      */
     public function localScopeOf(HandlerNode $handler): Option
@@ -115,6 +121,7 @@ final readonly class ParsedScript
     /**
      * The scope the handler runs in; none when it names none or one the journal does not have.
      *
+     * @param  HandlerNode  $handler
      * @return Option<RegisteredScope>
      */
     public function scopeOf(HandlerNode $handler): Option
@@ -133,6 +140,7 @@ final readonly class ParsedScript
     /**
      * The line as a LOCAL SCOPE; none for any other line.
      *
+     * @param  ScriptNode  $item
      * @return Option<LocalScopeNode>
      */
     private static function asLocalScope(ScriptNode $item): Option

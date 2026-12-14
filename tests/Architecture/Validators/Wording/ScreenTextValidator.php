@@ -163,6 +163,7 @@ final readonly class ScreenTextValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $fact
      * @return string
      */
     private static function textOf(string $fact): string
@@ -173,6 +174,7 @@ final readonly class ScreenTextValidator extends CodeValidator
     /**
      * The static text between a template's tags and the static values of its label-like attributes.
      *
+     * @param  string  $source
      * @return list<array{int, string}>
      */
     private static function inTemplate(string $source): array
@@ -208,6 +210,7 @@ final readonly class ScreenTextValidator extends CodeValidator
     /**
      * A string a script gives to a label-like key, such as { title: 'Rename' }.
      *
+     * @param  string  $source
      * @return list<array{int, string}>
      */
     private static function inScript(string $source): array
@@ -235,6 +238,7 @@ final readonly class ScreenTextValidator extends CodeValidator
     /**
      * The strings a PHP method named for a screen text holds.
      *
+     * @param  ParsedFile  $file
      * @return list<array{int, string}>
      */
     private static function inPhp(ParsedFile $file): array
@@ -260,6 +264,9 @@ final readonly class ScreenTextValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $text
+     * @param  string  $source
+     * @param  int  $offset
      * @return array{int, string}|null
      */
     private static function textAt(string $text, string $source, int $offset): array|null

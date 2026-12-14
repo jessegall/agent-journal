@@ -11,6 +11,7 @@ final class BoundaryReport
 {
     /**
      * @param  list<Violation>  $violations
+     * @param  string  $projectRoot
      * @return string
      */
     public static function of(array $violations, string $projectRoot): string
@@ -33,6 +34,8 @@ final class BoundaryReport
     }
 
     /**
+     * @param  string  $path
+     * @param  string  $projectRoot
      * @return string
      */
     private static function relative(string $path, string $projectRoot): string

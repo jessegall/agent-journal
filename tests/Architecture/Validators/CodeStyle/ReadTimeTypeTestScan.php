@@ -68,6 +68,8 @@ final readonly class ReadTimeTypeTestScan extends CodeValidator
     }
 
     /**
+     * @param  If_  $validation
+     * @param  Variable  $entry
      * @return bool
      */
     private static function skipsOnType(If_ $validation, Variable $entry): bool
@@ -79,6 +81,8 @@ final readonly class ReadTimeTypeTestScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $condition
+     * @param  Variable  $entry
      * @return bool
      */
     private static function validatesTypeOf(Node $condition, Variable $entry): bool
@@ -93,6 +97,7 @@ final readonly class ReadTimeTypeTestScan extends CodeValidator
     }
 
     /**
+     * @param  FuncCall|StaticCall  $condition
      * @return bool
      */
     private static function isTypeValidation(FuncCall|StaticCall $condition): bool

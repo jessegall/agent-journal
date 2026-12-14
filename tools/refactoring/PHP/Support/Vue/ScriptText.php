@@ -19,6 +19,7 @@ final readonly class ScriptText
     /**
      * The parts of the code between the separators that stand outside every bracket and text, each without the space around it.
      *
+     * @param  string  $code
      * @param  string  $separators  one or more characters that each end a part
      * @return list<string>
      */
@@ -64,6 +65,7 @@ final readonly class ScriptText
     /**
      * The code as texts, arrows and single characters.
      *
+     * @param  string  $code
      * @return list<string>
      */
     private static function pieces(string $code): array

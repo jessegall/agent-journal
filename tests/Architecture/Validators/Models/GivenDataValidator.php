@@ -106,6 +106,8 @@ final readonly class GivenDataValidator extends CodeValidator
     /**
      * What the method does to single values of the Data.
      *
+     * @param  ClassMethod  $method
+     * @param  string  $variable
      * @return list<string>
      */
     private static function faultsOf(ClassMethod $method, string $variable): array
@@ -136,6 +138,8 @@ final readonly class GivenDataValidator extends CodeValidator
     /**
      * The values of the Data the node makes another value of: in a type cast, a joined text or a function of PHP.
      *
+     * @param  Node  $node
+     * @param  string  $variable
      * @return list<string>
      */
     private static function valuesChangedBy(Node $node, string $variable): array

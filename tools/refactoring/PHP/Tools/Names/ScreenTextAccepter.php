@@ -24,6 +24,7 @@ final class ScreenTextAccepter extends RefactorTool
     // ----------[ Steps ]----------
 
     /**
+     * @param  string  $listPath
      * @param  list<string>  $folders  absolute folders to read, the validator's own when none are given
      */
     public function __construct(private readonly string $listPath = '', private readonly array $folders = []) {}
@@ -40,6 +41,7 @@ final class ScreenTextAccepter extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function recordTexts(CodebaseTree $tree): void

@@ -152,6 +152,7 @@ final readonly class EnumValueStringValidator extends CodeValidator
     /**
      * The columns, written in camel case, that the model casts to an enum.
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function enumColumnsOf(Class_ $class): array
@@ -188,6 +189,7 @@ final readonly class EnumValueStringValidator extends CodeValidator
     /**
      * The class's properties and promoted constructor values typed string, by name with their line.
      *
+     * @param  Class_  $class
      * @return array<string, int>
      */
     private static function stringFieldsOf(Class_ $class): array
@@ -224,6 +226,10 @@ final readonly class EnumValueStringValidator extends CodeValidator
 
     /**
      * @param  'column'|'field'  $type
+     * @param  string  $module
+     * @param  string  $name
+     * @param  string  $location
+     * @param  string  $class
      * @return Fact
      */
     private static function fact(string $type, string $module, string $name, string $location = '', string $class = ''): array

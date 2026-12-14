@@ -13,6 +13,12 @@ use PhpOption\Option;
 final readonly class RepositoryImportUpdated implements RepositoryImportEvent
 {
     /**
+     * @param  string  $importId
+     * @param  int  $number
+     * @param  string  $actorId
+     * @param  RepositoryImportStatus  $status
+     * @param  string  $repository
+     * @param  string  $folder
      * @param  Option<string>  $projectId
      */
     public function __construct(

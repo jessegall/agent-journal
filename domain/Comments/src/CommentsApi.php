@@ -28,6 +28,7 @@ final readonly class CommentsApi implements DomainApi
     /**
      * Finds the comment with the id, if there is one.
      *
+     * @param  string  $id
      * @return Option<Comment>
      */
     public function find(string $id): Option

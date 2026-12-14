@@ -60,6 +60,7 @@ final class StateSectionReader
     /**
      * Each method of the state that stands outside its section or out of the sections' order, as "line<TAB>fault".
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     public static function faultsOf(Class_ $class): array
@@ -91,6 +92,8 @@ final class StateSectionReader
      * The source with the state's methods in their sections, each section under its divider; a member below the first
      * method is refused, since it cannot move with the methods.
      *
+     * @param  string  $source
+     * @param  Class_  $class
      * @return string
      *
      * @throws RuntimeException

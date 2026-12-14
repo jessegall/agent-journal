@@ -89,6 +89,7 @@ final readonly class RequestServiceScan extends CodeValidator
     }
 
     /**
+     * @param  ClassMethod  $method
      * @return list<array{line: int, method: string, service: string}>
      */
     private static function servicesTakenBy(ClassMethod $method): array
@@ -117,6 +118,7 @@ final readonly class RequestServiceScan extends CodeValidator
     }
 
     /**
+     * @param  string  $class
      * @return bool
      */
     private static function isService(string $class): bool
@@ -125,6 +127,7 @@ final readonly class RequestServiceScan extends CodeValidator
     }
 
     /**
+     * @param  string  $path
      * @return bool
      */
     private static function isValueFile(string $path): bool

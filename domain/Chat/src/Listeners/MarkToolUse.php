@@ -60,6 +60,7 @@ final readonly class MarkToolUse
     /**
      * The mark a hook moment shows: using a tool; none for any other moment, as a turn ends with the agent's reply.
      *
+     * @param  string  $event
      * @return Option<ChatMarkType>
      */
     private static function markTypeOf(string $event): Option
@@ -75,6 +76,7 @@ final readonly class MarkToolUse
     /**
      * The mark's details: the few words of the tool's input that say what the call does; none when it says nothing.
      *
+     * @param  HookCalled  $call
      * @return array<string, string>
      */
     private static function detailsOf(HookCalled $call): array
@@ -124,6 +126,7 @@ final readonly class MarkToolUse
     /**
      * The mark drawn for a tool call; none when none was drawn.
      *
+     * @param  string  $toolCallId
      * @return Option<ChatMark>
      */
     private static function markOfToolCall(string $toolCallId): Option
@@ -134,6 +137,7 @@ final readonly class MarkToolUse
     /**
      * The id of the tool call the mark shows: the shell call's, or the tool call's for any other tool.
      *
+     * @param  HookCalled  $call
      * @return Option<string>
      */
     private static function toolCallIdOf(HookCalled $call): Option

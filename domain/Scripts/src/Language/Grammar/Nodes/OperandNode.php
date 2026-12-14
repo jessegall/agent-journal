@@ -23,6 +23,7 @@ abstract readonly class OperandNode implements ConditionNode, Node
     /**
      * The type of the operand's value, as the check before saving reads it; none when it is not known.
      *
+     * @param  ScriptValidation  $validation
      * @return Option<ScriptType>
      */
     abstract public function typeIn(ScriptValidation $validation): Option;

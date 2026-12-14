@@ -97,6 +97,7 @@ final readonly class NavigationDataResolver implements PageResolver
      * The sidebar's items of a domain's pages whose routes exist, in their group.
      *
      * @param  list<NavigationEntry>  $pages
+     * @param  string  $group
      * @return list<NavigationItemData>
      */
     private function itemsOf(array $pages, string $group): array
@@ -132,6 +133,7 @@ final readonly class NavigationDataResolver implements PageResolver
      * The keys of the items the request's route is, children included.
      *
      * @param  list<NavigationItemData>  $items
+     * @param  Request  $request
      * @return list<string>
      */
     private function currentKeysOf(array $items, Request $request): array
@@ -156,6 +158,8 @@ final readonly class NavigationDataResolver implements PageResolver
     /**
      * Whether the page is no navigation item or has no route.
      *
+     * @param  mixed  $page
+     *
      * @phpstan-assert-if-false =NavigationItem $page
      *
      * @return bool
@@ -169,6 +173,8 @@ final readonly class NavigationDataResolver implements PageResolver
      * Whether the item or one of its children is the current page.
      *
      * @param  array<array-key, mixed>  $childKeys
+     * @param  Request  $request
+     * @param  NavigationItemData  $item
      * @return bool
      *
      * @phpstan-assert-if-false =array{} $childKeys

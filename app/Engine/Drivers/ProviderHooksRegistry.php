@@ -15,6 +15,7 @@ use PhpOption\Option;
 final readonly class ProviderHooksRegistry
 {
     /**
+     * @param  Container  $container
      * @param  array<string, class-string<ProviderHookProtocol>>  $hooks
      */
     public function __construct(private Container $container, private array $hooks) {}
@@ -22,6 +23,7 @@ final readonly class ProviderHooksRegistry
     /**
      * The hooks of the provider stored under the key, none for a key of no provider.
      *
+     * @param  string  $provider
      * @return Option<ProviderHookProtocol>
      */
     public function hooksFor(string $provider): Option

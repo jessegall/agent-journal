@@ -43,6 +43,8 @@ final class FloatingCardMenuTest extends EngineTestCase
     /**
      * The menu of the window as the actor opens it.
      *
+     * @param  string  $dockItemId
+     * @param  Actor  $actor
      * @return Option<MenuData>
      */
     private function open(string $dockItemId, Actor $actor): Option

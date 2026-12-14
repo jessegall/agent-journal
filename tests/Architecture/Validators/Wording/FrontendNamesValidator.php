@@ -158,6 +158,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $path
      * @return bool
      */
     private static function isNameSource(string $path): bool
@@ -172,6 +173,10 @@ final readonly class FrontendNamesValidator extends CodeValidator
     /**
      * The names one script declares: its top-level declarations in order, then the names inside its functions.
      *
+     * @param  string  $module
+     * @param  string  $path
+     * @param  string  $script
+     * @param  int  $lineOffset
      * @return list<DeclaredName>
      */
     private static function namesIn(string $module, string $path, string $script, int $lineOffset): array
@@ -218,6 +223,14 @@ final readonly class FrontendNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $type
+     * @param  string  $name
+     * @param  bool  $isExported
+     * @param  string  $module
+     * @param  string  $path
+     * @param  string  $clean
+     * @param  int  $offset
+     * @param  int  $lineOffset
      * @return DeclaredName
      */
     private static function declared(
@@ -249,6 +262,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
 
     /**
      * @param  array<int, array{string, int}>  $declaration
+     * @param  string  $clean
      * @param  array<int, int>  $matches
      * @param  array<int, int>  $depths
      * @param  list<array{int, string, string, bool}>  $found
@@ -322,6 +336,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
 
     /**
      * @param  array<int, array{string, int}>  $declaration
+     * @param  string  $clean
      * @param  array<int, int>  $depths
      * @param  list<array{int, int}>  $regions
      * @param  list<array{int, string, string}>  $inner
@@ -350,6 +365,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $clean
      * @param  array<int, int>  $matches
      * @param  list<array{int, int}>  $regions
      * @param  list<array{int, string, string}>  $inner
@@ -391,7 +407,10 @@ final readonly class FrontendNamesValidator extends CodeValidator
      * A parenthesised group that is a parameter list: after a function keyword, before an arrow, or before a method
      * body. Its parameters are named and its body is a region where inner names are read.
      *
+     * @param  string  $clean
      * @param  array<int, int>  $matches
+     * @param  int  $open
+     * @param  int  $close
      * @param  list<array{int, string, string}>  $inner
      * @param  list<array{int, int}>  $regions
      */
@@ -434,6 +453,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $clean
      * @param  array<int, int>  $matches
      * @param  list<array{int, string, string}>  $inner
      * @param  list<array{int, int}>  $regions
@@ -481,6 +501,8 @@ final readonly class FrontendNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $clean
+     * @param  int  $at
      * @return bool
      */
     private static function followsReturnColon(string $clean, int $at): bool
@@ -497,6 +519,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $before
      * @return bool
      */
     private static function isMethodHeader(string $before): bool
@@ -518,6 +541,8 @@ final readonly class FrontendNamesValidator extends CodeValidator
     /**
      * What follows a parameter list: an arrow, or a body, with the offset of the body's opening brace.
      *
+     * @param  string  $clean
+     * @param  int  $close
      * @param  array<int, int>  $matches
      * @return array{kind: string, body: int|null}
      */
@@ -608,7 +633,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
     /**
      * Whether the brace in a return type opens an object type, which a body, an arrow or an operator follows.
      *
+     * @param  string  $clean
      * @param  array<int, int>  $matches
+     * @param  int  $open
      * @return bool
      */
     private static function isTypeLiteral(string $clean, array $matches, int $open): bool
@@ -636,6 +663,8 @@ final readonly class FrontendNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $clean
+     * @param  int  $from
      * @return int|null
      */
     private static function bodyAfter(string $clean, int $from): int|null
@@ -646,6 +675,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $clean
+     * @param  int  $open
+     * @param  int  $close
      * @return list<array{int, string}> the offset of each parameter and each name it binds
      */
     private static function parametersIn(string $clean, int $open, int $close): array
@@ -684,6 +716,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
     /**
      * The names a binding at the start of the text declares: one identifier, or those of a destructuring pattern.
      *
+     * @param  string  $text
      * @return list<string>
      */
     private static function boundNames(string $text): array
@@ -700,6 +733,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $text
      * @return string
      */
     private static function balancedGroup(string $text): string
@@ -723,6 +757,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $pattern
      * @return list<string>
      */
     private static function patternNames(string $pattern): array
@@ -754,6 +789,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
     /**
      * The text split at its commas outside any brackets (and, for a parameter list, outside type arguments).
      *
+     * @param  string  $text
+     * @param  int  $base
+     * @param  bool  $angles
      * @return list<array{string, int}> each piece with its offset
      */
     private static function splitTop(string $text, int $base, bool $angles): array
@@ -794,6 +832,8 @@ final readonly class FrontendNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $text
+     * @param  string  $char
      * @return int|null
      */
     private static function topLevelPosition(string $text, string $char): int|null
@@ -817,6 +857,8 @@ final readonly class FrontendNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $text
+     * @param  int  $i
      * @return bool
      */
     private static function isOperatorSegment(string $text, int $i): bool
@@ -834,7 +876,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
     /**
      * The declarators of a variable list that starts at the offset: the offset of each and the names it binds.
      *
+     * @param  string  $clean
      * @param  array<int, int>  $matches
+     * @param  int  $from
      * @return list<array{int, list<string>}>
      */
     private static function declarators(string $clean, array $matches, int $from): array
@@ -886,7 +930,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
     /**
      * The offset of the comma that carries a variable list on to its next declarator, or -1 when the list ends.
      *
+     * @param  string  $clean
      * @param  array<int, int>  $matches
+     * @param  int  $from
      * @return int
      */
     private static function declaratorEnd(string $clean, array $matches, int $from): int
@@ -937,6 +983,8 @@ final readonly class FrontendNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $clean
+     * @param  int  $i
      * @return bool
      */
     private static function startsWordOfOrIn(string $clean, int $i): bool
@@ -949,6 +997,8 @@ final readonly class FrontendNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $clean
+     * @param  int  $newline
      * @return bool
      */
     private static function continuesLine(string $clean, int $newline): bool
@@ -965,6 +1015,8 @@ final readonly class FrontendNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $clean
+     * @param  int  $at
      * @return bool
      */
     private static function startsStatement(string $clean, int $at): bool
@@ -981,6 +1033,8 @@ final readonly class FrontendNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $text
+     * @param  int  $from
      * @return int
      */
     private static function skipSpace(string $text, int $from): int
@@ -995,6 +1049,8 @@ final readonly class FrontendNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $text
+     * @param  int  $from
      * @return int
      */
     private static function skipSpaceBackwards(string $text, int $from): int
@@ -1008,6 +1064,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
 
     /**
      * @param  list<array{int, int}>  $regions
+     * @param  int  $offset
      * @return bool
      */
     private static function isInside(array $regions, int $offset): bool
@@ -1024,6 +1081,7 @@ final readonly class FrontendNamesValidator extends CodeValidator
     /**
      * Each opening bracket with its closing one, and the bracket depth at every offset.
      *
+     * @param  string  $clean
      * @return array{array<int, int>, array<int, int>}
      */
     private static function structure(string $clean): array
@@ -1121,6 +1179,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $text
+     * @param  int  $i
+     * @param  string  $quote
      * @return int
      */
     private static function stringEnd(string $text, int $i, string $quote): int
@@ -1139,6 +1200,8 @@ final readonly class FrontendNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $text
+     * @param  int  $i
      * @return int
      */
     private static function templateEnd(string $text, int $i): int
@@ -1159,6 +1222,8 @@ final readonly class FrontendNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $text
+     * @param  int  $from
      * @return int
      */
     private static function expressionEnd(string $text, int $from): int
@@ -1184,6 +1249,9 @@ final readonly class FrontendNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $text
+     * @param  int  $i
+     * @param  string  $last
      * @return bool
      */
     private static function startsRegex(string $text, int $i, string $last): bool
@@ -1198,6 +1266,8 @@ final readonly class FrontendNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $text
+     * @param  int  $i
      * @return int|null
      */
     private static function regexEnd(string $text, int $i): int|null

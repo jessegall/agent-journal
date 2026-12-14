@@ -140,6 +140,8 @@ final class Link extends RootModel
     /**
      * The condition that the record stands at this end of the link, its type and its id alike.
      *
+     * @param  string  $end
+     * @param  RecordReference  $record
      * @return Closure(Builder<self>): Builder<self>
      */
     private static function endIs(string $end, RecordReference $record): Closure
@@ -155,6 +157,7 @@ final class Link extends RootModel
      * Limits the links to those that have the record at either end.
      *
      * @param  Builder<self>  $query
+     * @param  RecordReference  $record
      */
     #[Scope]
     protected function ofRecord(Builder $query, RecordReference $record): void
@@ -166,6 +169,8 @@ final class Link extends RootModel
      * Limits the links to those that join the two records, whichever end each is on.
      *
      * @param  Builder<self>  $query
+     * @param  RecordReference  $one
+     * @param  RecordReference  $different
      */
     #[Scope]
     protected function between(Builder $query, RecordReference $one, RecordReference $different): void

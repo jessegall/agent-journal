@@ -39,6 +39,8 @@ final readonly class RestoreProjectLeftoverHandler extends CommandHandler
     /**
      * The new project, whose files the restore job unpacks after the commit.
      *
+     * @param  Actor  $actor
+     * @param  ProjectLeftover  $leftover
      * @return Generator<int, RestoreBackupIntoVolume, mixed, Project>
      */
     public function handle(Actor $actor, ProjectLeftover $leftover): Generator

@@ -20,6 +20,7 @@ trait DriverRunNewestToolFinishesApi
      * The records of newestToolFinishes(), in its order.
      *
      * @param  list<ToolType>  $types
+     * @param  int  $limit
      * @return Collection<int, DriverRunHookCall>
      */
     public function getNewestToolFinishes(array $types, int $limit): Collection
@@ -31,6 +32,7 @@ trait DriverRunNewestToolFinishesApi
      * The first record of newestToolFinishes(); none when it holds none.
      *
      * @param  list<ToolType>  $types
+     * @param  int  $limit
      * @return Option<DriverRunHookCall>
      */
     public function firstNewestToolFinish(array $types, int $limit): Option
@@ -42,6 +44,7 @@ trait DriverRunNewestToolFinishesApi
      * The ids of the records of newestToolFinishes(), in its order.
      *
      * @param  list<ToolType>  $types
+     * @param  int  $limit
      * @return list<string>
      */
     public function newestToolFinishIds(array $types, int $limit): array
@@ -53,6 +56,7 @@ trait DriverRunNewestToolFinishesApi
      * Whether newestToolFinishes() holds any record.
      *
      * @param  list<ToolType>  $types
+     * @param  int  $limit
      * @return bool
      */
     public function hasNewestToolFinishes(array $types, int $limit): bool
@@ -64,6 +68,7 @@ trait DriverRunNewestToolFinishesApi
      * How many records newestToolFinishes() holds.
      *
      * @param  list<ToolType>  $types
+     * @param  int  $limit
      * @return int
      */
     public function countNewestToolFinishes(array $types, int $limit): int

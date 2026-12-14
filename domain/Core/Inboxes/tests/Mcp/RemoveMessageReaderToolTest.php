@@ -34,6 +34,8 @@ final class RemoveMessageReaderToolTest extends EngineTestCase
     }
 
     /**
+     * @param  Actor  $creator
+     * @param  Actor  ...$others
      * @return InboxResource
      */
     private function inboxWith(Actor $creator, Actor ...$others): InboxResource
@@ -45,6 +47,7 @@ final class RemoveMessageReaderToolTest extends EngineTestCase
     }
 
     /**
+     * @param  Actor  $writer
      * @return array{InboxResource, MessageResource}
      */
     private function messageBy(Actor $writer): array

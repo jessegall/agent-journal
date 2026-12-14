@@ -15,6 +15,7 @@ use Spatie\LaravelData\Attributes\Validation\Min;
 final class LearnShellClassificationData extends JournalData
 {
     /**
+     * @param  string  $segment
      * @param  list<Action>  $actions  none for a segment that reads, writes and runs nothing, such as echo
      */
     public function __construct(

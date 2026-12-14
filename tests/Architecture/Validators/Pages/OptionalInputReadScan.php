@@ -87,6 +87,7 @@ final readonly class OptionalInputReadScan extends CodeValidator
     }
 
     /**
+     * @param  If_  $validation
      * @param  list<string>  $inputVariables
      * @return bool
      */
@@ -100,6 +101,7 @@ final readonly class OptionalInputReadScan extends CodeValidator
     }
 
     /**
+     * @param  If_  $validation
      * @return bool
      */
     private static function returnsOnlyNull(If_ $validation): bool
@@ -116,6 +118,7 @@ final readonly class OptionalInputReadScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $condition
      * @return bool
      */
     private static function isPresenceValidation(Node $condition): bool
@@ -128,6 +131,7 @@ final readonly class OptionalInputReadScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $condition
      * @param  list<string>  $inputVariables
      * @return bool
      */
@@ -153,6 +157,7 @@ final readonly class OptionalInputReadScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isEmptyString(Node $node): bool
@@ -161,6 +166,7 @@ final readonly class OptionalInputReadScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @param  list<string>  $names
      * @return bool
      */
@@ -172,6 +178,7 @@ final readonly class OptionalInputReadScan extends CodeValidator
     /**
      * The variables the method fills from a read of its own input.
      *
+     * @param  ClassMethod  $method
      * @return list<string>
      */
     private static function inputVariablesOf(ClassMethod $method): array
@@ -188,6 +195,7 @@ final readonly class OptionalInputReadScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $expression
      * @return bool
      */
     private static function readsInput(Node $expression): bool
@@ -196,6 +204,7 @@ final readonly class OptionalInputReadScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isInputRead(Node $node): bool
@@ -204,6 +213,7 @@ final readonly class OptionalInputReadScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @param  list<string>  $methods
      * @return bool
      */

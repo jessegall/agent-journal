@@ -18,6 +18,8 @@ final class ExecStart extends JournalDto
 
     /**
      * @param  list<string>  $command
+     * @param  string  $user
+     * @param  string|null  $workingFolder
      * @param  array<string, string>  $environment  what the command finds in its environment
      */
     public function __construct(
@@ -31,6 +33,7 @@ final class ExecStart extends JournalDto
      * A command run as the container's own user in a folder, with what it finds in its environment.
      *
      * @param  list<string>  $command
+     * @param  string  $workingFolder
      * @param  array<string, string>  $environment
      * @return self
      */

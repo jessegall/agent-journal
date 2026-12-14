@@ -96,6 +96,9 @@ final readonly class ProjectBackupRunner
     /**
      * What the restore script printed for the backup and the volume, with the values and mounts of a comparison.
      *
+     * @param  string  $volume
+     * @param  ProjectBackupResource  $backup
+     * @param  string  $key
      * @param  array<string, string>  $comparison
      * @param  list<Mount>  $comparisonMounts
      * @return ProjectBackupReport

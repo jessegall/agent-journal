@@ -78,6 +78,8 @@ final readonly class TerminalCommandMenu implements ContextMenu, LazyMenu
     /**
      * The line the key names: a tool call of the chat's runs, else a process they started in the background.
      *
+     * @param  string  $subject
+     * @param  string  $lineKey
      * @return Option<ChatTerminalLineData>
      */
     private function lineOf(string $subject, string $lineKey): Option

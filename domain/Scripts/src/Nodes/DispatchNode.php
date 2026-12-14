@@ -17,7 +17,9 @@ use Override;
 final class DispatchNode extends ScriptNode
 {
     /**
+     * @param  string  $command
      * @param  list<ArgumentNode>  $arguments
+     * @param  int  $line
      */
     public function __construct(public readonly string $command, public readonly array $arguments, public readonly int $line) {}
 

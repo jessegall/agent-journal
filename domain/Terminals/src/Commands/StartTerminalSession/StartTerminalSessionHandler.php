@@ -29,6 +29,8 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
     /**
      * Creates the terminal's agent and its driver run in one transaction, and gives back the run.
      *
+     * @param  StartTerminalSessionCommand  $command
+     * @param  Project  $project
      * @return Generator<int, AtomicCommandBatch, DriverRunResource, DriverRunResource>
      */
     public function handle(StartTerminalSessionCommand $command, Project $project): Generator
@@ -42,6 +44,8 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
      * Creates the user's local account when they have none, the agent's actor, the agent on that account, and the
      * driver run of that actor working in the project.
      *
+     * @param  StartTerminalSessionCommand  $command
+     * @param  Project  $project
      * @param  Option<Account>  $local
      * @return Generator<int, BusMessage, mixed, void>
      */

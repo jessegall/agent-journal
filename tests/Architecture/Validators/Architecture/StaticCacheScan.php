@@ -73,6 +73,7 @@ final readonly class StaticCacheScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function writesStaticProperty(Node $node): bool

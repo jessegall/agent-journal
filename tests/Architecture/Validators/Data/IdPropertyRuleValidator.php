@@ -106,6 +106,7 @@ final readonly class IdPropertyRuleValidator extends CodeValidator
     }
 
     /**
+     * @param  ReflectedProperty  $property
      * @return bool
      */
     private function lacksItsRule(ReflectedProperty $property): bool
@@ -118,6 +119,7 @@ final readonly class IdPropertyRuleValidator extends CodeValidator
     }
 
     /**
+     * @param  ReflectedProperty  $property
      * @return bool
      */
     private function holdsText(ReflectedProperty $property): bool

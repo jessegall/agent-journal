@@ -93,6 +93,7 @@ final readonly class AccountProviderRegistry
     /**
      * The provider whose agents run on the driver; none for a driver no provider's agents use.
      *
+     * @param  string  $driver
      * @return Option<AccountProvider>
      */
     public function ofAgentDriver(string $driver): Option

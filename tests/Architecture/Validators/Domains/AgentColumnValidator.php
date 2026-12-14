@@ -92,6 +92,7 @@ final readonly class AgentColumnValidator extends CodeValidator
     /**
      * The table a Schema call creates or changes and the closure that does it; none for any other call.
      *
+     * @param  StaticCall  $call
      * @return Option<array{string, Closure}>
      */
     private static function tableChangeOf(StaticCall $call): Option
@@ -117,6 +118,7 @@ final readonly class AgentColumnValidator extends CodeValidator
     /**
      * The agent columns the closure names as the first argument of a call on its table.
      *
+     * @param  Closure  $closure
      * @return list<string>
      */
     private static function columnsOf(Closure $closure): array

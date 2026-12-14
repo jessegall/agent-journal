@@ -106,6 +106,8 @@ final class ProcessScriptTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $folder
+     * @param  string  $command
      * @return void
      */
     private function runCommand(string $folder, string $command): void
@@ -122,6 +124,7 @@ final class ProcessScriptTest extends EngineTestCase
     /**
      * What the scripts find in an agent's container.
      *
+     * @param  string  $folder
      * @return array<string, string>
      */
     private function environmentIn(string $folder): array

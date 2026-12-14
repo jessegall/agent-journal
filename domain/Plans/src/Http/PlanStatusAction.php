@@ -25,6 +25,7 @@ enum PlanStatusAction: string implements RecordAction
     /**
      * The actions a plan in this status offers, the leading one first.
      *
+     * @param  PlanStatus  $status
      * @return list<self>
      */
     public static function offeredFor(PlanStatus $status): array

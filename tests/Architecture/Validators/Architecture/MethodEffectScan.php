@@ -84,6 +84,7 @@ final readonly class MethodEffectScan extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<MethodEffect>
      */
     #[Override]
@@ -107,6 +108,8 @@ final readonly class MethodEffectScan extends CodeValidator
     }
 
     /**
+     * @param  string  $class
+     * @param  Stmt\ClassMethod  $method
      * @return list<MethodEffect>
      */
     private static function effectsOf(string $class, Stmt\ClassMethod $method): array
@@ -221,6 +224,8 @@ final readonly class MethodEffectScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\MethodCall  $call
+     * @param  MethodTypeReader  $types
      * @return bool
      */
     private static function isRelationCall(Expr\MethodCall $call, MethodTypeReader $types): bool

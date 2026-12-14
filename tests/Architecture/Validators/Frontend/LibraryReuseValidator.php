@@ -227,6 +227,8 @@ final readonly class LibraryReuseValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $template
+     * @param  int  $firstLine
      * @return array<string, string>
      */
     private static function roleOffenders(string $template, int $firstLine): array
@@ -257,6 +259,7 @@ final readonly class LibraryReuseValidator extends CodeValidator
     /**
      * The file's outer template and the line it starts on; a file without one has no template text.
      *
+     * @param  string  $source
      * @return array{text: string, firstLine: int}
      */
     private static function templateOf(string $source): array
@@ -286,6 +289,7 @@ final readonly class LibraryReuseValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $path
      * @return bool
      */
     private static function isSkipped(string $path): bool
@@ -390,6 +394,7 @@ final readonly class LibraryReuseValidator extends CodeValidator
             /**
              * Every offending element under the folders as `path:element`, keyed by `path:line:element`, paths from the root.
              *
+             * @param  string  $root
              * @param  list<string>  $folders
              * @return array<string, string>
              */

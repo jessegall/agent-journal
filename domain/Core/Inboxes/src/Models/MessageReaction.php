@@ -109,6 +109,8 @@ final class MessageReaction extends ChildModel
      * Limits the query to the actor's reactions of the kind.
      *
      * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     * @param  Reaction  $reaction
      */
     #[Scope]
     protected function ofActorAndReaction(Builder $query, Actor $actor, Reaction $reaction): void

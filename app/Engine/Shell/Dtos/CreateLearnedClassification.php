@@ -13,6 +13,8 @@ use App\Engine\Shell\Classifying\Enums\Action;
 final class CreateLearnedClassification extends JournalDto
 {
     /**
+     * @param  string  $shape
+     * @param  string  $program
      * @param  list<Action>  $actions
      */
     public function __construct(

@@ -101,6 +101,7 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  ClassLike  $class
      * @return list<string>
      */
     private function faultsOfClass(ClassLike $class): array
@@ -121,6 +122,8 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  ClassLike  $class
+     * @param  ClassMethod  $method
      * @return list<string>
      */
     private function faultsOfMethod(ClassLike $class, ClassMethod $method): array
@@ -152,6 +155,7 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  Node\Param  $parameter
      * @return string
      */
     private function parameterName(Node\Param $parameter): string
@@ -187,6 +191,9 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
      * Whether the context already says the leading word: the class or the method names it, or every parameter of the
      * method shares it, as $profileKey and $profileRevision do.
      *
+     * @param  string  $word
+     * @param  string  $class
+     * @param  string  $method
      * @param  list<string>  $parameters
      * @return bool
      */
@@ -202,6 +209,8 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $parameter
+     * @param  string  $word
      * @return bool
      */
     private function sharesWord(string $parameter, string $word): bool
@@ -212,6 +221,7 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
     /**
      * Every parameter and variable name the method uses.
      *
+     * @param  ClassMethod  $method
      * @return list<string>
      */
     private function variableNamesIn(ClassMethod $method): array
@@ -232,6 +242,7 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
      * The methods a constructor parameter names as its #[Resolver(factory: self::x(...))]: their parameters are bound
      * by name, like a constructor's, so they keep the names they bind to.
      *
+     * @param  ClassLike  $class
      * @return list<string>
      */
     private function resolverFactoryNamesIn(ClassLike $class): array
@@ -256,6 +267,7 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
     }
 
     /**
+     * @param  Node  $value
      * @return list<string>
      */
     private function staticCallNamesIn(Node $value): array

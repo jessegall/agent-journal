@@ -32,6 +32,7 @@ final class ScriptTypeReader
     /**
      * The fields of an object type; one that may be left out may also be undefined. Empty when the type cannot be read.
      *
+     * @param  ScriptType  $type
      * @return array<string, ScriptType>
      */
     public function fieldsOf(ScriptType $type): array
@@ -113,6 +114,8 @@ final class ScriptTypeReader
     }
 
     /**
+     * @param  string  $name
+     * @param  VueFile  $file
      * @return string|null
      */
     private function bodyOf(string $name, VueFile $file): string|null
@@ -133,6 +136,7 @@ final class ScriptTypeReader
     }
 
     /**
+     * @param  string  $path
      * @return VueFile
      */
     private function file(string $path): VueFile

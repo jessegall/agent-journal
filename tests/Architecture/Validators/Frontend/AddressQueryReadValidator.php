@@ -148,6 +148,7 @@ final readonly class AddressQueryReadValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $path
      * @return bool
      */
     private static function isJudged(string $path): bool

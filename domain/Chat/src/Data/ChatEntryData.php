@@ -45,6 +45,7 @@ final class ChatEntryData extends JournalData implements Contextual
     }
 
     /**
+     * @param  string  $id
      * @param  Option<Icon>  $icon  the icon of a mark; none for a message
      * @param  list<ChatMarkDetailData>  $details
      * @param  Option<ChatReplyData>  $replyTo  the message a message answers; none for a mark or a first word
@@ -54,6 +55,13 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  list<ChatReactionData>  $reactions  the reactions under a message; none for any other entry
      * @param  list<ChatShellSegmentData>  $segments  the timed segments of a shell call's mark; none for any other entry
      * @param  string  $position  its place in the chat, a text that sorts as the entries do
+     * @param  ChatEntryType  $type
+     * @param  string  $actorId
+     * @param  ChatAuthorData  $author
+     * @param  bool  $isByViewer
+     * @param  string  $text
+     * @param  string  $html
+     * @param  string  $at
      * @param  list<TextBlockData>  $textBlocks  the parts of a message's text when it holds a code block; none otherwise
      */
     public function __construct(
@@ -90,7 +98,11 @@ final class ChatEntryData extends JournalData implements Contextual
     /**
      * The entry of a message, its Markdown text drawn as safe HTML.
      *
+     * @param  Message  $message
+     * @param  ChatAuthorData  $author
+     * @param  bool  $isByViewer
      * @param  Option<ChatReplyData>  $replyTo
+     * @param  bool  $isRead
      * @param  list<ChatAttachmentData>  $attachments
      * @param  list<ChatReactionData>  $reactions
      * @return self
@@ -134,6 +146,14 @@ final class ChatEntryData extends JournalData implements Contextual
     /**
      * The chat entry of a mark: its line, icon and details, and the timed segments of a shell call's mark.
      *
+     * @param  string  $id
+     * @param  string  $position
+     * @param  ChatAuthorData  $author
+     * @param  bool  $isByViewer
+     * @param  string  $actorId
+     * @param  string  $text
+     * @param  string  $at
+     * @param  Icon  $icon
      * @param  list<ChatMarkDetailData>  $details
      * @param  list<ChatShellSegmentData>  $segments
      * @return self

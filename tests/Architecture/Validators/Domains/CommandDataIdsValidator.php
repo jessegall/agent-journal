@@ -115,6 +115,9 @@ final readonly class CommandDataIdsValidator extends CodeValidator
     /**
      * The facts of one class: the Data types a command's constructor takes, or a Data class's id properties.
      *
+     * @param  string  $class
+     * @param  string  $parent
+     * @param  ClassMethod  $constructor
      * @return list<string>
      */
     private static function factsOf(string $class, string $parent, ClassMethod $constructor): array

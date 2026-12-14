@@ -94,6 +94,7 @@ final readonly class TerminalBundle
     /**
      * The files a program brings to a terminal: its own, and those it shares with its image.
      *
+     * @param  AccountProvider  $provider
      * @return array<string, string>
      */
     private function filesOf(AccountProvider $provider): array
@@ -110,6 +111,7 @@ final readonly class TerminalBundle
     /**
      * Every file under the folder: its path in the folder and its text.
      *
+     * @param  string  $folder
      * @return array<string, string>
      */
     private function filesIn(string $folder): array
@@ -137,6 +139,7 @@ final readonly class TerminalBundle
      * Writes the archive beside its place and moves it in, so a half-written archive is never served.
      *
      * @param  array<string, string>  $contents
+     * @param  string  $path
      */
     private function build(array $contents, string $path): void
     {

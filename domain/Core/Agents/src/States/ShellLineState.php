@@ -115,6 +115,7 @@ final class ShellLineState extends ActorState implements ToolUseCounter
      * Rewrites a requested shell line so each segment that runs a program runs inside the wrapper, keeps those
      * segments, and keeps each segment the journal could not classify.
      *
+     * @param  HookCall  $call
      * @return iterable<ShellLineRewrite|RecordShellSegmentsCommand>
      */
     #[Hook(HookType::ToolRequested)]
@@ -130,6 +131,7 @@ final class ShellLineState extends ActorState implements ToolUseCounter
     /**
      * Asks the agent to classify each segment of the finished command the journal could not classify.
      *
+     * @param  HookCall  $call
      * @return iterable<ContextLine>
      */
     #[Hook(HookType::ToolFinished)]
@@ -154,6 +156,7 @@ final class ShellLineState extends ActorState implements ToolUseCounter
     /**
      * Forgets a segment once any agent classified its shape, and starts the count again once none waits.
      *
+     * @param  ShellClassificationCreated  $event
      * @return iterable<never>
      */
     public function onShellClassificationCreated(ShellClassificationCreated $event): iterable
@@ -192,6 +195,7 @@ final class ShellLineState extends ActorState implements ToolUseCounter
      * The rewrite of a shell call's line and the command that keeps its segments, their texts as read in the agent's
      * working folder; nothing when no segment is wrapped.
      *
+     * @param  ShellCall  $shell
      * @param  Option<string>  $folder
      * @return iterable<ShellLineRewrite|RecordShellSegmentsCommand>
      */

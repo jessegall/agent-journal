@@ -34,6 +34,7 @@ final readonly class ModelStepReader
      * The private methods of the class that set columns and that one statement alone calls, each with that call. A private
      * method that only calls others, an assert and one whose value is used are no such step.
      *
+     * @param  Class_  $class
      * @return list<array{method: ClassMethod, call: MethodCall|StaticCall}>
      */
     public static function stepsCalledOnce(Class_ $class): array
@@ -99,6 +100,8 @@ final readonly class ModelStepReader
     /**
      * Every call of the method in its class, a reference to it as a callable included.
      *
+     * @param  Class_  $class
+     * @param  ClassMethod  $method
      * @return list<MethodCall|StaticCall>
      */
     private static function callsOf(Class_ $class, ClassMethod $method): array

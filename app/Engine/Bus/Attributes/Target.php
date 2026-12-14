@@ -51,6 +51,9 @@ final class Target implements PropertyAttribute
     /**
      * The root, loaded and locked, or the actor the id stands for; none when no record has the id.
      *
+     * @param  Command  $command
+     * @param  mixed  $id
+     * @param  ActorResolver  $actors
      * @return Option<object>
      */
     private function foundTargetOf(Command $command, mixed $id, ActorResolver $actors): Option

@@ -20,6 +20,8 @@ final readonly class CreateMessageCommand extends MessageCommand implements Auth
     use HasAuthenticatedActor;
 
     /**
+     * @param  string  $inboxId
+     * @param  CreateMessageData  $data
      * @param  Option<string>  $repliesToMessageId  the message it answers; none for a message that answers none
      * @param  list<string>  $uploadIds  the files stored before it, which it carries
      */

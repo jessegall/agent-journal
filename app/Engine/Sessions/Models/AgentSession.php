@@ -70,7 +70,9 @@ final class AgentSession extends RootModel
     /**
      * The actor's session on this driver, made or moved to the provider session the last run reported.
      *
+     * @param  Actor  $actor
      * @param  class-string<Driver>  $driver
+     * @param  string  $providerSessionId
      * @return self
      */
     public static function record(Actor $actor, string $driver, string $providerSessionId): self

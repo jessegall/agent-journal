@@ -38,6 +38,7 @@ final readonly class AgentImageBuilder
     /**
      * The image's files by name: the shared ones, the provider's own and the recipe that joins both.
      *
+     * @param  AccountProvider  $provider
      * @return array<string, string>
      */
     private function contentsFor(AccountProvider $provider): array
@@ -60,6 +61,7 @@ final readonly class AgentImageBuilder
     /**
      * Writes the files into the build folder.
      *
+     * @param  string  $folder
      * @param  array<string, string>  $contents
      */
     private function writeFolder(string $folder, array $contents): void
@@ -74,6 +76,7 @@ final readonly class AgentImageBuilder
     /**
      * Reads the text of every file in a folder, by file name.
      *
+     * @param  string  $folder
      * @return array<string, string>
      */
     private function filesIn(string $folder): array

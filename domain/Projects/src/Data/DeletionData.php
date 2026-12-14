@@ -19,7 +19,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class DeletionData extends JournalData
 {
     /**
+     * @param  string  $recordId
+     * @param  string  $title
+     * @param  string  $line
      * @param  list<ReaderSectionData>  $sections
+     * @param  PageActionData  $deleteAction
      */
     public function __construct(
         #[Ulid]
@@ -34,7 +38,11 @@ final class DeletionData extends JournalData
     /**
      * The deletion of the record with the dialog's title, line and sections, and its Delete, which cannot be undone.
      *
+     * @param  string  $recordId
+     * @param  string  $title
+     * @param  string  $line
      * @param  list<ReaderSectionData>  $sections
+     * @param  PageActionData  $delete
      * @return self
      */
     public static function of(

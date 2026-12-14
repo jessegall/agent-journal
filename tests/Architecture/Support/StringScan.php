@@ -15,6 +15,8 @@ use Tests\Support\ScanCache\ParsedFile;
 final class StringScan
 {
     /**
+     * @param  ParsedFile  $file
+     * @param  ProjectRootList  $roots
      * @return list<NameUse>
      */
     public static function of(ParsedFile $file, ProjectRootList $roots): array

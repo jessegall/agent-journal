@@ -29,6 +29,8 @@ abstract class CommandTool extends JournalTool
     /**
      * Runs the tool's command and answers with what it gave back, as JSON, or with why it was refused.
      *
+     * @param  Request  $request
+     * @param  CommandBus  $commands
      * @return Response
      *
      * @throws JsonException when what the command gave back cannot be written as JSON

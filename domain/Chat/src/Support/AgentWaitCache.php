@@ -38,6 +38,7 @@ final readonly class AgentWaitCache
     /**
      * The title of what the agent waits for; none while it waits for nothing.
      *
+     * @param  string  $actorId
      * @return Option<string>
      */
     public function waitOf(string $actorId): Option

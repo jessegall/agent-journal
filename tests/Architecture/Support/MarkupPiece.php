@@ -62,6 +62,7 @@ final readonly class MarkupPiece
     /**
      * Every piece of a file: each of its elements that has another one in it.
      *
+     * @param  string  $path
      * @param  list<PieceElement>  $elements
      * @return list<self>
      */
@@ -167,6 +168,7 @@ final readonly class MarkupPiece
     /**
      * The elements of one element, itself first; a template gives only what stands in it.
      *
+     * @param  VueElement  $element
      * @return list<PieceElement>
      */
     private static function elementsOfOne(VueElement $element): array

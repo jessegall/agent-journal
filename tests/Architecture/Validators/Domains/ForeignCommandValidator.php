@@ -92,6 +92,7 @@ final readonly class ForeignCommandValidator extends CodeValidator
     /**
      * Whether the handler only passes its request on, or makes its record out of new records alone.
      *
+     * @param  string  $handler
      * @param  list<string>  $commands
      * @param  array<int, string>  $foreign
      * @return bool
@@ -117,6 +118,7 @@ final readonly class ForeignCommandValidator extends CodeValidator
     /**
      * The commands the class makes, by their full names.
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function commandsOf(Class_ $class): array

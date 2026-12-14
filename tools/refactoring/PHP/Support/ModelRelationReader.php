@@ -34,6 +34,7 @@ final class ModelRelationReader
     /**
      * Each plain relation of the class: [method, kind, related class, string arguments after the class as written].
      *
+     * @param  Class_  $class
      * @return list<array{string, string, string, list<string>}>
      */
     public static function of(Class_ $class): array
@@ -78,6 +79,7 @@ final class ModelRelationReader
     }
 
     /**
+     * @param  MethodCall  $call
      * @return string|null
      */
     private static function classArgumentOf(MethodCall $call): string|null
@@ -96,6 +98,7 @@ final class ModelRelationReader
     /**
      * The string arguments after the related class, as they are written; one that is not a string is empty.
      *
+     * @param  MethodCall  $call
      * @return list<string>
      */
     private static function extraArgumentsOf(MethodCall $call): array

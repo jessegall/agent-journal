@@ -142,6 +142,7 @@ final class ProjectReaderData extends RecordReaderData
      * Where the storage is and on which machine, with what the last inspection found of it and of its disk, and
      * Reconnect when it went missing, changed or was refused.
      *
+     * @param  ProjectStorage  $storage
      * @param  Option<ProjectLink>  $link
      * @return ReaderLineData
      */
@@ -172,6 +173,7 @@ final class ProjectReaderData extends RecordReaderData
     /**
      * The machine that holds the storage: the machine of the link for its folder, else this server.
      *
+     * @param  ProjectStorage  $storage
      * @param  Option<ProjectLink>  $link
      * @return string
      */
@@ -193,6 +195,7 @@ final class ProjectReaderData extends RecordReaderData
     /**
      * The machine a confirmed link's folder is on.
      *
+     * @param  ProjectLink  $link
      * @return Option<string>
      */
     private static function machineOf(ProjectLink $link): Option

@@ -154,6 +154,7 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
     /**
      * What the description breaks: each metaphor word it uses, and a length past two sentences.
      *
+     * @param  string  $description
      * @return list<string>
      */
     private static function faultsOf(string $description): array

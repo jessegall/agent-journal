@@ -23,6 +23,7 @@ final readonly class DockMenuReader
      * The docked card and its record; none for a card of a chat the viewer is not in or of a record the viewer cannot
      * see.
      *
+     * @param  MenuRequest  $request
      * @return Option<array{DockItem, Model}>
      */
     public function cardOf(MenuRequest $request): Option
@@ -43,6 +44,8 @@ final readonly class DockMenuReader
     /**
      * The card with its record, when the viewer can see the record.
      *
+     * @param  DockItem  $item
+     * @param  MenuRequest  $request
      * @return Option<array{DockItem, Model}>
      */
     private function withRecord(DockItem $item, MenuRequest $request): Option

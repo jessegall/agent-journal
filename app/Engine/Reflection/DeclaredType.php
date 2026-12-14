@@ -226,6 +226,7 @@ final readonly class DeclaredType
     /**
      * The member types of a union or intersection, none for a single type.
      *
+     * @param  ReflectionType  $type
      * @return list<DeclaredType>
      */
     private function memberTypes(ReflectionType $type): array
@@ -251,6 +252,8 @@ final readonly class DeclaredType
 
     /**
      * Whether the reflected type is one type, not a union or an intersection.
+     *
+     * @param  ReflectionType  $type
      *
      * @phpstan-assert-if-false ReflectionUnionType|ReflectionIntersectionType $type
      *

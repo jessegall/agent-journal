@@ -16,6 +16,10 @@ final class ExecConfigData extends JournalData
 {
     /**
      * @param  list<string>  $command
+     * @param  string  $user
+     * @param  string  $workingFolder
+     * @param  bool  $isOutputAttached
+     * @param  bool  $isErrorAttached
      * @param  list<string>  $environment  each variable as NAME=value
      */
     public function __construct(

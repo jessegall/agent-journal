@@ -98,6 +98,8 @@ final readonly class GatewayProgramsImageValidator extends CodeValidator
      * Why the target does not carry the program ahead of the code; none when it does.
      *
      * @param  array<string, array{parent: string, lines: list<string>}>  $stages
+     * @param  string  $target
+     * @param  string  $program
      * @return string|null
      */
     private static function faultOf(array $stages, string $target, string $program): string|null
@@ -124,6 +126,7 @@ final readonly class GatewayProgramsImageValidator extends CodeValidator
     /**
      * Each stage by its name: the stage or image it builds on and its instruction lines.
      *
+     * @param  string  $dockerfile
      * @return array<string, array{parent: string, lines: list<string>}>
      */
     private static function stagesOf(string $dockerfile): array

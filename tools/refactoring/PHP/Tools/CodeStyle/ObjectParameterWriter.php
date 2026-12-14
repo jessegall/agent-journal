@@ -48,6 +48,7 @@ final class ObjectParameterWriter extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function passObjects(CodebaseTree $tree): void
@@ -64,6 +65,8 @@ final class ObjectParameterWriter extends RefactorTool
     /**
      * Has one method take the object whose properties fill the places.
      *
+     * @param  TreeFile  $file
+     * @param  ClassMethod  $method
      * @param  list<int>  $positions
      * @param  list<MethodCall|StaticCall>  $calls
      */
@@ -146,7 +149,9 @@ final class ObjectParameterWriter extends RefactorTool
     /**
      * Reads each property from the object where the method read the parameter it filled.
      *
+     * @param  ClassMethod  $method
      * @param  array<string, Expr>  $reads  the property read, by the parameter it filled
+     * @param  string  $name
      */
     private static function readPropertiesIn(ClassMethod $method, array $reads, string $name): void
     {
@@ -186,6 +191,7 @@ final class ObjectParameterWriter extends RefactorTool
     /**
      * Drops the @param lines of the parameters the object takes the place of.
      *
+     * @param  ClassMethod  $method
      * @param  list<string>  $names
      */
     private static function dropParameterTags(ClassMethod $method, array $names): void
@@ -211,6 +217,7 @@ final class ObjectParameterWriter extends RefactorTool
     /**
      * Whether the doc comment line is the @param tag of one of the parameters.
      *
+     * @param  string  $line
      * @param  list<string>  $names
      * @return bool
      */
@@ -228,7 +235,9 @@ final class ObjectParameterWriter extends RefactorTool
     /**
      * Puts the one parameter in the first of the places and drops the others.
      *
+     * @param  ClassMethod  $method
      * @param  list<int>  $positions
+     * @param  Param  $object
      */
     private static function replaceParameters(ClassMethod $method, array $positions, Param $object): void
     {
@@ -248,7 +257,9 @@ final class ObjectParameterWriter extends RefactorTool
     /**
      * Puts the one argument in the first of the places and drops the others.
      *
+     * @param  MethodCall|StaticCall  $call
      * @param  list<int>  $positions
+     * @param  Arg  $object
      */
     private static function replaceArguments(MethodCall|StaticCall $call, array $positions, Arg $object): void
     {

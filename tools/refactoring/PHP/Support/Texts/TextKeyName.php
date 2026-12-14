@@ -85,6 +85,7 @@ final class TextKeyName
     /**
      * The key of a text in these members of the class, from the method inwards.
      *
+     * @param  string  $class
      * @param  list<string>  $members
      * @return string
      */
@@ -122,6 +123,7 @@ final class TextKeyName
     /**
      * The owner, the folders that say something, the class's own words and the members, joined by dots.
      *
+     * @param  string  $owner
      * @param  list<string>  $segments
      * @param  list<string>  $members
      * @return string
@@ -147,6 +149,7 @@ final class TextKeyName
     /**
      * The class without the words its role or a segment before it says already; empty when nothing is left.
      *
+     * @param  string  $class
      * @param  list<string>  $before
      * @return string
      */
@@ -184,6 +187,7 @@ final class TextKeyName
     }
 
     /**
+     * @param  string  $folder
      * @return bool
      */
     private static function saysSomething(string $folder): bool
@@ -192,6 +196,7 @@ final class TextKeyName
     }
 
     /**
+     * @param  string  $word
      * @return string
      */
     private static function singular(string $word): string
@@ -200,6 +205,7 @@ final class TextKeyName
     }
 
     /**
+     * @param  string  $name
      * @return string
      */
     private static function snake(string $name): string

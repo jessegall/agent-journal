@@ -53,6 +53,7 @@ final readonly class OptionalInterfaceScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isConditional(Node $node): bool
@@ -61,6 +62,8 @@ final readonly class OptionalInterfaceScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\Ternary|Stmt\If_  $node
+     * @param  Standard  $printer
      * @return bool
      */
     private static function hasDefault(Expr\Ternary|Stmt\If_ $node, Standard $printer): bool
@@ -136,6 +139,7 @@ final readonly class OptionalInterfaceScan extends CodeValidator
     }
 
     /**
+     * @param  Stmt\If_  $node
      * @return Node|null
      */
     private static function nextStatement(Stmt\If_ $node): Node|null
@@ -164,6 +168,7 @@ final readonly class OptionalInterfaceScan extends CodeValidator
     }
 
     /**
+     * @param  Expr|null  $value
      * @return bool
      */
     private static function isDefault(Expr|null $value = null): bool

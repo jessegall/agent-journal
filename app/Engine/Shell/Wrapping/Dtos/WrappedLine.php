@@ -13,6 +13,7 @@ use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 final class WrappedLine extends JournalDto
 {
     /**
+     * @param  string  $source
      * @param  list<WrappedSegmentData>  $segments
      */
     public function __construct(

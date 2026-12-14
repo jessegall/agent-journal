@@ -14,6 +14,9 @@ use PhpOption\Option;
 final class HereDocument extends JournalDto
 {
     /**
+     * @param  string  $delimiter
+     * @param  bool  $isQuoted
+     * @param  bool  $stripsTabs
      * @param  Option<SourceSpan>  $body
      * @param  Option<Argument>  $bodyArgument  the body read as an argument, for an unquoted here document
      */
@@ -28,6 +31,7 @@ final class HereDocument extends JournalDto
     /**
      * This here document with the body read for it.
      *
+     * @param  SourceSpan  $body
      * @param  Option<Argument>  $bodyArgument
      * @return self
      */

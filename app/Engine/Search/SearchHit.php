@@ -17,7 +17,10 @@ use PhpOption\Some;
 final readonly class SearchHit
 {
     /**
+     * @param  RecordReference  $record
+     * @param  string  $title
      * @param  Option<string>  $line
+     * @param  string  $address
      */
     public function __construct(
         public RecordReference $record,

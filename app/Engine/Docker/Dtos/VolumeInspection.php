@@ -15,6 +15,8 @@ use Spatie\LaravelData\Attributes\MapInputName;
 final class VolumeInspection extends JournalDto
 {
     /**
+     * @param  string  $name
+     * @param  string  $createdAt
      * @param  array<string, string>  $labels
      */
     public function __construct(

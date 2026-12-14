@@ -37,6 +37,7 @@ abstract class DomainModel extends Model implements EventRaiser
      * Sets each value the Data was given on the column of its name. The closure gets every given value with the name of its
      * property; what it returns is set in the value's place, and nothing returned keeps the value.
      *
+     * @param  Data|Dto  $data
      * @param  Closure(mixed, string): mixed  $change
      */
     protected function fillFromData(Data|Dto $data, Closure $change = self::asGiven(...)): void

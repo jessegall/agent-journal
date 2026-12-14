@@ -17,7 +17,12 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 final class ScriptReadingData extends JournalData
 {
     /**
+     * @param  string  $id
+     * @param  string  $name
+     * @param  string  $source
+     * @param  string  $workingCopy
      * @param  list<ScriptProblemData>  $problems
+     * @param  string  $language
      */
     public function __construct(
         #[Ulid]

@@ -24,6 +24,7 @@ final class SetupProjectData extends JournalData
     /**
      * The project the setup is connecting; none before it made one.
      *
+     * @param  Session  $session
      * @return Option<self>
      */
     public static function fromSession(Session $session): Option

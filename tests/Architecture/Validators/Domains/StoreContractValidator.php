@@ -116,6 +116,7 @@ final readonly class StoreContractValidator extends CodeValidator
     /**
      * The faults of one class.
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function faultsOf(Class_ $class): array

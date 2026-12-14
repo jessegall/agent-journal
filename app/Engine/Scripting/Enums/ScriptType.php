@@ -34,6 +34,7 @@ enum ScriptType: string
     /**
      * The type of a value as it stands in a script; none for a value of no type a script has.
      *
+     * @param  mixed  $value
      * @return Option<self>
      */
     public static function ofValue(mixed $value): Option
@@ -52,6 +53,7 @@ enum ScriptType: string
     /**
      * The type of a PHP type a value class declares, such as string or int; none for one a script has no type for.
      *
+     * @param  string  $declared
      * @return Option<self>
      */
     public static function ofDeclared(string $declared): Option

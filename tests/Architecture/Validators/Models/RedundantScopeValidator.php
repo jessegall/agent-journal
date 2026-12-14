@@ -109,6 +109,7 @@ final readonly class RedundantScopeValidator extends CodeValidator
     /**
      * The builder method a scope only repeats; none for a scope that does more.
      *
+     * @param  ClassMethod  $method
      * @return string|null
      */
     public static function builderMethodRepeatedBy(ClassMethod $method): string|null

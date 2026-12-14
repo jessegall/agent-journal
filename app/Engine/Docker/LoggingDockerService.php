@@ -241,6 +241,8 @@ final readonly class LoggingDockerService implements Contracts\DockerService
     /**
      * The stop of the container with the grace, as the logged call runs it.
      *
+     * @param  string  $containerId
+     * @param  int  $graceSeconds
      * @return Closure(): void
      */
     private function stopOf(string $containerId, int $graceSeconds): Closure
@@ -253,6 +255,8 @@ final readonly class LoggingDockerService implements Contracts\DockerService
      *
      * @template TReturned
      *
+     * @param  string  $operation
+     * @param  string  $subject
      * @param  Closure(): TReturned  $call
      * @return TReturned
      */

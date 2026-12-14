@@ -27,6 +27,7 @@ final readonly class RulesApi implements DomainApi
     /**
      * The rule with the id, if there is one.
      *
+     * @param  string  $id
      * @return Option<Rule>
      */
     public function find(string $id): Option

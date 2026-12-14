@@ -59,6 +59,7 @@ final readonly class LinkedRecordWriter
     /**
      * The record by its type, its id and its name; none once it is deleted.
      *
+     * @param  RecordReference  $reference
      * @return Option<string>
      */
     private function nameOf(RecordReference $reference): Option

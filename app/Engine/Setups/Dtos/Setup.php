@@ -15,7 +15,11 @@ use PhpOption\Some;
 final readonly class Setup
 {
     /**
+     * @param  string  $key
+     * @param  string  $title
      * @param  list<SetupStage>  $stages
+     * @param  string  $endRoute
+     * @param  bool  $isOptional
      */
     public function __construct(
         public string $key,
@@ -60,6 +64,7 @@ final readonly class Setup
     /**
      * The address of the stage before; none before the first.
      *
+     * @param  int  $stage
      * @return Option<string>
      */
     public function hrefBefore(int $stage): Option
@@ -74,6 +79,7 @@ final readonly class Setup
     /**
      * The number of the stage the page at the route belongs to, from 1; none for a page outside the stages.
      *
+     * @param  string  $route
      * @return Option<int>
      */
     public function stageOf(string $route): Option

@@ -42,6 +42,7 @@ final class AuthenticatedActorMover extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function moveActorsToTheTrait(CodebaseTree $tree): void
@@ -56,6 +57,7 @@ final class AuthenticatedActorMover extends RefactorTool
     /**
      * The name of the constructor parameter that holds the authenticated actor, by the command that takes it.
      *
+     * @param  CodebaseTree  $tree
      * @return array<string, string>
      */
     private static function actorParametersIn(CodebaseTree $tree): array

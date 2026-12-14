@@ -14,6 +14,8 @@ use App\Engine\Bus\Command;
 final readonly class PushActorStateCommand extends Command
 {
     /**
+     * @param  string  $actorId
+     * @param  string  $type
      * @param  array<string, mixed>  $values
      */
     public function __construct(

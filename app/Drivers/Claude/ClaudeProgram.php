@@ -25,6 +25,8 @@ final readonly class ClaudeProgram
     /**
      * The arguments of a run that opens the session of this id.
      *
+     * @param  DriverStartOptions  $start
+     * @param  string  $sessionId
      * @return list<string>
      */
     public static function opening(DriverStartOptions $start, string $sessionId): array
@@ -39,6 +41,8 @@ final readonly class ClaudeProgram
     /**
      * The arguments of a run that goes on with the session of this id.
      *
+     * @param  DriverStartOptions  $start
+     * @param  string  $sessionId
      * @return list<string>
      */
     public static function resuming(DriverStartOptions $start, string $sessionId): array
@@ -53,6 +57,7 @@ final readonly class ClaudeProgram
     /**
      * The model, the effort when the start names one, and the settings.
      *
+     * @param  DriverStartOptions  $start
      * @return list<string>
      */
     private static function optionsOf(DriverStartOptions $start): array

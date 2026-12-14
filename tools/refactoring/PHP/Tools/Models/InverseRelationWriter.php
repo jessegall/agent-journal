@@ -60,6 +60,7 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function writeInverses(CodebaseTree $tree): void
@@ -83,6 +84,7 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
     /**
      * The relations the class declares, as [owner class, method, kind, related class, arguments as written].
      *
+     * @param  Class_  $class
      * @return list<array{string, string, string, string, list<string>}>
      */
     private static function relationsOf(Class_ $class): array
@@ -98,6 +100,7 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
     /**
      * The inverse each related model lacks, by the file of that model: [method name, method text].
      *
+     * @param  CodebaseTree  $tree
      * @param  list<array{string, string, string, string, list<string>}>  $relations
      * @return array<string, list<array{string, string, string, string}>>
      */
@@ -157,6 +160,7 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  string  $class
      * @return string
      */
     private static function domainOf(string $class): string
@@ -172,6 +176,10 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
      * The inverse's name: the other model's name, plural for a many; when a belongsTo is named for its role rather
      * than its model (a user's defaultInbox), the role comes first (an inbox's defaultInboxUsers).
      *
+     * @param  string  $type
+     * @param  string  $owner
+     * @param  string  $method
+     * @param  string  $related
      * @param  list<string>  $keys  the relation's string arguments after its model
      * @return string
      */
@@ -206,6 +214,10 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
     /**
      * The inverse relation's method, written as a model writes its relations.
      *
+     * @param  string  $type
+     * @param  string  $owner
+     * @param  string  $method
+     * @param  string  $name
      * @param  list<string>  $arguments
      * @return string
      */
@@ -242,6 +254,8 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
      * Writes the model's missing inverses at the end of its relations section, opening one before its internals or
      * scopes when it has none, with the imports they need.
      *
+     * @param  CodebaseTree  $tree
+     * @param  TreeFile  $file
      * @param  list<array{string, string, string, string}>  $missing  each inverse's name, text, relation type and other model
      */
     private function write(CodebaseTree $tree, TreeFile $file, array $missing): void
@@ -291,6 +305,8 @@ final class InverseRelationWriter extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  string  $code
+     * @param  string  $class
      * @return string
      */
     private static function withImport(string $code, string $class): string

@@ -15,10 +15,12 @@ use PhpOption\Option;
 final class CommandSegment extends JournalDto
 {
     /**
+     * @param  SourceSpan  $span
      * @param  list<Argument>  $assignments
      * @param  Option<Argument>  $program  none for a segment of only assignments or redirects
      * @param  list<Argument>  $arguments
      * @param  list<Redirect>  $redirects
+     * @param  Join  $join
      */
     public function __construct(
         public readonly SourceSpan $span,
@@ -50,6 +52,7 @@ final class CommandSegment extends JournalDto
     /**
      * The text an argument stands for, when it is written out.
      *
+     * @param  Argument  $argument
      * @return Option<string>
      */
     private static function literalOf(Argument $argument): Option

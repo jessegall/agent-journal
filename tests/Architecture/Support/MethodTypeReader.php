@@ -142,6 +142,8 @@ final class MethodTypeReader
     }
 
     /**
+     * @param  Expr  $expression
+     * @param  int  $depth
      * @return string|null
      */
     public function typeOf(Expr $expression, int $depth = 0): string|null
@@ -160,6 +162,8 @@ final class MethodTypeReader
     }
 
     /**
+     * @param  Expr  $expression
+     * @param  int  $next
      * @return string|null
      */
     private function workedOutTypeOf(Expr $expression, int $next): string|null
@@ -193,6 +197,7 @@ final class MethodTypeReader
     }
 
     /**
+     * @param  string  $type
      * @return bool
      */
     public static function isList(string $type): bool
@@ -201,6 +206,7 @@ final class MethodTypeReader
     }
 
     /**
+     * @param  Node\Param  $parameter
      * @return void
      */
     private function addParameter(Node\Param $parameter): void
@@ -257,6 +263,7 @@ final class MethodTypeReader
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function hasCommentBlock(Node $node): bool
@@ -265,6 +272,9 @@ final class MethodTypeReader
     }
 
     /**
+     * @param  Expr  $variable
+     * @param  Expr  $value
+     * @param  bool  $isLoop
      * @return void
      */
     private function addAssignment(Expr $variable, Expr $value, bool $isLoop): void
@@ -279,6 +289,7 @@ final class MethodTypeReader
     }
 
     /**
+     * @param  Node  $type
      * @return string|null
      */
     private static function declaredClassOf(Node $type): string|null
@@ -297,6 +308,8 @@ final class MethodTypeReader
     }
 
     /**
+     * @param  Expr\Variable  $variable
+     * @param  int  $depth
      * @return string|null
      */
     private function variableTypeOf(Expr\Variable $variable, int $depth): string|null
@@ -325,6 +338,8 @@ final class MethodTypeReader
     }
 
     /**
+     * @param  string  $name
+     * @param  int  $position
      * @return array{int, Expr, bool}|null
      */
     private function lastAssignmentBefore(string $name, int $position): array|null
@@ -341,6 +356,8 @@ final class MethodTypeReader
     }
 
     /**
+     * @param  Expr\PropertyFetch|Expr\NullsafePropertyFetch  $fetch
+     * @param  int  $depth
      * @return string|null
      */
     private function propertyFetchTypeOf(Expr\PropertyFetch|Expr\NullsafePropertyFetch $fetch, int $depth): string|null
@@ -355,6 +372,8 @@ final class MethodTypeReader
     }
 
     /**
+     * @param  Expr\MethodCall|Expr\NullsafeMethodCall  $call
+     * @param  int  $depth
      * @return string|null
      */
     private function methodCallTypeOf(Expr\MethodCall|Expr\NullsafeMethodCall $call, int $depth): string|null
@@ -429,6 +448,8 @@ final class MethodTypeReader
     }
 
     /**
+     * @param  Expr\StaticCall  $call
+     * @param  int  $depth
      * @return string|null
      */
     private function staticCallTypeOf(Expr\StaticCall $call, int $depth): string|null
@@ -484,6 +505,8 @@ final class MethodTypeReader
     }
 
     /**
+     * @param  Expr  $value
+     * @param  int  $depth
      * @return string|null
      */
     private function optionOf(Expr $value, int $depth): string|null
@@ -494,6 +517,7 @@ final class MethodTypeReader
     }
 
     /**
+     * @param  Node  $class
      * @return string|null
      */
     private function classNameOf(Node $class): string|null
@@ -508,6 +532,7 @@ final class MethodTypeReader
     }
 
     /**
+     * @param  string  $list
      * @return string
      */
     private static function itemOf(string $list): string
@@ -531,6 +556,8 @@ final class MethodTypeReader
     }
 
     /**
+     * @param  string  $owner
+     * @param  string  $name
      * @return string|null
      */
     private static function readPropertyTypeOf(string $owner, string $name): string|null
@@ -595,6 +622,7 @@ final class MethodTypeReader
 
     /**
      * @param  Reflector<object>  $class
+     * @param  string  $name
      * @return string|null
      */
     private static function documentedPropertyOf(Reflector $class, string $name): string|null
@@ -625,6 +653,8 @@ final class MethodTypeReader
     }
 
     /**
+     * @param  string  $class
+     * @param  string  $method
      * @return string|null
      */
     private static function readReturnTypeOf(string $class, string $method): string|null
@@ -657,6 +687,7 @@ final class MethodTypeReader
     }
 
     /**
+     * @param  string  $type
      * @return bool
      */
     private static function isContainer(string $type): bool
@@ -671,6 +702,8 @@ final class MethodTypeReader
     }
 
     /**
+     * @param  ReflectedMethod  $method
+     * @param  string  $receiver
      * @return string|null
      */
     private static function containedOf(ReflectedMethod $method, string $receiver): string|null
@@ -724,6 +757,7 @@ final class MethodTypeReader
     }
 
     /**
+     * @param  string  $argument
      * @return bool
      */
     private static function isClassName(string $argument): bool
@@ -752,6 +786,7 @@ final class MethodTypeReader
     }
 
     /**
+     * @param  string  $file
      * @return array<string, string>
      */
     private static function importsOf(string $file): array
@@ -774,6 +809,7 @@ final class MethodTypeReader
     /**
      * Whether a name names one of the types or one of their subtypes.
      *
+     * @param  string  $name
      * @param  list<string>  $types
      * @return bool
      */

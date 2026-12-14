@@ -65,6 +65,7 @@ final readonly class SwallowedFailureScan extends CodeValidator
     }
 
     /**
+     * @param  Stmt\Catch_  $catch
      * @return bool
      */
     private static function dropsFailure(Stmt\Catch_ $catch): bool
@@ -84,6 +85,7 @@ final readonly class SwallowedFailureScan extends CodeValidator
     }
 
     /**
+     * @param  Expr|null  $expression
      * @return bool
      */
     private static function isDefault(Expr|null $expression = null): bool
@@ -106,6 +108,7 @@ final readonly class SwallowedFailureScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\StaticCall  $call
      * @return bool
      */
     private static function isDefaultFactory(Expr\StaticCall $call): bool
@@ -119,6 +122,7 @@ final readonly class SwallowedFailureScan extends CodeValidator
     }
 
     /**
+     * @param  Stmt\Catch_  $catch
      * @return bool
      */
     private static function guardsInput(Stmt\Catch_ $catch): bool
@@ -136,6 +140,7 @@ final readonly class SwallowedFailureScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function decodesJson(Node $node): bool

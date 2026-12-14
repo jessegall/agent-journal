@@ -103,6 +103,7 @@ final readonly class ScratchFolderCopier
     /**
      * Runs the command in the container as the agent's user and gives its exit code.
      *
+     * @param  string  $containerId
      * @param  list<string>  $command
      * @return int
      */

@@ -333,6 +333,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      * Limits the query to the actor's accounts.
      *
      * @param  Builder<self>  $query
+     * @param  string  $actorId
      */
     #[Scope]
     protected function ofActor(Builder $query, string $actorId): void
@@ -344,6 +345,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      * Limits the query to the accounts with the service.
      *
      * @param  Builder<self>  $query
+     * @param  IntegrationProvider  $provider
      */
     #[Scope]
     protected function ofProvider(Builder $query, IntegrationProvider $provider): void
@@ -355,6 +357,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      * Limits the query to the accounts that wait for the code, while it is still valid.
      *
      * @param  Builder<self>  $query
+     * @param  string  $code
      */
     #[Scope]
     protected function waitingOnCode(Builder $query, string $code): void

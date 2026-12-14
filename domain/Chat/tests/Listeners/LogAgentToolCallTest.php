@@ -91,6 +91,9 @@ final class LogAgentToolCallTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $runId
+     * @param  string  $tool
+     * @param  string|null  $detail
      * @param  Option<ShellCall>  $shell
      */
     private function requestTool(string $runId, string $tool, string|null $detail, Option $shell): void
@@ -101,6 +104,7 @@ final class LogAgentToolCallTest extends EngineTestCase
     }
 
     /**
+     * @param  Actor  $actor
      * @return list<ChatAgentActivityData>
      */
     private function recentOf(Actor $actor): array

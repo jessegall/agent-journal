@@ -33,6 +33,7 @@ final class RenamingToArrayRule
     }
 
     /**
+     * @param  string  $finding
      * @return bool
      */
     private static function isValue(string $finding): bool
@@ -43,6 +44,7 @@ final class RenamingToArrayRule
     }
 
     /**
+     * @param  string  $finding
      * @return string
      */
     private static function locationOf(string $finding): string

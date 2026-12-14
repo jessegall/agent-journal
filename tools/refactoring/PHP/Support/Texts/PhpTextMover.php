@@ -42,6 +42,7 @@ final readonly class PhpTextMover
     private const string REPLACED = 'isReplaced';
 
     /**
+     * @param  CodebaseTree  $tree
      * @param  array<string, TreeFile>  $files  the files that hold the texts, by their path
      */
     public function __construct(
@@ -178,6 +179,7 @@ final readonly class PhpTextMover
     /**
      * Replaces one constant, unless a value that is fixed in the code uses it.
      *
+     * @param  ProjectText  $text
      * @param  list<array{TreeFile, Expr\ClassConstFetch}>  $uses
      */
     private function replaceConstant(ProjectText $text, array $uses): void
@@ -210,6 +212,7 @@ final readonly class PhpTextMover
     /**
      * Which of the classes declares the constant that is read; null for none of them.
      *
+     * @param  Expr\ClassConstFetch  $fetch
      * @param  array<string, ProjectText>  $textsByClass
      * @return string|null
      */

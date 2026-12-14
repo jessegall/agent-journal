@@ -68,6 +68,8 @@ final readonly class ReplyToMessage implements ShouldQueue
      * What the agent is asked: the message and the waiting ones after it, oldest first.
      *
      * @param  list<string>  $waitingIds
+     * @param  InboxesApi  $inboxes
+     * @param  MessageTextWriter  $writer
      * @return string
      */
     private function promptOf(array $waitingIds, InboxesApi $inboxes, MessageTextWriter $writer): string

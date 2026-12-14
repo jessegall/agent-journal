@@ -35,6 +35,7 @@ return new class extends Migration
     /**
      * The columns of the script's next revision.
      *
+     * @param  stdClass  $script
      * @return array<string, mixed>
      */
     private function revisionOf(stdClass $script): array

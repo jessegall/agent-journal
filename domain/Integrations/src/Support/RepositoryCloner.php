@@ -40,6 +40,7 @@ final readonly class RepositoryCloner
     /**
      * The container of an attempt that started before, running or ended, if Docker holds it.
      *
+     * @param  string  $containerName
      * @return Option<string>
      */
     public function findAttempt(string $containerName): Option

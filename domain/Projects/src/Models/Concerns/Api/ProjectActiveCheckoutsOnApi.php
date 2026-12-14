@@ -18,6 +18,7 @@ trait ProjectActiveCheckoutsOnApi
     /**
      * The records of activeCheckoutsOn(), in its order.
      *
+     * @param  string  $storageId
      * @return Collection<int, ProjectCheckout>
      */
     public function getActiveCheckoutsOn(string $storageId): Collection
@@ -28,6 +29,7 @@ trait ProjectActiveCheckoutsOnApi
     /**
      * The first record of activeCheckoutsOn(); none when it holds none.
      *
+     * @param  string  $storageId
      * @return Option<ProjectCheckout>
      */
     public function firstActiveCheckoutsOn(string $storageId): Option
@@ -38,6 +40,7 @@ trait ProjectActiveCheckoutsOnApi
     /**
      * The ids of the records of activeCheckoutsOn(), in its order.
      *
+     * @param  string  $storageId
      * @return list<string>
      */
     public function activeCheckoutsOnIds(string $storageId): array
@@ -48,6 +51,7 @@ trait ProjectActiveCheckoutsOnApi
     /**
      * Whether activeCheckoutsOn() holds any record.
      *
+     * @param  string  $storageId
      * @return bool
      */
     public function hasActiveCheckoutsOn(string $storageId): bool
@@ -58,6 +62,7 @@ trait ProjectActiveCheckoutsOnApi
     /**
      * How many records activeCheckoutsOn() holds.
      *
+     * @param  string  $storageId
      * @return int
      */
     public function countActiveCheckoutsOn(string $storageId): int

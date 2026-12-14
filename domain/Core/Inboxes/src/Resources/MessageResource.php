@@ -21,6 +21,11 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class MessageResource extends JournalResource implements ActionNotice
 {
     /**
+     * @param  string  $id
+     * @param  string  $inboxId
+     * @param  string  $actorId
+     * @param  int  $number
+     * @param  string  $body
      * @param  Option<string>  $repliesToMessageId
      */
     public function __construct(

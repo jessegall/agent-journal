@@ -59,6 +59,8 @@ final class ContainerUsageData extends JournalData
      * Whether the report holds enough to measure CPU use.
      *
      * @param  Fluent<string, mixed>  $report
+     * @param  int  $total
+     * @param  int  $cores
      * @return bool
      */
     private static function canMeasureCpu(Fluent $report, int $total, int $cores): bool

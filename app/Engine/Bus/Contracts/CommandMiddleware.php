@@ -16,6 +16,7 @@ interface CommandMiddleware
     /**
      * Does its part for the command, then passes the envelope on.
      *
+     * @param  CommandCall  $call
      * @param  Closure(CommandCall): mixed  $next
      * @return mixed
      */

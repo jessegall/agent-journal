@@ -28,12 +28,14 @@ final readonly class ChatEntryFactory
 {
     /**
      * @param  array<string, ChatAuthorData>  $authorsByActorId
+     * @param  string  $viewerId
      * @param  array<string, Message>  $messagesById
      * @param  list<string>  $unreadIds  the messages some member other than the viewer has not read yet
      * @param  array<string, list<Upload>>  $uploadsByMessage
      * @param  array<string, RecordCardData>  $cardsByRecord  the cards of the records the marks name, by their reference
      * @param  array<string, list<MessageReaction>>  $reactionsByMessage
      * @param  array<string, list<ChatShellSegmentData>>  $segmentsByToolCall  the timed segments of the marks' shell calls
+     * @param  ToolLabelReader  $labels
      */
     public function __construct(
         private array $authorsByActorId,
@@ -112,6 +114,7 @@ final readonly class ChatEntryFactory
     /**
      * The message of the chat with the id; none for one the chat does not show.
      *
+     * @param  string  $messageId
      * @return Option<Message>
      */
     private function messageOf(string $messageId): Option
@@ -132,6 +135,7 @@ final readonly class ChatEntryFactory
     /**
      * The files given with a message.
      *
+     * @param  Message  $message
      * @return list<ChatAttachmentData>
      */
     private function attachmentsOf(Message $message): array
@@ -164,6 +168,7 @@ final readonly class ChatEntryFactory
     /**
      * The card of the record; none for one that is gone.
      *
+     * @param  RecordReference  $record
      * @return Option<RecordCardData>
      */
     private function cardOf(RecordReference $record): Option
@@ -203,6 +208,7 @@ final readonly class ChatEntryFactory
     /**
      * The timed segments of a shell call, or none when it has none.
      *
+     * @param  string  $toolCallId
      * @return Option<list<ChatShellSegmentData>>
      */
     private function segmentsOf(string $toolCallId): Option
@@ -213,6 +219,7 @@ final readonly class ChatEntryFactory
     /**
      * The reactions under a message, one for each emoji given, in the order of the journal's set.
      *
+     * @param  Message  $message
      * @return list<ChatReactionData>
      */
     private function reactionsOf(Message $message): array

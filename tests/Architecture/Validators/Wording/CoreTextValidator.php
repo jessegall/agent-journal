@@ -84,6 +84,8 @@ final readonly class CoreTextValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $line
+     * @param  bool  $holdsInterface
      * @return list<string>
      */
     private static function rulesBrokenBy(string $line, bool $holdsInterface): array
@@ -122,6 +124,8 @@ final readonly class CoreTextValidator extends CodeValidator
             }
 
             /**
+             * @param  string  $rule
+             * @param  string  $source
              * @param  list<int>  $expectedLines
              */
             #[DataProvider('plantedFiles')]

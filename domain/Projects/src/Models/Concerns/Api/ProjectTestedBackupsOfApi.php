@@ -18,6 +18,7 @@ trait ProjectTestedBackupsOfApi
     /**
      * The records of testedBackupsOf(), in its order.
      *
+     * @param  string  $storageId
      * @return Collection<int, ProjectBackup>
      */
     public function getTestedBackupsOf(string $storageId): Collection
@@ -28,6 +29,7 @@ trait ProjectTestedBackupsOfApi
     /**
      * The first record of testedBackupsOf(); none when it holds none.
      *
+     * @param  string  $storageId
      * @return Option<ProjectBackup>
      */
     public function firstTestedBackupsOf(string $storageId): Option
@@ -38,6 +40,7 @@ trait ProjectTestedBackupsOfApi
     /**
      * The ids of the records of testedBackupsOf(), in its order.
      *
+     * @param  string  $storageId
      * @return list<string>
      */
     public function testedBackupsOfIds(string $storageId): array
@@ -48,6 +51,7 @@ trait ProjectTestedBackupsOfApi
     /**
      * Whether testedBackupsOf() holds any record.
      *
+     * @param  string  $storageId
      * @return bool
      */
     public function hasTestedBackupsOf(string $storageId): bool
@@ -58,6 +62,7 @@ trait ProjectTestedBackupsOfApi
     /**
      * How many records testedBackupsOf() holds.
      *
+     * @param  string  $storageId
      * @return int
      */
     public function countTestedBackupsOf(string $storageId): int

@@ -22,7 +22,12 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class AgentResource extends JournalResource implements ActionNotice
 {
     /**
+     * @param  string  $id
+     * @param  string  $actorId
+     * @param  int  $number
+     * @param  string  $name
      * @param  class-string<Driver>  $driver
+     * @param  DriverModel  $model
      */
     public function __construct(
         #[Ulid]

@@ -76,6 +76,7 @@ final class CallArgumentAdder extends RefactorTool implements ArgumentReceiver, 
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function addArguments(CodebaseTree $tree): void
@@ -86,6 +87,7 @@ final class CallArgumentAdder extends RefactorTool implements ArgumentReceiver, 
     }
 
     /**
+     * @param  TreeFile  $file
      * @return void
      */
     private function addToFile(TreeFile $file): void

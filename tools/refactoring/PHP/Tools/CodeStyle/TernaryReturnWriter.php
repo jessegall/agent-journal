@@ -39,6 +39,7 @@ final class TernaryReturnWriter extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function splitReturns(CodebaseTree $tree): void

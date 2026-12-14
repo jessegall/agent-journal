@@ -31,6 +31,7 @@ final readonly class NullComparisonReader
     public function __construct(private ScriptTypeReader $types) {}
 
     /**
+     * @param  VueFile  $file
      * @return list<NullComparison>
      */
     public function comparisonsIn(VueFile $file): array
@@ -47,6 +48,10 @@ final readonly class NullComparisonReader
     }
 
     /**
+     * @param  VueElement  $element
+     * @param  VueFile  $file
+     * @param  VueScript  $script
+     * @param  TemplateScope  $template
      * @param  array<string, ScriptType|null>  $scope
      * @return list<NullComparison>
      */
@@ -73,6 +78,10 @@ final readonly class NullComparisonReader
     }
 
     /**
+     * @param  VueAttribute  $attribute
+     * @param  VueElement  $element
+     * @param  VueFile  $file
+     * @param  VueScript  $script
      * @param  array<string, ScriptType|null>  $scope
      * @return list<NullComparison>
      */
@@ -100,6 +109,7 @@ final readonly class NullComparisonReader
     }
 
     /**
+     * @param  ScriptType  $type
      * @return bool
      */
     private static function isCounted(ScriptType $type): bool

@@ -18,6 +18,8 @@ final readonly class Search
     /**
      * The records that match the words, grouped by the domains that offer them.
      *
+     * @param  string  $words
+     * @param  int  $limit
      * @return list<SearchHit>
      */
     public function find(string $words, int $limit = 20): array
@@ -36,6 +38,8 @@ final readonly class Search
     /**
      * The hits of each enabled domain in turn, until the limit is reached.
      *
+     * @param  string  $words
+     * @param  int  $limit
      * @return list<SearchHit>
      */
     private function hitsAcrossDomains(string $words, int $limit): array
@@ -59,6 +63,9 @@ final readonly class Search
     /**
      * The hits of one domain for the words.
      *
+     * @param  Domain  $domain
+     * @param  string  $words
+     * @param  int  $limit
      * @return list<SearchHit>
      */
     private static function hitsOf(Domain $domain, string $words, int $limit): array
@@ -70,6 +77,7 @@ final readonly class Search
      * Whether the hits reach the most the search gives back.
      *
      * @param  array<array-key, mixed>  $hits
+     * @param  int  $limit
      * @return bool
      */
     private function hasEnoughHits(array $hits, int $limit): bool

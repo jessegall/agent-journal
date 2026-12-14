@@ -13,6 +13,7 @@ use Tests\Architecture\Support\VueElement;
 final readonly class TemplatePiece
 {
     /**
+     * @param  VueFile  $file
      * @param  non-empty-list<VueElement>  $nodes  the elements side by side, with no text between them
      * @param  list<VueElement>  $around  the elements around it, the outermost first
      */
@@ -63,6 +64,7 @@ final readonly class TemplatePiece
     }
 
     /**
+     * @param  VueElement  $element
      * @return bool
      */
     public function holds(VueElement $element): bool

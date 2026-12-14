@@ -18,6 +18,8 @@ final readonly class StartAccountLoginHandler extends CommandHandler
     /**
      * Creates the login and yields the job that runs its program.
      *
+     * @param  Actor  $actor
+     * @param  StartAccountLoginData  $data
      * @return Generator<int, RunAccountLogin, mixed, AccountLogin>
      */
     public function handle(Actor $actor, StartAccountLoginData $data): Generator

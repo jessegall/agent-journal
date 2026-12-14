@@ -26,6 +26,7 @@ final class NodeSequence extends JournalDto
     /**
      * The segments of every node in order, each node's last one joined to the next node.
      *
+     * @param  Join  $after
      * @return list<CommandSegment>
      */
     public function segments(Join $after): array

@@ -47,6 +47,8 @@ final readonly class ComponentDraft
     }
 
     /**
+     * @param  ComponentValue  $value
+     * @param  SourceEdit  $edit
      * @return self
      */
     public function withValue(ComponentValue $value, SourceEdit $edit): self
@@ -55,6 +57,7 @@ final readonly class ComponentDraft
     }
 
     /**
+     * @param  ComponentSlot  $slot
      * @return self
      */
     public function withSlot(ComponentSlot $slot): self
@@ -67,6 +70,7 @@ final readonly class ComponentDraft
     }
 
     /**
+     * @param  SourceEdit  $edit
      * @return self
      */
     public function withEdit(SourceEdit $edit): self
@@ -94,6 +98,7 @@ final readonly class ComponentDraft
     /**
      * The values of one role.
      *
+     * @param  string  $role
      * @return list<ComponentValue>
      */
     public function valuesOf(string $role): array
@@ -102,6 +107,7 @@ final readonly class ComponentDraft
     }
 
     /**
+     * @param  mixed  ...$changes
      * @return self
      */
     private function with(mixed ...$changes): self

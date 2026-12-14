@@ -25,6 +25,7 @@ use Tests\Support\ScanCache\ParsedFile;
 final class NameScan
 {
     /**
+     * @param  ParsedFile  $file
      * @return list<NameUse>
      */
     public static function of(ParsedFile $file): array
@@ -37,6 +38,7 @@ final class NameScan
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<NameUse>
      */
     private static function imports(ParsedFile $file): array
@@ -62,6 +64,7 @@ final class NameScan
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<NameUse>
      */
     private static function groupImports(ParsedFile $file): array
@@ -90,6 +93,7 @@ final class NameScan
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<NameUse>
      */
     private static function names(ParsedFile $file): array
@@ -122,6 +126,7 @@ final class NameScan
     }
 
     /**
+     * @param  Name  $name
      * @return NameType
      */
     private static function typeOf(Name $name): NameType
@@ -142,6 +147,7 @@ final class NameScan
     }
 
     /**
+     * @param  Expr\ClassConstFetch  $constantAccess
      * @return NameType
      */
     private static function classConstantType(Expr\ClassConstFetch $constantAccess): NameType
@@ -154,6 +160,7 @@ final class NameScan
     }
 
     /**
+     * @param  Expr\ClassConstFetch  $constantAccess
      * @return bool
      */
     public static function declaresOptionalRequirement(Expr\ClassConstFetch $constantAccess): bool
@@ -182,6 +189,7 @@ final class NameScan
     }
 
     /**
+     * @param  FunctionLike  $function
      * @return Node|null
      */
     private static function returnTypeOf(FunctionLike $function): Node|null
@@ -190,6 +198,8 @@ final class NameScan
     }
 
     /**
+     * @param  mixed  $parent
+     * @param  Name  $name
      * @return bool
      */
     private static function isType(mixed $parent, Name $name): bool
@@ -204,6 +214,8 @@ final class NameScan
     }
 
     /**
+     * @param  mixed  $parent
+     * @param  Name  $name
      * @return bool
      */
     private static function isStateEventParameter(mixed $parent, Name $name): bool

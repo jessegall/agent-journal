@@ -46,6 +46,7 @@ trait SeedsScripts
     /**
      * A test run of the script on the cases.
      *
+     * @param  ScriptResource  $script
      * @param  list<array<string, mixed>>  $cases
      * @return ScriptTestRunResource
      */

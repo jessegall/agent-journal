@@ -43,6 +43,7 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
     /**
      * The arguments of the handler's handle() for the command, in order.
      *
+     * @param  CommandCall  $call
      * @return list<mixed>
      */
     private function argumentsFor(CommandCall $call): array
@@ -62,6 +63,7 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
     /**
      * Every bound value of the command by the handle() parameter name it fills.
      *
+     * @param  Command  $command
      * @return array<string, mixed>
      */
     private function valuesOf(Command $command): array
@@ -108,6 +110,8 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
     /**
      * The value for one handler parameter: a resolved target, the data, the actor or the command.
      *
+     * @param  ReflectedParameter  $parameter
+     * @param  CommandCall  $call
      * @param  array<string, mixed>  $values
      * @return mixed
      */
@@ -142,6 +146,7 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
     /**
      * The command's public instance properties.
      *
+     * @param  Command  $command
      * @return list<ReflectedProperty>
      */
     private function publicPropertiesOf(Command $command): array

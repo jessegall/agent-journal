@@ -35,6 +35,8 @@ final readonly class SealedFileStorage implements SecretStorage
     /**
      * Seals the secret into a new file and gives back the reference that names it.
      *
+     * @param  string  $secret
+     * @param  string  $owner
      * @return string
      *
      * @throws SecretKeyMissing
@@ -53,6 +55,8 @@ final readonly class SealedFileStorage implements SecretStorage
     /**
      * The secret the reference names, opened for the owner.
      *
+     * @param  string  $reference
+     * @param  string  $owner
      * @return string
      *
      * @throws SecretUnreadable
@@ -158,6 +162,8 @@ final readonly class SealedFileStorage implements SecretStorage
 
     /**
      * Whether the decoded key is missing or has the wrong number of bytes.
+     *
+     * @param  string|false  $bytes
      *
      * @phpstan-assert-if-false !=false $bytes
      *

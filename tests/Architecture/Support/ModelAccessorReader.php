@@ -43,6 +43,10 @@ final class ModelAccessorReader
      * Whether the method reads rows: itself, through a static method of another model, or through a method of its own
      * model that does.
      *
+     * @param  string  $source
+     * @param  string  $class
+     * @param  Class_  $model
+     * @param  ClassMethod  $method
      * @param  list<string>  $followed  the methods of the model already followed, so a loop of calls ends
      * @return bool
      */
@@ -167,6 +171,9 @@ final class ModelAccessorReader
     /**
      * The faults of one model as "line<TAB>fault".
      *
+     * @param  string  $source
+     * @param  string  $class
+     * @param  Class_  $model
      * @return list<string>
      */
     public static function accessorFaultsOf(string $source, string $class, Class_ $model): array

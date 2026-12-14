@@ -25,7 +25,16 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 class RecordReaderData extends JournalData implements Contextual
 {
     /**
+     * @param  string  $title
+     * @param  string|Optional  $meta
+     * @param  string|Optional  $subtitle
+     * @param  ReaderStateData|Optional  $state
+     * @param  string|null  $contextMenu
+     * @param  MenuData|null  $menu
+     * @param  string|null  $bodyMarkdown
      * @param  list<ReaderFieldData>  $fields
+     * @param  string|Optional  $body
+     * @param  string|Optional  $bodyHtml
      * @param  list<ReaderSectionData>  $sections
      * @param  list<TextBlockData>  $textBlocks
      */
@@ -104,6 +113,7 @@ class RecordReaderData extends JournalData implements Contextual
     /**
      * The reader with one more labelled value when the record has it.
      *
+     * @param  string  $label
      * @param  Option<string>  $value
      * @return static
      */
@@ -151,6 +161,7 @@ class RecordReaderData extends JournalData implements Contextual
     /**
      * The reader with one more titled section of lines.
      *
+     * @param  string  $title
      * @param  list<ReaderLineData>  $lines
      * @return static
      */

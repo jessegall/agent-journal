@@ -23,6 +23,8 @@ final readonly class CreateBackgroundProcessHandler extends CommandHandler
     /**
      * Creates the process for the agent's running turn and starts its program once it is saved.
      *
+     * @param  Actor  $actor
+     * @param  CreateBackgroundProcessData  $data
      * @return Generator<int, StartProcessCommand, mixed, Process>
      */
     public function handle(Actor $actor, CreateBackgroundProcessData $data): Generator

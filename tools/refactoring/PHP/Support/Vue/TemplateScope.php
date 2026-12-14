@@ -22,6 +22,7 @@ final readonly class TemplateScope
     /**
      * The names an element gives what stands in it: the item of a list, or what a slot hands on, whose type nobody writes.
      *
+     * @param  VueElement  $element
      * @param  array<string, ScriptType|null>  $scope  the names the elements around it give
      * @return array<string, ScriptType|null>
      */
@@ -54,6 +55,7 @@ final readonly class TemplateScope
      * The type of the item, then that of its place in the list.
      *
      * @param  list<string>  $names
+     * @param  string  $list
      * @param  array<string, ScriptType|null>  $scope
      * @return array<string, ScriptType|null>
      */
@@ -70,6 +72,7 @@ final readonly class TemplateScope
     }
 
     /**
+     * @param  string  $code
      * @return list<string>
      */
     private static function namesIn(string $code): array

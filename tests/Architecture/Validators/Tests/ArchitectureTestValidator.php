@@ -134,6 +134,7 @@ final readonly class ArchitectureTestValidator extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isJudging(Node $node): bool
@@ -151,6 +152,7 @@ final readonly class ArchitectureTestValidator extends CodeValidator
     }
 
     /**
+     * @param  Name  $name
      * @return bool
      */
     private static function isJudgingFunction(Name $name): bool
@@ -186,6 +188,7 @@ final readonly class ArchitectureTestValidator extends CodeValidator
     }
 
     /**
+     * @param  Name  $name
      * @return string
      */
     private static function shortNameOf(Name $name): string
@@ -196,6 +199,7 @@ final readonly class ArchitectureTestValidator extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return string
      */
     private static function findingOf(Node $node): string
@@ -204,6 +208,7 @@ final readonly class ArchitectureTestValidator extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return string
      */
     private static function describe(Node $node): string

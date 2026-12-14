@@ -158,6 +158,7 @@ final readonly class ModelSectionValidator extends CodeValidator
     /**
      * How often each Class::method( is written, by "Class::method".
      *
+     * @param  string  $code
      * @return array<string, int>
      */
     private function callCounts(string $code): array

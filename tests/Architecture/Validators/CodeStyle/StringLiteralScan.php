@@ -46,6 +46,7 @@ final readonly class StringLiteralScan extends CodeValidator
     }
 
     /**
+     * @param  PhpToken  $token
      * @return bool
      */
     private static function isStringLiteral(PhpToken $token): bool
@@ -54,6 +55,7 @@ final readonly class StringLiteralScan extends CodeValidator
     }
 
     /**
+     * @param  PhpToken  $token
      * @return array{line: int, text: string}
      */
     private static function literalOf(PhpToken $token): array

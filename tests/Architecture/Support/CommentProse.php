@@ -37,6 +37,8 @@ final class CommentProse
     /**
      * Every rule as its kind, its pattern and why: the comment words, then each forbidden word as poetry.
      *
+     * @param  string  $commentWords
+     * @param  string  $forbiddenWords
      * @return list<array{string, string, string}>
      */
     public static function rulesFrom(string $commentWords, string $forbiddenWords): array
@@ -99,6 +101,7 @@ final class CommentProse
      * The lines of a block comment without their markers and the one space after them, so an indented example stays
      * indented; a line with no marker loses its leading spaces.
      *
+     * @param  string  $block
      * @return list<string>
      */
     public static function blockLines(string $block): array
@@ -140,6 +143,9 @@ final class CommentProse
     /**
      * Comments that start with a marker, a run of consecutive lines being one comment; with blocks, /* *\/ too.
      *
+     * @param  string  $source
+     * @param  string  $marker
+     * @param  bool  $hasBlocks
      * @return list<array{int, list<string>}> each comment's first line and its prose
      */
     public static function markedComments(string $source, string $marker, bool $hasBlocks): array
@@ -234,6 +240,7 @@ final class CommentProse
     }
 
     /**
+     * @param  string  $text
      * @return list<string>
      */
     private static function ruleLines(string $text): array
@@ -245,6 +252,7 @@ final class CommentProse
     }
 
     /**
+     * @param  string  $line
      * @return string
      */
     private static function unmarked(string $line): string

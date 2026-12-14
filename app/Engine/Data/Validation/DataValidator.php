@@ -34,6 +34,8 @@ final readonly class DataValidator
     /**
      * Refuses the Data when a value of it breaks a rule of its property.
      *
+     * @param  Data|Dto  $data
+     *
      * @throws ValidationException
      */
     public function validate(Data|Dto $data): void
@@ -50,6 +52,7 @@ final readonly class DataValidator
     /**
      * The values the Data was given, by the names its rules read them by.
      *
+     * @param  Data|Dto  $data
      * @return array<string, mixed>
      */
     private function valuesOf(Data|Dto $data): array

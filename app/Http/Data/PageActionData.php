@@ -22,8 +22,19 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PageActionData extends JournalData
 {
     /**
+     * @param  string  $label
+     * @param  Icon|null  $icon
+     * @param  string|null  $href
+     * @param  string|null  $dialog
      * @param  list<PageActionData>  $options
+     * @param  bool  $isDrafted
+     * @param  string|null  $optionsLabel
      * @param  list<string>  $only
+     * @param  PageActionMethod  $method
+     * @param  string|null  $confirm
+     * @param  bool  $isDownload
+     * @param  bool  $isDangerous
+     * @param  string|null  $disabledReason
      */
     public function __construct(
         public readonly string $label,
@@ -88,6 +99,8 @@ final class PageActionData extends JournalData
     /**
      * An action that posts to an address and reads the named props again.
      *
+     * @param  string  $label
+     * @param  string  $href
      * @param  list<string>  $only
      * @return self
      */
@@ -124,7 +137,9 @@ final class PageActionData extends JournalData
     /**
      * An action that runs a command on a record, with the values the action fixes.
      *
+     * @param  string  $label
      * @param  class-string<Command>  $command
+     * @param  string  $recordId
      * @param  array<string, string|int|BackedEnum>  $values
      * @return self
      */
@@ -137,6 +152,9 @@ final class PageActionData extends JournalData
      * An action that deletes a record through the command once its question is confirmed, and shows the notice.
      *
      * @param  class-string<Command>  $command
+     * @param  string  $recordId
+     * @param  string  $confirm
+     * @param  string  $notice
      * @return self
      */
     public static function deleteThrough(string $command, string $recordId, string $confirm, string $notice): self

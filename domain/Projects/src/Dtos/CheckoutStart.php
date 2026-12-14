@@ -34,6 +34,7 @@ final class CheckoutStart extends JournalDto
      * The rest of the first line that starts with the prefix; empty when none does.
      *
      * @param  list<string>  $lines
+     * @param  string  $prefix
      * @return string
      */
     private static function valueAfter(array $lines, string $prefix): string

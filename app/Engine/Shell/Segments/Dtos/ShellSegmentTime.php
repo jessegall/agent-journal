@@ -17,6 +17,8 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 final class ShellSegmentTime extends JournalDto implements Awaitable
 {
     /**
+     * @param  string  $id
+     * @param  string  $text
      * @param  Option<float>  $startedAt  seconds since the epoch
      * @param  Option<float>  $stoppedAt  seconds since the epoch
      * @param  Option<int>  $exitCode

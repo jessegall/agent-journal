@@ -32,6 +32,9 @@ final readonly class DriverCast implements Castable, CastsAttributes
     }
 
     /**
+     * @param  Model  $model
+     * @param  string  $key
+     * @param  mixed  $value
      * @param  array<string, mixed>  $attributes
      * @return class-string<Driver>
      */
@@ -42,6 +45,8 @@ final readonly class DriverCast implements Castable, CastsAttributes
     }
 
     /**
+     * @param  Model  $model
+     * @param  string  $key
      * @param  class-string<Driver>  $value
      * @param  array<string, mixed>  $attributes
      * @return string

@@ -83,6 +83,7 @@ final readonly class MixedDocumentationValidator extends CodeValidator
     /**
      * The methods of the class with a doc block.
      *
+     * @param  ClassLike  $class
      * @return list<ClassMethod>
      */
     public static function documentedMethodsOf(ClassLike $class): array
@@ -95,6 +96,7 @@ final readonly class MixedDocumentationValidator extends CodeValidator
     /**
      * The methods of the class without a doc block.
      *
+     * @param  ClassLike  $class
      * @return list<ClassMethod>
      */
     public static function bareMethodsOf(ClassLike $class): array
@@ -107,6 +109,7 @@ final readonly class MixedDocumentationValidator extends CodeValidator
     /**
      * The methods that count: every one but a constructor and a test.
      *
+     * @param  ClassLike  $class
      * @return list<ClassMethod>
      */
     private static function countedMethodsOf(ClassLike $class): array

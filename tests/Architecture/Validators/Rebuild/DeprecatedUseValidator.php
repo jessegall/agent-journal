@@ -149,6 +149,7 @@ final readonly class DeprecatedUseValidator extends CodeValidator
     }
 
     /**
+     * @param  ClassLike  $type
      * @return bool
      */
     private static function isDomainClass(ClassLike $type): bool
@@ -161,6 +162,7 @@ final readonly class DeprecatedUseValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $path
      * @return string
      */
     private static function relativeOf(string $path): string

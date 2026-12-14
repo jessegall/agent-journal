@@ -72,6 +72,7 @@ final readonly class ScriptLayoutValidator
     /**
      * The faults between one section and the section under it; none at the end, unless a LOCAL SCOPE stands there.
      *
+     * @param  ScriptNode  $item
      * @param  Option<ScriptNode>  $next
      * @return list<ScriptSyntaxError>
      */
@@ -97,6 +98,7 @@ final readonly class ScriptLayoutValidator
     /**
      * A LOCAL SCOPE that does not stand directly above an ON.
      *
+     * @param  LocalScopeNode  $scope
      * @param  Option<ScriptNode>  $next
      * @return list<ScriptSyntaxError>
      */
@@ -124,6 +126,8 @@ final readonly class ScriptLayoutValidator
     /**
      * A part that stands below a part that should come after it.
      *
+     * @param  ScriptNode  $item
+     * @param  ScriptNode  $next
      * @return list<ScriptSyntaxError>
      */
     private function orderProblems(ScriptNode $item, ScriptNode $next): array
@@ -150,6 +154,8 @@ final readonly class ScriptLayoutValidator
     /**
      * A blank line too many or too few between two parts: none among the USE lines, one between all else.
      *
+     * @param  ScriptNode  $item
+     * @param  ScriptNode  $next
      * @return list<ScriptSyntaxError>
      */
     private function blankLineProblems(ScriptNode $item, ScriptNode $next): array

@@ -114,6 +114,7 @@ final readonly class ComposeRestartPolicyValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $service
      * @return array{string, string, string}
      */
     private static function splitService(string $service): array
@@ -176,6 +177,7 @@ final readonly class ComposeRestartPolicyValidator extends CodeValidator
             }
 
             /**
+             * @param  string  $service
              * @return string
              */
             private function nameOf(string $service): string

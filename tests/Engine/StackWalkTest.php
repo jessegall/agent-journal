@@ -138,6 +138,8 @@ final class StackWalkTest extends TestDomainTestCase
     }
 
     /**
+     * @param  string  $event
+     * @param  string  $toolName
      * @return HookResponse
      */
     private function listen(string $event, string $toolName = ''): HookResponse

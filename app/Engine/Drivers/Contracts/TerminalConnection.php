@@ -20,6 +20,7 @@ interface TerminalConnection
     /**
      * The bytes the program painted within the given seconds, empty when it painted nothing; none once it has exited.
      *
+     * @param  float  $seconds
      * @return Option<string>
      */
     public function readScreen(float $seconds): Option;

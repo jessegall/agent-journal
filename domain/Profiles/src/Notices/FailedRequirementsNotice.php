@@ -15,6 +15,8 @@ final readonly class FailedRequirementsNotice
     /**
      * The notification, which names the agent and the requirements.
      *
+     * @param  Profile  $profile
+     * @param  string  $agentName
      * @param  list<string>  $requirementNames
      * @return CreateNotificationData
      */

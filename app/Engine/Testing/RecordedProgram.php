@@ -117,6 +117,7 @@ final class RecordedProgram implements ProgramLauncher
     /**
      * The next recorded start's entries, after checking it was started with the recorded arguments.
      *
+     * @param  ProgramStartOptions  $start
      * @return list<array{direction: string, line: string}>
      */
     private function nextStartOf(ProgramStartOptions $start): array
@@ -134,6 +135,7 @@ final class RecordedProgram implements ProgramLauncher
     /**
      * The entry one line of a recording holds.
      *
+     * @param  string  $line
      * @return array{direction: string, generation: string, line: string}
      */
     #[DecodesAnyJson]

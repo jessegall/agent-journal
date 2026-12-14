@@ -10,6 +10,7 @@ namespace Tools\Refactoring\PHP\Support\Vue;
 final readonly class PieceDraft
 {
     /**
+     * @param  TemplatePiece  $piece
      * @param  list<string>  $imports  the names of the script it uses that are imported
      * @param  array<string, ScriptType>  $values  the type of each value it reads
      * @param  array<string, ScriptType>  $models  the type of each value it also changes

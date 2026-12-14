@@ -18,6 +18,8 @@ final readonly class ListenHookHandler extends StateStackHandler
     /**
      * Sends the hook call to the actor's states and returns their answer.
      *
+     * @param  ListenHookCommand  $command
+     * @param  Actor  $actor
      * @return Generator<int, BusMessage, mixed, HookResponse>
      */
     public function handle(ListenHookCommand $command, Actor $actor): Generator

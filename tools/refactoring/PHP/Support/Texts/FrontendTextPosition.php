@@ -10,6 +10,8 @@ namespace Tools\Refactoring\PHP\Support\Texts;
 final readonly class FrontendTextPosition
 {
     /**
+     * @param  int  $start
+     * @param  int  $length
      * @param  string  $before  what stands before the lookup in place of the text, such as the start of an attribute
      * @param  string  $after  what stands after it
      * @param  string  $quote  the quote a key is written in

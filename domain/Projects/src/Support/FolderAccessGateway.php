@@ -62,6 +62,7 @@ final readonly class FolderAccessGateway
     /**
      * Where the folder of the grant stands on the server, with why in words; none when the script did not handle it yet.
      *
+     * @param  string  $grantId
      * @return array{ProjectStorageStatus, string}|null
      */
     public function outcomeOf(string $grantId): array|null
@@ -120,6 +121,7 @@ final readonly class FolderAccessGateway
     /**
      * The lines of the file that hold something.
      *
+     * @param  string  $path
      * @return list<string>
      */
     private function linesOf(string $path): array
@@ -144,6 +146,7 @@ final readonly class FolderAccessGateway
     /**
      * Writes the lines to the file.
      *
+     * @param  string  $path
      * @param  array<string>  $lines
      */
     private function write(string $path, array $lines): void

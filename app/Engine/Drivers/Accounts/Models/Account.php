@@ -102,6 +102,7 @@ final class Account extends RootModel
      * The login a provider login left in its folder as an account, named as the provider says or after the provider;
      * refused when the folder holds no login.
      *
+     * @param  AccountLogin  $login
      * @param  Option<string>  $accountName
      * @return self
      */
@@ -199,6 +200,7 @@ final class Account extends RootModel
      * The accounts whose name is the name given, alone or followed by a number.
      *
      * @param  Builder<self>  $query
+     * @param  string  $label
      */
     #[Scope]
     protected function labelledLike(Builder $query, string $label): void
@@ -210,6 +212,8 @@ final class Account extends RootModel
      * Limits the accounts to the actor's local account for the program.
      *
      * @param  Builder<self>  $query
+     * @param  string  $actorId
+     * @param  AccountProvider  $provider
      */
     #[Scope]
     protected function localOf(Builder $query, string $actorId, AccountProvider $provider): void
@@ -232,6 +236,7 @@ final class Account extends RootModel
      * Limits the accounts to the provider's logins the journal holds, not the local ones of a user's machine.
      *
      * @param  Builder<self>  $query
+     * @param  AccountProvider  $provider
      */
     #[Scope]
     protected function heldFor(Builder $query, AccountProvider $provider): void

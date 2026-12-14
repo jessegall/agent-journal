@@ -84,6 +84,7 @@ final class JournalServer extends Server
     /**
      * The tool an agent calls by the name; none for a name no tool has.
      *
+     * @param  string  $name
      * @return Option<Tool>
      */
     public static function toolNamed(string $name): Option

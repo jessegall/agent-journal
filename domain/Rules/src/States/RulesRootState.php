@@ -23,6 +23,7 @@ final class RulesRootState extends ActorState
     /**
      * One context line per rule that holds, oldest first.
      *
+     * @param  HookCall  $call
      * @return iterable<ContextLine>
      */
     #[Hook(HookType::SessionStarted)]

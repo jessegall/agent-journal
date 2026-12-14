@@ -37,6 +37,8 @@ final readonly class PageMenu implements ContextMenu
     /**
      * The menu of the page at the address; none for a page without actions.
      *
+     * @param  string  $address
+     * @param  PageActionSetData  $actions
      * @param  list<CreationFormData>  $forms
      * @return Option<MenuData>
      */
@@ -60,6 +62,7 @@ final readonly class PageMenu implements ContextMenu
     /**
      * The page's leading action and the options behind its caret.
      *
+     * @param  PageActionSetData  $actions
      * @return list<PageActionData>
      */
     private static function primaryOf(PageActionSetData $actions): array
@@ -77,6 +80,7 @@ final readonly class PageMenu implements ContextMenu
     /**
      * The actions of the page's menu behind its ellipsis.
      *
+     * @param  PageActionSetData  $actions
      * @return list<PageActionData>
      */
     private static function menuActionsOf(PageActionSetData $actions): array

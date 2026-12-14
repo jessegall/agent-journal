@@ -16,7 +16,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PageActionSetData extends JournalData
 {
     /**
+     * @param  PageActionData|Optional  $primary
      * @param  list<PageActionData>  $secondary
+     * @param  PageMenuData|Optional  $menu
      */
     public function __construct(
         public readonly PageActionData|Optional $primary,
@@ -44,6 +46,7 @@ final class PageActionSetData extends JournalData
     /**
      * A primary action with the options behind its caret, and no menu.
      *
+     * @param  PageActionData  $primary
      * @param  list<PageActionData>  $options
      * @return self
      */

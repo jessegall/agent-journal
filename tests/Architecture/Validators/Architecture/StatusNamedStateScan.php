@@ -44,6 +44,7 @@ final readonly class StatusNamedStateScan extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return bool
      */
     private static function namesStatusState(ParsedFile $file): bool
@@ -61,6 +62,7 @@ final readonly class StatusNamedStateScan extends CodeValidator
     }
 
     /**
+     * @param  Node|null  $type
      * @return bool
      */
     private static function isStatus(Node|null $type = null): bool

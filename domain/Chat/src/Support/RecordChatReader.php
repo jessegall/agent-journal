@@ -21,6 +21,8 @@ final readonly class RecordChatReader
     /**
      * The newest chat about the record the actor is in, if there is one.
      *
+     * @param  RecordReference  $record
+     * @param  Actor  $actor
      * @return Option<Inbox>
      */
     public function newestOf(RecordReference $record, Actor $actor): Option

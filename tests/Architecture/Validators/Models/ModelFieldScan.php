@@ -83,6 +83,7 @@ final readonly class ModelFieldScan extends CodeValidator
     /**
      * The function's parameters typed by a class of a Models namespace, by variable name.
      *
+     * @param  FunctionLike  $function
      * @return array<string, string>
      */
     private static function modelParametersOf(FunctionLike $function): array
@@ -103,6 +104,7 @@ final readonly class ModelFieldScan extends CodeValidator
     }
 
     /**
+     * @param  Param  $parameter
      * @return string|null
      */
     private static function nameOf(Param $parameter): string|null
@@ -111,6 +113,7 @@ final readonly class ModelFieldScan extends CodeValidator
     }
 
     /**
+     * @param  FunctionLike  $function
      * @return Node
      */
     private static function bodyOf(FunctionLike $function): Node
@@ -121,6 +124,7 @@ final readonly class ModelFieldScan extends CodeValidator
     /**
      * Each read of a model parameter inside the build's arguments: $model->field, or the model handed whole.
      *
+     * @param  New_|StaticCall  $build
      * @param  array<string, string>  $models
      * @return list<array{string, string, int}>
      */
@@ -180,6 +184,9 @@ final readonly class ModelFieldScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $build
+     * @param  Variable  $variable
+     * @param  int  $before
      * @return Expr\Assign|null
      */
     private static function assignedBefore(Node $build, Variable $variable, int $before): Expr\Assign|null
@@ -213,6 +220,7 @@ final readonly class ModelFieldScan extends CodeValidator
     /**
      * The model class of a model parameter the value names; null for any other value.
      *
+     * @param  Expr  $value
      * @param  array<string, string>  $models
      * @return string|null
      */
@@ -222,6 +230,7 @@ final readonly class ModelFieldScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isBuild(Node $node): bool

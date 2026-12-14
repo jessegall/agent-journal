@@ -52,6 +52,7 @@ final readonly class InstructionComposer
      * The pieces the actor reads, in the order it reads them, with the placeholders filled in all but the project's
      * own files.
      *
+     * @param  Actor  $actor
      * @return list<Instruction>
      */
     public function readingOrderFor(Actor $actor): array
@@ -77,6 +78,7 @@ final readonly class InstructionComposer
     /**
      * The keys of the pieces the actor gets that a filter may leave out: the journal's, the domains' and the users'.
      *
+     * @param  Actor  $actor
      * @return list<string>
      */
     public function switchableKeys(Actor $actor): array
@@ -94,6 +96,7 @@ final readonly class InstructionComposer
     /**
      * The keys of the pieces the actor gets, after the filters.
      *
+     * @param  Actor  $actor
      * @return list<string>
      */
     public function keysFor(Actor $actor): array
@@ -106,6 +109,7 @@ final readonly class InstructionComposer
     /**
      * The pieces the journal and the domains ship, the same for every actor, in their order.
      *
+     * @param  Actor  $actor
      * @return list<Instruction>
      */
     public function shippedPieces(Actor $actor): array
@@ -126,6 +130,7 @@ final readonly class InstructionComposer
     /**
      * Every piece the sources give the actor.
      *
+     * @param  Actor  $actor
      * @return list<Instruction>
      */
     private function piecesFor(Actor $actor): array
@@ -148,6 +153,7 @@ final readonly class InstructionComposer
     /**
      * The pieces the actor gets after the filters, in reading order, as they are written.
      *
+     * @param  Actor  $actor
      * @return list<Instruction>
      */
     private function orderedPiecesFor(Actor $actor): array
@@ -158,6 +164,7 @@ final readonly class InstructionComposer
     /**
      * The pieces the sources give the actor that the test keeps, in reading order.
      *
+     * @param  Actor  $actor
      * @param  Closure(Instruction): bool  $isKept
      * @return list<Instruction>
      */
@@ -171,6 +178,8 @@ final readonly class InstructionComposer
     /**
      * The piece with the placeholders filled for the actor; a file of the project stays as it is.
      *
+     * @param  Instruction  $piece
+     * @param  Actor  $actor
      * @param  array<string, InstructionPlaceholder>  $placeholders
      * @return Instruction
      */

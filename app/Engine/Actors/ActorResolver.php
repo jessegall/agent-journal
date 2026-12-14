@@ -37,6 +37,7 @@ final readonly class ActorResolver
     /**
      * The actor of the id; none when no actor has it.
      *
+     * @param  string  $id
      * @return Option<Actor>
      */
     public function findActor(string $id): Option
@@ -50,6 +51,7 @@ final readonly class ActorResolver
     /**
      * The record as an actor; none for a record that is no actor.
      *
+     * @param  object  $record
      * @return Option<Actor>
      */
     private static function asActor(object $record): Option

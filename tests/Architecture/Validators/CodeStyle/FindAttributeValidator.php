@@ -75,6 +75,7 @@ final readonly class FindAttributeValidator extends CodeValidator
      * Whether the node is first() with no arguments, called on another object's attributes() with one argument; the class
      * that defines findAttribute() reads its own attributes that way.
      *
+     * @param  Node  $node
      * @return bool
      */
     public static function isFirstAttribute(Node $node): bool

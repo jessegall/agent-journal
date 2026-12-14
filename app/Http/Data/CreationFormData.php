@@ -18,7 +18,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class CreationFormData extends JournalData
 {
     /**
+     * @param  string  $dialog
+     * @param  string  $title
      * @param  list<CreationFieldData>  $fields
+     * @param  string  $submit
+     * @param  string  $cancel
+     * @param  string  $url
      * @param  string|null  $draftUrl  where an agent drafts the form from a sentence; null when nobody does
      */
     public function __construct(
@@ -43,7 +48,11 @@ final class CreationFormData extends JournalData
     /**
      * A page's creation dialog, closed by the cancel button every dialog shares.
      *
+     * @param  string  $dialog
+     * @param  string  $title
      * @param  list<CreationFieldData>  $fields
+     * @param  string  $submit
+     * @param  string  $url
      * @return self
      */
     public static function of(string $dialog, string $title, array $fields, string $submit, string $url): self
@@ -69,7 +78,11 @@ final class CreationFormData extends JournalData
     /**
      * A dialog that gives a record another name through the reader action of the command.
      *
+     * @param  string  $dialog
+     * @param  string  $name
+     * @param  string  $field
      * @param  class-string<Command>  $command
+     * @param  string  $recordId
      * @return self
      */
     public static function renameThrough(

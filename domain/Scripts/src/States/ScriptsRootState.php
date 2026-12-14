@@ -56,6 +56,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     /**
      * Runs the scripts that handle the hook when a session starts.
      *
+     * @param  HookCall  $call
      * @return iterable<mixed>
      */
     #[Hook(HookType::SessionStarted)]
@@ -67,6 +68,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     /**
      * Runs the scripts that handle the hook when a prompt is submitted.
      *
+     * @param  HookCall  $call
      * @return iterable<mixed>
      */
     #[Hook(HookType::PromptSubmitted)]
@@ -80,6 +82,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     /**
      * Runs the scripts that handle the hook when a tool is requested.
      *
+     * @param  HookCall  $call
      * @return iterable<mixed>
      */
     #[Hook(HookType::ToolRequested)]
@@ -91,6 +94,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     /**
      * Runs the scripts that handle the hook when a tool finishes.
      *
+     * @param  HookCall  $call
      * @return iterable<mixed>
      */
     #[Hook(HookType::ToolFinished)]
@@ -102,6 +106,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     /**
      * Runs the scripts that handle the hook when a stop is requested.
      *
+     * @param  HookCall  $call
      * @return iterable<mixed>
      */
     #[Hook(HookType::StopRequested)]
@@ -115,6 +120,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     /**
      * Runs the scripts that handle the hook when a session ends.
      *
+     * @param  HookCall  $call
      * @return iterable<mixed>
      */
     #[Hook(HookType::SessionEnded)]
@@ -128,6 +134,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     /**
      * Runs the scripts that handle the event.
      *
+     * @param  BusMessage  $event
      * @return iterable<mixed>
      */
     #[Override]
@@ -142,6 +149,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
      * What a script gives at a stop: a line the agent reads refuses the stop, so the agent goes on and reads it, once a
      * turn for each text; everything else as it is.
      *
+     * @param  mixed  $given
      * @return iterable<mixed>
      */
     private function atStop(mixed $given): iterable
@@ -164,6 +172,8 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     /**
      * Runs the scripts that wait for the type of hook.
      *
+     * @param  HookType  $hookType
+     * @param  HookCall  $call
      * @return iterable<mixed>
      */
     private function runHook(HookType $hookType, HookCall $call): iterable
@@ -175,6 +185,8 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
      * Runs every saved script that waits for the source, for this actor when it is in the handler's scope; a script that
      * does not wait for it reads nothing, and one with a mistake, such as one written in the old language, does not run.
      *
+     * @param  string|HookType  $source
+     * @param  object  $occurrence
      * @return iterable<mixed>
      */
     private function runScripts(string|HookType $source, object $occurrence): iterable
@@ -193,7 +205,10 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     /**
      * Runs the handlers whose scope holds this actor, with the values their trigger gives it.
      *
+     * @param  Script  $script
+     * @param  ParsedScript  $parsed
      * @param  list<HandlerNode>  $handlers
+     * @param  object  $occurrence
      * @return iterable<mixed>
      */
     private function runForActor(Script $script, ParsedScript $parsed, array $handlers, object $occurrence): iterable
@@ -231,6 +246,10 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     /**
      * Whether the handler runs for the actor: its scope holds the actor, and its trigger happens for the actor's type.
      *
+     * @param  ParsedScript  $parsed
+     * @param  HandlerNode  $handler
+     * @param  Contracts\Actor  $actor
+     * @param  Script  $script
      * @param  Option<RegisteredScope>  $type
      * @return bool
      */
@@ -273,6 +292,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
      * The scope that names the actor's type, such as Journal.Actors.Scope.Agent; none for an actor of no type a script
      * runs for.
      *
+     * @param  Contracts\Actor  $actor
      * @return Option<RegisteredScope>
      */
     private function typeOf(Contracts\Actor $actor): Option
@@ -286,6 +306,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     /**
      * The scope of the key; none when no domain adds it.
      *
+     * @param  string  $key
      * @return Option<RegisteredScope>
      */
     private function scopeOfKey(string $key): Option

@@ -69,6 +69,7 @@ final readonly class ShellLexer
     /**
      * Reads the bodies of the here documents waiting at the cursor.
      *
+     * @param  LexingCursor  $cursor
      * @return list<HereDocumentBodyToken>
      */
     public function readBodies(LexingCursor $cursor): array

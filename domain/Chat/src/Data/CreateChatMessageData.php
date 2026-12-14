@@ -14,6 +14,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 final class CreateChatMessageData extends JournalData
 {
     /**
+     * @param  string  $body
      * @param  list<UploadedFile>  $files
      */
     public function __construct(

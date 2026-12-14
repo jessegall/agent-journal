@@ -30,6 +30,7 @@ abstract class CodeGenerator extends RefactorTool
     /**
      * Changes what the sources need and gives each file the generator writes, by path, with its code.
      *
+     * @param  CodebaseTree  $tree
      * @return array<string, string>
      */
     abstract protected function generate(CodebaseTree $tree): array;

@@ -25,6 +25,7 @@ final class PendingSignInData extends JournalData
     /**
      * The sign-in the session waits on; none when no password matched before.
      *
+     * @param  Session  $session
      * @return Option<self>
      */
     public static function fromSession(Session $session): Option

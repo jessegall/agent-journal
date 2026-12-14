@@ -47,6 +47,8 @@ final readonly class IfQuestionScope
     }
 
     /**
+     * @param  Expr  $condition
+     * @param  FunctionLike  $function
      * @param  array<string, string>  $reviewedTypes
      * @return array<string, string>|null
      */
@@ -95,6 +97,7 @@ final readonly class IfQuestionScope
     }
 
     /**
+     * @param  string  $type
      * @return string|null
      */
     private static function checkedType(string $type): string|null
@@ -109,6 +112,8 @@ final readonly class IfQuestionScope
     }
 
     /**
+     * @param  Expr\Variable  $variable
+     * @param  FunctionLike  $function
      * @return string|null
      */
     private static function typeOf(Expr\Variable $variable, FunctionLike $function): string|null
@@ -145,6 +150,8 @@ final readonly class IfQuestionScope
     }
 
     /**
+     * @param  Stmt\If_  $guard
+     * @param  string  $variable
      * @return bool
      */
     private static function rejectsNull(Stmt\If_ $guard, string $variable): bool
@@ -162,6 +169,7 @@ final readonly class IfQuestionScope
     }
 
     /**
+     * @param  string  $type
      * @return string
      */
     private static function withoutNull(string $type): string
@@ -174,6 +182,7 @@ final readonly class IfQuestionScope
     }
 
     /**
+     * @param  Expr  $value
      * @return string|null
      */
     private static function assignedType(Expr $value): string|null
@@ -225,6 +234,7 @@ final readonly class IfQuestionScope
     }
 
     /**
+     * @param  Expr  $value
      * @return string|null
      */
     private static function replyType(Expr $value): string|null
@@ -258,6 +268,7 @@ final readonly class IfQuestionScope
     }
 
     /**
+     * @param  Node  $receiver
      * @return string|null
      */
     private static function receiverClass(Node $receiver): string|null
@@ -293,6 +304,8 @@ final readonly class IfQuestionScope
     }
 
     /**
+     * @param  DeclaredType  $type
+     * @param  string  $receiver
      * @return string|null
      */
     private static function typeCode(DeclaredType $type, string $receiver): string|null
@@ -319,6 +332,7 @@ final readonly class IfQuestionScope
     }
 
     /**
+     * @param  Expr\Variable  $variable
      * @return bool
      */
     private static function acceptsAnyValue(Expr\Variable $variable): bool
@@ -340,6 +354,8 @@ final readonly class IfQuestionScope
     }
 
     /**
+     * @param  Expr\Variable  $variable
+     * @param  FunctionLike  $function
      * @return bool
      */
     private static function hasDefinedInput(Expr\Variable $variable, FunctionLike $function): bool
@@ -380,6 +396,8 @@ final readonly class IfQuestionScope
     }
 
     /**
+     * @param  Expr|null  $bound
+     * @param  Expr\Variable  $variable
      * @return bool
      */
     private static function hasNamedVariable(Expr|null $bound, Expr\Variable $variable): bool
@@ -388,6 +406,8 @@ final readonly class IfQuestionScope
     }
 
     /**
+     * @param  Expr  $condition
+     * @param  Stmt\ClassMethod  $method
      * @return bool
      */
     private static function isStatic(Expr $condition, Stmt\ClassMethod $method): bool
@@ -406,6 +426,7 @@ final readonly class IfQuestionScope
     }
 
     /**
+     * @param  Expr  $condition
      * @return bool
      */
     private static function dependsOnScope(Expr $condition): bool
@@ -414,6 +435,7 @@ final readonly class IfQuestionScope
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isScopeSensitive(Node $node): bool
@@ -436,6 +458,7 @@ final readonly class IfQuestionScope
     }
 
     /**
+     * @param  Expr\FuncCall  $call
      * @return bool
      */
     private static function hasScopeSensitiveArguments(Expr\FuncCall $call): bool
@@ -474,6 +497,7 @@ final readonly class IfQuestionScope
     }
 
     /**
+     * @param  Name  $name
      * @return string|null
      */
     private static function knownFunction(Name $name): string|null

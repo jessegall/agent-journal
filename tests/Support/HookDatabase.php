@@ -41,6 +41,7 @@ final class HookDatabase
     private static array $worktreeBasesSeen = [];
 
     /**
+     * @param  Application  $app
      * @return void
      */
     public static function select(Application $app): void
@@ -126,6 +127,7 @@ final class HookDatabase
     }
 
     /**
+     * @param  Application  $app
      * @return bool
      */
     public static function isParallelWorker(Application $app): bool

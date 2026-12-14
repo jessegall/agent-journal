@@ -44,6 +44,7 @@ final readonly class WorkingFolderReader
      * The folder on the server whose files the actor works on, to read them without a start; none for an actor that
      * works in its scratch folder or on a machine of its own.
      *
+     * @param  Actor  $actor
      * @return Option<WorkingFolder>
      */
     public function readableFolderOf(Actor $actor): Option

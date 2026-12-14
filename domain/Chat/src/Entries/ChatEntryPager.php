@@ -71,7 +71,10 @@ final readonly class ChatEntryPager
     /**
      * The entries just before the position, or the last ones for none.
      *
+     * @param  Inbox  $inbox
      * @param  Option<ChronologicalPosition>  $position
+     * @param  int  $size
+     * @param  bool  $hasNewer
      * @return ChatEntryPage
      */
     private function olderThan(Inbox $inbox, Option $position, int $size, bool $hasNewer): ChatEntryPage
@@ -90,6 +93,7 @@ final readonly class ChatEntryPager
     /**
      * The entries just after the position, or the first ones for none.
      *
+     * @param  Inbox  $inbox
      * @param  Option<ChronologicalPosition>  $position
      * @return ChatEntryPage
      */

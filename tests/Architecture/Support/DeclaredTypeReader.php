@@ -34,12 +34,15 @@ final readonly class DeclaredTypeReader
      *                                                                       types, when the caller knows; null otherwise
      */
     /**
+     * @param  Closure  $replies
      * @param  (Closure(Expr): (list<string>|null))|null  $values  the types of expressions the caller reads itself, such as
      *                                                             literals or yields; null where it reads none
      */
     public function __construct(private Closure $replies, private Closure|null $values = null) {}
 
     /**
+     * @param  Expr  $expression
+     * @param  int  $depth
      * @return list<string>
      */
     public function typesOf(Expr $expression, int $depth = 0): array
@@ -74,6 +77,7 @@ final readonly class DeclaredTypeReader
     }
 
     /**
+     * @param  Identifier|Name|ComplexType  $type
      * @return list<string>
      */
     public static function namesIn(Identifier|Name|ComplexType $type): array
@@ -93,6 +97,7 @@ final readonly class DeclaredTypeReader
     /**
      * @template TNode of Node
      *
+     * @param  Node  $node
      * @param  class-string<TNode>  $type
      * @return TNode|null
      */
@@ -116,6 +121,8 @@ final readonly class DeclaredTypeReader
      * What a variable is declared or given in its function: its parameter type, the value assigned to it, the class
      * name it holds, or the element of the list it iterates.
      *
+     * @param  Expr\Variable  $variable
+     * @param  int  $depth
      * @return list<string>
      */
     private function variableTypes(Expr\Variable $variable, int $depth): array
@@ -149,6 +156,7 @@ final readonly class DeclaredTypeReader
     }
 
     /**
+     * @param  Expr\PropertyFetch  $fetch
      * @return list<string>
      */
     private function propertyTypes(Expr\PropertyFetch $fetch): array
@@ -188,6 +196,8 @@ final readonly class DeclaredTypeReader
      * native @return tag of a method of the same class called on $this, or the declared return of a known class's
      * method.
      *
+     * @param  Expr\MethodCall|Expr\NullsafeMethodCall  $call
+     * @param  int  $depth
      * @return list<string>
      */
     private function replyTypes(Expr\MethodCall|Expr\NullsafeMethodCall $call, int $depth): array
@@ -229,6 +239,8 @@ final readonly class DeclaredTypeReader
     /**
      * The declared return of a known class's method, by its names; none for an unknown class or method.
      *
+     * @param  string  $class
+     * @param  string  $method
      * @return list<string>
      */
     private static function declaredReturnOf(string $class, string $method): array

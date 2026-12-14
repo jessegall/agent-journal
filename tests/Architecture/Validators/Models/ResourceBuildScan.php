@@ -69,6 +69,7 @@ final readonly class ResourceBuildScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isBuild(Node $node): bool
@@ -84,6 +85,7 @@ final readonly class ResourceBuildScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $build
      * @return string
      */
     private static function builtClassOf(Node $build): string

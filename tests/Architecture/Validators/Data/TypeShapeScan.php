@@ -70,6 +70,7 @@ final readonly class TypeShapeScan extends CodeValidator
     }
 
     /**
+     * @param  ClassLike  $type
      * @return string
      */
     private static function typeOf(ClassLike $type): string

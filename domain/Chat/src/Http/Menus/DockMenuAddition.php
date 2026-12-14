@@ -74,6 +74,8 @@ final readonly class DockMenuAddition implements MenuAddition
     /**
      * The viewer's chats the record can be docked in: those that hold its mark, for a record that belongs to its chat.
      *
+     * @param  MenuRequest  $request
+     * @param  RecordReference  $record
      * @return list<CreationOptionData>
      */
     private function chatsOf(MenuRequest $request, RecordReference $record): array

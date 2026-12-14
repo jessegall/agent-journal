@@ -55,6 +55,7 @@ final readonly class StyleClassReader
     /**
      * Every class the element may have, sorted, each once.
      *
+     * @param  VueElement  $element
      * @return list<string>
      */
     public static function classesOf(VueElement $element): array
@@ -74,6 +75,7 @@ final readonly class StyleClassReader
     /**
      * The classes the element always has, sorted, each once.
      *
+     * @param  VueElement  $element
      * @return list<string>
      */
     public static function fixedClassesOf(VueElement $element): array
@@ -86,6 +88,7 @@ final readonly class StyleClassReader
     }
 
     /**
+     * @param  string  $classes
      * @return list<string>
      */
     public static function split(string $classes): array

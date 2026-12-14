@@ -110,6 +110,7 @@ final class CopyFilesIntoVolumeTest extends EngineTestCase
     /**
      * The containers that copied and compared the folder, in order.
      *
+     * @param  SeenDocker  $docker
      * @return list<ContainerStart>
      */
     private function copyContainersOf(SeenDocker $docker): array

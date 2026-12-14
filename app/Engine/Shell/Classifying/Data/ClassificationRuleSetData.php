@@ -41,6 +41,7 @@ final class ClassificationRuleSetData extends JournalData
     /**
      * The rules of a program, or none when the journal has none for it.
      *
+     * @param  string  $program
      * @return Option<ProgramRuleSetData>
      */
     public function rulesOf(string $program): Option
@@ -51,6 +52,7 @@ final class ClassificationRuleSetData extends JournalData
     /**
      * The wrapper rule of a program, or none when it is no wrapper.
      *
+     * @param  string  $program
      * @return Option<WrapperRuleData>
      */
     public function wrapperOf(string $program): Option

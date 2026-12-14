@@ -36,6 +36,7 @@ final class FileActionsData extends RecordActionsData
     /**
      * Move to shared, while the file is not shared yet.
      *
+     * @param  Upload  $upload
      * @return list<PageActionData>
      */
     private static function sharingOf(Upload $upload): array

@@ -20,6 +20,7 @@ final readonly class SettingDeclarationRegistry
     /**
      * The declaration of the setting, none when no domain declares it.
      *
+     * @param  string  $key
      * @return Option<SettingDeclaration>
      */
     public function find(string $key): Option
@@ -66,6 +67,7 @@ final readonly class SettingDeclarationRegistry
     /**
      * The settings one domain declares.
      *
+     * @param  Domain  $domain
      * @return list<SettingDeclaration>
      */
     private static function settingsOf(Domain $domain): array

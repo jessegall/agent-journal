@@ -127,6 +127,7 @@ final readonly class ConditionParser
      * The comparison or question whose words stand at the cursor, the one of most words when several do; none when no
      * condition starts there, and refused when the first word of one stands there without the words that follow it.
      *
+     * @param  ParseCursor  $cursor
      * @return Option<ScriptCondition>
      */
     private function conditionAt(ParseCursor $cursor): Option

@@ -11,6 +11,10 @@ namespace Tests\Architecture\Support;
 final readonly class PageRoot
 {
     /**
+     * @param  string  $name
+     * @param  string  $owner
+     * @param  string  $file
+     * @param  int  $line
      * @param  class-string|null  $resolver
      * @param  list<string>  $dataTypes
      */

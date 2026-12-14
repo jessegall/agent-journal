@@ -29,6 +29,8 @@ final class UnusedVolumeData extends JournalData
     /**
      * The unused volume as Docker gave it, why it is unused, and the project whose copy it is.
      *
+     * @param  VolumeInspection  $volume
+     * @param  VolumeFault  $fault
      * @param  Option<string>  $projectId
      * @return UnusedVolumeData
      */

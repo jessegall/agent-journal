@@ -27,6 +27,7 @@ final readonly class NotificationsApi implements DomainApi
     /**
      * The notification with the id, if there is one.
      *
+     * @param  string  $id
      * @return Option<Notification>
      */
     public function find(string $id): Option

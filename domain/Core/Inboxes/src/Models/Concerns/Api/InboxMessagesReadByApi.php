@@ -20,7 +20,9 @@ trait InboxMessagesReadByApi
     /**
      * The records of messagesReadBy(), in its order.
      *
+     * @param  Actor  $reader
      * @param  Option<CarbonInterface>  $since
+     * @param  int  $limit
      * @return Collection<int, Message>
      */
     public function getMessagesReadBy(Actor $reader, Option $since, int $limit): Collection
@@ -31,7 +33,9 @@ trait InboxMessagesReadByApi
     /**
      * The first record of messagesReadBy(); none when it holds none.
      *
+     * @param  Actor  $reader
      * @param  Option<CarbonInterface>  $since
+     * @param  int  $limit
      * @return Option<Message>
      */
     public function firstMessagesReadBy(Actor $reader, Option $since, int $limit): Option
@@ -42,7 +46,9 @@ trait InboxMessagesReadByApi
     /**
      * The ids of the records of messagesReadBy(), in its order.
      *
+     * @param  Actor  $reader
      * @param  Option<CarbonInterface>  $since
+     * @param  int  $limit
      * @return list<string>
      */
     public function messagesReadByIds(Actor $reader, Option $since, int $limit): array
@@ -53,7 +59,9 @@ trait InboxMessagesReadByApi
     /**
      * Whether messagesReadBy() holds any record.
      *
+     * @param  Actor  $reader
      * @param  Option<CarbonInterface>  $since
+     * @param  int  $limit
      * @return bool
      */
     public function hasMessagesReadBy(Actor $reader, Option $since, int $limit): bool
@@ -64,7 +72,9 @@ trait InboxMessagesReadByApi
     /**
      * How many records messagesReadBy() holds.
      *
+     * @param  Actor  $reader
      * @param  Option<CarbonInterface>  $since
+     * @param  int  $limit
      * @return int
      */
     public function countMessagesReadBy(Actor $reader, Option $since, int $limit): int

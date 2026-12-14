@@ -22,6 +22,7 @@ final readonly class StateBuilder
      *
      * @param  class-string<ActorState>  $class
      * @param  array<string, mixed>  $values
+     * @param  string  $actorId
      * @return ActorState
      */
     public function build(string $class, array $values, string $actorId): ActorState
@@ -40,6 +41,7 @@ final readonly class StateBuilder
     /**
      * The public values of the state, by name.
      *
+     * @param  ActorState  $state
      * @return array<string, mixed>
      */
     public function valuesOf(ActorState $state): array

@@ -57,6 +57,7 @@ final class AgentsRootState extends ActorState
     /**
      * Starts each turn with no stop asked for, and gives an agent back from another program what it missed in the chat.
      *
+     * @param  HookCall  $call
      * @return iterable<ContextLine>
      */
     #[Hook(HookType::SessionStarted)]
@@ -72,6 +73,7 @@ final class AgentsRootState extends ActorState
     /**
      * Ends the turn as the program asks to use a tool, once a stop was asked for.
      *
+     * @param  HookCall  $call
      * @return iterable<StateResponse>
      */
     #[Hook(HookType::ToolRequested)]
@@ -83,6 +85,7 @@ final class AgentsRootState extends ActorState
     /**
      * Ends the turn as a tool finishes, once a stop was asked for.
      *
+     * @param  HookCall  $call
      * @return iterable<StateResponse>
      */
     #[Hook(HookType::ToolFinished)]
@@ -96,6 +99,7 @@ final class AgentsRootState extends ActorState
     /**
      * Keeps that someone asked the actor's turn to stop.
      *
+     * @param  DriverRunStopRequested  $event
      * @return iterable<never>
      */
     public function onDriverRunStopRequested(DriverRunStopRequested $event): iterable
@@ -112,6 +116,7 @@ final class AgentsRootState extends ActorState
     /**
      * Puts a waiting state on the stack when the actor says it waits for one of its running commands.
      *
+     * @param  AgentWaitStarted  $event
      * @return iterable<WaitingState>
      */
     public function onAgentWaitStarted(AgentWaitStarted $event): iterable
@@ -137,6 +142,7 @@ final class AgentsRootState extends ActorState
     /**
      * What was written in the inbox while the actor worked with another program; none when it did not.
      *
+     * @param  string  $inboxId
      * @return Option<string>
      */
     private function missedIn(string $inboxId): Option

@@ -131,6 +131,8 @@ final readonly class ScriptWordValidator extends CodeValidator
      * What one class says: the contracts it fills, the classes it names as a provider, its words as a keyword, and the
      * texts it writes that could be words.
      *
+     * @param  ParsedFile  $file
+     * @param  Class_  $class
      * @return list<Fact>
      */
     private static function factsOfClass(ParsedFile $file, Class_ $class): array
@@ -158,6 +160,10 @@ final readonly class ScriptWordValidator extends CodeValidator
     /**
      * What a class says by one interface it implements.
      *
+     * @param  ParsedFile  $file
+     * @param  Class_  $class
+     * @param  string  $name
+     * @param  string  $interface
      * @return list<Fact>
      */
     private static function factsOfInterface(ParsedFile $file, Class_ $class, string $name, string $interface): array
@@ -196,6 +202,10 @@ final readonly class ScriptWordValidator extends CodeValidator
     /**
      * The classes the provider methods of the class name.
      *
+     * @param  ParsedFile  $file
+     * @param  Class_  $class
+     * @param  string  $name
+     * @param  string  $provider
      * @return list<Fact>
      */
     private static function namedBy(ParsedFile $file, Class_ $class, string $name, string $provider): array
@@ -217,6 +227,7 @@ final readonly class ScriptWordValidator extends CodeValidator
     /**
      * The classes a method returns by their ::class names; none for a method the class does not declare.
      *
+     * @param  ClassMethod|null  $method
      * @return list<string>
      */
     private static function classesReturnedBy(ClassMethod|null $method): array
@@ -256,6 +267,8 @@ final readonly class ScriptWordValidator extends CodeValidator
     /**
      * The words a keyword's words() method returns.
      *
+     * @param  Class_  $class
+     * @param  string  $name
      * @return list<Fact>
      */
     private static function wordsOf(Class_ $class, string $name): array
@@ -276,6 +289,9 @@ final readonly class ScriptWordValidator extends CodeValidator
     /**
      * The values of a trigger a script cannot read: a property without its Help, or of a type a script has no use for.
      *
+     * @param  ParsedFile  $file
+     * @param  Class_  $class
+     * @param  string  $name
      * @return list<Fact>
      */
     private static function valueFaultsOf(ParsedFile $file, Class_ $class, string $name): array
@@ -299,6 +315,10 @@ final readonly class ScriptWordValidator extends CodeValidator
     /**
      * What keeps a script from reading one value.
      *
+     * @param  ParsedFile  $file
+     * @param  string  $values
+     * @param  ReflectedProperty  $property
+     * @param  string  $trigger
      * @return list<Fact>
      */
     private static function faultsOfValue(ParsedFile $file, string $values, ReflectedProperty $property, string $trigger): array
@@ -335,6 +355,9 @@ final readonly class ScriptWordValidator extends CodeValidator
     /**
      * The texts the class writes that could be words of the language, each with its line.
      *
+     * @param  Class_  $class
+     * @param  string  $name
+     * @param  string  $where
      * @return list<Fact>
      */
     private static function textsOf(Class_ $class, string $name, string $where): array
@@ -355,6 +378,10 @@ final readonly class ScriptWordValidator extends CodeValidator
     /**
      * One fact.
      *
+     * @param  string  $type
+     * @param  string  $class
+     * @param  string  $value
+     * @param  string  $where
      * @return Fact
      */
     private static function fact(string $type, string $class, string $value, string $where): array
@@ -389,6 +416,7 @@ final readonly class ScriptWordValidator extends CodeValidator
      * The facts of one type.
      *
      * @param  list<Fact>  $facts
+     * @param  string  $type
      * @return list<Fact>
      */
     private static function ofType(array $facts, string $type): array
@@ -430,6 +458,7 @@ final readonly class ScriptWordValidator extends CodeValidator
     /**
      * The classes whose provider names the class.
      *
+     * @param  string  $class
      * @param  list<Fact>  $named
      * @return list<string>
      */

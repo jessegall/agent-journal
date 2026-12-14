@@ -59,6 +59,8 @@ final readonly class GivenDataReader
      * The statements of the method that only set one value of the Data on the column of its name, when together they set
      * every value of the Data; none when they leave one out.
      *
+     * @param  ClassMethod  $method
+     * @param  string  $variable
      * @param  class-string  $data
      * @return list<Stmt>
      */
@@ -89,6 +91,7 @@ final readonly class GivenDataReader
      * The first fillFromData of the method that stands after columns set on the same object, with those sets; null when it
      * comes first or the method has none.
      *
+     * @param  ClassMethod  $method
      * @return array{call: Expression, sets: non-empty-list<Expression>}|null
      */
     public static function lateCallIn(ClassMethod $method): array|null
@@ -232,6 +235,7 @@ final readonly class GivenDataReader
     /**
      * The method with each of its parameters that is a Data.
      *
+     * @param  ClassMethod  $method
      * @return list<array{method: ClassMethod, variable: string, data: class-string}>
      */
     private static function dataOf(ClassMethod $method): array

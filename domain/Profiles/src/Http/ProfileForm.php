@@ -60,6 +60,10 @@ final readonly class ProfileForm
      * Every field of the form with the values it shows first: what an agent starts with, what it may use and what must
      * pass before it stops.
      *
+     * @param  string  $name
+     * @param  ProfileStartFieldFactory  $start
+     * @param  string  $brief
+     * @param  ProfileAccessData  $access
      * @param  list<ProfileRequirementData>  $requirements
      * @return list<CreationFieldData>
      */
@@ -106,6 +110,9 @@ final readonly class ProfileForm
     /**
      * What an agent of the profile starts with.
      *
+     * @param  string  $name
+     * @param  ProfileStartFieldFactory  $start
+     * @param  string  $brief
      * @return list<CreationFieldData>
      */
     private static function startFields(string $name, ProfileStartFieldFactory $start, string $brief): array
@@ -133,6 +140,7 @@ final readonly class ProfileForm
     /**
      * What an agent of the profile may use.
      *
+     * @param  ProfileAccessData  $access
      * @return list<CreationFieldData>
      */
     private static function accessFields(ProfileAccessData $access): array

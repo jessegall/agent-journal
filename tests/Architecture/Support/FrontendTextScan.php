@@ -24,6 +24,7 @@ final class FrontendTextScan
     /**
      * The static text between a template's tags and the static values of its label-like attributes.
      *
+     * @param  string  $path
      * @return list<ScreenText>
      */
     public static function inTemplate(string $path): array
@@ -61,6 +62,7 @@ final class FrontendTextScan
     /**
      * A string a script gives to a label-like key, such as { title: 'Rename' }.
      *
+     * @param  string  $path
      * @return list<ScreenText>
      */
     public static function inScript(string $path): array
@@ -101,6 +103,7 @@ final class FrontendTextScan
     }
 
     /**
+     * @param  string  $text
      * @return string
      */
     public static function oneLine(string $text): string
@@ -109,6 +112,10 @@ final class FrontendTextScan
     }
 
     /**
+     * @param  string  $text
+     * @param  string  $path
+     * @param  string  $source
+     * @param  int  $offset
      * @return ScreenText|null
      */
     private static function textAt(string $text, string $path, string $source, int $offset): ScreenText|null

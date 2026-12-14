@@ -16,6 +16,8 @@ use Override;
 final class CompoundNode extends JournalDto implements Node
 {
     /**
+     * @param  CommandListNode  $body
+     * @param  bool  $isSubshell
      * @param  list<Redirect>  $redirects
      */
     public function __construct(

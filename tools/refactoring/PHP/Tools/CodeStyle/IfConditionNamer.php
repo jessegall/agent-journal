@@ -82,6 +82,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function printPlan(CodebaseTree $tree): void
@@ -112,6 +113,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function applyPlan(CodebaseTree $tree): void
@@ -139,6 +141,8 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
     /**
      * Moves the condition into a question method named as the plan says, or says why it cannot.
      *
+     * @param  TreeFile  $file
+     * @param  Expr  $condition
      * @param  Question  $entry
      * @param  array<string, array<string, true>>  $added  the question methods added, by class and lowercase name
      * @param  array<string, array{string, bool, bool, array<string, string>}>  $names  how each added method is defined
@@ -197,6 +201,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
      * The if and elseif conditions of the files that hold the words, that ask more than one question or ask it without
      * a name.
      *
+     * @param  CodebaseTree  $tree
      * @param  string|list<string>  $mentioning
      * @return list<array{TreeFile, Expr}>
      */
@@ -222,6 +227,8 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  TreeFile  $file
+     * @param  Expr  $condition
      * @return string
      */
     private static function textOf(TreeFile $file, Expr $condition): string
@@ -232,6 +239,8 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  string  $name
+     * @param  ClassLike  $class
      * @return bool
      */
     private static function isAvailableName(string $name, ClassLike $class): bool
@@ -246,6 +255,8 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  string  $name
+     * @param  IfQuestionScope  $scope
      * @return Expr
      */
     private static function callOf(string $name, IfQuestionScope $scope): Expr
@@ -262,6 +273,8 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
     /**
      * The private method that answers the condition as a question.
      *
+     * @param  Expr  $condition
+     * @param  IfQuestionScope  $scope
      * @param  Question  $entry
      * @return ClassMethod
      */
@@ -319,6 +332,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  string  $type
      * @return string
      */
     private static function nativeParameterType(string $type): string
@@ -331,6 +345,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  Expr  $expression
      * @return Expr
      */
     private static function oppositeOf(Expr $expression): Expr
@@ -375,6 +390,7 @@ final class IfConditionNamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  Expr  $expression
      * @return bool
      */
     private static function returnsBoolean(Expr $expression): bool

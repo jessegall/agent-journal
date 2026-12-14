@@ -50,6 +50,8 @@ final class InstructionFormFactory
     /**
      * The name and the Markdown of a piece.
      *
+     * @param  string  $name
+     * @param  string  $body
      * @return list<CreationFieldData>
      */
     private static function fieldsOf(string $name, string $body): array

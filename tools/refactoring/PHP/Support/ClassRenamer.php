@@ -96,6 +96,7 @@ final readonly class ClassRenamer
     /**
      * Where a path may start in a run: its first character and each character after a slash.
      *
+     * @param  string  $run
      * @return list<int>
      */
     private static function startsOf(string $run): array
@@ -115,6 +116,8 @@ final readonly class ClassRenamer
     /**
      * Where a path starting here may end: before each character that is not part of a name, and at the run's end.
      *
+     * @param  string  $run
+     * @param  int  $start
      * @return list<int>
      */
     private static function endsOf(string $run, int $start): array

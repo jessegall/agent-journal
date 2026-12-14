@@ -92,6 +92,7 @@ final class FolderScanWatcherTest extends EngineTestCase
     /**
      * Runs the scan on the work folder and gives back the report it left, empty when it reported nothing.
      *
+     * @param  int  $cutoff
      * @return array<string, mixed>
      */
     private function scan(int $cutoff): array

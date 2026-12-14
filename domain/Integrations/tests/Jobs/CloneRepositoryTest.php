@@ -316,6 +316,8 @@ final class CloneRepositoryTest extends EngineTestCase
      * A local host serving one bare repository by its owner and name, holding one commit on main with a README and the
      * attributes given, and that commit.
      *
+     * @param  string  $repository
+     * @param  string  $attributes
      * @return array{string, string}
      */
     private function repositoryHostWith(string $repository, string $attributes): array

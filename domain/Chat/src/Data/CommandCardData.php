@@ -30,6 +30,14 @@ final class CommandCardData extends RecordCardData
     private const string BODY = 'exports/CommandCardBody';
 
     /**
+     * @param  string  $label
+     * @param  string  $title
+     * @param  ReaderStateData  $badge
+     * @param  RecordCardStatus  $status
+     * @param  string  $href
+     * @param  string  $output
+     * @param  string  $emptyText
+     * @param  bool  $isRunning
      * @param  Option<PageActionData>  $stop  Stop, for a background command that runs; none for any other
      */
     public function __construct(
@@ -127,6 +135,7 @@ final class CommandCardData extends RecordCardData
     /**
      * Stop for a background command that runs; none for any other.
      *
+     * @param  ProcessResource  $process
      * @return Option<PageActionData>
      */
     private static function stopOf(ProcessResource $process): Option

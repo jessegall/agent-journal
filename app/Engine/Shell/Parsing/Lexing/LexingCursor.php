@@ -73,6 +73,7 @@ final class LexingCursor extends SourceCursor
      * The tokens from the cursor up to the parenthesis that closes a substitution, which is read but not given,
      * refusing the line when it never closes.
      *
+     * @param  int  $opening
      * @return list<Token>
      */
     public function readUntilClosingParenthesis(int $opening): array
@@ -99,6 +100,8 @@ final class LexingCursor extends SourceCursor
     /**
      * The value read from an offset up to the cursor, its text the line's text there.
      *
+     * @param  int  $start
+     * @param  ArgumentValueType  $type
      * @param  list<ArgumentValue>  $values
      * @param  list<Token>  $tokens
      * @return ArgumentValue
@@ -240,6 +243,7 @@ final class LexingCursor extends SourceCursor
     /**
      * The tokens from the cursor up to where the list ends, here document redirects given their bodies.
      *
+     * @param  TokenListEnd  $end
      * @return list<Token>
      */
     private function readUntil(TokenListEnd $end): array
@@ -299,6 +303,7 @@ final class LexingCursor extends SourceCursor
      * Notes the here document an argument right after << or <<- delimits, so its body is read after the next newline.
      *
      * @param  list<Token>  $previous
+     * @param  Token  $token
      */
     private function noteHereDocumentDelimiter(array $previous, Token $token): void
     {
@@ -368,6 +373,8 @@ final class LexingCursor extends SourceCursor
 
     /**
      * Whether the token is a redirect that opens a here document.
+     *
+     * @param  Token|false  $token
      *
      * @phpstan-assert-if-true RedirectToken $token
      *

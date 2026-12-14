@@ -20,7 +20,13 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class QuestionResource extends JournalResource
 {
     /**
+     * @param  string  $id
+     * @param  string  $actorId
+     * @param  int  $number
+     * @param  string  $title
+     * @param  string  $context
      * @param  Option<string>  $answer
+     * @param  QuestionStatus  $status
      */
     public function __construct(
         #[Ulid]

@@ -30,6 +30,7 @@ final readonly class TasksApi implements DomainApi
     /**
      * The task with the id, if there is one.
      *
+     * @param  string  $id
      * @return Option<Task>
      */
     public function find(string $id): Option

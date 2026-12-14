@@ -26,6 +26,7 @@ final class ToolUseCountdown extends Behaviour
     /**
      * Counts the tool use, or refuses it once the allowed uses are spent.
      *
+     * @param  HookCall  $call
      * @return iterable<StateResponse>
      */
     #[Hook(HookType::ToolRequested)]

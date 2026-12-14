@@ -33,6 +33,7 @@ final class DocumentationComment
     /**
      * A doc comment of one line of text and the tags given, as "@name" => value.
      *
+     * @param  string  $text
      * @param  array<string, string>  $tags
      * @return string
      */
@@ -77,6 +78,7 @@ final class DocumentationComment
     }
 
     /**
+     * @param  PhpDocChildNode  $child
      * @return bool
      */
     private static function isNoReturnTag(PhpDocChildNode $child): bool
@@ -88,7 +90,9 @@ final class DocumentationComment
      * The comment with handle()'s generator type: the yielded types added to the generator its @return names, or a
      * new @return Generator<int, yielded, mixed, returned> line.
      *
+     * @param  string  $comment
      * @param  list<string>  $yielded
+     * @param  string  $returned
      */
     public static function withGeneratorReturn(string $comment, array $yielded, string $returned): string
     {
@@ -120,6 +124,7 @@ final class DocumentationComment
     }
 
     /**
+     * @param  ReturnTagValueNode  $return
      * @param  list<TypeNode>  $yieldedTypes
      */
     private static function addYielded(ReturnTagValueNode $return, array $yieldedTypes): void

@@ -170,6 +170,9 @@ final class MemoryRootStateTest extends EngineTestCase
     }
 
     /**
+     * @param  Actor  $agent
+     * @param  string  $text
+     * @param  int  $weight
      * @return MemoryResource
      */
     private function remember(Actor $agent, string $text, int $weight): MemoryResource
@@ -181,6 +184,8 @@ final class MemoryRootStateTest extends EngineTestCase
     }
 
     /**
+     * @param  Actor  $agent
+     * @param  int  $count
      * @return void
      */
     private function useTools(Actor $agent, int $count): void
@@ -191,6 +196,8 @@ final class MemoryRootStateTest extends EngineTestCase
     }
 
     /**
+     * @param  Actor  $agent
+     * @param  string  $event
      * @param  array<string, mixed>  $payload
      * @return HookResponse
      */

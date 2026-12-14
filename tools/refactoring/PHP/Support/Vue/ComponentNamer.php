@@ -70,6 +70,7 @@ final readonly class ComponentNamer
 
     /**
      * @param  non-empty-list<MarkupOccurrence>  $occurrences
+     * @param  ComponentDraft  $draft
      */
     public function __construct(
         private array $occurrences,

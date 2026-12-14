@@ -38,7 +38,9 @@ final readonly class ScriptDeclaration
     ];
 
     /**
+     * @param  string  $name
      * @param  string  $code  the whole statement, without its comment
+     * @param  string  $comment
      * @param  int  $start  where its comment starts, or else the statement
      * @param  int  $end  where the statement ends
      */

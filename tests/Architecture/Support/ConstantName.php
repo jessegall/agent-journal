@@ -14,6 +14,7 @@ final readonly class ConstantName
     /**
      * The name each constant has to get that is not in capitals, by the name it has.
      *
+     * @param  string  $code
      * @return array<string, string>
      */
     public static function renamesIn(string $code): array

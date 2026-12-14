@@ -19,6 +19,8 @@ final readonly class MoveAgentsToAccountHandler extends CommandHandler
     /**
      * Moves each agent left without an account, with the sessions it resumes.
      *
+     * @param  MoveAgentsToAccountCommand  $command
+     * @param  Account  $account
      * @return Collection<int, Agent>
      */
     public function handle(MoveAgentsToAccountCommand $command, Account $account): Collection

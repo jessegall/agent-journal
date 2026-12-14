@@ -25,6 +25,9 @@ final readonly class RequestFolderAccessHandler extends CommandHandler
     /**
      * Writes the folder down, then inspects one in the shared projects folder at once and asks the server for any other.
      *
+     * @param  RequestFolderAccessCommand  $command
+     * @param  Project  $project
+     * @param  RequestFolderAccessData  $data
      * @return Generator<int, BusMessage, mixed, Project>
      */
     public function handle(RequestFolderAccessCommand $command, Project $project, RequestFolderAccessData $data): Generator

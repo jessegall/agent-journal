@@ -74,6 +74,7 @@ final readonly class PageComponentLoadScan extends CodeValidator
     }
 
     /**
+     * @param  String_  $node
      * @return bool
      */
     public static function isComponentPath(String_ $node): bool

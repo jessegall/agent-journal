@@ -34,6 +34,7 @@ final readonly class HookProtocol extends JsonHookProtocol
     /**
      * The files an apply_patch names in its patch, also when the shell runs it.
      *
+     * @param  HookPayload  $hook
      * @return list<string>
      */
     #[Override]
@@ -54,6 +55,7 @@ final readonly class HookProtocol extends JsonHookProtocol
     /**
      * The options that set how hard Codex reasons; none when the start leaves it to the program.
      *
+     * @param  DriverStartOptions  $start
      * @return list<string>
      */
     public static function effortArguments(DriverStartOptions $start): array

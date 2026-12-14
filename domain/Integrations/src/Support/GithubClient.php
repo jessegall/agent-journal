@@ -105,6 +105,8 @@ final readonly class GithubClient
      * The repositories the token reads, most recently updated first, whose names hold the words; refused when GitHub
      * does not answer.
      *
+     * @param  string  $token
+     * @param  string  $words
      * @return list<GithubRepositoryData>
      */
     public function repositoriesOf(#[SensitiveParameter] string $token, string $words): array
@@ -135,6 +137,7 @@ final readonly class GithubClient
      * Whether a repository's full name holds the words, in any case; every repository for no words.
      *
      * @param  array{full_name: string}  $repository
+     * @param  string  $words
      * @return bool
      */
     private static function nameHolds(array $repository, string $words): bool

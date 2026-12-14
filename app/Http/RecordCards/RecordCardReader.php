@@ -43,6 +43,7 @@ final readonly class RecordCardReader
     /**
      * The cards of the records of one type, by the text of their reference; none is read when there is no record.
      *
+     * @param  string  $type
      * @param  class-string<RecordCard>  $class
      * @param  list<string>  $recordIds
      * @return array<string, RecordCardData>
@@ -67,6 +68,7 @@ final readonly class RecordCardReader
     /**
      * The ids of the records of the type.
      *
+     * @param  string  $type
      * @param  list<RecordReference>  $records
      * @return list<string>
      */

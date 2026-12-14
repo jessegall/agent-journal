@@ -21,8 +21,12 @@ final class HostConfigData extends JournalData
     private const string NO_NETWORK = 'none';
 
     /**
+     * @param  bool  $hasInit
      * @param  list<string>  $extraHosts  each as name:address
      * @param  list<MountConfigData>  $mounts
+     * @param  int|Optional  $nanoCpus
+     * @param  int|Optional  $memoryBytes
+     * @param  string|Optional  $networkMode
      */
     public function __construct(
         #[MapOutputName('Init')]

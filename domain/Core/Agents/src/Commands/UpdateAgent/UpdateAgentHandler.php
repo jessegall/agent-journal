@@ -17,6 +17,8 @@ final readonly class UpdateAgentHandler extends CommandHandler
     /**
      * Updates the agent with the new values, and gives its actor the name it has now.
      *
+     * @param  Agent  $agent
+     * @param  UpdateAgentData  $data
      * @return Generator<int, UpdateActorCommand, mixed, Agent>
      */
     public function handle(Agent $agent, UpdateAgentData $data): Generator

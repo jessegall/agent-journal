@@ -229,6 +229,7 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Nu
      * Keeps the tasks the actor owns.
      *
      * @param  Builder<self>  $query
+     * @param  string  $actorId
      */
     #[Scope]
     protected function ownedBy(Builder $query, string $actorId): void

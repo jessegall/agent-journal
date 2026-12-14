@@ -48,6 +48,8 @@ final class ParsedTreeCache
     /**
      * The file's tree with every name resolved and every node linked to its parent, as the architecture scans read it.
      *
+     * @param  string  $path
+     * @param  string  $code
      * @return list<Node>
      */
     public static function of(string $path, string $code): array
@@ -61,6 +63,8 @@ final class ParsedTreeCache
      * The file's tree with names kept as written and each full name noted beside them as resolvedName, every
      * declaration knowing its namespacedName, as the refactoring tools read it.
      *
+     * @param  string  $path
+     * @param  string  $code
      * @return list<Node>
      */
     public static function written(string $path, string $code): array
@@ -74,6 +78,8 @@ final class ParsedTreeCache
      * The tree of code a test made from a file, such as what a tool changed it into: parsed on its own, never kept and
      * never counted as a second parse of the file the project holds.
      *
+     * @param  string  $path
+     * @param  string  $code
      * @return list<Node>
      */
     public static function scratch(string $path, string $code): array
@@ -86,6 +92,8 @@ final class ParsedTreeCache
     /**
      * The file's tree as the parser made it, before any visitor, for a reader that resolves it its own way.
      *
+     * @param  string  $path
+     * @param  string  $code
      * @return list<Node>
      */
     public static function raw(string $path, string $code): array
@@ -147,6 +155,8 @@ final class ParsedTreeCache
     }
 
     /**
+     * @param  string  $path
+     * @param  string  $code
      * @return list<Node>
      */
     private static function parse(string $path, string $code): array

@@ -23,6 +23,8 @@ final readonly class PlaceholderFiller
     /**
      * The text with every placeholder filled.
      *
+     * @param  string  $text
+     * @param  Actor  $actor
      * @param  array<string, InstructionPlaceholder>  $placeholders
      * @return string
      */
@@ -44,6 +46,7 @@ final readonly class PlaceholderFiller
     /**
      * Refuses a text with a placeholder outside the known keys; code is left alone.
      *
+     * @param  string  $text
      * @param  list<string>  $known
      */
     public function assertKnown(string $text, array $known): void
@@ -61,6 +64,7 @@ final readonly class PlaceholderFiller
     /**
      * Each line of the text with whether it stands in a code block.
      *
+     * @param  string  $text
      * @return list<array{string, bool}>
      */
     private static function linesOf(string $text): array
@@ -88,6 +92,8 @@ final readonly class PlaceholderFiller
     /**
      * The keys of the placeholders a line holds outside code; none for a line of a code block.
      *
+     * @param  string  $line
+     * @param  bool  $isCode
      * @return list<string>
      */
     private static function placeholdersIn(string $line, bool $isCode): array
@@ -106,6 +112,9 @@ final readonly class PlaceholderFiller
     /**
      * The line as it stands in code, or filled outside it; null when a placeholder has no value for the actor.
      *
+     * @param  string  $line
+     * @param  bool  $isCode
+     * @param  Actor  $actor
      * @param  array<string, InstructionPlaceholder>  $placeholders
      * @return string|null
      */
@@ -121,6 +130,8 @@ final readonly class PlaceholderFiller
     /**
      * The line with its placeholders filled; null when one of them has no value for the actor.
      *
+     * @param  string  $line
+     * @param  Actor  $actor
      * @param  array<string, InstructionPlaceholder>  $placeholders
      * @return string|null
      */

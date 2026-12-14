@@ -47,6 +47,7 @@ final class CoreDomainText
      * Every core file read as text: code, config, routes, database, bootstrap, the core frontend and the core test
      * support with its test journal, less the files that compose the domains and what is generated.
      *
+     * @param  string  $root
      * @return list<string> absolute paths
      */
     public static function coreFiles(string $root): array
@@ -75,6 +76,7 @@ final class CoreDomainText
     /**
      * The domain a line names, or null when it names none.
      *
+     * @param  string  $line
      * @param  list<string>  $domains
      * @return string|null
      */
@@ -98,6 +100,7 @@ final class CoreDomainText
     }
 
     /**
+     * @param  string  $relative
      * @return bool
      */
     private static function isRead(string $relative): bool

@@ -37,6 +37,7 @@ final readonly class ValidateDataMiddleware implements Contracts\CommandMiddlewa
     /**
      * Each Data the command holds, alone or in a list.
      *
+     * @param  Command  $command
      * @return list<Data|Dto>
      */
     private static function dataIn(Command $command): array

@@ -25,7 +25,9 @@ final class InstructionPreviewData extends JournalData
     /**
      * @param  list<CreationOptionData>  $agents
      * @param  Option<string>  $agentId  the agent shown; none when there is no agent
+     * @param  string  $access
      * @param  list<InstructionPreviewPieceData>  $pieces
+     * @param  string  $size
      * @param  Option<string>  $tooLongNote
      * @param  list<CreationFormData>  $forms  the forms the pieces' actions open
      */

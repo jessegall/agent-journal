@@ -272,8 +272,11 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
      * A container of the agent image that reaches the journal by its host name, with the folders it sees, working in the
      * start's folder.
      *
+     * @param  DockerImage  $image
+     * @param  string  $name
      * @param  list<string>  $command
      * @param  list<Mount>  $mounts
+     * @param  ProgramStartOptions  $start
      * @return ContainerStart
      */
     private function journalContainerOf(
@@ -309,7 +312,9 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
      * Refuses to replace the actor's running container while commands it started there in the background still run,
      * so none is cut off; a container that does not run or stays as it is may go on.
      *
+     * @param  string  $actorId
      * @param  Option<ContainerInspection>  $existing
+     * @param  ContainerStart  $wanted
      */
     private function assertReplaceable(string $actorId, Option $existing, ContainerStart $wanted): void
     {
@@ -390,6 +395,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
      * The account's login, mounted read-only where the program reads it, and its sessions' transcripts beside it; none
      * when the start names no account.
      *
+     * @param  ProgramStartOptions  $start
      * @return list<Mount>
      */
     private function loginMountsOf(ProgramStartOptions $start): array

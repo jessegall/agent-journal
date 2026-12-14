@@ -34,6 +34,7 @@ final class LongStringSplitter extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function splitStrings(CodebaseTree $tree): void
@@ -44,6 +45,7 @@ final class LongStringSplitter extends RefactorTool
     }
 
     /**
+     * @param  TreeFile  $file
      * @return void
      */
     private function splitIn(TreeFile $file): void

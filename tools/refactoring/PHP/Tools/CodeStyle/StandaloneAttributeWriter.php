@@ -32,6 +32,7 @@ final class StandaloneAttributeWriter extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function breakAttributeLines(CodebaseTree $tree): void

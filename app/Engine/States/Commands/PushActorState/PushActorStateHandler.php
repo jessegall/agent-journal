@@ -16,6 +16,8 @@ final readonly class PushActorStateHandler extends StateStackHandler
     /**
      * Pushes the state of this type with these values onto the actor's stack.
      *
+     * @param  PushActorStateCommand  $command
+     * @param  Actor  $actor
      * @return Generator<int, BusMessage>
      */
     public function handle(PushActorStateCommand $command, Actor $actor): Generator

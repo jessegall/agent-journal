@@ -27,6 +27,7 @@ final readonly class DocumentsApi implements DomainApi
     /**
      * The document with the id, if there is one.
      *
+     * @param  string  $id
      * @return Option<Document>
      */
     public function find(string $id): Option

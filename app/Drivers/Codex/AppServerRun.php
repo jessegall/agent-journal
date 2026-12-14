@@ -47,6 +47,7 @@ final class AppServerRun extends JsonLinesRun
     /**
      * Gives the request that resumes the start's thread, or opens a new one.
      *
+     * @param  DriverStartOptions  $start
      * @return array<string, mixed>
      */
     private function threadRequestOf(DriverStartOptions $start): array

@@ -38,6 +38,8 @@ final class ChatMarkDetailData extends JournalData
     /**
      * A detail's label and value as the keys Laravel Data reads them by.
      *
+     * @param  string  $label
+     * @param  string  $value
      * @return array{label: string, value: string}
      */
     private static function pairOf(string $label, string $value): array

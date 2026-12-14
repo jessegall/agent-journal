@@ -18,6 +18,7 @@ trait ProjectWritersInApi
     /**
      * The records of writersIn(), in its order.
      *
+     * @param  string  $storageId
      * @return Collection<int, ProjectCheckout>
      */
     public function getWritersIn(string $storageId): Collection
@@ -28,6 +29,7 @@ trait ProjectWritersInApi
     /**
      * The first record of writersIn(); none when it holds none.
      *
+     * @param  string  $storageId
      * @return Option<ProjectCheckout>
      */
     public function firstWritersIn(string $storageId): Option
@@ -38,6 +40,7 @@ trait ProjectWritersInApi
     /**
      * The ids of the records of writersIn(), in its order.
      *
+     * @param  string  $storageId
      * @return list<string>
      */
     public function writersInIds(string $storageId): array
@@ -48,6 +51,7 @@ trait ProjectWritersInApi
     /**
      * Whether writersIn() holds any record.
      *
+     * @param  string  $storageId
      * @return bool
      */
     public function hasWritersIn(string $storageId): bool
@@ -58,6 +62,7 @@ trait ProjectWritersInApi
     /**
      * How many records writersIn() holds.
      *
+     * @param  string  $storageId
      * @return int
      */
     public function countWritersIn(string $storageId): int

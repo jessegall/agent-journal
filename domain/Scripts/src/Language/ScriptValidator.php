@@ -76,6 +76,7 @@ final class ScriptValidator implements ScriptValidation
     /**
      * What keeps the script from running, in the order of the script; none when it can run.
      *
+     * @param  ParsedScript  $script
      * @return list<ScriptSyntaxError>
      */
     public static function problemsOf(ParsedScript $script): array
@@ -143,6 +144,7 @@ final class ScriptValidator implements ScriptValidation
      *
      * @param  non-empty-list<string>  $path
      * @param  list<string>  $valueNames
+     * @param  int  $line
      */
     private function validateValueName(array $path, array $valueNames, int $line): void
     {
@@ -194,7 +196,10 @@ final class ScriptValidator implements ScriptValidation
     /**
      * Adds a problem for each value the command does not take or takes of another type, and each it needs and lacks.
      *
+     * @param  string  $name
+     * @param  RegisteredDispatch  $registered
      * @param  array<string, Option<ScriptType>>  $valueTypes
+     * @param  int  $line
      */
     private function validateCommandValues(string $name, RegisteredDispatch $registered, array $valueTypes, int $line): void
     {
@@ -229,8 +234,11 @@ final class ScriptValidator implements ScriptValidation
     /**
      * Adds a problem for a value the command does not take, or one of a type it does not take.
      *
+     * @param  string  $command
      * @param  array<string, ReflectedParameter>  $parameters
+     * @param  string  $valueName
      * @param  Option<ScriptType>  $type
+     * @param  int  $line
      */
     private function validateCommandValue(string $command, array $parameters, string $valueName, Option $type, int $line): void
     {
@@ -260,7 +268,10 @@ final class ScriptValidator implements ScriptValidation
     /**
      * Adds a problem for a value the command needs and the script does not give.
      *
+     * @param  string  $command
+     * @param  ReflectedParameter  $parameter
      * @param  array<string, Option<ScriptType>>  $given
+     * @param  int  $line
      */
     private function validateGivenValue(string $command, ReflectedParameter $parameter, array $given, int $line): void
     {
@@ -277,6 +288,7 @@ final class ScriptValidator implements ScriptValidation
     /**
      * The type a script gives a parameter of a values class; none for a type a script has no word for.
      *
+     * @param  ReflectedParameter  $parameter
      * @return Option<ScriptType>
      */
     private static function declaredTypeOf(ReflectedParameter $parameter): Option
@@ -409,6 +421,7 @@ final class ScriptValidator implements ScriptValidation
     /**
      * The names of the values a trigger gives a script.
      *
+     * @param  RegisteredTrigger  $trigger
      * @return list<string>
      */
     private static function valueNamesOf(RegisteredTrigger $trigger): array
@@ -421,6 +434,7 @@ final class ScriptValidator implements ScriptValidation
     /**
      * The declared PHP type of each value a trigger gives a script, by its name.
      *
+     * @param  RegisteredTrigger  $trigger
      * @return array<string, string>
      */
     private static function valueTypesOf(RegisteredTrigger $trigger): array

@@ -70,6 +70,7 @@ final readonly class ClosedHookPointScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isEnum(Node $node): bool

@@ -53,6 +53,7 @@ final readonly class StreamJsonDriver implements Driver
     /**
      * Gives the program arguments, resuming the earlier session or opening a new one.
      *
+     * @param  DriverStartOptions  $start
      * @return list<string>
      */
     private static function argumentsFor(DriverStartOptions $start): array

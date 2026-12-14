@@ -25,6 +25,7 @@ final readonly class ActorsApi implements DomainApi
     /**
      * Finds the actor with the id, if there is one.
      *
+     * @param  string  $id
      * @return Option<Actor>
      */
     public function find(string $id): Option

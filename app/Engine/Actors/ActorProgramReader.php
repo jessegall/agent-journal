@@ -28,6 +28,7 @@ final readonly class ActorProgramReader
     /**
      * The provider of the actor's program; none for an actor that runs no program, such as a user.
      *
+     * @param  Actor  $actor
      * @return Option<AccountProvider>
      */
     public function providerOf(Actor $actor): Option

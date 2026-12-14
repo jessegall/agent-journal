@@ -58,7 +58,10 @@ final class ParseCursor extends TokenCursor
     ];
 
     /**
+     * @param  ShellParser  $parser
      * @param  list<Token>  $tokens
+     * @param  int  $end
+     * @param  int  $depth
      */
     private function __construct(
         private readonly ShellParser $parser,
@@ -155,6 +158,7 @@ final class ParseCursor extends TokenCursor
      * Nodes read by the rule given and joined by these operators, with line breaks allowed after each operator.
      *
      * @param  callable(): Node  $readNode
+     * @param  Operator  ...$operators
      * @return NodeSequence
      */
     public function joined(callable $readNode, Operator ...$operators): NodeSequence
@@ -176,6 +180,7 @@ final class ParseCursor extends TokenCursor
     /**
      * The command lists the substitutions of a simple command run, each read one level deeper.
      *
+     * @param  SimpleCommandDraft  $draft
      * @return list<CommandListNode>
      */
     public function substitutionsOf(SimpleCommandDraft $draft): array
@@ -248,6 +253,7 @@ final class ParseCursor extends TokenCursor
     /**
      * The construct a token opens: an arithmetic command, or what a keyword opens.
      *
+     * @param  Token  $token
      * @return Option<UnsupportedConstructType>
      */
     public function constructOpenedBy(Token $token): Option
@@ -321,6 +327,7 @@ final class ParseCursor extends TokenCursor
     /**
      * Reads the next token when it is one of these operators, and gives the join it stands for.
      *
+     * @param  Operator  ...$operators
      * @return Option<Join>
      */
     public function acceptJoin(Operator ...$operators): Option
@@ -331,6 +338,7 @@ final class ParseCursor extends TokenCursor
     /**
      * Reads the next token when it is one of these operators.
      *
+     * @param  Operator  ...$operators
      * @return Option<OperatorToken>
      */
     public function accept(Operator ...$operators): Option
@@ -350,6 +358,7 @@ final class ParseCursor extends TokenCursor
     /**
      * Reads the next token when it is an unquoted argument that is one of these keywords.
      *
+     * @param  string  ...$keywords
      * @return Option<ArgumentToken>
      */
     public function acceptKeyword(string ...$keywords): Option

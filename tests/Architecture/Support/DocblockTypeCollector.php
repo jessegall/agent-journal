@@ -60,6 +60,7 @@ final class DocblockTypeCollector extends AbstractNodeVisitor
     }
 
     /**
+     * @param  string  $identifier
      * @return string
      */
     private function resolved(string $identifier): string
@@ -72,6 +73,7 @@ final class DocblockTypeCollector extends AbstractNodeVisitor
     }
 
     /**
+     * @param  Node  $node
      * @return int
      */
     private function lineOf(Node $node): int

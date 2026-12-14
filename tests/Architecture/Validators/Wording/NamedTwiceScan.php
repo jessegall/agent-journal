@@ -67,6 +67,8 @@ final readonly class NamedTwiceScan extends CodeValidator
     }
 
     /**
+     * @param  string  $method
+     * @param  Expr\MethodCall  $call
      * @return bool
      */
     private static function isReader(string $method, Expr\MethodCall $call): bool
@@ -88,6 +90,7 @@ final readonly class NamedTwiceScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\MethodCall  $call
      * @return string
      */
     private static function firstLiteral(Expr\MethodCall $call): string

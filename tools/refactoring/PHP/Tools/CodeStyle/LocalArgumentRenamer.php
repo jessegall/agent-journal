@@ -64,6 +64,8 @@ final class LocalArgumentRenamer extends RefactorTool
     /**
      * The parameter names of the class's constructor as the tree holds it; none for a class outside the tree.
      *
+     * @param  CodebaseTree  $tree
+     * @param  string  $class
      * @return list<string>|null
      */
     private static function constructorParametersOf(CodebaseTree $tree, string $class): array|null

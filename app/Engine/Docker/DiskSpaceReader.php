@@ -32,6 +32,7 @@ final readonly class DiskSpaceReader
     /**
      * The space of the disk under the folder or the volume of that name.
      *
+     * @param  string  $source
      * @return DiskSpace
      *
      * @throws DiskUnreachable when the agents' Docker does not reach it

@@ -122,6 +122,7 @@ final readonly class ScriptParser
     /**
      * The handler at the cursor; none after a mistake, which is kept and the script read on from the next ON.
      *
+     * @param  ParseCursor  $cursor
      * @return list<HandlerNode>
      */
     private function handlerOrMistake(ParseCursor $cursor): array
@@ -146,6 +147,7 @@ final readonly class ScriptParser
     /**
      * The line at the top of the script at the cursor; none after a mistake, which is kept and the rest of its line skipped.
      *
+     * @param  ParseCursor  $cursor
      * @return list<ScriptNode>
      */
     private function lineOrMistake(ParseCursor $cursor): array

@@ -108,6 +108,8 @@ final class FrontendNameText
     /**
      * The files that import the declaring file and use the name.
      *
+     * @param  string  $declaring
+     * @param  string  $name
      * @return list<string>
      */
     private function importersOf(string $declaring, string $name): array
@@ -148,6 +150,7 @@ final class FrontendNameText
     }
 
     /**
+     * @param  string  $path
      * @return string
      */
     private function textOf(string $path): string
@@ -180,6 +183,7 @@ final class FrontendNameText
     }
 
     /**
+     * @param  string  $inside
      * @return bool
      */
     private static function isLeftOut(string $inside): bool
@@ -250,6 +254,7 @@ final class FrontendNameText
     }
 
     /**
+     * @param  string  $specifier
      * @return string|null
      */
     private function unaliased(string $specifier): string|null
@@ -328,6 +333,7 @@ final class FrontendNameText
     /**
      * Tracks the braces of a template literal's ${...}: the literal goes on when its closing brace comes.
      *
+     * @param  string  $char
      * @param  list<int>  $braces
      * @return array{string, list<int>}
      */
@@ -366,6 +372,7 @@ final class FrontendNameText
     /**
      * The start and end of a Vue file's template block, or null when it has none.
      *
+     * @param  string  $text
      * @return array{int, int}|null
      */
     private static function templateRange(string $text): array|null
@@ -402,6 +409,11 @@ final class FrontendNameText
     }
 
     /**
+     * @param  string  $text
+     * @param  string  $masked
+     * @param  int  $at
+     * @param  string  $end
+     * @param  bool  $isIncluded
      * @return int
      */
     private static function maskedUntil(string $text, string &$masked, int $at, string $end, bool $isIncluded): int
@@ -435,6 +447,9 @@ final class FrontendNameText
     }
 
     /**
+     * @param  string  $masked
+     * @param  int  $at
+     * @param  int  $length
      * @return void
      */
     private static function blank(string &$masked, int $at, int $length): void

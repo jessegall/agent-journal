@@ -16,6 +16,10 @@ final class ChatDockData extends JournalData
 {
     /**
      * @param  list<DockItemData>  $items
+     * @param  string  $label
+     * @param  string  $foldLabel
+     * @param  string  $unfoldLabel
+     * @param  string  $openLabel
      */
     public function __construct(
         #[DataCollectionOf(DockItemData::class)]

@@ -15,6 +15,7 @@ final readonly class LinkReader
     /**
      * Every link that touches the record, either way round.
      *
+     * @param  RecordReference  $record
      * @return Collection<int, Link>
      */
     public function of(RecordReference $record): Collection

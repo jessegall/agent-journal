@@ -28,6 +28,7 @@ final readonly class NamesUsedAnywhere extends CodeValidator
      * Every name the files use, read through ScanCache.
      *
      * @param  list<string>  $files
+     * @param  ProjectRootList  $roots
      * @return list<NameUse>
      */
     public static function usesIn(array $files, ProjectRootList $roots): array

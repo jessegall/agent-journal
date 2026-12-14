@@ -47,6 +47,7 @@ final class ShapeEmbeddingSeeder extends Seeder
     /**
      * The table record of one line of the file.
      *
+     * @param  string  $line
      * @return array{shape: string, vector: string}
      */
     private function recordOf(string $line): array

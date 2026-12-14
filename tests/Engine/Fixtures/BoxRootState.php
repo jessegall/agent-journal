@@ -17,6 +17,7 @@ final class BoxRootState extends ActorState
     public int $boxesSeen = 0;
 
     /**
+     * @param  BoxStocked  $event
      * @return iterable<BoxValidationState>
      */
     public function onBoxStocked(BoxStocked $event): iterable

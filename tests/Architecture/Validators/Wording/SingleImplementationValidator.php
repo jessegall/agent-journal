@@ -149,6 +149,8 @@ final readonly class SingleImplementationValidator extends CodeValidator
     /**
      * Whether the type is one that implements or extends: a class, an enum or an interface.
      *
+     * @param  ClassLike  $node
+     *
      * @phpstan-assert-if-true Class_|Enum_|Interface_ $node
      *
      * @return bool
@@ -162,6 +164,7 @@ final readonly class SingleImplementationValidator extends CodeValidator
      * The interfaces a class or enum implements, or an interface extends: an interface that extends a contract counts as
      * one more way to implement it.
      *
+     * @param  Class_|Enum_|Interface_  $node
      * @return list<string>
      */
     private static function implementedBy(Class_|Enum_|Interface_ $node): array
@@ -180,6 +183,7 @@ final readonly class SingleImplementationValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $name
      * @return string
      */
     private static function shortName(string $name): string
@@ -412,6 +416,7 @@ final readonly class SingleImplementationValidator extends CodeValidator
             }
 
             /**
+             * @param  string  ...$paths
              * @return string
              */
             private function validateOutput(string ...$paths): string

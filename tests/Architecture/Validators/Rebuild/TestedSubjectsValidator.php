@@ -156,6 +156,7 @@ final readonly class TestedSubjectsValidator extends CodeValidator
     }
 
     /**
+     * @param  Attribute  $attribute
      * @return string|null
      */
     private static function testedClassOf(Attribute $attribute): string|null

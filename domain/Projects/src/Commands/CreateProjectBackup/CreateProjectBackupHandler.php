@@ -17,6 +17,8 @@ final readonly class CreateProjectBackupHandler extends CommandHandler
     /**
      * The project's new backup, written by its job after the commit.
      *
+     * @param  CreateProjectBackupCommand  $command
+     * @param  Project  $project
      * @return Generator<int, BackUpProjectStorage, mixed, ProjectBackup>
      */
     public function handle(CreateProjectBackupCommand $command, Project $project): Generator

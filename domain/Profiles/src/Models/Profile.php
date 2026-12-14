@@ -360,6 +360,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
      * Keeps the hidden profile of the key.
      *
      * @param  Builder<self>  $query
+     * @param  string  $key
      */
     #[Scope]
     protected function hiddenAs(Builder $query, string $key): void
@@ -382,6 +383,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
      * Keeps the profile of the name.
      *
      * @param  Builder<self>  $query
+     * @param  string  $name
      */
     #[Scope]
     protected function named(Builder $query, string $name): void
@@ -393,6 +395,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
      * Keeps the profile the agent works by.
      *
      * @param  Builder<self>  $query
+     * @param  string  $actorId
      */
     #[Scope]
     protected function ofAgent(Builder $query, string $actorId): void

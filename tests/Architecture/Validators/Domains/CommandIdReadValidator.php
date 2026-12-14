@@ -131,6 +131,7 @@ final readonly class CommandIdReadValidator extends CodeValidator
      * The command properties the bus binds a record for, each with the handle() parameter that record fills: the actor
      * for #[AuthenticatedActor], and for a target or child the property's name without its Id.
      *
+     * @param  Class_  $class
      * @return array<string, string>
      */
     public static function boundPropertiesOf(Class_ $class): array
@@ -174,6 +175,7 @@ final readonly class CommandIdReadValidator extends CodeValidator
      * Every getKey() or ->id read on a handle() parameter, in handle() or in a private method handle() hands it to, by
      * the handle() parameter it reads.
      *
+     * @param  Class_  $class
      * @return list<IdRead>
      */
     public static function idReadsIn(Class_ $class): array
@@ -204,6 +206,9 @@ final readonly class CommandIdReadValidator extends CodeValidator
     /**
      * The id reads of the variable in the method, as reads of the handle() parameter it stands for.
      *
+     * @param  ClassMethod  $method
+     * @param  string  $variable
+     * @param  string  $parameter
      * @return list<IdRead>
      */
     private static function readsOf(ClassMethod $method, string $variable, string $parameter): array
@@ -239,6 +244,9 @@ final readonly class CommandIdReadValidator extends CodeValidator
     /**
      * The private methods of the class handle() calls with the parameter, each with the place it fills.
      *
+     * @param  Class_  $class
+     * @param  ClassMethod  $handle
+     * @param  string  $parameter
      * @return list<array{ClassMethod, int}>
      */
     public static function handedTo(Class_ $class, ClassMethod $handle, string $parameter): array

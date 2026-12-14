@@ -53,6 +53,7 @@ final class ProfileAccessData extends JournalData
     /**
      * Why the call is refused; none when the profile allows it.
      *
+     * @param  HookCall  $call
      * @return Option<string>
      */
     public function refusalOf(HookCall $call): Option
@@ -67,6 +68,7 @@ final class ProfileAccessData extends JournalData
     /**
      * Why the journal tool is refused; none when the profile allows it.
      *
+     * @param  string  $name
      * @return Option<string>
      */
     private function refusalOfJournalTool(string $name): Option
@@ -93,6 +95,7 @@ final class ProfileAccessData extends JournalData
     /**
      * Why a tool of the type is refused; none when the profile allows it.
      *
+     * @param  ToolType  $type
      * @return Option<string>
      */
     private function refusalOfTool(ToolType $type): Option

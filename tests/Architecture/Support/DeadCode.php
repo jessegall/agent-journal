@@ -79,6 +79,7 @@ final class DeadCode
     /**
      * What the project under the root holds that nothing reaches.
      *
+     * @param  string  $root
      * @return array{classes: array<string, string>, commands: array<string, string>, artisan: array<string, string>,
      *     testOnly: list<string>, frontend: list<string>, routes: array<string, string>, config: array<string, string>,
      *     settings: array<string, string>}
@@ -180,6 +181,7 @@ final class DeadCode
     /**
      * The test folders: the project's tests and every domain's.
      *
+     * @param  string  $root
      * @return list<string>
      */
     private static function testFolders(string $root): array
@@ -197,6 +199,8 @@ final class DeadCode
      * Whether the word is named by a file other than the one that declares it.
      *
      * @param  array<string, array<string, true>>  $wordsByFile
+     * @param  string  $word
+     * @param  string  $declaringFile
      * @return bool
      */
     private static function isReferencedOutside(array $wordsByFile, string $word, string $declaringFile): bool
@@ -208,6 +212,7 @@ final class DeadCode
 
     /**
      * @param  array<string, true>  $names
+     * @param  string  $method
      * @return bool
      */
     private static function isNamedAmong(array $names, string $method): bool
@@ -323,6 +328,8 @@ final class DeadCode
     }
 
     /**
+     * @param  string  $owner
+     * @param  string  $method
      * @param  list<string>  $users
      * @return bool
      */
@@ -377,6 +384,7 @@ final class DeadCode
 
     /**
      * @param  class-string  $trait
+     * @param  string  $method
      * @param  list<string>  $users
      * @return bool
      */
@@ -402,6 +410,7 @@ final class DeadCode
     }
 
     /**
+     * @param  string  $root
      * @return list<string>
      */
     private static function codeFiles(string $root): array
@@ -422,6 +431,7 @@ final class DeadCode
     /**
      * Every word the hand-written Vue and TypeScript files hold, the generated types left out.
      *
+     * @param  string  $root
      * @return array<string, true>
      */
     private static function frontendWordsIn(string $root): array
@@ -451,6 +461,7 @@ final class DeadCode
     }
 
     /**
+     * @param  string  $root
      * @return list<string>
      */
     private static function rootFiles(string $root): array
@@ -520,6 +531,7 @@ final class DeadCode
     /**
      * Every word the project's files hold that may name something, by the files that hold it.
      *
+     * @param  string  $root
      * @param  list<string>  $php
      * @return array<string, array<string, true>>
      */
@@ -563,6 +575,7 @@ final class DeadCode
     }
 
     /**
+     * @param  string  $root
      * @param  list<string>  $php
      * @return list<string>
      */
@@ -584,6 +597,7 @@ final class DeadCode
     }
 
     /**
+     * @param  string  $file
      * @return bool
      */
     private static function isReferenceFile(string $file): bool
@@ -665,6 +679,7 @@ final class DeadCode
     }
 
     /**
+     * @param  string  $root
      * @param  array<string, list<DeadCodeFacts>>  $scanned
      * @param  list<string>  $paths
      * @param  array<string, array<string, true>>  $references
@@ -705,6 +720,7 @@ final class DeadCode
      * Whether a reference is the key, or a key below it, or the key below the reference.
      *
      * @param  list<string>  $references
+     * @param  string  $key
      * @return bool
      */
     private static function isReferencedAmong(array $references, string $key): bool
@@ -714,6 +730,7 @@ final class DeadCode
     }
 
     /**
+     * @param  string  $root
      * @param  array<string, list<DeadCodeFacts>>  $scanned
      * @return list<string>
      */

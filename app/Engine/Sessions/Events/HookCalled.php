@@ -15,6 +15,11 @@ use PhpOption\Option;
 final readonly class HookCalled implements DriverRunEvent
 {
     /**
+     * @param  string  $runId
+     * @param  string  $actorId
+     * @param  string  $subject
+     * @param  string  $event
+     * @param  string  $toolName
      * @param  Option<ShellCall>  $shell
      * @param  Option<string>  $detail  the few words of the tool's input that say what the call does
      * @param  Option<string>  $toolUseId  the id of the tool call, for any tool

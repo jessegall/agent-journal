@@ -51,6 +51,7 @@ final class DeleteActionWriter extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function addDeleteActions(CodebaseTree $tree): void

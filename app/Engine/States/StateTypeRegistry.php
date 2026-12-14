@@ -25,6 +25,7 @@ final readonly class StateTypeRegistry
     /**
      * The state class stored under the name.
      *
+     * @param  string  $name
      * @return class-string<ActorState>
      */
     public function classOf(string $name): string
@@ -58,6 +59,7 @@ final readonly class StateTypeRegistry
     /**
      * The roots registered for the actor's type, in domain order.
      *
+     * @param  Actor  $actor
      * @return list<class-string<ActorState>>
      */
     public function rootsOf(Actor $actor): array
@@ -143,6 +145,7 @@ final readonly class StateTypeRegistry
     /**
      * Refuses a domain that registers two root states for one actor type.
      *
+     * @param  string  $domain
      * @param  list<class-string<ActorState>>  $states
      */
     private static function assertOneRootPerActorType(string $domain, array $states): void
@@ -176,6 +179,7 @@ final readonly class StateTypeRegistry
      * Whether the state class is a root of the actor's type.
      *
      * @param  class-string<ActorState>  $class
+     * @param  Actor  $actor
      * @return bool
      */
     private static function isRootOf(string $class, Actor $actor): bool
@@ -186,6 +190,7 @@ final readonly class StateTypeRegistry
     /**
      * Whether the actor is of the type: an instance of it, or, for an actor known only by its id, a record of it.
      *
+     * @param  Actor  $actor
      * @param  class-string<Actor>  $type
      * @return bool
      */
@@ -260,6 +265,7 @@ final readonly class StateTypeRegistry
     /**
      * The event an on<Event> method takes; none for any other method.
      *
+     * @param  ReflectedMethod  $method
      * @return list<class-string>
      */
     private static function eventOf(ReflectedMethod $method): array
@@ -288,6 +294,7 @@ final readonly class StateTypeRegistry
      * Whether the state class has the name.
      *
      * @param  class-string<ActorState>  $class
+     * @param  string  $name
      * @return bool
      */
     private function hasName(string $class, string $name): bool

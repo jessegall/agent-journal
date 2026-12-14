@@ -15,6 +15,7 @@ use PhpOption\Some;
 final readonly class StateResponse
 {
     /**
+     * @param  HookDecision  $decision
      * @param  Option<string>  $reason
      */
     private function __construct(public HookDecision $decision, public Option $reason) {}

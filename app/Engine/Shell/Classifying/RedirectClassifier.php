@@ -30,6 +30,7 @@ final readonly class RedirectClassifier
     /**
      * The actions the redirect adds to its line.
      *
+     * @param  Redirect  $redirect
      * @return list<Action>
      */
     public function actionsOf(Redirect $redirect): array
@@ -46,6 +47,7 @@ final readonly class RedirectClassifier
      * Why the redirect is not known: a file target only known when the line runs, or a device the journal does not
      * know.
      *
+     * @param  Redirect  $redirect
      * @return list<UnresolvedReason>
      */
     public function unresolvedOf(Redirect $redirect): array
@@ -107,6 +109,7 @@ final readonly class RedirectClassifier
     /**
      * The file actions of a redirect operator.
      *
+     * @param  RedirectType  $type
      * @return list<Action>
      */
     private function fileActionsOf(RedirectType $type): array

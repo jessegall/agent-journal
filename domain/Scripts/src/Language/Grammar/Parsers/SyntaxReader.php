@@ -24,6 +24,7 @@ final readonly class SyntaxReader
      * The values of the pieces at the cursor, in their order.
      *
      * @param  list<SyntaxPiece>  $pieces
+     * @param  ParseCursor  $cursor
      * @return array<string, mixed>
      */
     public function read(array $pieces, ParseCursor $cursor): array
@@ -43,6 +44,8 @@ final readonly class SyntaxReader
     /**
      * The values one piece fills.
      *
+     * @param  SyntaxPiece  $piece
+     * @param  ParseCursor  $cursor
      * @return array<string, mixed>
      */
     private function valuesOf(SyntaxPiece $piece, ParseCursor $cursor): array
@@ -112,6 +115,8 @@ final readonly class SyntaxReader
     /**
      * The condition at the cursor under the piece's name, and as written under the name with Text after it.
      *
+     * @param  SyntaxPiece  $piece
+     * @param  ParseCursor  $cursor
      * @return array<string, mixed>
      */
     private function condition(SyntaxPiece $piece, ParseCursor $cursor): array
@@ -127,6 +132,7 @@ final readonly class SyntaxReader
     /**
      * The named values in parentheses, with a comma after each but the last, alone on the rest of the line.
      *
+     * @param  ParseCursor  $cursor
      * @return list<ArgumentNode>
      */
     private function arguments(ParseCursor $cursor): array
@@ -163,6 +169,7 @@ final readonly class SyntaxReader
     /**
      * The one value a line takes without parentheses or a name, alone on the rest of the line.
      *
+     * @param  ParseCursor  $cursor
      * @return list<ArgumentNode>
      */
     private function singleValue(ParseCursor $cursor): array
@@ -190,6 +197,7 @@ final readonly class SyntaxReader
     /**
      * The statements after an ELSE; none without one.
      *
+     * @param  ParseCursor  $cursor
      * @return list<ScriptNode>
      */
     private function otherwise(ParseCursor $cursor): array

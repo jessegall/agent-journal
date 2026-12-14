@@ -69,6 +69,7 @@ final class MethodRemover extends RefactorTool implements ArgumentReceiver, Fail
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function removeMethods(CodebaseTree $tree): void
@@ -122,6 +123,9 @@ final class MethodRemover extends RefactorTool implements ArgumentReceiver, Fail
     }
 
     /**
+     * @param  TreeFile  $file
+     * @param  ClassLike  $declaration
+     * @param  string  $method
      * @return void
      */
     private static function remove(TreeFile $file, ClassLike $declaration, string $method): void

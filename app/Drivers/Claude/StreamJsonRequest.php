@@ -30,6 +30,7 @@ final class StreamJsonRequest
     /**
      * The user message that carries a prompt.
      *
+     * @param  string  $prompt
      * @return array<string, mixed>
      */
     public static function prompt(string $prompt): array

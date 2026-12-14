@@ -33,7 +33,30 @@ final class AddAccountDialogData extends JournalData
     private const string COMPONENT = 'components/account/AddAccountDialog';
 
     /**
+     * @param  string  $dialog
+     * @param  string  $title
      * @param  list<AccountProviderChoiceData>  $providers
+     * @param  string  $providerLabel
+     * @param  string  $methodLabel
+     * @param  string  $chooseHint
+     * @param  string  $nameLabel
+     * @param  string  $nameHint
+     * @param  string  $continueLabel
+     * @param  string  $backLabel
+     * @param  string  $connectLabel
+     * @param  string  $connectedTitle
+     * @param  string  $doneLabel
+     * @param  string  $url
+     * @param  string  $loginUrl
+     * @param  string  $startingText
+     * @param  string  $openLinkLabel
+     * @param  string  $deviceCodeText
+     * @param  string  $codeLabel
+     * @param  string  $codeHint
+     * @param  string  $sendCodeLabel
+     * @param  string  $waitingText
+     * @param  string  $failedTitle
+     * @param  string  $tryAgainLabel
      */
     public function __construct(
         public readonly string $dialog,

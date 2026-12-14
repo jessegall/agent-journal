@@ -125,6 +125,7 @@ abstract class SelfTestCase extends Assert
     }
 
     /**
+     * @param  ReflectionMethod  $method
      * @return bool
      */
     private static function isTest(ReflectionMethod $method): bool
@@ -135,6 +136,7 @@ abstract class SelfTestCase extends Assert
     /**
      * Each data set the test runs with, by its name; one set without arguments for a test with no data provider.
      *
+     * @param  ReflectionMethod  $method
      * @return array<string, list<mixed>>
      */
     private function dataSetsOf(ReflectionMethod $method): array

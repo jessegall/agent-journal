@@ -20,6 +20,8 @@ final readonly class StackWalk
      * Passes the input to the states from the top down until one answers.
      *
      * @param  list<ActorState>  $states  the stack, top first
+     * @param  string|HookType  $handler
+     * @param  object  $input
      * @return WalkResult
      */
     public function requestStates(array $states, string|HookType $handler, object $input): WalkResult
@@ -98,6 +100,8 @@ final readonly class StackWalk
     /**
      * Takes what the receiver yielded into the result.
      *
+     * @param  WalkResult  $result
+     * @param  StateReceiver  $receiver
      * @param  iterable<mixed>  $yields
      */
     private function addYields(WalkResult $result, StateReceiver $receiver, iterable $yields): void
@@ -111,6 +115,7 @@ final readonly class StackWalk
      * The name of the method that handles the input: the one marked for a hook type, or the one named for an event.
      *
      * @param  Reflector<object>  $reflector
+     * @param  string|HookType  $handler
      * @return string
      */
     private static function methodFor(Reflector $reflector, string|HookType $handler): string
@@ -126,6 +131,7 @@ final readonly class StackWalk
      * The name of the receiver's method marked as answering the hook type; empty when it answers none.
      *
      * @param  Reflector<object>  $reflector
+     * @param  HookType  $type
      * @return string
      */
     private static function hookMethodOf(Reflector $reflector, HookType $type): string

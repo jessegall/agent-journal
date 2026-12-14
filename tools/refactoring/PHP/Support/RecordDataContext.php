@@ -13,6 +13,10 @@ use PhpParser\Node\Stmt\ClassMethod;
 final readonly class RecordDataContext
 {
     /**
+     * @param  string  $model
+     * @param  string  $variable
+     * @param  string  $data
+     * @param  string  $base
      * @param  list<string>  $methods  the moved methods, by name
      * @param  list<string>  $constants  the moved constants, by name
      * @param  array<string, ClassMethod>  $instanceMethods  the moved methods that are not static, copied, by name

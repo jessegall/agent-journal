@@ -135,6 +135,8 @@ final readonly class DriverKeyValidator extends CodeValidator
     /**
      * The fact of one string: where it stands and what it says.
      *
+     * @param  String_  $string
+     * @param  string  $relative
      * @return array{0: 'string', 1: string, 2: string}
      */
     private static function stringFact(String_ $string, string $relative): array

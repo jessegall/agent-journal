@@ -70,6 +70,7 @@ final readonly class ModelCreateThenReadScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return list<Stmt>
      */
     private static function statementsOf(Node $node): array
@@ -124,6 +125,7 @@ final readonly class ModelCreateThenReadScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return Stmt|null
      */
     private static function statementOf(Node $node): Stmt|null

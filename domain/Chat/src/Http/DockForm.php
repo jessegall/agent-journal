@@ -20,6 +20,7 @@ final class DockForm
     /**
      * The form for the record, with one chat to choose, the first chosen.
      *
+     * @param  string  $record
      * @param  non-empty-list<CreationOptionData>  $chats
      * @return CreationFormData
      */

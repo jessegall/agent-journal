@@ -45,7 +45,12 @@ final class PagePanelData extends JournalData
     }
 
     /**
+     * @param  string  $key
+     * @param  string  $label
      * @param  list<ChildPageTabData>  $tabs
+     * @param  string|Optional  $openKey
+     * @param  PageComponentData|Optional  $component
+     * @param  string|Optional  $closeHref
      */
     public function __construct(
         public readonly string $key,

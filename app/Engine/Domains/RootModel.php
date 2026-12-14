@@ -25,6 +25,7 @@ abstract class RootModel extends DomainModel
     /**
      * The root with this id, locked for the running command; none when there is none.
      *
+     * @param  string  $id
      * @return Option<static>
      */
     public static function findLocked(string $id): Option
@@ -35,6 +36,7 @@ abstract class RootModel extends DomainModel
     /**
      * The root with this id; none when there is none.
      *
+     * @param  string  $id
      * @return Option<static>
      */
     public static function findById(string $id): Option

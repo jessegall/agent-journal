@@ -19,6 +19,7 @@ final readonly class ListNode extends OperandNode
 {
     /**
      * @param  list<OperandNode>  $values
+     * @param  SourcePosition  $position
      */
     public function __construct(public array $values, public SourcePosition $position) {}
 

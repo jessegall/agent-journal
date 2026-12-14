@@ -175,6 +175,8 @@ final class FactCache
     /**
      * The facts of a stored entry, with the checkout's folder put back into every path; null when there are none.
      *
+     * @param  mixed  $field
+     * @param  string  $fingerprint
      * @return list<mixed>|null
      */
     private static function factsOf(mixed $field, string $fingerprint): array|null
@@ -217,6 +219,7 @@ final class FactCache
     }
 
     /**
+     * @param  string  $identity
      * @param  list<string>  $paths
      * @return list<string|false>
      */

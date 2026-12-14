@@ -20,6 +20,8 @@ trait SeedsLinks
     /**
      * A project of the actor whose link waits, with the code it waits on.
      *
+     * @param  Actor  $actor
+     * @param  string  $folder
      * @return array{0: Project, 1: string}
      */
     private function waitingProject(Actor $actor, string $folder = '/projects/journal'): array

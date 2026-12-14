@@ -17,7 +17,10 @@ use App\Engine\Shell\Parsing\Enums\ShellDialect;
 final readonly class ProgramCall
 {
     /**
+     * @param  string  $program
      * @param  list<Argument>  $arguments  the arguments after the program
+     * @param  int  $depth
+     * @param  RuleBasedClassifier  $classifier
      */
     public function __construct(
         public string $program,

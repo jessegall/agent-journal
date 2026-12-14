@@ -65,6 +65,7 @@ final readonly class ConstructorShapeScan extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<ConstructorFault>
      */
     #[Override]
@@ -101,6 +102,8 @@ final readonly class ConstructorShapeScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
+     * @param  string  $class
      * @return bool
      */
     private static function makesRecordOfClass(Node $node, string $class): bool
@@ -116,6 +119,8 @@ final readonly class ConstructorShapeScan extends CodeValidator
     }
 
     /**
+     * @param  Stmt\ClassMethod  $method
+     * @param  string  $class
      * @return list<ConstructorFault>
      */
     private static function faultsOf(Stmt\ClassMethod $method, string $class): array
@@ -140,6 +145,7 @@ final readonly class ConstructorShapeScan extends CodeValidator
     }
 
     /**
+     * @param  Stmt\ClassMethod  $method
      * @return list<Expr\MethodCall>
      */
     private static function insertIfAbsentCallsIn(Stmt\ClassMethod $method): array
@@ -151,6 +157,7 @@ final readonly class ConstructorShapeScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isInsertIfAbsent(Node $node): bool
@@ -175,6 +182,7 @@ final readonly class ConstructorShapeScan extends CodeValidator
     /**
      * The class names a declared type is made of, with null for a nullable one.
      *
+     * @param  Node|null  $type
      * @return list<string>
      */
     private static function typeNamesOf(Node|null $type = null): array
@@ -193,6 +201,10 @@ final readonly class ConstructorShapeScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
+     * @param  string  $class
+     * @param  Stmt\ClassMethod  $method
+     * @param  string  $fault
      * @return ConstructorFault
      */
     private static function faultAt(Node $node, string $class, Stmt\ClassMethod $method, string $fault): array
@@ -420,6 +432,7 @@ final readonly class ConstructorShapeScan extends CodeValidator
             }
 
             /**
+             * @param  string  $path
              * @param  ConstructorFault  $fault
              * @return string
              */

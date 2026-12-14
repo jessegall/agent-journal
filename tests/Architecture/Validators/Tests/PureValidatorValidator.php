@@ -196,6 +196,7 @@ final readonly class PureValidatorValidator extends CodeValidator
     }
 
     /**
+     * @param  Name  $contract
      * @return string
      */
     private static function contractNameOf(Name $contract): string
@@ -204,6 +205,7 @@ final readonly class PureValidatorValidator extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isForbidden(Node $node): bool
@@ -249,6 +251,7 @@ final readonly class PureValidatorValidator extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return FunctionLike|null
      */
     private static function enclosingFunctionOf(Node $node): FunctionLike|null
@@ -274,6 +277,8 @@ final readonly class PureValidatorValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $class
+     * @param  Node  $method
      * @return bool
      */
     private static function isForbiddenStatic(string $class, Node $method): bool
@@ -286,6 +291,7 @@ final readonly class PureValidatorValidator extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return string
      */
     private static function nameOf(Node $node): string
@@ -396,6 +402,7 @@ final readonly class PureValidatorValidator extends CodeValidator
             }
 
             /**
+             * @param  string  $finding
              * @return string
              */
             private static function faultOf(string $finding): string

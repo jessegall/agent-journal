@@ -16,6 +16,7 @@ trait MatchesNumber
      * Keeps the record of the number.
      *
      * @param  Builder<static>  $query
+     * @param  int  $number
      */
     #[Scope]
     protected function withNumber(Builder $query, int $number): void

@@ -21,6 +21,7 @@ final readonly class ProjectChoiceReader
     /**
      * The projects the actor can choose, from every domain that offers them.
      *
+     * @param  Actor  $actor
      * @return list<CreationOptionData>
      */
     public function choicesFor(Actor $actor): array
@@ -45,6 +46,7 @@ final readonly class ProjectChoiceReader
     /**
      * The ids of the projects whose own folder an agent writes in now, from every domain that offers projects.
      *
+     * @param  Actor  $actor
      * @return list<string>
      */
     public function busyFor(Actor $actor): array

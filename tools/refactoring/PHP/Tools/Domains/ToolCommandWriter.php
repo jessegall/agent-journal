@@ -44,6 +44,7 @@ final class ToolCommandWriter extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function nameCommands(CodebaseTree $tree): void

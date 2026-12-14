@@ -12,6 +12,7 @@ final class NameWordSplitter
     /**
      * The words of a name, split at each capital, underscore and digit run, in lower case.
      *
+     * @param  string  $name
      * @return list<string>
      */
     public static function of(string $name): array

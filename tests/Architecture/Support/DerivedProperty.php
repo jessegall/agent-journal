@@ -18,6 +18,7 @@ final readonly class DerivedProperty
      * @param  string  $property  the prop the child gets it in
      * @param  ScriptStatement  $statement  the computed value
      * @param  list<string>  $sources  the names it is made of
+     * @param  int  $line
      */
     private function __construct(
         public string $child,
@@ -30,6 +31,7 @@ final readonly class DerivedProperty
     /**
      * Those in a Vue file, in the order of its template.
      *
+     * @param  string  $code
      * @return list<self>
      */
     public static function in(string $code): array
@@ -63,6 +65,7 @@ final readonly class DerivedProperty
     /**
      * The props a child gets a whole value of the script in, by that value's name.
      *
+     * @param  VueElement  $element
      * @return array<string, string>
      */
     private static function valuesGivenTo(VueElement $element): array
@@ -83,6 +86,7 @@ final readonly class DerivedProperty
     /**
      * The props and the values of the script the computed value reads.
      *
+     * @param  ScriptStatement  $statement
      * @return list<string>
      */
     private static function sourcesOf(ScriptStatement $statement): array

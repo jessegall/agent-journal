@@ -129,6 +129,7 @@ final readonly class PageLayoutNameValidator extends CodeValidator
             }
 
             /**
+             * @param  string  $page
              * @return string
              */
             private function misnamedFault(string $page): string
@@ -137,6 +138,7 @@ final readonly class PageLayoutNameValidator extends CodeValidator
             }
 
             /**
+             * @param  string  $page
              * @return string
              */
             private function misplacedFault(string $page): string

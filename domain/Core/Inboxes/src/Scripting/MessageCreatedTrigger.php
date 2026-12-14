@@ -70,6 +70,8 @@ final readonly class MessageCreatedTrigger implements ScriptTrigger
     /**
      * The message of the event, when the actor is a member of its chat.
      *
+     * @param  MessageCreated  $occurrence
+     * @param  Actor  $actor
      * @return Option<Message>
      */
     private function messageShownTo(MessageCreated $occurrence, Actor $actor): Option

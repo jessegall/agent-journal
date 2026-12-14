@@ -39,6 +39,7 @@ final class SharedPrefixRenamer extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function dropSharedPrefixes(CodebaseTree $tree): void
@@ -62,6 +63,7 @@ final class SharedPrefixRenamer extends RefactorTool
     /**
      * The faults of each file of the tree, by its path, judged as the rule judges the project.
      *
+     * @param  CodebaseTree  $tree
      * @return array<string, list<string>>
      */
     private function faultsOf(CodebaseTree $tree): array
@@ -77,6 +79,7 @@ final class SharedPrefixRenamer extends RefactorTool
     }
 
     /**
+     * @param  string  $fault
      * @return string
      */
     private function oldNameOf(string $fault): string
@@ -85,6 +88,7 @@ final class SharedPrefixRenamer extends RefactorTool
     }
 
     /**
+     * @param  TreeFile  $file
      * @param  string  $fault  "line<TAB>Class::method<TAB>$old<TAB>$new"
      */
     private function renameParameter(TreeFile $file, string $fault): void
@@ -118,6 +122,9 @@ final class SharedPrefixRenamer extends RefactorTool
     }
 
     /**
+     * @param  TreeFile  $file
+     * @param  string  $class
+     * @param  string  $method
      * @return ClassMethod|null
      */
     private function methodOf(TreeFile $file, string $class, string $method): ClassMethod|null
@@ -132,6 +139,9 @@ final class SharedPrefixRenamer extends RefactorTool
     }
 
     /**
+     * @param  ClassMethod  $method
+     * @param  string  $old
+     * @param  string  $new
      * @return void
      */
     private function renameInDocumentComment(ClassMethod $method, string $old, string $new): void

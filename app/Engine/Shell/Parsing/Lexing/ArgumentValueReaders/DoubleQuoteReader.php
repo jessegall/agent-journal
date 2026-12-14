@@ -63,6 +63,8 @@ final readonly class DoubleQuoteReader implements ArgumentValueReader
      * Reads the values of double quoted text up to the closing character, or to the end when it is empty, as in the
      * body of an unquoted here document.
      *
+     * @param  LexingCursor  $cursor
+     * @param  string  $closing
      * @return list<ArgumentValue>
      */
     public function readInside(LexingCursor $cursor, string $closing): array

@@ -139,6 +139,7 @@ final readonly class CollectionArrayScan extends CodeValidator
     }
 
     /**
+     * @param  Expr  $expression
      * @param  array<string, bool>  $collections
      * @param  array<string, bool>  $arrays
      * @return bool

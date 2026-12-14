@@ -75,6 +75,7 @@ final class TrailingNullRemover extends RefactorTool
     }
 
     /**
+     * @param  FunctionLike  $function
      * @return bool
      */
     private static function hasTrailingNullableWithoutDefault(FunctionLike $function): bool
@@ -100,6 +101,7 @@ final class TrailingNullRemover extends RefactorTool
     /**
      * The parameters from the last one back while each may default to null, those without a default yet.
      *
+     * @param  FunctionLike  $function
      * @return list<Param>
      */
     private static function trailingNullablesWithoutDefault(FunctionLike $function): array
@@ -120,6 +122,7 @@ final class TrailingNullRemover extends RefactorTool
     }
 
     /**
+     * @param  Param  $parameter
      * @return bool
      */
     private static function canDefaultToNull(Param $parameter): bool
@@ -139,6 +142,7 @@ final class TrailingNullRemover extends RefactorTool
     }
 
     /**
+     * @param  Node  $type
      * @return bool
      */
     private static function isNullType(Node $type): bool
@@ -216,6 +220,7 @@ final class TrailingNullRemover extends RefactorTool
     }
 
     /**
+     * @param  CallLike  $call
      * @return array{string, string}|null the class and the method
      */
     private static function targetOf(CallLike $call): array|null
@@ -233,6 +238,8 @@ final class TrailingNullRemover extends RefactorTool
     }
 
     /**
+     * @param  Expr  $receiver
+     * @param  string  $method
      * @return array{string, string}|null
      */
     private static function receiverOf(Expr $receiver, string $method): array|null
@@ -263,6 +270,9 @@ final class TrailingNullRemover extends RefactorTool
     /**
      * The class a name stands for at the call, refusing static, whose class only the running code knows.
      *
+     * @param  Name  $name
+     * @param  Node  $site
+     * @param  string  $method
      * @return array{string, string}|null
      */
     private static function classOf(Name $name, Node $site, string $method): array|null
@@ -293,6 +303,7 @@ final class TrailingNullRemover extends RefactorTool
     }
 
     /**
+     * @param  Node  $node
      * @return ClassLike|null
      */
     private static function enclosingClass(Node $node): ClassLike|null
@@ -340,6 +351,7 @@ final class TrailingNullRemover extends RefactorTool
     }
 
     /**
+     * @param  Arg  $argument
      * @return bool
      */
     private static function isUnpacked(Arg $argument): bool
@@ -348,6 +360,9 @@ final class TrailingNullRemover extends RefactorTool
     }
 
     /**
+     * @param  Arg  $argument
+     * @param  int  $position
+     * @param  ClassMethod  $method
      * @param  array<string, Param>  $parameters
      * @return bool
      */
@@ -365,6 +380,7 @@ final class TrailingNullRemover extends RefactorTool
     }
 
     /**
+     * @param  ClassMethod  $method
      * @return array<string, Param>
      */
     private static function parametersByName(ClassMethod $method): array
@@ -381,6 +397,7 @@ final class TrailingNullRemover extends RefactorTool
     }
 
     /**
+     * @param  Expr  $expression
      * @return bool
      */
     private static function isNull(Expr $expression): bool

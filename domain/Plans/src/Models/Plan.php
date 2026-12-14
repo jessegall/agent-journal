@@ -227,6 +227,7 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Nu
     /**
      * The place of the task in the plan; nothing for a task the plan does not hold.
      *
+     * @param  string  $taskId
      * @return HasMany<PhaseTask, $this>
      */
     public function phaseTasksOf(string $taskId): HasMany
@@ -310,6 +311,7 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Nu
      * Limits the query to the plans that hold the task.
      *
      * @param  Builder<self>  $query
+     * @param  string  $taskId
      */
     #[Scope]
     protected function holdingTask(Builder $query, string $taskId): void

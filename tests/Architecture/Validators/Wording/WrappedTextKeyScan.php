@@ -63,6 +63,7 @@ final readonly class WrappedTextKeyScan extends CodeValidator
     }
 
     /**
+     * @param  StaticCall  $call
      * @return bool
      */
     private static function isBareKeyText(StaticCall $call): bool

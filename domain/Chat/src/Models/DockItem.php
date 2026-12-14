@@ -99,8 +99,10 @@ final class DockItem extends RootModel
     /**
      * Docks the record in the inbox, making room among its open cards when six are there.
      *
+     * @param  Inbox  $inbox
      * @param  array<int, self>  $openItems  the inbox's open cards
      * @param  array<int, string>  $markInboxIds  the inboxes that hold a mark of the record
+     * @param  CreateDockItemData  $data
      * @return self
      */
     public static function create(Inbox $inbox, array $openItems, array $markInboxIds, CreateDockItemData $data): self
@@ -143,6 +145,9 @@ final class DockItem extends RootModel
     /**
      * Shows a closed card again, making room among the inbox's open cards; a card that shows stays where it is.
      *
+     * @param  Inbox  $inbox
+     * @param  Actor  $actor
+     * @param  CreateDockItemData  $data
      * @param  array<int, self>  $openItems  the inbox's open cards
      */
     public function showAgain(Inbox $inbox, Actor $actor, CreateDockItemData $data, array $openItems): void
@@ -239,6 +244,8 @@ final class DockItem extends RootModel
     /**
      * Fails for a record that belongs to the chats holding its mark, when this chat is not one of them.
      *
+     * @param  RecordReference  $record
+     * @param  string  $inboxId
      * @param  array<int, string>  $markInboxIds
      */
     private static function assertBoundTo(RecordReference $record, string $inboxId, array $markInboxIds): void
@@ -329,6 +336,8 @@ final class DockItem extends RootModel
      * Whether an offered record is docked quietly: never when it was docked in the inbox before, belongs to another chat
      * or would push out a pinned or waiting card.
      *
+     * @param  string  $inboxId
+     * @param  RecordReference  $record
      * @param  Option<self>  $existing  the record's card in the inbox, open or closed
      * @param  array<int, self>  $openItems  the inbox's open cards
      * @param  array<int, string>  $markInboxIds  the inboxes that hold a mark of the record
@@ -360,6 +369,8 @@ final class DockItem extends RootModel
     /**
      * Whether the record may be docked in the inbox: a question or a command only in a chat that holds its mark.
      *
+     * @param  RecordReference  $record
+     * @param  string  $inboxId
      * @param  array<int, string>  $markInboxIds  the inboxes that hold a mark of the record
      * @return bool
      */
@@ -376,6 +387,8 @@ final class DockItem extends RootModel
      * The card of a record in one inbox, open or closed.
      *
      * @param  Builder<self>  $query
+     * @param  string  $inboxId
+     * @param  RecordReference  $record
      */
     #[Scope]
     protected function ofRecordIn(Builder $query, string $inboxId, RecordReference $record): void
@@ -409,6 +422,7 @@ final class DockItem extends RootModel
      * The open cards of a record, in every inbox.
      *
      * @param  Builder<self>  $query
+     * @param  RecordReference  $record
      */
     #[Scope]
     protected function openOfRecord(Builder $query, RecordReference $record): void
@@ -448,6 +462,7 @@ final class DockItem extends RootModel
      * The open cards of one inbox.
      *
      * @param  Builder<self>  $query
+     * @param  string  $inboxId
      */
     #[Scope]
     protected function openIn(Builder $query, string $inboxId): void

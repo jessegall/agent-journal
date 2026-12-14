@@ -68,6 +68,7 @@ final class RemoveAttribute extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function removeAttributes(CodebaseTree $tree): void
@@ -93,6 +94,8 @@ final class RemoveAttribute extends RefactorTool implements ArgumentReceiver
      * file keeps its layout.
      *
      * @param  list<Node>  $statements
+     * @param  string  $code
+     * @param  string  $attribute
      * @return list<array{int, int}>
      */
     private static function cutsOf(array $statements, string $code, string $attribute): array

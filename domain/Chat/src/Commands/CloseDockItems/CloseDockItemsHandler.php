@@ -15,6 +15,7 @@ final readonly class CloseDockItemsHandler extends CommandHandler
     /**
      * Closes every open card of the record and gives them back.
      *
+     * @param  CloseDockItemsCommand  $command
      * @return list<DockItem>
      */
     public function handle(CloseDockItemsCommand $command): array

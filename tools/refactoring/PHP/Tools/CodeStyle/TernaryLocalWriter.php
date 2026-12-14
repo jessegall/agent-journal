@@ -66,6 +66,7 @@ final class TernaryLocalWriter extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function writeLocals(CodebaseTree $tree): void

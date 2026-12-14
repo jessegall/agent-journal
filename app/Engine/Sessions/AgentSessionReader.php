@@ -18,6 +18,7 @@ final readonly class AgentSessionReader
     /**
      * Whether the agent worked with another program in its last turn.
      *
+     * @param  Actor  $agent
      * @param  class-string<Driver>  $driver
      * @return bool
      */
@@ -31,6 +32,7 @@ final readonly class AgentSessionReader
     /**
      * When the agent last ran a turn on the driver; none while it never did.
      *
+     * @param  Actor  $agent
      * @param  class-string<Driver>  $driver
      * @return Option<CarbonInterface>
      */

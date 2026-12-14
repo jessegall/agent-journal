@@ -118,6 +118,8 @@ final readonly class RefactorToolValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $location
+     * @param  Class_  $class
      * @return list<string>
      */
     private function toolFaultsOf(string $location, Class_ $class): array
@@ -141,6 +143,8 @@ final readonly class RefactorToolValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $location
+     * @param  Class_  $class
      * @return list<string>
      */
     private function stepFaultsOf(string $location, Class_ $class): array
@@ -159,6 +163,8 @@ final readonly class RefactorToolValidator extends CodeValidator
     /**
      * Each place the class builds the tree, the committer or the runner, or commits, runs or writes itself.
      *
+     * @param  string  $location
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function runnerFaultsOf(string $location, Class_ $class): array
@@ -205,6 +211,7 @@ final readonly class RefactorToolValidator extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isRunnerUse(Node $node): bool

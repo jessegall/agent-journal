@@ -82,6 +82,9 @@ final class ActorFrame extends RootModel
     /**
      * Creates the frame at a depth of the actor's stack, with the frame that yielded it when there is one.
      *
+     * @param  Actor  $actor
+     * @param  int  $depth
+     * @param  string  $type
      * @param  array<string, mixed>  $data
      * @param  Option<string>  $parentId
      * @return self
@@ -106,6 +109,8 @@ final class ActorFrame extends RootModel
     /**
      * A frame on top of the actor's stack, with the frame that yielded it when there is one.
      *
+     * @param  Actor  $actor
+     * @param  string  $type
      * @param  array<string, mixed>  $data
      * @param  Option<string>  $parentId
      * @return self
@@ -121,6 +126,8 @@ final class ActorFrame extends RootModel
     /**
      * A frame below every frame of the actor's stack, for a root it was missing.
      *
+     * @param  Actor  $actor
+     * @param  string  $type
      * @param  array<string, mixed>  $data
      * @return self
      */
@@ -138,6 +145,7 @@ final class ActorFrame extends RootModel
      * Limits the frames to those of the actor.
      *
      * @param  Builder<self>  $query
+     * @param  string  $actorId
      */
     #[Scope]
     protected function ofActor(Builder $query, string $actorId): void

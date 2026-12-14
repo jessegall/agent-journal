@@ -81,6 +81,8 @@ final readonly class StackWriteScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
+     * @param  bool  $namesRecord
      * @return bool
      */
     private static function persists(Node $node, bool $namesRecord): bool
@@ -124,6 +126,7 @@ final readonly class StackWriteScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return string
      */
     private static function describe(Node $node): string
@@ -137,6 +140,7 @@ final readonly class StackWriteScan extends CodeValidator
     }
 
     /**
+     * @param  Expr|Node\Identifier  $name
      * @return string
      */
     private static function identifier(Expr|Node\Identifier $name): string

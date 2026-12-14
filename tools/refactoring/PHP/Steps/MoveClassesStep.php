@@ -32,6 +32,7 @@ final readonly class MoveClassesStep implements RefactorStep
 {
     /**
      * @param  array<string, string>  $moves  old full class name to new full class name
+     * @param  string  $root
      */
     public function __construct(private array $moves, private string $root) {}
 
@@ -74,7 +75,9 @@ final readonly class MoveClassesStep implements RefactorStep
     }
 
     /**
+     * @param  TreeFile  $file
      * @param  array<string, string>  $moves
+     * @param  ClassRenamer  $renames
      */
     private function rewrite(TreeFile $file, array $moves, ClassRenamer $renames): void
     {
@@ -107,6 +110,7 @@ final readonly class MoveClassesStep implements RefactorStep
      * The namespace the file stands in once the classes move: the new namespace of a moved class it declares, else the
      * one it has.
      *
+     * @param  TreeFile  $file
      * @param  array<string, string>  $moves
      * @return string
      */
@@ -126,6 +130,7 @@ final readonly class MoveClassesStep implements RefactorStep
     /**
      * Points each import of a moved class at its new name, and answers the short names a moved import now gives.
      *
+     * @param  TreeFile  $file
      * @param  array<string, string>  $moves
      * @return array<string, string> old short name, lowercase, to new short name
      */
@@ -167,7 +172,10 @@ final readonly class MoveClassesStep implements RefactorStep
     }
 
     /**
+     * @param  TreeFile  $file
+     * @param  Name  $name
      * @param  array<string, string>  $moves
+     * @param  string  $namespace
      * @param  array<string, string>  $shortRenames
      */
     private function renameName(TreeFile $file, Name $name, array $moves, string $namespace, array $shortRenames): void
@@ -230,6 +238,8 @@ final readonly class MoveClassesStep implements RefactorStep
      * The class written through the shortest free ending of its namespace, with that namespace imported; none when
      * every ending is taken.
      *
+     * @param  TreeFile  $file
+     * @param  string  $class
      * @return list<string>
      */
     private static function writtenThroughNamespace(TreeFile $file, string $class): array
@@ -251,8 +261,12 @@ final readonly class MoveClassesStep implements RefactorStep
     }
 
     /**
+     * @param  TreeFile  $file
+     * @param  Node  $node
      * @param  array<string, string>  $moves
+     * @param  ClassRenamer  $renames
      * @param  array<string, string>  $shortRenames
+     * @param  string  $namespace
      * @param  array<string, string>  $imported
      */
     private function renameComments(
@@ -284,6 +298,8 @@ final readonly class MoveClassesStep implements RefactorStep
     }
 
     /**
+     * @param  Comment  $comment
+     * @param  string  $text
      * @return Comment
      */
     private static function commentLike(Comment $comment, string $text): Comment
@@ -348,6 +364,11 @@ final readonly class MoveClassesStep implements RefactorStep
 
     /**
      * Imports each class that stays in the old namespace and that the moved file names only in a doc comment, such as a type in @extends or
+     *
+     * @param  CodebaseTree  $tree
+     * @param  TreeFile  $file
+     * @param  string  $oldNamespace
+     * @param  string  $moved
      *
      * @return, as it no longer sits beside them.
      */
@@ -428,6 +449,7 @@ final readonly class MoveClassesStep implements RefactorStep
     }
 
     /**
+     * @param  string  $path
      * @return string
      */
     private function relative(string $path): string

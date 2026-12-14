@@ -81,6 +81,9 @@ final readonly class StatementParser
      * The node's values the keyword's syntax reads: the pieces on its line, and for a block its statements up to END
      * with the pieces after them.
      *
+     * @param  ScriptKeyword  $keyword
+     * @param  ParseCursor  $cursor
+     * @param  SourcePosition  $position
      * @return array<string, mixed>
      */
     private function valuesOf(ScriptKeyword $keyword, ParseCursor $cursor, SourcePosition $position): array

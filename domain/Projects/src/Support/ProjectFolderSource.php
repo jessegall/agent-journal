@@ -127,6 +127,8 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     /**
      * Records that the storage's volume is gone, or that another volume stands under its name.
      *
+     * @param  ProjectCheckout  $checkout
+     * @param  ProjectStorage  $storage
      * @param  Option<VolumeInspection>  $found
      */
     private function recordVolumeLoss(ProjectCheckout $checkout, ProjectStorage $storage, Option $found): void

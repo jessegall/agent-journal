@@ -59,6 +59,7 @@ final readonly class NamedTypeScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function namesAType(Node $node): bool
@@ -69,6 +70,7 @@ final readonly class NamedTypeScan extends CodeValidator
     /**
      * The class names the node names as a type or calls statically on.
      *
+     * @param  Node  $node
      * @return list<string>
      */
     private static function typeNamesOf(Node $node): array
@@ -82,6 +84,7 @@ final readonly class NamedTypeScan extends CodeValidator
     /**
      * The node's type, or the class a static call is made on.
      *
+     * @param  Node  $node
      * @return list<Node>
      */
     private static function typeNodesOf(Node $node): array

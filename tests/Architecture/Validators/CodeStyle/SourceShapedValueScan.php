@@ -163,6 +163,7 @@ final readonly class SourceShapedValueScan extends CodeValidator
     }
 
     /**
+     * @param  Expr  $expression
      * @return bool
      */
     private static function isEmptyValue(Expr $expression): bool
@@ -177,6 +178,8 @@ final readonly class SourceShapedValueScan extends CodeValidator
     }
 
     /**
+     * @param  Expr  $left
+     * @param  Expr  $right
      * @return bool
      */
     private static function isSame(Expr $left, Expr $right): bool

@@ -11,11 +11,19 @@ namespace Tools\Refactoring\PHP\Support;
 final readonly class TestHome
 {
     /**
+     * @param  string  $testsFolder
+     * @param  string  $testsNamespace
      * @param  list<string>  $bases  the classes an old test may extend
      * @param  list<string>  $targetNamespaces  the namespaces of the classes tests move into
      * @param  list<string>  $targetFolders  the folders of those classes, from the project
+     * @param  string  $registry
      * @param  list<string>  $registryLists  the constant lists of the registry that name those classes
+     * @param  string  $testCase
+     * @param  bool  $isStatic
      * @param  list<string>  $targetSuffixes  the endings a class's name has beyond what its test is named for
+     * @param  string  $judgedList
+     * @param  string  $bodyDivider
+     * @param  string  $ownerBase
      */
     public function __construct(
         public string $testsFolder,

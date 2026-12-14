@@ -24,6 +24,7 @@ final readonly class ModelWriteRule
     public const string FROZEN_LISTS = 'tests/Architecture/FrozenModelWrites';
 
     /**
+     * @param  string  $projectRoot
      * @param  list<ModelWrite>  $writes
      */
     private function __construct(private string $projectRoot, private array $writes) {}
@@ -37,6 +38,7 @@ final readonly class ModelWriteRule
     }
 
     /**
+     * @param  string  $projectRoot
      * @param  list<string>  $folders
      * @return self
      */
@@ -311,6 +313,7 @@ final readonly class ModelWriteRule
 
     /**
      * @param  Method  $method
+     * @param  string  $class
      * @param  array<string, list<string>>  $writers
      * @return bool
      */
@@ -344,6 +347,7 @@ final readonly class ModelWriteRule
      * Each call of the method on another receiver that runs a writing method of a model.
      *
      * @param  Method  $method
+     * @param  string  $class
      * @param  array<string, list<string>>  $writers
      * @return list<array{int, string, string}>
      */
@@ -367,6 +371,9 @@ final readonly class ModelWriteRule
     }
 
     /**
+     * @param  string|null  $receiver
+     * @param  string  $method
+     * @param  string  $class
      * @param  array<string, list<string>>  $writers
      * @return string|null
      */

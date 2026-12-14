@@ -29,6 +29,7 @@ final class DiskSpace extends JournalDto
     /**
      * The space `df -P -k` prints for one folder; none for an output that holds no disk.
      *
+     * @param  string  $report
      * @return Option<self>
      */
     public static function fromDiskReport(string $report): Option

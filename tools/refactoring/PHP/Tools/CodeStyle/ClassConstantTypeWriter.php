@@ -40,6 +40,7 @@ final class ClassConstantTypeWriter extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function typeConstants(CodebaseTree $tree): void

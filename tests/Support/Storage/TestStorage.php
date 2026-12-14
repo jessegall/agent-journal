@@ -103,6 +103,7 @@ final class TestStorage
     }
 
     /**
+     * @param  string  $marker
      * @return bool
      */
     private static function isDue(string $marker): bool
@@ -135,6 +136,7 @@ final class TestStorage
     }
 
     /**
+     * @param  string  $folder
      * @return int
      */
     private static function lastTouched(string $folder): int
@@ -145,6 +147,7 @@ final class TestStorage
     }
 
     /**
+     * @param  SplFileInfo  $entry
      * @return int
      */
     private static function modifiedTime(SplFileInfo $entry): int
@@ -170,6 +173,7 @@ final class TestStorage
     }
 
     /**
+     * @param  string  $folder
      * @return list<SplFileInfo>
      */
     private static function entriesOf(string $folder): array
@@ -190,6 +194,7 @@ final class TestStorage
     }
 
     /**
+     * @param  string  $path
      * @return void
      */
     private static function remove(string $path): void

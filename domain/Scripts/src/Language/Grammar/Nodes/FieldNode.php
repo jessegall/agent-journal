@@ -17,6 +17,7 @@ final readonly class FieldNode extends OperandNode
 {
     /**
      * @param  non-empty-list<string>  $path
+     * @param  SourcePosition  $position
      */
     public function __construct(public array $path, public SourcePosition $position) {}
 

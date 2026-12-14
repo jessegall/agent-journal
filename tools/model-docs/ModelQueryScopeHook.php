@@ -58,6 +58,7 @@ final class ModelQueryScopeHook implements ModelHookInterface
     /**
      * The scope's parameters after the query, each as its type and name.
      *
+     * @param  ReflectedMethod  $method
      * @return list<string>
      */
     private static function argumentsOf(ReflectedMethod $method): array
@@ -78,6 +79,7 @@ final class ModelQueryScopeHook implements ModelHookInterface
      * The classes the file of the scope imports, each in full by its short name: a scope of a trait stands in another file than the
      * model, which may not import them.
      *
+     * @param  ReflectedMethod  $method
      * @return array<string, string>
      */
     private static function importsOf(ReflectedMethod $method): array
@@ -92,6 +94,8 @@ final class ModelQueryScopeHook implements ModelHookInterface
     /**
      * The parameter's type as its @param line writes it, with its classes in full, or else as declared.
      *
+     * @param  ReflectedParameter  $parameter
+     * @param  string  $comment
      * @param  array<string, string>  $imports
      * @return string
      */
@@ -115,6 +119,7 @@ final class ModelQueryScopeHook implements ModelHookInterface
     /**
      * The declared type's names, each class written in full.
      *
+     * @param  DeclaredType  $type
      * @return list<string>
      */
     private static function namesOf(DeclaredType $type): array

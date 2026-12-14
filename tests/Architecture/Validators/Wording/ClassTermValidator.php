@@ -150,6 +150,7 @@ final readonly class ClassTermValidator extends CodeValidator
     /**
      * What is wrong with the name for the kinds of class it is.
      *
+     * @param  string  $name
      * @param  list<string>  $types
      * @return list<string>
      */
@@ -230,6 +231,7 @@ final readonly class ClassTermValidator extends CodeValidator
      * readonly value with public properties.
      *
      * @param  Reflector<object>  $reflector
+     * @param  string  $class
      * @return list<string>
      */
     private static function shapesOf(Reflector $reflector, string $class): array

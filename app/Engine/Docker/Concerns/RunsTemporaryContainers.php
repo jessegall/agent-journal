@@ -21,6 +21,7 @@ trait RunsTemporaryContainers
      *
      * @template TResult
      *
+     * @param  ContainerStart  $start
      * @param  Closure(Container): TResult  $work
      * @return TResult
      */

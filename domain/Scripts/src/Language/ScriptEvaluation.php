@@ -106,6 +106,7 @@ final readonly class ScriptEvaluation implements ScriptRun
     /**
      * The command of the journal the values make, one value without a name given to the only value it takes.
      *
+     * @param  RegisteredDispatch  $registered
      * @param  array<string, mixed>  $values
      * @return Command
      */

@@ -13,6 +13,8 @@ use App\Engine\Docker\Dtos\VolumeInspection;
 final class VolumeInspectionData extends JournalData
 {
     /**
+     * @param  string  $name
+     * @param  string  $createdAt
      * @param  array<string, string>  $labels
      */
     public function __construct(

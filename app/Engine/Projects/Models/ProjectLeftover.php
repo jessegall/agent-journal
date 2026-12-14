@@ -167,6 +167,7 @@ final class ProjectLeftover extends RootModel
      * Keeps the deleted projects whose name holds the words, or whose id they are.
      *
      * @param  Builder<self>  $query
+     * @param  string  $words
      */
     #[Scope]
     protected function containingWords(Builder $query, string $words): void

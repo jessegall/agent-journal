@@ -12,6 +12,7 @@ use InvalidArgumentException;
 final class RefactorToolUnknown extends InvalidArgumentException
 {
     /**
+     * @param  string  $name
      * @param  list<string>  $known
      * @return self
      */

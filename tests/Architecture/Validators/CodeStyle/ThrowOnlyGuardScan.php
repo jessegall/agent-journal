@@ -88,6 +88,7 @@ final readonly class ThrowOnlyGuardScan extends CodeValidator
     }
 
     /**
+     * @param  Stmt  $statement
      * @return bool
      */
     private static function isThrowOnly(Stmt $statement): bool
@@ -110,6 +111,7 @@ final readonly class ThrowOnlyGuardScan extends CodeValidator
     }
 
     /**
+     * @param  If_  $branch
      * @return bool
      */
     private static function hasThrowOnlyBranches(If_ $branch): bool

@@ -97,6 +97,7 @@ final class StoreCallInliner extends RefactorTool
     /**
      * Every store class of the tree, by its full name.
      *
+     * @param  CodebaseTree  $tree
      * @return array<string, Class_>
      */
     private static function storesOf(CodebaseTree $tree): array
@@ -119,6 +120,8 @@ final class StoreCallInliner extends RefactorTool
     /**
      * Inlines the class's calls of its own domain's store, and replaces or drops the store it no longer needs.
      *
+     * @param  TreeFile  $file
+     * @param  Class_  $class
      * @param  array<string, Class_>  $stores
      */
     private function inlineInClass(TreeFile $file, Class_ $class, array $stores): void
@@ -188,7 +191,11 @@ final class StoreCallInliner extends RefactorTool
      * The expression with each parameter replaced by its argument, the store's bus by the caller's, and each class
      * name written as the caller's file writes it.
      *
+     * @param  TreeFile  $file
+     * @param  Node  $body
      * @param  array<string, Expr>  $arguments
+     * @param  string|null  $storeBus
+     * @param  string  $busProperty
      * @return Expr
      */
     private static function rewritten(TreeFile $file, Node $body, array $arguments, string|null $storeBus, string $busProperty): Expr
@@ -199,6 +206,9 @@ final class StoreCallInliner extends RefactorTool
         {
             /**
              * @param  array<string, Expr>  $arguments
+             * @param  string|null  $storeBus
+             * @param  string  $busProperty
+             * @param  Closure  $nameFor
              */
             public function __construct(
                 private readonly array $arguments,
@@ -253,6 +263,8 @@ final class StoreCallInliner extends RefactorTool
      * Each parameter's argument, from the call or the parameter's default; none when a parameter has neither or is
      * variadic, or an argument is unpacked.
      *
+     * @param  ClassMethod  $method
+     * @param  MethodCall  $call
      * @return array<string, Expr>|null
      */
     private static function argumentsByParameter(ClassMethod $method, MethodCall $call): array|null
@@ -292,6 +304,7 @@ final class StoreCallInliner extends RefactorTool
      * Whether every parameter used more than once has an argument that may be written twice: a variable, a
      * constant or a plain value.
      *
+     * @param  Expr  $body
      * @param  array<string, Expr>  $arguments
      * @return bool
      */
@@ -354,6 +367,7 @@ final class StoreCallInliner extends RefactorTool
     /**
      * Each property and promoted constructor parameter of the class, by name, with the full name of its type.
      *
+     * @param  Class_  $class
      * @return array<string, string>
      */
     private static function typedMembersOf(Class_ $class): array
@@ -492,6 +506,7 @@ final class StoreCallInliner extends RefactorTool
      * Points a FromContainer attribute that names the store at the command bus.
      *
      * @param  list<Node\AttributeGroup>  $groups
+     * @param  string  $store
      */
     private static function pointContainerAt(array $groups, string $store): void
     {
@@ -581,6 +596,7 @@ final class StoreCallInliner extends RefactorTool
     /**
      * The full name of the domain's store, none when the domain has none.
      *
+     * @param  string  $domain
      * @param  array<string, Class_>  $stores
      * @return string|null
      */

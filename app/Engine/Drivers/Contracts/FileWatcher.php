@@ -16,6 +16,7 @@ interface FileWatcher
      * The file changes a hook call of the run reports; none for a call that reports none, and none at all from a
      * watcher whose runs report their changes on their own.
      *
+     * @param  HookCall  $call
      * @return list<FileChangeData>
      */
     public function changesOf(HookCall $call): array;

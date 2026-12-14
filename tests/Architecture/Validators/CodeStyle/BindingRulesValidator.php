@@ -145,6 +145,8 @@ final readonly class BindingRulesValidator extends CodeValidator
     }
 
     /**
+     * @param  BindingDefinition  $definition
+     * @param  string  $userOwner
      * @param  list<PublicOwner>  $owners
      * @return list<Violation>
      */
@@ -206,6 +208,7 @@ final readonly class BindingRulesValidator extends CodeValidator
     /**
      * The per-request services a singleton reaches through its constructor, following #[Bind] targets.
      *
+     * @param  BindingDefinition  $singleton
      * @param  list<BindingDefinition>  $definitions
      * @param  array<string, string>  $ownerOfFile
      * @param  list<PublicOwner>  $owners
@@ -241,6 +244,7 @@ final readonly class BindingRulesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $class
      * @param  list<string>  $scoped
      * @param  list<string>  $visited
      * @return string|null
@@ -283,6 +287,7 @@ final readonly class BindingRulesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $name
      * @return string|null
      */
     private static function bindTargetOf(string $name): string|null
@@ -297,6 +302,7 @@ final readonly class BindingRulesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $name
      * @return bool
      */
     private static function isScopedClass(string $name): bool
@@ -305,6 +311,7 @@ final readonly class BindingRulesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $name
      * @param  list<PublicOwner>  $owners
      * @return bool
      */
@@ -314,6 +321,7 @@ final readonly class BindingRulesValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $name
      * @param  list<PublicOwner>  $owners
      * @return string
      */
@@ -324,6 +332,8 @@ final readonly class BindingRulesValidator extends CodeValidator
 
     /**
      * Whether the name is a class or an interface that can be loaded.
+     *
+     * @param  string  $name
      *
      * @phpstan-assert-if-true class-string $name
      *

@@ -28,6 +28,7 @@ final readonly class Settings
     /**
      * The value of a setting that holds a number, its default when none is stored.
      *
+     * @param  string  $key
      * @return int
      *
      * @throws SettingRefused when the setting holds no number
@@ -46,6 +47,7 @@ final readonly class Settings
     /**
      * The value of a setting that holds text, its default when none is stored.
      *
+     * @param  string  $key
      * @return string
      *
      * @throws SettingRefused when the setting holds no text

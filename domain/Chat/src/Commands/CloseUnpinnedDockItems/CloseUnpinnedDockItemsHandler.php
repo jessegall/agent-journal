@@ -15,6 +15,7 @@ final readonly class CloseUnpinnedDockItemsHandler extends CommandHandler
     /**
      * Closes every open card of the record that is not pinned and gives them back.
      *
+     * @param  CloseUnpinnedDockItemsCommand  $command
      * @return list<DockItem>
      */
     public function handle(CloseUnpinnedDockItemsCommand $command): array

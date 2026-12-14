@@ -31,6 +31,8 @@ final readonly class PlainFolders implements Cast, GetsCast
     /**
      * The folders, each written one way.
      *
+     * @param  DataProperty  $property
+     * @param  mixed  $value
      * @param  array<string, mixed>  $properties
      * @param  CreationContext<*>  $context
      * @return list<string>

@@ -296,6 +296,8 @@ final class ProfileRootStateTest extends EngineTestCase
     /**
      * What the agent's stack answers as its program asks to use the tool.
      *
+     * @param  string  $toolName
+     * @param  ToolType  $type
      * @param  list<string>  $files
      * @return HookResponse
      */

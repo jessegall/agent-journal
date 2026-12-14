@@ -14,6 +14,7 @@ final class BuildIncomplete extends LogicException
     /**
      * Refuses to build the class while the named values are missing.
      *
+     * @param  string  $class
      * @param  list<string>  $missing
      * @return self
      */

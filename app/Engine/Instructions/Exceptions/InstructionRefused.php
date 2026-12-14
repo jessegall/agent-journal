@@ -14,6 +14,7 @@ final class InstructionRefused extends DomainRefusal
     /**
      * A placeholder no domain and no part of the journal fills.
      *
+     * @param  string  $key
      * @param  list<string>  $known
      * @return self
      */

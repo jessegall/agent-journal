@@ -17,6 +17,7 @@ use PhpOption\Some;
 final class Argument extends JournalDto
 {
     /**
+     * @param  SourceSpan  $span
      * @param  list<ArgumentValue>  $values
      */
     public function __construct(
@@ -106,6 +107,7 @@ final class Argument extends JournalDto
     /**
      * The values of one value that run commands.
      *
+     * @param  ArgumentValue  $value
      * @return list<ArgumentValue>
      */
     private static function substitutionsOfValue(ArgumentValue $value): array

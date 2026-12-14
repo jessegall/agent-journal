@@ -78,6 +78,7 @@ final readonly class TableScan extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<TableUse>
      */
     public static function of(ParsedFile $file): array
@@ -96,6 +97,8 @@ final readonly class TableScan extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
+     * @param  StaticCall  $call
      * @return list<TableUse>
      */
     private static function facadeUses(ParsedFile $file, StaticCall $call): array
@@ -126,6 +129,8 @@ final readonly class TableScan extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
+     * @param  MethodCall  $call
      * @return list<TableUse>
      */
     private static function methodUses(ParsedFile $file, MethodCall $call): array
@@ -155,6 +160,8 @@ final readonly class TableScan extends CodeValidator
      * A closure or a query builder given to from or join is a subquery; its own table calls are found where they are
      * written.
      *
+     * @param  ParsedFile  $file
+     * @param  MethodCall  $call
      * @return list<TableUse>
      */
     private static function queryTable(ParsedFile $file, MethodCall $call): array
@@ -182,6 +189,8 @@ final readonly class TableScan extends CodeValidator
     /**
      * constrained() with no table names the one Laravel infers from the column: task_id gives tasks.
      *
+     * @param  ParsedFile  $file
+     * @param  MethodCall  $call
      * @return list<TableUse>
      */
     private static function constrainedTable(ParsedFile $file, MethodCall $call): array
@@ -220,6 +229,9 @@ final readonly class TableScan extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
+     * @param  MethodCall  $call
+     * @param  int  $position
      * @return list<TableUse>
      */
     private static function pivotTable(ParsedFile $file, MethodCall $call, int $position): array
@@ -234,6 +246,10 @@ final readonly class TableScan extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
+     * @param  MethodCall|StaticCall  $call
+     * @param  int  $position
+     * @param  TableType  $type
      * @return list<TableUse>
      */
     private static function tableArgument(
@@ -260,6 +276,8 @@ final readonly class TableScan extends CodeValidator
     }
 
     /**
+     * @param  MethodCall|StaticCall  $call
+     * @param  int  $position
      * @return Expr|null
      */
     private static function argument(MethodCall|StaticCall $call, int $position): Expr|null
@@ -270,6 +288,7 @@ final readonly class TableScan extends CodeValidator
     }
 
     /**
+     * @param  MethodCall  $call
      * @return bool
      */
     private static function followsReferences(MethodCall $call): bool
@@ -288,6 +307,7 @@ final readonly class TableScan extends CodeValidator
     }
 
     /**
+     * @param  string  $table
      * @return string
      */
     private static function withoutAlias(string $table): string
@@ -296,6 +316,7 @@ final readonly class TableScan extends CodeValidator
     }
 
     /**
+     * @param  Expr  $expression
      * @return string
      */
     private static function code(Expr $expression): string

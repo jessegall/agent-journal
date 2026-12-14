@@ -25,6 +25,9 @@ final readonly class ReconnectProjectStorageHandler extends CommandHandler
     /**
      * Takes the folder again, then inspects one in the shared projects folder at once and asks the server for any other.
      *
+     * @param  ReconnectProjectStorageCommand  $command
+     * @param  Project  $project
+     * @param  ReconnectProjectStorageData  $data
      * @return Generator<int, BusMessage, mixed, Project>
      */
     public function handle(ReconnectProjectStorageCommand $command, Project $project, ReconnectProjectStorageData $data): Generator

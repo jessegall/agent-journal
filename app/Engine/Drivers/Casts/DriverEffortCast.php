@@ -18,6 +18,8 @@ use Override;
 final readonly class DriverEffortCast implements CastsAttributes
 {
     /**
+     * @param  Model  $model
+     * @param  string  $key
      * @param  string  $value
      * @param  array<string, mixed>  $attributes
      * @return DriverEffort
@@ -37,6 +39,8 @@ final readonly class DriverEffortCast implements CastsAttributes
     /**
      * The name of the effort; one given by its name is refused when the provider does not offer it.
      *
+     * @param  Model  $model
+     * @param  string  $key
      * @param  DriverEffort|string  $value
      * @param  array<string, mixed>  $attributes
      * @return string

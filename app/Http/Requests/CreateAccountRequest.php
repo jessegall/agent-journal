@@ -18,6 +18,7 @@ final class CreateAccountRequest extends FormRequest
     /**
      * The provider is one the journal runs; the name and the secret are short texts.
      *
+     * @param  AccountProviderRegistry  $providers
      * @return array<string, list<mixed>>
      */
     public function rules(AccountProviderRegistry $providers): array

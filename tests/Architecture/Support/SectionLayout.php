@@ -51,6 +51,7 @@ final class SectionLayout
     /**
      * Lays out the code of a file.
      *
+     * @param  string  $code
      * @param  list<Node>  $statements
      * @return self
      */
@@ -144,6 +145,7 @@ final class SectionLayout
      * The line the class opens on, which is the last one with text above its first member.
      *
      * @param  list<string>  $lines
+     * @param  Stmt  $member
      * @return int
      */
     private static function openingAbove(array $lines, Stmt $member): int

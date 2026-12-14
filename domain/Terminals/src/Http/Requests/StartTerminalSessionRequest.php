@@ -19,6 +19,7 @@ final class StartTerminalSessionRequest extends TerminalRequest
     /**
      * The program and the token's hash are required; the model names what the program runs.
      *
+     * @param  AccountProviderRegistry  $providers
      * @return array<string, list<mixed>>
      */
     public function rules(AccountProviderRegistry $providers): array

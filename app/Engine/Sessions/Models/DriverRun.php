@@ -207,6 +207,7 @@ final class DriverRun extends RootModel
      * the hook call made when it finished.
      *
      * @param  list<ToolType>  $types
+     * @param  int  $limit
      * @return list<DriverRunToolCall>
      */
     public function toolCallsOfTypes(array $types, int $limit): array
@@ -275,6 +276,7 @@ final class DriverRun extends RootModel
     /**
      * The newest files the run changed, at most the limit, the newest first.
      *
+     * @param  int  $limit
      * @return HasMany<DriverRunFileChange, $this>
      */
     public function newestFileChanges(int $limit): HasMany
@@ -295,6 +297,7 @@ final class DriverRun extends RootModel
     /**
      * The hook calls recorded after the one with the number, in their order.
      *
+     * @param  int  $number
      * @return HasMany<DriverRunHookCall, $this>
      */
     public function hookCallsAfter(int $number): HasMany
@@ -316,6 +319,7 @@ final class DriverRun extends RootModel
      * The newest requests for a tool of these types, at most the limit, the newest first.
      *
      * @param  list<ToolType>  $types
+     * @param  int  $limit
      * @return HasMany<DriverRunHookCall, $this>
      */
     public function newestToolRequests(array $types, int $limit): HasMany
@@ -327,6 +331,7 @@ final class DriverRun extends RootModel
      * The newest calls of a finished tool of these types, at most the limit, the newest first.
      *
      * @param  list<ToolType>  $types
+     * @param  int  $limit
      * @return HasMany<DriverRunHookCall, $this>
      */
     public function newestToolFinishes(array $types, int $limit): HasMany
@@ -414,6 +419,7 @@ final class DriverRun extends RootModel
      * Limits the runs to those that work for the subject, such as record:<id>.
      *
      * @param  Builder<self>  $query
+     * @param  string  $subject
      */
     #[Scope]
     protected function withSubject(Builder $query, string $subject): void
@@ -453,6 +459,7 @@ final class DriverRun extends RootModel
      * Limits the runs to the turns that have not ended and started before the time.
      *
      * @param  Builder<self>  $query
+     * @param  CarbonInterface  $started
      */
     #[Scope]
     protected function openTurnsStartedBefore(Builder $query, CarbonInterface $started): void
@@ -464,6 +471,7 @@ final class DriverRun extends RootModel
      * Limits the runs to the actor's that have not ended.
      *
      * @param  Builder<self>  $query
+     * @param  string  $actorId
      */
     #[Scope]
     protected function openOfActor(Builder $query, string $actorId): void
@@ -510,6 +518,7 @@ final class DriverRun extends RootModel
      * the run ended.
      *
      * @param  Builder<self>  $query
+     * @param  string  $token
      */
     #[Scope]
     protected function issuedToken(Builder $query, string $token): void
@@ -521,6 +530,7 @@ final class DriverRun extends RootModel
      * Limits the runs to the one that holds the token, while it has not ended.
      *
      * @param  Builder<self>  $query
+     * @param  string  $token
      */
     #[Scope]
     protected function withToken(Builder $query, string $token): void

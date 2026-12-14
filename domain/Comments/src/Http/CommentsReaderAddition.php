@@ -48,6 +48,7 @@ final readonly class CommentsReaderAddition implements ReaderAddition
     /**
      * The reader line of each comment on the record, oldest first.
      *
+     * @param  string  $record
      * @return list<ReaderLineData>
      */
     private static function linesOn(string $record): array

@@ -92,6 +92,7 @@ final readonly class OldCodeWordsValidator extends CodeValidator
     /**
      * The lines where the node's own name or its comments mark code as old.
      *
+     * @param  Node  $node
      * @return list<int>
      */
     private static function oldLinesOf(Node $node): array
@@ -154,6 +155,7 @@ final readonly class OldCodeWordsValidator extends CodeValidator
             /**
              * The lines where a declared name or a comment marks code as old.
              *
+             * @param  string  $source
              * @return list<int>
              */
             private static function oldMarksIn(string $source): array

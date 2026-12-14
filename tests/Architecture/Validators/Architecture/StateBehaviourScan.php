@@ -122,6 +122,7 @@ final readonly class StateBehaviourScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $type
      * @return bool
      */
     private function namesBehaviour(Node $type): bool
@@ -135,6 +136,8 @@ final readonly class StateBehaviourScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\MethodCall  $call
+     * @param  bool  $isBehaviour
      * @return bool
      */
     private function validatesStateCompletion(Expr\MethodCall $call, bool $isBehaviour): bool
@@ -198,6 +201,7 @@ final readonly class StateBehaviourScan extends CodeValidator
     }
 
     /**
+     * @param  ArrayItem  $item
      * @return bool
      */
     private function isFreshItem(ArrayItem $item): bool
@@ -206,6 +210,7 @@ final readonly class StateBehaviourScan extends CodeValidator
     }
 
     /**
+     * @param  Expr  $expression
      * @return bool
      */
     private function isFresh(Expr $expression): bool

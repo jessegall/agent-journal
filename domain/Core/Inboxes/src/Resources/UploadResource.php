@@ -19,7 +19,13 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class UploadResource extends JournalResource
 {
     /**
+     * @param  string  $id
+     * @param  string  $inboxId
      * @param  Option<string>  $messageId
+     * @param  string  $actorId
+     * @param  string  $name
+     * @param  string  $mimeType
+     * @param  int  $size
      */
     public function __construct(
         #[Ulid]

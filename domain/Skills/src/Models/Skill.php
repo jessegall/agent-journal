@@ -215,6 +215,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
     /**
      * The readings of the skill by the actor; nothing for an actor who has not read it.
      *
+     * @param  Actor  $actor
      * @return HasMany<SkillReader, $this>
      */
     public function readingsBy(Actor $actor): HasMany

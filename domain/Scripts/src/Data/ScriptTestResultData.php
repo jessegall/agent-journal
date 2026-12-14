@@ -14,6 +14,9 @@ use Domain\Scripts\Enums\ScriptTestOutcome;
 final class ScriptTestResultData extends JournalData
 {
     /**
+     * @param  ScriptTestCaseData  $case
+     * @param  ScriptTestOutcome  $outcome
+     * @param  bool  $hasPassed
      * @param  list<string>  $outputs  each line for the agent, or why the hook was refused
      * @param  list<string>  $commands  the name of each command the script would run
      * @param  list<int>  $lines  the line of each statement that gave something

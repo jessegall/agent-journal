@@ -30,6 +30,7 @@ final class ArrayLayoutPlan
     /**
      * The edits that lay out the file's outermost arrays to be laid out, nested ones written inside them.
      *
+     * @param  string  $code
      * @param  array<Node>  $statements
      * @return list<ArrayEdit>
      */
@@ -77,6 +78,8 @@ final class ArrayLayoutPlan
     /**
      * What the array needs: to be joined onto one line, split one entry a line, or nothing.
      *
+     * @param  string  $code
+     * @param  Array_  $array
      * @param  array<int, string>  $actions  what the arrays around it need
      * @return string|null
      */
@@ -140,6 +143,7 @@ final class ArrayLayoutPlan
     /**
      * Whether another of the arrays holds the array.
      *
+     * @param  Array_  $inner
      * @param  list<Array_>  $arrays
      * @return bool
      */
@@ -161,7 +165,10 @@ final class ArrayLayoutPlan
      * The array as its action writes it, for a line indented the given way; an array with no action keeps its text with
      * the arrays inside it written anew.
      *
+     * @param  string  $code
+     * @param  Array_  $array
      * @param  array<int, string>  $actions
+     * @param  string  $indent
      * @return string
      */
     private static function written(string $code, Array_ $array, array $actions, string $indent): string
@@ -196,7 +203,10 @@ final class ArrayLayoutPlan
     /**
      * The node's text moved by the shift, each array inside it with an action written anew at its new indentation.
      *
+     * @param  string  $code
+     * @param  Node  $node
      * @param  array<int, string>  $actions
+     * @param  int  $shift
      * @return string
      */
     private static function withInnerWritten(string $code, Node $node, array $actions, int $shift): string
@@ -289,6 +299,8 @@ final class ArrayLayoutPlan
      * Whether the array is the value of an argument or an entry that starts a line of its own, or will, so the list it stands in is
      * open.
      *
+     * @param  string  $code
+     * @param  Array_  $array
      * @param  array<int, string>  $actions
      * @return bool
      */

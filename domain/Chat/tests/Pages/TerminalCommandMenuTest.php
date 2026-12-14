@@ -71,6 +71,8 @@ final class TerminalCommandMenuTest extends EngineTestCase
     /**
      * The menu of the line, as the actor opens it.
      *
+     * @param  string  $subject
+     * @param  Actor  $actor
      * @return Option<MenuData>
      */
     private function open(string $subject, Actor $actor): Option

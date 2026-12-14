@@ -32,6 +32,7 @@ final class ArrayLineWriter extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function layOutArrays(CodebaseTree $tree): void

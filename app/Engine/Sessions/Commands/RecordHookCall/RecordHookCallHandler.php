@@ -32,6 +32,8 @@ final readonly class RecordHookCallHandler extends CommandHandler
     /**
      * The files the hook call changed, as the file watcher of the run's driver reads them.
      *
+     * @param  DriverRun  $run
+     * @param  HookCall  $call
      * @return list<FileChangeData>
      */
     private function changesOf(DriverRun $run, HookCall $call): array

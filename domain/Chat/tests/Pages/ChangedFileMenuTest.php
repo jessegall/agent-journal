@@ -60,6 +60,8 @@ final class ChangedFileMenuTest extends EngineTestCase
     /**
      * A chat of the actor whose agent changed one file with the number of lines, and the id of that change.
      *
+     * @param  Actor  $actor
+     * @param  int  $lines
      * @return array{0: string, 1: string}
      */
     private function changeOf(Actor $actor, int $lines): array
@@ -87,6 +89,8 @@ final class ChangedFileMenuTest extends EngineTestCase
     /**
      * The menu of the change, as the actor opens it.
      *
+     * @param  string  $subject
+     * @param  Actor  $actor
      * @return Option<MenuData>
      */
     private function open(string $subject, Actor $actor): Option

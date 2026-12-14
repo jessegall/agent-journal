@@ -15,7 +15,10 @@ interface CheckoutFileWriter
     /**
      * Writes the text to the file in one step, so a stop halfway leaves the old or the new file.
      *
+     * @param  Actor  $actor
+     * @param  string  $path
      * @param  string  $seenHash  the sha256 of the text the caller read; that of an empty text for a new file
+     * @param  string  $text
      *
      * @throws CheckoutFileRefused when the file changed since, its path leads out of the folder, or the actor has none
      */

@@ -19,6 +19,12 @@ use Spatie\LaravelData\Optional;
 final class UpdateProfileData extends JournalData
 {
     /**
+     * @param  string|Optional  $name
+     * @param  string|Optional  $program
+     * @param  string|Optional  $model
+     * @param  string|Optional  $effort
+     * @param  string|Optional  $brief
+     * @param  ProfileAccessData|Optional  $access
      * @param  list<ProfileRequirementData>|Optional  $requirements
      * @param  list<string>|Optional  $excludedInstructions
      */

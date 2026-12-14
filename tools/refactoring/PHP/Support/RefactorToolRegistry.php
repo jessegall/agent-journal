@@ -29,6 +29,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\MethodDocumentationWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\NamespaceImporter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ObjectParameterWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\OverrideAttributeWriter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\ParameterTagWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ReturnedCallWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ReturnTagWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\SectionDividerWriter;
@@ -142,6 +143,7 @@ final class RefactorToolRegistry
         'local-argument-renames' => LocalArgumentRenamer::class,
         'namespace-imports' => NamespaceImporter::class,
         'return-tags' => ReturnTagWriter::class,
+        'parameter-tags' => ParameterTagWriter::class,
         'doc-blocks' => MethodDocumentationWriter::class,
         'split-long-strings' => LongStringSplitter::class,
         'trailing-nulls' => TrailingNullRemover::class,
@@ -229,6 +231,7 @@ final class RefactorToolRegistry
     ];
 
     /**
+     * @param  string  $name
      * @return class-string<RefactorTool>
      *
      * @throws RefactorToolUnknown

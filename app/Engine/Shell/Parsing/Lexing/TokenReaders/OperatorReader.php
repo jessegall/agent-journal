@@ -45,6 +45,7 @@ final readonly class OperatorReader implements TokenReader
     /**
      * The operator written at the cursor, longest first.
      *
+     * @param  LexingCursor  $cursor
      * @return Option<Operator>
      */
     private function operatorAt(LexingCursor $cursor): Option

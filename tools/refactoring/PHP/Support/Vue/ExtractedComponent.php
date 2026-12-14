@@ -29,7 +29,10 @@ final readonly class ExtractedComponent
     ];
 
     /**
+     * @param  string  $name
+     * @param  string  $path
      * @param  non-empty-list<MarkupOccurrence>  $occurrences
+     * @param  ComponentDraft  $draft
      * @param  list<string>  $valueNames  the name of each value of the draft
      * @param  list<string>  $slotNames  the name of each slot of the draft
      */
@@ -43,7 +46,9 @@ final readonly class ExtractedComponent
     ) {}
 
     /**
+     * @param  string  $path
      * @param  non-empty-list<MarkupOccurrence>  $occurrences
+     * @param  ComponentDraft  $draft
      * @return self
      *
      * @throws MarkupLeft
@@ -163,6 +168,8 @@ final readonly class ExtractedComponent
     /**
      * What a place puts in the slots, the default one last.
      *
+     * @param  int  $position
+     * @param  string  $indent
      * @return list<string>
      */
     private function contentAt(int $position, string $indent): array
@@ -297,6 +304,7 @@ final readonly class ExtractedComponent
     }
 
     /**
+     * @param  string  $words
      * @return string
      */
     private static function articleOf(string $words): string
@@ -368,6 +376,7 @@ final readonly class ExtractedComponent
     }
 
     /**
+     * @param  ComponentDraft  $draft
      * @return list<string>
      *
      * @throws MarkupLeft
@@ -387,6 +396,7 @@ final readonly class ExtractedComponent
     }
 
     /**
+     * @param  ComponentDraft  $draft
      * @return list<string>
      *
      * @throws MarkupLeft

@@ -14,6 +14,7 @@ interface PropertyAttribute
     /**
      * The attribute, knowing the property it is written on.
      *
+     * @param  ReflectedProperty  $property
      * @return static
      */
     public function onProperty(ReflectedProperty $property): static;

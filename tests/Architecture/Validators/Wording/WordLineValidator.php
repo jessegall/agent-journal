@@ -85,6 +85,7 @@ readonly class WordLineValidator extends CodeValidator
     ];
 
     /**
+     * @param  string  $pattern
      * @param  non-empty-list<string>  $names  the base names of the files read
      * @param  list<string>  $skipped  parts of a path whose files are left out
      * @param  list<string>  $exemptFiles  paths from the project whose lines are all allowed
@@ -188,6 +189,8 @@ readonly class WordLineValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $path
+     * @param  string  $relative
      * @return bool
      */
     private function isLeftOut(string $path, string $relative): bool
@@ -198,6 +201,7 @@ readonly class WordLineValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $line
      * @return bool
      */
     private function isExempt(string $line): bool

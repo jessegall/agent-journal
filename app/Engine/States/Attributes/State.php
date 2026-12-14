@@ -16,6 +16,8 @@ final readonly class State
 {
     /**
      * @param  class-string<Actor>  $actorType
+     * @param  string  $name
+     * @param  bool  $isRoot
      */
     public function __construct(public string $actorType, public string $name, public bool $isRoot = false) {}
 }

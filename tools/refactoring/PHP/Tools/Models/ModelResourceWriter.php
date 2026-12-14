@@ -53,6 +53,7 @@ final class ModelResourceWriter extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function writeFromModels(CodebaseTree $tree): void
@@ -76,6 +77,9 @@ final class ModelResourceWriter extends RefactorTool
     /**
      * Rewrites the model's asResource() when its resource takes the model's own columns; the resource's class, if so.
      *
+     * @param  CodebaseTree  $tree
+     * @param  TreeFile  $file
+     * @param  Class_  $class
      * @return list<string>
      */
     private function writeFromModel(CodebaseTree $tree, TreeFile $file, Class_ $class): array
@@ -122,6 +126,8 @@ final class ModelResourceWriter extends RefactorTool
     }
 
     /**
+     * @param  Class_  $class
+     * @param  ClassMethod|null  $method
      * @return Return_|null
      */
     private function returnedNew(Class_ $class, ClassMethod|null $method = null): Return_|null
@@ -144,6 +150,8 @@ final class ModelResourceWriter extends RefactorTool
     /**
      * The names of the resource's constructor parameters, in order; none for a class outside the tree.
      *
+     * @param  CodebaseTree  $tree
+     * @param  string  $resource
      * @return list<string>
      */
     private function parametersOf(CodebaseTree $tree, string $resource): array
@@ -164,6 +172,7 @@ final class ModelResourceWriter extends RefactorTool
     /**
      * Whether each argument is the model's own column whose camel case name is the parameter's at its place.
      *
+     * @param  New_  $new
      * @param  list<string>  $parameters
      * @return bool
      */
@@ -229,6 +238,7 @@ final class ModelResourceWriter extends RefactorTool
     }
 
     /**
+     * @param  string  $column
      * @return string
      */
     private static function camelOf(string $column): string

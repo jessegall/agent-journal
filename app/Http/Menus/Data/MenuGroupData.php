@@ -18,6 +18,7 @@ final class MenuGroupData extends JournalData
     public const string DELETE = 'delete';
 
     /**
+     * @param  string  $key
      * @param  list<MenuItemData>  $items
      */
     public function __construct(
@@ -29,6 +30,7 @@ final class MenuGroupData extends JournalData
     /**
      * A group of the items.
      *
+     * @param  string  $key
      * @param  list<MenuItemData>  $items
      * @return self
      */
@@ -40,6 +42,7 @@ final class MenuGroupData extends JournalData
     /**
      * A group of the page's actions.
      *
+     * @param  string  $key
      * @param  list<PageActionData>  $actions
      * @return self
      */

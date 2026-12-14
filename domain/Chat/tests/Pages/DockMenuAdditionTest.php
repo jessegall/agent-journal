@@ -63,6 +63,7 @@ final class DockMenuAdditionTest extends EngineTestCase
     /**
      * The dock forms of the menu.
      *
+     * @param  MenuData  $menu
      * @return list<CreationFormData>
      */
     private function dockFormsOf(MenuData $menu): array

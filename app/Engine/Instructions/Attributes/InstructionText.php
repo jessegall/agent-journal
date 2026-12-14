@@ -25,6 +25,7 @@ final class InstructionText extends CustomValidationAttribute implements Validat
     /**
      * The rules that check the text: itself beside being text.
      *
+     * @param  ValidationPath  $path
      * @return list<string|ValidationRule>
      */
     #[Override]

@@ -67,6 +67,7 @@ final class CommandCardTest extends EngineTestCase
     /**
      * A process in the given state, as a resource.
      *
+     * @param  ProcessStatus  $status
      * @param  Some<string>|None  $name
      * @return ProcessResource
      */

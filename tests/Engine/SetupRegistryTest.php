@@ -80,6 +80,8 @@ final class SetupRegistryTest extends EngineTestCase
     /**
      * Where the page of the route stands.
      *
+     * @param  SetupRegistry  $setups
+     * @param  string  $name
      * @return Option<SetupPosition>
      */
     private function positionOf(SetupRegistry $setups, string $name): Option

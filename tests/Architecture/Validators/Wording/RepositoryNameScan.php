@@ -46,6 +46,7 @@ final readonly class RepositoryNameScan extends CodeValidator
     }
 
     /**
+     * @param  ClassLike  $declaration
      * @return string
      */
     private static function nameOf(ClassLike $declaration): string
@@ -54,6 +55,7 @@ final readonly class RepositoryNameScan extends CodeValidator
     }
 
     /**
+     * @param  string  $name
      * @return bool
      */
     private static function isRepositoryName(string $name): bool
@@ -138,6 +140,7 @@ final readonly class RepositoryNameScan extends CodeValidator
             }
 
             /**
+             * @param  string  $path
              * @return bool
              */
             private static function namesGitRepository(string $path): bool

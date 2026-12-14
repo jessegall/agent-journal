@@ -20,6 +20,8 @@ final readonly class ChatActivityReader
     /**
      * The calls of tools of the type in the turns about the subject, the newest first.
      *
+     * @param  string  $subject
+     * @param  ToolType  $type
      * @return list<ChatActivityData>
      */
     public function callsOf(string $subject, ToolType $type): array

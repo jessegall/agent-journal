@@ -49,6 +49,7 @@ final readonly class AgentActivityFeed
     /**
      * The latest activities of the agent's turn, the newest last; none when it ran nothing yet.
      *
+     * @param  string  $actorId
      * @return list<ChatAgentActivityData>
      */
     public function recentOf(string $actorId): array
@@ -74,6 +75,7 @@ final readonly class AgentActivityFeed
     /**
      * Adds an activity to the agent's kept latest ones, for a caller that holds the agent's lock.
      *
+     * @param  ChatAgentActivityData  $activity
      * @return list<ChatAgentActivityData>
      */
     private function appended(ChatAgentActivityData $activity): array
@@ -89,6 +91,7 @@ final readonly class AgentActivityFeed
     /**
      * An activity as the cache keeps it: plain values, since the cache restores no objects.
      *
+     * @param  ChatAgentActivityData  $activity
      * @return array<string, mixed>
      */
     private static function arrayOf(ChatAgentActivityData $activity): array

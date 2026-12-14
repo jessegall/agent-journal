@@ -15,6 +15,7 @@ trait ParsesOptionalInput
     /**
      * The text sent under the key; none when it is missing or empty.
      *
+     * @param  string  $key
      * @return Option<string>
      */
     protected function optionalString(string $key): Option

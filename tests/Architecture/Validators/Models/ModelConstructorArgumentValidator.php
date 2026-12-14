@@ -167,6 +167,10 @@ final readonly class ModelConstructorArgumentValidator extends CodeValidator
     /**
      * What the constructor may take wrongly: each id with the name of what it names, and anything after its Data.
      *
+     * @param  Class_  $class
+     * @param  ClassMethod  $method
+     * @param  string  $relative
+     * @param  string  $tier
      * @return list<Fact>
      */
     private static function factsOf(Class_ $class, ClassMethod $method, string $relative, string $tier): array
@@ -254,6 +258,7 @@ final readonly class ModelConstructorArgumentValidator extends CodeValidator
     /**
      * Whether the name ends with one of the record names.
      *
+     * @param  string  $name
      * @param  list<string>  $records
      */
     private static function endsWithAny(string $name, array $records): bool
@@ -269,6 +274,8 @@ final readonly class ModelConstructorArgumentValidator extends CodeValidator
 
     /**
      * @param  string  $type  model, order, or id: with the tier of the constructor's class
+     * @param  string  $name
+     * @param  string  $text
      * @return Fact
      */
     private static function fact(string $type, string $name, string $text): array

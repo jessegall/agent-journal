@@ -81,7 +81,9 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * A new comment with the next comment number.
      *
+     * @param  Actor  $actor
      * @param  Option<self>  $repliesTo
+     * @param  CreateCommentData  $data
      * @return self
      */
     public static function create(Actor $actor, Option $repliesTo, CreateCommentData $data): self
@@ -189,6 +191,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
      * Keeps the comments on a record.
      *
      * @param  Builder<self>  $query
+     * @param  string  $record
      */
     #[Scope]
     protected function onRecord(Builder $query, string $record): void

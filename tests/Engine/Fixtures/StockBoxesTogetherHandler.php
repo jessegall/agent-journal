@@ -23,6 +23,7 @@ final readonly class StockBoxesTogetherHandler extends CommandHandler
     /**
      * Stocks the two boxes in this command's transaction and gives back the second.
      *
+     * @param  StockBoxesTogetherCommand  $command
      * @return Generator<int, AtomicCommandBatch, BoxResource, BoxResource>
      */
     public function handle(StockBoxesTogetherCommand $command): Generator

@@ -177,6 +177,7 @@ final class AccountLogin extends RootModel
      * Limits the logins to the actor's, the newest first.
      *
      * @param  Builder<self>  $query
+     * @param  Actor  $actor
      */
     #[Scope]
     protected function ofActorNewestFirst(Builder $query, Actor $actor): void

@@ -107,6 +107,8 @@ final class HookControllerTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $hookType
+     * @param  string  $provider
      * @return array<string, mixed>
      */
     private function recorded(string $hookType, string $provider = 'claude'): array

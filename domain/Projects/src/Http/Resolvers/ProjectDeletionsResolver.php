@@ -59,6 +59,7 @@ final readonly class ProjectDeletionsResolver implements PageResolver
     /**
      * What only each volume of the project holds, by the id of its storage.
      *
+     * @param  Project  $project
      * @return array<string, StorageContentsData>
      */
     private function contentsOf(Project $project): array
@@ -75,6 +76,7 @@ final readonly class ProjectDeletionsResolver implements PageResolver
     /**
      * The deletion of every copy of the project that can be deleted.
      *
+     * @param  Project  $project
      * @param  array<string, StorageContentsData>  $contents
      * @return list<DeletionData>
      */
@@ -128,6 +130,7 @@ final readonly class ProjectDeletionsResolver implements PageResolver
      * The agents that work in the project, what only each of its volumes holds and its backups, with the Delete that
      * agrees to lose exactly that.
      *
+     * @param  Project  $project
      * @param  array<string, StorageContentsData>  $contents
      * @return DeletionData
      */
@@ -180,6 +183,7 @@ final readonly class ProjectDeletionsResolver implements PageResolver
     /**
      * One section per volume of the project that holds something only it has, titled with where it is.
      *
+     * @param  Project  $project
      * @param  array<string, StorageContentsData>  $contents
      * @return list<ReaderSectionData>
      */
@@ -204,6 +208,7 @@ final readonly class ProjectDeletionsResolver implements PageResolver
     /**
      * One section per type of entry, in the order of the types; one line saying nothing would be lost when it is empty.
      *
+     * @param  StorageContentsData  $contents
      * @return list<ReaderSectionData>
      */
     private static function sectionsOf(StorageContentsData $contents): array

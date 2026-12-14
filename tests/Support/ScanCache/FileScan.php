@@ -21,6 +21,7 @@ interface FileScan
      * What this rule keeps from one file. It reads only that file, so the walker keeps it on disk by the file's content
      * and hands it back unchanged while the file stays the same.
      *
+     * @param  ParsedFile  $file
      * @return list<TFinding> plain values that survive serialize and unserialize
      */
     public function collect(ParsedFile $file): array;

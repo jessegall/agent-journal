@@ -40,6 +40,8 @@ final class ReadFolderAccess implements BusMessage, ShouldQueue
     /**
      * What the server did with each folder of the project that waits for access.
      *
+     * @param  Project  $project
+     * @param  FolderAccessGateway  $requests
      * @return list<StorageInspectionData>
      */
     private static function inspectionsOf(Project $project, FolderAccessGateway $requests): array

@@ -36,6 +36,7 @@ final readonly class RelationScopeNameScan extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<string>
      */
     #[Override]
@@ -54,6 +55,7 @@ final readonly class RelationScopeNameScan extends CodeValidator
     }
 
     /**
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function namedForRelationIn(Class_ $class): array
@@ -71,6 +73,8 @@ final readonly class RelationScopeNameScan extends CodeValidator
     }
 
     /**
+     * @param  Class_  $class
+     * @param  ClassMethod  $method
      * @return bool
      */
     private static function isNamedForRelation(Class_ $class, ClassMethod $method): bool
@@ -82,6 +86,7 @@ final readonly class RelationScopeNameScan extends CodeValidator
     }
 
     /**
+     * @param  ClassMethod  $method
      * @return bool
      */
     private static function isScope(ClassMethod $method): bool

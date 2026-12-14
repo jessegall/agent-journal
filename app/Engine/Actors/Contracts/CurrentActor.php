@@ -34,6 +34,7 @@ interface CurrentActor
      *
      * @template TResult
      *
+     * @param  string  $actorId
      * @param  Closure(): TResult  $work
      * @return TResult
      */

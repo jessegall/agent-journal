@@ -96,6 +96,7 @@ final class ReturnTagWriter extends RefactorTool
     /**
      * Whether the line carries on the tag above it: text that starts no tag of its own.
      *
+     * @param  string  $line
      * @return bool
      */
     private function continuesTag(string $line): bool

@@ -86,6 +86,7 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function moveCallers(CodebaseTree $tree): void
@@ -98,6 +99,7 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  TreeFile  $file
      * @return void
      */
     private function moveCallersIn(TreeFile $file): void
@@ -136,6 +138,8 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
     /**
      * Imports what the moved calls name, and writes the replacement's name in the file's doc comments.
      *
+     * @param  TreeFile  $file
+     * @param  string  $retired
      * @param  array{replacement: string, template: list<string>, imports: list<string>}  $merge
      */
     private function finishMerge(TreeFile $file, string $retired, array $merge): void
@@ -170,6 +174,7 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private function isRetiredName(Node $node): bool
@@ -201,6 +206,7 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
     /**
      * Moves one use of a retired command onto its replacement; false for a use this tool cannot move.
      *
+     * @param  Node  $use
      * @param  array{replacement: string, template: list<string>, imports: list<string>}  $merge
      * @return bool
      */
@@ -324,6 +330,7 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
     /**
      * The replacement's arguments from the template, or none when a placeholder names no argument of the call.
      *
+     * @param  Expr\New_  $call
      * @param  list<string>  $template
      * @return list<Arg>|null
      */
@@ -348,6 +355,7 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
     /**
      * One template argument as a node: a placeholder with the properties read from it, or a constant.
      *
+     * @param  string  $item
      * @param  array<string, Expr>  $values
      * @return Expr|null
      */
@@ -376,6 +384,7 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  string  $class
      * @return Name
      */
     private static function nameOf(string $class): Name
@@ -391,6 +400,7 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
      * The call's arguments by placeholder: {n} is its n-th argument, {name} the argument the old command's
      * constructor names so, given by place or by name; an optional parameter left out holds its default.
      *
+     * @param  Expr\New_  $call
      * @return array<string, Expr>
      */
     private function argumentValues(Expr\New_ $call): array
@@ -416,6 +426,7 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  string  $class
      * @return ReflectionMethod|null
      */
     private static function constructorOf(string $class): ReflectionMethod|null
@@ -428,6 +439,7 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  mixed  $default
      * @return Expr
      */
     private static function nodeOfDefault(mixed $default): Expr
@@ -440,6 +452,7 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  Expr\New_  $call
      * @return bool
      */
     private static function hasPlainArguments(Expr\New_ $call): bool
@@ -448,6 +461,8 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  TreeFile  $file
+     * @param  string  $message
      * @return void
      */
     private static function note(TreeFile $file, string $message): void

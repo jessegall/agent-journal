@@ -24,12 +24,29 @@ final class NewChatFormData extends JournalData
     use NewChatFormDataBuilder;
 
     /**
+     * @param  string  $title
+     * @param  string  $nameLabel
+     * @param  string  $namePlaceholder
+     * @param  string  $profileLabel
+     * @param  string  $noProfileLabel
      * @param  list<NewChatProfileData>  $profiles
      * @param  Option<string>  $defaultProfile  the profile chosen at first; none without the shipped default
+     * @param  string  $projectLabel
+     * @param  string  $noProjectLabel
      * @param  list<CreationOptionData>  $projects
+     * @param  string  $folderLabel
      * @param  list<CreationOptionData>  $folderOptions
      * @param  list<string>  $busyProjects  the projects whose own folder an agent writes in now
+     * @param  string  $busyFolderNote
+     * @param  string  $agentLabel
      * @param  list<NewChatAccountData>  $accounts
+     * @param  string  $modelLabel
+     * @param  string  $effortLabel
+     * @param  string  $noAccountText
+     * @param  string  $addAccountLabel
+     * @param  string  $addAccountHref
+     * @param  string  $startLabel
+     * @param  string  $url
      */
     public function __construct(
         public readonly string $title,

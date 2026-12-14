@@ -127,6 +127,7 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
     /**
      * What the reader script printed for the folder with the values given.
      *
+     * @param  string  $folder
      * @param  array<string, string>  $values
      */
     private function readerPrints(string $folder, array $values): string
@@ -145,6 +146,7 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
     /**
      * The lines of the output, its first line first and the paths after it in order.
      *
+     * @param  string  $output
      * @return list<string>
      */
     private function sortedLinesOf(string $output): array

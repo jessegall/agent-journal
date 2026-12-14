@@ -30,6 +30,7 @@ final class FloatingDockItemsPropsData extends JournalData implements ProvidesIn
     /**
      * The props as the page shares them, each property a top-level prop of its own.
      *
+     * @param  RenderContext  $context
      * @return array<string, mixed>
      */
     #[Override]

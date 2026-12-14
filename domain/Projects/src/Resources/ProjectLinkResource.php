@@ -20,6 +20,9 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class ProjectLinkResource extends JournalResource
 {
     /**
+     * @param  string  $id
+     * @param  string  $projectId
+     * @param  ProjectLinkStatus  $status
      * @param  Option<string>  $folder
      * @param  Option<string>  $remote
      */

@@ -19,6 +19,7 @@ final readonly class NearestShapeReader
      * The labelled shape nearest to a stored shape: the shape itself when it is labelled; none when the shape is not
      * stored.
      *
+     * @param  string  $shape
      * @return Option<NearestShape>
      */
     public function nearestTo(string $shape): Option

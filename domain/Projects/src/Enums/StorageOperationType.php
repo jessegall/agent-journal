@@ -36,6 +36,8 @@ enum StorageOperationType: string
     /**
      * The job that does the work of the operation; none for one another domain does, such as filling a volume.
      *
+     * @param  string  $projectId
+     * @param  string  $operationId
      * @return Option<StorageJob>
      */
     public function jobFor(string $projectId, string $operationId): Option

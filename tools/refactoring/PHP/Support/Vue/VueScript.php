@@ -16,6 +16,8 @@ final readonly class VueScript
     ];
 
     /**
+     * @param  VueFile  $file
+     * @param  ScriptTypeReader  $types
      * @param  array<string, string>  $givenTypes  the types the list gives for names whose type the code does not write
      */
     public function __construct(
@@ -61,6 +63,7 @@ final readonly class VueScript
     /**
      * What an event of the file hands on, by its name; none when the file emits no such event.
      *
+     * @param  string  $name
      * @return list<ScriptType>|null
      */
     public function eventOf(string $name): array|null
@@ -86,6 +89,7 @@ final readonly class VueScript
     /**
      * The type of a path of fields that starts at a name, such as `reader.sections`; none when a part of it cannot be read.
      *
+     * @param  string  $path
      * @param  array<string, ScriptType>  $scope  the types of the names the template gives itself
      * @return ScriptType|null
      */
@@ -173,6 +177,7 @@ final readonly class VueScript
     }
 
     /**
+     * @param  string  $name
      * @return ScriptValue|null
      */
     private function function(string $name): ScriptValue|null
@@ -259,6 +264,7 @@ final readonly class VueScript
     }
 
     /**
+     * @param  string  $code
      * @return list<ScriptType>
      */
     private function parametersIn(string $code): array
@@ -273,6 +279,7 @@ final readonly class VueScript
     }
 
     /**
+     * @param  string  $written
      * @return ScriptType
      */
     private function type(string $written): ScriptType

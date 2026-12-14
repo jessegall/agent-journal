@@ -103,6 +103,7 @@ final readonly class CodeReadScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function readsCode(Node $node): bool
@@ -119,6 +120,7 @@ final readonly class CodeReadScan extends CodeValidator
     }
 
     /**
+     * @param  FuncCall  $call
      * @return bool
      */
     private static function isReadingFunction(FuncCall $call): bool
@@ -129,6 +131,7 @@ final readonly class CodeReadScan extends CodeValidator
     }
 
     /**
+     * @param  New_|StaticCall  $use
      * @return bool
      */
     private static function isReadingClass(New_|StaticCall $use): bool
@@ -186,6 +189,7 @@ final readonly class CodeReadScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isRepeating(Node $node): bool
@@ -227,6 +231,7 @@ final readonly class CodeReadScan extends CodeValidator
     }
 
     /**
+     * @param  Name  $name
      * @return string
      */
     private static function nameText(Name $name): string
@@ -235,6 +240,7 @@ final readonly class CodeReadScan extends CodeValidator
     }
 
     /**
+     * @param  FuncCall  $call
      * @return string
      */
     private static function functionName(FuncCall $call): string
@@ -243,6 +249,7 @@ final readonly class CodeReadScan extends CodeValidator
     }
 
     /**
+     * @param  New_|StaticCall  $use
      * @return string
      */
     private static function className(New_|StaticCall $use): string
@@ -251,6 +258,7 @@ final readonly class CodeReadScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $read
      * @return array{line: int, read: string}
      */
     private static function findingAt(Node $read): array
@@ -262,6 +270,7 @@ final readonly class CodeReadScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $read
      * @return string
      */
     private static function nameOf(Node $read): string
@@ -363,6 +372,7 @@ final readonly class CodeReadScan extends CodeValidator
             }
 
             /**
+             * @param  string  $folder
              * @return array<string, list<array{line: int, read: string}>>
              */
             private function readsIn(string $folder): array

@@ -18,6 +18,9 @@ final class WrapperRuleData extends JournalData
     /**
      * @param  list<Action>  $actions
      * @param  list<KnownOptionData>  $options
+     * @param  bool  $takesAssignments
+     * @param  int  $leadingOperands
+     * @param  bool  $runsEchoWithoutCommand
      */
     public function __construct(
         public readonly array $actions,
@@ -31,6 +34,7 @@ final class WrapperRuleData extends JournalData
     /**
      * The option of the wrapper the argument is, or none.
      *
+     * @param  string  $argument
      * @return Option<KnownOptionData>
      */
     public function optionFor(string $argument): Option
@@ -41,6 +45,7 @@ final class WrapperRuleData extends JournalData
     /**
      * Gives whether an option matches the argument.
      *
+     * @param  string  $argument
      * @return callable(KnownOptionData): bool
      */
     private function matchesArgument(string $argument): callable

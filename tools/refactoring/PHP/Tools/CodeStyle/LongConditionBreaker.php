@@ -45,6 +45,7 @@ final class LongConditionBreaker extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function breakLines(CodebaseTree $tree): void
@@ -55,6 +56,7 @@ final class LongConditionBreaker extends RefactorTool
     }
 
     /**
+     * @param  TreeFile  $file
      * @return void
      */
     private function breakIn(TreeFile $file): void
@@ -96,6 +98,7 @@ final class LongConditionBreaker extends RefactorTool
      *
      * @param  list<PhpToken>  $tokens
      * @param  list<int>  $indexes  the tokens of the line
+     * @param  string  $line
      * @return array<int, string>
      */
     private static function breaksOfLine(array $tokens, array $indexes, string $line): array

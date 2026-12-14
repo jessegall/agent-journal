@@ -119,6 +119,7 @@ final readonly class WireTestsValidator extends CodeValidator
             /**
              * The project's faults of one rule, as "path fault".
              *
+             * @param  string  $rule
              * @return list<string>
              */
             private static function faultsOf(string $rule): array

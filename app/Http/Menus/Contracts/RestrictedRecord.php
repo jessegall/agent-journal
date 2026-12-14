@@ -16,6 +16,7 @@ interface RestrictedRecord
     /**
      * The records of this kind the actor may see.
      *
+     * @param  Actor  $actor
      * @return Builder<covariant Model>
      */
     public static function visibleTo(Actor $actor): Builder;

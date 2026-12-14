@@ -88,6 +88,7 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
     /**
      * Forgets what the agent read and gives one context line per skill it must read.
      *
+     * @param  HookCall  $call
      * @return iterable<ContextLine>
      */
     #[Hook(HookType::SessionStarted)]
@@ -110,6 +111,7 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
     /**
      * Keeps a skill the agent read, and starts the count again once none waits.
      *
+     * @param  SkillRead  $event
      * @return iterable<never>
      */
     public function onSkillRead(SkillRead $event): iterable

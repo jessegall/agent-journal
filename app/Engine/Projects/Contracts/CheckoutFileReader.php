@@ -16,6 +16,8 @@ interface CheckoutFileReader
     /**
      * One file by its path in the actor's folder; none when it does not exist or the actor has no folder on the server.
      *
+     * @param  Actor  $actor
+     * @param  string  $path
      * @return Option<string>
      *
      * @throws CheckoutFileRefused when the file is too large or its path leads out of the folder
@@ -26,7 +28,9 @@ interface CheckoutFileReader
      * The paths of the files of that name in the named folders of the actor's folder and one level below them; none
      * for an actor without a folder on the server.
      *
+     * @param  Actor  $actor
      * @param  list<string>  $folders
+     * @param  string  $fileName
      * @return list<string>
      *
      * @throws CheckoutFileRefused when there are more files than a caller may read

@@ -39,6 +39,8 @@ final class RestoreBackupIntoVolume extends StorageJob
     /**
      * Unpacks the backup into the volume, and gives the volume once every file came back.
      *
+     * @param  Project  $project
+     * @param  StorageOperation  $operation
      * @return Option<VolumeInspectionData>
      */
     private function restoreBackup(Project $project, StorageOperation $operation): Option

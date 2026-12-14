@@ -17,7 +17,9 @@ final class InstructionFileFormat extends JournalDto
 {
     /**
      * @param  list<string>  $files
+     * @param  bool  $readsEveryFile
      * @param  Option<string>  $importPrefix
+     * @param  int  $importDepth
      * @param  Option<int>  $maxBytes
      */
     public function __construct(

@@ -172,6 +172,7 @@ final class EngineServiceProvider extends ServiceProvider
      * Sends a domain's scheduled job to the queue through the job dispatcher, as the command bus sends every job; Laravel's
      * own scheduled job reads queue settings the journal's jobs do not have.
      *
+     * @param  QueueingDispatcher  $jobs
      * @param  class-string<ShouldQueue>  $job
      */
     private function dispatchScheduledJob(QueueingDispatcher $jobs, string $job): void
@@ -256,6 +257,7 @@ final class EngineServiceProvider extends ServiceProvider
     /**
      * The listeners of the domain without those that need a domain that is off.
      *
+     * @param  Domain  $domain
      * @return array<class-string, list<class-string>>
      */
     private function loadedListenersOf(Domain $domain): array
@@ -271,6 +273,7 @@ final class EngineServiceProvider extends ServiceProvider
     /**
      * Registers each listener for its event, making the listener when the event is raised.
      *
+     * @param  Dispatcher  $events
      * @param  array<class-string, list<class-string>>  $listeners
      */
     private function listenAll(Dispatcher $events, array $listeners): void

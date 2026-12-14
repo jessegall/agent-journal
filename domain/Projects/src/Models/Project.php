@@ -334,7 +334,13 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      * The work that prepares the actor's checkout: on the project's own folder, refused while another actor writes in it,
      * or on a separate copy in a new volume that keeps the room it needs on a disk with that space.
      *
+     * @param  string  $actorId
+     * @param  FolderMode  $mode
+     * @param  ProjectStorage  $source
      * @param  array<int, StorageLock>  $heldLocks  the locks on the source, a folder around it or one inside it
+     * @param  string  $installationId
+     * @param  DiskSpace  $space
+     * @param  int  $neededBytes
      * @return StorageOperation
      */
     public function prepareCheckoutFor(
@@ -443,6 +449,9 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      * space; refused while an agent writes in them.
      *
      * @param  array<int, StorageLock>  $heldLocks  the locks on the current files, a folder around them or one inside them
+     * @param  string  $installationId
+     * @param  DiskSpace  $space
+     * @param  int  $neededBytes
      * @return StorageOperation
      */
     public function startCopyOfSource(
@@ -474,6 +483,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      * Makes the moved or restored volume the project's current files; the files it used before stay, and agents that
      * worked in them start in the new ones next time. Refused while an agent writes in the current files.
      *
+     * @param  string  $storageId
      * @param  array<int, StorageLock>  $heldLocks  the locks on the current files, a folder around them or one inside them
      * @return ProjectStorage
      */
@@ -825,6 +835,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      * exactly that; an agent never agrees, so only a user can delete such a project.
      *
      * @param  list<StorageContentsData>  $contents
+     * @param  string  $agreedDigest
      */
     public function assertLossAgreed(array $contents, string $agreedDigest): void
     {
@@ -886,6 +897,8 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * The checkout of the source itself, refused while another actor writes in it.
      *
+     * @param  string  $actorId
+     * @param  ProjectStorage  $source
      * @param  array<int, StorageLock>  $heldLocks
      * @return StorageOperation
      */
@@ -1022,6 +1035,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * The code a link waits on.
      *
+     * @param  ProjectLink  $link
      * @return Option<string>
      */
     private static function codeOf(ProjectLink $link): Option
@@ -1032,6 +1046,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * The folder a link holds.
      *
+     * @param  ProjectLink  $link
      * @return Option<string>
      */
     private static function folderOf(ProjectLink $link): Option
@@ -1144,6 +1159,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * The checkouts of the actor that have not ended.
      *
+     * @param  string  $actorId
      * @return HasMany<ProjectCheckout, $this>
      */
     public function activeCheckoutsOf(string $actorId): HasMany
@@ -1166,6 +1182,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * The backup the operation writes.
      *
+     * @param  string  $operationId
      * @return HasMany<ProjectBackup, $this>
      */
     public function backupsOfOperation(string $operationId): HasMany
@@ -1198,6 +1215,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * The backups of the storage that came back whole when a restore of them was tested.
      *
+     * @param  string  $storageId
      * @return HasMany<ProjectBackup, $this>
      */
     public function testedBackupsOf(string $storageId): HasMany
@@ -1220,6 +1238,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * The checkouts that still work in the storage.
      *
+     * @param  string  $storageId
      * @return HasMany<ProjectCheckout, $this>
      */
     public function activeCheckoutsOn(string $storageId): HasMany
@@ -1232,6 +1251,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * The backups the operation restores.
      *
+     * @param  string  $operationId
      * @return HasMany<ProjectBackup, $this>
      */
     public function backupsRestoredBy(string $operationId): HasMany
@@ -1242,6 +1262,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * The checkouts the operation prepares.
      *
+     * @param  string  $operationId
      * @return HasMany<ProjectCheckout, $this>
      */
     public function checkoutsOfOperation(string $operationId): HasMany
@@ -1265,6 +1286,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * The work still going on on the storage.
      *
+     * @param  string  $storageId
      * @return HasMany<StorageOperation, $this>
      */
     public function runningOperationsOn(string $storageId): HasMany
@@ -1277,6 +1299,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * The checkouts of agents that write in the storage itself.
      *
+     * @param  string  $storageId
      * @return HasMany<ProjectCheckout, $this>
      */
     public function writersIn(string $storageId): HasMany
@@ -1290,6 +1313,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * The work still going on that fills the storage from outside.
      *
+     * @param  string  $storageId
      * @return HasMany<StorageOperation, $this>
      */
     public function runningFillOf(string $storageId): HasMany
@@ -1303,6 +1327,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * The project's folders at that place on the server.
      *
+     * @param  string  $location
      * @return HasMany<ProjectStorage, $this>
      */
     public function foldersAt(string $location): HasMany
@@ -1318,6 +1343,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      * Keeps the project whose linked folder holds the key of the digest.
      *
      * @param  Builder<self>  $query
+     * @param  string  $digest
      */
     #[Scope]
     protected function linkedByKeyDigest(Builder $query, string $digest): void
@@ -1331,6 +1357,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      * Keeps the project whose link waits on the code, while that code has not run out.
      *
      * @param  Builder<self>  $query
+     * @param  string  $code
      */
     #[Scope]
     protected function waitingOnLinkCode(Builder $query, string $code): void
@@ -1348,6 +1375,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      * Keeps the project whose link holds a report or a link made with the code, while that code has not run out.
      *
      * @param  Builder<self>  $query
+     * @param  string  $code
      */
     #[Scope]
     protected function reportedWithLinkCode(Builder $query, string $code): void
@@ -1375,6 +1403,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * The volume the storage holds its files in, as the journal saw it when it made it; none before it is made.
      *
+     * @param  ProjectStorage  $storage
      * @return list<VolumeInspectionData>
      */
     private static function volumeOf(ProjectStorage $storage): array

@@ -19,6 +19,9 @@ use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 final class UpdateProjectLinkData extends JournalData
 {
     /**
+     * @param  string  $code
+     * @param  string  $machine
+     * @param  string  $folder
      * @param  Option<string>  $remote  the address of the repository in the folder; none when the folder is no repository
      */
     public function __construct(

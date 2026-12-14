@@ -78,6 +78,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     /**
      * The chat's agent; none for a chat without one.
      *
+     * @param  Inbox  $inbox
      * @return Option<Agent>
      */
     private function agentOf(Inbox $inbox): Option
@@ -91,6 +92,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     /**
      * The title of what the agent says it waits for; none while it waits for nothing.
      *
+     * @param  Agent  $agent
      * @return Option<string>
      */
     private function waitOf(Agent $agent): Option
@@ -101,6 +103,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     /**
      * The way to stop the turn that works for the chat; none when no turn runs.
      *
+     * @param  string  $inboxId
      * @return Option<ChatStopData>
      */
     private function stopButtonOf(string $inboxId): Option
@@ -148,6 +151,8 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     /**
      * The settings of the agent its menu offers: the provider's models and efforts, the agent's own marked.
      *
+     * @param  Agent  $agent
+     * @param  AccountProvider  $provider
      * @return list<ChatAgentSettingData>
      */
     private static function settingsOf(Agent $agent, AccountProvider $provider): array

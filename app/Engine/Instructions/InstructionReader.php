@@ -19,6 +19,8 @@ final readonly class InstructionReader
     /**
      * The pieces of the folder, in the part given; none when the folder is not there.
      *
+     * @param  string  $folder
+     * @param  InstructionSection  $section
      * @return list<Instruction>
      */
     public function piecesIn(string $folder, InstructionSection $section): array

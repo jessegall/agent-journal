@@ -53,6 +53,7 @@ final readonly class NameVocabulary
     }
 
     /**
+     * @param  string  $path
      * @return void
      */
     public function writeTo(string $path): void

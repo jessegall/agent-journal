@@ -107,6 +107,7 @@ final class ScriptLexerTest extends EngineTestCase
     /**
      * The type and the text of each token.
      *
+     * @param  string  $text
      * @return list<array{string, string}>
      */
     private function tokensOf(string $text): array

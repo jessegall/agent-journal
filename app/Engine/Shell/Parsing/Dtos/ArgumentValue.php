@@ -18,6 +18,9 @@ use PhpOption\Some;
 final class ArgumentValue extends JournalDto
 {
     /**
+     * @param  ArgumentValueType  $type
+     * @param  SourceSpan  $span
+     * @param  string  $text
      * @param  list<self>  $values  the values inside a double quoted range
      * @param  list<Token>  $tokens  the tokens a substitution runs
      */

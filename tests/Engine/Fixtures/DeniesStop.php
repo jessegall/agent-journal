@@ -18,6 +18,7 @@ final class DeniesStop extends Behaviour
     public function __construct(private readonly string $reason) {}
 
     /**
+     * @param  HookCall  $call
      * @return iterable<StateResponse>
      */
     #[Hook(HookType::StopRequested)]

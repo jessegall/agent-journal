@@ -66,6 +66,8 @@ final readonly class DataResolver implements InjectsPropertyValue
     /**
      * The property's value, or the prop that reads it when Inertia asks.
      *
+     * @param  DataProperty  $dataProperty
+     * @param  mixed  $payload
      * @param  array<string, mixed>  $properties
      * @param  CreationContext<*>  $creationContext
      * @return mixed
@@ -104,7 +106,9 @@ final readonly class DataResolver implements InjectsPropertyValue
      * A prop that reads its value with the closure and is reloaded whenever one of the event groups changes, received
      * on the viewer's channel; for a page that builds a prop itself, such as one computed from its own methods.
      *
+     * @param  Closure  $read
      * @param  list<class-string>  $invalidatedBy
+     * @param  int|null  $throttle
      * @return LiveProp
      */
     public static function liveReadOf(Closure $read, array $invalidatedBy, int|null $throttle = null): LiveProp

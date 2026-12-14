@@ -50,7 +50,10 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
     /**
      * @param  list<array{string, string}>  $pairs  the words of each rename, as lowercase phrases
      * @param  list<string>  $types  the declaration types to rename, all when empty
+     * @param  string  $namespace
      * @param  list<string>  $paths  the folders whose names are read
+     * @param  bool  $isVerb
+     * @param  string  $root
      */
     public function __construct(
         private readonly array $pairs,
@@ -111,6 +114,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function renameMembers(CodebaseTree $tree): void
@@ -135,6 +139,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function renameFrontend(CodebaseTree $tree): void
@@ -147,6 +152,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function renameClasses(CodebaseTree $tree): void
@@ -194,6 +200,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  DeclaredName  $declared
      * @param  array<string, string>  $types
      * @param  list<list<string>>  $members
      */
@@ -281,6 +288,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
      * The map's pairs as phrases of lowercase words: answerMessage:recordMessage and "answer message:record message"
      * are the same pair.
      *
+     * @param  string  $map
      * @return list<array{string, string}>
      */
     private static function pairsOf(string $map): array
@@ -364,6 +372,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
      * between two of them, or none when the phrase does not start there.
      *
      * @param  list<string>  $segments
+     * @param  int  $at
      * @param  list<string>  $phrase
      * @return list<int>
      */
@@ -492,6 +501,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
             }
 
             /**
+             * @param  string  $map
              * @return string
              */
             private function listingOfRun(string $map): string
@@ -513,6 +523,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
             /**
              * Each line of a rename listing that names an old and a new name, as the pair of them.
              *
+             * @param  string  $listing
              * @return list<list<string>>
              */
             private function renamePairsIn(string $listing): array
@@ -525,6 +536,7 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
             /**
              * The old name, without its namespace, and the new name a listing line ends with.
              *
+             * @param  string  $line
              * @return list<string>
              */
             private function renamePairOf(string $line): array

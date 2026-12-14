@@ -27,6 +27,7 @@ final class EnumCaseReplacer extends RefactorTool implements ArgumentReceiver
     // ----------[ Steps ]----------
 
     /**
+     * @param  string  $enum
      * @param  array<string, string>  $cases  each old case name to the case that replaces it
      */
     public function __construct(private readonly string $enum, private readonly array $cases) {}
@@ -63,6 +64,7 @@ final class EnumCaseReplacer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function replaceCases(CodebaseTree $tree): void

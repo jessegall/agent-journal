@@ -17,6 +17,9 @@ use Spatie\LaravelData\Optional;
 final class CreateChatMarkData extends JournalData
 {
     /**
+     * @param  ChatMarkType  $type
+     * @param  string  $subject
+     * @param  Icon|Optional  $icon
      * @param  array<string, string>|Optional  $details
      */
     public function __construct(

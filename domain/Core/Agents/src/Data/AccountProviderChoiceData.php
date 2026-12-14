@@ -18,6 +18,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class AccountProviderChoiceData extends JournalData
 {
     /**
+     * @param  string  $value
+     * @param  DriverMarkData  $mark
      * @param  list<AccountSignInData>  $signIns
      */
     public function __construct(

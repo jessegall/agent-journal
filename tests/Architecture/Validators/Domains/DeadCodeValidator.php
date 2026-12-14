@@ -153,6 +153,7 @@ final readonly class DeadCodeValidator extends CodeValidator
     /**
      * Every name one file calls, names or reads as a member (after ->, ::, ?->) or writes as a quoted word.
      *
+     * @param  string  $code
      * @return list<string>
      */
     private static function membersIn(string $code): array
@@ -165,6 +166,7 @@ final readonly class DeadCodeValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $name
      * @return bool
      */
     private static function isNotEmpty(string $name): bool
@@ -173,6 +175,7 @@ final readonly class DeadCodeValidator extends CodeValidator
     }
 
     /**
+     * @param  String_  $string
      * @return string
      */
     private static function valueOf(String_ $string): string
@@ -181,6 +184,7 @@ final readonly class DeadCodeValidator extends CodeValidator
     }
 
     /**
+     * @param  Name  $name
      * @return string
      */
     private static function fullNameOf(Name $name): string
@@ -236,6 +240,7 @@ final readonly class DeadCodeValidator extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function hasDocumentComment(Node $node): bool
@@ -244,6 +249,7 @@ final readonly class DeadCodeValidator extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @param  list<Node>  $statements
      * @return list<string>
      */
@@ -305,6 +311,8 @@ final readonly class DeadCodeValidator extends CodeValidator
     }
 
     /**
+     * @param  Closure  $closure
+     * @param  Node  $call
      * @return bool
      */
     private static function encloses(Closure $closure, Node $call): bool
@@ -314,6 +322,8 @@ final readonly class DeadCodeValidator extends CodeValidator
     }
 
     /**
+     * @param  MethodCall|StaticCall  $call
+     * @param  string  $method
      * @return bool
      */
     private static function calls(MethodCall|StaticCall $call, string $method): bool
@@ -324,6 +334,7 @@ final readonly class DeadCodeValidator extends CodeValidator
     }
 
     /**
+     * @param  MethodCall|StaticCall  $call
      * @param  array<int, true>  $groups
      * @return string
      */
@@ -361,6 +372,7 @@ final readonly class DeadCodeValidator extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @param  list<Node>  $statements
      * @return list<string>
      */

@@ -20,7 +20,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class MenuItemData extends JournalData
 {
     /**
+     * @param  string  $key
+     * @param  string  $label
+     * @param  Icon|null  $icon
+     * @param  MenuActionData|null  $action
      * @param  list<MenuItemData>  $items
+     * @param  string|null  $disabledReason
+     * @param  bool  $dangerous
+     * @param  string|null  $shortcut
+     * @param  MenuItemDisplay|null  $display
      */
     public function __construct(
         public readonly string $key,
@@ -46,7 +54,10 @@ final class MenuItemData extends JournalData
     /**
      * An item that opens a submenu of items.
      *
+     * @param  string  $key
+     * @param  string  $label
      * @param  list<MenuItemData>  $items
+     * @param  Icon|null  $icon
      * @return self
      */
     public static function options(string $key, string $label, array $items, Icon|null $icon = null): self
@@ -117,6 +128,7 @@ final class MenuItemData extends JournalData
     /**
      * The action of an item of the page's action; none for one that opens a submenu.
      *
+     * @param  PageActionData  $page
      * @param  list<MenuItemData>  $items
      * @return PageMenuActionData|null
      */

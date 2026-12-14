@@ -175,6 +175,8 @@ final class SimpleCommandDraft
     /**
      * Whether the argument assigns a variable before any program is read.
      *
+     * @param  Argument  $argument
+     *
      * @phpstan-assert-if-true =array{} $this->arguments
      *
      * @return bool
@@ -186,6 +188,8 @@ final class SimpleCommandDraft
 
     /**
      * Whether no assignment ends the arguments read so far.
+     *
+     * @param  mixed  $last
      *
      * @phpstan-assert-if-false !=false $last
      * @phpstan-assert-if-false =array{} $this->arguments

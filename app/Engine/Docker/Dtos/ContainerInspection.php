@@ -16,6 +16,9 @@ use Spatie\LaravelData\Attributes\MapInputName;
 final class ContainerInspection extends JournalDto
 {
     /**
+     * @param  string  $id
+     * @param  ContainerState  $state
+     * @param  ReportedConfig  $config
      * @param  list<array<string, mixed>>  $mounts  each mount as Docker reports it
      */
     public function __construct(

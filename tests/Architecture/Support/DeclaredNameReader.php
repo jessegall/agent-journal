@@ -27,6 +27,7 @@ final class DeclaredNameReader
      * The names one PHP file declares, and the parents of the classes in it that use each trait, which a trait's method
      * overrides once every file is read.
      *
+     * @param  string  $path
      * @param  list<Node>  $tree  the file's tree as the tools read it
      * @return array{names: list<DeclaredName>, traitUserParents: array<string, list<string>>}
      */
@@ -122,6 +123,7 @@ final class DeclaredNameReader
     /**
      * Whether a trait's method keeps a name a vendor parent of a class using the trait declares.
      *
+     * @param  DeclaredName  $declared
      * @param  array<string, list<string>>  $traitUserParents
      * @return bool
      */
@@ -136,6 +138,7 @@ final class DeclaredNameReader
      * and a variable that is not one of them, `$this` or a superglobal. A name counts once however often it is used.
      *
      * @param  array<Node>  $tree
+     * @param  string  $path
      * @return list<DeclaredName>
      */
     private static function localNamesOf(array $tree, string $path): array
@@ -209,6 +212,7 @@ final class DeclaredNameReader
     }
 
     /**
+     * @param  ClassLike  $type
      * @return string
      */
     private static function declarationTypeOf(ClassLike $type): string
@@ -223,6 +227,7 @@ final class DeclaredNameReader
     }
 
     /**
+     * @param  Node  $member
      * @return list<array{string, string, string}>
      */
     private static function membersOf(Node $member): array
@@ -259,6 +264,7 @@ final class DeclaredNameReader
     }
 
     /**
+     * @param  ClassMethod  $method
      * @return list<array{string, string, string}>
      */
     private static function promotedProperties(ClassMethod $method): array
@@ -281,6 +287,7 @@ final class DeclaredNameReader
     /**
      * The types a type extends or implements, by their full names.
      *
+     * @param  ClassLike  $type
      * @return list<string>
      */
     private static function parentsOf(ClassLike $type): array
@@ -302,6 +309,7 @@ final class DeclaredNameReader
      * Whether a method keeps the name a vendor type gives it (a cast's get, an iterator's getIterator), which the project
      * cannot rename: one of the parents declares it, through a class outside the project's namespaces.
      *
+     * @param  string  $method
      * @param  list<string>  $parents
      * @return bool
      */

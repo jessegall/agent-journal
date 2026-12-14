@@ -10,6 +10,8 @@ namespace App\Engine\Domains;
 final readonly class NavigationGroup implements NavigationEntry
 {
     /**
+     * @param  string  $key
+     * @param  string  $label
      * @param  list<NavigationItem>  $items
      */
     public function __construct(public string $key, public string $label, public array $items) {}

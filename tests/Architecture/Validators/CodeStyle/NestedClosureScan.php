@@ -104,6 +104,8 @@ final readonly class NestedClosureScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
+     *
      * @phpstan-assert-if-true BooleanAnd|BooleanOr|LogicalAnd|LogicalOr $node
      *
      * @return bool
@@ -124,6 +126,7 @@ final readonly class NestedClosureScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isClosure(Node $node): bool

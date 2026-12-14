@@ -176,6 +176,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $path
      * @return bool
      */
     private static function isLeftOut(string $path): bool
@@ -196,6 +197,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $path
      * @return string
      */
     private static function relative(string $path): string
@@ -206,6 +208,8 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $path
+     * @param  string  $code
      * @return list<array{string, int, bool}> the text of each script, where it starts in the file and whether it is a
      *                                        script setup, which belongs to one component instance
      */
@@ -252,6 +256,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
 
     /**
      * @param  array<array-key, string>  $found
+     * @param  bool  $hasBlankStrings
      * @return string
      */
     private static function maskOf(array $found, bool $hasBlankStrings): string
@@ -273,6 +278,9 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $path
+     * @param  string  $script
+     * @param  bool  $isPerInstance
      * @return list<array{int, string}> the place and the fault of each finding of one script
      */
     private static function faultsIn(string $path, string $script, bool $isPerInstance): array
@@ -337,6 +345,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $path
      * @return bool
      */
     private static function isFetchAllowed(string $path): bool
@@ -347,6 +356,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $clean
      * @return list<string> the names the router of Inertia is imported as
      */
     private static function routerNames(string $clean): array
@@ -369,6 +379,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $clean
      * @return list<int>
      */
     private static function axiosImports(string $clean): array
@@ -381,6 +392,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $clean
      * @return list<array{int, string}>
      */
     private static function headerLiterals(string $clean): array
@@ -394,6 +406,8 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $path
+     * @param  string  $ending
      * @return bool
      */
     private static function doesPathEndWith(string $path, string $ending): bool
@@ -404,6 +418,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     /**
      * An assignment to a property of the router, or Object.assign and Object.defineProperty on the router itself.
      *
+     * @param  string  $bare
      * @param  list<string>  $routers
      * @return list<array{int, string}>
      */
@@ -435,6 +450,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     /**
      * A push of a reply's spread rows, or a list assigned an array literal that spreads them.
      *
+     * @param  string  $bare
      * @return list<array{int, string}>
      */
     private static function grownArrays(string $bare): array
@@ -477,6 +493,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $elements
      * @return bool
      */
     private static function spreadsReply(string $elements): bool
@@ -489,6 +506,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     /**
      * page + 1 and cursor + 1: the next page worked out by arithmetic.
      *
+     * @param  string  $bare
      * @return list<array{int, string}>
      */
     private static function countedPages(string $bare): array
@@ -503,6 +521,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $clean
      * @return list<array{int, string}>
      */
     private static function pageAddresses(string $clean): array
@@ -516,6 +535,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $clean
      * @return list<array{int, string}>
      */
     private static function requestKeys(string $clean): array
@@ -531,6 +551,8 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     /**
      * Where each match of the pattern starts in the text.
      *
+     * @param  string  $pattern
+     * @param  string  $text
      * @return list<int>
      */
     private static function offsetsOf(string $pattern, string $text): array
@@ -551,6 +573,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     /**
      * What a module-level declaration holds for every page and user: busy flags, or an empty store of drafts.
      *
+     * @param  string  $bare
      * @return list<array{int, string}>
      */
     private static function sharedState(string $bare): array
@@ -581,6 +604,8 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $bare
+     * @param  int  $offset
      * @return bool
      */
     private static function isTopLevel(string $bare, int $offset): bool
@@ -592,6 +617,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $name
      * @param  string  $initial  the code from the start of the initial value
      * @return string the fault, empty when the declaration is fine
      */
@@ -623,6 +649,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $bare
      * @return list<array{int, string}>
      */
     private static function fetchCalls(string $bare): array
@@ -663,6 +690,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     /**
      * Where a declaration makes a name hold fetch or stop holding it, in the order they stand.
      *
+     * @param  string  $bare
      * @return list<array{int, string, bool}> the place, the name and whether it holds fetch from there on
      */
     private static function fetchNameEvents(string $bare): array
@@ -696,6 +724,8 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
 
     /**
      * @param  list<array{int, string, bool}>  $events
+     * @param  string  $initial
+     * @param  int  $offset
      * @return bool
      */
     private static function holdsFetch(array $events, string $initial, int $offset): bool
@@ -705,6 +735,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
 
     /**
      * @param  list<array{int, string, bool}>  $events
+     * @param  int  $offset
      * @return list<string>
      */
     private static function fetchNamesAt(array $events, int $offset): array
@@ -727,6 +758,8 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $bare
+     * @param  int  $offset
      * @return bool
      */
     private static function isDeclaration(string $bare, int $offset): bool
@@ -739,6 +772,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     /**
      * The bodies of the functions that take a parameter of the name, where the name is that parameter.
      *
+     * @param  string  $bare
      * @return list<array{string, int, int}> the name, and where the body begins and ends
      */
     private static function shadowedNames(string $bare): array
@@ -774,6 +808,8 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
 
     /**
      * @param  list<array{string, int, int}>  $shadows
+     * @param  string  $name
+     * @param  int  $offset
      * @return bool
      */
     private static function isShadowed(array $shadows, string $name, int $offset): bool
@@ -785,6 +821,8 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $text
+     * @param  int  $open
      * @return int
      */
     private static function closing(string $text, int $open): int

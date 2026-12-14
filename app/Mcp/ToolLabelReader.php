@@ -53,6 +53,8 @@ final readonly class ToolLabelReader
     /**
      * The output of the tool in a few words; none for a tool that does not say it.
      *
+     * @param  string  $toolName
+     * @param  string  $output
      * @return Option<string>
      */
     public function summaryOf(string $toolName, string $output): Option
@@ -69,6 +71,8 @@ final readonly class ToolLabelReader
     /**
      * The output summed up by the tool itself; none for a tool without them.
      *
+     * @param  Tool  $tool
+     * @param  string  $output
      * @return Option<string>
      */
     private static function summaryBy(Tool $tool, string $output): Option
@@ -83,6 +87,7 @@ final readonly class ToolLabelReader
     /**
      * The label a tool gives itself; none for a tool its name says enough of.
      *
+     * @param  Tool  $tool
      * @return Option<string>
      */
     private static function declaredLabelOf(Tool $tool): Option

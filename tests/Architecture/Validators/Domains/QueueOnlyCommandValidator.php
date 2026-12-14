@@ -154,6 +154,7 @@ final readonly class QueueOnlyCommandValidator extends CodeValidator
     /**
      * The commands the class creates, by their full names.
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function commandsCreatedIn(Class_ $class): array
@@ -173,6 +174,8 @@ final readonly class QueueOnlyCommandValidator extends CodeValidator
 
     /**
      * @param  'queue-only'|'listener-dispatch'  $type
+     * @param  string  $command
+     * @param  string  $text
      * @return Fact
      */
     private static function fact(string $type, string $command, string $text): array
@@ -259,6 +262,7 @@ final readonly class QueueOnlyCommandValidator extends CodeValidator
     /**
      * The statements of an elseif branch.
      *
+     * @param  ElseIf_|Else_  $branch
      * @return array<Stmt>
      */
     private static function statementsOf(ElseIf_|Else_ $branch): array

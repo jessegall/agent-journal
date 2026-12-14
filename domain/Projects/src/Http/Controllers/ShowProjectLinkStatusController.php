@@ -30,6 +30,7 @@ final readonly class ShowProjectLinkStatusController
     /**
      * The lines of the link: waiting for the owner, or confirmed with its key.
      *
+     * @param  ProjectLink  $link
      * @return list<string>
      */
     private static function linesOf(ProjectLink $link): array

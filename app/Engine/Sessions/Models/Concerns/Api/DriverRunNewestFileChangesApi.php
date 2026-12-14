@@ -18,6 +18,7 @@ trait DriverRunNewestFileChangesApi
     /**
      * The records of newestFileChanges(), in its order.
      *
+     * @param  int  $limit
      * @return Collection<int, DriverRunFileChange>
      */
     public function getNewestFileChanges(int $limit): Collection
@@ -28,6 +29,7 @@ trait DriverRunNewestFileChangesApi
     /**
      * The first record of newestFileChanges(); none when it holds none.
      *
+     * @param  int  $limit
      * @return Option<DriverRunFileChange>
      */
     public function firstNewestFileChange(int $limit): Option
@@ -38,6 +40,7 @@ trait DriverRunNewestFileChangesApi
     /**
      * The ids of the records of newestFileChanges(), in its order.
      *
+     * @param  int  $limit
      * @return list<string>
      */
     public function newestFileChangeIds(int $limit): array
@@ -48,6 +51,7 @@ trait DriverRunNewestFileChangesApi
     /**
      * Whether newestFileChanges() holds any record.
      *
+     * @param  int  $limit
      * @return bool
      */
     public function hasNewestFileChanges(int $limit): bool
@@ -58,6 +62,7 @@ trait DriverRunNewestFileChangesApi
     /**
      * How many records newestFileChanges() holds.
      *
+     * @param  int  $limit
      * @return int
      */
     public function countNewestFileChanges(int $limit): int

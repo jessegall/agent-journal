@@ -33,6 +33,7 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
 
     /**
      * @param  array<string, string>  $moves  old full class name to new full class name
+     * @param  string  $root
      */
     public function __construct(private readonly array $moves, private readonly string $root) {}
 
@@ -79,6 +80,7 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function moveClasses(CodebaseTree $tree): void
@@ -98,6 +100,9 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
     /**
      * The one move, or, for a namespace pair, a move of every class declared under the old namespace.
      *
+     * @param  CodebaseTree  $tree
+     * @param  string  $old
+     * @param  string  $new
      * @return array<string, string>
      */
     private static function expanded(CodebaseTree $tree, string $old, string $new): array
@@ -226,6 +231,7 @@ final class ClassMover extends RefactorTool implements ArgumentReceiver
             }
 
             /**
+             * @param  ClassMover  $tool
              * @return array<string, string>
              */
             private function movesOf(ClassMover $tool): array

@@ -50,6 +50,7 @@ final readonly class UnusedVolumeFinder
     /**
      * The volume as the inspection writes it down when it is unused, with the project whose copy it is.
      *
+     * @param  VolumeInspection  $volume
      * @param  Option<ProjectStorage>  $storage
      * @return Option<UnusedVolumeData>
      */
@@ -85,6 +86,7 @@ final readonly class UnusedVolumeFinder
     /**
      * Why the volume is unused; none while its storage is in use, is the project's current files or still has work going on.
      *
+     * @param  VolumeInspection  $volume
      * @param  Option<ProjectStorage>  $storage
      * @return Option<VolumeFault>
      */
@@ -109,6 +111,7 @@ final readonly class UnusedVolumeFinder
      * Why a volume the journal recorded is unused: a copy nobody works in holds work, and a volume whose making failed can
      * be made again.
      *
+     * @param  ProjectStorage  $storage
      * @return Option<VolumeFault>
      */
     private static function faultOfRecorded(ProjectStorage $storage): Option

@@ -17,6 +17,8 @@ final readonly class StartStorageInspectionHandler extends CommandHandler
     /**
      * Queues the check and gives the project back.
      *
+     * @param  StartStorageInspectionCommand  $command
+     * @param  Project  $project
      * @return Generator<int, BusMessage, mixed, Project>
      */
     public function handle(StartStorageInspectionCommand $command, Project $project): Generator

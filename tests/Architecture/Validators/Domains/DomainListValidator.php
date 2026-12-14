@@ -134,6 +134,7 @@ final readonly class DomainListValidator extends CodeValidator
     /**
      * The full name of each class the file names with ::class.
      *
+     * @param  ParsedFile  $file
      * @return list<string>
      */
     private static function classesNamedIn(ParsedFile $file): array

@@ -233,6 +233,7 @@ final readonly class TestNameValidator extends CodeValidator
     /**
      * The test names of a subject without its role word, such as CreateTaskTest for CreateTaskCommand.
      *
+     * @param  string  $subject
      * @return list<string>
      */
     private static function namesWithoutRoleOf(string $subject): array

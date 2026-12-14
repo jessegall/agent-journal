@@ -32,6 +32,7 @@ final readonly class NotFoundResponder
     /**
      * Shows that the record the address names does not exist.
      *
+     * @param  Request  $request
      * @param  ModelNotFoundException<Model>  $missing
      * @return Response
      */

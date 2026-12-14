@@ -30,6 +30,9 @@ final readonly class DeleteProjectHandler extends CommandHandler
     /**
      * Deletes the project and writes down what is left of it in the same transaction; its cleanup runs after the commit.
      *
+     * @param  DeleteProjectCommand  $command
+     * @param  Project  $project
+     * @param  DeleteProjectData  $data
      * @return Generator<int, AtomicCommandBatch|RemoveProjectLeftover, mixed, ProjectLeftoverResource>
      */
     public function handle(DeleteProjectCommand $command, Project $project, DeleteProjectData $data): Generator
@@ -50,6 +53,7 @@ final readonly class DeleteProjectHandler extends CommandHandler
     /**
      * What only each volume of the project holds.
      *
+     * @param  Project  $project
      * @return list<StorageContentsData>
      */
     private function contentsOf(Project $project): array
@@ -66,6 +70,8 @@ final readonly class DeleteProjectHandler extends CommandHandler
     /**
      * Writes down what is left of the project.
      *
+     * @param  string  $projectId
+     * @param  CreateProjectLeftoverData  $leftovers
      * @return Generator<int, BusMessage, mixed, ProjectLeftoverResource>
      */
     private static function stepsOf(string $projectId, CreateProjectLeftoverData $leftovers): Generator

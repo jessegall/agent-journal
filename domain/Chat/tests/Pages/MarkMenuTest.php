@@ -53,6 +53,8 @@ final class MarkMenuTest extends EngineTestCase
     /**
      * The menu of the mark, as the actor opens it.
      *
+     * @param  string  $markId
+     * @param  Actor  $actor
      * @return Option<MenuData>
      */
     private function open(string $markId, Actor $actor): Option

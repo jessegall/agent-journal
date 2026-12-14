@@ -149,6 +149,7 @@ final class User extends Auth\User implements Actor, EventRaiser
      * The user who signs in with the email.
      *
      * @param  Builder<self>  $query
+     * @param  string  $email
      */
     #[Scope]
     protected function withEmail(Builder $query, string $email): void

@@ -73,6 +73,8 @@ final class TestNameRenamer extends RefactorTool
     /**
      * What the validator keeps from each test file of the tree, as the steps left it.
      *
+     * @param  CodebaseTree  $tree
+     * @param  TestNameValidator  $validator
      * @return array<string, list<array{class: string, name: string, file: string, subject: string}>>
      */
     private function factsOf(CodebaseTree $tree, TestNameValidator $validator): array

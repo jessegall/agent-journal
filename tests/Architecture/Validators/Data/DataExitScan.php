@@ -173,6 +173,7 @@ final readonly class DataExitScan extends CodeValidator
      * The classes the class's own values hold: its properties' and constructor parameters' types, and the item class
      * a DataCollectionOf names.
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function heldTypesOf(Class_ $class): array
@@ -201,6 +202,7 @@ final readonly class DataExitScan extends CodeValidator
      * The classes the doc comments of the class's properties and constructor name, such as list<TurnRequest>, resolved
      * through the file's imports and its own namespace.
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function documentationTypesOf(Class_ $class): array
@@ -228,6 +230,7 @@ final readonly class DataExitScan extends CodeValidator
      * The classes a command's @extends Command<...>, or a base command's such as TaskCommand<...>, names as its
      * receipt, resolved through the file's imports and its own namespace.
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function receiptTypesOf(Class_ $class): array
@@ -249,6 +252,7 @@ final readonly class DataExitScan extends CodeValidator
     /**
      * The file's imports above the class, by the short name each one gives.
      *
+     * @param  ClassLike  $class
      * @return array<string, string>
      */
     private static function importsAbove(ClassLike $class): array
@@ -272,6 +276,8 @@ final readonly class DataExitScan extends CodeValidator
      * The classes the class sends out of the process: a model's casts, a handler's answer, what an event or job carries,
      * what an exit folder's methods return or build, what a routine keeps, and what is encoded as JSON.
      *
+     * @param  Class_  $class
+     * @param  string  $path
      * @return list<string>
      */
     private static function storedTypesOf(Class_ $class, string $path): array
@@ -328,6 +334,8 @@ final readonly class DataExitScan extends CodeValidator
      * The classes the class sends out of the server without keeping them: what an exit folder's public methods
      * return, what is turned into output or handed to a result or response, and what is encoded as JSON.
      *
+     * @param  ClassLike  $class
+     * @param  string  $path
      * @return list<string>
      */
     private static function sentTypesOf(ClassLike $class, string $path): array
@@ -387,6 +395,7 @@ final readonly class DataExitScan extends CodeValidator
      * class (a parameter, a property, or a variable made with new or a static call), or such a value handed to a tool
      * result or a JSON response.
      *
+     * @param  ClassLike  $class
      * @return list<string>
      */
     private static function serializedIn(ClassLike $class): array
@@ -429,6 +438,7 @@ final readonly class DataExitScan extends CodeValidator
     /**
      * The class each method of the class returns, by method name.
      *
+     * @param  ClassLike  $class
      * @return array<string, list<string>>
      */
     private static function returnTypesOf(ClassLike $class): array
@@ -451,6 +461,8 @@ final readonly class DataExitScan extends CodeValidator
      * The classes a method's @return line names inside a generic, such as list<CandidatesDefinitionData>, resolved
      * through the file's imports and its own namespace: a value that leaves inside an array is named only there.
      *
+     * @param  ClassMethod  $method
+     * @param  ClassLike  $class
      * @return list<string>
      */
     private static function documentedReturnsOf(ClassMethod $method, ClassLike $class): array
@@ -474,6 +486,7 @@ final readonly class DataExitScan extends CodeValidator
      * The page classes a controller renders with $this->renderPage(XPage::class, ...): the page is sent as the answer,
      * never kept.
      *
+     * @param  ClassLike  $class
      * @return list<string>
      */
     private static function renderedPagesIn(ClassLike $class): array
@@ -518,6 +531,7 @@ final readonly class DataExitScan extends CodeValidator
     }
 
     /**
+     * @param  MethodCall  $call
      * @return bool
      */
     private static function isPageRender(MethodCall $call): bool
@@ -546,6 +560,7 @@ final readonly class DataExitScan extends CodeValidator
      * builds and keeps. A page handed to renderPage is sent instead, and a page or layout named anywhere else is only
      * asked about, such as its child pages.
      *
+     * @param  ClassLike  $class
      * @return list<string>
      */
     private static function namedForBuildingIn(ClassLike $class): array
@@ -575,6 +590,7 @@ final readonly class DataExitScan extends CodeValidator
     /**
      * The class of each property the class declares, by property name.
      *
+     * @param  ClassLike  $class
      * @return array<string, list<string>>
      */
     private static function propertyTypesOf(ClassLike $class): array
@@ -602,6 +618,7 @@ final readonly class DataExitScan extends CodeValidator
      * The class of each variable the method types: its parameters, and variables made with new, a static call or a
      * call on a value of a known class.
      *
+     * @param  ClassMethod  $method
      * @param  array<string, list<string>>  $properties
      * @param  array<string, list<string>>  $returns
      * @return array<string, list<string>>
@@ -631,6 +648,7 @@ final readonly class DataExitScan extends CodeValidator
     /**
      * The classes an expression's value is known to be.
      *
+     * @param  Node\Expr  $value
      * @param  array<string, list<string>>  $variables
      * @param  array<string, list<string>>  $properties
      * @param  array<string, list<string>>  $returns  the class's own methods' return types
@@ -659,6 +677,7 @@ final readonly class DataExitScan extends CodeValidator
     }
 
     /**
+     * @param  Node\Expr  $value
      * @return bool
      */
     private static function isRootedAtCurrent(Node\Expr $value): bool
@@ -671,6 +690,7 @@ final readonly class DataExitScan extends CodeValidator
     }
 
     /**
+     * @param  Node\Expr  $value
      * @return bool
      */
     private static function isCurrent(Node\Expr $value): bool
@@ -704,6 +724,7 @@ final readonly class DataExitScan extends CodeValidator
     /**
      * The classes made inside the node with new or a static from() or of().
      *
+     * @param  Node  $node
      * @return list<string>
      */
     private static function builtIn(Node $node): array
@@ -722,6 +743,7 @@ final readonly class DataExitScan extends CodeValidator
     /**
      * The class names a type names, through nullable and union types.
      *
+     * @param  Node|null  $type
      * @return list<string>
      */
     private static function namesIn(Node|null $type = null): array
@@ -758,6 +780,7 @@ final readonly class DataExitScan extends CodeValidator
 
     /**
      * @param  array<Node\AttributeGroup>  $groups
+     * @param  string  $name
      * @return bool
      */
     private static function hasAttribute(array $groups, string $name): bool

@@ -21,7 +21,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ScrollListData extends JournalData implements ScrollMetadataProvider
 {
     /**
+     * @param  string  $title
      * @param  list<ReaderLineData>  $items
+     * @param  ProvidesScrollMetadata  $scroll
      */
     public function __construct(
         public readonly string $title,
@@ -34,6 +36,7 @@ final class ScrollListData extends JournalData implements ScrollMetadataProvider
     /**
      * The lines of one page of a paginated read, with the pages before and after it.
      *
+     * @param  string  $title
      * @param  Paginator<int, ReaderLineData>  $page
      * @return self
      */

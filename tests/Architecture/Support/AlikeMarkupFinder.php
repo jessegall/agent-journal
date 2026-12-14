@@ -48,6 +48,8 @@ final readonly class AlikeMarkupFinder
     /**
      * What a file keeps of its template: its elements, and whether the file is a frame, one element around its slot.
      *
+     * @param  string  $path
+     * @param  string  $code
      * @return FileMarkup
      */
     public static function markupOf(string $path, string $code): array
@@ -192,6 +194,7 @@ final readonly class AlikeMarkupFinder
      * The pieces of each bucket that share their classes element by element, each with the first piece it is alike.
      *
      * @param  array<string, list<array{MarkupPiece, list<list<string>>}>>  $buckets
+     * @param  MarkupLikeness  $likeness
      * @return list<MarkupGroup>
      */
     private static function groupsIn(array $buckets, MarkupLikeness $likeness): array

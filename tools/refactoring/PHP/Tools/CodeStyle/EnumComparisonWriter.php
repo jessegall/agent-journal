@@ -140,7 +140,10 @@ final class EnumComparisonWriter extends RefactorTool implements ArgumentReceive
     /**
      * Replaces in_array over cases, and the ! before it, with isOneOf() or isNotOneOf() on the looked up value.
      *
+     * @param  TreeFile  $file
+     * @param  FuncCall  $inArrayCall
      * @param  list<ClassConstFetch>  $cases
+     * @param  bool  $isNullable
      */
     private function replaceInArray(TreeFile $file, FuncCall $inArrayCall, array $cases, bool $isNullable): void
     {

@@ -14,7 +14,9 @@ use Spatie\LaravelData\Attributes\MapInputName;
 final class ReportedConfig extends JournalDto
 {
     /**
+     * @param  string  $image
      * @param  list<string>  $command
+     * @param  string  $workingFolder
      * @param  array<string, string>  $labels  the container's own and those its image carries
      */
     public function __construct(

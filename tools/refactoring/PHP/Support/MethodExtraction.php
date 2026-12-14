@@ -47,6 +47,7 @@ final class MethodExtraction
     }
 
     /**
+     * @param  Node  $node
      * @return Stmt\Class_|Stmt\Trait_|Stmt\Enum_|null
      */
     public static function classOf(Node $node): Stmt\Class_|Stmt\Trait_|Stmt\Enum_|null
@@ -61,6 +62,7 @@ final class MethodExtraction
     }
 
     /**
+     * @param  Node  $node
      * @return Stmt\ClassMethod|null
      */
     public static function enclosingMethodOf(Node $node): Stmt\ClassMethod|null
@@ -75,6 +77,7 @@ final class MethodExtraction
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     public static function isInStaticClosure(Node $node): bool
@@ -91,6 +94,7 @@ final class MethodExtraction
     /**
      * The variables the node reads from around it, in the order they first appear.
      *
+     * @param  Node  $node
      * @return list<string>
      */
     public static function variablesIn(Node $node): array
@@ -125,6 +129,8 @@ final class MethodExtraction
     }
 
     /**
+     * @param  string  $code
+     * @param  int  $position
      * @return string
      */
     public static function indentAt(string $code, int $position): string
@@ -135,6 +141,8 @@ final class MethodExtraction
     }
 
     /**
+     * @param  string  $code
+     * @param  Node  $node
      * @return string
      */
     public static function textOf(string $code, Node $node): string
@@ -166,6 +174,7 @@ final class MethodExtraction
      * The native type PHPStan's description comes down to, its doc type when the native one says less, and the classes
      * it names.
      *
+     * @param  string  $described
      * @return array{string, string|null, list<string>}
      */
     public static function nativeTypeOf(string $described): array
@@ -273,6 +282,7 @@ final class MethodExtraction
     }
 
     /**
+     * @param  string  $class
      * @return string
      */
     private static function shortName(string $class): string
@@ -285,6 +295,7 @@ final class MethodExtraction
     /**
      * The parts of a union, split only at its top level.
      *
+     * @param  string  $described
      * @return list<string>
      */
     private static function unionPieces(string $described): array

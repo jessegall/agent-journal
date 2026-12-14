@@ -140,6 +140,7 @@ final class DomainRegistryTest extends EngineTestCase
     /**
      * The classes of the domains the registry runs.
      *
+     * @param  DomainRegistry  $registry
      * @return list<string>
      */
     private function classesOf(DomainRegistry $registry): array

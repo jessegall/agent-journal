@@ -13,7 +13,10 @@ use App\Engine\Shell\Classifying\Enums\Action;
 final class NearestShape extends JournalDto
 {
     /**
+     * @param  string  $shape
+     * @param  string  $program
      * @param  list<Action>  $actions
+     * @param  float  $similarity
      */
     public function __construct(
         public readonly string $shape,

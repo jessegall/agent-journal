@@ -16,6 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class SettingGroupData extends JournalData
 {
     /**
+     * @param  string  $title
      * @param  list<SettingData>  $settings
      */
     public function __construct(

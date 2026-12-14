@@ -35,6 +35,7 @@ final class JournalBaseSwitcher extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function switchBases(CodebaseTree $tree): void

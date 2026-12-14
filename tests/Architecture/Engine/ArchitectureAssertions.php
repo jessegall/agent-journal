@@ -26,6 +26,7 @@ trait ArchitectureAssertions
      * a text, or an entry of a list.
      *
      * @param  string|array<array-key, mixed>  $results
+     * @param  string  $message
      */
     protected function assertNoResults(string|array $results, string $message = ''): void
     {
@@ -65,6 +66,7 @@ trait ArchitectureAssertions
      * tester's one walk.
      *
      * @param  class-string<CodeValidator<string>>  $validator
+     * @param  string  ...$paths
      * @return string
      */
     protected static function validatorFaults(string $validator, string ...$paths): string
@@ -94,6 +96,7 @@ trait ArchitectureAssertions
      *
      * @template TFinding
      *
+     * @param  RefactorTool  $tool
      * @param  class-string<CodeValidator<TFinding>>  $validator
      * @param  list<string>  $paths  folders and files relative to the project
      * @return list<TFinding>
@@ -176,6 +179,7 @@ trait ArchitectureAssertions
     }
 
     /**
+     * @param  string  $path
      * @return bool
      */
     private static function isPhp(string $path): bool
@@ -184,6 +188,7 @@ trait ArchitectureAssertions
     }
 
     /**
+     * @param  string  $path
      * @return string
      */
     private static function relativePath(string $path): string
@@ -211,6 +216,7 @@ trait ArchitectureAssertions
     }
 
     /**
+     * @param  string  $result
      * @param  list<string>  $paths
      * @return bool
      */

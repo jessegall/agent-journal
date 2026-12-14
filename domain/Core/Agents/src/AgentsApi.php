@@ -30,6 +30,7 @@ final readonly class AgentsApi implements DomainApi
     /**
      * Finds the agent with the id, if there is one.
      *
+     * @param  string  $id
      * @return Option<Agent>
      */
     public function find(string $id): Option
@@ -48,6 +49,7 @@ final readonly class AgentsApi implements DomainApi
     /**
      * Finds the agent of the actor, if there is one.
      *
+     * @param  Actor  $actor
      * @return Option<Agent>
      */
     public function forActor(Actor $actor): Option

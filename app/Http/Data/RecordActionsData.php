@@ -21,6 +21,7 @@ class RecordActionsData extends JournalData
      * @param  list<PageActionData>  $actions
      * @param  list<PageActionData>  $primaryActions
      * @param  list<CreationFormData>  $forms
+     * @param  PageActionData|null  $delete
      */
     public function __construct(
         #[DataCollectionOf(PageActionData::class)]
@@ -47,6 +48,7 @@ class RecordActionsData extends JournalData
      * What a record in its status offers, each action at its own place.
      *
      * @param  list<RecordAction>  $offered
+     * @param  string  $recordId
      * @return self
      */
     public static function offered(array $offered, string $recordId): self
@@ -72,6 +74,9 @@ class RecordActionsData extends JournalData
      * The actions with the record's delete, kept apart so whatever draws them draws it last; it asks its question first.
      *
      * @param  class-string<Command>  $command
+     * @param  string  $recordId
+     * @param  string  $question
+     * @param  string  $notice
      * @return static
      */
     public function withDelete(string $command, string $recordId, string $question, string $notice): static

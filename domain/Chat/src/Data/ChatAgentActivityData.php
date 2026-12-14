@@ -21,6 +21,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatAgentActivityData extends JournalData
 {
     /**
+     * @param  string  $key
+     * @param  string  $actorId
+     * @param  string  $program
      * @param  Option<string>  $arguments  none for a program run without arguments
      */
     public function __construct(

@@ -20,6 +20,7 @@ final readonly class CreateCommentCommand extends CommentCommand implements Auth
     use HasAuthenticatedActor;
 
     /**
+     * @param  CreateCommentData  $data
      * @param  Option<string>  $repliesToCommentId  the comment it answers; none for a comment that answers none
      */
     public function __construct(

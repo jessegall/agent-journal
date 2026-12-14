@@ -20,6 +20,7 @@ final readonly class CreateDraftCommand extends DraftCommand implements Authenti
     use HasAuthenticatedActor;
 
     /**
+     * @param  CreateDraftData  $data
      * @param  Option<string>  $chatId  the chat of the actor's drafter; none before the first draft
      * @param  Option<DrafterChatData>  $newChat  the chat to start when there is none; none without an account
      */

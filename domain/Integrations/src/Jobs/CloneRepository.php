@@ -110,6 +110,8 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     /**
      * The container a crash left of the import's current attempt; none before its first attempt.
      *
+     * @param  RepositoryImport  $import
+     * @param  RepositoryCloner  $cloner
      * @return Option<string>
      */
     private static function leftContainerOf(RepositoryImport $import, RepositoryCloner $cloner): Option
@@ -151,6 +153,8 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     /**
      * The name of the project's volume once Docker made it; none while it is being made.
      *
+     * @param  RepositoryImport  $import
+     * @param  ProjectsApi  $projects
      * @return Option<string>
      */
     private static function volumeOf(RepositoryImport $import, ProjectsApi $projects): Option
@@ -161,6 +165,7 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     /**
      * The name of the project's volume that waits for its files.
      *
+     * @param  Project  $project
      * @return Option<string>
      */
     private static function madeVolumeOf(Project $project): Option

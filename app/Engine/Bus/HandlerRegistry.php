@@ -120,6 +120,7 @@ final class HandlerRegistry
     /**
      * The command a registered handler handles, by the command's short class name; none for a name no handler handles.
      *
+     * @param  string  $name
      * @return Option<class-string<Command>>
      */
     public function commandNamed(string $name): Option
@@ -180,6 +181,9 @@ final class HandlerRegistry
 
     /**
      * Whether the class is a command handler marked as handling the command.
+     *
+     * @param  string  $handler
+     * @param  string  $command
      *
      * @phpstan-assert-if-true class-string<CommandHandler> $handler
      *

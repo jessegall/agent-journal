@@ -35,6 +35,7 @@ enum CodeLanguage: string
     /**
      * The language of files with the extension, written in small letters; none for an extension of no known language.
      *
+     * @param  string  $extension
      * @return Option<self>
      */
     public static function ofExtension(string $extension): Option

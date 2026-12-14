@@ -155,6 +155,8 @@ final readonly class ModelReadValidator extends CodeValidator
     /**
      * What the method reads by itself: the relations, or the model's own records.
      *
+     * @param  Class_  $class
+     * @param  ClassMethod  $method
      * @return list<string>
      */
     private static function readsIn(Class_ $class, ClassMethod $method): array
@@ -187,6 +189,7 @@ final readonly class ModelReadValidator extends CodeValidator
     /**
      * The calls in the method that run a query and give what it found.
      *
+     * @param  ClassMethod  $method
      * @return list<MethodCall>
      */
     public static function readCallsIn(ClassMethod $method): array

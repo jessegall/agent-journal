@@ -133,6 +133,7 @@ final class DriverRunHookCall extends ChildModel
      * Limits the query to the calls numbered after the given number, in their order.
      *
      * @param  Builder<self>  $query
+     * @param  int  $number
      */
     #[Scope]
     protected function after(Builder $query, int $number): void

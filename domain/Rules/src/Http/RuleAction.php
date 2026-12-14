@@ -24,6 +24,7 @@ enum RuleAction: string implements RecordAction
     /**
      * The actions a rule in this status offers, the leading one first.
      *
+     * @param  RuleStatus  $status
      * @return list<self>
      */
     public static function offeredFor(RuleStatus $status): array

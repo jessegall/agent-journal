@@ -101,6 +101,7 @@ final readonly class PageReadScan extends CodeValidator
     }
 
     /**
+     * @param  MethodCall  $call
      * @return bool
      */
     private static function isHeaderOrRefusalRead(MethodCall $call): bool
@@ -156,6 +157,8 @@ final readonly class PageReadScan extends CodeValidator
     }
 
     /**
+     * @param  Node|null  $key
+     * @param  int  $depth
      * @return bool
      */
     private static function isRefusalKey(Node|null $key, int $depth): bool
@@ -173,6 +176,8 @@ final readonly class PageReadScan extends CodeValidator
     }
 
     /**
+     * @param  ClassConstFetch  $fetch
+     * @param  int  $depth
      * @return bool
      */
     private static function isRefusalConstant(ClassConstFetch $fetch, int $depth): bool
@@ -193,6 +198,9 @@ final readonly class PageReadScan extends CodeValidator
     }
 
     /**
+     * @param  Class_  $class
+     * @param  string  $name
+     * @param  int  $depth
      * @return bool
      */
     private static function isRefusalKeyConstant(Class_ $class, string $name, int $depth): bool
@@ -209,6 +217,8 @@ final readonly class PageReadScan extends CodeValidator
     }
 
     /**
+     * @param  Variable  $variable
+     * @param  int  $depth
      * @return bool
      */
     private static function isRefusalVariable(Variable $variable, int $depth): bool
@@ -237,6 +247,7 @@ final readonly class PageReadScan extends CodeValidator
      *
      * @template TNode of Node
      *
+     * @param  Node  $node
      * @param  class-string<TNode>  $type
      * @return TNode|null
      */

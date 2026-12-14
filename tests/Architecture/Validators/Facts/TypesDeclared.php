@@ -1777,6 +1777,7 @@ final readonly class TypesDeclared extends CodeValidator
             }
 
             /**
+             * @param  ReflectedProperty  $property
              * @return string
              */
             private static function propertyType(ReflectedProperty $property): string
@@ -1793,6 +1794,9 @@ final readonly class TypesDeclared extends CodeValidator
             }
 
             /**
+             * @param  string  $resource
+             * @param  string  $other
+             * @param  int  $overlap
              * @param  array<string, string>  $resources
              * @param  array<string, array<string, string>>  $fields
              * @return bool

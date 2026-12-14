@@ -16,6 +16,8 @@ final readonly class DriverStateNameScan
     /**
      * Each line of the source that names a driver's own state, as path:line.
      *
+     * @param  string  $path
+     * @param  string  $source
      * @return list<string>
      */
     public static function in(string $path, string $source): array

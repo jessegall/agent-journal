@@ -15,6 +15,7 @@ final readonly class ProjectRootList
     private function __construct(public array $namespaces) {}
 
     /**
+     * @param  string  $composerPath
      * @return self
      */
     public static function fromComposer(string $composerPath): self
@@ -50,6 +51,7 @@ final readonly class ProjectRootList
     }
 
     /**
+     * @param  string  $value
      * @return string
      */
     public static function withoutLeadingBackslash(string $value): string

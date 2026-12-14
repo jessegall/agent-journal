@@ -168,6 +168,8 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
     /**
      * The texts writeMessages writes.
      *
+     * @param  int  $count
+     * @param  string  $word
      * @return list<string>
      */
     private static function messageTexts(int $count, string $word = 'Message'): array
@@ -188,6 +190,8 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
     /**
      * The entries the chat's page sends for the cursor.
      *
+     * @param  string  $chatId
+     * @param  string|null  $cursor
      * @return array<string, mixed>
      */
     private function entriesOf(string $chatId, string|null $cursor = null): array

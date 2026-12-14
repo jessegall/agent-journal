@@ -131,6 +131,7 @@ final readonly class DataFeatureScan implements FileScan
     }
 
     /**
+     * @param  ClassMethod|Function_  $function
      * @return list<int>
      */
     private static function faultLinesOf(ClassMethod|Function_ $function): array
@@ -149,6 +150,7 @@ final readonly class DataFeatureScan implements FileScan
     /**
      * (1) An array that spreads a Data's toArray() beside more items, or array_merge over one.
      *
+     * @param  ClassMethod|Function_  $function
      * @param  array<Node>  $body
      * @return list<int>
      */
@@ -174,6 +176,7 @@ final readonly class DataFeatureScan implements FileScan
     /**
      * (2) An exported array whose keys are unset or filtered afterwards.
      *
+     * @param  ClassMethod|Function_  $function
      * @param  array<Node>  $body
      * @param  list<string>  $exported
      * @return list<int>
@@ -254,6 +257,8 @@ final readonly class DataFeatureScan implements FileScan
     }
 
     /**
+     * @param  ClassMethod|Function_  $function
+     * @param  Array_  $array
      * @return bool
      */
     private static function spreadsExport(ClassMethod|Function_ $function, Array_ $array): bool
@@ -268,6 +273,8 @@ final readonly class DataFeatureScan implements FileScan
     }
 
     /**
+     * @param  ClassMethod|Function_  $function
+     * @param  FuncCall  $call
      * @return bool
      */
     private static function hasExportArgument(ClassMethod|Function_ $function, FuncCall $call): bool
@@ -307,6 +314,7 @@ final readonly class DataFeatureScan implements FileScan
     /**
      * The variables the method fills with a Data's toArray().
      *
+     * @param  ClassMethod|Function_  $function
      * @param  array<Node>  $body
      * @return list<string>
      */
@@ -325,6 +333,7 @@ final readonly class DataFeatureScan implements FileScan
     }
 
     /**
+     * @param  Expr  $call
      * @return bool
      */
     private static function isKeyRemoval(Expr $call): bool
@@ -338,6 +347,8 @@ final readonly class DataFeatureScan implements FileScan
     }
 
     /**
+     * @param  ClassMethod|Function_  $function
+     * @param  Expr  $call
      * @param  list<string>  $exported
      * @return bool
      */
@@ -357,6 +368,7 @@ final readonly class DataFeatureScan implements FileScan
     }
 
     /**
+     * @param  Expr  $expression
      * @param  list<string>  $names
      * @return bool
      */
@@ -390,6 +402,7 @@ final readonly class DataFeatureScan implements FileScan
     }
 
     /**
+     * @param  Expr  $expression
      * @return bool
      */
     private static function isCall(Expr $expression): bool
@@ -418,6 +431,7 @@ final readonly class DataFeatureScan implements FileScan
     }
 
     /**
+     * @param  StaticCall  $call
      * @return bool
      */
     private static function isLazyFactory(StaticCall $call): bool
@@ -432,6 +446,7 @@ final readonly class DataFeatureScan implements FileScan
     }
 
     /**
+     * @param  mixed  $callback
      * @return Expr|null
      */
     private static function returnedExpression(mixed $callback): Expr|null
@@ -452,6 +467,7 @@ final readonly class DataFeatureScan implements FileScan
     /**
      * The constructor parameters by name of the Data a ::from([...]) call builds.
      *
+     * @param  StaticCall  $call
      * @return array<string, ReflectedParameter>
      */
     private static function fromParameters(StaticCall $call): array
@@ -482,6 +498,7 @@ final readonly class DataFeatureScan implements FileScan
     /**
      * The arguments of a call; a first-class callable such as strlen(...) has none.
      *
+     * @param  CallLike  $call
      * @return list<Arg>
      */
     private static function argumentsOf(CallLike $call): array
@@ -490,6 +507,7 @@ final readonly class DataFeatureScan implements FileScan
     }
 
     /**
+     * @param  StaticCall  $call
      * @return array<string, ArrayItem>
      */
     private static function keyedItems(StaticCall $call): array
@@ -512,6 +530,8 @@ final readonly class DataFeatureScan implements FileScan
     }
 
     /**
+     * @param  Expr  $value
+     * @param  ReflectedParameter  $parameter
      * @return bool
      */
     private static function isMarkerFor(Expr $value, ReflectedParameter $parameter): bool
@@ -532,6 +552,8 @@ final readonly class DataFeatureScan implements FileScan
     }
 
     /**
+     * @param  Expr  $value
+     * @param  ReflectedParameter  $parameter
      * @return bool
      */
     private static function isCastRepeatedFor(Expr $value, ReflectedParameter $parameter): bool
@@ -573,6 +595,7 @@ final readonly class DataFeatureScan implements FileScan
     }
 
     /**
+     * @param  string  $type
      * @return bool
      */
     private static function isCastType(string $type): bool
@@ -581,6 +604,7 @@ final readonly class DataFeatureScan implements FileScan
     }
 
     /**
+     * @param  string  $class
      * @return bool
      */
     private static function isEnum(string $class): bool
@@ -589,6 +613,7 @@ final readonly class DataFeatureScan implements FileScan
     }
 
     /**
+     * @param  string  $class
      * @return bool
      */
     private static function isDate(string $class): bool
@@ -597,6 +622,7 @@ final readonly class DataFeatureScan implements FileScan
     }
 
     /**
+     * @param  ReflectedParameter  $parameter
      * @return list<string>
      */
     private static function typeNames(ReflectedParameter $parameter): array
@@ -612,6 +638,8 @@ final readonly class DataFeatureScan implements FileScan
     }
 
     /**
+     * @param  ClassMethod|Function_  $function
+     * @param  string  $variable
      * @return string|null
      */
     private static function parameterClassName(ClassMethod|Function_ $function, string $variable): string|null
@@ -628,6 +656,7 @@ final readonly class DataFeatureScan implements FileScan
     }
 
     /**
+     * @param  FunctionLike  $function
      * @return string|null
      */
     private static function enclosingClassName(FunctionLike $function): string|null
@@ -642,6 +671,8 @@ final readonly class DataFeatureScan implements FileScan
     }
 
     /**
+     * @param  FuncCall  $call
+     * @param  string  $name
      * @return bool
      */
     private static function isFunctionNamed(FuncCall $call, string $name): bool
@@ -650,6 +681,8 @@ final readonly class DataFeatureScan implements FileScan
     }
 
     /**
+     * @param  mixed  $name
+     * @param  string  $expected
      * @return bool
      */
     private static function isIdentifier(mixed $name, string $expected): bool

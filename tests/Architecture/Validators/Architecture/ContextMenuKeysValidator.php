@@ -127,6 +127,7 @@ final readonly class ContextMenuKeysValidator extends CodeValidator
     /**
      * The keys of the context menus the file declares.
      *
+     * @param  ParsedFile  $file
      * @return list<Fact>
      */
     private static function menusOf(ParsedFile $file): array
@@ -181,6 +182,7 @@ final readonly class ContextMenuKeysValidator extends CodeValidator
     /**
      * The literal keys the file binds to a menu.
      *
+     * @param  ParsedFile  $file
      * @return list<Fact>
      */
     private static function boundKeysOf(ParsedFile $file): array

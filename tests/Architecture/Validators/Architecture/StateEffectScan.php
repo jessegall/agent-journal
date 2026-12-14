@@ -141,6 +141,7 @@ final readonly class StateEffectScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isEffect(Node $node): bool
@@ -164,6 +165,7 @@ final readonly class StateEffectScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $call
      * @return string
      */
     private static function callOf(Node $call): string
@@ -179,6 +181,7 @@ final readonly class StateEffectScan extends CodeValidator
     }
 
     /**
+     * @param  Expr|Node\Identifier  $name
      * @return string
      */
     private static function identifier(Expr|Node\Identifier $name): string

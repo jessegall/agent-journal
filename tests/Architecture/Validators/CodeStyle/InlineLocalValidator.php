@@ -115,6 +115,8 @@ final readonly class InlineLocalValidator extends CodeValidator
      * The locals of the function's own statements that only the next return or yield uses, by the position of the
      * statement that sets each; the file's code is read to see whether the value fits on the line it moves to.
      *
+     * @param  FunctionLike  $function
+     * @param  string  $code
      * @return array<int, string>
      */
     public static function inlinedLocalsIn(FunctionLike $function, string $code): array
@@ -238,6 +240,7 @@ final readonly class InlineLocalValidator extends CodeValidator
     /**
      * The assignment of a value to a plain variable a statement makes; none for any other statement.
      *
+     * @param  Stmt  $statement
      * @return Assign|null
      */
     private static function assignOf(Stmt $statement): Assign|null
@@ -351,6 +354,7 @@ final readonly class InlineLocalValidator extends CodeValidator
      * How often the variable appears in the statements.
      *
      * @param  array<Node>  $statements
+     * @param  string  $name
      * @return int
      */
     private static function usesOf(array $statements, string $name): int

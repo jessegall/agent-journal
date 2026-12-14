@@ -22,6 +22,8 @@ enum CompositionSite: string
     case Seeders = 'database/seeders/DatabaseSeeder.php';
 
     /**
+     * @param  string  $file
+     * @param  string  $basePath
      * @return self|null
      */
     public static function holding(string $file, string $basePath): self|null
@@ -45,6 +47,7 @@ enum CompositionSite: string
     }
 
     /**
+     * @param  string  $basePath
      * @return list<string>
      */
     public static function files(string $basePath): array

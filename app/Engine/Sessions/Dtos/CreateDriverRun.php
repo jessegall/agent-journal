@@ -15,7 +15,10 @@ use PhpOption\Option;
 final class CreateDriverRun extends JournalDto
 {
     /**
+     * @param  string  $subject
+     * @param  string  $tokenHash
      * @param  class-string<Driver>  $driver
+     * @param  DriverRunType  $type
      * @param  Option<string>  $workingFolder  the root of the project the program works in, when it is known
      */
     public function __construct(

@@ -20,6 +20,7 @@ use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 final class CreateIntegrationAccountData extends JournalData
 {
     /**
+     * @param  IntegrationProvider  $provider
      * @param  Option<string>  $token
      */
     public function __construct(

@@ -41,6 +41,7 @@ final class ShapeClassificationSeeder extends Seeder
     /**
      * The table record of one line of the file.
      *
+     * @param  string  $line
      * @return array<string, mixed>
      */
     private function recordOf(string $line): array

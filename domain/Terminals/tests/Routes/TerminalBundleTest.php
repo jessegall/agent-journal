@@ -57,6 +57,7 @@ final class TerminalBundleTest extends EngineTestCase
     /**
      * The paths one script calls: those on the journal's origin, and those on its first argument that follow a curl.
      *
+     * @param  string  $script
      * @return list<string>
      */
     private function addressesIn(string $script): array
@@ -107,6 +108,7 @@ final class TerminalBundleTest extends EngineTestCase
      * Whether one of the routes takes the path.
      *
      * @param  list<string>  $patterns
+     * @param  string  $address
      * @return bool
      */
     private function hasRoute(array $patterns, string $address): bool

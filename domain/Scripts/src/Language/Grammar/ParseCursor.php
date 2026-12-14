@@ -37,6 +37,8 @@ final class ParseCursor extends TokenCursor
     private array $mistakes = [];
 
     /**
+     * @param  ScriptParser  $parser
+     * @param  ScriptSource  $source
      * @param  list<ScriptToken>  $tokens
      */
     public function __construct(

@@ -18,6 +18,7 @@ trait ProjectCheckoutsOfOperationApi
     /**
      * The records of checkoutsOfOperation(), in its order.
      *
+     * @param  string  $operationId
      * @return Collection<int, ProjectCheckout>
      */
     public function getCheckoutsOfOperation(string $operationId): Collection
@@ -28,6 +29,7 @@ trait ProjectCheckoutsOfOperationApi
     /**
      * The first record of checkoutsOfOperation(); none when it holds none.
      *
+     * @param  string  $operationId
      * @return Option<ProjectCheckout>
      */
     public function firstCheckoutsOfOperation(string $operationId): Option
@@ -38,6 +40,7 @@ trait ProjectCheckoutsOfOperationApi
     /**
      * The ids of the records of checkoutsOfOperation(), in its order.
      *
+     * @param  string  $operationId
      * @return list<string>
      */
     public function checkoutsOfOperationIds(string $operationId): array
@@ -48,6 +51,7 @@ trait ProjectCheckoutsOfOperationApi
     /**
      * Whether checkoutsOfOperation() holds any record.
      *
+     * @param  string  $operationId
      * @return bool
      */
     public function hasCheckoutsOfOperation(string $operationId): bool
@@ -58,6 +62,7 @@ trait ProjectCheckoutsOfOperationApi
     /**
      * How many records checkoutsOfOperation() holds.
      *
+     * @param  string  $operationId
      * @return int
      */
     public function countCheckoutsOfOperation(string $operationId): int

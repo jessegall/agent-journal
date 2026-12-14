@@ -106,6 +106,7 @@ final readonly class ScriptExpression
     }
 
     /**
+     * @param  string  $template
      * @return list<string>
      */
     private static function namesInTemplate(string $template): array
@@ -119,6 +120,7 @@ final readonly class ScriptExpression
      * Whether the name is a field of what stands before it.
      *
      * @param  list<array{string, string}>  $tokens
+     * @param  int  $position
      * @return bool
      */
     private static function isMember(array $tokens, int $position): bool
@@ -130,6 +132,7 @@ final readonly class ScriptExpression
      * Whether the name is the key of an item of an object.
      *
      * @param  list<array{string, string}>  $tokens
+     * @param  int  $position
      * @return bool
      */
     private static function isKey(array $tokens, int $position): bool

@@ -13,6 +13,7 @@ use RuntimeException;
 final class ClassMoveRefused extends RuntimeException
 {
     /**
+     * @param  string  $class
      * @return self
      */
     public static function notInCodebase(string $class): self
@@ -32,6 +33,7 @@ final class ClassMoveRefused extends RuntimeException
     }
 
     /**
+     * @param  string  $class
      * @return self
      */
     public static function noLocation(string $class): self

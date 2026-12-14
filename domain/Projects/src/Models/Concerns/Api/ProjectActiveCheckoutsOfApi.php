@@ -18,6 +18,7 @@ trait ProjectActiveCheckoutsOfApi
     /**
      * The records of activeCheckoutsOf(), in its order.
      *
+     * @param  string  $actorId
      * @return Collection<int, ProjectCheckout>
      */
     public function getActiveCheckoutsOf(string $actorId): Collection
@@ -28,6 +29,7 @@ trait ProjectActiveCheckoutsOfApi
     /**
      * The first record of activeCheckoutsOf(); none when it holds none.
      *
+     * @param  string  $actorId
      * @return Option<ProjectCheckout>
      */
     public function firstActiveCheckoutsOf(string $actorId): Option
@@ -38,6 +40,7 @@ trait ProjectActiveCheckoutsOfApi
     /**
      * The ids of the records of activeCheckoutsOf(), in its order.
      *
+     * @param  string  $actorId
      * @return list<string>
      */
     public function activeCheckoutsOfIds(string $actorId): array
@@ -48,6 +51,7 @@ trait ProjectActiveCheckoutsOfApi
     /**
      * Whether activeCheckoutsOf() holds any record.
      *
+     * @param  string  $actorId
      * @return bool
      */
     public function hasActiveCheckoutsOf(string $actorId): bool
@@ -58,6 +62,7 @@ trait ProjectActiveCheckoutsOfApi
     /**
      * How many records activeCheckoutsOf() holds.
      *
+     * @param  string  $actorId
      * @return int
      */
     public function countActiveCheckoutsOf(string $actorId): int

@@ -16,7 +16,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class NavigationItemData extends JournalData
 {
     /**
+     * @param  string  $key
+     * @param  string  $label
      * @param  list<NavigationItemData>  $children
+     * @param  bool  $isAtBottom
+     * @param  bool  $isCounted
+     * @param  bool  $isInSidebar
+     * @param  Icon  $icon
+     * @param  string  $url
+     * @param  string  $group
      */
     public function __construct(
         public readonly string $key,

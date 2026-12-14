@@ -79,6 +79,7 @@ final class ShellLineReaderTest extends EngineTestCase
     /**
      * What the reader made of a line, in the shape of an expectation.
      *
+     * @param  ShellLine  $line
      * @return array<string, mixed>
      */
     private function resultOf(ShellLine $line): array
@@ -116,6 +117,7 @@ final class ShellLineReaderTest extends EngineTestCase
     /**
      * A segment's span as a start and end pair.
      *
+     * @param  CommandSegment  $segment
      * @return array{int, int}
      */
     private function segmentPair(CommandSegment $segment): array

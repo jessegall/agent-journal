@@ -57,6 +57,8 @@ final class ScriptTestRun extends ChildModel
     /**
      * A new test run of the script's working copy, numbered one past its last.
      *
+     * @param  Script  $script
+     * @param  Actor  $actor
      * @param  list<ScriptTestResultData>  $results
      * @return self
      */

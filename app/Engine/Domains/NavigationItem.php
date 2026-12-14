@@ -12,6 +12,9 @@ use App\Enums\Icon;
 final readonly class NavigationItem implements NavigationEntry
 {
     /**
+     * @param  string  $routeName
+     * @param  string  $label
+     * @param  Icon  $icon
      * @param  list<NavigationItem>  $children
      */
     public function __construct(

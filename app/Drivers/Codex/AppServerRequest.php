@@ -54,6 +54,7 @@ final class AppServerRequest
     /**
      * The request that opens a new thread for the start.
      *
+     * @param  DriverStartOptions  $start
      * @return array<string, mixed>
      */
     public static function startThread(DriverStartOptions $start): array
@@ -68,6 +69,7 @@ final class AppServerRequest
     /**
      * The request that resumes a thread.
      *
+     * @param  string  $threadId
      * @return array<string, mixed>
      */
     public static function resumeThread(string $threadId): array
@@ -78,6 +80,8 @@ final class AppServerRequest
     /**
      * The request that starts a turn with a prompt.
      *
+     * @param  string  $threadId
+     * @param  string  $prompt
      * @return array<string, mixed>
      */
     public static function startTurn(string $threadId, string $prompt): array
@@ -93,6 +97,8 @@ final class AppServerRequest
     /**
      * A request with its id, method and parameters.
      *
+     * @param  string  $id
+     * @param  string  $method
      * @param  array<string, mixed>  $parameters
      * @return array<string, mixed>
      */

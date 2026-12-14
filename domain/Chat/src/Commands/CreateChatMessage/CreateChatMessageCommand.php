@@ -16,6 +16,8 @@ use PhpOption\Option;
 final readonly class CreateChatMessageCommand extends ChatCommand
 {
     /**
+     * @param  string  $inboxId
+     * @param  CreateChatMessageData  $data
      * @param  Option<string>  $repliesToMessageId  the message it answers; none for a message that answers none
      */
     public function __construct(

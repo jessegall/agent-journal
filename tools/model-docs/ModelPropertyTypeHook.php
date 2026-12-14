@@ -76,6 +76,7 @@ final class ModelPropertyTypeHook implements ModelHookInterface
     /**
      * Each column of the model's table with the type its values read as.
      *
+     * @param  Model  $model
      * @return array<string, string>
      */
     private function columnTypesOf(Model $model): array
@@ -94,6 +95,9 @@ final class ModelPropertyTypeHook implements ModelHookInterface
     /**
      * Types the cast's property when the generator reads it too loosely.
      *
+     * @param  ModelsCommand  $command
+     * @param  string  $name
+     * @param  string  $cast
      * @param  array<string, string>  $columns
      */
     private function typeCast(ModelsCommand $command, string $name, string $cast, array $columns): void

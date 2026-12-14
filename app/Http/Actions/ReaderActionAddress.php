@@ -16,6 +16,7 @@ final readonly class ReaderActionAddress
      * The address that runs the command on the record, with the values the action sets itself.
      *
      * @param  class-string<Command>  $command
+     * @param  string  $record
      * @param  array<string, string|int|BackedEnum>  $values
      * @return string
      */

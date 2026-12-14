@@ -15,6 +15,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class CheckoutChangesData extends JournalData
 {
     /**
+     * @param  string  $checkoutId
      * @param  list<string>  $files
      */
     public function __construct(

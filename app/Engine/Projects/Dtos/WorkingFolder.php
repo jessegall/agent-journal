@@ -13,6 +13,7 @@ use App\Engine\Docker\Dtos\Mount;
 final class WorkingFolder extends JournalDto
 {
     /**
+     * @param  string  $path
      * @param  list<Mount>  $mounts
      */
     public function __construct(
@@ -23,6 +24,7 @@ final class WorkingFolder extends JournalDto
     /**
      * The folder's own mounts, read only and seen at another path.
      *
+     * @param  string  $target
      * @return list<Mount>
      */
     public function readOnlyMountsAt(string $target): array
@@ -35,6 +37,7 @@ final class WorkingFolder extends JournalDto
     /**
      * The folder's own mounts, writable as they are, seen at another path.
      *
+     * @param  string  $target
      * @return list<Mount>
      */
     public function mountsAt(string $target): array

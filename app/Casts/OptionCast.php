@@ -31,6 +31,9 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
     public function __construct(private string|null $dataClass = null) {}
 
     /**
+     * @param  Model  $model
+     * @param  string  $key
+     * @param  mixed  $value
      * @param  array<string, mixed>  $attributes
      * @return Option<mixed>
      */
@@ -47,6 +50,9 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
     }
 
     /**
+     * @param  Model  $model
+     * @param  string  $key
+     * @param  mixed  $value
      * @param  array<string, mixed>  $attributes
      * @return mixed
      */
@@ -63,6 +69,8 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
     }
 
     /**
+     * @param  DataProperty  $property
+     * @param  mixed  $value
      * @param  array<string, mixed>  $properties
      * @param  CreationContext<*>  $context
      * @return Option<mixed>

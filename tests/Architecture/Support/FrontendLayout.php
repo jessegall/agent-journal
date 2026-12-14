@@ -22,8 +22,10 @@ final readonly class FrontendLayout
     public const string IMPORT = '/(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)([\'"])([^\'"\n]+)\1/';
 
     /**
+     * @param  string  $project
      * @param  list<string>  $roots  every owner's script folder, as a path from the project root
      * @param  array<string, string>  $aliases  each import alias with the folder it stands for
+     * @param  string  $shell
      */
     public function __construct(
         private string $project,
@@ -58,6 +60,7 @@ final readonly class FrontendLayout
     /**
      * Each domain that holds a script folder, by its name in kebab case, with that folder as a path from the project.
      *
+     * @param  string  $project
      * @return array<string, string>
      */
     public static function ownersOf(string $project): array
@@ -143,6 +146,8 @@ final readonly class FrontendLayout
     }
 
     /**
+     * @param  string  $file
+     * @param  string  $location
      * @param  list<string>  $importers
      * @return list<string>
      */
@@ -295,6 +300,7 @@ final readonly class FrontendLayout
     }
 
     /**
+     * @param  string  $path
      * @return bool
      */
     private static function isProductionSource(string $path): bool
@@ -353,6 +359,7 @@ final readonly class FrontendLayout
     }
 
     /**
+     * @param  string  $specifier
      * @return string|null
      */
     private function unaliased(string $specifier): string|null

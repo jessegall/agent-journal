@@ -27,6 +27,7 @@ final readonly class IntegrationsApi implements DomainApi
     /**
      * The account with the id, if there is one.
      *
+     * @param  string  $id
      * @return Option<IntegrationAccount>
      */
     public function find(string $id): Option
@@ -45,6 +46,7 @@ final readonly class IntegrationsApi implements DomainApi
     /**
      * The account waiting for the one-time code, if the code is right and has not run out.
      *
+     * @param  string  $code
      * @return Option<IntegrationAccount>
      */
     public function findWaitingOnCode(string $code): Option

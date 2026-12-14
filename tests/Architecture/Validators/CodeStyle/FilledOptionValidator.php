@@ -168,6 +168,7 @@ final readonly class FilledOptionValidator extends CodeValidator
     /**
      * Each Option parameter of a constructor or static method of the file's classes, outside classes built from arrays.
      *
+     * @param  string  $path
      * @param  array<Node>  $statements
      * @return list<ParameterFact>
      */
@@ -241,6 +242,7 @@ final readonly class FilledOptionValidator extends CodeValidator
     /**
      * One call's fact: what fills each argument by its place, and each named one by its name.
      *
+     * @param  string  $target
      * @param  array<Arg>  $arguments
      * @return CallFact
      */

@@ -47,6 +47,7 @@ final class BuildableValueWriter extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function rewriteBuilds(CodebaseTree $tree): void

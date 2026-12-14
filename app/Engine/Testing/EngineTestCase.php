@@ -131,6 +131,7 @@ abstract class EngineTestCase extends TestCase
      *
      * @template TResult
      *
+     * @param  Actor|string  $actor
      * @param  Closure(): TResult  $work
      * @return TResult
      */

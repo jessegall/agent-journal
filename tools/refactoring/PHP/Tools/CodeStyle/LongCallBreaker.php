@@ -34,6 +34,7 @@ final class LongCallBreaker extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function breakLines(CodebaseTree $tree): void
@@ -44,6 +45,7 @@ final class LongCallBreaker extends RefactorTool
     }
 
     /**
+     * @param  TreeFile  $file
      * @return void
      */
     private function breakIn(TreeFile $file): void
@@ -94,6 +96,7 @@ final class LongCallBreaker extends RefactorTool
      * bracket; none when the line holds no such chain.
      *
      * @param  list<PhpToken>  $tokens
+     * @param  int  $lineNumber
      * @return list<int>
      */
     private static function chainArrowsOn(array $tokens, int $lineNumber): array
@@ -204,6 +207,7 @@ final class LongCallBreaker extends RefactorTool
      * The indentation of the line the token stands on.
      *
      * @param  list<PhpToken>  $tokens
+     * @param  int  $index
      * @return string
      */
     private static function indentOf(array $tokens, int $index): string
@@ -228,6 +232,7 @@ final class LongCallBreaker extends RefactorTool
     /**
      * The tokens of the source with the line each starts on.
      *
+     * @param  string  $source
      * @return list<PhpToken>
      */
     private static function tokensOf(string $source): array
@@ -257,6 +262,7 @@ final class LongCallBreaker extends RefactorTool
      * The index of the opening bracket on the line whose group is widest and closes on the same line, or null.
      *
      * @param  list<PhpToken>  $tokens
+     * @param  int  $lineNumber
      * @return int|null
      */
     private static function widestGroupOpening(array $tokens, int $lineNumber): int|null
@@ -323,6 +329,7 @@ final class LongCallBreaker extends RefactorTool
      * bracket after an operator or a control keyword only groups an expression.
      *
      * @param  list<PhpToken>  $tokens
+     * @param  int  $open
      * @return bool
      */
     private static function opensAList(array $tokens, int $open): bool
@@ -385,6 +392,7 @@ final class LongCallBreaker extends RefactorTool
      * The index of the bracket that closes the one opened at the index.
      *
      * @param  list<PhpToken>  $tokens
+     * @param  int  $open
      * @return int
      */
     private static function closingOf(array $tokens, int $open): int
@@ -412,6 +420,8 @@ final class LongCallBreaker extends RefactorTool
      * The indexes of the commas directly inside the bracket group, not inside a nested one.
      *
      * @param  list<PhpToken>  $tokens
+     * @param  int  $open
+     * @param  int  $close
      * @return list<int>
      */
     private static function topLevelCommas(array $tokens, int $open, int $close): array
@@ -442,6 +452,7 @@ final class LongCallBreaker extends RefactorTool
      * Whether the last token before the closing bracket is already a comma.
      *
      * @param  list<PhpToken>  $tokens
+     * @param  int  $close
      * @return bool
      */
     private static function isTrailingComma(array $tokens, int $close): bool

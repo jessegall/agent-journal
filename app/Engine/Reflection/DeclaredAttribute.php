@@ -25,6 +25,7 @@ final class DeclaredAttribute
      * @param  string  $name  the attribute's class name as the declaration wrote it
      * @param  Closure(): array<int|string, mixed>  $readArguments
      * @param  Closure(): object  $build
+     * @param  string  $declaration
      */
     public function __construct(
         private readonly string $name,

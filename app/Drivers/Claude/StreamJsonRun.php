@@ -57,6 +57,7 @@ final class StreamJsonRun extends JsonLinesRun
     /**
      * Reads the program's events until one of the given type comes, then stops.
      *
+     * @param  StreamJsonEventType  $type
      * @return iterable<StreamJsonEvent>
      */
     private function eventsUntil(StreamJsonEventType $type): iterable

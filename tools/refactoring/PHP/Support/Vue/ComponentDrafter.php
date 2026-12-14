@@ -120,6 +120,8 @@ final readonly class ComponentDrafter
     }
 
     /**
+     * @param  MarkupOccurrence  $occurrence
+     *
      * @throws MarkupLeft
      */
     private function assertMovable(MarkupOccurrence $occurrence): void
@@ -150,6 +152,7 @@ final readonly class ComponentDrafter
      * reaches the element by itself, except a component's own props.
      *
      * @param  list<VueElement>  $roots
+     * @param  ComponentDraft  $draft
      * @return ComponentDraft
      */
     private function withRoot(array $roots, ComponentDraft $draft): ComponentDraft
@@ -203,6 +206,7 @@ final readonly class ComponentDrafter
     /**
      * The attributes of an outer element that stay in its place.
      *
+     * @param  VueElement  $root
      * @param  list<string>  $shared  the classes the component has itself
      * @param  list<string>  $moved  the names of the attributes the component has itself
      * @return list<VueAttribute>
@@ -234,6 +238,7 @@ final readonly class ComponentDrafter
      * The draft with an element inside the piece; none when the places differ in it in a way no prop or event can say.
      *
      * @param  list<VueElement>  $elements
+     * @param  ComponentDraft  $draft
      * @return ComponentDraft|null
      */
     private function withInner(array $elements, ComponentDraft $draft): ComponentDraft|null
@@ -273,6 +278,7 @@ final readonly class ComponentDrafter
     /**
      * The names of the attributes of an element without its classes, sorted.
      *
+     * @param  VueElement  $element
      * @return list<string>
      */
     private static function attributeNames(VueElement $element): array
@@ -294,6 +300,7 @@ final readonly class ComponentDrafter
      * The draft with the classes of an inner element: those every place has are the component's, the others a prop.
      *
      * @param  list<VueElement>  $elements
+     * @param  ComponentDraft  $draft
      * @return ComponentDraft|null
      */
     private function withInnerClasses(array $elements, ComponentDraft $draft): ComponentDraft|null
@@ -339,7 +346,9 @@ final readonly class ComponentDrafter
     /**
      * The draft with one attribute of an inner element: kept when it is fixed and the same everywhere, else a prop or an event.
      *
+     * @param  VueAttribute  $attribute
      * @param  list<VueElement>  $elements
+     * @param  ComponentDraft  $draft
      * @return ComponentDraft|null
      */
     private function withInnerAttribute(VueAttribute $attribute, array $elements, ComponentDraft $draft): ComponentDraft|null
@@ -369,6 +378,7 @@ final readonly class ComponentDrafter
      * The event a component emits for a listener every place has; none for an event no browser sends, or one the inner
      * component sends itself.
      *
+     * @param  VueAttribute  $attribute
      * @param  list<VueElement>  $elements
      * @return ComponentValue|null
      */
@@ -401,6 +411,7 @@ final readonly class ComponentDrafter
      * The prop for an attribute that differs or that reads something of the place it stands in; none for one that marks or
      * styles its element.
      *
+     * @param  VueAttribute  $attribute
      * @param  list<VueElement>  $elements
      * @return ComponentValue|null
      */
@@ -445,6 +456,7 @@ final readonly class ComponentDrafter
      * beside it and cannot be shared either.
      *
      * @param  list<VueElement>  $elements
+     * @param  ComponentDraft  $draft
      * @return ComponentDraft|null
      */
     private function withContent(array $elements, ComponentDraft $draft): ComponentDraft|null
@@ -500,6 +512,7 @@ final readonly class ComponentDrafter
      *
      * @param  list<VueElement>  $elements
      * @param  list<list<VueElement|VueText>>  $contents
+     * @param  ComponentDraft  $draft
      * @return ComponentDraft
      */
     private function withUnequalContent(array $elements, array $contents, ComponentDraft $draft): ComponentDraft
@@ -542,6 +555,7 @@ final readonly class ComponentDrafter
      * The draft with the element or text every place has at the same position; none when it cannot be shared.
      *
      * @param  list<VueElement|VueText>  $nodes
+     * @param  ComponentDraft  $draft
      * @param  VueElement|VueText|null  $next  what follows it in the first place
      * @return ComponentDraft|null
      */
@@ -565,6 +579,7 @@ final readonly class ComponentDrafter
      * The draft with an inner element; one that holds only a text names the prop for it after what it is.
      *
      * @param  list<VueElement>  $elements
+     * @param  ComponentDraft  $draft
      * @param  VueElement|VueText|null  $next  what follows it in the first place
      * @return ComponentDraft|null
      */
@@ -610,6 +625,8 @@ final readonly class ComponentDrafter
      * none for words and values mixed.
      *
      * @param  list<VueText>  $texts
+     * @param  string  $name
+     * @param  ComponentDraft  $draft
      * @return ComponentDraft|null
      */
     private function withText(array $texts, string $name, ComponentDraft $draft): ComponentDraft|null
@@ -670,6 +687,9 @@ final readonly class ComponentDrafter
 
     /**
      * @param  list<list<VueElement|VueText>>  $contents
+     * @param  int  $start
+     * @param  int  $end
+     * @param  ComponentDraft  $draft
      * @return ComponentDraft
      */
     private function withSlotOver(array $contents, int $start, int $end, ComponentDraft $draft): ComponentDraft
@@ -712,6 +732,8 @@ final readonly class ComponentDrafter
     /**
      * Where the nodes stand, without the space around them.
      *
+     * @param  VueElement|VueText  $first
+     * @param  VueElement|VueText  $last
      * @return array{int, int}
      */
     private function rangeOf(VueElement|VueText $first, VueElement|VueText $last): array
@@ -729,6 +751,8 @@ final readonly class ComponentDrafter
      * Whether space stands between each two elements or texts in the element where it shows: beside a text, or between two elements on one
      * line.
      *
+     * @param  int  $position
+     * @param  VueElement  $element
      * @return list<bool>
      */
     private function spacesIn(int $position, VueElement $element): array
@@ -775,6 +799,8 @@ final readonly class ComponentDrafter
     }
 
     /**
+     * @param  VueElement  $element
+     * @param  ComponentDraft  $draft
      * @return ComponentDraft
      */
     private function withFixedContent(VueElement $element, ComponentDraft $draft): ComponentDraft
@@ -825,6 +851,7 @@ final readonly class ComponentDrafter
     }
 
     /**
+     * @param  VueAttribute  $attribute
      * @param  list<VueElement>  $elements
      * @return bool
      */
@@ -913,6 +940,7 @@ final readonly class ComponentDrafter
     }
 
     /**
+     * @param  string  $name
      * @return string
      */
     private static function camel(string $name): string

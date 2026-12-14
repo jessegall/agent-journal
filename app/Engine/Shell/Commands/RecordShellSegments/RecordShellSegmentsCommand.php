@@ -16,6 +16,10 @@ use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 final readonly class RecordShellSegmentsCommand extends Command
 {
     /**
+     * @param  string  $actorId
+     * @param  string  $toolCallId
+     * @param  string  $command
+     * @param  string  $line
      * @param  list<WrappedSegmentData>  $segments
      */
     public function __construct(

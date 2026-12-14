@@ -33,6 +33,7 @@ final class SegmentClassification extends JournalDto
     /**
      * A segment of a program a rule describes.
      *
+     * @param  string  $program
      * @param  list<Action>  $actions
      * @param  list<string>  $tools
      * @return self

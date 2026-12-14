@@ -23,6 +23,7 @@ final class ExternalId extends CustomValidationAttribute
     /**
      * The rules that check the id is text of the allowed length.
      *
+     * @param  ValidationPath  $path
      * @return list<string>
      */
     #[Override]

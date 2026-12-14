@@ -136,6 +136,7 @@ final readonly class EnumComparisonValidator extends CodeValidator
      * The cases the expression compares with === or !==, or looks up with in_array; the fetch of each case, which may be
      * of a class that is not an enum.
      *
+     * @param  Node  $expression
      * @return list<ClassConstFetch>
      */
     public static function comparedCasesOf(Node $expression): array
@@ -154,6 +155,7 @@ final readonly class EnumComparisonValidator extends CodeValidator
     /**
      * The cases an in_array call looks the value up in, when its list holds only case fetches; none for any other call.
      *
+     * @param  FuncCall  $call
      * @return list<ClassConstFetch>
      */
     public static function listedCasesOf(FuncCall $call): array
@@ -228,6 +230,9 @@ final readonly class EnumComparisonValidator extends CodeValidator
 
     /**
      * @param  'enum'|'comparison'  $type
+     * @param  string  $class
+     * @param  bool  $isFine
+     * @param  string  $location
      * @return Fact
      */
     private static function fact(string $type, string $class, bool $isFine, string $location): array

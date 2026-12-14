@@ -43,6 +43,7 @@ final class JournalReferenceRemover extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function removeReferences(CodebaseTree $tree): void

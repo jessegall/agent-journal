@@ -47,6 +47,7 @@ final readonly class RenameMembersStep implements RefactorStep
     /**
      * @param  list<list<string>>  $renames  the member kind word, the class or folder, the old name and the new name
      * @param  list<string>  $with  other classes whose member of the same name is renamed as well
+     * @param  string  $root
      */
     public function __construct(
         private array $renames,
@@ -126,6 +127,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * Makes the edits in the file's working tree: each names a variable or an identifier by the place it was parsed at,
      * or a stretch of a doc comment.
      *
+     * @param  TreeFile  $file
      * @param  list<array{int, int, string}>  $edits
      */
     private static function editTree(TreeFile $file, array $edits): void
@@ -171,6 +173,9 @@ final readonly class RenameMembersStep implements RefactorStep
      * Replaces the stretch of the doc comment that holds the positions.
      *
      * @param  list<Node>  $owners  the nodes that carry a doc comment
+     * @param  int  $start
+     * @param  int  $end
+     * @param  string  $text
      */
     private static function editDocument(array $owners, int $start, int $end, string $text): void
     {
@@ -229,6 +234,7 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
+     * @param  string  $path
      * @return bool
      */
     private static function isSearched(string $path): bool
@@ -239,6 +245,7 @@ final readonly class RenameMembersStep implements RefactorStep
     /**
      * Whether the code spells one of the names anywhere, the test that keeps a file's tree for the renames.
      *
+     * @param  string  $code
      * @param  list<string>  $names
      * @return bool
      */
@@ -360,6 +367,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * The files under a folder or equal to a file.
      *
      * @param  array<string, array{code: string, statements: list<Node>}>  $all
+     * @param  string  $path
      * @return array<string, array{code: string, statements: list<Node>}>
      */
     private static function under(array $all, string $path): array
@@ -380,6 +388,9 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
+     * @param  string  $path
+     * @param  int  $line
+     * @param  string  $parameter
      * @return RuntimeException
      */
     private static function parameterMissing(string $path, int $line, string $parameter): RuntimeException
@@ -393,6 +404,7 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
+     * @param  string  $class
      * @return RuntimeException
      */
     private static function undeclaredClass(string $class): RuntimeException
@@ -401,6 +413,9 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
+     * @param  string  $class
+     * @param  string  $what
+     * @param  string  $old
      * @return RuntimeException
      */
     private static function noMember(string $class, string $what, string $old): RuntimeException
@@ -409,6 +424,9 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
+     * @param  string  $type
+     * @param  string  $what
+     * @param  string  $new
      * @return RuntimeException
      */
     private static function nameTaken(string $type, string $what, string $new): RuntimeException
@@ -522,6 +540,9 @@ final readonly class RenameMembersStep implements RefactorStep
      * every type below one of those, by extends, implements or use. A base that does not declare it joins nothing.
      *
      * @param  array<string, array{related: list<string>, method: list<string>, property: list<string>, constant: list<string>}>  $index
+     * @param  string  $class
+     * @param  string  $what
+     * @param  string  $old
      * @return list<string>
      */
     private static function familyOf(array $index, string $class, string $what, string $old): array
@@ -555,6 +576,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * Every project type above the class: what it extends, implements or uses, and what those do, all the way up.
      *
      * @param  array<string, array{related: list<string>}>  $index
+     * @param  string  $class
      * @return list<string>
      */
     private static function ancestorsOf(array $index, string $class): array
@@ -582,6 +604,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * one of them can reach. Interfaces and traits play no part, as a static call always names its class.
      *
      * @param  array<string, array{parent: string|null}>  $index
+     * @param  string  $class
      * @return list<string>
      */
     private static function descendantsOf(array $index, string $class): array
@@ -604,6 +627,12 @@ final readonly class RenameMembersStep implements RefactorStep
      * calls and accesses whose receiver could not be resolved while another class shares the name, left for checking.
      *
      * @param  array<string, array{code: string, statements: list<Node>}>  $files
+     * @param  array  $named
+     * @param  array  $index
+     * @param  string  $what
+     * @param  string  $class
+     * @param  string  $old
+     * @param  string  $new
      * @param  list<string>  $with
      * @return array{edits: array<string, list<array{int, int, string}>>, unresolved: list<string>}
      */
@@ -681,6 +710,10 @@ final readonly class RenameMembersStep implements RefactorStep
     /**
      * Whether the node calls or reads the member by name on an instance: a method call, or a property access.
      *
+     * @param  Node  $node
+     * @param  string  $what
+     * @param  string  $old
+     *
      * @phpstan-assert-if-true Node\Expr\MethodCall|Node\Expr\NullsafeMethodCall|Node\Expr\PropertyFetch|Node\Expr\NullsafePropertyFetch $node
      *
      * @return bool
@@ -700,6 +733,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * Where a receiver lies when no other project class declares the name: elsewhere when it resolves outside the family,
      * else in it.
      *
+     * @param  string|null  $type
      * @param  array<string, true>  $family
      * @return string
      */
@@ -715,6 +749,7 @@ final readonly class RenameMembersStep implements RefactorStep
     /**
      * Where a resolved receiver type lies: in the renamed family, elsewhere, or unknown when it could not be resolved.
      *
+     * @param  string|null  $type
      * @param  array<string, true>  $family
      * @return string
      */
@@ -732,6 +767,8 @@ final readonly class RenameMembersStep implements RefactorStep
      * a local given its value once, a new, a container make of a class constant, or a call whose method declares its
      * return type. Null when the code does not say.
      *
+     * @param  Node\Expr  $receiver
+     * @param  array  $index
      * @param  array<string, array{related: list<string>, propertyTypes: array<string, string|null>,
      *     returns: array<string, string|null>}>  $index
      * @return string|null
@@ -785,7 +822,10 @@ final readonly class RenameMembersStep implements RefactorStep
     /**
      * The type a member of the class or one of its ancestors declares: a property's or a method's return type.
      *
+     * @param  string|null  $class
+     * @param  Node  $name
      * @param  'propertyTypes'|'returns'  $type
+     * @param  array  $index
      * @param  array<string, array{related: list<string>, propertyTypes: array<string, string|null>,
      *     returns: array<string, string|null>}>  $index
      * @return string|null
@@ -823,6 +863,9 @@ final readonly class RenameMembersStep implements RefactorStep
      * The type of a local or parameter: its declared parameter type in the nearest function that has it, or the type of
      * the one value it is given there; null when it is given none or several.
      *
+     * @param  Node  $at
+     * @param  string  $name
+     * @param  array  $index
      * @param  array<string, array{related: list<string>, propertyTypes: array<string, string|null>,
      *     returns: array<string, string|null>}>  $index
      * @return string|null
@@ -859,6 +902,8 @@ final readonly class RenameMembersStep implements RefactorStep
      * The type a local's one assignment gives it; unknown when that assignment is already being read, as a local given
      * a value made from itself ($permissions = $permissions->with(...)) would be read without end.
      *
+     * @param  Node\Expr\Assign  $assignment
+     * @param  array  $index
      * @param  array<string, array{related: list<string>, propertyTypes: array<string, string|null>,
      *     returns: array<string, string|null>}>  $index
      * @return string|null
@@ -913,6 +958,7 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
+     * @param  Node\Name|Node\Identifier  $type
      * @return string|null
      */
     private static function classTypeName(Node\Name|Node\Identifier $type): string|null
@@ -930,6 +976,7 @@ final readonly class RenameMembersStep implements RefactorStep
     /**
      * Whether the node stands inside a class of the family.
      *
+     * @param  Node  $node
      * @param  array<string, true>  $family
      * @return bool
      */
@@ -941,6 +988,7 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
+     * @param  Node  $node
      * @return string|null
      */
     private static function enclosingClass(Node $node): string|null
@@ -953,6 +1001,7 @@ final readonly class RenameMembersStep implements RefactorStep
      *
      * @template T of Node
      *
+     * @param  Node  $node
      * @param  class-string<T>  $type
      * @return T|null
      */
@@ -971,8 +1020,13 @@ final readonly class RenameMembersStep implements RefactorStep
      * The places one node names the member: its declaration in the family, an instance call or access by name, a static
      * call, access or constant of the family, and a named argument passed to a family constructor.
      *
+     * @param  Node  $node
+     * @param  string  $what
+     * @param  string  $old
+     * @param  string  $new
      * @param  array<string, true>  $family
      * @param  Closure(Node\Expr): string  $receiverOf
+     * @param  bool  $isStatic
      * @return list<array{int, int, string}>
      */
     private static function memberSites(
@@ -1044,6 +1098,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * Whether a static call reaches the class or one of its descendants: by the class it names, or by self, static or
      * parent inside one of them.
      *
+     * @param  Node\Expr\StaticCall  $call
      * @param  array<string, true>  $family
      * @return bool
      */
@@ -1063,6 +1118,9 @@ final readonly class RenameMembersStep implements RefactorStep
     /**
      * The named arguments of a constructor call that pass the old property name.
      *
+     * @param  Node\Expr\New_  $node
+     * @param  string  $old
+     * @param  string  $new
      * @return list<array{int, int, string}>
      */
     private static function namedArgumentSites(Node\Expr\New_ $node, string $old, string $new): array
@@ -1095,6 +1153,8 @@ final readonly class RenameMembersStep implements RefactorStep
      * docblock line follow the property.
      *
      * @param  list<Node>  $statements
+     * @param  string  $old
+     * @param  string  $new
      * @param  array<string, true>  $family
      * @return list<array{int, int, string}>
      */
@@ -1135,6 +1195,9 @@ final readonly class RenameMembersStep implements RefactorStep
      * The edits renaming a variable and its closure uses and @param lines.
      *
      * @param  array<string, array{code: string, statements: list<Node>}>  $files
+     * @param  string  $old
+     * @param  string  $new
+     * @param  int  $line
      * @return array<string, list<array{int, int, string}>>
      */
     private static function variableEdits(array $files, string $old, string $new, int $line): array
@@ -1174,6 +1237,9 @@ final readonly class RenameMembersStep implements RefactorStep
      * property is renamed as a property, never here.
      *
      * @param  list<Node>  $statements
+     * @param  string  $path
+     * @param  int  $line
+     * @param  string  $parameter
      * @return list<Node>
      */
     private static function parameterScope(array $statements, string $path, int $line, string $parameter): array
@@ -1205,6 +1271,9 @@ final readonly class RenameMembersStep implements RefactorStep
     /**
      * The $old mentions of a doc comment, such as its @param line.
      *
+     * @param  Doc|null  $documentation
+     * @param  string  $old
+     * @param  string  $new
      * @return list<array{int, int, string}>
      */
     private static function documentSites(Doc|null $documentation, string $old, string $new): array
@@ -1238,6 +1307,7 @@ final readonly class RenameMembersStep implements RefactorStep
      * is left out.
      *
      * @param  array<string, list<Node>>  $named  the nodes carrying the old name, by file
+     * @param  string  $old
      * @return list<string>
      */
     private static function stringsSpelling(array $named, string $old): array
@@ -1259,6 +1329,10 @@ final readonly class RenameMembersStep implements RefactorStep
      * The named arguments that pass the function's parameter by its old name, at every call that names the function: a
      * call of a method by its name, a call of the function, or a new of the class for its constructor.
      *
+     * @param  array  $nodesByFile
+     * @param  Node\FunctionLike  $function
+     * @param  string  $old
+     * @param  string  $new
      * @return array<string, list<array{int, int, string}>>
      */
     private static function namedArgumentEdits(array $nodesByFile, Node\FunctionLike $function, string $old, string $new): array
@@ -1323,6 +1397,7 @@ final readonly class RenameMembersStep implements RefactorStep
     }
 
     /**
+     * @param  Node  $node
      * @return list<string>
      */
     private static function namesCarriedBy(Node $node): array

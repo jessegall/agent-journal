@@ -155,6 +155,7 @@ final class PageDeclarationIndex
     }
 
     /**
+     * @param  string  $class
      * @return string|null
      */
     public function fileOf(string $class): string|null
@@ -197,6 +198,7 @@ final class PageDeclarationIndex
      * The roots of that name the pages can hold, with those every page shares; every page class when none of them
      * names one of the pages.
      *
+     * @param  string  $name
      * @param  list<string>  $pages
      * @return list<PageRoot>
      */
@@ -208,6 +210,7 @@ final class PageDeclarationIndex
     /**
      * The roots beside this one on the same pages that their own resolver builds.
      *
+     * @param  PageRoot  $root
      * @param  list<string>  $pages
      * @return list<PageRoot>
      */
@@ -308,6 +311,7 @@ final class PageDeclarationIndex
     /**
      * The class and the classes it extends, nearest first.
      *
+     * @param  string  $class
      * @return list<string>
      */
     private function lineOf(string $class): array
@@ -326,6 +330,7 @@ final class PageDeclarationIndex
     }
 
     /**
+     * @param  string  $file
      * @return void
      */
     private function read(string $file): void
@@ -371,6 +376,7 @@ final class PageDeclarationIndex
     }
 
     /**
+     * @param  string  $code
      * @return bool
      */
     private static function isPageSource(string $code): bool
@@ -385,6 +391,8 @@ final class PageDeclarationIndex
     }
 
     /**
+     * @param  Class_|Trait_  $class
+     * @param  string  $file
      * @return void
      */
     private function readClass(Class_|Trait_ $class, string $file): void
@@ -454,6 +462,7 @@ final class PageDeclarationIndex
     }
 
     /**
+     * @param  Class_  $class
      * @return ClassMethod|null
      */
     private static function sharedMethodOf(Class_ $class): ClassMethod|null
@@ -473,6 +482,8 @@ final class PageDeclarationIndex
      * A method with every method of its class it calls on $this, directly or further down, such as props() spreading
      * the arrays of a few private methods.
      *
+     * @param  Class_  $class
+     * @param  ClassMethod  $method
      * @return list<ClassMethod>
      */
     private static function reachedMethods(Class_ $class, ClassMethod $method): array
@@ -514,6 +525,8 @@ final class PageDeclarationIndex
     }
 
     /**
+     * @param  ArrayItem  $item
+     * @param  Class_  $class
      * @return string|null
      */
     private static function keyOf(ArrayItem $item, Class_ $class): string|null
@@ -524,6 +537,7 @@ final class PageDeclarationIndex
     /**
      * The text a string or a class constant holds, such as a prop key or a key family's prefix.
      *
+     * @param  Node|null  $value
      * @param  list<Node>  $statements
      * @return string|null
      */
@@ -541,6 +555,7 @@ final class PageDeclarationIndex
     /**
      * The constructor parameters that hold a page resolver, by name.
      *
+     * @param  Class_|Trait_  $class
      * @return array<string, class-string>
      */
     private static function resolverParametersOf(Class_|Trait_ $class): array
@@ -561,6 +576,7 @@ final class PageDeclarationIndex
     /**
      * The page resolver a prop's value is built by: a resolver the class holds, or one it names.
      *
+     * @param  Node  $value
      * @param  array<string, class-string>  $resolvers
      * @return class-string|null
      */
@@ -603,6 +619,7 @@ final class PageDeclarationIndex
     }
 
     /**
+     * @param  Param  $parameter
      * @return string|null
      */
     private static function nameOf(Param $parameter): string|null
@@ -611,6 +628,7 @@ final class PageDeclarationIndex
     }
 
     /**
+     * @param  Property|Param  $declaration
      * @return bool
      */
     private static function isHidden(Property|Param $declaration): bool
@@ -646,6 +664,10 @@ final class PageDeclarationIndex
     }
 
     /**
+     * @param  string  $name
+     * @param  Property|Param  $declaration
+     * @param  Class_|Trait_  $class
+     * @param  string  $file
      * @return PageRoot
      */
     private static function rootOf(
@@ -668,6 +690,8 @@ final class PageDeclarationIndex
      * The resolver its DataResolver attribute names, or for a computed prop the one its hook or the method the hook
      * calls names.
      *
+     * @param  Property|Param  $declaration
+     * @param  Class_|Trait_  $class
      * @return class-string|null
      */
     private static function resolverOf(Property|Param $declaration, Class_|Trait_ $class): string|null
@@ -773,6 +797,7 @@ final class PageDeclarationIndex
     /**
      * The component paths a method names through relativeComponent('...'), such as a show layout's slot.
      *
+     * @param  ClassMethod  $method
      * @return list<string>
      */
     private static function relativeComponents(ClassMethod $method): array

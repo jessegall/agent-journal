@@ -17,6 +17,7 @@ final readonly class VueFileRewriter
      * The file's code with each piece of markup replaced by a component's tag, the components imported, and the imports only the
      * replaced markup used gone.
      *
+     * @param  VueFile  $file
      * @param  list<SourceEdit>  $edits
      * @param  list<string>  $components  the paths of the components it now uses
      * @param  list<string>  $candidates  the names the replaced markup used

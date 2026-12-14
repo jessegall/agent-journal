@@ -36,6 +36,7 @@ final class CollectionValuesListExtension implements DynamicMethodReturnTypeExte
     /**
      * Whether the method is all().
      *
+     * @param  MethodReflection  $methodReflection
      * @return bool
      */
     #[Override]
@@ -47,6 +48,9 @@ final class CollectionValuesListExtension implements DynamicMethodReturnTypeExte
     /**
      * A list of the collection's values when all() is called right after values(); otherwise the declared type.
      *
+     * @param  MethodReflection  $methodReflection
+     * @param  MethodCall  $methodCall
+     * @param  Scope  $scope
      * @return Type|null
      */
     #[Override]

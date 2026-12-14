@@ -26,6 +26,7 @@ final class SetupGithubData extends JournalData
     /**
      * The setup's GitHub account; none before the setup made one.
      *
+     * @param  Session  $session
      * @return Option<self>
      */
     public static function fromSession(Session $session): Option

@@ -57,6 +57,7 @@ final readonly class ScriptRenamer
     }
 
     /**
+     * @param  VueText  $text
      * @return list<SourceEdit>
      */
     private function editsIn(VueText $text): array
@@ -67,6 +68,8 @@ final readonly class ScriptRenamer
     }
 
     /**
+     * @param  string  $code
+     * @param  int  $start
      * @return SourceEdit
      */
     private function edit(string $code, int $start): SourceEdit

@@ -157,6 +157,8 @@ final class RelationApi extends CodeGenerator
     /**
      * Puts the parent's create method call in the child's create call's place.
      *
+     * @param  TreeFile  $file
+     * @param  StaticCall  $call
      * @param  array<string, array{string, string}>  $creates
      */
     private function createThroughParent(TreeFile $file, StaticCall $call, array $creates): void
@@ -178,6 +180,7 @@ final class RelationApi extends CodeGenerator
     /**
      * The call's arguments that are values, leaving out the placeholders of a callable.
      *
+     * @param  StaticCall  $call
      * @return list<Arg>
      */
     private static function argumentsOf(StaticCall $call): array

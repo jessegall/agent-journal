@@ -27,6 +27,7 @@ final class PageComponentData extends JournalData
      * to, or core.
      *
      * @param  class-string  $page
+     * @param  string  $path
      * @return self
      */
     public static function ofPage(string $page, string $path): self

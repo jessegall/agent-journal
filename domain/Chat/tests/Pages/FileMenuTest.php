@@ -81,6 +81,8 @@ final class FileMenuTest extends EngineTestCase
     /**
      * The menu of the file, as the actor opens it.
      *
+     * @param  string  $uploadId
+     * @param  Actor  $actor
      * @return Option<MenuData>
      */
     private function open(string $uploadId, Actor $actor): Option

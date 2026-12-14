@@ -12,6 +12,7 @@ final readonly class FolderRemover
     /**
      * The text without the folders, the longest first: a path inside one loses it, and the folder itself becomes a dot.
      *
+     * @param  string  $text
      * @param  iterable<string>  $folders  the folders, such as a list or an option of one
      * @return string
      */

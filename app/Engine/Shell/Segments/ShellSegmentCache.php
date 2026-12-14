@@ -33,6 +33,8 @@ final readonly class ShellSegmentCache
     /**
      * Keeps the segments of an actor's shell tool call, none of them started yet.
      *
+     * @param  string  $actorId
+     * @param  string  $toolCallId
      * @param  list<WrappedSegmentData>  $segments
      */
     public function register(string $actorId, string $toolCallId, array $segments): void
@@ -84,6 +86,8 @@ final readonly class ShellSegmentCache
      * The newest of an actor's recent segments that reads as the command, or starts with it, such as the command with
      * its redirections, and may still be waited for; none when no such segment runs.
      *
+     * @param  string  $actorId
+     * @param  string  $command
      * @return Option<ShellSegmentTime>
      */
     public function awaitableSegmentOf(string $actorId, string $command): Option
@@ -113,6 +117,7 @@ final readonly class ShellSegmentCache
      * waited for; none when none does.
      *
      * @param  array<ShellSegmentTime>  $times
+     * @param  string  $text
      * @return Option<ShellSegmentTime>
      */
     private static function newestAwaitable(array $times, string $text): Option
@@ -141,6 +146,8 @@ final readonly class ShellSegmentCache
     /**
      * The line an actor's requested command was rewritten to, or none when it was not rewritten.
      *
+     * @param  string  $actorId
+     * @param  string  $command
      * @return Option<string>
      */
     public function lineOf(string $actorId, string $command): Option
@@ -153,6 +160,7 @@ final readonly class ShellSegmentCache
     /**
      * The actor whose tool call holds the segment, or none when the segment is not kept.
      *
+     * @param  string  $segmentId
      * @return Option<string>
      */
     public function actorOf(string $segmentId): Option
@@ -181,6 +189,7 @@ final readonly class ShellSegmentCache
     /**
      * The segments of a tool call in the order of its line, with their times; none when it has none.
      *
+     * @param  string  $toolCallId
      * @return list<ShellSegmentTime>
      */
     public function segmentsOf(string $toolCallId): array
@@ -196,6 +205,7 @@ final readonly class ShellSegmentCache
     /**
      * Writes values into a kept segment's record; a segment no longer kept stays unknown.
      *
+     * @param  string  $segmentId
      * @param  array<string, float|int|string>  $values
      */
     private function change(string $segmentId, array $values): void
@@ -213,6 +223,7 @@ final readonly class ShellSegmentCache
     /**
      * One kept segment with its times, or none when it is no longer kept.
      *
+     * @param  string  $segmentId
      * @return Option<ShellSegmentTime>
      */
     public function segment(string $segmentId): Option

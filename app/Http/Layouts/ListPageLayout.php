@@ -325,6 +325,7 @@ abstract class ListPageLayout extends PageObject
      * A component of the page's own owner, by its path from the owner's resources/js folder: the domain the page
      * belongs to, or core.
      *
+     * @param  string  $path
      * @return Option<PageComponentData>
      */
     final protected static function relativeComponent(string $path): Option

@@ -80,6 +80,8 @@ final class DriverRunHookLogTest extends EngineTestCase
     /**
      * Records a hook call of the run.
      *
+     * @param  string  $runId
+     * @param  string  $event
      * @param  array<string, mixed>  $payload
      */
     private function record(string $runId, string $event, array $payload): void

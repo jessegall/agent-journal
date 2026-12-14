@@ -149,6 +149,7 @@ final readonly class RawReflectionScan extends CodeValidator
 
     /**
      * @param  list<string>  $wrapperFiles  the files allowed to use native reflection, relative to the project root
+     * @param  string  $root
      */
     public function __construct(private array $wrapperFiles = self::WRAPPER_FILES, private string $root = '')
     {
@@ -201,6 +202,7 @@ final readonly class RawReflectionScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return list<array{line: int, message: string}>
      */
     private function findingsOf(Node $node): array
@@ -240,6 +242,7 @@ final readonly class RawReflectionScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\FuncCall  $node
      * @return list<array{line: int, message: string}>
      */
     private function functionFindings(Expr\FuncCall $node): array
@@ -256,6 +259,7 @@ final readonly class RawReflectionScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\Instanceof_  $node
      * @return list<array{line: int, message: string}>
      */
     private function instanceofFindings(Expr\Instanceof_ $node): array
@@ -275,6 +279,7 @@ final readonly class RawReflectionScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\MethodCall|Expr\NullsafeMethodCall  $node
      * @return list<array{line: int, message: string}>
      */
     private function methodFindings(Expr\MethodCall|Expr\NullsafeMethodCall $node): array
@@ -340,6 +345,7 @@ final readonly class RawReflectionScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @param  array<Identifier|Name|ComplexType|null>  $types
      * @return list<array{line: int, message: string}>
      */
@@ -360,6 +366,8 @@ final readonly class RawReflectionScan extends CodeValidator
     }
 
     /**
+     * @param  Identifier|Name|ComplexType|null  $type
+     * @param  Node  $node
      * @return list<array{line: int, message: string}>
      */
     private static function typeFindings(Identifier|Name|ComplexType|null $type, Node $node): array
@@ -385,6 +393,9 @@ final readonly class RawReflectionScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
+     * @param  string  $message
+     * @param  string  $hint
      * @return array{line: int, message: string}
      */
     private static function finding(Node $node, string $message, string $hint): array
@@ -520,6 +531,8 @@ Use a private native handle and a public answer that names no native reflector.'
             }
 
             /**
+             * @param  RawReflectionScan  $scan
+             * @param  string  $fixture
              * @return list<int>
              */
             private function findings(RawReflectionScan $scan, string $fixture): array

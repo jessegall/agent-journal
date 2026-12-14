@@ -19,6 +19,7 @@ final class ModelFileList
     private static string|null $digest = null;
 
     /**
+     * @param  string  $projectRoot
      * @return list<string>
      */
     public static function folders(string $projectRoot): array

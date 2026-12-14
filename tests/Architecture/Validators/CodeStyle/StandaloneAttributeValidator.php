@@ -75,6 +75,7 @@ final readonly class StandaloneAttributeValidator extends CodeValidator
      * line, with the indentation of the attribute's own line.
      *
      * @param  array<Node>  $statements
+     * @param  string  $code
      * @return list<SharedLine>
      */
     public static function sharedLinesIn(array $statements, string $code): array

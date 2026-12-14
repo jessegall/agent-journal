@@ -15,8 +15,10 @@ use PhpOption\Option;
 final class CreateDriverRunHookCall extends JournalDto
 {
     /**
+     * @param  string  $event
      * @param  array<string, mixed>  $payload
      * @param  Option<string>  $toolName
+     * @param  ToolType  $toolType
      * @param  Option<string>  $detail  the few words of the tool's input that say what the call does
      */
     public function __construct(

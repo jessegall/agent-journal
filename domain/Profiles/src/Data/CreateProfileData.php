@@ -19,6 +19,13 @@ use Spatie\LaravelData\Optional;
 final class CreateProfileData extends JournalData
 {
     /**
+     * @param  string  $name
+     * @param  string  $program
+     * @param  string  $model
+     * @param  string  $brief
+     * @param  string|Optional  $effort
+     * @param  bool  $isMainAgent
+     * @param  ProfileAccessData|Optional  $access
      * @param  list<ProfileRequirementData>|Optional  $requirements
      */
     public function __construct(

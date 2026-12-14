@@ -245,6 +245,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
     /**
      * The words the backup script printed for the folder.
      *
+     * @param  string  $folder
      * @return list<string>
      */
     private function scriptPrints(string $folder): array
@@ -275,6 +276,7 @@ final class BackUpProjectStorageTest extends EngineTestCase
     /**
      * The project with a backup started, its job held back.
      *
+     * @param  Project  $project
      * @return array{0: Project, 1: ProjectBackup}
      */
     private function startedBackupOf(Project $project): array

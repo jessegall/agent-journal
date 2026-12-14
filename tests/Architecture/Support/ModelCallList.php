@@ -54,6 +54,7 @@ final class ModelCallList
     ];
 
     /**
+     * @param  StaticCall  $call
      * @return class-string<Model>|null
      */
     public static function modelOf(StaticCall $call): string|null
@@ -68,6 +69,8 @@ final class ModelCallList
     }
 
     /**
+     * @param  Node  $node
+     * @param  Name  $name
      * @return string|null
      */
     public static function classOf(Node $node, Name $name): string|null
@@ -92,6 +95,7 @@ final class ModelCallList
     }
 
     /**
+     * @param  StaticCall  $call
      * @return bool
      */
     public static function isConstructor(StaticCall $call): bool
@@ -112,6 +116,7 @@ final class ModelCallList
     }
 
     /**
+     * @param  StaticCall  $call
      * @return bool
      */
     public static function isNamedConstructor(StaticCall $call): bool
@@ -133,6 +138,7 @@ final class ModelCallList
     }
 
     /**
+     * @param  StaticCall  $call
      * @return bool
      */
     public static function isRead(StaticCall $call): bool
@@ -145,6 +151,7 @@ final class ModelCallList
 
     /**
      * @param  class-string  $class
+     * @param  string  $method
      * @return bool
      */
     private static function returnsInstance(string $class, string $method): bool
@@ -167,6 +174,7 @@ final class ModelCallList
     }
 
     /**
+     * @param  string  $name
      * @param  list<string>  $prefixes
      * @return bool
      */

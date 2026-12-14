@@ -131,6 +131,7 @@ final readonly class MenuActionParityValidator extends CodeValidator
     /**
      * The concrete menu actions the file declares.
      *
+     * @param  ParsedFile  $file
      * @return list<Fact>
      */
     private function actionsOf(ParsedFile $file): array
@@ -187,6 +188,7 @@ final readonly class MenuActionParityValidator extends CodeValidator
     /**
      * The executors of the table the file holds.
      *
+     * @param  ParsedFile  $file
      * @return list<Fact>
      */
     private static function executorsOf(ParsedFile $file): array

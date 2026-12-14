@@ -31,6 +31,8 @@ final class TestMoveRefused extends RuntimeException
     }
 
     /**
+     * @param  string  $validator
+     * @param  string  $method
      * @return self
      */
     public static function alreadyHolds(string $validator, string $method): self
@@ -39,6 +41,7 @@ final class TestMoveRefused extends RuntimeException
     }
 
     /**
+     * @param  string  $base
      * @return self
      */
     public static function wrongBase(string $base): self
@@ -47,6 +50,7 @@ final class TestMoveRefused extends RuntimeException
     }
 
     /**
+     * @param  string  $member
      * @return self
      */
     public static function needsTestCase(string $member): self
@@ -55,6 +59,7 @@ final class TestMoveRefused extends RuntimeException
     }
 
     /**
+     * @param  int  $line
      * @return self
      */
     public static function multiLineString(int $line): self
@@ -63,6 +68,8 @@ final class TestMoveRefused extends RuntimeException
     }
 
     /**
+     * @param  string  $short
+     * @param  string  $class
      * @return self
      */
     public static function importClash(string $short, string $class): self

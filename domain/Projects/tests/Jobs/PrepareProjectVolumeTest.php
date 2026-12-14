@@ -102,6 +102,7 @@ final class PrepareProjectVolumeTest extends EngineTestCase
     }
 
     /**
+     * @param  Project  $project
      * @return void
      */
     private function runJob(Project $project): void

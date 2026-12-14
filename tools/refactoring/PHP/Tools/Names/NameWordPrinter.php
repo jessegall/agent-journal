@@ -85,6 +85,7 @@ final class NameWordPrinter extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  DeclaredName  $declared
      * @return bool
      */
     private function isOfType(DeclaredName $declared): bool
@@ -95,6 +96,7 @@ final class NameWordPrinter extends RefactorTool implements ArgumentReceiver
     /**
      * Every word the identifiers of a commit's code held, from git's own copy of that commit.
      *
+     * @param  string  $commit
      * @param  list<string>  $paths
      * @return array<string, true>
      */

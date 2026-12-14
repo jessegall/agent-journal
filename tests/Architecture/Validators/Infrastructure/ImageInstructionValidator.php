@@ -161,6 +161,7 @@ final readonly class ImageInstructionValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $source
      * @return bool
      */
     private static function isPhpSettingsFile(string $source): bool
@@ -236,6 +237,7 @@ final readonly class ImageInstructionValidator extends CodeValidator
             /**
              * The locations the validator found under one rule.
              *
+             * @param  string  $rule
              * @return list<string>
              */
             private function faultPlacesOf(string $rule): array

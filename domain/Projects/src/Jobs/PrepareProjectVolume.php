@@ -36,6 +36,8 @@ final class PrepareProjectVolume extends StorageJob
     /**
      * Asks Docker for the volume; a retry gets the one made before.
      *
+     * @param  Project  $project
+     * @param  StorageOperation  $operation
      * @return Option<VolumeInspectionData>
      */
     private function makeVolume(Project $project, StorageOperation $operation): Option
@@ -50,6 +52,8 @@ final class PrepareProjectVolume extends StorageJob
     /**
      * Reads the volume back and gives its facts, once its name and labels are the ones it was made with.
      *
+     * @param  Project  $project
+     * @param  StorageOperation  $operation
      * @return Option<VolumeInspectionData>
      */
     private function verifyVolume(Project $project, StorageOperation $operation): Option

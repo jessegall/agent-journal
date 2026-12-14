@@ -177,6 +177,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function hoist(CodebaseTree $tree): void
@@ -247,6 +248,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     /**
      * Whether another inline argument that stays holds this one: it waits with it.
      *
+     * @param  Arg  $argument
      * @param  array<int, true>  $pending
      * @return bool
      */
@@ -264,7 +266,9 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     /**
      * Names the argument left in place on the error output, with why.
      *
+     * @param  TreeFile  $file
      * @param  array{argument: Arg, call: CallLike, fault: string}  $each
+     * @param  string|null  $reason
      */
     private function say(TreeFile $file, array $each, string|null $reason = null): void
     {
@@ -279,6 +283,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     /**
      * The names chosen by hand for the file, by line.
      *
+     * @param  TreeFile  $file
      * @return array<int, string>
      */
     private function selectedFor(TreeFile $file): array
@@ -330,6 +335,8 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
      * arguments that must move with it: an argument after another that may act moves once that one moves first, but an
      * argument that sits where it may never run, or after a receiver that may act, stays.
      *
+     * @param  Arg  $argument
+     * @param  Stmt  $statement
      * @return array{string|null, list<Arg>}
      */
     private static function unsafeReason(Arg $argument, Stmt $statement): array
@@ -400,6 +407,8 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     /**
      * The parts of the node that run before its child does.
      *
+     * @param  Node  $node
+     * @param  Node  $child
      * @return list<Node>
      */
     private static function evaluatedBefore(Node $node, Node $child): array
@@ -455,6 +464,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isPure(Node $node): bool
@@ -480,6 +490,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
      * A name for each argument in order, none taken twice, or null when one of them has no good name.
      *
      * @param  list<Arg>  $arguments
+     * @param  FunctionLike  $function
      * @param  array<int, array<string, true>>  $taken
      * @param  array<int, string>  $selected  a name chosen by hand for the argument on each line
      * @return list<string>|null
@@ -508,6 +519,9 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
      * The variable name for the argument: the parameter it fills when that name says something, else the method it calls,
      * or the class a factory makes; null when none says what the value is or the name is taken in the function.
      *
+     * @param  Arg  $argument
+     * @param  CallLike  $call
+     * @param  FunctionLike  $function
      * @param  array<int, array<string, true>>  $taken
      * @return string|null
      */
@@ -537,6 +551,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  FunctionLike  $function
      * @return array<string, true>
      */
     private static function variablesOf(FunctionLike $function): array
@@ -553,6 +568,8 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  Arg  $argument
+     * @param  CallLike  $call
      * @return string|null
      */
     private static function parameterNameOf(Arg $argument, CallLike $call): string|null
@@ -578,6 +595,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CallLike  $call
      * @return list<ReflectionParameter>|null
      */
     private static function parametersOf(CallLike $call): array|null
@@ -596,6 +614,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  string  $class
      * @return list<ReflectionParameter>|null
      */
     private static function constructorOf(string $class): array|null
@@ -604,6 +623,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  Node\Name  $name
      * @return ReflectionFunction|null
      */
     private static function functionOfName(Node\Name $name): ReflectionFunction|null
@@ -643,6 +663,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  Node  $node
      * @return string
      */
     private static function enclosingClassOf(Node $node): string
@@ -691,6 +712,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  Expr  $value
      * @return bool
      */
     private static function isCurrent(Expr $value): bool
@@ -835,6 +857,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  Node  $node
      * @return Stmt|null
      */
     private static function statementOf(Node $node): Stmt|null
@@ -851,6 +874,7 @@ final class ArgumentHoister extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  Node  $node
      * @return FunctionLike|null
      */
     private static function functionOf(Node $node): FunctionLike|null

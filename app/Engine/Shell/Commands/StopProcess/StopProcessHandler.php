@@ -26,6 +26,8 @@ final readonly class StopProcessHandler extends CommandHandler
     /**
      * Stops the process, keeps what it printed, and reports its end, as a stopped program reports none itself.
      *
+     * @param  StopProcessCommand  $command
+     * @param  Process  $process
      * @return Generator<int, RecordShellSegmentSignalCommand, mixed, Process>
      */
     public function handle(StopProcessCommand $command, Process $process): Generator

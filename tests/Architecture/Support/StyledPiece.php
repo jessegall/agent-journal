@@ -21,6 +21,7 @@ final readonly class StyledPiece
     ];
 
     /**
+     * @param  MarkupPiece  $piece
      * @param  list<PieceElement>  $elements
      * @param  list<list<string>>  $settings  what the classes of each element set
      */
@@ -31,6 +32,7 @@ final readonly class StyledPiece
     ) {}
 
     /**
+     * @param  MarkupPiece  $piece
      * @param  array<string, PieceElement>  $frames  the element each frame component draws, by its name
      * @return self
      */
@@ -157,6 +159,7 @@ final readonly class StyledPiece
     /**
      * The positions of the elements directly in the one at the position.
      *
+     * @param  int  $position
      * @return list<int>
      */
     private function childrenOf(int $position): array
@@ -175,6 +178,7 @@ final readonly class StyledPiece
     }
 
     /**
+     * @param  string  $tag
      * @return string
      */
     private static function typeOf(string $tag): string

@@ -34,6 +34,7 @@ final readonly class DocumentFormFactory
     /**
      * The fields of the edit form, filled with the document as it is.
      *
+     * @param  DocumentResource  $document
      * @return list<CreationFieldData>
      */
     private static function fieldsOf(DocumentResource $document): array

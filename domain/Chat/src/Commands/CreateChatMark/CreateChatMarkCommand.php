@@ -20,6 +20,8 @@ final readonly class CreateChatMarkCommand extends ChatCommand implements Authen
     use HasAuthenticatedActor;
 
     /**
+     * @param  string  $inboxId
+     * @param  CreateChatMarkData  $data
      * @param  Option<string>  $toolCallId  the tool call the mark shows; none for any other mark
      */
     public function __construct(

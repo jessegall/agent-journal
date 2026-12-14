@@ -44,6 +44,7 @@ final readonly class SettingsDataResolver implements PageResolver
      * One group as the page sends it, named for its part of the journal.
      *
      * @param  iterable<SettingData>  $settings
+     * @param  string  $group
      * @return SettingGroupData
      */
     private static function groupDataOf(iterable $settings, string $group): SettingGroupData

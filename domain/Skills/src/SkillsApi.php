@@ -28,6 +28,7 @@ final readonly class SkillsApi implements DomainApi
     /**
      * The skill with the id, if there is one.
      *
+     * @param  string  $id
      * @return Option<Skill>
      */
     public function find(string $id): Option

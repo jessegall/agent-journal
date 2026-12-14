@@ -18,6 +18,7 @@ final readonly class MarkupGroup
 
     /**
      * @param  non-empty-list<MarkupPiece>  $pieces
+     * @param  MarkupLikeness  $likeness
      */
     public function __construct(array $pieces, public MarkupLikeness $likeness)
     {

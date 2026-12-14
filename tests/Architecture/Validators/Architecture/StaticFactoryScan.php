@@ -118,6 +118,7 @@ final readonly class StaticFactoryScan extends CodeValidator
     /**
      * The static calls a function makes itself, leaving out those of a closure or function nested in it.
      *
+     * @param  FunctionLike  $function
      * @return list<Expr\StaticCall>
      */
     private static function selfStaticCalls(FunctionLike $function): array
@@ -273,6 +274,7 @@ final readonly class StaticFactoryScan extends CodeValidator
             }
 
             /**
+             * @param  string  $reason
              * @return list<string>
              */
             private function findings(string $reason): array

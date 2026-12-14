@@ -23,9 +23,18 @@ final class ListFrameData extends JournalData
     use ListFrameDataBuilder;
 
     /**
+     * @param  string  $title
+     * @param  PageActionSetData  $actions
      * @param  list<PageLinkData>  $views
+     * @param  string|null  $note
+     * @param  PageNoticeData  $empty
+     * @param  PageNoticeData|Optional  $start
+     * @param  PageComponentData|Optional  $itemComponent
+     * @param  PageComponentData|Optional  $slotComponent
      * @param  list<CreationFormData>  $forms
      * @param  list<PageDialogData>  $dialogs
+     * @param  bool  $isListHidden
+     * @param  MenuData|null  $menu
      */
     public function __construct(
         public readonly string $title,

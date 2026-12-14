@@ -77,6 +77,7 @@ final class RedundantScopeRemover extends RefactorTool
      * Each redundant scope of the tree by its name, with the builder method it repeats; a name another method also
      * has is left out.
      *
+     * @param  CodebaseTree  $tree
      * @return array<string, string>
      */
     private function redundantScopesOf(CodebaseTree $tree): array
@@ -103,6 +104,8 @@ final class RedundantScopeRemover extends RefactorTool
     /**
      * Calls the builder method in the scope call's place, folded into find() or findOrFail() when a read follows.
      *
+     * @param  TreeFile  $file
+     * @param  MethodCall  $call
      * @param  array<string, string>  $scopes
      */
     private function replaceCall(TreeFile $file, MethodCall $call, array $scopes): void
@@ -134,6 +137,8 @@ final class RedundantScopeRemover extends RefactorTool
     /**
      * Calls the builder method in a static scope call's place.
      *
+     * @param  TreeFile  $file
+     * @param  StaticCall  $call
      * @param  array<string, string>  $scopes
      */
     private function renameStaticCall(TreeFile $file, StaticCall $call, array $scopes): void
@@ -150,6 +155,7 @@ final class RedundantScopeRemover extends RefactorTool
     /**
      * Takes the redundant scopes out of the file's classes.
      *
+     * @param  TreeFile  $file
      * @param  array<string, string>  $scopes
      */
     private function removeScopes(TreeFile $file, array $scopes): void

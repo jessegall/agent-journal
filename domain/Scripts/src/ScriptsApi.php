@@ -27,6 +27,7 @@ final readonly class ScriptsApi implements DomainApi
     /**
      * The script with the id, or none.
      *
+     * @param  string  $id
      * @return Option<Script>
      */
     public function find(string $id): Option

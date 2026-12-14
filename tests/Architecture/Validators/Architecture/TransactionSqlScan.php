@@ -65,6 +65,7 @@ final readonly class TransactionSqlScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isText(Node $node): bool
@@ -73,6 +74,7 @@ final readonly class TransactionSqlScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $text
      * @return string
      */
     private static function textOf(Node $text): string

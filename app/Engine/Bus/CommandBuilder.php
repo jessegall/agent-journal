@@ -23,6 +23,7 @@ final readonly class CommandBuilder
      * The command with every constructor value; refused when one it needs was not sent.
      *
      * @param  class-string<Command>  $command
+     * @param  CommandInput  $input
      * @return Command
      *
      * @throws CommandValueMissing
@@ -71,6 +72,7 @@ final readonly class CommandBuilder
     /**
      * The parameters of a constructor.
      *
+     * @param  ReflectedMethod  $constructor
      * @return list<ReflectedParameter>
      */
     private static function parametersOf(ReflectedMethod $constructor): array

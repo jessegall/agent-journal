@@ -16,6 +16,7 @@ final readonly class DocumentationComment
     /**
      * The documentation comment, none when there is none.
      *
+     * @param  string|false  $comment
      * @return Option<string>
      */
     public static function of(string|false $comment): Option

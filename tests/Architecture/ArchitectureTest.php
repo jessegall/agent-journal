@@ -124,7 +124,9 @@ final class ArchitectureTest extends TestCase
     /**
      * The rule's tool leaves in the fixture what the case says it leaves, where the case says so.
      *
+     * @param  FixtureCase  $case
      * @param  class-string<CodeValidator<mixed>>  $validator
+     * @param  RefactorTool|null  $tool
      */
     private function assertToolFixes(FixtureCase $case, string $validator, RefactorTool|null $tool = null): void
     {

@@ -89,6 +89,7 @@ final readonly class ListItemScan extends CodeValidator
     }
 
     /**
+     * @param  Param|Property  $holder
      * @return string
      */
     private static function nameOf(Param|Property $holder): string
@@ -119,6 +120,7 @@ final readonly class ListItemScan extends CodeValidator
     }
 
     /**
+     * @param  Attribute  $attribute
      * @return string
      */
     private static function firstClassOf(Attribute $attribute): string

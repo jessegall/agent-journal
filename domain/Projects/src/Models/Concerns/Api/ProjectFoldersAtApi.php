@@ -19,6 +19,7 @@ trait ProjectFoldersAtApi
     /**
      * The records of foldersAt(), in its order.
      *
+     * @param  string  $location
      * @return Collection<int, ProjectStorage>
      */
     public function getFoldersAt(string $location): Collection
@@ -29,6 +30,7 @@ trait ProjectFoldersAtApi
     /**
      * The first record of foldersAt(); none when it holds none.
      *
+     * @param  string  $location
      * @return Option<ProjectStorage>
      */
     public function firstFoldersAt(string $location): Option
@@ -39,6 +41,7 @@ trait ProjectFoldersAtApi
     /**
      * The ids of the records of foldersAt(), in its order.
      *
+     * @param  string  $location
      * @return list<string>
      */
     public function foldersAtIds(string $location): array
@@ -49,6 +52,7 @@ trait ProjectFoldersAtApi
     /**
      * Whether foldersAt() holds any record.
      *
+     * @param  string  $location
      * @return bool
      */
     public function hasFoldersAt(string $location): bool
@@ -59,6 +63,7 @@ trait ProjectFoldersAtApi
     /**
      * How many records foldersAt() holds.
      *
+     * @param  string  $location
      * @return int
      */
     public function countFoldersAt(string $location): int

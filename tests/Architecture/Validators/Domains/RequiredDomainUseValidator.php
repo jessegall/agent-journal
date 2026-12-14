@@ -152,6 +152,7 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
      * The classes that need the domain, directly or through one that does, when all of them are extras; none when the domain cannot do
      * without it, or nothing uses it.
      *
+     * @param  string  $domain
      * @param  array<string, list<string>>  $uses  what each class of the requiring domain uses
      * @param  array<string, string>  $parents  the class each class extends
      * @return list<string>
@@ -185,6 +186,7 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $class
      * @return string
      */
     private static function domainOf(string $class): string

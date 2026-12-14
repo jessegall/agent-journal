@@ -61,7 +61,10 @@ final class StorageLock extends RootModel
     /**
      * The actor's lock on the folder, refused while another actor holds one of these.
      *
+     * @param  ProjectStorage  $storage
+     * @param  Actor  $actor
      * @param  array<int, self>  $heldLocks  the locks on the folder, a folder around it or one inside it
+     * @param  CreateStorageLockData  $data
      * @return self
      */
     public static function create(
@@ -121,6 +124,7 @@ final class StorageLock extends RootModel
      * Refuses the folder while another actor holds one of the locks, naming who writes there.
      *
      * @param  array<int, self>  $heldLocks
+     * @param  string  $actorId
      */
     public static function assertNotHeldByOthers(array $heldLocks, string $actorId): void
     {
@@ -150,6 +154,7 @@ final class StorageLock extends RootModel
     /**
      * The folders the path lies in, from the root down: /a and /a/b for /a/b/c.
      *
+     * @param  string  $location
      * @return list<string>
      */
     private static function foldersAround(string $location): array
@@ -170,6 +175,7 @@ final class StorageLock extends RootModel
      * Keeps the locks of the actor.
      *
      * @param  Builder<self>  $query
+     * @param  string  $actorId
      */
     #[Scope]
     protected function ofActor(Builder $query, string $actorId): void
@@ -181,6 +187,7 @@ final class StorageLock extends RootModel
      * Keeps the locks on the project's folders.
      *
      * @param  Builder<self>  $query
+     * @param  string  $projectId
      */
     #[Scope]
     protected function ofProject(Builder $query, string $projectId): void
@@ -192,6 +199,7 @@ final class StorageLock extends RootModel
      * Keeps the locks on the storage.
      *
      * @param  Builder<self>  $query
+     * @param  string  $storageId
      */
     #[Scope]
     protected function onStorage(Builder $query, string $storageId): void
@@ -204,6 +212,7 @@ final class StorageLock extends RootModel
      * identity, which is the same folder reached by another path.
      *
      * @param  Builder<self>  $query
+     * @param  string  $location
      * @param  Option<string>  $identity
      */
     #[Scope]

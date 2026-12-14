@@ -45,6 +45,7 @@ final readonly class MorphKeyScan extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<string>
      */
     #[Override]
@@ -71,6 +72,7 @@ final readonly class MorphKeyScan extends CodeValidator
     }
 
     /**
+     * @param  Class_  $class
      * @return bool
      */
     private static function isMorphable(Class_ $class): bool
@@ -85,6 +87,7 @@ final readonly class MorphKeyScan extends CodeValidator
     }
 
     /**
+     * @param  Class_  $class
      * @return string|null
      */
     private static function keyOf(Class_ $class): string|null
@@ -99,6 +102,7 @@ final readonly class MorphKeyScan extends CodeValidator
     }
 
     /**
+     * @param  ClassConst  $constants
      * @return list<string>
      */
     private static function constantsNamedKey(ClassConst $constants): array
@@ -117,6 +121,7 @@ final readonly class MorphKeyScan extends CodeValidator
     /**
      * The names of the class's properties marked #[PropertyForMorph], declared or promoted.
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function morphProperties(Class_ $class): array
@@ -139,6 +144,7 @@ final readonly class MorphKeyScan extends CodeValidator
     }
 
     /**
+     * @param  Property|Param  $node
      * @return bool
      */
     private static function isMarked(Property|Param $node): bool

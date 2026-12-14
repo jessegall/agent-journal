@@ -53,6 +53,9 @@ final readonly class SessionRunner
     /**
      * Sends the agent the prompt and returns its reply, if it gave one, resuming its session on the driver when it has one.
      *
+     * @param  Actor  $agent
+     * @param  SessionSettings  $settings
+     * @param  string  $prompt
      * @return Option<string>
      */
     public function request(Actor $agent, SessionSettings $settings, string $prompt): Option
@@ -110,6 +113,11 @@ final readonly class SessionRunner
      * Runs one turn of the prompt under a driver run of its own, which ends with the turn also when the program fails,
      * and gives the session the program ran in; none when it was stopped before it got the prompt.
      *
+     * @param  Actor  $agent
+     * @param  DriverStartOptions  $start
+     * @param  SessionSettings  $settings
+     * @param  string  $prompt
+     * @param  TurnCollector  $collector
      * @return Option<string>
      */
     private function runTurn(
@@ -137,6 +145,7 @@ final readonly class SessionRunner
     /**
      * What the agent wrote at each stop of the run the journal refused, in order.
      *
+     * @param  string  $runId
      * @return list<string>
      */
     private function textsOfRefusedStops(string $runId): array
@@ -150,7 +159,11 @@ final readonly class SessionRunner
      * Runs the driver's program on the prompt until it stops, and gives the session it ran in; none, without sending the
      * prompt, when a stop was requested while the program started.
      *
+     * @param  DriverStartOptions  $start
      * @param  class-string<Driver>  $driver
+     * @param  string  $runId
+     * @param  string  $prompt
+     * @param  TurnCollector  $collector
      * @return Option<string>
      */
     private function runProgram(
@@ -189,6 +202,7 @@ final readonly class SessionRunner
     /**
      * The session id the provider gave the agent on the driver, none when it has none.
      *
+     * @param  Actor  $agent
      * @param  class-string<Driver>  $driver
      * @return Option<string>
      */

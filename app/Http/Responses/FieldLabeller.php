@@ -44,6 +44,7 @@ final readonly class FieldLabeller
     /**
      * The label of each refused field by its path, without the fields the form gave none.
      *
+     * @param  ValidationException  $refused
      * @param  Collection<array-key, mixed>  $labels
      * @return array<string, string>
      */
@@ -61,6 +62,7 @@ final readonly class FieldLabeller
     /**
      * The label of the first field the path names; empty when it names none.
      *
+     * @param  string  $path
      * @param  Collection<array-key, mixed>  $labels
      * @return string
      */

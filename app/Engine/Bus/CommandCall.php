@@ -11,6 +11,7 @@ namespace App\Engine\Bus;
 final readonly class CommandCall
 {
     /**
+     * @param  Command  $command
      * @param  class-string<CommandHandler>  $handler
      * @param  list<mixed>  $arguments
      */

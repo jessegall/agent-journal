@@ -88,6 +88,7 @@ final readonly class WritesOutsideHandlersValidator extends CodeValidator
     /**
      * The names of the class's properties whose type is a store.
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function storePropertiesOf(Class_ $class): array
@@ -110,6 +111,7 @@ final readonly class WritesOutsideHandlersValidator extends CodeValidator
     /**
      * How many write calls the method holds.
      *
+     * @param  ClassMethod  $method
      * @param  list<string>  $stores
      * @return int
      */
@@ -123,6 +125,7 @@ final readonly class WritesOutsideHandlersValidator extends CodeValidator
     /**
      * Whether the node dispatches a new command, or calls a write of one of the class's stores.
      *
+     * @param  Node  $node
      * @param  list<string>  $stores
      * @return bool
      */

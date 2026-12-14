@@ -69,6 +69,9 @@ final readonly class NullableOptionScan extends CodeValidator
     }
 
     /**
+     * @param  Expr  $condition
+     * @param  Expr|null  $selected
+     * @param  Expr|null  $other
      * @return bool
      */
     private static function makesOption(Expr $condition, Expr|null $selected = null, Expr|null $other = null): bool
@@ -81,6 +84,7 @@ final readonly class NullableOptionScan extends CodeValidator
     }
 
     /**
+     * @param  Expr|null  $expression
      * @return bool
      */
     private static function isNone(Expr|null $expression = null): bool
@@ -89,6 +93,9 @@ final readonly class NullableOptionScan extends CodeValidator
     }
 
     /**
+     * @param  Expr  $condition
+     * @param  Expr|null  $expression
+     * @param  bool  $isNull
      * @return bool
      */
     private static function hasCheckedValue(Expr $condition, Expr|null $expression, bool $isNull): bool
@@ -116,6 +123,8 @@ final readonly class NullableOptionScan extends CodeValidator
     }
 
     /**
+     * @param  StaticCall  $expression
+     * @param  string  $class
      * @return bool
      */
     private static function callsFactory(StaticCall $expression, string $class): bool
@@ -126,6 +135,9 @@ final readonly class NullableOptionScan extends CodeValidator
     }
 
     /**
+     * @param  Expr  $condition
+     * @param  string  $value
+     * @param  bool  $isNull
      * @return bool
      */
     private static function validatesNull(Expr $condition, string $value, bool $isNull): bool
@@ -146,6 +158,7 @@ final readonly class NullableOptionScan extends CodeValidator
     }
 
     /**
+     * @param  Expr  $expression
      * @return bool
      */
     private static function isNull(Expr $expression): bool
@@ -162,6 +175,7 @@ final readonly class NullableOptionScan extends CodeValidator
     }
 
     /**
+     * @param  If_  $choice
      * @return Expr|null
      */
     private static function otherwise(If_ $choice): Expr|null

@@ -37,6 +37,7 @@ final readonly class ContextMenuRegistry
     /**
      * The menu of the key; none when no menu has it.
      *
+     * @param  string  $key
      * @return Option<ContextMenu>
      */
     public function get(string $key): Option
@@ -50,6 +51,7 @@ final readonly class ContextMenuRegistry
      * The menu the request opens; none for an unknown key, a menu that comes with its page, or a subject the actor may not
      * open.
      *
+     * @param  MenuRequest  $request
      * @return Option<MenuData>
      */
     public function open(MenuRequest $request): Option
@@ -131,6 +133,7 @@ final readonly class ContextMenuRegistry
     /**
      * The menu the request opens; none for a request without a key or a subject.
      *
+     * @param  MenuRequest  $request
      * @return Option<MenuData>
      */
     private function menuFor(MenuRequest $request): Option
@@ -159,6 +162,7 @@ final readonly class ContextMenuRegistry
     /**
      * What the enabled domains add to menus of the key.
      *
+     * @param  string  $key
      * @return list<MenuAddition>
      */
     private function additionsTo(string $key): array

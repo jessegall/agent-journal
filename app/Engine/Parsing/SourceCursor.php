@@ -129,6 +129,8 @@ abstract class SourceCursor
     /**
      * Whether no newline was found inside the range.
      *
+     * @param  int|false  $newline
+     *
      * @phpstan-assert-if-false !=false $newline
      *
      * @return bool

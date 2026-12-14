@@ -15,6 +15,8 @@ final class ParameterTypeWriter
      * The code with the method's doc comment giving each parameter its type, in the order given: its lines written
      * anew in the comment, or a comment written above a method that has none.
      *
+     * @param  string  $code
+     * @param  ClassMethod  $method
      * @param  array<string, string>  $types  the doc type of each parameter, by its name
      * @return string
      */
@@ -41,6 +43,7 @@ final class ParameterTypeWriter
     /**
      * The comment with the parameters' lines in the order given, above the lines of its other parameters.
      *
+     * @param  string  $comment
      * @param  array<string, string>  $types
      * @return string
      */
@@ -64,6 +67,8 @@ final class ParameterTypeWriter
     }
 
     /**
+     * @param  string  $name
+     * @param  string  $type
      * @return string
      */
     private static function lineOf(string $name, string $type): string

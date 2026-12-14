@@ -423,6 +423,7 @@ final class SeenDocker implements DockerService
     /**
      * A mount as Docker reports it: a volume by its name, a bind by its source.
      *
+     * @param  Mount  $mount
      * @return array<string, mixed>
      */
     private static function reportedMountOf(Mount $mount): array
@@ -438,6 +439,7 @@ final class SeenDocker implements DockerService
     }
 
     /**
+     * @param  string  $call
      * @return LogicException
      */
     private static function notMade(string $call): LogicException

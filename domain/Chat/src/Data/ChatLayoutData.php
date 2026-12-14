@@ -26,8 +26,19 @@ final class ChatLayoutData extends JournalData
     use ChatLayoutDataBuilder;
 
     /**
+     * @param  string  $title
      * @param  list<ChatTabData>  $tabs
+     * @param  string  $currentKey
+     * @param  string  $tabsLabel
+     * @param  string  $listLabel
+     * @param  string  $listHref
+     * @param  PagePanelData  $panel
      * @param  Option<ChatPanelData>  $openPanel
+     * @param  string  $inputLabel
+     * @param  string  $outputLabel
+     * @param  string  $noOutputText
+     * @param  string  $newChatLabel
+     * @param  string  $newChatHref
      */
     public function __construct(
         public readonly string $title,

@@ -70,6 +70,7 @@ final readonly class NamedIfScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isConditional(Node $node): bool
@@ -125,6 +126,7 @@ final readonly class NamedIfScan extends CodeValidator
     }
 
     /**
+     * @param  Expr  $expression
      * @return bool
      */
     private static function comparesWithConstant(Expr $expression): bool
@@ -139,6 +141,7 @@ final readonly class NamedIfScan extends CodeValidator
     }
 
     /**
+     * @param  Expr  $value
      * @return bool
      */
     private static function isConstant(Expr $value): bool

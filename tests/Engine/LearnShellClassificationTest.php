@@ -71,6 +71,7 @@ final class LearnShellClassificationTest extends EngineTestCase
     /**
      * Classifies a segment as the acting actor.
      *
+     * @param  string  $segment
      * @param  list<Action>  $actions
      */
     private function classify(string $segment, array $actions): void

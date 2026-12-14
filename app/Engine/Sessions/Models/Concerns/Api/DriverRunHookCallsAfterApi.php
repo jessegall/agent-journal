@@ -18,6 +18,7 @@ trait DriverRunHookCallsAfterApi
     /**
      * The records of hookCallsAfter(), in its order.
      *
+     * @param  int  $number
      * @return Collection<int, DriverRunHookCall>
      */
     public function getHookCallsAfter(int $number): Collection
@@ -28,6 +29,7 @@ trait DriverRunHookCallsAfterApi
     /**
      * The first record of hookCallsAfter(); none when it holds none.
      *
+     * @param  int  $number
      * @return Option<DriverRunHookCall>
      */
     public function firstHookCallsAfter(int $number): Option
@@ -38,6 +40,7 @@ trait DriverRunHookCallsAfterApi
     /**
      * The ids of the records of hookCallsAfter(), in its order.
      *
+     * @param  int  $number
      * @return list<string>
      */
     public function hookCallsAfterIds(int $number): array
@@ -48,6 +51,7 @@ trait DriverRunHookCallsAfterApi
     /**
      * Whether hookCallsAfter() holds any record.
      *
+     * @param  int  $number
      * @return bool
      */
     public function hasHookCallsAfter(int $number): bool
@@ -58,6 +62,7 @@ trait DriverRunHookCallsAfterApi
     /**
      * How many records hookCallsAfter() holds.
      *
+     * @param  int  $number
      * @return int
      */
     public function countHookCallsAfter(int $number): int

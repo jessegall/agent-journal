@@ -92,6 +92,7 @@ final readonly class PrivateStepValidator extends CodeValidator
     /**
      * The private methods that set columns for one other method.
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function stepsIn(Class_ $class): array
@@ -108,6 +109,7 @@ final readonly class PrivateStepValidator extends CodeValidator
     /**
      * The calls of fillFromData in a private method.
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function hiddenTakesIn(Class_ $class): array

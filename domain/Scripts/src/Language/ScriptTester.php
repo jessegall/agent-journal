@@ -37,6 +37,7 @@ final readonly class ScriptTester
     /**
      * What the script did in each case, in their order.
      *
+     * @param  ParsedScript  $script
      * @param  list<ScriptTestCaseData>  $cases
      * @return list<ScriptTestResultData>
      */
@@ -79,6 +80,8 @@ final readonly class ScriptTester
     /**
      * Everything the script gives for the hook, with the line of the statement that gave it.
      *
+     * @param  ParsedScript  $script
+     * @param  ScriptTestCaseData  $case
      * @return list<array{line: int, value: ContextLine|StateResponse|Command}>
      */
     private function givenIn(ParsedScript $script, ScriptTestCaseData $case): array
@@ -100,6 +103,9 @@ final readonly class ScriptTester
     /**
      * Everything the script gives for the case's hook call with the values of the trigger.
      *
+     * @param  ParsedScript  $script
+     * @param  RegisteredTrigger  $trigger
+     * @param  ScriptTestCaseData  $case
      * @return list<array{line: int, value: ContextLine|StateResponse|Command}>
      */
     private function givenFor(ParsedScript $script, RegisteredTrigger $trigger, ScriptTestCaseData $case): array

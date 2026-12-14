@@ -185,6 +185,7 @@ final readonly class DockerfileCacheValidator extends CodeValidator
     /**
      * Each instruction of a Dockerfile by the line it starts on, its continued lines joined.
      *
+     * @param  string  $code
      * @return array<int, string>
      */
     private static function instructionsOf(string $code): array
@@ -344,6 +345,8 @@ final readonly class DockerfileCacheValidator extends CodeValidator
             /**
              * The faults of one kind under the path, each as "path:line<TAB>kind: fault".
              *
+             * @param  string  $type
+             * @param  string  $path
              * @return list<string>
              */
             private function faultsOf(string $type, string $path): array

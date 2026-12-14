@@ -80,6 +80,7 @@ final readonly class ModelAccessorValidator extends CodeValidator
             }
 
             /**
+             * @param  string  ...$paths
              * @return string
              */
             private function validateOutput(string ...$paths): string

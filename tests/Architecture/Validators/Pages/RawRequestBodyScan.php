@@ -66,6 +66,7 @@ final readonly class RawRequestBodyScan extends CodeValidator
     /**
      * The names of the variables the class fills with an array written in place.
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function arrayVariablesIn(Class_ $class): array

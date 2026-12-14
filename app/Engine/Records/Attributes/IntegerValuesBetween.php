@@ -23,6 +23,7 @@ final class IntegerValuesBetween extends CustomValidationAttribute
     /**
      * The rules that check the property is an array and every value of it lies in the range.
      *
+     * @param  ValidationPath  $path
      * @return list<string|ValidationRule>
      */
     #[Override]

@@ -73,6 +73,7 @@ final readonly class AttributeOrderValidator extends CodeValidator
      * Each run of stacked attribute groups not shortest first, with its span in the code and its text in order.
      *
      * @param  array<Node>  $statements
+     * @param  string  $code
      * @return list<AttributeRun>
      */
     public static function unorderedRunsIn(array $statements, string $code): array
@@ -103,6 +104,7 @@ final readonly class AttributeOrderValidator extends CodeValidator
     /**
      * The attribute groups the node holds.
      *
+     * @param  Node  $holder
      * @return list<AttributeGroup>
      */
     public static function groupsOf(Node $holder): array
@@ -147,6 +149,7 @@ final readonly class AttributeOrderValidator extends CodeValidator
      * The run's text with its groups shortest first and the line breaks between them kept.
      *
      * @param  list<AttributeGroup>  $run
+     * @param  string  $code
      * @return string
      */
     private static function orderedTextOf(array $run, string $code): string

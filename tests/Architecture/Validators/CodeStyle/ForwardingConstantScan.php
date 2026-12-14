@@ -144,6 +144,9 @@ final readonly class ForwardingConstantScan extends CodeValidator
             }
 
             /**
+             * @param  string  $file
+             * @param  int  $line
+             * @param  string  $name
              * @return string
              */
             private function findingOf(string $file, int $line, string $name): string

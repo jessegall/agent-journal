@@ -22,6 +22,10 @@ use Spatie\LaravelData\Optional;
 final class FileChangeData extends JournalData
 {
     /**
+     * @param  string  $path
+     * @param  FileChangeType  $type
+     * @param  int  $added
+     * @param  int  $removed
      * @param  list<FileChangeEntryData>  $entries
      * @param  string|Optional  $movedFrom  the path the file moved from; left out for a file that did not move
      */
@@ -52,7 +56,10 @@ final class FileChangeData extends JournalData
     /**
      * The change of a file with its rows, counting the lines they add and remove.
      *
+     * @param  string  $path
+     * @param  FileChangeType  $type
      * @param  list<FileChangeEntryData>  $entries
+     * @param  string|Optional  $movedFrom
      * @return self
      */
     public static function ofEntries(

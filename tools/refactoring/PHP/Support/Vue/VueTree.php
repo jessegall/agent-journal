@@ -27,6 +27,7 @@ final readonly class VueTree
     ];
 
     /**
+     * @param  CodebaseTree  $tree
      * @param  string  $project  the folder the paths start from
      * @param  array<string, TreeFile>  $files
      */
@@ -37,6 +38,7 @@ final readonly class VueTree
     ) {}
 
     /**
+     * @param  CodebaseTree  $tree
      * @return self
      */
     public static function of(CodebaseTree $tree): self
@@ -89,6 +91,8 @@ final readonly class VueTree
     }
 
     /**
+     * @param  string  $path
+     * @param  string  $code
      * @return void
      */
     public function write(string $path, string $code): void
@@ -97,6 +101,7 @@ final readonly class VueTree
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return list<TreeFile>
      */
     private static function filesOf(CodebaseTree $tree): array

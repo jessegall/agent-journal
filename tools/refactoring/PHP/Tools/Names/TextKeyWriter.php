@@ -101,6 +101,7 @@ final class TextKeyWriter extends RefactorTool
     /**
      * The texts of the Vue and TypeScript files.
      *
+     * @param  CodebaseTree  $tree
      * @return list<ProjectText>
      */
     private function frontendTexts(CodebaseTree $tree): array
@@ -124,6 +125,7 @@ final class TextKeyWriter extends RefactorTool
     /**
      * Puts the lookups in the Vue and TypeScript files, from the last text of a file to its first.
      *
+     * @param  CodebaseTree  $tree
      * @param  array<ProjectText>  $texts
      */
     private function moveFrontendTexts(CodebaseTree $tree, array $texts): void
@@ -181,6 +183,7 @@ final class TextKeyWriter extends RefactorTool
     /**
      * Adds the texts to the language file of each owner.
      *
+     * @param  CodebaseTree  $tree
      * @param  array<ProjectText>  $texts
      */
     private function writeLanguageFiles(CodebaseTree $tree, array $texts): void

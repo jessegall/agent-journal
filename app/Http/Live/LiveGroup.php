@@ -29,6 +29,7 @@ final readonly class LiveGroup
     /**
      * The names of the groups an event belongs to: each interface it implements that extends BusMessage directly.
      *
+     * @param  object  $event
      * @return list<string>
      */
     public static function namesOf(object $event): array

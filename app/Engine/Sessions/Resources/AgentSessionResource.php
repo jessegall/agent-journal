@@ -20,7 +20,10 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class AgentSessionResource extends JournalResource
 {
     /**
+     * @param  string  $id
+     * @param  string  $actorId
      * @param  class-string<Driver>  $driver
+     * @param  string  $providerSessionId
      */
     public function __construct(
         #[Ulid]

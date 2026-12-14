@@ -26,6 +26,7 @@ final class TasksRootState extends ActorState
     /**
      * Refuses the stop while the agent has a task started, unless it was refused just before.
      *
+     * @param  HookCall  $call
      * @return iterable<StateResponse>
      */
     #[Hook(HookType::StopRequested)]

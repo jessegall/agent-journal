@@ -70,6 +70,7 @@ final readonly class SystemBridge
     /**
      * The folders in a folder, by their paths on the machine, in name order; hidden folders are left out.
      *
+     * @param  string  $path
      * @return list<string>
      */
     public function foldersIn(string $path): array
@@ -85,6 +86,7 @@ final readonly class SystemBridge
     /**
      * The folders under the shared folder whose names hold the words, by their paths on the machine.
      *
+     * @param  string  $words
      * @return list<string>
      */
     public function search(string $words): array
@@ -99,6 +101,7 @@ final readonly class SystemBridge
     /**
      * The folders inside the journal below the shared folder whose names hold the words, nearest first.
      *
+     * @param  string  $words
      * @return list<string>
      */
     private function matchingFolders(string $words): array
@@ -156,6 +159,7 @@ final readonly class SystemBridge
     /**
      * The folders a search goes into below a folder.
      *
+     * @param  string  $folder
      * @return list<string>
      */
     private function searchedFoldersIn(string $folder): array

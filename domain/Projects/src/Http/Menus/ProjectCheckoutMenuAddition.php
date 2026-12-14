@@ -63,6 +63,7 @@ final readonly class ProjectCheckoutMenuAddition implements MenuAddition
     /**
      * The checkout, when it could not be prepared.
      *
+     * @param  RecordReference  $record
      * @return Option<ProjectCheckout>
      */
     private static function failedCheckoutOf(RecordReference $record): Option

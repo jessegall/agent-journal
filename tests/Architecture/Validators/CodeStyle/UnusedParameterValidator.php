@@ -122,6 +122,7 @@ final readonly class UnusedParameterValidator extends CodeValidator
      * Whether the class's parent or one of its interfaces has the method.
      *
      * @param  Reflector<object>  $class
+     * @param  string  $methodName
      * @return bool
      */
     private static function declaresAbove(Reflector $class, string $methodName): bool

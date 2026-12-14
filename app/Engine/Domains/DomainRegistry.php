@@ -38,6 +38,9 @@ final class DomainRegistry
 
     /**
      * @param  list<class-string<Domain>>  $classes  the enabled domains outside core
+     * @param  Filesystem  $files
+     * @param  string  $coreFolder
+     * @param  ReflectorFactory  $reflectors
      */
     public function __construct(
         private readonly array $classes,
@@ -238,6 +241,7 @@ final class DomainRegistry
     /**
      * Whether every domain the domain requires is among the domains kept so far.
      *
+     * @param  Domain  $domain
      * @param  list<Domain>  $domains
      * @return bool
      */
@@ -250,6 +254,8 @@ final class DomainRegistry
 
     /**
      * Refuses a domain that names itself as optional.
+     *
+     * @param  Domain  $domain
      *
      * @throws DependencyRefused
      */

@@ -67,6 +67,7 @@ final readonly class ModelClauseValidator extends CodeValidator
     }
 
     /**
+     * @param  Class_  $model
      * @return list<string>
      */
     private static function clauseFaultsOf(Class_ $model): array
@@ -116,6 +117,7 @@ final readonly class ModelClauseValidator extends CodeValidator
      * The name of the query clause a node calls: any clause on a builder, or a where or orderBy a model class is called
      * with statically, so a factory such as SkillRevisionConflict::latest() is no clause.
      *
+     * @param  Node  $node
      * @return Option<string>
      */
     private static function clauseOf(Node $node): Option
@@ -175,6 +177,7 @@ final readonly class ModelClauseValidator extends CodeValidator
             }
 
             /**
+             * @param  string  ...$paths
              * @return string
              */
             private function validateOutput(string ...$paths): string

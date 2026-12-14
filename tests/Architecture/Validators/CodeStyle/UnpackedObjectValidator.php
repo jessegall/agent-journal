@@ -83,6 +83,7 @@ final readonly class UnpackedObjectValidator extends CodeValidator
      * Each private method of the class that every call hands properties of one object, with the places those fill
      * and the calls.
      *
+     * @param  ClassLike  $class
      * @return list<array{method: ClassMethod, positions: list<int>, calls: list<MethodCall|StaticCall>}>
      */
     public static function unpackingsIn(ClassLike $class): array
@@ -134,6 +135,8 @@ final readonly class UnpackedObjectValidator extends CodeValidator
     /**
      * The calls of the class's own method by its name: on $this, self or static.
      *
+     * @param  ClassLike  $class
+     * @param  string  $name
      * @return list<MethodCall|StaticCall>
      */
     private static function callsOf(ClassLike $class, string $name): array
@@ -183,6 +186,7 @@ final readonly class UnpackedObjectValidator extends CodeValidator
     /**
      * The places of the call's arguments grouped by the object whose property fills them, two or more each.
      *
+     * @param  MethodCall|StaticCall  $call
      * @return list<list<int>>
      */
     private static function groupsOf(MethodCall|StaticCall $call): array

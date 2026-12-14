@@ -21,6 +21,8 @@ final readonly class ChatApi implements DomainApi
     /**
      * Docks the dockable's record in the chat; none when it was docked there before or there is no room.
      *
+     * @param  string  $inboxId
+     * @param  Dockable  $dockable
      * @return Option<DockItem>
      */
     public function dock(string $inboxId, Dockable $dockable): Option

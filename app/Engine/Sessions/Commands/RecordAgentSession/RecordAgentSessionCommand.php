@@ -15,7 +15,9 @@ use App\Engine\Drivers\Contracts\Driver;
 final readonly class RecordAgentSessionCommand extends Command
 {
     /**
+     * @param  string  $agentId
      * @param  class-string<Driver>  $driver
+     * @param  string  $providerSessionId
      */
     public function __construct(
         #[Target(Actor::class)]

@@ -53,6 +53,7 @@ final class DomainFileReader
     /**
      * The folder of that path inside every domain that has one, such as domain/<Name>/tests for tests.
      *
+     * @param  string  $inside
      * @return list<string>
      */
     public static function domainFolders(string $inside): array
@@ -63,6 +64,7 @@ final class DomainFileReader
     /**
      * The files and folders the pattern matches, in name order.
      *
+     * @param  string  $pattern
      * @return list<string>
      */
     public static function pathsMatching(string $pattern): array
@@ -73,6 +75,7 @@ final class DomainFileReader
     /**
      * The folders the pattern matches, in name order.
      *
+     * @param  string  $pattern
      * @return list<string>
      */
     public static function foldersMatching(string $pattern): array
@@ -99,6 +102,8 @@ final class DomainFileReader
      * What the pattern matches, with the core domains under domain/Core read wherever the pattern reads the domains
      * under domain/*, and the core folder itself never taken for a domain.
      *
+     * @param  string  $pattern
+     * @param  int  $flags
      * @return list<string>
      */
     private static function globbed(string $pattern, int $flags): array
@@ -157,6 +162,7 @@ final class DomainFileReader
     }
 
     /**
+     * @param  string  $file
      * @param  list<string>  $patterns
      * @return bool
      */
@@ -187,6 +193,7 @@ final class DomainFileReader
     }
 
     /**
+     * @param  string  $file
      * @return bool
      */
     private static function isGeneratedPhp(string $file): bool
@@ -206,6 +213,7 @@ final class DomainFileReader
     /**
      * Every file of a folder, whatever its extension.
      *
+     * @param  string  $folder
      * @return list<string>
      */
     public static function allIn(string $folder): array
@@ -221,6 +229,7 @@ final class DomainFileReader
      * Every file under a folder, at any depth, as the file system describes it: inside the project, links are never
      * entered or listed and the closed folders are left out, a closed folder asked for itself too.
      *
+     * @param  string  $folder
      * @return list<SplFileInfo>
      */
     public static function filesUnder(string $folder): array
@@ -258,6 +267,8 @@ final class DomainFileReader
     /**
      * The files under a folder of the project, leaving out links and the closed folders.
      *
+     * @param  string  $root
+     * @param  string  $folder
      * @return list<SplFileInfo>
      */
     private static function walked(string $root, string $folder): array
@@ -284,6 +295,7 @@ final class DomainFileReader
     /**
      * The files under a folder outside every root folder, such as a test's temporary copy, links left out.
      *
+     * @param  string  $folder
      * @return list<SplFileInfo>
      */
     private static function unwalked(string $folder): array

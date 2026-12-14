@@ -24,6 +24,7 @@ final readonly class ReflectorNegation
     /**
      * Answers a yes or no question of the type, turned around.
      *
+     * @param  string  $method
      * @param  list<mixed>  $arguments
      * @return bool
      *
@@ -42,6 +43,8 @@ final readonly class ReflectorNegation
 
     /**
      * Whether the answer is a boolean.
+     *
+     * @param  mixed  $isTrue
      *
      * @phpstan-assert-if-true bool $isTrue
      *

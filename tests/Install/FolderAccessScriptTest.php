@@ -148,6 +148,7 @@ final class FolderAccessScriptTest extends TestCase
     /**
      * Writes the request and runs the script in the installation.
      *
+     * @param  string  $request
      * @param  array<string, string>  $environment
      * @return ShellRun
      */

@@ -186,6 +186,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
     /**
      * The indexes of the file's create migrations and raw index statements, as ['index', table, columns].
      *
+     * @param  ParsedFile  $file
      * @return list<list<mixed>>
      */
     private function migrationFacts(ParsedFile $file): array
@@ -233,6 +234,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
     /**
      * The scopes of each trait the file declares, as ['trait', trait, scope, use].
      *
+     * @param  ParsedFile  $file
      * @return list<list<mixed>>
      */
     private function traitFacts(ParsedFile $file): array
@@ -260,6 +262,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
     /**
      * Each model the file declares, as ['model', class, table, traits, use of each scope].
      *
+     * @param  ParsedFile  $file
      * @return list<list<mixed>>
      */
     private function modelFacts(ParsedFile $file): array
@@ -292,6 +295,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
     /**
      * Each query the file starts with Model::query(), as ['query', line, model, calls], each call with its column use.
      *
+     * @param  ParsedFile  $file
      * @return list<list<mixed>>
      */
     private function queryFacts(ParsedFile $file): array
@@ -387,6 +391,8 @@ final readonly class ScopeIndexValidator extends CodeValidator
      * The use of a scope with the scopes it calls on the same model, each once.
      *
      * @param  array<string, Use>  $scopes
+     * @param  string  $table
+     * @param  string  $scope
      * @param  array<string, true>  $seen
      * @return Use
      */
@@ -418,6 +424,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
      * A use with its columns read for a table: a column of another table is dropped, one of this table loses its owner.
      *
      * @param  Use  $use
+     * @param  string  $table
      * @return Use
      */
     private static function resolved(array $use, string $table): array
@@ -431,6 +438,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
 
     /**
      * @param  list<string>  $columns
+     * @param  string  $table
      * @return list<string>
      */
     private static function columnsOf(array $columns, string $table): array
@@ -501,6 +509,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
     /**
      * The calls of a chain, first to last, each as [name, use].
      *
+     * @param  MethodCall  $call
      * @return list<array{0: string, 1: Use}>
      */
     private static function callsOf(MethodCall $call): array
@@ -524,6 +533,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
     /**
      * The column use of a scope method's body.
      *
+     * @param  ClassMethod  $method
      * @return Use
      */
     private static function useOf(ClassMethod $method): array
@@ -575,6 +585,8 @@ final readonly class ScopeIndexValidator extends CodeValidator
      * The use with one builder call added.
      *
      * @param  Use  $use
+     * @param  MethodCall  $call
+     * @param  string  $name
      * @param  array<string, string>  $qualified  the columns of the variables bound to qualifyColumn calls
      * @return Use
      */
@@ -625,6 +637,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
      * The literal column a call names first, as written ("table.column" keeps its owner), or null when it names none; a
      * variable bound to a qualifyColumn call names that column.
      *
+     * @param  MethodCall  $call
      * @param  array<string, string>  $qualified
      * @return string|null
      */
@@ -691,6 +704,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
     /**
      * The traits a class uses.
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function traitsOf(Class_ $class): array
@@ -758,6 +772,8 @@ final readonly class ScopeIndexValidator extends CodeValidator
      * The columns of an index one blueprint call declares: index, unique or primary over a list or a column, a column
      * made an index, unique or primary key, a morph pair, or an id; none for any other call.
      *
+     * @param  MethodCall  $call
+     * @param  string  $name
      * @return list<string>
      */
     private static function declaredIndexOf(MethodCall $call, string $name): array
@@ -792,6 +808,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
     /**
      * The string items of an array literal.
      *
+     * @param  Node\Expr\Array_  $array
      * @return list<string>
      */
     private static function stringItems(Node\Expr\Array_ $array): array
@@ -810,6 +827,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
     /**
      * The column a column definition chain names first, such as 'owner_id' in $table->string('owner_id')->index().
      *
+     * @param  MethodCall  $column
      * @return list<string>
      */
     private static function columnOfIndexedColumn(MethodCall $column): array

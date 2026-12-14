@@ -21,6 +21,7 @@ final readonly class DriverRegistry
     private array $classes;
 
     /**
+     * @param  Container  $container
      * @param  list<class-string<Driver>>  $drivers
      */
     public function __construct(private Container $container, array $drivers)
@@ -42,6 +43,7 @@ final readonly class DriverRegistry
     /**
      * The class of the driver stored under the key.
      *
+     * @param  string  $key
      * @return class-string<Driver>
      */
     public function classOf(string $key): string

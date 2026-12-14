@@ -29,7 +29,14 @@ final class QuestionCardData extends RecordCardData
     private const string BODY = 'exports/QuestionCardBody';
 
     /**
+     * @param  string  $label
+     * @param  string  $title
+     * @param  ReaderStateData  $badge
+     * @param  RecordCardStatus  $status
+     * @param  string  $href
+     * @param  string  $context
      * @param  Option<string>  $answer
+     * @param  string  $answerUrl
      */
     public function __construct(
         string $label,

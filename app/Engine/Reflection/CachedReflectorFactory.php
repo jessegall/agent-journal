@@ -78,6 +78,7 @@ final readonly class CachedReflectorFactory implements ReflectorFactory, TypeRef
     /**
      * The Reflector of the subject's type; none for a name no autoloader can load.
      *
+     * @param  string|object  $subject
      * @return Option<Reflector<object>>
      */
     private function found(string|object $subject): Option
@@ -118,6 +119,8 @@ final readonly class CachedReflectorFactory implements ReflectorFactory, TypeRef
     /**
      * Whether the type is an object rather than a class name.
      *
+     * @param  string|object  $type
+     *
      * @phpstan-assert-if-true object $type
      *
      * @return bool
@@ -129,6 +132,8 @@ final readonly class CachedReflectorFactory implements ReflectorFactory, TypeRef
 
     /**
      * Whether the subject is an object rather than a class name.
+     *
+     * @param  string|object  $subject
      *
      * @phpstan-assert-if-true object $subject
      *

@@ -16,7 +16,9 @@ final readonly class PieceComponent
 
     /**
      * @param  string  $path  its file, from the project's folder
+     * @param  PieceDraft  $draft
      * @param  string  $sentence  what it draws
+     * @param  ScriptTypeReader  $types
      */
     public function __construct(
         public string $path,
@@ -194,6 +196,7 @@ final readonly class PieceComponent
     }
 
     /**
+     * @param  string  $path
      * @return string
      */
     private function specifierOf(string $path): string

@@ -82,6 +82,7 @@ final readonly class JsonLine
     /**
      * The texts of the list at this path, leaving out any entry that is not a text; none when there is no list.
      *
+     * @param  string  ...$path
      * @return list<string>
      */
     public function texts(string ...$path): array
@@ -100,6 +101,7 @@ final readonly class JsonLine
     /**
      * The names of the values at this path; none when there are no values.
      *
+     * @param  string  ...$path
      * @return list<string>
      */
     public function keys(string ...$path): array
@@ -118,6 +120,7 @@ final readonly class JsonLine
     /**
      * The list at this path, each entry its own line; none when there is no list.
      *
+     * @param  string  ...$path
      * @return list<self>
      */
     public function entries(string ...$path): array

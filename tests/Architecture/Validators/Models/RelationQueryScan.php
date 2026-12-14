@@ -71,6 +71,7 @@ final readonly class RelationQueryScan extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<string>
      */
     private static function relationsIn(ParsedFile $file): array
@@ -91,6 +92,7 @@ final readonly class RelationQueryScan extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<string>
      */
     private static function queriesIn(ParsedFile $file): array
@@ -218,6 +220,7 @@ final readonly class RelationQueryScan extends CodeValidator
             }
 
             /**
+             * @param  string  $path
              * @return string
              */
             private static function relativeOf(string $path): string

@@ -45,6 +45,7 @@ final readonly class CallScan extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<array{line: int, method: string, class: string|null}>
      */
     public static function of(ParsedFile $file): array

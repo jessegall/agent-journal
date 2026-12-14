@@ -71,6 +71,7 @@ final class DataBaseSwitcher extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function switchBases(CodebaseTree $tree): void
@@ -85,6 +86,7 @@ final class DataBaseSwitcher extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function moveToFolders(CodebaseTree $tree): void
@@ -120,6 +122,7 @@ final class DataBaseSwitcher extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return array<string, array{base: string, needed: string}>
      */
     private function basesOf(CodebaseTree $tree): array
@@ -189,6 +192,7 @@ final class DataBaseSwitcher extends RefactorTool
     }
 
     /**
+     * @param  string  $class
      * @return string
      */
     private static function namespaceOf(string $class): string
@@ -201,6 +205,8 @@ final class DataBaseSwitcher extends RefactorTool
      * its base, and a Dto drops a Data suffix unless another class of the project already has that name; any other class
      * stays where it is.
      *
+     * @param  string  $class
+     * @param  string  $needed
      * @param  array<string, true>  $takenNames
      * @return string
      */
@@ -227,6 +233,7 @@ final class DataBaseSwitcher extends RefactorTool
     /**
      * The short name of every PHP class file of the tree.
      *
+     * @param  CodebaseTree  $tree
      * @return array<string, true>
      */
     private static function takenNamesIn(CodebaseTree $tree): array

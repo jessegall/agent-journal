@@ -49,6 +49,7 @@ final readonly class NegatedFilterScan extends CodeValidator
     }
 
     /**
+     * @param  CallLike  $call
      * @return bool
      */
     private static function negates(CallLike $call): bool
@@ -71,6 +72,7 @@ final readonly class NegatedFilterScan extends CodeValidator
     }
 
     /**
+     * @param  CallLike  $call
      * @return int
      */
     private static function predicatePosition(CallLike $call): int

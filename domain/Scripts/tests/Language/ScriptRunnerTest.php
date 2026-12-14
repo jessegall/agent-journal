@@ -250,6 +250,7 @@ final class ScriptRunnerTest extends EngineTestCase
     }
 
     /**
+     * @param  HookType  $hookType
      * @param  array<string, mixed>  $hook
      * @return list<mixed>
      */

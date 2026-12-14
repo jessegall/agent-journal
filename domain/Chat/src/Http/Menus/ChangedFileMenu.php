@@ -107,6 +107,8 @@ final readonly class ChangedFileMenu implements ContextMenu, LazyMenu
     /**
      * Show all lines while collapsed and Show fewer lines while expanded, for a change with more lines than show.
      *
+     * @param  string  $subject
+     * @param  DriverRunFileChangeResource  $change
      * @return list<MenuItemData>
      */
     private static function expansionOf(string $subject, DriverRunFileChangeResource $change): array

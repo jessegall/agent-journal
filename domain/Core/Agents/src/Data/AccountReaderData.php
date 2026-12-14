@@ -22,6 +22,7 @@ final class AccountReaderData extends RecordReaderData
     /**
      * The account with its program, when it was connected, the agents on it and the way to remove it.
      *
+     * @param  Account  $account
      * @param  Collection<int, Agent>  $agents
      * @param  Option<Account>  $next  the account its agents go on with; none when the provider has no other
      * @return RecordReaderData
@@ -55,6 +56,7 @@ final class AccountReaderData extends RecordReaderData
     /**
      * What the agents on the account do once it is removed.
      *
+     * @param  Account  $account
      * @param  Option<Account>  $next
      * @return string
      */

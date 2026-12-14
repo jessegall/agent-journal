@@ -20,6 +20,8 @@ trait MessageReactionsFromApi
     /**
      * The records of reactionsFrom(), in its order.
      *
+     * @param  Actor  $actor
+     * @param  Reaction  $reaction
      * @return Collection<int, MessageReaction>
      */
     public function getReactionsFrom(Actor $actor, Reaction $reaction): Collection
@@ -30,6 +32,8 @@ trait MessageReactionsFromApi
     /**
      * The first record of reactionsFrom(); none when it holds none.
      *
+     * @param  Actor  $actor
+     * @param  Reaction  $reaction
      * @return Option<MessageReaction>
      */
     public function firstReactionsFrom(Actor $actor, Reaction $reaction): Option
@@ -40,6 +44,8 @@ trait MessageReactionsFromApi
     /**
      * The ids of the records of reactionsFrom(), in its order.
      *
+     * @param  Actor  $actor
+     * @param  Reaction  $reaction
      * @return list<string>
      */
     public function reactionsFromIds(Actor $actor, Reaction $reaction): array
@@ -50,6 +56,8 @@ trait MessageReactionsFromApi
     /**
      * Whether reactionsFrom() holds any record.
      *
+     * @param  Actor  $actor
+     * @param  Reaction  $reaction
      * @return bool
      */
     public function hasReactionsFrom(Actor $actor, Reaction $reaction): bool
@@ -60,6 +68,8 @@ trait MessageReactionsFromApi
     /**
      * How many records reactionsFrom() holds.
      *
+     * @param  Actor  $actor
+     * @param  Reaction  $reaction
      * @return int
      */
     public function countReactionsFrom(Actor $actor, Reaction $reaction): int

@@ -28,6 +28,7 @@ final class ReflectedProperty
     private Option $type;
 
     /**
+     * @param  ReflectionProperty  $property
      * @param  Closure(class-string): Reflector<object>  $reflectorOf  answers the Reflector of a declaring class
      */
     public function __construct(private readonly ReflectionProperty $property, private readonly Closure $reflectorOf)
@@ -238,6 +239,7 @@ final class ReflectedProperty
     /**
      * The declared type of the property, none when it declares none.
      *
+     * @param  ReflectionProperty  $property
      * @return Option<DeclaredType>
      */
     private static function typeOf(ReflectionProperty $property): Option

@@ -138,6 +138,7 @@ final readonly class PagePollValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $text
      * @return string
      */
     private static function blank(string $text): string
@@ -146,6 +147,8 @@ final readonly class PagePollValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $code
+     * @param  string  $script
      * @return list<int>
      */
     private static function offsets(string $code, string $script): array
@@ -197,6 +200,8 @@ final readonly class PagePollValidator extends CodeValidator
     /**
      * Where a focus or visibility listener, or a callback bound to the live connection, reads the server.
      *
+     * @param  string  $code
+     * @param  string  $script
      * @return list<int>
      */
     private static function listenerOffsets(string $code, string $script): array
@@ -248,6 +253,8 @@ final readonly class PagePollValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $body
+     * @param  string  $code
      * @param  list<string>  $reads
      * @param  list<string>  $seen
      * @return bool
@@ -364,6 +371,7 @@ final readonly class PagePollValidator extends CodeValidator
             /**
              * Each poll under the folders as "file:line", the file read from the root.
              *
+             * @param  string  $root
              * @param  list<string>  $folders
              * @return list<string>
              */

@@ -85,7 +85,10 @@ final class ChatMark extends RootModel
     /**
      * Creates the chat mark of the actor in an inbox, showing a tool call when it is given one.
      *
+     * @param  Actor  $actor
+     * @param  Inbox  $inbox
      * @param  Option<string>  $toolCallId
+     * @param  CreateChatMarkData  $data
      * @return self
      */
     public static function create(Actor $actor, Inbox $inbox, Option $toolCallId, CreateChatMarkData $data): self
@@ -263,6 +266,7 @@ final class ChatMark extends RootModel
      * The marks that give the record its place in a chat.
      *
      * @param  Builder<self>  $query
+     * @param  RecordReference  $record
      */
     #[Scope]
     protected function ofRecord(Builder $query, RecordReference $record): void
@@ -274,6 +278,7 @@ final class ChatMark extends RootModel
      * The marks that place the record in a chat: its record mark, or for a command the mark of the tool call that ran it.
      *
      * @param  Builder<self>  $query
+     * @param  RecordReference  $record
      */
     #[Scope]
     protected function holdingRecord(Builder $query, RecordReference $record): void
@@ -289,6 +294,7 @@ final class ChatMark extends RootModel
      * The newest mark of the inbox, when it says that the turn of its agent was stopped.
      *
      * @param  Builder<self>  $query
+     * @param  string  $inboxId
      */
     #[Scope]
     protected function turnStoppedIn(Builder $query, string $inboxId): void
@@ -300,6 +306,7 @@ final class ChatMark extends RootModel
      * The mark of one tool call.
      *
      * @param  Builder<self>  $query
+     * @param  string  $toolCallId
      */
     #[Scope]
     protected function ofToolCall(Builder $query, string $toolCallId): void
@@ -325,6 +332,7 @@ final class ChatMark extends RootModel
      * Limits the query to the marks of the inbox.
      *
      * @param  Builder<self>  $query
+     * @param  string  $inboxId
      */
     #[Scope]
     protected function inInbox(Builder $query, string $inboxId): void

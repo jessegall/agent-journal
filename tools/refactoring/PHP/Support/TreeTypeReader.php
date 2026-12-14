@@ -25,6 +25,7 @@ final class TreeTypeReader
      * What a place stands for in a message: its variable, or the ternary's value.
      *
      * @param  array<string, mixed>  $site
+     * @param  int  $location
      * @return string
      */
     public static function unknownSegmentOf(array $site, int $location): string
@@ -91,6 +92,8 @@ final class TreeTypeReader
     }
 
     /**
+     * @param  Node  $node
+     * @param  string  $name
      * @return bool
      */
     public static function isVariableNamed(Node $node, string $name): bool
@@ -125,6 +128,7 @@ final class TreeTypeReader
     }
 
     /**
+     * @param  Expr\ConstFetch  $constant
      * @return string|null
      */
     public static function constantTypeOf(Expr\ConstFetch $constant): string|null
@@ -137,6 +141,7 @@ final class TreeTypeReader
     }
 
     /**
+     * @param  Expr  $value
      * @return bool
      */
     public static function isComparison(Expr $value): bool
@@ -200,6 +205,9 @@ final class TreeTypeReader
     }
 
     /**
+     * @param  Expr  $first
+     * @param  Expr  $second
+     * @param  Stmt\Class_|Stmt\Trait_|Stmt\Enum_  $class
      * @return string|null
      */
     public static function joinedTypeOf(Expr $first, Expr $second, Stmt\Class_|Stmt\Trait_|Stmt\Enum_ $class): string|null
@@ -240,6 +248,8 @@ final class TreeTypeReader
     }
 
     /**
+     * @param  Name  $name
+     * @param  Stmt\Class_|Stmt\Trait_|Stmt\Enum_  $class
      * @return string|null
      */
     public static function classNameOf(Name $name, Stmt\Class_|Stmt\Trait_|Stmt\Enum_ $class): string|null
@@ -292,6 +302,8 @@ final class TreeTypeReader
     }
 
     /**
+     * @param  Param  $parameter
+     * @param  Stmt\Class_|Stmt\Trait_|Stmt\Enum_  $class
      * @return string|null
      */
     public static function parameterTypeOf(Param $parameter, Stmt\Class_|Stmt\Trait_|Stmt\Enum_ $class): string|null

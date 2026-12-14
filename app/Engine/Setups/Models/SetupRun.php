@@ -201,6 +201,8 @@ final class SetupRun extends RootModel
      * The actor's run through one setup.
      *
      * @param  Builder<self>  $query
+     * @param  string  $actorId
+     * @param  string  $setup
      */
     #[Scope]
     protected function ofActorAndSetup(Builder $query, string $actorId, string $setup): void
@@ -212,6 +214,7 @@ final class SetupRun extends RootModel
      * Every run of one actor.
      *
      * @param  Builder<self>  $query
+     * @param  string  $actorId
      */
     #[Scope]
     protected function ofActor(Builder $query, string $actorId): void

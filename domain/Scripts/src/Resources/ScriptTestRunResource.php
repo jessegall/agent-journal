@@ -25,6 +25,9 @@ final class ScriptTestRunResource extends JournalResource
     public int $passed;
 
     /**
+     * @param  string  $id
+     * @param  string  $scriptId
+     * @param  int  $number
      * @param  list<ScriptTestResultData>  $results
      */
     public function __construct(

@@ -57,6 +57,7 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function removeInterfaces(CodebaseTree $tree): void
@@ -80,6 +81,8 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
      * or the whole clause when it is the only name.
      *
      * @param  list<Node>  $statements
+     * @param  string  $code
+     * @param  string  $interface
      * @return list<array{int, int}>
      */
     private static function cutsOf(array $statements, string $code, string $interface): array
@@ -112,6 +115,9 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
      * The span of an implements or extends clause holding one name: from the space before its keyword to the name's
      * end.
      *
+     * @param  string  $code
+     * @param  int  $start
+     * @param  int  $end
      * @return array{int, int}
      */
     private static function clauseOf(string $code, int $start, int $end): array

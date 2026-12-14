@@ -16,6 +16,7 @@ use App\Engine\Reflection\Exceptions\AttributeTypeUnexpected;
 final class SelectedAttribute
 {
     /**
+     * @param  DeclaredAttribute  $occurrence
      * @param  class-string<A>  $type
      */
     public function __construct(private readonly DeclaredAttribute $occurrence, private readonly string $type) {}
@@ -67,6 +68,7 @@ final class SelectedAttribute
     /**
      * Checks the built attribute is of the requested type and gives it back.
      *
+     * @param  object  $instance
      * @return A
      *
      * @throws AttributeTypeUnexpected
@@ -82,6 +84,8 @@ final class SelectedAttribute
 
     /**
      * Whether the built attribute is of the requested type.
+     *
+     * @param  object  $instance
      *
      * @phpstan-assert-if-true A $instance
      *

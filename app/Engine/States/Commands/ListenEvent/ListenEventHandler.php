@@ -17,6 +17,8 @@ final readonly class ListenEventHandler extends StateStackHandler
     /**
      * Sends the event to the actor's states.
      *
+     * @param  ListenEventCommand  $command
+     * @param  Actor  $actor
      * @return Generator<int, BusMessage>
      */
     public function handle(ListenEventCommand $command, Actor $actor): Generator

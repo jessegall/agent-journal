@@ -122,6 +122,7 @@ final readonly class ChildPageScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isRouteWithSelectedValue(Node $node): bool
@@ -167,6 +168,7 @@ final readonly class ChildPageScan extends CodeValidator
     }
 
     /**
+     * @param  Class_  $class
      * @return bool
      */
     private static function isTargetRequest(Class_ $class): bool
@@ -190,6 +192,7 @@ final readonly class ChildPageScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isMisnamedPageResolver(Node $node): bool
@@ -212,6 +215,7 @@ final readonly class ChildPageScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isPageReadClass(Node $node): bool
@@ -226,6 +230,7 @@ final readonly class ChildPageScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function readsSelectedTab(Node $node): bool

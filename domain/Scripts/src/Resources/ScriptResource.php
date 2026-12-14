@@ -22,6 +22,10 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class ScriptResource extends JournalResource implements ActionNotice, CreatedNotice
 {
     /**
+     * @param  string  $id
+     * @param  string  $actorId
+     * @param  string  $name
+     * @param  string  $source
      * @param  Option<string>  $workingCopy  the text being edited; none before anything was typed
      */
     public function __construct(

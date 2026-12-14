@@ -32,6 +32,10 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
      * of the default branch when none was given, and yields the job that clones it; the same commit confirmed again gives
      * the import it made before.
      *
+     * @param  CreateRepositoryImportCommand  $command
+     * @param  IntegrationAccount  $account
+     * @param  Actor  $actor
+     * @param  CreateRepositoryImportData  $data
      * @return Generator<int, mixed, mixed, RepositoryImport>
      */
     public function handle(CreateRepositoryImportCommand $command, IntegrationAccount $account, Actor $actor, CreateRepositoryImportData $data): Generator
@@ -71,6 +75,7 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
     /**
      * Creates the project named after the repository, the volume its files are cloned into, and the work of filling it.
      *
+     * @param  CreateRepositoryImportData  $data
      * @return Generator<int, BusMessage, mixed, void>
      */
     private static function stepsOf(CreateRepositoryImportData $data): Generator

@@ -15,6 +15,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PageDialogData extends JournalData
 {
     /**
+     * @param  string  $name
+     * @param  PageComponentData  $component
      * @param  array<string, string>  $values
      */
     public function __construct(
@@ -27,6 +29,8 @@ final class PageDialogData extends JournalData
      * The dialog of the page drawn by the component, a path from the page's own folder, given the values.
      *
      * @param  class-string  $page
+     * @param  string  $component
+     * @param  string  $name
      * @param  array<string, string>  $values
      * @return PageDialogData
      */

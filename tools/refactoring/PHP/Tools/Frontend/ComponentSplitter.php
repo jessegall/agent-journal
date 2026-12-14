@@ -66,6 +66,7 @@ final class ComponentSplitter extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function replaceUses(CodebaseTree $tree): void
@@ -82,6 +83,8 @@ final class ComponentSplitter extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  VueFile  $file
+     * @param  VueTree  $files
      * @return void
      */
     private function replaceUsesIn(VueFile $file, VueTree $files): void
@@ -127,6 +130,9 @@ final class ComponentSplitter extends RefactorTool implements ArgumentReceiver
     /**
      * The changes that give the element its new tag and take away the prop.
      *
+     * @param  VueElement  $element
+     * @param  string  $code
+     * @param  string  $name
      * @return list<SourceEdit>
      */
     private function editsOf(VueElement $element, string $code, string $name): array

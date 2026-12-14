@@ -18,6 +18,9 @@ use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 final class UpdateStorageOperationData extends JournalData
 {
     /**
+     * @param  StorageOperationStatus  $status
+     * @param  int  $progress
+     * @param  string  $outcome
      * @param  Option<VolumeInspectionData>  $volume
      */
     public function __construct(

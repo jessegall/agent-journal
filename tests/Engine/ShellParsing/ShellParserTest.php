@@ -217,6 +217,7 @@ final class ShellParserTest extends EngineTestCase
     /**
      * The text of every segment of the line.
      *
+     * @param  ShellLine  $line
      * @return list<string>
      */
     private function textsOf(ShellLine $line): array
@@ -227,6 +228,7 @@ final class ShellParserTest extends EngineTestCase
     /**
      * The join after every segment of the line.
      *
+     * @param  ShellLine  $line
      * @return list<Join>
      */
     private function joinsOf(ShellLine $line): array

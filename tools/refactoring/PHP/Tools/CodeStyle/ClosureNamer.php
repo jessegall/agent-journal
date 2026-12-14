@@ -43,6 +43,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
     /**
      * @param  array<string, list<int>>  $locations  the flagged lines, by file path from the project
      * @param  array<string, string>  $names  the name chosen for each, by "file:line"
+     * @param  string  $root
      */
     public function __construct(
         private readonly array $locations,
@@ -85,6 +86,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function nameClosures(CodebaseTree $tree): void
@@ -99,6 +101,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
     /**
      * The files that hold a closure or a call starting on a flagged line.
      *
+     * @param  CodebaseTree  $tree
      * @return iterable<TreeFile>
      */
     private function flaggedFiles(CodebaseTree $tree): iterable
@@ -119,6 +122,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  TreeFile  $file
      * @return list<int>
      */
     private function linesOf(TreeFile $file): array
@@ -131,6 +135,8 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
      * a condition. With reporting on, a place that cannot move is named on the error output, and one without a name
      * is shown on the output.
      *
+     * @param  TreeFile  $file
+     * @param  bool  $isReporting
      * @return list<array<string, mixed>>
      */
     private function sitesIn(TreeFile $file, bool $isReporting = false): array
@@ -201,6 +207,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
      * The outermost closure starting on the line that holds another closure.
      *
      * @param  array<Node>  $statements
+     * @param  int  $line
      * @return Closure|ArrowFunction|null
      */
     private static function outerClosureAt(array $statements, int $line): Closure|ArrowFunction|null
@@ -226,6 +233,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
      * The call given a closure that starts on the line as one side of an && or ||.
      *
      * @param  array<Node>  $statements
+     * @param  int  $line
      * @return Expr\CallLike|null
      */
     private static function loopAt(array $statements, int $line): Expr\CallLike|null
@@ -249,6 +257,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  Expr\CallLike  $call
      * @return bool
      */
     private static function takesClosure(Expr\CallLike $call): bool
@@ -263,6 +272,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
      * The variables the node takes from around it: a closure's use list, or what an arrow function or a loop reads
      * that it neither declares as a parameter nor assigns itself.
      *
+     * @param  Node  $node
      * @return list<string>
      */
     private static function capturedBy(Node $node): array
@@ -285,6 +295,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isByReference(Node $node): bool
@@ -297,6 +308,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
     /**
      * Moves the place into a private method and puts a call in its place, when the tree gives all the types it needs.
      *
+     * @param  TreeFile  $file
      * @param  array<string, mixed>  $site
      */
     private function move(TreeFile $file, array $site): void
@@ -362,6 +374,8 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
     /**
      * The return type a closure declares, or the one the tree gives; a native type, its doc type and its classes.
      *
+     * @param  Node  $node
+     * @param  string  $described
      * @return array{Node, string|null, list<string>}
      */
     private function returnOf(Node $node, string $described): array
@@ -419,6 +433,7 @@ final class ClosureNamer extends RefactorTool implements ArgumentReceiver
      *
      * @param  array<string, mixed>  $site
      * @param  list<Param>  $parameters
+     * @param  Node  $returnType
      * @param  list<string>  $tags
      * @return Stmt\ClassMethod
      */

@@ -21,6 +21,9 @@ final readonly class ProfileStartFieldFactory
 
     /**
      * @param  list<AccountProvider>  $providers
+     * @param  string  $program
+     * @param  string  $model
+     * @param  string  $effort
      */
     private function __construct(
         private array $providers,
@@ -106,6 +109,7 @@ final readonly class ProfileStartFieldFactory
      * What each program has, offered while that program is chosen.
      *
      * @param  callable(AccountProvider): list<string>  $keysOf
+     * @param  string  $current
      * @return list<CreationOptionData>
      */
     private function optionsOf(callable $keysOf, string $current): array
@@ -125,6 +129,7 @@ final readonly class ProfileStartFieldFactory
      * The options with the current one, when they do not hold it.
      *
      * @param  list<CreationOptionData>  $options
+     * @param  CreationOptionData  $current
      * @return list<CreationOptionData>
      */
     private static function withCurrent(array $options, CreationOptionData $current): array

@@ -13,7 +13,10 @@ use PhpOption\Option;
 final readonly class ProgramStartOptions
 {
     /**
+     * @param  string  $actorId
+     * @param  string  $program
      * @param  list<string>  $arguments
+     * @param  string  $workingFolder
      * @param  array<string, string>  $environment
      * @param  Option<string>  $accountId  the account whose login the program runs with; none for none
      * @param  list<Mount>  $mounts  folders the program's container holds besides its own

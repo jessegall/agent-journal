@@ -88,6 +88,8 @@ final class DataBuilderWriter extends CodeGenerator
     /**
      * The trait and the builder class of the class, by path.
      *
+     * @param  TreeFile  $file
+     * @param  Class_  $class
      * @param  list<Param>  $parameters
      * @return array<string, string>
      */
@@ -146,6 +148,7 @@ final class DataBuilderWriter extends CodeGenerator
     /**
      * The doc comment type of each constructor value the class's constructor states, such as list<ChoiceData>, by name.
      *
+     * @param  Class_  $class
      * @return array<string, string>
      */
     private static function documentTypesOf(Class_ $class): array
@@ -166,6 +169,7 @@ final class DataBuilderWriter extends CodeGenerator
     /**
      * The type as code, its class names short and imported.
      *
+     * @param  Node|null  $type
      * @param  list<string>  $imports
      * @return string
      */
@@ -204,6 +208,10 @@ final class DataBuilderWriter extends CodeGenerator
     /**
      * The setter of one value, with its doc comment type when the constructor states one.
      *
+     * @param  string  $name
+     * @param  string  $type
+     * @param  string|null  $documentType
+     * @param  TreeFile  $file
      * @param  list<string>  $imports
      * @return string
      */
@@ -228,6 +236,8 @@ final class DataBuilderWriter extends CodeGenerator
     /**
      * Imports each class a doc comment type names, as the value class's file imports it or as it sits beside it.
      *
+     * @param  string  $documentType
+     * @param  TreeFile  $file
      * @param  list<string>  $imports
      */
     private static function importDocumentWords(string $documentType, TreeFile $file, array &$imports): void
@@ -259,6 +269,8 @@ final class DataBuilderWriter extends CodeGenerator
     /**
      * The code of the builder class.
      *
+     * @param  string  $namespace
+     * @param  string  $short
      * @param  list<string>  $imports
      * @param  list<string>  $setters
      * @param  list<string>  $required
@@ -286,6 +298,7 @@ final class DataBuilderWriter extends CodeGenerator
     /**
      * The use lines of the imports outside the namespace, each once and in order.
      *
+     * @param  string  $namespace
      * @param  list<string>  $imports
      * @return string
      */

@@ -14,6 +14,7 @@ use Override;
 final readonly class MemoriesWeighed implements ActorActivity, MemoryEvent
 {
     /**
+     * @param  string  $actorId
      * @param  list<string>  $memoryIds
      */
     public function __construct(public string $actorId, public array $memoryIds) {}

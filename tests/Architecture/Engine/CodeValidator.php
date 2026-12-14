@@ -61,6 +61,7 @@ abstract readonly class CodeValidator implements CodeDependentScan, FileScan
     /**
      * The folder of that path inside every domain that has one, such as domain/<Name>/resources/js for 'resources/js'.
      *
+     * @param  string  $inside
      * @return list<string>
      */
     protected static function domainFolders(string $inside): array
@@ -71,6 +72,7 @@ abstract readonly class CodeValidator implements CodeDependentScan, FileScan
     /**
      * The files and folders that match the pattern, as glob reads it: what a rule names in paths().
      *
+     * @param  string  $pattern
      * @return list<string>
      */
     protected static function pathsMatching(string $pattern): array
@@ -138,6 +140,8 @@ abstract readonly class CodeValidator implements CodeDependentScan, FileScan
      * Matches the pattern against the text, as preg_match does: the one way a validator uses a regular expression, so
      * every pattern a rule applies goes through its base and reads only what the walker handed it.
      *
+     * @param  string  $pattern
+     * @param  string  $text
      * @param  array<array-key, mixed>  $matches
      * @param  0|256|512|768  $flags
      *
@@ -157,7 +161,10 @@ abstract readonly class CodeValidator implements CodeDependentScan, FileScan
     /**
      * Every match of the pattern in the text, as preg_match_all does.
      *
+     * @param  string  $pattern
+     * @param  string  $text
      * @param  array<array-key, mixed>  $matches
+     * @param  int  $flags
      *
      * @param-out  array<array-key, mixed>  $matches
      *
@@ -177,6 +184,8 @@ abstract readonly class CodeValidator implements CodeDependentScan, FileScan
      *
      * @param  string|list<string>  $pattern
      * @param  string|list<string>  $replacement
+     * @param  string  $text
+     * @param  int  $limit
      * @return string
      */
     protected static function regexReplace(
@@ -204,6 +213,10 @@ abstract readonly class CodeValidator implements CodeDependentScan, FileScan
      * The text split on the pattern, as preg_split does; with PREG_SPLIT_OFFSET_CAPTURE each piece comes with its
      * offset.
      *
+     * @param  string  $pattern
+     * @param  string  $text
+     * @param  int  $limit
+     * @param  int  $flags
      * @return ($flags is 4|5|6|7 ? list<array{string, int}> : list<string>)
      */
     protected static function regexSplit(string $pattern, string $text, int $limit = -1, int $flags = 0): array
@@ -222,6 +235,7 @@ abstract readonly class CodeValidator implements CodeDependentScan, FileScan
     /**
      * The entries of the list that match the pattern, as preg_grep does.
      *
+     * @param  string  $pattern
      * @param  array<array-key, string>  $list
      * @return array<array-key, string>
      */

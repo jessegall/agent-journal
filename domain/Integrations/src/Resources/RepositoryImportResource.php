@@ -22,6 +22,16 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class RepositoryImportResource extends JournalResource implements ActionNotice
 {
     /**
+     * @param  string  $id
+     * @param  string  $actorId
+     * @param  int  $number
+     * @param  string  $accountId
+     * @param  string  $repository
+     * @param  string  $folder
+     * @param  RepositoryImportStatus  $status
+     * @param  string  $branch
+     * @param  string  $commit
+     * @param  int  $attempt
      * @param  Option<string>  $projectId
      */
     public function __construct(

@@ -20,6 +20,7 @@ final readonly class GivenValueReader
     /**
      * The given values by the name of their property.
      *
+     * @param  Data|Dto  $data
      * @return array<string, mixed>
      */
     public function valuesOf(Data|Dto $data): array

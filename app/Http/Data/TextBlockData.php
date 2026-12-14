@@ -24,6 +24,8 @@ final class TextBlockData extends JournalData
      * The blocks of the Markdown text, each code block named by the subject and its place; none for a text without a code
      * block, which shows as one piece of HTML.
      *
+     * @param  string  $markdown
+     * @param  string  $subject
      * @return list<TextBlockData>
      */
     public static function listOf(string $markdown, string $subject): array
@@ -42,6 +44,7 @@ final class TextBlockData extends JournalData
      * The blocks in order, each code block named by the subject and its place among them.
      *
      * @param  list<MarkdownBlock>  $blocks
+     * @param  string  $subject
      * @return list<TextBlockData>
      */
     private static function listedOf(array $blocks, string $subject): array

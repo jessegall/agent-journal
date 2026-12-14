@@ -20,6 +20,7 @@ trait InboxMessagesBeforeApi
      * The records of messagesBefore(), in its order.
      *
      * @param  Option<ChronologicalPosition>  $position
+     * @param  int  $limit
      * @return Collection<int, Message>
      */
     public function getMessagesBefore(Option $position, int $limit): Collection
@@ -31,6 +32,7 @@ trait InboxMessagesBeforeApi
      * The first record of messagesBefore(); none when it holds none.
      *
      * @param  Option<ChronologicalPosition>  $position
+     * @param  int  $limit
      * @return Option<Message>
      */
     public function firstMessagesBefore(Option $position, int $limit): Option
@@ -42,6 +44,7 @@ trait InboxMessagesBeforeApi
      * The ids of the records of messagesBefore(), in its order.
      *
      * @param  Option<ChronologicalPosition>  $position
+     * @param  int  $limit
      * @return list<string>
      */
     public function messagesBeforeIds(Option $position, int $limit): array
@@ -53,6 +56,7 @@ trait InboxMessagesBeforeApi
      * Whether messagesBefore() holds any record.
      *
      * @param  Option<ChronologicalPosition>  $position
+     * @param  int  $limit
      * @return bool
      */
     public function hasMessagesBefore(Option $position, int $limit): bool
@@ -64,6 +68,7 @@ trait InboxMessagesBeforeApi
      * How many records messagesBefore() holds.
      *
      * @param  Option<ChronologicalPosition>  $position
+     * @param  int  $limit
      * @return int
      */
     public function countMessagesBefore(Option $position, int $limit): int

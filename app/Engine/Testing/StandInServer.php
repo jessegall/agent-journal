@@ -21,6 +21,7 @@ final readonly class StandInServer
     /**
      * Serves the router script with the environment it reads, once its port answers.
      *
+     * @param  string  $router
      * @param  array<string, string>  $environment
      * @return self
      */

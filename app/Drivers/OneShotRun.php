@@ -95,6 +95,7 @@ abstract class OneShotRun implements RunningDriver
     /**
      * Reads the lines the program prints, one at a time, until none is left.
      *
+     * @param  ProgramConnection  $connection
      * @return iterable<string>
      */
     final protected static function linesOf(ProgramConnection $connection): iterable

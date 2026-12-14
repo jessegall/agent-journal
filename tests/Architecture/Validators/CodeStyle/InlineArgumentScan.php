@@ -102,6 +102,8 @@ final readonly class InlineArgumentScan extends CodeValidator
     }
 
     /**
+     * @param  Expr  $value
+     * @param  bool  $isInSpreadCall
      * @return string|null
      */
     private static function faultOf(Expr $value, bool $isInSpreadCall): string|null
@@ -189,6 +191,7 @@ final readonly class InlineArgumentScan extends CodeValidator
     }
 
     /**
+     * @param  Expr  $value
      * @return bool
      */
     private static function isCurrent(Expr $value): bool
@@ -223,6 +226,7 @@ final readonly class InlineArgumentScan extends CodeValidator
     }
 
     /**
+     * @param  Node\Stmt\Class_  $class
      * @return bool
      */
     private static function isException(Node\Stmt\Class_ $class): bool
@@ -264,6 +268,8 @@ final readonly class InlineArgumentScan extends CodeValidator
     }
 
     /**
+     * @param  Expr  $value
+     *
      * @phpstan-assert-if-true FuncCall|MethodCall|NullsafeMethodCall|StaticCall $value
      *
      * @return bool
@@ -275,6 +281,7 @@ final readonly class InlineArgumentScan extends CodeValidator
     }
 
     /**
+     * @param  FuncCall|MethodCall|NullsafeMethodCall|StaticCall  $call
      * @return bool
      */
     private static function buildsString(FuncCall|MethodCall|NullsafeMethodCall|StaticCall $call): bool

@@ -44,6 +44,8 @@ final class LearnedClassification extends RootModel
     /**
      * Creates the actions an actor gave for a shape.
      *
+     * @param  Actor  $actor
+     * @param  CreateLearnedClassification  $data
      * @return self
      */
     public static function create(Actor $actor, CreateLearnedClassification $data): self
@@ -66,6 +68,7 @@ final class LearnedClassification extends RootModel
     /**
      * Replaces the actions of the shape with the ones an actor gave.
      *
+     * @param  Actor  $actor
      * @param  list<Action>  $actions
      */
     public function updateActions(Actor $actor, array $actions): void
@@ -116,6 +119,7 @@ final class LearnedClassification extends RootModel
      * Narrows the query to the classification of one shape.
      *
      * @param  Builder<self>  $query
+     * @param  string  $shape
      */
     #[Scope]
     protected function ofShape(Builder $query, string $shape): void

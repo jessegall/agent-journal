@@ -21,6 +21,7 @@ final readonly class ScriptRunner
      * Runs the statements of the handlers with the objects they read; what each gives comes with the statement's line.
      *
      * @param  list<HandlerNode>  $handlers
+     * @param  ScriptNameResolver  $names
      * @param  array<string, mixed>  $objects
      * @param  Option<ScriptRecipient>  $recipient  the type of actor the run is for; none in a test
      * @return iterable<int, ContextLine|StateResponse|Command>
@@ -37,6 +38,8 @@ final readonly class ScriptRunner
     /**
      * Runs one handler's statements until a REQUIRE that does not hold ends it.
      *
+     * @param  HandlerNode  $handler
+     * @param  ScriptEvaluation  $evaluation
      * @return iterable<int, ContextLine|StateResponse|Command>
      */
     private function runHandler(HandlerNode $handler, ScriptEvaluation $evaluation): iterable

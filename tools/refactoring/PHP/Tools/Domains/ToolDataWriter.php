@@ -119,6 +119,8 @@ final class ToolDataWriter extends RefactorTool
     /**
      * The value assigned to the variable once in the method before it is read, noting its statement; none otherwise.
      *
+     * @param  ClassMethod  $method
+     * @param  Variable  $variable
      * @param  list<Stmt>  $locals
      * @return Expr|null
      */
@@ -151,6 +153,8 @@ final class ToolDataWriter extends RefactorTool
      * The array's values by their keys, each read from the request alone; none when a key is not a string or a value
      * reads anything besides the request.
      *
+     * @param  ClassMethod  $method
+     * @param  Array_  $array
      * @param  list<Stmt>  $locals
      * @return array<string, Expr>|null
      */
@@ -225,6 +229,8 @@ final class ToolDataWriter extends RefactorTool
     /**
      * Adds to the Data a fromTool() that reads the values from the request; whether it could.
      *
+     * @param  CodebaseTree  $tree
+     * @param  Name  $dataName
      * @param  array<string, Expr>  $values
      * @return bool
      */
@@ -301,6 +307,7 @@ final class ToolDataWriter extends RefactorTool
     /**
      * Drops each noted assignment whose variable the method no longer reads.
      *
+     * @param  ClassMethod  $method
      * @param  list<Stmt>  $locals
      */
     private static function dropUnusedLocals(ClassMethod $method, array $locals): void

@@ -17,7 +17,9 @@ final readonly class CreateCommentHandler extends CommandHandler
     /**
      * Creates the comment for the actor with the next number, answering the comment it replies to, if any.
      *
+     * @param  Actor  $actor
      * @param  Option<Comment>  $repliesToComment
+     * @param  CreateCommentData  $data
      * @return Comment
      */
     public function handle(Actor $actor, Option $repliesToComment, CreateCommentData $data): Comment

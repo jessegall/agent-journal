@@ -121,6 +121,7 @@ final readonly class LineWrapper
     /**
      * Gives a new id to a segment of the line, with its text.
      *
+     * @param  ShellLine  $line
      * @return callable(CommandSegment): WrappedSegmentData
      */
     private function wrappedSegmentOf(ShellLine $line): callable
@@ -135,6 +136,7 @@ final readonly class LineWrapper
      * The source with the wrapper and an id put before each segment's program, and a session of its own before a
      * background segment, from the last segment to the first so the earlier positions hold.
      *
+     * @param  string  $source
      * @param  list<CommandSegment>  $wrappable
      * @param  list<WrappedSegmentData>  $segments
      * @return string

@@ -45,6 +45,7 @@ final readonly class CommandIdScan extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<CommandIds|ModelClass|ScopeIds>
      */
     #[Override]
@@ -82,6 +83,8 @@ final readonly class CommandIdScan extends CodeValidator
     /**
      * Each scope method of the model that takes an id or a list of ids, with the names of those parameters.
      *
+     * @param  Class_  $class
+     * @param  string  $name
      * @return list<ScopeIds>
      */
     private static function modelScopesOf(Class_ $class, string $name): array
@@ -105,6 +108,7 @@ final readonly class CommandIdScan extends CodeValidator
     }
 
     /**
+     * @param  ClassMethod  $method
      * @return bool
      */
     private static function isScope(ClassMethod $method): bool
@@ -121,6 +125,7 @@ final readonly class CommandIdScan extends CodeValidator
     }
 
     /**
+     * @param  Param  $parameter
      * @return string
      */
     private static function nameOf(Param $parameter): string
@@ -129,6 +134,7 @@ final readonly class CommandIdScan extends CodeValidator
     }
 
     /**
+     * @param  string  $name
      * @return bool
      */
     private static function isIdName(string $name): bool
@@ -140,6 +146,7 @@ final readonly class CommandIdScan extends CodeValidator
      * The names of the constructor's promoted properties that hold an id or a list of ids; a stack target names the
      * stack of one session, so it gives sessionId.
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function idsOf(Class_ $class): array
@@ -163,6 +170,7 @@ final readonly class CommandIdScan extends CodeValidator
     }
 
     /**
+     * @param  Param  $parameter
      * @return bool
      */
     private static function isStackTarget(Param $parameter): bool

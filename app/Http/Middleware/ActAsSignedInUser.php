@@ -21,6 +21,7 @@ final readonly class ActAsSignedInUser
     /**
      * Makes the signed-in user the acting actor of the request.
      *
+     * @param  Request  $request
      * @param  Closure(Request): Response  $next
      * @return Response
      */

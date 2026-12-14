@@ -62,6 +62,7 @@ use Tests\Architecture\Validators\CodeStyle\NestedClosureScan;
 use Tests\Architecture\Validators\CodeStyle\NullableOptionScan;
 use Tests\Architecture\Validators\CodeStyle\OptionalInterfaceScan;
 use Tests\Architecture\Validators\CodeStyle\OverrideAttributeValidator;
+use Tests\Architecture\Validators\CodeStyle\ParameterTagValidator;
 use Tests\Architecture\Validators\CodeStyle\PublicMethodDeclarationScan;
 use Tests\Architecture\Validators\CodeStyle\PublicMethodStoryScan;
 use Tests\Architecture\Validators\CodeStyle\ReadTimeTypeTestScan;
@@ -468,6 +469,7 @@ final class CodeValidatorRegistry
         UnusedCommandPropertyValidator::class,
         PropertyAttributeValidator::class,
         ReturnTagValidator::class,
+        ParameterTagValidator::class,
         MixedDocumentationValidator::class,
         CollectionValuesValidator::class,
         FindAttributeValidator::class,
@@ -916,7 +918,9 @@ final class CodeValidatorRegistry
      * Keeps what a rule kept from its files for the rest of the process: a registered rule beside the walk's facts, a
      * configured scan apart, so asking for one never starts the walk of every rule.
      *
+     * @param  string  $memoKey
      * @param  array<string, list<mixed>>  $known
+     * @param  bool  $isRegistered
      */
     private static function keep(string $memoKey, array $known, bool $isRegistered): void
     {

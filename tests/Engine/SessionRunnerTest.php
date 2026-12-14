@@ -96,6 +96,7 @@ final class SessionRunnerTest extends EngineTestCase
     /**
      * A launcher that plays the recording after the run's agent wanted to stop with each of the words and was refused.
      *
+     * @param  RecordedProgram  $recording
      * @param  list<string>  $words
      * @return ProgramLauncher
      */
@@ -141,6 +142,7 @@ final class SessionRunnerTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $words
      * @return void
      */
     private function refuseStop(string $words): void
@@ -154,6 +156,7 @@ final class SessionRunnerTest extends EngineTestCase
     }
 
     /**
+     * @param  RuntimeException  $failure
      * @return ProgramLauncher
      */
     private function launcherFailingWith(RuntimeException $failure): ProgramLauncher

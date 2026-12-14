@@ -27,6 +27,7 @@ final readonly class RemindersApi implements DomainApi
     /**
      * The reminder with the id, if there is one.
      *
+     * @param  string  $id
      * @return Option<Reminder>
      */
     public function find(string $id): Option

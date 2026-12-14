@@ -211,6 +211,7 @@ final class ShellLexerTest extends EngineTestCase
     /**
      * The class of each token.
      *
+     * @param  LexedSource  $lexed
      * @return list<class-string<Token>>
      */
     private function classesOf(LexedSource $lexed): array
@@ -229,6 +230,8 @@ final class ShellLexerTest extends EngineTestCase
     /**
      * The types of the values of the argument at the index.
      *
+     * @param  LexedSource  $lexed
+     * @param  int  $index
      * @return list<ArgumentValueType>
      */
     private function valueTypesAt(LexedSource $lexed, int $index): array
@@ -247,6 +250,7 @@ final class ShellLexerTest extends EngineTestCase
     /**
      * The literal of every argument a substitution runs.
      *
+     * @param  ArgumentValue  $substitution
      * @return list<string>
      */
     private function literalsOf(ArgumentValue $substitution): array
@@ -275,6 +279,7 @@ final class ShellLexerTest extends EngineTestCase
     /**
      * Gives the text of the line a token covers.
      *
+     * @param  string  $source
      * @return callable(Token): string
      */
     private function sliceOf(string $source): callable

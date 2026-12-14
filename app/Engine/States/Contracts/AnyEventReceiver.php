@@ -14,6 +14,7 @@ interface AnyEventReceiver
     /**
      * What the receiver yields for the event.
      *
+     * @param  BusMessage  $event
      * @return iterable<mixed>
      */
     public function onEvent(BusMessage $event): iterable;

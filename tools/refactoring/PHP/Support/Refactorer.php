@@ -16,6 +16,8 @@ final readonly class Refactorer
 
     /**
      * @param  list<RefactorTool>  $tools
+     * @param  CodebaseTree  $tree
+     * @param  Committer  $committer
      * @return list<string> the files written, or that a dry run would write
      */
     public function run(array $tools, CodebaseTree $tree, Committer $committer): array

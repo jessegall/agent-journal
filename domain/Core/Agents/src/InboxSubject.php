@@ -30,6 +30,7 @@ final class InboxSubject
     /**
      * The inbox a run's subject names; none for a run about something other than an inbox.
      *
+     * @param  string  $subject
      * @return Option<string>
      */
     public static function inboxIdOf(string $subject): Option

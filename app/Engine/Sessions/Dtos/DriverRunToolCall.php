@@ -15,6 +15,7 @@ use PhpOption\Option;
 final class DriverRunToolCall extends JournalDto
 {
     /**
+     * @param  DriverRunHookCallResource  $request
      * @param  string  $input  everything the tool was given, as JSON text
      * @param  Option<string>  $output  everything the tool answered, as JSON text; none while it has not finished
      * @param  Option<string>  $printed  none while it has not finished, and when it printed nothing

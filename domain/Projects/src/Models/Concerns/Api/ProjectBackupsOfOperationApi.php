@@ -18,6 +18,7 @@ trait ProjectBackupsOfOperationApi
     /**
      * The records of backupsOfOperation(), in its order.
      *
+     * @param  string  $operationId
      * @return Collection<int, ProjectBackup>
      */
     public function getBackupsOfOperation(string $operationId): Collection
@@ -28,6 +29,7 @@ trait ProjectBackupsOfOperationApi
     /**
      * The first record of backupsOfOperation(); none when it holds none.
      *
+     * @param  string  $operationId
      * @return Option<ProjectBackup>
      */
     public function firstBackupsOfOperation(string $operationId): Option
@@ -38,6 +40,7 @@ trait ProjectBackupsOfOperationApi
     /**
      * The ids of the records of backupsOfOperation(), in its order.
      *
+     * @param  string  $operationId
      * @return list<string>
      */
     public function backupsOfOperationIds(string $operationId): array
@@ -48,6 +51,7 @@ trait ProjectBackupsOfOperationApi
     /**
      * Whether backupsOfOperation() holds any record.
      *
+     * @param  string  $operationId
      * @return bool
      */
     public function hasBackupsOfOperation(string $operationId): bool
@@ -58,6 +62,7 @@ trait ProjectBackupsOfOperationApi
     /**
      * How many records backupsOfOperation() holds.
      *
+     * @param  string  $operationId
      * @return int
      */
     public function countBackupsOfOperation(string $operationId): int

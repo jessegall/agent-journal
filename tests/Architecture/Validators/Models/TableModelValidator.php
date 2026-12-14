@@ -87,6 +87,7 @@ final readonly class TableModelValidator extends CodeValidator
     /**
      * The tables a migration makes and the ones it renames away or drops going up; its down() undoes them.
      *
+     * @param  string  $text
      * @return list<array{kind: string, value: string}>
      */
     private static function tablesOf(string $text): array
@@ -226,6 +227,7 @@ final readonly class TableModelValidator extends CodeValidator
             /**
              * What the validator found of one kind: tables created or gone, or model classes.
              *
+             * @param  string  $role
              * @return list<string>
              */
             private function valuesOf(string $role): array

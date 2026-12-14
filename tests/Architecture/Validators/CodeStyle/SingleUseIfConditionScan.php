@@ -70,6 +70,7 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
     }
 
     /**
+     * @param  FunctionLike  $function
      * @return list<list<Node>>
      */
     private static function statementListsIn(FunctionLike $function): array
@@ -86,6 +87,7 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function holdsStatements(Node $node): bool
@@ -105,6 +107,8 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
     }
 
     /**
+     * @param  string  $code
+     * @param  FunctionLike  $function
      * @param  list<Node>  $statements
      * @return array<int, Fold>
      */
@@ -130,6 +134,10 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
     }
 
     /**
+     * @param  string  $code
+     * @param  FunctionLike  $function
+     * @param  Node  $statement
+     * @param  Stmt\If_  $if
      * @return Fold|null
      */
     private static function foldOf(string $code, FunctionLike $function, Node $statement, Stmt\If_ $if): array|null
@@ -212,6 +220,7 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isCallOrClosure(Node $node): bool
@@ -225,6 +234,7 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isClosureOrItsCall(Node $node): bool
@@ -235,6 +245,7 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isClosure(Node $node): bool
@@ -243,6 +254,8 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
     }
 
     /**
+     * @param  FunctionLike  $function
+     * @param  string  $name
      * @return int
      */
     private static function usesOf(FunctionLike $function, string $name): int
@@ -254,6 +267,8 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
     }
 
     /**
+     * @param  string  $code
+     * @param  Node  $node
      * @return string
      */
     private static function textOf(string $code, Node $node): string
@@ -264,6 +279,8 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
     }
 
     /**
+     * @param  string  $code
+     * @param  int  $position
      * @return int
      */
     private static function lineStartOf(string $code, int $position): int

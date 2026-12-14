@@ -80,6 +80,7 @@ final class RecordedHookLog implements HookLog
     /**
      * Why the next recorded call of the event is refused; none for any but a stop that was named.
      *
+     * @param  string  $event
      * @return Option<string>
      */
     private function refusalOf(string $event): Option

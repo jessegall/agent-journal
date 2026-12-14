@@ -24,8 +24,12 @@ final class DriverRunHookCallResource extends JournalResource
     private const string SESSION_ID_KEY = 'session_id';
 
     /**
+     * @param  string  $id
+     * @param  int  $number
+     * @param  string  $event
      * @param  array<string, mixed>  $payload
      * @param  Option<string>  $toolName  the tool the call is about; none for a call about no tool
+     * @param  ToolType  $toolType
      * @param  Option<string>  $detail
      * @param  Option<string>  $refusal  why the journal refused the call; none when it let it through
      */
@@ -67,6 +71,7 @@ final class DriverRunHookCallResource extends JournalResource
     /**
      * The payload's text under the key; none when the key holds no text.
      *
+     * @param  string  $key
      * @return Option<string>
      */
     private function textAt(string $key): Option

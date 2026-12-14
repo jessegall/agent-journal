@@ -23,6 +23,7 @@ final class Box extends RootModel
     // ----------[ Constructors ]----------
 
     /**
+     * @param  string  $label
      * @return self
      */
     public static function create(string $label): self
@@ -41,6 +42,7 @@ final class Box extends RootModel
     // ----------[ Mutations ]----------
 
     /**
+     * @param  LabelBoxData  $data
      * @return void
      */
     public function updateWith(LabelBoxData $data): void

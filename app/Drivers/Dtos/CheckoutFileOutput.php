@@ -36,6 +36,8 @@ final class CheckoutFileOutput extends JournalDto
     /**
      * The file it read; none when there is none, and a refusal when it was too large or lies outside the folder.
      *
+     * @param  string  $path
+     * @param  int  $bytesLimit
      * @return Option<string>
      */
     public function fileAt(string $path, int $bytesLimit): Option
@@ -63,6 +65,8 @@ final class CheckoutFileOutput extends JournalDto
     /**
      * The paths it listed, one per line; a refusal when there were more than the limit.
      *
+     * @param  string  $fileName
+     * @param  int  $filesLimit
      * @return list<string>
      */
     public function pathsNamed(string $fileName, int $filesLimit): array

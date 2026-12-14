@@ -20,8 +20,13 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class ProjectBackupResource extends JournalResource
 {
     /**
+     * @param  string  $id
+     * @param  string  $projectId
+     * @param  string  $storageId
      * @param  Option<string>  $location
      * @param  Option<string>  $digest
+     * @param  BackupDisk  $disk
+     * @param  bool  $isRestoreTested
      * @param  Option<string>  $restoreFault
      */
     public function __construct(

@@ -100,6 +100,7 @@ final class UnusedParameterRemover extends RefactorTool
     /**
      * Drops each removed parameter's argument from every call of its method the tool can tie to the class.
      *
+     * @param  CodebaseTree  $tree
      * @param  array<string, array<string, list<array{int, string}>>>  $removed
      */
     private function dropArguments(CodebaseTree $tree, array $removed): void
@@ -123,6 +124,7 @@ final class UnusedParameterRemover extends RefactorTool
     /**
      * Removes the arguments of the removed parameters from the call, named or at their place, the last place first.
      *
+     * @param  MethodCall|StaticCall  $call
      * @param  list<array{int, string}>  $parameters  each removed parameter's place and name, the last place first
      * @return bool
      */
@@ -266,6 +268,7 @@ final class UnusedParameterRemover extends RefactorTool
     /**
      * The nearest enclosing node of the type.
      *
+     * @param  Node  $node
      * @param  class-string<Node>  $type
      * @return Node|null
      */

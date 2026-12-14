@@ -152,6 +152,7 @@ trait SeedsStorage
     /**
      * A volume of this installation with more labels.
      *
+     * @param  string  $name
      * @param  array<string, string>  $labels
      * @return VolumeInspection
      */

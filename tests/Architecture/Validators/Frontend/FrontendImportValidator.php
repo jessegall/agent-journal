@@ -145,6 +145,7 @@ final readonly class FrontendImportValidator extends CodeValidator
      * The findings of one kind.
      *
      * @param  list<array{kind: string, file: string, text: string, domain: string}>  $findings
+     * @param  string  $type
      * @return list<array{kind: string, file: string, text: string, domain: string}>
      */
     public static function ofType(array $findings, string $type): array
@@ -269,6 +270,8 @@ final readonly class FrontendImportValidator extends CodeValidator
     /**
      * The file an import names, through a relative path or an alias; null for a package or a missing file.
      *
+     * @param  string  $file
+     * @param  string  $specifier
      * @param  array<string, list<string>>  $imports
      * @param  array<string, string>  $aliases
      * @return string|null
@@ -294,6 +297,7 @@ final readonly class FrontendImportValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $specifier
      * @param  array<string, string>  $aliases
      * @return string|null
      */
@@ -311,6 +315,7 @@ final readonly class FrontendImportValidator extends CodeValidator
     /**
      * The owner's script folder the file sits in, the longest that holds it, or the shell's root.
      *
+     * @param  string  $file
      * @param  list<string>  $roots
      * @return string
      */
@@ -326,6 +331,7 @@ final readonly class FrontendImportValidator extends CodeValidator
     /**
      * The file's path inside its root.
      *
+     * @param  string  $file
      * @param  list<string>  $roots
      * @return string
      */
@@ -337,6 +343,7 @@ final readonly class FrontendImportValidator extends CodeValidator
     /**
      * The page folder a file sits in, pages/<page>/ of its root; null outside every page.
      *
+     * @param  string  $file
      * @param  list<string>  $roots
      * @return string|null
      */
@@ -348,6 +355,7 @@ final readonly class FrontendImportValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $path
      * @return bool
      */
     private static function isProductionSource(string $path): bool
@@ -358,6 +366,7 @@ final readonly class FrontendImportValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $importer
      * @return bool
      */
     private static function isCode(string $importer): bool
@@ -366,6 +375,10 @@ final readonly class FrontendImportValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $type
+     * @param  string  $file
+     * @param  string  $text
+     * @param  string  $domain
      * @return array{kind: string, file: string, text: string, domain: string}
      */
     private static function findingOf(string $type, string $file, string $text, string $domain = ''): array
@@ -428,6 +441,8 @@ final readonly class FrontendImportValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $file
+     * @param  string  $location
      * @param  list<string>  $importers
      * @param  list<string>  $roots
      * @return list<array{kind: string, file: string, text: string, domain: string}>
@@ -499,6 +514,9 @@ final readonly class FrontendImportValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $owner
+     * @param  string  $file
+     * @param  string  $specifier
      * @param  array<string, string>  $owners
      * @return string|null
      */
@@ -526,6 +544,7 @@ final readonly class FrontendImportValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $specifier
      * @param  array<string, string>  $owners
      * @return string|null
      */
@@ -546,6 +565,9 @@ final readonly class FrontendImportValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $owner
+     * @param  string  $file
+     * @param  string  $specifier
      * @param  array<string, string>  $owners
      * @return string|null
      */
@@ -557,6 +579,7 @@ final readonly class FrontendImportValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $owner
      * @param  array<string, string>  $owners
      * @return bool
      */
@@ -568,6 +591,7 @@ final readonly class FrontendImportValidator extends CodeValidator
     /**
      * The owner whose folder holds the file, the deepest first; the shell holds the rest of resources/js.
      *
+     * @param  string  $file
      * @param  array<string, string>  $owners
      * @return string
      */

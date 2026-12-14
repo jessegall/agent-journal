@@ -124,6 +124,7 @@ final readonly class TrailingNullScan extends CodeValidator
     }
 
     /**
+     * @param  Param  $parameter
      * @return bool
      */
     private static function canDefaultToNull(Param $parameter): bool
@@ -192,6 +193,7 @@ final readonly class TrailingNullScan extends CodeValidator
     }
 
     /**
+     * @param  string  $source
      * @return bool
      */
     private static function containsComment(string $source): bool
@@ -200,6 +202,7 @@ final readonly class TrailingNullScan extends CodeValidator
     }
 
     /**
+     * @param  Expr  $expression
      * @return bool
      */
     private static function isNull(Expr $expression): bool
@@ -257,6 +260,7 @@ final readonly class TrailingNullScan extends CodeValidator
     }
 
     /**
+     * @param  Expr  $receiver
      * @return string|null
      */
     private static function receiverClass(Expr $receiver): string|null
@@ -285,6 +289,7 @@ final readonly class TrailingNullScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\Variable  $receiver
      * @return string|null
      */
     private static function variableClass(Expr\Variable $receiver): string|null
@@ -322,6 +327,8 @@ final readonly class TrailingNullScan extends CodeValidator
     }
 
     /**
+     * @param  Name  $name
+     * @param  Node  $site
      * @return string|null
      */
     private static function className(Name $name, Node $site): string|null
@@ -336,6 +343,7 @@ final readonly class TrailingNullScan extends CodeValidator
     }
 
     /**
+     * @param  Expr  $expression
      * @return bool
      */
     private static function isCurrent(Expr $expression): bool

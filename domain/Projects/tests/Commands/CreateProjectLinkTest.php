@@ -63,6 +63,7 @@ final class CreateProjectLinkTest extends EngineTestCase
     /**
      * The code the project's link waits on.
      *
+     * @param  Project  $project
      * @return Option<string>
      */
     private function codeOf(Project $project): Option
@@ -73,6 +74,7 @@ final class CreateProjectLinkTest extends EngineTestCase
     /**
      * The code the link waits on.
      *
+     * @param  ProjectLink  $link
      * @return Option<string>
      */
     private static function waitingCodeOf(ProjectLink $link): Option

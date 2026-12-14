@@ -35,6 +35,8 @@ final class UnlinkProjectFolder extends StorageJob
     /**
      * Drops a request that still waits and asks the server to take away a folder it gave.
      *
+     * @param  Project  $project
+     * @param  StorageOperation  $operation
      * @return Option<VolumeInspectionData>
      */
     private function requestRemoval(Project $project, StorageOperation $operation): Option
@@ -54,6 +56,8 @@ final class UnlinkProjectFolder extends StorageJob
     /**
      * Goes on once the server no longer gives the folder; waits while it does.
      *
+     * @param  Project  $project
+     * @param  StorageOperation  $operation
      * @return Option<VolumeInspectionData>
      */
     private function awaitRemoval(Project $project, StorageOperation $operation): Option

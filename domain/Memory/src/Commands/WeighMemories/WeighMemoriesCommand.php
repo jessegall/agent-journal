@@ -20,6 +20,7 @@ final readonly class WeighMemoriesCommand extends MemoryCommand implements Authe
 
     /**
      * @param  list<string>  $memories  the ids of the memories
+     * @param  WeighMemoriesData  $data
      */
     public function __construct(
         #[Target(Memory::class)]

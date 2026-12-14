@@ -28,7 +28,9 @@ final readonly class ContainerDescriptor
     private const string LABEL_PREFIX = 'journal.';
 
     /**
+     * @param  string  $image
      * @param  list<string>  $command
+     * @param  string  $workingFolder
      * @param  array<string, string>  $labels
      * @param  list<string>  $mounts
      */
@@ -91,7 +93,9 @@ final readonly class ContainerDescriptor
     /**
      * The description of an image, command, folder, labels and mounts, with the compared labels sorted.
      *
+     * @param  string  $image
      * @param  list<string>  $command
+     * @param  string  $workingFolder
      * @param  array<string, string>  $labels
      * @param  list<string>  $mounts
      * @return self

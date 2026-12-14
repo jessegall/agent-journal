@@ -122,6 +122,7 @@ final readonly class CodeReferenceScan implements FileScan
     /**
      * The classes a handle or invoke method takes, which its class serves.
      *
+     * @param  ClassMethod  $method
      * @return list<string>
      */
     private function handledTypesOf(ClassMethod $method): array
@@ -144,6 +145,7 @@ final readonly class CodeReferenceScan implements FileScan
     /**
      * The classes a call names as X::class among its arguments, directly or in an array argument.
      *
+     * @param  CallLike  $call
      * @return list<string>
      */
     private function classesNamedTogetherBy(CallLike $call): array
@@ -179,6 +181,7 @@ final readonly class CodeReferenceScan implements FileScan
     }
 
     /**
+     * @param  ClassMethod  $method
      * @return bool
      */
     private function isTest(ClassMethod $method): bool

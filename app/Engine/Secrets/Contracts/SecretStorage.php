@@ -16,6 +16,8 @@ interface SecretStorage
     /**
      * Seals the secret for its owner and gives back the reference that names it.
      *
+     * @param  string  $secret
+     * @param  string  $owner
      * @return string
      *
      * @throws SecretServiceUnreachable
@@ -25,6 +27,8 @@ interface SecretStorage
     /**
      * The secret the reference names, opened for the owner it was sealed for.
      *
+     * @param  string  $reference
+     * @param  string  $owner
      * @return string
      *
      * @throws SecretUnreadable
@@ -34,6 +38,8 @@ interface SecretStorage
 
     /**
      * Erases the secret the reference names; a reference already gone is fine.
+     *
+     * @param  string  $reference
      *
      * @throws SecretServiceUnreachable
      */

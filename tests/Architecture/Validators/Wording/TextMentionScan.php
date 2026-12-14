@@ -30,6 +30,7 @@ final readonly class TextMentionScan extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<string>
      */
     #[Override]

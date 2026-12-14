@@ -137,6 +137,8 @@ final class Reflector implements Contracts\Reflector
      * Whether any autoloader can load a class, interface, trait or enum of this name; nothing is stored for a name that
      * does not load. A type whose parent, interface or trait no longer exists does not load either.
      *
+     * @param  string  $name
+     *
      * @phpstan-assert-if-true class-string $name
      *
      * @return bool
@@ -165,6 +167,8 @@ final class Reflector implements Contracts\Reflector
     /**
      * Whether a class, interface, trait or enum of this name can be loaded.
      *
+     * @param  string  $name
+     *
      * @phpstan-assert-if-true class-string $name
      *
      * @return bool
@@ -178,6 +182,7 @@ final class Reflector implements Contracts\Reflector
      * The Reflector of the type a name names; none when no autoloader can load it, and nothing is stored for such a
      * name.
      *
+     * @param  string  $name
      * @return Option<self<object>>
      */
     public static function find(string $name): Option
@@ -193,6 +198,8 @@ final class Reflector implements Contracts\Reflector
      * The value a closure captured under the name, such as the class a container binding builds; none when it captured
      * nothing of that name.
      *
+     * @param  Closure  $closure
+     * @param  string  $name
      * @return Option<mixed>
      */
     public static function capturedBy(Closure $closure, string $name): Option
@@ -226,6 +233,7 @@ final class Reflector implements Contracts\Reflector
     /**
      * The parameters of the function, in order.
      *
+     * @param  ReflectionFunction  $function
      * @return list<ReflectedParameter>
      */
     private static function functionParameters(ReflectionFunction $function): array
@@ -244,6 +252,7 @@ final class Reflector implements Contracts\Reflector
      * The class a closure was made in, such as the resolver whose static method a first-class callable names; none
      * for a closure made outside a class.
      *
+     * @param  Closure  $closure
      * @return Option<class-string>
      */
     public static function closureClass(Closure $closure): Option
@@ -278,6 +287,8 @@ final class Reflector implements Contracts\Reflector
      * Whether two objects hold the same values in the public properties both declare, leaving out the dotted paths
      * given, such as start.origin.
      *
+     * @param  object  $first
+     * @param  object  $second
      * @param  list<string>  $leftOut
      * @return bool
      */
@@ -297,7 +308,10 @@ final class Reflector implements Contracts\Reflector
     /**
      * Whether the second object holds the same value in the property, or the property is not one both compare.
      *
+     * @param  ReflectedProperty  $property
      * @param  self<object>  $secondClass
+     * @param  object  $first
+     * @param  object  $second
      * @param  list<string>  $leftOut
      * @return bool
      */
@@ -424,6 +438,8 @@ final class Reflector implements Contracts\Reflector
     /**
      * Whether the value is an object of this type or of a subtype of it.
      *
+     * @param  mixed  $value
+     *
      * @phpstan-assert-if-true =T $value
      *
      * @return bool
@@ -436,6 +452,7 @@ final class Reflector implements Contracts\Reflector
     /**
      * The value as an object of this type; none when it is no such object.
      *
+     * @param  mixed  $value
      * @return Option<T>
      */
     public function asInstance(mixed $value): Option
@@ -465,6 +482,7 @@ final class Reflector implements Contracts\Reflector
     /**
      * The parameter Laravel's container hands a contextual attribute, as the native parameter it is.
      *
+     * @param  object  $parameter
      * @return ReflectedParameter
      *
      * @throws ParameterNotNative
@@ -486,6 +504,7 @@ final class Reflector implements Contracts\Reflector
      *
      * @template S of object
      *
+     * @param  string  $name
      * @param  class-string<S>  $type
      * @return bool
      *
@@ -599,6 +618,7 @@ final class Reflector implements Contracts\Reflector
     /**
      * The cases of the enum of this name, none for a name that is no enum.
      *
+     * @param  string  $name
      * @return list<ReflectedEnumCase>
      */
     private static function casesOfType(string $name): array
@@ -680,6 +700,7 @@ final class Reflector implements Contracts\Reflector
     /**
      * A new object of the class built through its constructor with these arguments, on every call and never kept.
      *
+     * @param  mixed  ...$arguments
      * @return T
      */
     public function newInstance(mixed ...$arguments): object
@@ -761,6 +782,7 @@ final class Reflector implements Contracts\Reflector
     /**
      * The class that declares the constant of this name, its own or one up its lineage; none when no class does.
      *
+     * @param  string  $name
      * @return Option<class-string>
      */
     public function declaringClassOfConstant(string $name): Option
@@ -777,6 +799,7 @@ final class Reflector implements Contracts\Reflector
     /**
      * The property of this name, its own or inherited, read from the kept list.
      *
+     * @param  string  $name
      * @return ReflectedProperty
      *
      * @throws PropertyMissing
@@ -950,6 +973,7 @@ final class Reflector implements Contracts\Reflector
     /**
      * The method of this name as PHP reflects it for this class: its own, an override, or the one it inherits.
      *
+     * @param  string  $name
      * @return ReflectedMethod
      *
      * @throws MethodMissing
@@ -998,6 +1022,8 @@ final class Reflector implements Contracts\Reflector
     /**
      * Whether two values are equal, comparing arrays and objects by what they hold and leaving out the paths given.
      *
+     * @param  mixed  $first
+     * @param  mixed  $second
      * @param  list<string>  $leftOut  the left-out paths inside these values
      * @return bool
      */
@@ -1048,6 +1074,7 @@ final class Reflector implements Contracts\Reflector
      * The left-out paths below a property, without its name: start.origin below start is origin.
      *
      * @param  list<string>  $out
+     * @param  string  $name
      * @return list<string>
      */
     private static function leftOutBelow(array $out, string $name): array
@@ -1077,6 +1104,7 @@ final class Reflector implements Contracts\Reflector
     /**
      * The constructor of the type, none when there is none.
      *
+     * @param  ReflectionMethod|null  $constructor
      * @return None|Some<ReflectedMethod>
      */
     private function constructorMethod(ReflectionMethod|null $constructor = null): None|Some
@@ -1091,6 +1119,7 @@ final class Reflector implements Contracts\Reflector
     /**
      * The file the type is declared in, none when PHP or an extension declares it.
      *
+     * @param  string|false  $file
      * @return None|Some<string>
      */
     private function sourceFileName(string|false $file): None|Some
@@ -1105,6 +1134,7 @@ final class Reflector implements Contracts\Reflector
     /**
      * The name of the scalar type that backs the enum, none when it has none.
      *
+     * @param  ReflectionNamedType|null  $backing
      * @return None|Some<string>
      */
     private function backingTypeName(ReflectionNamedType|null $backing = null): None|Some
@@ -1147,7 +1177,9 @@ final class Reflector implements Contracts\Reflector
     /**
      * Whether the property is public, not static, not left out, and public in the second class too.
      *
+     * @param  ReflectedProperty  $property
      * @param  self<object>  $secondClass
+     * @param  string  $name
      * @param  list<string>  $leftOut
      * @return bool
      */
@@ -1167,6 +1199,10 @@ final class Reflector implements Contracts\Reflector
     /**
      * Whether the property holds equal values in both objects, leaving out the paths given.
      *
+     * @param  ReflectedProperty  $property
+     * @param  ReflectedProperty  $secondProperty
+     * @param  object  $first
+     * @param  object  $second
      * @param  list<string>  $leftOut
      * @return bool
      */
@@ -1186,6 +1222,8 @@ final class Reflector implements Contracts\Reflector
 
     /**
      * Whether the object is the native reflection of a parameter.
+     *
+     * @param  object  $parameter
      *
      * @phpstan-assert-if-true ReflectionParameter $parameter
      *
@@ -1233,6 +1271,7 @@ final class Reflector implements Contracts\Reflector
     /**
      * Whether the name is among the captured variables.
      *
+     * @param  string  $name
      * @param  array<array-key, mixed>  $captured
      * @return bool
      */
@@ -1243,6 +1282,8 @@ final class Reflector implements Contracts\Reflector
 
     /**
      * Whether the name is an enum.
+     *
+     * @param  string  $name
      *
      * @phpstan-assert-if-true class-string<UnitEnum> $name
      *
@@ -1274,6 +1315,9 @@ final class Reflector implements Contracts\Reflector
     /**
      * Whether both values are arrays.
      *
+     * @param  mixed  $first
+     * @param  mixed  $second
+     *
      * @phpstan-assert-if-true =array<array-key, mixed> $first
      * @phpstan-assert-if-true =array<array-key, mixed> $second
      *
@@ -1287,6 +1331,9 @@ final class Reflector implements Contracts\Reflector
     /**
      * Whether the values are compared with a plain comparison, being no objects or an enum.
      *
+     * @param  mixed  $first
+     * @param  mixed  $second
+     *
      * @phpstan-assert-if-false =object $first
      * @phpstan-assert-if-false =object $second
      *
@@ -1299,6 +1346,9 @@ final class Reflector implements Contracts\Reflector
 
     /**
      * Whether both values can be walked as a sequence.
+     *
+     * @param  mixed  $first
+     * @param  mixed  $second
      *
      * @phpstan-assert-if-true =\Traversable<array-key, mixed> $first
      * @phpstan-assert-if-true =\Traversable<array-key, mixed> $second

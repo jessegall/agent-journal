@@ -30,6 +30,7 @@ final readonly class RecordReference
     /**
      * The reference a text such as note:01J... writes; none for a text that writes no reference.
      *
+     * @param  string  $text
      * @return Option<self>
      */
     public static function findInText(string $text): Option
@@ -55,6 +56,7 @@ final readonly class RecordReference
      * The reference to the record of the class with the id, for a record that is not read.
      *
      * @param  class-string<RootModel>  $class
+     * @param  string  $id
      * @return self
      */
     public static function to(string $class, string $id): self

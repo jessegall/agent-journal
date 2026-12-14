@@ -73,6 +73,7 @@ final readonly class EmptyDefaultScan extends CodeValidator
     }
 
     /**
+     * @param  Expr  $expression
      * @return bool
      */
     private static function isEmptyDefault(Expr $expression): bool
@@ -93,6 +94,7 @@ final readonly class EmptyDefaultScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\StaticCall  $call
      * @return bool
      */
     private static function isEmptyFactory(Expr\StaticCall $call): bool
@@ -106,6 +108,8 @@ final readonly class EmptyDefaultScan extends CodeValidator
     }
 
     /**
+     * @param  Expr  $expression
+     * @param  int  $depth
      * @return bool
      */
     private static function readsExternalInput(Expr $expression, int $depth = 0): bool
@@ -126,6 +130,7 @@ final readonly class EmptyDefaultScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\MethodCall  $call
      * @return bool
      */
     private static function readsRequest(Expr\MethodCall $call): bool
@@ -145,6 +150,8 @@ final readonly class EmptyDefaultScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\Variable  $variable
+     * @param  int  $depth
      * @return bool
      */
     private static function readsAssignedInput(Expr\Variable $variable, int $depth): bool
@@ -168,6 +175,9 @@ final readonly class EmptyDefaultScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\Assign  $assignment
+     * @param  Expr\Variable  $variable
+     * @param  FunctionLike  $scope
      * @return bool
      */
     private static function assignsBefore(Expr\Assign $assignment, Expr\Variable $variable, FunctionLike $scope): bool

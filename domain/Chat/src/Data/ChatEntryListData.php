@@ -30,8 +30,10 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
     private const string FIRST_PAGE = 'first';
 
     /**
+     * @param  string  $chatKey
      * @param  list<ChatEntryData>  $items
      * @param  string|null  $previousPosition  the position of the entry just before; null at the start of the chat
+     * @param  bool  $isAtEnd
      */
     public function __construct(
         public readonly string $chatKey,
@@ -44,6 +46,8 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
     /**
      * The entries made from a page of the chat.
      *
+     * @param  string  $chatKey
+     * @param  ChatEntryPage  $page
      * @param  list<ChatEntryData>  $items
      * @return self
      */

@@ -146,6 +146,7 @@ final readonly class SharedMarkupValidator extends CodeValidator
     }
 
     /**
+     * @param  MarkupGroup  $group
      * @return string
      */
     private static function findingOf(MarkupGroup $group): string

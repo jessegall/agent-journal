@@ -17,7 +17,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class SetupStepLayoutData extends JournalData
 {
     /**
+     * @param  string  $title
+     * @param  string  $line
+     * @param  SetupActionData|Optional  $back
+     * @param  SetupActionData|Optional  $primary
      * @param  list<SetupOptionData>  $options
+     * @param  bool  $isCentred
+     * @param  bool  $isWide
      */
     public function __construct(
         public readonly string $title,

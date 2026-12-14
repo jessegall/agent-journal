@@ -24,6 +24,8 @@ final readonly class ShortLivedContainerRunner
      *
      * @template TReport
      *
+     * @param  string  $image
+     * @param  string  $dockerfile
      * @param  array<string, string>  $environment
      * @param  list<Mount>  $mounts
      * @param  Closure(Container): TReport  $report
@@ -39,8 +41,11 @@ final readonly class ShortLivedContainerRunner
     /**
      * What the container printed once it ended, waiting at most the seconds for it.
      *
+     * @param  string  $image
+     * @param  string  $dockerfile
      * @param  array<string, string>  $environment
      * @param  list<Mount>  $mounts
+     * @param  int  $secondsLimit
      * @return string
      */
     public function printed(
@@ -58,8 +63,11 @@ final readonly class ShortLivedContainerRunner
     /**
      * The same as printed, by a container that reaches no network, for work that only reads and writes its own folders.
      *
+     * @param  string  $image
+     * @param  string  $dockerfile
      * @param  array<string, string>  $environment
      * @param  list<Mount>  $mounts
+     * @param  int  $secondsLimit
      * @return string
      */
     public function printedWithoutNetwork(
@@ -85,6 +93,7 @@ final readonly class ShortLivedContainerRunner
     /**
      * The report that waits at most the seconds for a container and gives what it printed.
      *
+     * @param  int  $secondsLimit
      * @return Closure(Container): string
      */
     private function printedWithin(int $secondsLimit): Closure
@@ -107,6 +116,8 @@ final readonly class ShortLivedContainerRunner
      *
      * @template TReport
      *
+     * @param  string  $dockerfile
+     * @param  ContainerStart  $start
      * @param  Closure(Container): TReport  $report
      * @return TReport
      */

@@ -23,6 +23,7 @@ final readonly class HereDocumentBodyReader
     /**
      * Reads the body of every waiting here document, in the order they were opened.
      *
+     * @param  LexingCursor  $cursor
      * @return list<HereDocumentBodyToken>
      */
     public function read(LexingCursor $cursor): array
@@ -97,6 +98,9 @@ final readonly class HereDocumentBodyReader
     /**
      * The body read as an argument, where parameters and substitutions count, for an unquoted here document.
      *
+     * @param  LexingCursor  $cursor
+     * @param  WaitingHereDocument  $waiting
+     * @param  SourceSpan  $body
      * @return Option<Argument>
      */
     private function bodyArgument(

@@ -16,6 +16,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ScriptFlowData extends JournalData
 {
     /**
+     * @param  string  $trigger
+     * @param  int  $line
+     * @param  int  $endLine
      * @param  list<ScriptFlowStepData>  $steps
      */
     public function __construct(

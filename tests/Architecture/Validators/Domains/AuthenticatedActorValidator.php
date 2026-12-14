@@ -88,6 +88,8 @@ final readonly class AuthenticatedActorValidator extends CodeValidator
     /**
      * Why the class goes round the bus.
      *
+     * @param  Class_  $class
+     * @param  string  $name
      * @return list<string>
      */
     private static function faultsOf(Class_ $class, string $name): array
@@ -111,6 +113,7 @@ final readonly class AuthenticatedActorValidator extends CodeValidator
      * Whether one of the names ends in the class name.
      *
      * @param  array<Name>  $names
+     * @param  string  $className
      * @return bool
      */
     private static function names(array $names, string $className): bool
@@ -121,6 +124,7 @@ final readonly class AuthenticatedActorValidator extends CodeValidator
     /**
      * The traits the class uses.
      *
+     * @param  Class_  $class
      * @return array<Name>
      */
     private static function traitsOf(Class_ $class): array

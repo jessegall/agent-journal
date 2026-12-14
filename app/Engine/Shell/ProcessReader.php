@@ -55,6 +55,8 @@ final readonly class ProcessReader
     /**
      * One process of the subject that runs or ran in the background, with what it printed; none for another.
      *
+     * @param  string  $subject
+     * @param  string  $processId
      * @return Option<ProcessResource>
      */
     public function backgroundProcessOf(string $subject, string $processId): Option
@@ -78,6 +80,7 @@ final readonly class ProcessReader
     /**
      * The processes the actor started in the background that still run.
      *
+     * @param  string  $actorId
      * @return list<ProcessResource>
      */
     public function runningInBackgroundOf(string $actorId): array
@@ -89,6 +92,7 @@ final readonly class ProcessReader
      * The processes agents started in the background while they worked for the subject, each with the last lines it
      * printed, the newest first.
      *
+     * @param  string  $subject
      * @return list<ProcessResource>
      */
     public function inBackgroundOf(string $subject): array
@@ -136,6 +140,8 @@ final readonly class ProcessReader
     /**
      * The process of one shell tool call of a run.
      *
+     * @param  string  $runId
+     * @param  string  $toolCallId
      * @return Option<Process>
      */
     public function findByToolCall(string $runId, string $toolCallId): Option

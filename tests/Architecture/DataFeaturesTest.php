@@ -107,6 +107,8 @@ final class DataFeaturesTest extends TestCase
     }
 
     /**
+     * @param  string  $case
+     * @param  string  $failing
      * @param  list<int>  $lines
      */
     private function assertFixturePair(string $case, string $failing, array $lines): void

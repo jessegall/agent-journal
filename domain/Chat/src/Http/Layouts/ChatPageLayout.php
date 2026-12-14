@@ -197,6 +197,7 @@ abstract class ChatPageLayout extends PageObject
      * The chats the actor is in, as the chat page's tabs: the newest few whose tab the actor did not close, oldest first,
      * so a new chat is the last tab.
      *
+     * @param  Actor  $actor
      * @return list<ChatTabData>
      */
     private function tabsOf(Actor $actor): array
@@ -229,6 +230,7 @@ abstract class ChatPageLayout extends PageObject
     /**
      * The first agent among the inbox's members; none for an inbox without one.
      *
+     * @param  Inbox  $inbox
      * @param  array<string, Agent>  $agentsByActorId
      * @return Option<Agent>
      */

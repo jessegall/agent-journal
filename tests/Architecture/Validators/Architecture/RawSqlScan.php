@@ -91,6 +91,7 @@ final readonly class RawSqlScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isRawSql(Node $node): bool
@@ -121,6 +122,7 @@ final readonly class RawSqlScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\MethodCall|Expr\NullsafeMethodCall|Expr\StaticCall  $call
      * @return bool
      */
     private static function isDatabaseFacade(Expr\MethodCall|Expr\NullsafeMethodCall|Expr\StaticCall $call): bool
@@ -129,6 +131,7 @@ final readonly class RawSqlScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\MethodCall|Expr\NullsafeMethodCall|Expr\StaticCall  $call
      * @return bool
      */
     private static function isGivenText(Expr\MethodCall|Expr\NullsafeMethodCall|Expr\StaticCall $call): bool
@@ -139,6 +142,7 @@ final readonly class RawSqlScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return int
      */
     private static function lineOf(Node $node): int
@@ -205,6 +209,7 @@ final readonly class RawSqlScan extends CodeValidator
             }
 
             /**
+             * @param  string  $path
              * @return string
              */
             private static function relativeOf(string $path): string

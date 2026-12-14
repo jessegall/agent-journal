@@ -72,6 +72,7 @@ final readonly class StatementSpacing
      * Whether the statement at the position stands together with the one before it.
      *
      * @param  list<array{sort: string, owner: string, verb: string}>  $groups
+     * @param  int  $position
      * @return bool
      */
     private static function standTogether(array $groups, int $position): bool
@@ -94,6 +95,7 @@ final readonly class StatementSpacing
      * Whether both the call at the position and the one before it stand in a run of calls on one object.
      *
      * @param  list<array{sort: string, owner: string, verb: string}>  $groups
+     * @param  int  $position
      * @return bool
      */
     private static function isInRun(array $groups, int $position): bool
@@ -123,6 +125,7 @@ final readonly class StatementSpacing
      * Whether the statement at the position and the one after it are calls of one verb, which are a list of their own.
      *
      * @param  list<array{sort: string, owner: string, verb: string}>  $groups
+     * @param  int  $position
      * @return bool
      */
     private static function isRepeated(array $groups, int $position): bool
@@ -137,6 +140,7 @@ final readonly class StatementSpacing
      * Whether the statement is a call on the object.
      *
      * @param  array{sort: string, owner: string, verb: string}  $group
+     * @param  string  $owner
      * @return bool
      */
     private static function callsOn(array $group, string $owner): bool
@@ -147,6 +151,7 @@ final readonly class StatementSpacing
     /**
      * What the statement does: its sort, the object it does it to and the verb of the method it calls.
      *
+     * @param  Stmt  $statement
      * @return array{sort: string, owner: string, verb: string}
      */
     private static function groupOf(Stmt $statement): array
@@ -176,6 +181,7 @@ final readonly class StatementSpacing
     /**
      * The group of a call: the object its chain starts at and the verb of the chain's first method.
      *
+     * @param  Expr  $expression
      * @return array{sort: string, owner: string, verb: string}
      */
     private static function callGroupOf(Expr $expression): array
@@ -237,6 +243,9 @@ final readonly class StatementSpacing
     /**
      * One group by its parts.
      *
+     * @param  string  $sort
+     * @param  string  $owner
+     * @param  string  $verb
      * @return array{sort: string, owner: string, verb: string}
      */
     private static function group(string $sort, string $owner = '', string $verb = ''): array

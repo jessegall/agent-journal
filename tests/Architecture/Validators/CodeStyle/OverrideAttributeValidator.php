@@ -112,6 +112,7 @@ final readonly class OverrideAttributeValidator extends CodeValidator
     /**
      * The methods of the class that override another and do not say so.
      *
+     * @param  ClassLike  $class
      * @return list<ClassMethod>
      */
     public static function unmarkedOverridesOf(ClassLike $class): array
@@ -125,6 +126,7 @@ final readonly class OverrideAttributeValidator extends CodeValidator
     /**
      * The methods that could override another and carry no #[Override]: every one but the constructor and private ones.
      *
+     * @param  ClassLike  $class
      * @return list<ClassMethod>
      */
     private static function unmarkedMethodsOf(ClassLike $class): array
@@ -145,6 +147,8 @@ final readonly class OverrideAttributeValidator extends CodeValidator
     /**
      * The doc comments of the methods of that name in the class's parent and interfaces.
      *
+     * @param  ClassLike  $class
+     * @param  string  $method
      * @return list<string>
      */
     public static function overriddenCommentsOf(ClassLike $class, string $method): array
@@ -181,6 +185,7 @@ final readonly class OverrideAttributeValidator extends CodeValidator
     /**
      * The parent class and the interfaces the class names.
      *
+     * @param  ClassLike  $class
      * @return list<string>
      */
     private static function ancestorsOf(ClassLike $class): array
@@ -198,6 +203,7 @@ final readonly class OverrideAttributeValidator extends CodeValidator
      * Whether one of the classes or interfaces has the method, its own or inherited, for its subtypes to override.
      *
      * @param  list<string>  $ancestors
+     * @param  string  $method
      * @return bool
      */
     private static function isDeclaredByAny(array $ancestors, string $method): bool

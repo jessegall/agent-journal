@@ -19,7 +19,10 @@ use Spatie\LaravelData\Optional;
 final class CreateAgentData extends JournalData
 {
     /**
+     * @param  string|Optional  $name
      * @param  class-string<Driver>  $driver
+     * @param  string  $model
+     * @param  string  $effort
      */
     public function __construct(
         #[Trimmed]

@@ -67,6 +67,7 @@ final readonly class CopyingFactoryScan extends CodeValidator
     }
 
     /**
+     * @param  ClassMethod  $method
      * @return bool
      */
     private static function isCopying(ClassMethod $method): bool
@@ -94,6 +95,7 @@ final readonly class CopyingFactoryScan extends CodeValidator
     /**
      * The values a new self(...) or self::from([...]) is built from; nothing for any other expression.
      *
+     * @param  Expr  $built
      * @return list<Expr>
      */
     private static function valuesOf(Expr $built): array
@@ -115,6 +117,7 @@ final readonly class CopyingFactoryScan extends CodeValidator
     }
 
     /**
+     * @param  mixed  $class
      * @return bool
      */
     private static function isSelf(mixed $class): bool

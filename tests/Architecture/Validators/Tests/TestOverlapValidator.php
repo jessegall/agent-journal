@@ -98,6 +98,7 @@ final readonly class TestOverlapValidator extends CodeValidator
      * The overlapping and covered tests, each a line of kind, score and the two tests, from each test's facts.
      *
      * @param  array<string, list<string>>  $tests
+     * @param  float  $threshold
      * @return list<string>
      */
     public static function overlapLines(array $tests, float $threshold): array
@@ -111,6 +112,7 @@ final readonly class TestOverlapValidator extends CodeValidator
     /**
      * The commands a test runs, the classes it names and the assertions it makes, each kept apart by its kind.
      *
+     * @param  ClassMethod  $method
      * @return list<string>
      */
     private static function factsOf(ClassMethod $method): array
@@ -160,6 +162,7 @@ final readonly class TestOverlapValidator extends CodeValidator
      * since a pair sharing only assertions is no doesOverlap.
      *
      * @param  array<string, list<string>>  $tests
+     * @param  float  $threshold
      * @return list<string>
      */
     private static function overlaps(array $tests, float $threshold): array
@@ -266,6 +269,7 @@ final readonly class TestOverlapValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $fact
      * @return bool
      */
     private static function namesAClass(string $fact): bool
@@ -274,6 +278,7 @@ final readonly class TestOverlapValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $name
      * @return bool
      */
     private static function isCommandTest(string $name): bool
@@ -603,6 +608,7 @@ final readonly class TestOverlapValidator extends CodeValidator
             }
 
             /**
+             * @param  string  $test
              * @return string
              */
             private static function method(string $test): string

@@ -27,7 +27,11 @@ final class ClassificationRuleData extends JournalData
      * @param  list<string>  $subcommands
      * @param  list<Action>  $actions
      * @param  list<KnownOptionData>  $options
+     * @param  OperandRuleData  $operands
+     * @param  bool  $endsOptionsAtDoubleDash
+     * @param  bool  $acceptsNumericOptions
      * @param  list<string>  $tools
+     * @param  bool  $acceptsUnlistedOptions
      */
     public function __construct(
         public readonly array $subcommands,
@@ -79,6 +83,7 @@ final class ClassificationRuleData extends JournalData
      * The options an option argument stands for: one by name, a number, or a bundle of one letter options; none
      * when this rule does not accept it.
      *
+     * @param  string  $text
      * @return list<KnownOptionData>
      */
     public function optionsIn(string $text): array
@@ -111,6 +116,7 @@ final class ClassificationRuleData extends JournalData
     /**
      * The options a bundle of letters such as -la stands for, or none when the text is no bundle.
      *
+     * @param  string  $text
      * @return list<KnownOptionData>
      */
     private function bundleOptionsIn(string $text): array
@@ -147,6 +153,7 @@ final class ClassificationRuleData extends JournalData
      * The options a bundle of letters stands for: a valued first letter with its value attached, or one flag per
      * letter with a valued one only last; none when a letter is not accepted.
      *
+     * @param  string  $letters
      * @return list<KnownOptionData>
      */
     private function bundleOptions(string $letters): array
@@ -179,6 +186,7 @@ final class ClassificationRuleData extends JournalData
     /**
      * The option of this rule with this one letter name, or none.
      *
+     * @param  string  $letter
      * @return Option<KnownOptionData>
      */
     private function optionWithLetter(string $letter): Option
@@ -189,6 +197,7 @@ final class ClassificationRuleData extends JournalData
     /**
      * Gives whether an option matches the text.
      *
+     * @param  string  $text
      * @return callable(KnownOptionData): bool
      */
     private function matchesText(string $text): callable
@@ -199,6 +208,7 @@ final class ClassificationRuleData extends JournalData
     /**
      * Gives whether an option has the one letter name.
      *
+     * @param  string  $letter
      * @return callable(KnownOptionData): bool
      */
     private function hasLetter(string $letter): callable

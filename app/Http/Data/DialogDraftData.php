@@ -17,7 +17,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class DialogDraftData extends JournalData
 {
     /**
+     * @param  string  $id
+     * @param  string  $dialog
+     * @param  DialogDraftStatus  $status
      * @param  array<string, string>  $values
+     * @param  string|null  $refusal
      */
     public function __construct(
         #[Ulid]

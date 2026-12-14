@@ -70,6 +70,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\MethodCall|Expr\StaticCall  $node
      * @return bool
      */
     private static function isAssertion(Expr\MethodCall|Expr\StaticCall $node): bool
@@ -118,6 +119,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
      * The literal sentences handed to the call itself, not those inside a call or construction among its arguments,
      * nor the failure message an assertion shows when it fails.
      *
+     * @param  Expr\MethodCall|Expr\StaticCall  $call
      * @return list<string>
      */
     private static function sentencesOf(Expr\MethodCall|Expr\StaticCall $call): array
@@ -148,6 +150,7 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
      * The literal texts an expected value writes: the value's own, or each item's of a list, at any depth, so a
      * sentence wrapped in an array is read as well.
      *
+     * @param  Expr  $value
      * @return list<string>
      */
     private static function literalTextsOf(Expr $value): array

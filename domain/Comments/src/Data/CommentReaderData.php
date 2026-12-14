@@ -29,6 +29,7 @@ final class CommentReaderData extends RecordReaderData
     /**
      * The number of the comment this one answers; none for a comment that answers none.
      *
+     * @param  Comment  $comment
      * @return Option<int>
      */
     private static function repliedNumber(Comment $comment): Option
@@ -47,6 +48,7 @@ final class CommentReaderData extends RecordReaderData
     /**
      * The number of a comment, when it still exists.
      *
+     * @param  string  $commentId
      * @return Option<int>
      */
     private static function numberOf(string $commentId): Option

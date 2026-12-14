@@ -13,6 +13,7 @@ final class TextCutter
     /**
      * The text with each span, given as first and last character, cut out; overlapping and repeated spans count once.
      *
+     * @param  string  $code
      * @param  list<array{int, int}>  $cuts
      * @return string
      */
@@ -37,6 +38,9 @@ final class TextCutter
      * The span of the lines from the one the first character stands on to the one the last stands on, with the
      * newline after them, when nothing else stands on those lines; else the span itself.
      *
+     * @param  string  $code
+     * @param  int  $start
+     * @param  int  $end
      * @return array{int, int}
      */
     public static function linesOf(string $code, int $start, int $end): array
@@ -65,6 +69,9 @@ final class TextCutter
      * The span of one item of a comma-separated list with the comma and space that join it to the next item, or to
      * the one before when it is the last.
      *
+     * @param  string  $code
+     * @param  int  $start
+     * @param  int  $end
      * @return array{int, int}
      */
     public static function listItemOf(string $code, int $start, int $end): array

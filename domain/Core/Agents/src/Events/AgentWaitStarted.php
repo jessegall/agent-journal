@@ -12,6 +12,10 @@ use PhpOption\Option;
 final readonly class AgentWaitStarted implements AgentWaitEvent
 {
     /**
+     * @param  string  $actorId
+     * @param  string  $segmentId
+     * @param  string  $command
+     * @param  string  $title
      * @param  Option<string>  $inboxId  the inbox the agent works in; none outside one
      */
     public function __construct(

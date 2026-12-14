@@ -25,6 +25,7 @@ use Tools\Refactoring\PHP\Support\TreeFile;
 final class DriverClassWriter extends RefactorTool implements ArgumentReceiver
 {
     /**
+     * @param  array  $keyLocations
      * @param  array<string, true>  $keyPlaces  the places, as "<file>:<line>", that keep the key, asked of the driver
      */
     public function __construct(private readonly array $keyLocations = []) {}
@@ -75,7 +76,9 @@ final class DriverClassWriter extends RefactorTool implements ArgumentReceiver
     /**
      * Replaces each string of the file that is a whole key with its driver.
      *
+     * @param  TreeFile  $file
      * @param  array<string, string>  $drivers  each driver's class by its key
+     * @param  string  $root
      */
     private function replaceIn(TreeFile $file, array $drivers, string $root): void
     {

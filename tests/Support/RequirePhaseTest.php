@@ -37,6 +37,7 @@ final class RequirePhaseTest
     }
 
     /**
+     * @param  string  $file
      * @return bool
      */
     private static function holdsTests(string $file): bool

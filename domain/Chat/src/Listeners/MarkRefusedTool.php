@@ -34,6 +34,7 @@ final readonly class MarkRefusedTool
     /**
      * The mark drawn for a tool call; none when none was drawn.
      *
+     * @param  string  $toolCallId
      * @return Option<ChatMark>
      */
     private static function markOfToolCall(string $toolCallId): Option

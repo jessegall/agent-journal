@@ -64,6 +64,7 @@ final readonly class RecloneMenuAddition implements MenuAddition
     /**
      * The project's failed import, if its clone failed.
      *
+     * @param  RecordReference  $project
      * @return Option<RepositoryImport>
      */
     private static function failedImportOf(RecordReference $project): Option

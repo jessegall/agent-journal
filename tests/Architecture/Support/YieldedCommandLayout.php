@@ -20,6 +20,7 @@ final class YieldedCommandLayout
     private const int MOST_ARGUMENTS_ON_ONE_LINE = 3;
 
     /**
+     * @param  string  $code
      * @return string
      */
     public static function wrapped(string $code): string
@@ -42,6 +43,8 @@ final class YieldedCommandLayout
     }
 
     /**
+     * @param  string  $code
+     * @param  New_  $command
      * @return string
      */
     private static function withArgumentsOnLines(string $code, New_ $command): string
@@ -68,6 +71,7 @@ final class YieldedCommandLayout
     }
 
     /**
+     * @param  Expression  $statement
      * @return bool
      */
     private static function yields(Expression $statement): bool
@@ -76,6 +80,7 @@ final class YieldedCommandLayout
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isYield(Node $node): bool

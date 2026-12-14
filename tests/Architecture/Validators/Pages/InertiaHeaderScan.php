@@ -52,6 +52,7 @@ final readonly class InertiaHeaderScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function namesInertiaHeader(Node $node): bool

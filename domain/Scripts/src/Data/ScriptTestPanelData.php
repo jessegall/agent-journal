@@ -33,9 +33,14 @@ final class ScriptTestPanelData extends JournalData
     }
 
     /**
+     * @param  string  $runId
+     * @param  string  $title
+     * @param  string  $line
+     * @param  string  $passedLabel
      * @param  string  $failedLabel  empty when every case passed
      * @param  list<ScriptTestRunOptionData>  $runs  the newest first
      * @param  list<ScriptTestItemData>  $items
+     * @param  string  $repeatHref
      */
     public function __construct(
         #[Ulid]

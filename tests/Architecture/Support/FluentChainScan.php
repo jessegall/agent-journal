@@ -143,6 +143,7 @@ final readonly class FluentChainScan
     /**
      * The class the method hands back; none for one of PHP's own types, itself or no single named type.
      *
+     * @param  ReflectedMethod  $method
      * @return class-string|null
      */
     private static function returnedClass(ReflectedMethod $method): string|null

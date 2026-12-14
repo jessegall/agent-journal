@@ -15,6 +15,7 @@ interface ProjectChoiceSource
     /**
      * The projects the actor can choose, each as an option.
      *
+     * @param  Actor  $actor
      * @return list<CreationOptionData>
      */
     public function choicesFor(Actor $actor): array;
@@ -22,6 +23,7 @@ interface ProjectChoiceSource
     /**
      * The ids of the projects whose own folder an agent writes in now, so a new agent there gets a separate copy.
      *
+     * @param  Actor  $actor
      * @return list<string>
      */
     public function busyFor(Actor $actor): array;

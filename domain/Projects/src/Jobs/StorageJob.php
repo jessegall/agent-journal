@@ -45,6 +45,8 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
     /**
      * Waits while an agent writes in the operation's storage; no new agent starts writing in it while the work runs.
      *
+     * @param  Project  $project
+     * @param  StorageOperation  $operation
      * @return Option<VolumeInspectionData>
      */
     protected function waitForWriters(Project $project, StorageOperation $operation): Option
@@ -112,6 +114,10 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
     /**
      * Writes down how far the work came.
      *
+     * @param  CommandBus  $commands
+     * @param  StorageOperationStatus  $status
+     * @param  int  $progress
+     * @param  string  $outcome
      * @param  Option<VolumeInspectionData>  $volume
      */
     private function record(CommandBus $commands, StorageOperationStatus $status, int $progress, string $outcome, Option $volume): void
@@ -129,6 +135,7 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
     /**
      * The job's operation in the project.
      *
+     * @param  Project  $project
      * @return Option<StorageOperation>
      */
     private function operationIn(Project $project): Option

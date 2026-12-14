@@ -14,6 +14,8 @@ use App\Engine\Scripting\Enums\SyntaxPieceType;
 final readonly class KeywordSyntax
 {
     /**
+     * @param  bool  $isBlock
+     * @param  bool  $isTopLevel
      * @param  list<SyntaxPiece>  $pieces
      */
     private function __construct(public bool $isBlock, public bool $isTopLevel, public array $pieces) {}

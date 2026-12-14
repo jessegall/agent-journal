@@ -70,6 +70,7 @@ final class RestoreProjectLeftoverTest extends EngineTestCase
     /**
      * A project with a written backup, deleted; what is left of it, and the backup as it was.
      *
+     * @param  FakeSecretStorage  $secrets
      * @return array{0: ProjectLeftover, 1: ProjectBackup}
      */
     private function deletedProjectWithBackup(FakeSecretStorage $secrets): array

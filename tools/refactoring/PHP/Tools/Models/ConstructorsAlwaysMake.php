@@ -59,6 +59,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function rewriteConstructors(CodebaseTree $tree): void
@@ -83,6 +84,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
     /**
      * The constructors of the tree's model files that may make no row, as "Class::method" => the relation API method.
      *
+     * @param  CodebaseTree  $tree
      * @return array<string, string>
      */
     private function constructorsFound(CodebaseTree $tree): array
@@ -108,6 +110,8 @@ final class ConstructorsAlwaysMake extends RefactorTool
     // ----------[ Constructors ]----------
 
     /**
+     * @param  TreeFile  $file
+     * @param  Stmt\Class_  $class
      * @return void
      */
     private function rewriteClass(TreeFile $file, Stmt\Class_ $class): void
@@ -124,6 +128,9 @@ final class ConstructorsAlwaysMake extends RefactorTool
     }
 
     /**
+     * @param  TreeFile  $file
+     * @param  string  $class
+     * @param  Stmt\ClassMethod  $method
      * @return void
      */
     private function rewriteConstructor(TreeFile $file, string $class, Stmt\ClassMethod $method): void
@@ -159,6 +166,8 @@ final class ConstructorsAlwaysMake extends RefactorTool
     /**
      * Makes the return type the class itself for a constructor that could give back null or an option, and drops its
      *
+     * @param  TreeFile  $file
+     * @param  Stmt\ClassMethod  $method
      * @return line; a yes or no is left for hand work.
      */
     private function makeGiveRecord(TreeFile $file, Stmt\ClassMethod $method): void
@@ -198,6 +207,8 @@ final class ConstructorsAlwaysMake extends RefactorTool
      * The statements that take the place of one holding insertIfAbsent: the call alone, an if that gives back nothing
      * when the key is taken, or an if whose body runs only on an insert. Null for any other shape.
      *
+     * @param  Stmt  $statement
+     * @param  string  $save
      * @return list<Stmt>|null
      */
     private static function replacementOf(Stmt $statement, string $save): array|null
@@ -234,6 +245,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
     /**
      * Puts the statements where the old one stood among the statements of its parent.
      *
+     * @param  Stmt  $old
      * @param  list<Stmt>  $new
      */
     private static function replaceStatement(Stmt $old, array $new): void
@@ -313,6 +325,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isNamedCall(Node $node): bool
@@ -323,6 +336,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
     // ----------[ Shapes ]----------
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function holdsInsertIfAbsent(Node $node): bool
@@ -335,6 +349,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
     /**
      * The statement's own expressions: its condition or expression, never the statements nested in it.
      *
+     * @param  Stmt  $statement
      * @return list<Node>
      */
     private static function directChildrenOf(Stmt $statement): array
@@ -347,6 +362,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isInsertIfAbsent(Node $node): bool
@@ -357,6 +373,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isStaticReadOfClass(Node $node): bool
@@ -393,6 +410,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
 
     /**
      * @param  Expr\MethodCall  $call
+     * @param  string  $save
      * @return Stmt\Expression
      */
     private static function saveOf(Expr $call, string $save): Stmt\Expression
@@ -401,6 +419,7 @@ final class ConstructorsAlwaysMake extends RefactorTool
     }
 
     /**
+     * @param  Node|null  $type
      * @return list<string>
      */
     private static function typeNamesOf(Node|null $type = null): array
@@ -418,6 +437,8 @@ final class ConstructorsAlwaysMake extends RefactorTool
     }
 
     /**
+     * @param  TreeFile  $file
+     * @param  string  $message
      * @return void
      */
     private static function note(TreeFile $file, string $message): void

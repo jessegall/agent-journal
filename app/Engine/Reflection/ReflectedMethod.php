@@ -37,6 +37,7 @@ final class ReflectedMethod
     private readonly string $label;
 
     /**
+     * @param  ReflectionMethod  $method
      * @param  Closure(class-string): Reflector<object>  $reflectorOf  answers the Reflector of a declaring class
      */
     public function __construct(private readonly ReflectionMethod $method, private readonly Closure $reflectorOf)

@@ -17,6 +17,7 @@ trait BelongsToOneActor
      * Limits the query to the rows of the actor.
      *
      * @param  Builder<static>  $query
+     * @param  Actor  $actor
      * @return void
      */
     #[Scope]
@@ -29,6 +30,7 @@ trait BelongsToOneActor
      * Limits the query to the rows of the actor with the id.
      *
      * @param  Builder<static>  $query
+     * @param  string  $actorId
      * @return void
      */
     #[Scope]

@@ -56,6 +56,8 @@ final class FrontendTextWriter extends RefactorTool
     /**
      * The texts of an owner that a page looks up, each by its whole key.
      *
+     * @param  string  $owner
+     * @param  LanguageFile  $language
      * @return array<string, string>
      */
     public static function frontendTextsOf(string $owner, LanguageFile $language): array

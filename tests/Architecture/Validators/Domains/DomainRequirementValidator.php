@@ -147,8 +147,10 @@ final readonly class DomainRequirementValidator extends CodeValidator
 
     /**
      * @param  'requires'|'optional'|'uses'  $type
+     * @param  string  $domain
      * @param  list<string>  $named
      * @param  list<string>  $marks
+     * @param  string  $location
      * @return Fact
      */
     private static function fact(

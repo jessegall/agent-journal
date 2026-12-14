@@ -69,6 +69,7 @@ final class CommentMenuAdditionTest extends EngineTestCase
     /**
      * The keys of the groups of the record's menu, as the signed-in actor opens it.
      *
+     * @param  string  $subject
      * @return list<string>
      */
     private function groupKeysOf(string $subject): array

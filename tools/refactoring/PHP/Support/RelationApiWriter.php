@@ -91,6 +91,8 @@ final class RelationApiWriter
      * The model's generated files by path: one trait per relation and its RelationApi trait; empty when the model has
      * no relation to write.
      *
+     * @param  Class_  $model
+     * @param  string  $path
      * @return array<string, string>
      */
     public function filesOf(Class_ $model, string $path): array
@@ -182,6 +184,7 @@ final class RelationApiWriter
     /**
      * Notes the names of every read method the model's relations generate, as filesOf takes them before any create.
      *
+     * @param  Class_  $model
      * @param  array<string, true>  $taken
      */
     private function readMethodsOf(Class_ $model, array &$taken): void
@@ -199,6 +202,8 @@ final class RelationApiWriter
     /**
      * The imports and methods of one relation's trait; none for a method that is no relation with methods to write.
      *
+     * @param  Class_  $model
+     * @param  ClassMethod  $method
      * @param  array<string, true>  $taken
      * @return array{imports: list<string>, methods: list<string>}|null
      */
@@ -265,6 +270,9 @@ final class RelationApiWriter
     /**
      * The read methods of a relation, by the number of records it holds, and the classes the values it takes name.
      *
+     * @param  Class_  $model
+     * @param  string  $type
+     * @param  ClassMethod  $method
      * @param  string  $related  the full name of the related model
      * @param  array<string, true>  $taken
      * @return array{methods: list<string>, imports: list<string>}
@@ -309,6 +317,9 @@ final class RelationApiWriter
     /**
      * The read methods of all the records a relation holds, with the values the relation takes, by name.
      *
+     * @param  string  $relation
+     * @param  string  $related
+     * @param  string  $query
      * @param  list<string>  $signature
      * @param  list<string>  $tags
      * @return array<string, string>
@@ -374,6 +385,8 @@ final class RelationApiWriter
     /**
      * The read methods of a relation that holds many records, by name.
      *
+     * @param  string  $relation
+     * @param  string  $related
      * @return array<string, string>
      */
     private function manyMethods(string $relation, string $related): array
@@ -416,6 +429,8 @@ final class RelationApiWriter
     /**
      * The read methods of a relation that holds one record, by name.
      *
+     * @param  string  $relation
+     * @param  string  $related
      * @return array<string, string>
      */
     private function oneMethods(string $relation, string $related): array
@@ -479,6 +494,8 @@ final class RelationApiWriter
     /**
      * The create method of a relation to a child whose static create takes this model first; none for any other.
      *
+     * @param  Class_  $model
+     * @param  ClassMethod  $method
      * @param  array<string, true>  $taken
      * @return array{child: string, name: string, code: string, imports: list<string>}|null
      */
@@ -551,6 +568,7 @@ final class RelationApiWriter
      * The classes the tags name, as the child's file imports them or declares them beside it.
      *
      * @param  list<string>  $tags
+     * @param  string  $child
      * @return list<string>
      */
     private function classesIn(array $tags, string $child): array
@@ -600,6 +618,7 @@ final class RelationApiWriter
     /**
      * The @param lines of the method's doc comment for the given parameters.
      *
+     * @param  ClassMethod  $method
      * @param  list<Param>  $parameters
      * @return list<string>
      */
@@ -622,6 +641,8 @@ final class RelationApiWriter
     /**
      * The parameter as the generated signature writes it, noting the classes its type names.
      *
+     * @param  Param  $parameter
+     * @param  string  $child
      * @param  list<string>  $imports
      * @return string
      */
@@ -637,6 +658,7 @@ final class RelationApiWriter
     /**
      * The type as code, each class named by its short name and noted for import.
      *
+     * @param  Node  $type
      * @param  list<string>  $imports
      * @return string
      */
@@ -773,6 +795,7 @@ final class RelationApiWriter
     /**
      * The model's own method names, lowercase, so no generated method takes one of them.
      *
+     * @param  Class_  $model
      * @return array<string, true>
      */
     private function declaredMethodNames(Class_ $model): array
@@ -799,7 +822,10 @@ final class RelationApiWriter
     /**
      * One generated method's code; a signature over several lines opens its body on its last line.
      *
+     * @param  string  $line
      * @param  list<string>  $tags
+     * @param  string  $signature
+     * @param  string  $body
      * @return string
      */
     private function method(string $line, array $tags, string $signature, string $body): string
@@ -819,7 +845,9 @@ final class RelationApiWriter
     /**
      * A method's signature on one line, or with one parameter to a line when one line runs past the widest line.
      *
+     * @param  string  $name
      * @param  list<string>  $parameters
+     * @param  string  $returnType
      * @return string
      */
     private static function signatureOf(string $name, array $parameters, string $returnType): string
@@ -839,6 +867,9 @@ final class RelationApiWriter
     /**
      * The code of one relation's trait.
      *
+     * @param  string  $namespace
+     * @param  string  $name
+     * @param  string  $source
      * @param  array{imports: list<string>, methods: list<string>}  $trait
      * @return string
      */
@@ -861,6 +892,9 @@ final class RelationApiWriter
     /**
      * The code of the model's RelationApi trait, which uses every relation trait of the model.
      *
+     * @param  string  $namespace
+     * @param  string  $name
+     * @param  string  $model
      * @param  list<string>  $traits
      * @return string
      */

@@ -116,6 +116,7 @@ final class RelationReadMover extends RefactorTool
     /**
      * Every model of the codebase, with the file it is in.
      *
+     * @param  CodebaseTree  $tree
      * @return iterable<array{TreeFile, Class_}>
      */
     private function models(CodebaseTree $tree): iterable
@@ -187,6 +188,9 @@ final class RelationReadMover extends RefactorTool
      * The relation to read, the name of its generated read and the calls the read replaces; none for a read the
      * relation API does not have.
      *
+     * @param  Class_  $class
+     * @param  MethodCall  $relation
+     * @param  MethodCall  $read
      * @param  list<Param>  $parameters
      * @return array{relation: string, name: string, replaced: MethodCall}|null
      */
@@ -272,6 +276,8 @@ final class RelationReadMover extends RefactorTool
     /**
      * The method's parameters the chain uses, in the method's order; none when it holds a closure or a local.
      *
+     * @param  ClassMethod  $method
+     * @param  MethodCall  $chain
      * @return list<Param>|null
      */
     private function parametersOf(ClassMethod $method, MethodCall $chain): array|null
@@ -311,6 +317,11 @@ final class RelationReadMover extends RefactorTool
     /**
      * Writes the chain before the read as a relation, after the relation it starts at.
      *
+     * @param  Class_  $class
+     * @param  ClassMethod  $method
+     * @param  MethodCall  $relation
+     * @param  MethodCall  $read
+     * @param  string  $name
      * @param  list<Param>  $parameters
      */
     private function addRelation(
@@ -345,6 +356,10 @@ final class RelationReadMover extends RefactorTool
     /**
      * The doc comment of the new relation: the records it keeps, its values and what it returns.
      *
+     * @param  ClassMethod  $method
+     * @param  ClassMethod  $base
+     * @param  MethodCall  $relation
+     * @param  MethodCall  $read
      * @param  list<Param>  $parameters
      * @return string
      */

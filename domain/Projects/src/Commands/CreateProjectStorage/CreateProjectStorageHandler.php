@@ -26,6 +26,8 @@ final readonly class CreateProjectStorageHandler extends CommandHandler
     /**
      * Writes the volume and its work down, queues the work and gives the project back.
      *
+     * @param  CreateProjectStorageCommand  $command
+     * @param  Project  $project
      * @return Generator<int, BusMessage, mixed, Project>
      */
     public function handle(CreateProjectStorageCommand $command, Project $project): Generator

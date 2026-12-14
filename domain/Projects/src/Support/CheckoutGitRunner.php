@@ -47,6 +47,9 @@ final readonly class CheckoutGitRunner
     /**
      * Makes the copy of the source in the volume, on a branch named from the given name, and gives where it starts.
      *
+     * @param  string  $source
+     * @param  string  $volume
+     * @param  string  $branch
      * @return CheckoutStart
      *
      * @throws ProjectRefused when the source has no Git repository or no commit
@@ -61,6 +64,7 @@ final readonly class CheckoutGitRunner
     /**
      * The files of the folder or volume that changed since its last commit, new ones included, by their paths in it.
      *
+     * @param  string  $source
      * @return list<string>
      */
     public function changedFiles(string $source): array
@@ -96,6 +100,8 @@ final readonly class CheckoutGitRunner
      *
      * @template TReport
      *
+     * @param  string  $mode
+     * @param  string  $source
      * @param  list<Mount>  $mounts
      * @param  array<string, string>  $environment
      * @param  Closure(Container): TReport  $report
@@ -115,6 +121,7 @@ final readonly class CheckoutGitRunner
     /**
      * The changed files the script printed, one per line; a refusal when Git failed.
      *
+     * @param  Container  $container
      * @return list<string>
      */
     private function changesOf(Container $container): array

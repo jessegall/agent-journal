@@ -53,6 +53,7 @@ final readonly class ModelThrowValidator extends CodeValidator
     }
 
     /**
+     * @param  Class_  $model
      * @return list<string>
      */
     private static function throwFaultsOf(Class_ $model): array
@@ -112,6 +113,7 @@ final readonly class ModelThrowValidator extends CodeValidator
             }
 
             /**
+             * @param  string  ...$paths
              * @return string
              */
             private function validateOutput(string ...$paths): string

@@ -20,8 +20,12 @@ use PhpOption\Option;
 final class HandlerNode extends ScriptNode implements Node
 {
     /**
+     * @param  string  $triggerName
      * @param  Option<RegisteredTrigger>  $trigger
      * @param  list<ScriptNode>  $statements
+     * @param  SourcePosition  $position
+     * @param  int  $endLine
+     * @param  int  $line
      */
     public function __construct(
         public readonly string $triggerName,

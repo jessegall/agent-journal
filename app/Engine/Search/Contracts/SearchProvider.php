@@ -14,6 +14,8 @@ interface SearchProvider
     /**
      * The domain's records that hold the words, at most this many.
      *
+     * @param  string  $words
+     * @param  int  $limit
      * @return list<SearchHit>
      */
     public function search(string $words, int $limit): array;

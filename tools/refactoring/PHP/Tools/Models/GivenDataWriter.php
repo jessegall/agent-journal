@@ -110,7 +110,9 @@ final class GivenDataWriter extends RefactorTool
     /**
      * The statements of the method with one call at the first set and without the sets.
      *
+     * @param  ClassMethod  $method
      * @param  non-empty-list<Stmt>  $sets
+     * @param  string  $variable
      * @return list<Stmt>
      */
     private static function withoutSets(ClassMethod $method, array $sets, string $variable): array

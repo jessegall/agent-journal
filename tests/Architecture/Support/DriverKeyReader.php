@@ -64,6 +64,7 @@ final class DriverKeyReader
     /**
      * Whether the text is a driver's key or a piece one is built from, such as '.terminal' or 'claude.'.
      *
+     * @param  string  $text
      * @param  list<string>  $keys
      * @return bool
      */
@@ -109,6 +110,7 @@ final class DriverKeyReader
     /**
      * Whether the string lies inside one of the methods.
      *
+     * @param  String_  $string
      * @param  list<ClassMethod>  $methods
      * @return bool
      */

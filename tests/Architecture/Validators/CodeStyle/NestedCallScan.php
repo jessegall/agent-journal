@@ -64,6 +64,7 @@ final readonly class NestedCallScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $call
      * @return list<array{line: int, fault: string}>
      */
     private static function faultsOf(Node $call): array
@@ -107,6 +108,8 @@ final readonly class NestedCallScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
+     *
      * @phpstan-assert-if-true MethodCall|NullsafeMethodCall|StaticCall $node
      *
      * @return bool
@@ -134,6 +137,8 @@ final readonly class NestedCallScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
+     * @param  string  $pattern
      * @return bool
      */
     private static function isNamedCall(Node $node, string $pattern): bool
@@ -143,6 +148,7 @@ final readonly class NestedCallScan extends CodeValidator
     }
 
     /**
+     * @param  MethodCall  $call
      * @return bool
      */
     private static function isOptionCall(MethodCall $call): bool

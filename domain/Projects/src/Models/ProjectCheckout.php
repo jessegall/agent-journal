@@ -222,6 +222,7 @@ final class ProjectCheckout extends RootModel
      * The checkout the actor has now, in whichever project.
      *
      * @param  Builder<self>  $query
+     * @param  string  $actorId
      */
     #[Scope]
     protected function activeOf(Builder $query, string $actorId): void
@@ -233,6 +234,7 @@ final class ProjectCheckout extends RootModel
      * Checkouts in this status.
      *
      * @param  Builder<self>  $query
+     * @param  ProjectCheckoutStatus  $status
      */
     #[Scope]
     protected function withStatus(Builder $query, ProjectCheckoutStatus $status): void

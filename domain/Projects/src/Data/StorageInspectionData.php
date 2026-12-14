@@ -20,8 +20,12 @@ use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 final class StorageInspectionData extends JournalData
 {
     /**
+     * @param  string  $storageId
+     * @param  ProjectStorageStatus  $status
      * @param  Option<int>  $freeBytes
      * @param  Option<int>  $totalBytes
+     * @param  string  $note
+     * @param  string  $identity
      */
     public function __construct(
         #[Ulid]
@@ -40,7 +44,10 @@ final class StorageInspectionData extends JournalData
     /**
      * The inspection of a storage that stands so, on a disk with the space, none when it was not measured, and why in words.
      *
+     * @param  ProjectStorage  $storage
+     * @param  ProjectStorageStatus  $status
      * @param  Option<DiskSpace>  $space
+     * @param  string  $note
      * @return self
      */
     public static function of(ProjectStorage $storage, ProjectStorageStatus $status, Option $space, string $note = ''): self

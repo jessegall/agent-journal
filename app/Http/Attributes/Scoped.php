@@ -20,6 +20,7 @@ final readonly class Scoped
     /**
      * @param  class-string  $model  the model whose reads the scope narrows
      * @param  string  $scope  the name of a scope the model declares
+     * @param  ScopeValue  $value
      */
     public function __construct(public string $model, public string $scope, public ScopeValue $value) {}
 
@@ -27,6 +28,7 @@ final readonly class Scoped
      * Applies the scope to the query when the query reads the scoped model.
      *
      * @param  Builder<covariant \Illuminate\Database\Eloquent\Model>  $query
+     * @param  Request  $request
      */
     public function applyTo(Builder $query, Request $request): void
     {

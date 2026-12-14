@@ -94,8 +94,11 @@ final class Message extends ChildModel
     /**
      * A new message by a member of the inbox, replying to a message of it or not, with uploads of the inbox attached.
      *
+     * @param  Inbox  $inbox
+     * @param  Actor  $actor
      * @param  Option<Message>  $repliesTo
      * @param  list<Upload>  $uploads
+     * @param  CreateMessageData  $data
      * @return self
      */
     public static function create(
@@ -293,6 +296,8 @@ final class Message extends ChildModel
     /**
      * The reaction of this sort the actor gave the message; nothing when the actor gave none.
      *
+     * @param  Actor  $actor
+     * @param  Reaction  $reaction
      * @return HasMany<MessageReaction, $this>
      */
     public function reactionsFrom(Actor $actor, Reaction $reaction): HasMany
@@ -322,6 +327,7 @@ final class Message extends ChildModel
     /**
      * The readings of the message by the actor; nothing for an actor who has not read it.
      *
+     * @param  Actor  $actor
      * @return HasMany<MessageReader, $this>
      */
     public function readingsBy(Actor $actor): HasMany
@@ -371,6 +377,7 @@ final class Message extends ChildModel
      * Keeps the messages the actor wrote or has read.
      *
      * @param  Builder<self>  $query
+     * @param  Actor  $actor
      */
     #[Scope]
     protected function readBy(Builder $query, Actor $actor): void
@@ -382,6 +389,7 @@ final class Message extends ChildModel
      * Limits the query to the messages some member has not read, apart from whoever wrote it and the viewer.
      *
      * @param  Builder<self>  $query
+     * @param  Actor  $viewer
      */
     #[Scope]
     protected function unreadByOthersThan(Builder $query, Actor $viewer): void
@@ -427,6 +435,7 @@ final class Message extends ChildModel
      * Limits the query to the messages another actor wrote that the actor has not read.
      *
      * @param  Builder<self>  $query
+     * @param  Actor  $actor
      */
     #[Scope]
     protected function unreadBy(Builder $query, Actor $actor): void

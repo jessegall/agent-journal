@@ -15,7 +15,39 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ShellData extends JournalData
 {
     /**
+     * @param  string  $breadcrumbLabel
+     * @param  string  $actionsLabel
+     * @param  string  $projectsLabel
+     * @param  string  $chooseProjectLabel
+     * @param  string  $allProjects
+     * @param  string  $allProjectsHint
+     * @param  string  $searchLabel
+     * @param  string  $searchResultsLabel
+     * @param  string  $filterLabel
+     * @param  string  $filterActiveLabel
+     * @param  string  $searchInLabel
+     * @param  string  $allRecordsLabel
+     * @param  string  $searchingOnlyLabel
+     * @param  string  $removeFilterLabel
+     * @param  string  $filteredPlaceholder
+     * @param  string  $searchHint
+     * @param  string  $noResultsLabel
+     * @param  string  $keyboardHelpLabel
+     * @param  string  $expandSidebar
+     * @param  string  $collapseSidebar
+     * @param  string  $accountLabel
+     * @param  string  $pagesLabel
+     * @param  string  $ownerLabel
+     * @param  string  $memberLabel
+     * @param  string  $schemeLabel
      * @param  array<string, string>  $schemes
+     * @param  string  $fullScreenLabel
+     * @param  string  $focusModeLabel
+     * @param  string  $leaveFocusModeLabel
+     * @param  string  $reconnecting
+     * @param  string  $retry
+     * @param  PageActionData  $signOut
+     * @param  ShellMenuData  $menu
      * @param  list<string>  $menuOwners
      */
     public function __construct(
@@ -58,6 +90,7 @@ final class ShellData extends JournalData
     /**
      * The shell's texts, with the address signing out goes to and the folders of the domains whose menu actions run.
      *
+     * @param  string  $signOutHref
      * @param  list<string>  $menuOwners
      * @return self
      */

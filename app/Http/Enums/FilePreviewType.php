@@ -46,6 +46,7 @@ enum FilePreviewType: string
     /**
      * How the file shows, from whether it is stored, its type, its name and whether its text was read.
      *
+     * @param  PreviewableFile  $file
      * @param  Option<string>  $text
      * @return self
      */

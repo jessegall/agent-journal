@@ -106,6 +106,7 @@ final class SettingValue extends RootModel
      * Limits the stored values to the one of the key.
      *
      * @param  Builder<self>  $query
+     * @param  string  $key
      */
     #[Scope]
     protected function withKey(Builder $query, string $key): void

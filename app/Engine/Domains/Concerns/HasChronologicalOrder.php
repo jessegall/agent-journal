@@ -20,6 +20,7 @@ trait HasChronologicalOrder
      *
      * @param  Builder<static>  $query
      * @param  Option<ChronologicalPosition>  $position
+     * @param  int  $limit
      */
     #[Scope]
     protected function nearestBefore(Builder $query, Option $position, int $limit): void
@@ -36,6 +37,7 @@ trait HasChronologicalOrder
      *
      * @param  Builder<static>  $query
      * @param  Option<ChronologicalPosition>  $position
+     * @param  int  $limit
      */
     #[Scope]
     protected function nearestAfter(Builder $query, Option $position, int $limit): void

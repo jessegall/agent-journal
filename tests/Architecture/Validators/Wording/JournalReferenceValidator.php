@@ -114,6 +114,7 @@ final readonly class JournalReferenceValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $path
      * @return bool
      */
     private static function isJudged(string $path): bool

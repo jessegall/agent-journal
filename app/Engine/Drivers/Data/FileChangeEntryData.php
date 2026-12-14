@@ -28,6 +28,7 @@ final class FileChangeEntryData extends JournalData
      * How many of the rows are of the type.
      *
      * @param  list<self>  $items
+     * @param  string  $type
      * @return int
      */
     public static function countOf(array $items, string $type): int
@@ -44,6 +45,7 @@ final class FileChangeEntryData extends JournalData
     /**
      * The row of a patch line: its first character says whether it was added, removed or kept.
      *
+     * @param  string  $line
      * @return self
      */
     public static function fromString(string $line): self

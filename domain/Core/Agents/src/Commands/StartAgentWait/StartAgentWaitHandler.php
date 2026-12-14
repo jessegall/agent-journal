@@ -19,6 +19,8 @@ final readonly class StartAgentWaitHandler extends CommandHandler
     /**
      * Finds the agent's running command it named and raises the wait for it; refuses a command that does not run.
      *
+     * @param  StartAgentWaitCommand  $command
+     * @param  StartAgentWaitData  $data
      * @return iterable<AgentWaitStarted>
      */
     public function handle(StartAgentWaitCommand $command, StartAgentWaitData $data): iterable

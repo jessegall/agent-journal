@@ -26,6 +26,9 @@ final readonly class SourceEdit
     }
 
     /**
+     * @param  int  $start
+     * @param  int  $end
+     * @param  string  $text
      * @return self
      */
     public static function between(int $start, int $end, string $text): self
@@ -34,6 +37,8 @@ final readonly class SourceEdit
     }
 
     /**
+     * @param  int  $position
+     * @param  string  $text
      * @return self
      */
     public static function inserting(int $position, string $text): self
@@ -68,6 +73,7 @@ final readonly class SourceEdit
     }
 
     /**
+     * @param  self  $other
      * @return bool
      */
     public function overlaps(self $other): bool

@@ -66,6 +66,8 @@ final class RecordMenuTest extends EngineTestCase
     /**
      * The record menu of the subject, as the actor opens it.
      *
+     * @param  string  $subject
+     * @param  Actor  $actor
      * @return Option<MenuData>
      */
     private function open(string $subject, Actor $actor): Option

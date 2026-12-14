@@ -142,6 +142,7 @@ final class NameGrammar
      * step for its subject.
      *
      * @param  list<DeclaredName>  $names
+     * @param  bool  $shouldIncludeActionClasses
      * @return array<string, true>
      */
     public static function verbsOf(array $names, bool $shouldIncludeActionClasses): array
@@ -198,6 +199,8 @@ final class NameGrammar
      * Each name that breaks a naming rule, as "type name (place): why", judged with the words of the whole code.
      *
      * @param  list<DeclaredName>  $names
+     * @param  NameVocabulary  $vocabulary
+     * @param  string  $forbiddenWordsFile
      * @return list<string>
      */
     public static function nameFaults(array $names, NameVocabulary $vocabulary, string $forbiddenWordsFile): array
@@ -248,6 +251,7 @@ final class NameGrammar
     /**
      * A name of several words holding a word that may only stand alone as a whole name, such as other.
      *
+     * @param  DeclaredName  $declared
      * @param  array<string, string>  $segmentWords
      * @return string|null
      */
@@ -266,6 +270,7 @@ final class NameGrammar
     /**
      * A type name holding a word only type names may not hold.
      *
+     * @param  DeclaredName  $declared
      * @param  array<string, string>  $forbiddenInTypes
      * @return string|null
      */
@@ -282,6 +287,7 @@ final class NameGrammar
     }
 
     /**
+     * @param  DeclaredName  $declared
      * @param  array<string, string>  $forbidden
      * @param  array<string, list<string>>  $allowedFolders  word => the folders, or with:<word> companions, that allow it
      * @return string|null
@@ -328,6 +334,7 @@ final class NameGrammar
     /**
      * An action's verb that has a better coding word: report says notify.
      *
+     * @param  DeclaredName  $declared
      * @param  array<string, string>  $betterVerbs
      * @return string|null
      */
@@ -351,6 +358,7 @@ final class NameGrammar
      * that starts with its own verb, a participle (failed to start), an interrogative (how to fix) and a verb phrase (reply
      * to message) may hold "to" and a verb.
      *
+     * @param  DeclaredName  $declared
      * @param  array<string, true>  $verbs
      * @param  array<string, true>  $nouns
      * @return string|null
@@ -395,6 +403,7 @@ final class NameGrammar
      * An action class (a step, pipeline, command, listener or job) starts with the verb of what it does, not with a noun
      * the code names a type for (ChatActivityRecorder is RecordChatActivity).
      *
+     * @param  DeclaredName  $declared
      * @param  array<string, true>  $commandVerbs
      * @param  array<string, true>  $nouns
      * @param  array<string, true>  $sharedVerbs  first words several action classes share, which is a verb's evidence
@@ -486,6 +495,7 @@ final class NameGrammar
      * A state says with the plain verb what the agent is to do (ReadMessageState), never with the gerund
      * (ReadingMessageState); an -ing word is fine where it names the subject of an event (ClosingWordsOffered).
      *
+     * @param  DeclaredName  $declared
      * @param  array<string, true>  $happenings
      * @return string|null
      */
@@ -539,6 +549,7 @@ final class NameGrammar
      * (NotifyReceiptsWithdrawn), never the participle between (NotifyWithdrawnReceipts), when its verb notifies someone or the
      * pair is an event of the code.
      *
+     * @param  DeclaredName  $declared
      * @param  array<string, true>  $verbs
      * @param  array<string, true>  $nouns
      * @param  array<string, true>  $happenings  the events of the code, as their words joined by spaces
@@ -616,6 +627,7 @@ final class NameGrammar
      * Whether a word is a verb's past participle: a known verb with -ed (cancelled and the like are listed), never a word
      * that only ends that way (speed, need).
      *
+     * @param  string  $word
      * @param  array<string, true>  $verbs
      * @return bool
      */
@@ -636,6 +648,7 @@ final class NameGrammar
     /**
      * A command (a method or function that returns nothing) is imperative: close, not closes.
      *
+     * @param  DeclaredName  $declared
      * @param  array<string, true>  $verbs
      * @return string|null
      */
@@ -660,6 +673,7 @@ final class NameGrammar
      * contains), which a first word ending in a single s is taken to be. A method that starts with a verb is a command
      * that answers whether it did its work.
      *
+     * @param  DeclaredName  $declared
      * @param  array<string, true>  $verbs
      * @return string|null
      */
@@ -769,6 +783,7 @@ final class NameGrammar
      * A shell function is a step named verb_noun, or a question (is_archived); main is the script's entry. A first word
      * the code knows as a noun or a past form (schema_changed) and not as a verb is refused.
      *
+     * @param  DeclaredName  $declared
      * @param  array<string, true>  $verbs
      * @param  array<string, true>  $nouns
      * @return string|null
@@ -795,6 +810,7 @@ final class NameGrammar
     /**
      * The verb a word is the third person of (allows of allow, closes of close, carries of carry), or null when it is none.
      *
+     * @param  string  $word
      * @param  array<string, true>  $verbs
      * @return string|null
      */
@@ -819,6 +835,7 @@ final class NameGrammar
      * The forbidden words, one to a line before a tab and the reason; a line starting with # is a comment, one starting
      * with verb: names a better word for an action's verb, and one starting with name: holds a word names may not hold.
      *
+     * @param  string  $file
      * @return array<string, string> word => the word with why it is forbidden
      */
     private static function forbiddenWords(string $file): array
@@ -844,6 +861,7 @@ final class NameGrammar
      * domain/Questions/ for the questions domain, or with:<word> for a name, a member of a class or a name in a file
      * that also holds that word, such as allow:answer with:question for AnswerQuestionController and QuestionEntryData::$answer.
      *
+     * @param  string  $file
      * @return array<string, list<string>> word => folders
      */
     private static function allowedWordFolders(string $file): array
@@ -865,6 +883,7 @@ final class NameGrammar
      * The words no class, trait, interface or enum name may hold, on the lines of forbidden-words.txt that start with
      * type:; methods, properties and variables keep them.
      *
+     * @param  string  $file
      * @return array<string, string> word => the word with why it is forbidden
      */
     private static function forbiddenTypeWords(string $file): array
@@ -886,6 +905,7 @@ final class NameGrammar
      * The words that may stand alone as a name but never as one word of a longer one, on the lines of
      * forbidden-words.txt that start with part:.
      *
+     * @param  string  $file
      * @return array<string, string> word => the word with why
      */
     private static function segmentWords(string $file): array
@@ -906,6 +926,7 @@ final class NameGrammar
     /**
      * The verbs forbidden-words.txt names a better word for, on its lines that start with verb:.
      *
+     * @param  string  $file
      * @return array<string, string> verb => why, with the better word
      */
     private static function betterVerbs(string $file): array

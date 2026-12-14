@@ -77,6 +77,7 @@ final readonly class ComparisonSignature
      * Whether the types take the type.
      *
      * @param  list<ScriptType>  $types
+     * @param  ScriptType  $type
      * @return bool
      */
     private static function takes(array $types, ScriptType $type): bool

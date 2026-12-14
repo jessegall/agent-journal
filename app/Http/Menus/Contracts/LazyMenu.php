@@ -16,6 +16,7 @@ interface LazyMenu extends ContextMenu
     /**
      * The menu for what the request names; none when the actor cannot open it.
      *
+     * @param  MenuRequest  $request
      * @return Option<MenuData>
      */
     public function open(MenuRequest $request): Option;

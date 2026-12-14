@@ -33,6 +33,8 @@ final readonly class TakeoverTextWriter
      * What was written in the inbox since the agent's last turn with its program; none when that was its last turn, and
      * for an agent that never had one.
      *
+     * @param  Actor  $actor
+     * @param  string  $inboxId
      * @return Option<string>
      */
     public function textFor(Actor $actor, string $inboxId): Option
@@ -49,6 +51,9 @@ final readonly class TakeoverTextWriter
     /**
      * What was written in the inbox since the agent's last turn with its program, or all of it when it never had one.
      *
+     * @param  Agent  $agent
+     * @param  Actor  $actor
+     * @param  string  $inboxId
      * @return Collection<int, Message>
      */
     private function missedBy(Agent $agent, Actor $actor, string $inboxId): Collection

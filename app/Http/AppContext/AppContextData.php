@@ -81,6 +81,7 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
     /**
      * The context as the props every page shares, each property a top-level prop of its own.
      *
+     * @param  RenderContext  $context
      * @return array<string, mixed>
      */
     #[Override]

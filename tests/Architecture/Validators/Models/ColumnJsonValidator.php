@@ -74,6 +74,7 @@ final readonly class ColumnJsonValidator extends CodeValidator
     }
 
     /**
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function faultsOf(Class_ $class): array
@@ -109,6 +110,7 @@ final readonly class ColumnJsonValidator extends CodeValidator
     }
 
     /**
+     * @param  ClassMethod  $method
      * @return bool
      */
     private static function decodesAnyJson(ClassMethod $method): bool
@@ -127,6 +129,7 @@ final readonly class ColumnJsonValidator extends CodeValidator
     /**
      * The JSON calls of the method that only make a digest: handed to hash(), straight or through a local variable.
      *
+     * @param  ClassMethod  $method
      * @return list<Node>
      */
     private static function digestedJson(ClassMethod $method): array
@@ -166,6 +169,7 @@ final readonly class ColumnJsonValidator extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isJsonCall(Node $node): bool
@@ -231,6 +235,7 @@ final readonly class ColumnJsonValidator extends CodeValidator
             }
 
             /**
+             * @param  string  ...$paths
              * @return string
              */
             private function validateOutput(string ...$paths): string

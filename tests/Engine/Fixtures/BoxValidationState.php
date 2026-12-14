@@ -87,6 +87,7 @@ final class BoxValidationState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
+     * @param  HookCall  $call
      * @return iterable<ContextLine|StateResponse>
      */
     #[Hook(HookType::ToolRequested)]
@@ -102,6 +103,7 @@ final class BoxValidationState extends ActorState
     }
 
     /**
+     * @param  HookCall  $call
      * @return iterable<BoxNoteState>
      */
     #[Hook(HookType::PromptSubmitted)]
@@ -111,6 +113,7 @@ final class BoxValidationState extends ActorState
     }
 
     /**
+     * @param  HookCall  $call
      * @return iterable
      */
     #[Hook(HookType::ToolFinished)]

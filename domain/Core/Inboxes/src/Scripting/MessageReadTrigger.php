@@ -72,6 +72,8 @@ final readonly class MessageReadTrigger implements ScriptTrigger
     /**
      * The message of the event, when the actor is a member of its chat.
      *
+     * @param  MessageRead  $occurrence
+     * @param  Actor  $actor
      * @return Option<Message>
      */
     private function messageShownTo(MessageRead $occurrence, Actor $actor): Option

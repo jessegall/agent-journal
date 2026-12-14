@@ -52,6 +52,7 @@ final class ReplacePath extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function replacePaths(CodebaseTree $tree): void

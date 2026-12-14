@@ -35,6 +35,7 @@ final readonly class AccountLoginsResolver implements PageResolver
     /**
      * The viewer's sign-in of this id, in a list; an empty one for somebody else's.
      *
+     * @param  string  $id
      * @return list<AccountLoginResource>
      */
     private function loginsWith(string $id): array

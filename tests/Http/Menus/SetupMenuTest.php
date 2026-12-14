@@ -45,6 +45,8 @@ final class SetupMenuTest extends EngineTestCase
     /**
      * The addresses of the setup menu's actions, in order.
      *
+     * @param  string  $setupKey
+     * @param  Actor  $actor
      * @return list<string|null>
      */
     private function hrefsOf(string $setupKey, Actor $actor): array
@@ -57,6 +59,8 @@ final class SetupMenuTest extends EngineTestCase
     /**
      * The menu of the setup, as the actor opens it.
      *
+     * @param  string  $setupKey
+     * @param  Actor  $actor
      * @return Option<MenuData>
      */
     private function open(string $setupKey, Actor $actor): Option

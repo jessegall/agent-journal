@@ -63,6 +63,7 @@ final readonly class DecodedResponseBodyScan extends CodeValidator
     }
 
     /**
+     * @param  Node\Expr  $value
      * @param  list<string>  $bodyVariables
      * @return bool
      */
@@ -95,6 +96,7 @@ final readonly class DecodedResponseBodyScan extends CodeValidator
     }
 
     /**
+     * @param  Node\Expr  $value
      * @return bool
      */
     private static function readsBody(Node\Expr $value): bool
@@ -105,6 +107,7 @@ final readonly class DecodedResponseBodyScan extends CodeValidator
     }
 
     /**
+     * @param  MethodCall  $call
      * @return bool
      */
     private static function isBodyRead(MethodCall $call): bool

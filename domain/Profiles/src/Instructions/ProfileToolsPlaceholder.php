@@ -51,6 +51,7 @@ final readonly class ProfileToolsPlaceholder implements InstructionPlaceholder
     /**
      * The journal tools the profile allows; none when it allows them all.
      *
+     * @param  Profile  $profile
      * @return list<string>
      */
     private static function toolsOf(Profile $profile): array

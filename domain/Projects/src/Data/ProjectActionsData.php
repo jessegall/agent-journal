@@ -232,6 +232,8 @@ final class ProjectActionsData extends RecordActionsData
     /**
      * The actions on the project's files: inspecting them, and making a volume for them while the project has no place for them.
      *
+     * @param  Project  $project
+     * @param  PageActionData  $inspection
      * @return list<PageActionData>
      */
     private static function filesActionsOf(Project $project, PageActionData $inspection): array

@@ -68,6 +68,7 @@ final readonly class HookMethodNameScan extends CodeValidator
     /**
      * A method that takes one input is named on and that input.
      *
+     * @param  ClassMethod  $method
      * @return list<array{line: int, name: string, expected: string}>
      */
     private static function takenInputOf(ClassMethod $method): array
@@ -95,6 +96,8 @@ final readonly class HookMethodNameScan extends CodeValidator
     /**
      * An input names, and calls, the state method that is on and its own name.
      *
+     * @param  ClassMethod  $method
+     * @param  string  $className
      * @return list<array{line: int, name: string, expected: string}>
      */
     private static function namedByInput(ClassMethod $method, string $className): array

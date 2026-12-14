@@ -28,6 +28,7 @@ interface ProgramLauncher
     /**
      * When the container the actor's turns run in started; none while no such container runs.
      *
+     * @param  string  $actorId
      * @return Option<CarbonImmutable>
      */
     public function agentContainerStartedAt(string $actorId): Option;
@@ -39,6 +40,8 @@ interface ProgramLauncher
 
     /**
      * Refuses a start that would replace the actor's container while commands it started there still run.
+     *
+     * @param  ProgramStartOptions  $start
      *
      * @throws ProgramStartRefused naming those commands
      */

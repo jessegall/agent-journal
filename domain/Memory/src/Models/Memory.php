@@ -127,7 +127,9 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     /**
      * Gives each of the actor's memories its weight from the data and raises one event for them all.
      *
+     * @param  Actor  $actor
      * @param  list<self>  $memories
+     * @param  WeighMemoriesData  $data
      */
     public static function weigh(Actor $actor, array $memories, WeighMemoriesData $data): void
     {
@@ -278,6 +280,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     /**
      * Raises that the actor's memories lost a weight and some faded.
      *
+     * @param  string  $actorId
      * @param  list<string>  $memoryIds
      * @param  list<string>  $fadedIds
      */
@@ -292,6 +295,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
      * Limits the memories to those of the actor.
      *
      * @param  Builder<self>  $query
+     * @param  string  $actorId
      */
     #[Scope]
     protected function ofActor(Builder $query, string $actorId): void

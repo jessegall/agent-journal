@@ -38,6 +38,7 @@ final class MappedCollectionRule
     }
 
     /**
+     * @param  string  $finding
      * @return bool
      */
     private static function fillsCollection(string $finding): bool
@@ -61,6 +62,7 @@ final class MappedCollectionRule
      * The constructor parameter a slot fills: by its name, or #n for the nth.
      *
      * @param  list<ReflectedParameter>  $parameters  the class's constructor parameters
+     * @param  string  $slot
      * @return ReflectedParameter|null
      */
     private static function parameterOf(array $parameters, string $slot): ReflectedParameter|null
@@ -75,6 +77,7 @@ final class MappedCollectionRule
     }
 
     /**
+     * @param  string  $finding
      * @return string
      */
     private static function locationOf(string $finding): string

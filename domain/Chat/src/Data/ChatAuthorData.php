@@ -20,6 +20,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatAuthorData extends JournalData
 {
     /**
+     * @param  string  $name
+     * @param  string  $initials
      * @param  Option<DriverMarkData>  $mark
      */
     public function __construct(

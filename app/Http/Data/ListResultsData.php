@@ -16,6 +16,9 @@ final class ListResultsData extends JournalData
 {
     /**
      * @param  list<ListPageItemData>  $items
+     * @param  ListPagePagerData  $pager
+     * @param  int  $total
+     * @param  bool  $isBlank
      */
     public function __construct(
         #[DataCollectionOf(ListPageItemData::class)]

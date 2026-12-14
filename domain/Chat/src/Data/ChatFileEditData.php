@@ -29,6 +29,7 @@ final class ChatFileEditData extends JournalData implements Contextual
     /**
      * The edit a recorded file change shows as.
      *
+     * @param  DriverRunFileChangeResource  $change
      * @return self
      */
     public static function fromDriverRunFileChangeResource(DriverRunFileChangeResource $change): self

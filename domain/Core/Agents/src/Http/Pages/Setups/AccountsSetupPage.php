@@ -155,6 +155,7 @@ final class AccountsSetupPage extends SetupStepPageLayout
     /**
      * An account as its name and the program it is for.
      *
+     * @param  Account  $account
      * @return array{name: string, program: string}
      */
     private static function accountLine(Account $account): array

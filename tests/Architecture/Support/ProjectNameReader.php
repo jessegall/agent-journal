@@ -102,6 +102,7 @@ final class ProjectNameReader
     }
 
     /**
+     * @param  string  $file
      * @param  list<string>  $roots
      * @return bool
      */

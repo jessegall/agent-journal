@@ -15,6 +15,7 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 final readonly class CreateInboxCommand extends InboxCommand
 {
     /**
+     * @param  CreateInboxData  $data
      * @param  list<string>  $memberIds  the ids of the actors in the inbox from the start
      */
     public function __construct(

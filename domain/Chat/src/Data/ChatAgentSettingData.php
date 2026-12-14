@@ -15,6 +15,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatAgentSettingData extends JournalData
 {
     /**
+     * @param  string  $title
      * @param  list<ChatChoiceData>  $choices
      */
     public function __construct(
@@ -26,7 +27,11 @@ final class ChatAgentSettingData extends JournalData
     /**
      * The setting of the agent with one choice for each value, the current value marked.
      *
+     * @param  string  $title
+     * @param  string  $agentId
+     * @param  string  $setting
      * @param  list<string>  $values
+     * @param  string  $current
      * @return self
      */
     public static function ofValues(

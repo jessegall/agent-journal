@@ -30,6 +30,8 @@ final readonly class CreateChatHandler extends CommandHandler
     /**
      * Creates the chat's agent and its inbox in one transaction, and gives back the inbox.
      *
+     * @param  CreateChatCommand  $command
+     * @param  Account  $account
      * @return Generator<int, AtomicCommandBatch, InboxResource, InboxResource>
      */
     public function handle(CreateChatCommand $command, Account $account): Generator
@@ -41,6 +43,8 @@ final readonly class CreateChatHandler extends CommandHandler
      * Creates the agent's actor, the agent on the account and on its profile, the inbox between the actor and the agent,
      * and the inbox's link to the record it is about.
      *
+     * @param  CreateChatCommand  $command
+     * @param  Account  $account
      * @return Generator<int, BusMessage, mixed, InboxResource>
      */
     private static function stepsOf(CreateChatCommand $command, Account $account): Generator
@@ -77,6 +81,8 @@ final readonly class CreateChatHandler extends CommandHandler
     /**
      * The chat's agent: on the account's chat driver, with the chosen model and effort.
      *
+     * @param  CreateChatData  $data
+     * @param  Account  $account
      * @return CreateAgentData
      */
     private static function agentDataOf(CreateChatData $data, Account $account): CreateAgentData

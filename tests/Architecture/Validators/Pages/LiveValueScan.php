@@ -87,6 +87,7 @@ final readonly class LiveValueScan extends CodeValidator
     }
 
     /**
+     * @param  Class_  $class
      * @return list<array{line: int, fault: string}>
      */
     private static function faultsOf(Class_ $class): array
@@ -167,6 +168,7 @@ final readonly class LiveValueScan extends CodeValidator
     }
 
     /**
+     * @param  Class_  $class
      * @return bool
      */
     private static function isPageResolver(Class_ $class): bool
@@ -204,6 +206,7 @@ final readonly class LiveValueScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isHandBuiltCall(Node $node): bool
@@ -214,6 +217,7 @@ final readonly class LiveValueScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isLiveValueMade(Node $node): bool
@@ -232,6 +236,7 @@ final readonly class LiveValueScan extends CodeValidator
     }
 
     /**
+     * @param  Param|Property  $property
      * @return bool
      */
     private static function isLiveTyped(Param|Property $property): bool
@@ -271,6 +276,7 @@ final readonly class LiveValueScan extends CodeValidator
     }
 
     /**
+     * @param  Arg  $argument
      * @return bool
      */
     private static function isLiveArgument(Arg $argument): bool
@@ -279,6 +285,7 @@ final readonly class LiveValueScan extends CodeValidator
     }
 
     /**
+     * @param  Class_  $class
      * @return list<Param>
      */
     private static function promotedParameters(Class_ $class): array
@@ -293,6 +300,7 @@ final readonly class LiveValueScan extends CodeValidator
     }
 
     /**
+     * @param  Param  $parameter
      * @return bool
      */
     private static function isPromoted(Param $parameter): bool

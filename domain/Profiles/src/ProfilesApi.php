@@ -28,6 +28,7 @@ final readonly class ProfilesApi implements DomainApi
     /**
      * The profile with the id, if there is one users can choose.
      *
+     * @param  string  $id
      * @return Option<Profile>
      */
     public function find(string $id): Option
@@ -66,6 +67,7 @@ final readonly class ProfilesApi implements DomainApi
     /**
      * The profile the agent works by, if it has one.
      *
+     * @param  string  $actorId
      * @return Option<Profile>
      */
     public function ofAgent(string $actorId): Option

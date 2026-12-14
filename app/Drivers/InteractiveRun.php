@@ -114,6 +114,7 @@ abstract class InteractiveRun implements RunningDriver
     /**
      * The program's arguments, ending with the prompt: those of a new session, or of one resuming the session.
      *
+     * @param  string  $prompt
      * @return list<string>
      */
     abstract protected function argumentsFor(string $prompt): array;

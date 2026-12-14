@@ -25,6 +25,9 @@ final class FrontendTextReader
     /**
      * Every text of the file, in its order.
      *
+     * @param  string  $code
+     * @param  string  $path
+     * @param  string  $relativePath
      * @return list<ProjectText>
      */
     public function textsOf(string $code, string $path, string $relativePath): array
@@ -57,6 +60,7 @@ final class FrontendTextReader
     /**
      * The texts between the tags of the template, by their offset.
      *
+     * @param  string  $code
      * @return array<int, array{string, FrontendTextPosition}>
      */
     private function betweenTags(string $code): array
@@ -86,6 +90,7 @@ final class FrontendTextReader
     /**
      * The fixed texts of the attributes that show on a page, by their offset.
      *
+     * @param  string  $code
      * @return array<int, array{string, FrontendTextPosition}>
      */
     private function inAttributes(string $code): array
@@ -108,6 +113,7 @@ final class FrontendTextReader
     /**
      * The quoted sentences of the code, and a quoted word behind a key that shows on a page, by their offset.
      *
+     * @param  string  $code
      * @return array<int, array{string, FrontendTextPosition}>
      */
     private function inCode(string $code): array
@@ -157,6 +163,13 @@ final class FrontendTextReader
     /**
      * The text with its place, by its offset; empty for code that holds no text.
      *
+     * @param  int  $offset
+     * @param  string  $written
+     * @param  int  $start
+     * @param  int  $length
+     * @param  string  $before
+     * @param  string  $after
+     * @param  string  $quote
      * @return array<int, array{string, FrontendTextPosition}>
      */
     private function textAt(int $offset, string $written, int $start, int $length, string $before, string $after, string $quote): array
@@ -192,6 +205,7 @@ final class FrontendTextReader
     /**
      * The text on one line with an argument for each value in it, whose code is added to the arguments.
      *
+     * @param  string  $written
      * @param  array<string, string>  $arguments
      * @return string
      */

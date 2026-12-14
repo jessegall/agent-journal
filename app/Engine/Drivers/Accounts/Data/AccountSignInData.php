@@ -20,6 +20,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class AccountSignInData extends JournalData
 {
     /**
+     * @param  string  $value
+     * @param  bool  $isLogin
+     * @param  string  $title
+     * @param  string  $line
+     * @param  string  $aside
      * @param  Option<string>  $secretLabel  the label of what is pasted; none for a login
      */
     public function __construct(

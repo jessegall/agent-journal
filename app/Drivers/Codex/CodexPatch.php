@@ -104,6 +104,7 @@ final readonly class CodexPatch
     /**
      * The type and path a line opens a file's part with; none for any other line.
      *
+     * @param  string  $line
      * @return Option<array{FileChangeType, string}>
      */
     private static function headerOf(string $line): Option
@@ -121,6 +122,7 @@ final readonly class CodexPatch
      * The file's part with one more line: the path it moves to, or a changed or kept line.
      *
      * @param  array{path: string, type: FileChangeType, movedTo: string, lines: list<string>}  $segment
+     * @param  string  $line
      * @return array{path: string, type: FileChangeType, movedTo: string, lines: list<string>}
      */
     private static function withLine(array $segment, string $line): array

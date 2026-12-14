@@ -27,6 +27,12 @@ final class CommandBus implements Contracts\CommandBus
     private Command|null $running = null;
 
     /**
+     * @param  Container  $container
+     * @param  HandlerRegistry  $handlers
+     * @param  MessageCollector  $messages
+     * @param  ConnectionInterface  $database
+     * @param  Events\Dispatcher  $events
+     * @param  Bus\Dispatcher  $jobs
      * @param  list<class-string<CommandMiddleware>>  $middleware  the steps every command passes, in order; each is
      *                                                             made for the request that runs the command
      */

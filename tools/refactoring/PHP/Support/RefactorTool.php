@@ -31,6 +31,9 @@ abstract class RefactorTool
     abstract public static function tests(): RefactorToolTestCase;
 
     /**
+     * @param  CodebaseTree  $tree
+     * @param  Committer  $committer
+     * @param  Container  $container
      * @return void
      */
     final public function run(CodebaseTree $tree, Committer $committer, Container $container): void
@@ -82,6 +85,7 @@ abstract class RefactorTool
 
     /**
      * @param  (Closure(CodebaseTree): void)|RefactorStep|class-string<RefactorStep>  $step
+     * @param  Container  $container
      * @return (Closure(CodebaseTree): void)|RefactorStep
      */
     private static function callableOf(Closure|RefactorStep|string $step, Container $container): Closure|RefactorStep

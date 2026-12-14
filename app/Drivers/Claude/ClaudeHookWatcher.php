@@ -38,6 +38,7 @@ final readonly class ClaudeHookWatcher implements FileWatcher
     /**
      * The file a finished edit tool's answer names, with the rows of its patch; none when it names no change.
      *
+     * @param  HookPayload  $payload
      * @return list<FileChangeData>
      */
     private static function changesOfPayload(HookPayload $payload): array

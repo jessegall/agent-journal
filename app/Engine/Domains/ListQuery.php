@@ -27,6 +27,7 @@ final readonly class ListQuery
     /**
      * One page of the records: the query narrowed by the page and paged, or the API's page as it is.
      *
+     * @param  int  $size
      * @param  callable(Builder<TModel>): void  $filter
      * @return LengthAwarePaginator<int, TModel>
      */
@@ -46,6 +47,7 @@ final readonly class ListQuery
     /**
      * The record with the key; none when the records hold no such record.
      *
+     * @param  string  $key
      * @return Option<TModel>
      */
     public function find(string $key): Option

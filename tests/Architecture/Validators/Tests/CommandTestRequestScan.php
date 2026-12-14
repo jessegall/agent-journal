@@ -95,6 +95,7 @@ final readonly class CommandTestRequestScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function sendsRequestCall(Node $node): bool
@@ -103,6 +104,7 @@ final readonly class CommandTestRequestScan extends CodeValidator
     }
 
     /**
+     * @param  Node  $call
      * @return int
      */
     private static function lineOf(Node $call): int

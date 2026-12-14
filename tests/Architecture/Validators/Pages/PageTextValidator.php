@@ -105,6 +105,7 @@ final readonly class PageTextValidator extends CodeValidator
     /**
      * The static text between a template's tags and the static values of its label-like attributes, each with its line.
      *
+     * @param  string  $source
      * @return list<array{string, int}>
      */
     private static function inTemplate(string $source): array
@@ -140,6 +141,7 @@ final readonly class PageTextValidator extends CodeValidator
     /**
      * A string a script gives to a label-like key, such as { title: 'Rename' }, with its line.
      *
+     * @param  string  $source
      * @return list<array{string, int}>
      */
     private static function inScript(string $source): array
@@ -179,6 +181,9 @@ final readonly class PageTextValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $text
+     * @param  string  $source
+     * @param  int  $offset
      * @return array{string, int}|null
      */
     private static function textAt(string $text, string $source, int $offset): array|null
@@ -252,6 +257,7 @@ final readonly class PageTextValidator extends CodeValidator
             /**
              * Every text a judged file under the folders writes, as "file:line writes "text"", the file read from the root.
              *
+             * @param  string  $root
              * @param  list<string>  $folders
              * @return list<string>
              */

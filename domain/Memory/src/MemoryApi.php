@@ -27,6 +27,7 @@ final readonly class MemoryApi implements DomainApi
     /**
      * The memory with the id, if there is one.
      *
+     * @param  string  $id
      * @return Option<Memory>
      */
     public function find(string $id): Option

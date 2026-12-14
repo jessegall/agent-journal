@@ -28,6 +28,8 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
      * Makes, in one transaction, a new volume of the failed import's project, the work of filling it and the import of the
      * repository's newest commit, and yields the job that clones it.
      *
+     * @param  RepositoryImport  $import
+     * @param  Actor  $actor
      * @return Generator<int, mixed, mixed, RepositoryImport>
      */
     public function handle(RepositoryImport $import, Actor $actor): Generator
@@ -56,6 +58,7 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
     /**
      * Creates the project's new volume and the work of filling it.
      *
+     * @param  string  $projectId
      * @return Generator<int, BusMessage, mixed, void>
      */
     private static function stepsOf(string $projectId): Generator

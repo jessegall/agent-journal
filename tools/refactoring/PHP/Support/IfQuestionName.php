@@ -33,6 +33,7 @@ final class IfQuestionName
     }
 
     /**
+     * @param  Expr  $condition
      * @return string
      */
     private static function suggest(Expr $condition): string
@@ -49,6 +50,7 @@ final class IfQuestionName
     }
 
     /**
+     * @param  Expr\FuncCall  $call
      * @return string
      */
     private static function functionName(Expr\FuncCall $call): string
@@ -85,6 +87,7 @@ final class IfQuestionName
     }
 
     /**
+     * @param  Expr\BinaryOp  $condition
      * @return string
      */
     private static function comparisonName(Expr\BinaryOp $condition): string
@@ -120,6 +123,7 @@ final class IfQuestionName
     }
 
     /**
+     * @param  Expr  $expression
      * @return string
      */
     private static function subject(Expr $expression): string
@@ -136,6 +140,7 @@ final class IfQuestionName
     }
 
     /**
+     * @param  string  $property
      * @return string
      */
     private static function propertyName(string $property): string
@@ -148,6 +153,7 @@ final class IfQuestionName
     }
 
     /**
+     * @param  Expr  $condition
      * @return string|null
      */
     private static function invalidNumericInput(Expr $condition): string|null

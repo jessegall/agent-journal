@@ -81,6 +81,7 @@ final readonly class SingleKeySpreadValidator extends CodeValidator
     /**
      * The returns of a method's own body, leaving out those of the closures and arrow functions written in it.
      *
+     * @param  ClassMethod  $method
      * @return list<Return_>
      */
     private static function methodReturns(ClassMethod $method): array
@@ -232,6 +233,7 @@ final readonly class SingleKeySpreadValidator extends CodeValidator
     /**
      * What a class holds for the scan: the class it extends, its methods of one fixed key, and its spreads of its own calls.
      *
+     * @param  ClassLike  $class
      * @return array{parent: string|null, singleKeys: array<string, string>, spreads: list<array{string, int}>}
      */
     private static function spreadFactsOf(ClassLike $class): array
@@ -274,6 +276,8 @@ final readonly class SingleKeySpreadValidator extends CodeValidator
      * The fixed key of the method as the class or a class it extends declares it; none when neither gives one.
      *
      * @param  array<string, array{parent: string|null, singleKeys: array<string, string>}>  $classes
+     * @param  string  $class
+     * @param  string  $method
      * @return string|null
      */
     private static function inheritedSingleKey(array $classes, string $class, string $method): string|null
@@ -418,6 +422,7 @@ final readonly class SingleKeySpreadValidator extends CodeValidator
             }
 
             /**
+             * @param  string  ...$paths
              * @return string
              */
             private function validateOutput(string ...$paths): string

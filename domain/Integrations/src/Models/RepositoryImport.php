@@ -255,6 +255,9 @@ final class RepositoryImport extends RootModel implements NumberedRecord
      * Keeps the import of the account that was confirmed for that commit of the repository and did not fail.
      *
      * @param  Builder<self>  $query
+     * @param  string  $accountId
+     * @param  string  $repository
+     * @param  string  $commit
      * @return void
      */
     #[Scope]
@@ -270,6 +273,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
      * Keeps the import that still clones with the token of that digest.
      *
      * @param  Builder<self>  $query
+     * @param  string  $tokenDigest
      * @return void
      */
     #[Scope]
@@ -294,6 +298,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
      * Keeps the import whose clone into the project's volume failed.
      *
      * @param  Builder<self>  $query
+     * @param  string  $projectId
      * @return void
      */
     #[Scope]
@@ -306,6 +311,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
      * Keeps the import that still clones into the project's volume.
      *
      * @param  Builder<self>  $query
+     * @param  string  $projectId
      * @return void
      */
     #[Scope]

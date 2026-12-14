@@ -125,6 +125,8 @@ final class PrivateStepInliner extends RefactorTool
      * What stands for each variable of the step at the call: the model for $this, and the argument for a parameter; empty
      * when an argument is missing or is no plain value.
      *
+     * @param  ClassMethod  $step
+     * @param  MethodCall|StaticCall  $call
      * @return array<string, Expr>
      */
     private static function valuesByVariable(ClassMethod $step, MethodCall|StaticCall $call): array
@@ -163,6 +165,7 @@ final class PrivateStepInliner extends RefactorTool
     /**
      * The step's lines as the caller writes them.
      *
+     * @param  ClassMethod  $step
      * @param  array<string, Expr>  $values
      * @return list<Stmt>
      */

@@ -21,7 +21,12 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class ProcessResource extends JournalResource
 {
     /**
+     * @param  string  $id
+     * @param  string  $actorId
+     * @param  string  $runId
+     * @param  string  $command
      * @param  Option<string>  $output
+     * @param  ProcessStatus  $status
      * @param  Option<string>  $name  none for a command of a shell line
      * @param  Option<int>  $exitCode  none while it runs, and for a command of a shell line
      * @param  Option<string>  $workingFolder  the folder its run worked in, when it is known

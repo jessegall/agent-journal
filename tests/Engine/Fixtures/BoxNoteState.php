@@ -19,6 +19,7 @@ use App\Engine\States\StateResponse;
 final class BoxNoteState extends ActorState
 {
     /**
+     * @param  HookCall  $call
      * @return iterable<StateResponse>
      */
     #[Hook(HookType::ToolRequested)]

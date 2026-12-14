@@ -36,6 +36,8 @@ final readonly class InboxTurnRunner
      * How the agent runs its turn in the inbox: in the folder it works in, with that folder and its uploads mounted. None
      * when the turn cannot start now; the refusal is then written in the inbox as the agent's reply.
      *
+     * @param  string  $actorId
+     * @param  string  $inboxId
      * @return Option<SessionSettings>
      */
     public function settingsOf(string $actorId, string $inboxId): Option
@@ -57,6 +59,10 @@ final readonly class InboxTurnRunner
     /**
      * Runs the turn on the prompt. A turn that ends without a reply, such as one that failed, writes nothing.
      *
+     * @param  string  $actorId
+     * @param  string  $inboxId
+     * @param  SessionSettings  $settings
+     * @param  string  $prompt
      * @param  Option<string>  $repliedMessageId  the message the reply is to; none for a message on its own
      */
     public function run(
@@ -96,6 +102,8 @@ final readonly class InboxTurnRunner
     /**
      * Writes the agent's reply in the inbox.
      *
+     * @param  string  $inboxId
+     * @param  string  $text
      * @param  Option<string>  $repliedMessageId
      */
     private function reply(string $inboxId, string $text, Option $repliedMessageId): void

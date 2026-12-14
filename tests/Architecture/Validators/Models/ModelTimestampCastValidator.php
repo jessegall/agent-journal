@@ -84,6 +84,7 @@ final readonly class ModelTimestampCastValidator extends CodeValidator
     /**
      * The arrays a model writes its casts in: what casts() returns and the default of $casts.
      *
+     * @param  Class_  $class
      * @return list<Array_>
      */
     private static function castArraysOf(Class_ $class): array

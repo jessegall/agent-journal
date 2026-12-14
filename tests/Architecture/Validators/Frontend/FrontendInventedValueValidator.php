@@ -113,6 +113,8 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $code
+     * @param  int  $offset
      * @return int
      */
     private static function lineOf(string $code, int $offset): int
@@ -148,6 +150,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $path
      * @return bool
      */
     private static function isLeftOut(string $path): bool
@@ -168,6 +171,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $path
      * @return string
      */
     private static function relative(string $path): string
@@ -178,6 +182,8 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $path
+     * @param  string  $code
      * @return list<array{string, int}> the text of each script and where it starts in the file
      */
     private static function scriptsOf(string $path, string $code): array
@@ -224,6 +230,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $script
      * @return list<array{int, string}> the place and the fault of each finding of one script
      */
     private static function faultsIn(string $script): array
@@ -241,6 +248,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $script
      * @return list<string> the names imported from the generated types
      */
     private static function generatedNames(string $script): array
@@ -279,6 +287,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $bare
      * @return list<string> the type parameters of the generic functions of the script
      */
     private static function typeParameters(string $bare): array
@@ -308,6 +317,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     /**
      * The names that hold server input, each with the place its declaration begins.
      *
+     * @param  string  $bare
      * @return array<string, int>
      */
     private static function serverNames(string $bare): array
@@ -347,7 +357,9 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     /**
      * Whether the chain starts from a known server name, or goes through a property named props or dataset.
      *
+     * @param  string  $chain
      * @param  array<string, int>  $known
+     * @param  int  $at
      * @return bool
      */
     private static function isFromServer(string $chain, array $known, int $at): bool
@@ -362,6 +374,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $binding
      * @return list<string> the names a binding gives, whether one name or a pattern
      */
     private static function namesBound(string $binding): array
@@ -391,6 +404,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     /**
      * The text split at the commas that stand outside every bracket.
      *
+     * @param  string  $text
      * @return list<string>
      */
     private static function segmentsOf(string $text): array
@@ -419,6 +433,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $bare
      * @param  array<string, int>  $known
      * @return list<array{int, string}>
      */
@@ -458,6 +473,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $bare
      * @param  list<string>  $generated
      * @return list<array{int, string}>
      */
@@ -511,6 +527,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $bare
      * @param  array<string, int>  $known
      * @param  list<string>  $parameters
      * @return list<array{int, string}>
@@ -589,6 +606,8 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     }
 
     /**
+     * @param  string  $text
+     * @param  int  $open
      * @return int
      */
     private static function closerOf(string $text, int $open): int

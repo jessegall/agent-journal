@@ -42,6 +42,7 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
     /**
      * @param  array<string, list<int>>  $locations  the flagged lines, by file path from the project
      * @param  array<string, string>  $names  a name chosen by hand, by "file:line"
+     * @param  string  $root
      */
     public function __construct(
         private readonly array $locations,
@@ -84,6 +85,7 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function nameTernaries(CodebaseTree $tree): void
@@ -96,6 +98,7 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
     /**
      * The files that hold a ternary on a flagged line, each read as the tree holds it.
      *
+     * @param  CodebaseTree  $tree
      * @return iterable<TreeFile>
      */
     private function flaggedFiles(CodebaseTree $tree): iterable
@@ -115,6 +118,7 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  TreeFile  $file
      * @return list<int>
      */
     private function linesOf(TreeFile $file): array
@@ -127,6 +131,8 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
     /**
      * The ternaries on the flagged lines that can become a method; with reporting on, those that cannot are named on the error output.
      *
+     * @param  TreeFile  $file
+     * @param  bool  $isReporting
      * @return list<array<string, mixed>>
      */
     private function sitesIn(TreeFile $file, bool $isReporting = false): array
@@ -199,6 +205,7 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  string  $key
      * @return string|null
      */
     private static function camelCase(string $key): string|null
@@ -262,6 +269,7 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  TreeFile  $file
      * @param  array<string, mixed>  $site
      * @param  array<int, string>  $siteTypes
      */
@@ -314,7 +322,9 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
      * The private method: an if returns the plain branch early, then the branch that works is returned.
      *
      * @param  array<string, mixed>  $site
+     * @param  Ternary  $ternary
      * @param  list<Param>  $parameters
+     * @param  string  $returnNative
      * @param  list<string>  $tags
      * @return Stmt\ClassMethod
      */
@@ -345,6 +355,7 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
     }
 
     /**
+     * @param  Expr  $value
      * @return bool
      */
     private static function holdsCallWithArguments(Expr $value): bool

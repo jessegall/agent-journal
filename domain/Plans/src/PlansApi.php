@@ -31,6 +31,7 @@ final readonly class PlansApi implements DomainApi
     /**
      * The plan with the id, or none.
      *
+     * @param  string  $id
      * @return Option<Plan>
      */
     public function find(string $id): Option

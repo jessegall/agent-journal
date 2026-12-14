@@ -19,6 +19,8 @@ final class ProfileSchema
     /**
      * The program, the model and the effort as arguments of a tool, with what each program offers.
      *
+     * @param  JsonSchema  $schema
+     * @param  AccountProviderRegistry  $providers
      * @return array<string, StringType>
      */
     public static function start(JsonSchema $schema, AccountProviderRegistry $providers): array

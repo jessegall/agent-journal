@@ -42,6 +42,7 @@ final readonly class HttpRequestCallScan
     ];
 
     /**
+     * @param  ClassLike  $class
      * @return list<MethodCall>
      */
     public static function in(ClassLike $class): array
@@ -70,6 +71,7 @@ final readonly class HttpRequestCallScan
     }
 
     /**
+     * @param  MethodCall  $call
      * @return string
      */
     private static function verbOf(MethodCall $call): string
@@ -80,6 +82,7 @@ final readonly class HttpRequestCallScan
     /**
      * Whether a request chain begins at the client: each link before the verb is walked back to its start.
      *
+     * @param  Node\Expr  $link
      * @param  list<string>  $clientProperties
      * @param  list<string>  $requestMakers
      * @return bool
@@ -108,6 +111,7 @@ final readonly class HttpRequestCallScan
     /**
      * The names of the class's properties typed as the HTTP client or a pending request.
      *
+     * @param  ClassLike  $class
      * @return list<string>
      */
     private static function clientPropertiesOf(ClassLike $class): array
@@ -134,6 +138,7 @@ final readonly class HttpRequestCallScan
     /**
      * The names of the class's methods that return a pending request.
      *
+     * @param  ClassLike  $class
      * @return list<string>
      */
     private static function requestMakersOf(ClassLike $class): array
@@ -144,6 +149,7 @@ final readonly class HttpRequestCallScan
     }
 
     /**
+     * @param  Node|null  $type
      * @return bool
      */
     private static function isClientType(Node|null $type = null): bool
@@ -152,6 +158,7 @@ final readonly class HttpRequestCallScan
     }
 
     /**
+     * @param  Node\Expr  $value
      * @return bool
      */
     private static function isCurrent(Node\Expr $value): bool
@@ -160,6 +167,7 @@ final readonly class HttpRequestCallScan
     }
 
     /**
+     * @param  Node  $name
      * @return string
      */
     private static function nameOf(Node $name): string

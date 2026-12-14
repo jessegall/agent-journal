@@ -34,6 +34,7 @@ final class GuidelineCode extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function fillBlocks(CodebaseTree $tree): void

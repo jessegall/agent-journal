@@ -153,6 +153,7 @@ final readonly class EnvironmentVariableValidator extends CodeValidator
             }
 
             /**
+             * @param  string  $type
              * @return list<string>
              */
             private function namesOf(string $type): array

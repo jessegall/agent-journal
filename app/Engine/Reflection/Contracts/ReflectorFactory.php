@@ -36,6 +36,7 @@ interface ReflectorFactory
     /**
      * The reflection of a named type if its autoloader can load it.
      *
+     * @param  string  $name
      * @return Option<Reflector<object>>
      */
     public function find(string $name): Option;
@@ -46,6 +47,7 @@ interface ReflectorFactory
      *
      * @template S of object
      *
+     * @param  string|object  $subject
      * @param  class-string<S>  $type
      * @return bool
      *
@@ -59,6 +61,7 @@ interface ReflectorFactory
      *
      * @template S of object
      *
+     * @param  string|object  $subject
      * @param  class-string<S>  $type
      * @return bool
      *

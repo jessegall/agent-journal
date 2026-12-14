@@ -22,6 +22,8 @@ final readonly class CreateChatCommand extends ChatCommand implements Authentica
     use HasAuthenticatedActor;
 
     /**
+     * @param  string  $accountId
+     * @param  CreateChatData  $data
      * @param  Option<string>  $projectId  the project the agent works in; none for a chat without one
      * @param  Option<string>  $profileId  the profile the agent works by; none for an agent without one
      * @param  Option<RecordReference>  $subject  the record the chat is about, which its agent is told; none for any other chat

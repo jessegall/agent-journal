@@ -32,6 +32,7 @@ final class AttributeOrderWriter extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function orderAttributes(CodebaseTree $tree): void

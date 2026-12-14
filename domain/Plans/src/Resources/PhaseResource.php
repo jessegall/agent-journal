@@ -13,6 +13,11 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 final class PhaseResource extends JournalResource
 {
     /**
+     * @param  string  $id
+     * @param  string  $planId
+     * @param  int  $position
+     * @param  string  $title
+     * @param  string  $goal
      * @param  list<string>  $taskIds
      */
     public function __construct(

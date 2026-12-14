@@ -55,6 +55,7 @@ final readonly class RulesMethodScan extends CodeValidator
     }
 
     /**
+     * @param  ClassMethod  $method
      * @return bool
      */
     private static function isRulesMethod(ClassMethod $method): bool

@@ -19,6 +19,7 @@ trait MessageReadingsByApi
     /**
      * The records of readingsBy(), in its order.
      *
+     * @param  Actor  $actor
      * @return Collection<int, MessageReader>
      */
     public function getReadingsBy(Actor $actor): Collection
@@ -29,6 +30,7 @@ trait MessageReadingsByApi
     /**
      * The first record of readingsBy(); none when it holds none.
      *
+     * @param  Actor  $actor
      * @return Option<MessageReader>
      */
     public function firstReadingsBy(Actor $actor): Option
@@ -39,6 +41,7 @@ trait MessageReadingsByApi
     /**
      * The ids of the records of readingsBy(), in its order.
      *
+     * @param  Actor  $actor
      * @return list<string>
      */
     public function readingsByIds(Actor $actor): array
@@ -49,6 +52,7 @@ trait MessageReadingsByApi
     /**
      * Whether readingsBy() holds any record.
      *
+     * @param  Actor  $actor
      * @return bool
      */
     public function hasReadingsBy(Actor $actor): bool
@@ -59,6 +63,7 @@ trait MessageReadingsByApi
     /**
      * How many records readingsBy() holds.
      *
+     * @param  Actor  $actor
      * @return int
      */
     public function countReadingsBy(Actor $actor): int

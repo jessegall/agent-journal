@@ -10,8 +10,10 @@ namespace Tests\Architecture\Support;
 final readonly class VueElement
 {
     /**
+     * @param  string  $tag
      * @param  list<VueAttribute>  $attributes
      * @param  list<VueElement|VueText>  $children
+     * @param  int  $line
      * @param  int  $start  where the opening tag starts
      * @param  int  $openEnd  where the opening tag ends, and the content starts
      * @param  int  $closeStart  where the content ends

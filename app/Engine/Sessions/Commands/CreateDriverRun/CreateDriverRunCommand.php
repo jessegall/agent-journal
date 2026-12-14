@@ -17,8 +17,12 @@ use PhpOption\Option;
 final readonly class CreateDriverRunCommand extends Command
 {
     /**
+     * @param  string  $actorId
+     * @param  string  $subject
+     * @param  string  $tokenHash
      * @param  class-string<Driver>  $driver
      * @param  Option<string>  $workingFolder  the root of the project the program works in, when it is known
+     * @param  DriverRunType  $type
      */
     public function __construct(
         #[Target(Actor::class)]

@@ -178,6 +178,8 @@ final readonly class TranslationKeyValidator extends CodeValidator
      * One key with what the file does with it.
      *
      * @param  'known'|'translated'|'named'  $type
+     * @param  string  $key
+     * @param  string  $position
      * @return KeyFact
      */
     private static function factOf(string $type, string $key, string $position): array

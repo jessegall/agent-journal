@@ -47,6 +47,7 @@ final readonly class JournalCallScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\MethodCall  $call
      * @return bool
      */
     private static function isOnTheJournal(Expr\MethodCall $call): bool
@@ -69,6 +70,7 @@ final readonly class JournalCallScan extends CodeValidator
     }
 
     /**
+     * @param  Expr  $root
      * @return bool
      */
     private static function isJournal(Expr $root): bool
@@ -85,6 +87,7 @@ final readonly class JournalCallScan extends CodeValidator
     }
 
     /**
+     * @param  Expr\MethodCall  $call
      * @return array{line: int, method: string}
      */
     private static function resultOf(Expr\MethodCall $call): array

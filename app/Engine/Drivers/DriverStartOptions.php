@@ -21,10 +21,14 @@ final readonly class DriverStartOptions
     public const string TOKEN_VARIABLE = 'JOURNAL_TOKEN';
 
     /**
+     * @param  string  $actorId
      * @param  Option<DriverEffort>  $effort  how hard the model thinks, such as high; none for the program's own
+     * @param  string  $workingFolder
      * @param  Option<string>  $resumedSessionId
+     * @param  string  $newSessionId
      * @param  array<string, string>  $environment  what the program finds in its environment, such as its hook token
      * @param  Option<string>  $accountId  the account whose login the program runs with; none for none
+     * @param  DriverModel  $model
      * @param  list<Mount>  $mounts  folders the program's container holds besides its own
      */
     public function __construct(
@@ -42,6 +46,7 @@ final readonly class DriverStartOptions
     /**
      * The program to start with these arguments, for the actor and the account of this start, in its folder.
      *
+     * @param  string  $program
      * @param  list<string>  $arguments
      * @return ProgramStartOptions
      */

@@ -30,6 +30,7 @@ final class InertiaMiddleware extends Middleware
     /**
      * The props every page receives: the signed-in user's app context and what the domains share.
      *
+     * @param  Request  $request
      * @return array<string, mixed>
      */
     #[Override]

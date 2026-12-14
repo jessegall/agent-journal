@@ -28,6 +28,7 @@ final class ProgramRuleSetData extends JournalData
     /**
      * What the program does with these arguments.
      *
+     * @param  string  $program
      * @param  list<Argument>  $arguments
      * @return SegmentClassification
      */

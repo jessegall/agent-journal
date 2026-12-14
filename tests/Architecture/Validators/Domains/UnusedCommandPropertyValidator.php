@@ -213,6 +213,7 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
      * A command's facts: each promoted property with what binds it, its type and whether the command implements the
      * actor interface, as "property<TAB>Command<TAB>name<TAB>kind<TAB>type<TAB>implements".
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function commandFactsOf(Class_ $class): array
@@ -274,6 +275,7 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
      * "handler<TAB>Command<TAB>handsOut", then what it uses of it, as "uses<TAB>Command<TAB>name:x", "type:X" or
      * "read:property".
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private static function handlerFactsOf(Class_ $class): array
@@ -345,6 +347,8 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
     /**
      * The names of the method's parameters typed as the command.
      *
+     * @param  ClassMethod  $method
+     * @param  string  $command
      * @return list<string>
      */
     private static function commandNamesIn(ClassMethod $method, string $command): array
@@ -364,6 +368,9 @@ final readonly class UnusedCommandPropertyValidator extends CodeValidator
 
     /**
      * Whether the node reads a property of the variable.
+     *
+     * @param  Node  $node
+     * @param  string  $variable
      *
      * @phpstan-assert-if-true PropertyFetch $node
      *

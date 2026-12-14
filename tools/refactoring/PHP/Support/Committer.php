@@ -65,6 +65,7 @@ final readonly class Committer
      * Writes every file the tools changed, removing the old place of a moved one, or shows the diffs on a dry run;
      * answers the paths it wrote or would write.
      *
+     * @param  CodebaseTree  $tree
      * @return list<string>
      */
     public function writeAll(CodebaseTree $tree): array
@@ -81,6 +82,10 @@ final readonly class Committer
     }
 
     /**
+     * @param  TreeFile  $file
+     * @param  string  $code
+     * @param  string  $step
+     *
      * @throws RefactorStepBroke
      */
     private function assertParses(TreeFile $file, string $code, string $step): void
@@ -97,6 +102,7 @@ final readonly class Committer
     }
 
     /**
+     * @param  TreeFile  $file
      * @return void
      */
     private static function write(TreeFile $file): void
@@ -139,6 +145,7 @@ final readonly class Committer
     }
 
     /**
+     * @param  TreeFile  $file
      * @return void
      */
     private static function showDiff(TreeFile $file): void

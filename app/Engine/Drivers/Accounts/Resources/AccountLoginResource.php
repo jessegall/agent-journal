@@ -24,6 +24,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class AccountLoginResource extends JournalResource
 {
     /**
+     * @param  string  $id
+     * @param  AccountProvider  $provider
+     * @param  AccountLoginStatus  $status
      * @param  Option<string>  $challengeUrl
      * @param  Option<string>  $challengeCode
      * @param  Option<string>  $failure

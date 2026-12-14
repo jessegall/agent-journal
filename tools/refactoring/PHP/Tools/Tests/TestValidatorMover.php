@@ -118,6 +118,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function convertTests(CodebaseTree $tree): void
@@ -142,6 +143,8 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  TreeFile  $file
+     * @param  string  $folder
      * @return bool
      */
     private static function isTestFile(TreeFile $file, string $folder): bool
@@ -152,6 +155,8 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  CodebaseTree  $tree
+     * @param  TreeFile  $file
      * @return void
      */
     private function convertFile(CodebaseTree $tree, TreeFile $file): void
@@ -189,6 +194,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * What each test that can be converted does, by the test's method name; every other test is reported.
      *
+     * @param  CodebaseTree  $tree
+     * @param  TreeFile  $file
+     * @param  Class_  $class
      * @return array<string, list<array<string, mixed>>>
      */
     private function readTests(CodebaseTree $tree, TreeFile $file, Class_ $class): array
@@ -224,6 +232,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * Drops the tests whose tool proof has no fixture case of the same files to hang on, and reports them.
      *
+     * @param  CodebaseTree  $tree
+     * @param  TreeFile  $file
+     * @param  Class_  $class
      * @param  array<string, list<array<string, mixed>>>  $readings
      * @return array<string, list<array<string, mixed>>>
      */
@@ -251,6 +262,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @param  list<array<string, mixed>>  $cases  the cases this file adds
      * @param  array<string, mixed>  $proof
      * @return bool
@@ -268,6 +280,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
 
     /**
      * @param  list<array<string, mixed>>  $actions
+     * @param  string  $type
      * @return list<array<string, mixed>>
      */
     private static function actionsOfType(array $actions, string $type): array
@@ -276,6 +289,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  ClassMethod  $method
      * @return bool
      */
     private static function isTest(ClassMethod $method): bool
@@ -284,6 +298,10 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  CodebaseTree  $tree
+     * @param  TreeFile  $file
+     * @param  ClassMethod  $method
+     * @param  string  $why
      * @return void
      */
     private static function refuse(CodebaseTree $tree, TreeFile $file, ClassMethod $method, string $why): void
@@ -298,6 +316,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * What the test asserts, as actions, or why it cannot be converted.
      *
+     * @param  CodebaseTree  $tree
+     * @param  Class_  $class
+     * @param  ClassMethod  $method
      * @return list<array<string, mixed>>|string
      */
     private function read(CodebaseTree $tree, Class_ $class, ClassMethod $method): array|string
@@ -310,6 +331,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  CodebaseTree  $tree
+     * @param  Class_  $class
+     * @param  ClassMethod  $method
      * @return list<array<string, mixed>>
      */
     private function readStatements(CodebaseTree $tree, Class_ $class, ClassMethod $method): array
@@ -350,7 +374,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * The value a local holds, or null when the test builds it in a way the tool cannot read; reading it then refuses.
      *
+     * @param  Expr  $expression
      * @param  array<string, Node|null>  $environment
+     * @param  Class_  $class
      * @return Node|null
      */
     private function bound(Expr $expression, array $environment, Class_ $class): Node|null
@@ -377,6 +403,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  MethodCall  $call
      * @return bool
      */
     private static function isAssertion(MethodCall $call): bool
@@ -390,6 +417,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      * Names each case after the test, numbered when the test makes several.
      *
      * @param  list<array<string, mixed>>  $actions
+     * @param  string  $method
      * @return list<array<string, mixed>>
      */
     private static function namedCases(array $actions, string $method): array
@@ -412,6 +440,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  string  $method
+     * @param  int  $number
+     * @param  int  $count
      * @return string
      */
     private static function caseName(string $method, int $number, int $count): string
@@ -426,7 +457,10 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  CodebaseTree  $tree
+     * @param  MethodCall  $assertion
      * @param  array<string, Node|null>  $environment
+     * @param  Class_  $class
      * @return list<array<string, mixed>>
      */
     private function actionsOf(CodebaseTree $tree, MethodCall $assertion, array $environment, Class_ $class): array
@@ -470,6 +504,10 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * The test asserts that the project keeps the rule.
      *
+     * @param  CodebaseTree  $tree
+     * @param  StaticCall  $call
+     * @param  Expr  $expected
+     * @param  Node|null  $message
      * @return array<string, mixed>
      */
     private function projectAction(CodebaseTree $tree, StaticCall $call, Expr $expected, Node|null $message = null): array
@@ -520,6 +558,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * The parts a chain of concatenations joins, left to right.
      *
+     * @param  Expr  $expression
      * @return list<Expr>
      */
     private static function concatenated(Expr $expression): array
@@ -550,6 +589,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * The test asserts what the rule finds on fixture files.
      *
+     * @param  CodebaseTree  $tree
+     * @param  Expr  $actual
+     * @param  Expr  $expected
      * @return array<string, mixed>
      */
     private function fixtureAction(CodebaseTree $tree, Expr $actual, Expr $expected): array
@@ -584,6 +626,8 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * What the asserted call asks of which rule on which files.
      *
+     * @param  CodebaseTree  $tree
+     * @param  Expr  $actual
      * @return array{kind: string, validator: string, configuredValidator: New_|null, paths: list<string>, tool: New_|null}
      */
     private function observe(CodebaseTree $tree, Expr $actual): array
@@ -608,6 +652,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  MethodCall  $call
      * @return array{kind: string, validator: string, configuredValidator: New_|null, paths: list<string>, tool: New_|null}
      */
     private function observeValidate(MethodCall $call): array
@@ -634,6 +679,8 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  StaticCall  $call
+     * @param  string  $type
      * @return array{kind: string, validator: string, configuredValidator: New_|null, paths: list<string>, tool: New_|null}
      */
     private function observeFindings(StaticCall $call, string $type): array
@@ -654,6 +701,8 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * The test case's own support methods: the faults of a rule as lines, and what a rule finds once its tool ran.
      *
+     * @param  CodebaseTree  $tree
+     * @param  StaticCall  $call
      * @return array{kind: string, validator: string, configuredValidator: New_|null, paths: list<string>, tool: New_|null}
      */
     private function observeLocalFunction(CodebaseTree $tree, StaticCall $call): array
@@ -698,6 +747,8 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  StaticCall  $call
+     * @param  string  $method
      * @return bool
      */
     private function isTesterCall(StaticCall $call, string $method): bool
@@ -710,6 +761,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * The arguments of a call written out, refusing a first-class callable such as method(...).
      *
+     * @param  FuncCall|MethodCall|StaticCall  $call
      * @return list<Arg>
      */
     private static function argumentsOf(FuncCall|MethodCall|StaticCall $call): array
@@ -722,6 +774,8 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  FuncCall  $call
+     * @param  string  $function
      * @return bool
      */
     private static function isFunction(FuncCall $call, string $function): bool
@@ -730,6 +784,8 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  MethodCall|StaticCall  $call
+     * @param  string  $method
      * @return bool
      */
     private static function isCalled(MethodCall|StaticCall $call, string $method): bool
@@ -738,6 +794,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  Node  $class
      * @return bool
      */
     private static function isProjectClass(Node $class): bool
@@ -748,6 +805,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * The rule a call names, with the rule built on the spot when it takes settings of its own.
      *
+     * @param  Node  $scan
      * @return array{string, New_|null}
      */
     private static function scanOf(Node $scan): array
@@ -781,6 +839,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * The fixture files a call names, relative to the project.
      *
+     * @param  Node  $paths
      * @return list<string>
      */
     private static function pathsOf(Node $paths): array
@@ -805,6 +864,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  Node  $path
      * @return string
      */
     private static function pathOf(Node $path): string
@@ -840,6 +900,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  FuncCall  $call
      * @return string
      */
     private static function literalOfCall(FuncCall $call): string
@@ -908,6 +969,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * The arguments of a call, with a spread of a literal list written out; none may be named.
      *
+     * @param  StaticCall|MethodCall  $call
      * @return list<Expr>
      */
     private static function flatArguments(StaticCall|MethodCall $call): array
@@ -952,7 +1014,10 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      * A copy of the expression that stands alone: locals, constants of the test and support methods of the test written out,
      * every class named in full, and none of the test file's positions.
      *
+     * @param  Node  $node
      * @param  array<string, Node|null>  $environment
+     * @param  Class_  $class
+     * @param  int  $depth
      * @return Node
      */
     private function copy(Node $node, array $environment, Class_ $class, int $depth = 0): Node
@@ -989,7 +1054,10 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  mixed  $value
      * @param  array<string, Node|null>  $environment
+     * @param  Class_  $class
+     * @param  int  $depth
      * @return mixed
      */
     private function copyValue(mixed $value, array $environment, Class_ $class, int $depth): mixed
@@ -1012,6 +1080,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  Variable  $variable
      * @param  array<string, Node|null>  $environment
      * @return Node
      */
@@ -1053,6 +1122,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  ClassConstFetch  $fetch
+     * @param  Class_  $class
+     * @param  int  $depth
      * @return Node
      */
     private function classConstant(ClassConstFetch $fetch, Class_ $class, int $depth): Node
@@ -1071,6 +1143,8 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  MethodCall|StaticCall  $call
+     * @param  Class_  $class
      * @return bool
      */
     private function isFunctionCall(MethodCall|StaticCall $call, Class_ $class): bool
@@ -1089,7 +1163,10 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * What a support method of the test returns for the call's arguments, when it only binds locals and returns one value.
      *
+     * @param  MethodCall|StaticCall  $call
      * @param  array<string, Node|null>  $environment
+     * @param  Class_  $class
+     * @param  int  $depth
      * @return Node
      */
     private function functionResult(MethodCall|StaticCall $call, array $environment, Class_ $class, int $depth): Node
@@ -1130,7 +1207,10 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * The support method's parameters bound to the call's arguments, a variadic one to the list of the rest.
      *
+     * @param  ClassMethod  $localFunction
      * @param  list<Expr>  $arguments
+     * @param  Class_  $class
+     * @param  int  $depth
      * @return array<string, Node|null>
      */
     private function parameterValues(ClassMethod $localFunction, array $arguments, Class_ $class, int $depth): array
@@ -1174,6 +1254,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  Node  $node
      * @return bool
      */
     private static function isImpure(Node $node): bool
@@ -1190,6 +1271,8 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     // ----------[ Reading the rules ]----------
 
     /**
+     * @param  CodebaseTree  $tree
+     * @param  string  $validator
      * @return void
      */
     private static function assertInTree(CodebaseTree $tree, string $validator): void
@@ -1220,6 +1303,8 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  CodebaseTree  $tree
+     * @param  string  $validator
      * @return void
      */
     private function assertFixturesEditable(CodebaseTree $tree, string $validator): void
@@ -1250,6 +1335,8 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * The fixture case of the rule that judges exactly these files, when its list holds one.
      *
+     * @param  CodebaseTree  $tree
+     * @param  string  $validator
      * @param  list<string>  $paths
      * @return New_|null
      */
@@ -1269,6 +1356,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  New_  $case
      * @return list<string>|null
      */
     private static function pathsOfCase(New_ $case): array|null
@@ -1302,6 +1390,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * Lists the rule among the tester's VALIDATORS, takes it off FACT_SCANS, and gives it the text the test passed.
      *
+     * @param  CodebaseTree  $tree
      * @param  array<string, mixed>  $action
      */
     private function registerValidator(CodebaseTree $tree, array $action): void
@@ -1335,6 +1424,8 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  TreeFile  $file
+     * @param  string  $name
      * @return Array_|null
      */
     private static function constantList(TreeFile $file, string $name): Array_|null
@@ -1351,6 +1442,8 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  Array_|null  $list
+     * @param  string  $class
      * @return bool
      */
     private static function isListed(Array_|null $list, string $class): bool
@@ -1359,6 +1452,8 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  ArrayItem|null  $item
+     * @param  string  $class
      * @return bool
      */
     private static function namesClass(ArrayItem|null $item, string $class): bool
@@ -1370,6 +1465,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  CodebaseTree  $tree
+     * @param  string  $validator
+     * @param  string  $text
      * @return void
      */
     private function addMessage(CodebaseTree $tree, string $validator, string $text): void
@@ -1390,6 +1488,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * Adds a fixture case to the rule's fixtures(), written first when the rule has none.
      *
+     * @param  CodebaseTree  $tree
      * @param  array<string, mixed>  $action
      */
     private function addCase(CodebaseTree $tree, array $action): void
@@ -1429,6 +1528,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  TreeFile  $file
      * @param  array<string, mixed>  $action
      * @return New_
      */
@@ -1459,6 +1559,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * Sets what the rule still finds after its tool ran on the case of the same files, and names the tool in the rule.
      *
+     * @param  CodebaseTree  $tree
      * @param  array<string, mixed>  $action
      */
     private function addProof(CodebaseTree $tree, array $action): void
@@ -1516,6 +1617,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  CodebaseTree  $tree
+     * @param  string  $validator
+     * @param  ClassMethod  $method
      * @return void
      */
     private function appendMember(CodebaseTree $tree, string $validator, ClassMethod $method): void
@@ -1537,6 +1641,8 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * Takes the converted tests out of the class, and the file out of the project when no test is left.
      *
+     * @param  TreeFile  $file
+     * @param  Class_  $class
      * @param  list<string>  $names
      */
     private function removeMethods(TreeFile $file, Class_ $class, array $names): void
@@ -1626,6 +1732,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * The snapshot of a test, or none when taking it fails in any way: a failure only leaves the test where it is.
      *
+     * @param  CodebaseTree  $tree
+     * @param  Class_  $class
+     * @param  ClassMethod  $method
      * @return list<array<string, mixed>>|null
      */
     private function safeSnapshotOf(CodebaseTree $tree, Class_ $class, ClassMethod $method): array|string|null
@@ -1641,6 +1750,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      * A test the reader cannot follow, taken by what it touches: the one rule it names and the fixture files it names
      * give a fixture case expecting what the rule finds there now; the one rule alone gives the rule's registration.
      *
+     * @param  CodebaseTree  $tree
+     * @param  Class_  $class
+     * @param  ClassMethod  $method
      * @return list<array<string, mixed>>|null
      */
     private function snapshotOf(CodebaseTree $tree, Class_ $class, ClassMethod $method): array|null
@@ -1691,6 +1803,8 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * The test's own method and every support method of its class it calls, a few calls deep.
      *
+     * @param  Class_  $class
+     * @param  ClassMethod  $method
      * @return list<ClassMethod>
      */
     private function bodiesOf(Class_ $class, ClassMethod $method): array
@@ -1719,6 +1833,7 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     /**
      * The architecture rules the bodies name, by `X::class` or `new X(...)`.
      *
+     * @param  CodebaseTree  $tree
      * @param  list<Node>  $bodies
      * @return list<class-string>
      */
@@ -1742,6 +1857,8 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  CodebaseTree  $tree
+     * @param  string  $class
      * @return bool
      */
     private function isRule(CodebaseTree $tree, string $class): bool
@@ -1796,6 +1913,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      * What the rule finds on the fixture files now, with the project's own folder taken off every path; none when the
      * rule cannot judge them or gives back something a fixture case cannot hold.
      *
+     * @param  CodebaseTree  $tree
+     * @param  string  $rule
+     * @param  array  $settings
      * @param  list<string>  $paths
      * @return mixed
      */
@@ -1818,6 +1938,8 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  CodebaseTree  $tree
+     * @param  string  $path
      * @param  non-empty-list<string>  $fileNames
      * @return list<string>
      */
@@ -1835,6 +1957,8 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  mixed  $value
+     * @param  string  $root
      * @return mixed
      */
     private static function withoutRoot(mixed $value, string $root): mixed
@@ -1898,6 +2022,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
      * dirname() and __DIR__: none when the test builds it plainly or not at all.
      *
      * @param  list<Node>  $bodies
+     * @param  string  $rule
+     * @param  string  $root
+     * @param  Class_  $test
      * @return array{New_, list<mixed>}|null
      */
     private static function validateIn(array $bodies, string $rule, string $root, Class_ $test): array|null
@@ -1954,7 +2081,11 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  Expr  $expression
      * @param  array<string, Expr>  $locals
+     * @param  string  $root
+     * @param  Class_  $test
+     * @param  int  $depth
      * @return mixed
      */
     private static function evaluated(Expr $expression, array $locals, string $root, Class_ $test, int $depth = 0): mixed
@@ -1971,7 +2102,11 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
     }
 
     /**
+     * @param  Expr  $segment
      * @param  array<string, Expr>  $locals
+     * @param  string  $root
+     * @param  Class_  $test
+     * @param  int  $depth
      * @return mixed
      */
     private static function evaluatedSegment(Expr $segment, array $locals, string $root, Class_ $test, int $depth): mixed

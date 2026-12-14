@@ -77,6 +77,7 @@ final readonly class HandlerCommandFirstValidator extends CodeValidator
     /**
      * Whether the node is a command handler whose handle() takes its command after another parameter.
      *
+     * @param  Node  $node
      * @return bool
      */
     public static function isLateCommandHandler(Node $node): bool

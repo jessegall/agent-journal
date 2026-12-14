@@ -15,6 +15,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PageMenuData extends JournalData
 {
     /**
+     * @param  string  $label
      * @param  list<PageActionData>  $actions
      */
     public function __construct(

@@ -43,6 +43,7 @@ enum UnsupportedConstructType: string
     /**
      * The construct a keyword in command position opens, or none.
      *
+     * @param  string  $keyword
      * @return Option<self>
      */
     public static function openedBy(string $keyword): Option

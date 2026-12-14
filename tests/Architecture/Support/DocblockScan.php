@@ -37,6 +37,7 @@ final class DocblockScan extends NodeVisitorAbstract
     ) {}
 
     /**
+     * @param  ParsedFile  $file
      * @return list<NameUse>
      */
     public static function of(ParsedFile $file): array
@@ -75,6 +76,7 @@ final class DocblockScan extends NodeVisitorAbstract
     }
 
     /**
+     * @param  Doc  $documentationComment
      * @return list<NameUse>
      */
     private function typesIn(Doc $documentationComment): array

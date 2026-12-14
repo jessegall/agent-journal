@@ -70,6 +70,7 @@ final readonly class CreateDraftController
     /**
      * The chat an earlier draft's drafter answered in.
      *
+     * @param  Draft  $draft
      * @return Option<string>
      */
     private static function chatOf(Draft $draft): Option

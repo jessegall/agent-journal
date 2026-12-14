@@ -32,6 +32,7 @@ final class ToolFixtureRecorder extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
      * @return void
      */
     private function record(CodebaseTree $tree): void
@@ -44,6 +45,8 @@ final class ToolFixtureRecorder extends RefactorTool
     }
 
     /**
+     * @param  CodebaseTree  $tree
+     * @param  ToolFixtureCase  $case
      * @return void
      */
     private function recordCase(CodebaseTree $tree, ToolFixtureCase $case): void

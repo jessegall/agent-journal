@@ -52,6 +52,7 @@ final class ModelClassReader
     /**
      * The models the file declares.
      *
+     * @param  ParsedFile  $file
      * @return list<Class_>
      */
     public static function in(ParsedFile $file): array
@@ -60,6 +61,7 @@ final class ModelClassReader
     }
 
     /**
+     * @param  Class_  $class
      * @return bool
      */
     public static function isModel(Class_ $class): bool

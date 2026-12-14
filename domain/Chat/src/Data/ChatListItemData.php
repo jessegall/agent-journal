@@ -18,6 +18,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatListItemData extends ListPageItemData
 {
     /**
+     * @param  string  $key
+     * @param  string  $label
+     * @param  string  $href
      * @param  Option<int>  $count  the messages the viewer has not read; none when every one is read
      */
     public function __construct(

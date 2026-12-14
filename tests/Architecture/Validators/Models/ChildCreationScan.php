@@ -54,6 +54,7 @@ final readonly class ChildCreationScan extends CodeValidator
     }
 
     /**
+     * @param  StaticCall  $call
      * @return list<string>
      */
     private static function callFactsOf(StaticCall $call): array

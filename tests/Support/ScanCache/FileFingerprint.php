@@ -11,6 +11,7 @@ namespace Tests\Support\ScanCache;
 final class FileFingerprint
 {
     /**
+     * @param  string  $code
      * @return string
      */
     public static function of(string $code): string

@@ -70,6 +70,8 @@ final class PieceDrafter
     ) {}
 
     /**
+     * @param  TemplatePiece  $piece
+     * @param  ScriptTypeReader  $types
      * @param  array<string, string>  $givenTypes  the types the list gives for names whose type the code does not write
      * @return PieceDraft
      *
@@ -125,6 +127,8 @@ final class PieceDrafter
     }
 
     /**
+     * @param  VueElement  $element
+     *
      * @throws MarkupLeft
      */
     private function readElement(VueElement $element): void
@@ -153,6 +157,7 @@ final class PieceDrafter
     /**
      * The name of a slot that hands nothing on and shows nothing of its own.
      *
+     * @param  VueElement  $slot
      * @return string
      *
      * @throws MarkupLeft
@@ -170,6 +175,8 @@ final class PieceDrafter
     }
 
     /**
+     * @param  VueText  $text
+     *
      * @throws MarkupLeft
      */
     private function readText(VueText $text): void
@@ -182,6 +189,7 @@ final class PieceDrafter
     /**
      * The code of each value the text shows.
      *
+     * @param  VueText  $text
      * @return list<string>
      */
     private static function valuesIn(VueText $text): array
@@ -192,6 +200,8 @@ final class PieceDrafter
     }
 
     /**
+     * @param  VueAttribute  $attribute
+     *
      * @throws MarkupLeft
      */
     private function readAttribute(VueAttribute $attribute): void
@@ -218,6 +228,8 @@ final class PieceDrafter
     }
 
     /**
+     * @param  string  $code
+     *
      * @throws MarkupLeft
      */
     private function readModel(string $code): void
@@ -232,6 +244,8 @@ final class PieceDrafter
     }
 
     /**
+     * @param  string  $code
+     *
      * @throws MarkupLeft
      */
     private function readCode(string $code): void
@@ -242,6 +256,8 @@ final class PieceDrafter
     }
 
     /**
+     * @param  string  $name
+     *
      * @throws MarkupLeft
      */
     private function readName(string $name): void
@@ -347,6 +363,8 @@ final class PieceDrafter
     }
 
     /**
+     * @param  ScriptDeclaration  $declaration
+     *
      * @throws MarkupLeft
      */
     private function readDeclaration(ScriptDeclaration $declaration): void
@@ -401,6 +419,8 @@ final class PieceDrafter
     }
 
     /**
+     * @param  VueAttribute  $attribute
+     *
      * @throws MarkupLeft
      */
     private function readListener(VueAttribute $attribute): void
@@ -424,6 +444,7 @@ final class PieceDrafter
     /**
      * The listener that hands an event of its file on; none when the code emits nothing.
      *
+     * @param  string  $code
      * @return PieceListener|null
      *
      * @throws MarkupLeft
@@ -450,6 +471,7 @@ final class PieceDrafter
     /**
      * The listener that calls a function of its file; none when the function is imported and can be called in the component.
      *
+     * @param  string  $code
      * @return PieceListener|null
      *
      * @throws MarkupLeft
@@ -478,6 +500,8 @@ final class PieceDrafter
     }
 
     /**
+     * @param  string  $event
+     * @param  string  $given
      * @return string
      */
     private static function emitting(string $event, string $given): string

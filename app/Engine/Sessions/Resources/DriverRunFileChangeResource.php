@@ -25,7 +25,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class DriverRunFileChangeResource extends JournalResource
 {
     /**
+     * @param  string  $id
+     * @param  string  $path
      * @param  Option<string>  $movedFrom
+     * @param  FileChangeType  $type
+     * @param  int  $added
+     * @param  int  $removed
      * @param  list<FileChangeEntryData>  $entries
      */
     public function __construct(

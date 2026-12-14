@@ -14,6 +14,11 @@ use PhpParser\Node\Expr;
 final readonly class ProjectText
 {
     /**
+     * @param  string  $text
+     * @param  string  $path
+     * @param  int  $line
+     * @param  string  $key
+     * @param  string  $reason
      * @param  Node|FrontendTextPosition|null  $position  the text in the code, none for one that stays
      * @param  array<string, Expr>  $arguments  the values a text in PHP holds, by their names
      */
@@ -30,6 +35,11 @@ final readonly class ProjectText
     /**
      * A text that moves to the key.
      *
+     * @param  string  $text
+     * @param  string  $path
+     * @param  int  $line
+     * @param  string  $key
+     * @param  Node|FrontendTextPosition|null  $position
      * @param  array<string, Expr>  $arguments
      * @return self
      */

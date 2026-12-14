@@ -20,6 +20,7 @@ trait InboxMessagesAfterApi
      * The records of messagesAfter(), in its order.
      *
      * @param  Option<ChronologicalPosition>  $position
+     * @param  int  $limit
      * @return Collection<int, Message>
      */
     public function getMessagesAfter(Option $position, int $limit): Collection
@@ -31,6 +32,7 @@ trait InboxMessagesAfterApi
      * The first record of messagesAfter(); none when it holds none.
      *
      * @param  Option<ChronologicalPosition>  $position
+     * @param  int  $limit
      * @return Option<Message>
      */
     public function firstMessagesAfter(Option $position, int $limit): Option
@@ -42,6 +44,7 @@ trait InboxMessagesAfterApi
      * The ids of the records of messagesAfter(), in its order.
      *
      * @param  Option<ChronologicalPosition>  $position
+     * @param  int  $limit
      * @return list<string>
      */
     public function messagesAfterIds(Option $position, int $limit): array
@@ -53,6 +56,7 @@ trait InboxMessagesAfterApi
      * Whether messagesAfter() holds any record.
      *
      * @param  Option<ChronologicalPosition>  $position
+     * @param  int  $limit
      * @return bool
      */
     public function hasMessagesAfter(Option $position, int $limit): bool
@@ -64,6 +68,7 @@ trait InboxMessagesAfterApi
      * How many records messagesAfter() holds.
      *
      * @param  Option<ChronologicalPosition>  $position
+     * @param  int  $limit
      * @return int
      */
     public function countMessagesAfter(Option $position, int $limit): int

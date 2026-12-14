@@ -19,6 +19,7 @@ final readonly class RecordUnusedVolumesHandler extends CommandHandler
     /**
      * Writes down each volume that needs a look and forgets the others.
      *
+     * @param  RecordUnusedVolumesData  $data
      * @return Generator<int, BusMessage>
      */
     public function handle(RecordUnusedVolumesData $data): Generator

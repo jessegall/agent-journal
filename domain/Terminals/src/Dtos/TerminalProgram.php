@@ -14,8 +14,12 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 final class TerminalProgram extends JournalDto
 {
     /**
+     * @param  string  $command
+     * @param  string  $label
      * @param  list<string>  $models
      * @param  list<string>  $efforts
+     * @param  string  $defaultModel
+     * @param  string  $defaultEffort
      */
     public function __construct(
         public readonly string $command,

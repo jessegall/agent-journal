@@ -53,6 +53,7 @@ final readonly class HttpContainerAccessScan extends CodeValidator
     }
 
     /**
+     * @param  mixed  $node
      * @return bool
      */
     private static function callsContainer(mixed $node): bool

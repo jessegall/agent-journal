@@ -67,6 +67,8 @@ final readonly class SetupMenu implements ContextMenu, LazyMenu
     /**
      * What the viewer can do with the setup: start or continue it, and restart it once started.
      *
+     * @param  Setup  $setup
+     * @param  SetupRun  $run
      * @return list<PageActionData>
      */
     public static function actionsOf(Setup $setup, SetupRun $run): array

@@ -19,6 +19,7 @@ trait InboxUnreadMessagesApi
     /**
      * The records of unreadMessages(), in its order.
      *
+     * @param  Actor  $actor
      * @return Collection<int, Message>
      */
     public function getUnreadMessages(Actor $actor): Collection
@@ -29,6 +30,7 @@ trait InboxUnreadMessagesApi
     /**
      * The first record of unreadMessages(); none when it holds none.
      *
+     * @param  Actor  $actor
      * @return Option<Message>
      */
     public function firstUnreadMessage(Actor $actor): Option
@@ -39,6 +41,7 @@ trait InboxUnreadMessagesApi
     /**
      * The ids of the records of unreadMessages(), in its order.
      *
+     * @param  Actor  $actor
      * @return list<string>
      */
     public function unreadMessageIds(Actor $actor): array
@@ -49,6 +52,7 @@ trait InboxUnreadMessagesApi
     /**
      * Whether unreadMessages() holds any record.
      *
+     * @param  Actor  $actor
      * @return bool
      */
     public function hasUnreadMessages(Actor $actor): bool
@@ -59,6 +63,7 @@ trait InboxUnreadMessagesApi
     /**
      * How many records unreadMessages() holds.
      *
+     * @param  Actor  $actor
      * @return int
      */
     public function countUnreadMessages(Actor $actor): int

@@ -36,6 +36,7 @@ final class VueFile
 
     /**
      * @param  string  $path  the file, from its project's folder
+     * @param  string  $code
      */
     public function __construct(
         public readonly string $path,
@@ -45,6 +46,7 @@ final class VueFile
     /**
      * The project's folder and the path from it of a frontend file; empty for a file outside every frontend folder.
      *
+     * @param  string  $absolute
      * @return array{string, string}|array{}
      */
     public static function located(string $absolute): array

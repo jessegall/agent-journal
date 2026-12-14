@@ -32,6 +32,7 @@ final readonly class UnusedImportDropper implements RefactorStep
     }
 
     /**
+     * @param  TreeFile  $file
      * @return void
      */
     private function dropUnusedIn(TreeFile $file): void
@@ -66,6 +67,7 @@ final readonly class UnusedImportDropper implements RefactorStep
     /**
      * The first part of every name the file writes outside its imports, as written: the alias an import gives.
      *
+     * @param  TreeFile  $file
      * @return array<string, true>
      */
     private static function usedFirstSegments(TreeFile $file): array
@@ -84,6 +86,7 @@ final readonly class UnusedImportDropper implements RefactorStep
     /**
      * The text of every comment of the file, doc comments included, where a type may name an import.
      *
+     * @param  TreeFile  $file
      * @return list<string>
      */
     private static function commentTexts(TreeFile $file): array
@@ -98,6 +101,7 @@ final readonly class UnusedImportDropper implements RefactorStep
     }
 
     /**
+     * @param  UseItem  $item
      * @param  array<string, true>  $used
      * @param  list<string>  $comments
      * @return bool
@@ -135,6 +139,7 @@ final readonly class UnusedImportDropper implements RefactorStep
     }
 
     /**
+     * @param  string  $character
      * @return bool
      */
     private static function isNameSegment(string $character): bool

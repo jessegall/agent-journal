@@ -43,6 +43,8 @@ final class TreeFile
     private Closure|null $onTouched = null;
 
     /**
+     * @param  string  $path
+     * @param  string  $code
      * @param  list<Stmt>  $original  the statements as parsed, empty for a file a step added
      * @param  list<Stmt>  $statements  the working tree the steps change
      */

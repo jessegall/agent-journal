@@ -210,6 +210,7 @@ final class Process extends RootModel
      * The id of the run the process ran in.
      *
      * @param  Builder<self>  $query
+     * @param  string  $processId
      */
     #[Scope]
     protected function runIdOf(Builder $query, string $processId): void
@@ -221,6 +222,7 @@ final class Process extends RootModel
      * The id of the tool call that ran the process.
      *
      * @param  Builder<self>  $query
+     * @param  string  $processId
      */
     #[Scope]
     protected function toolCallIdOf(Builder $query, string $processId): void
@@ -279,6 +281,7 @@ final class Process extends RootModel
      * Limits the processes to those an agent started in the background in a run for the subject.
      *
      * @param  Builder<self>  $query
+     * @param  string  $subject
      */
     #[Scope]
     protected function inBackgroundOf(Builder $query, string $subject): void
@@ -305,6 +308,7 @@ final class Process extends RootModel
      * Limits the processes to the actor's.
      *
      * @param  Builder<self>  $query
+     * @param  string  $actorId
      */
     #[Scope]
     protected function ofActor(Builder $query, string $actorId): void
@@ -316,6 +320,8 @@ final class Process extends RootModel
      * Limits the processes to those of the tool call in the run.
      *
      * @param  Builder<self>  $query
+     * @param  string  $runId
+     * @param  string  $toolCallId
      */
     #[Scope]
     protected function withToolCall(Builder $query, string $runId, string $toolCallId): void

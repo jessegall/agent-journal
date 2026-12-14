@@ -35,6 +35,8 @@ interface ProviderHookProtocol
     /**
      * What the hook script prints and exits with to give the program the answer.
      *
+     * @param  HookCall  $call
+     * @param  HookResponse  $response
      * @return array{stdout: string, stderr: string, exitCode: int}
      */
     public function replyOf(HookCall $call, HookResponse $response): array;

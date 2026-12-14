@@ -30,6 +30,9 @@ abstract readonly class StateStackHandler extends CommandHandler
     /**
      * Walks the actor's stack with the input and gives back what its states yield.
      *
+     * @param  Actor  $actor
+     * @param  string|HookType  $handler
+     * @param  object  $input
      * @return Generator<int, BusMessage, mixed, WalkResult>
      */
     protected function walkStack(Actor $actor, string|HookType $handler, object $input): Generator
@@ -57,6 +60,8 @@ abstract readonly class StateStackHandler extends CommandHandler
     /**
      * Enters a state and puts it on top of the stack, with the children it yields above it.
      *
+     * @param  Actor  $actor
+     * @param  ActorState  $state
      * @return Generator<int, BusMessage>
      */
     protected function push(Actor $actor, ActorState $state): Generator
@@ -68,6 +73,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      * Puts each root of the actor's type it does not hold yet under its stack, entering it, with the children it yields
      * on top.
      *
+     * @param  Actor  $actor
      * @return Generator<int, BusMessage>
      */
     protected function pushMissingRootStates(Actor $actor): Generator
@@ -99,6 +105,8 @@ abstract readonly class StateStackHandler extends CommandHandler
     /**
      * Enters a state, saves it on the stack at the position the given method inserts it, and pushes the children it yields.
      *
+     * @param  Actor  $actor
+     * @param  ActorState  $state
      * @param  Closure(Actor, string, array<string, mixed>): ActorFrame  $insert
      * @return Generator<int, BusMessage>
      */
@@ -120,7 +128,9 @@ abstract readonly class StateStackHandler extends CommandHandler
     /**
      * Puts the states a frame yielded on top of the stack, one after the other.
      *
+     * @param  Actor  $actor
      * @param  list<ActorState>  $children
+     * @param  ActorFrame  $parent
      * @return Generator<int, BusMessage>
      */
     private function pushChildren(Actor $actor, array $children, ActorFrame $parent): Generator
@@ -133,6 +143,8 @@ abstract readonly class StateStackHandler extends CommandHandler
     /**
      * Enters a state and puts it on top of the stack, with the frame that yielded it when there is one.
      *
+     * @param  Actor  $actor
+     * @param  ActorState  $state
      * @param  Option<string>  $parentId
      * @return Generator<int, BusMessage>
      */
@@ -150,6 +162,7 @@ abstract readonly class StateStackHandler extends CommandHandler
     /**
      * Removes the finished states at the top of the stack, each with what it yields on leaving.
      *
+     * @param  Actor  $actor
      * @return Generator<int, BusMessage>
      */
     private function removeFinishedStates(Actor $actor): Generator
@@ -173,6 +186,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      * The frames of the actor's stack, top first. A frame whose state no running domain registers is passed over, with every frame
      * that came from it, and stays saved until its domain is back.
      *
+     * @param  Actor  $actor
      * @return list<ActorFrame>
      */
     private function knownFramesOf(Actor $actor): array

@@ -46,6 +46,7 @@ final class MessagesRootState extends ActorState
     /**
      * Gives the agent the messages with the tool it just finished.
      *
+     * @param  HookCall  $call
      * @return iterable<ContextLine|ReadMessageCommand>
      */
     #[Hook(HookType::ToolFinished)]
@@ -63,6 +64,7 @@ final class MessagesRootState extends ActorState
     /**
      * Keeps the agent working on messages that came in after its last tool.
      *
+     * @param  HookCall  $call
      * @return iterable<StateResponse|ReadMessageCommand>
      */
     #[Hook(HookType::StopRequested)]
@@ -82,6 +84,7 @@ final class MessagesRootState extends ActorState
     /**
      * Keeps a message another actor wrote in the inbox the agent's running turn is about.
      *
+     * @param  MessageCreated  $event
      * @return iterable<never>
      */
     public function onMessageCreated(MessageCreated $event): iterable
@@ -96,6 +99,7 @@ final class MessagesRootState extends ActorState
     /**
      * Lets go of a message the agent read.
      *
+     * @param  MessageRead  $event
      * @return iterable<never>
      */
     public function onMessageRead(MessageRead $event): iterable

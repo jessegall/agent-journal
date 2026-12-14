@@ -30,6 +30,7 @@ final readonly class UploadMountResolver
      * The mounts for the folders the agent's files lie in, each made when it is not there yet, as Docker binds only a
      * folder that exists; every turn of the agent asks the same, so its container stays while its files do.
      *
+     * @param  Actor  $agent
      * @return list<Mount>
      */
     public function mountsFor(Actor $agent): array

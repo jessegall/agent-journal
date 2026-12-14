@@ -18,6 +18,7 @@ trait PlanPhaseTasksOfApi
     /**
      * The records of phaseTasksOf(), in its order.
      *
+     * @param  string  $taskId
      * @return Collection<int, PhaseTask>
      */
     public function getPhaseTasksOf(string $taskId): Collection
@@ -28,6 +29,7 @@ trait PlanPhaseTasksOfApi
     /**
      * The first record of phaseTasksOf(); none when it holds none.
      *
+     * @param  string  $taskId
      * @return Option<PhaseTask>
      */
     public function firstPhaseTasksOf(string $taskId): Option
@@ -38,6 +40,7 @@ trait PlanPhaseTasksOfApi
     /**
      * The ids of the records of phaseTasksOf(), in its order.
      *
+     * @param  string  $taskId
      * @return list<string>
      */
     public function phaseTasksOfIds(string $taskId): array
@@ -48,6 +51,7 @@ trait PlanPhaseTasksOfApi
     /**
      * Whether phaseTasksOf() holds any record.
      *
+     * @param  string  $taskId
      * @return bool
      */
     public function hasPhaseTasksOf(string $taskId): bool
@@ -58,6 +62,7 @@ trait PlanPhaseTasksOfApi
     /**
      * How many records phaseTasksOf() holds.
      *
+     * @param  string  $taskId
      * @return int
      */
     public function countPhaseTasksOf(string $taskId): int

@@ -65,6 +65,9 @@ final readonly class MethodReceiverReader
     ];
 
     /**
+     * @param  string  $type
+     * @param  bool  $records
+     * @param  bool  $isStatic
      * @param  list<array{name: string, position: int, value: Expr|null}>  $assignments
      * @param  array<string, string>  $parameterTypes  each typed parameter's class, by name
      * @param  list<string>  $recordMakers  the static methods of its own class that answer a new row of it
@@ -79,6 +82,9 @@ final readonly class MethodReceiverReader
     ) {}
 
     /**
+     * @param  string  $type
+     * @param  bool  $records
+     * @param  Stmt\ClassMethod  $method
      * @param  list<string>  $recordMakers
      * @return self
      */
@@ -159,6 +165,7 @@ final readonly class MethodReceiverReader
     }
 
     /**
+     * @param  string  $class
      * @return bool
      */
     public function isSameClass(string $class): bool
@@ -195,6 +202,7 @@ final readonly class MethodReceiverReader
     }
 
     /**
+     * @param  Expr  $expression
      * @return Receiver
      */
     public function receiverOf(Expr $expression): Receiver
@@ -214,6 +222,7 @@ final readonly class MethodReceiverReader
     }
 
     /**
+     * @param  Expr|null  $variable
      * @return string|null
      */
     private static function nameOf(Expr|null $variable = null): string|null
@@ -226,6 +235,7 @@ final readonly class MethodReceiverReader
     }
 
     /**
+     * @param  ReceiverOrigin  $origin
      * @return Receiver
      */
     private function selfReceiver(ReceiverOrigin $origin): Receiver
@@ -234,6 +244,7 @@ final readonly class MethodReceiverReader
     }
 
     /**
+     * @param  Expr\Variable  $variable
      * @return Receiver
      */
     private function receiverOfVariable(Expr\Variable $variable): Receiver
@@ -283,6 +294,7 @@ final readonly class MethodReceiverReader
     }
 
     /**
+     * @param  Expr  $value
      * @return bool
      */
     private function isBuiltOnQuery(Expr $value): bool
@@ -316,6 +328,7 @@ final readonly class MethodReceiverReader
     }
 
     /**
+     * @param  Expr\New_  $made
      * @return Receiver
      */
     private function receiverOfNew(Expr\New_ $made): Receiver
@@ -334,6 +347,7 @@ final readonly class MethodReceiverReader
     }
 
     /**
+     * @param  Expr  $owner
      * @return Receiver
      */
     private function receiverOfProperty(Expr $owner): Receiver
@@ -348,6 +362,7 @@ final readonly class MethodReceiverReader
     }
 
     /**
+     * @param  Expr\MethodCall|Expr\NullsafeMethodCall  $call
      * @return Receiver
      */
     private function receiverOfCall(Expr\MethodCall|Expr\NullsafeMethodCall $call): Receiver
@@ -371,6 +386,7 @@ final readonly class MethodReceiverReader
     }
 
     /**
+     * @param  Expr\StaticCall  $call
      * @return Receiver
      */
     private function receiverOfStaticCall(Expr\StaticCall $call): Receiver

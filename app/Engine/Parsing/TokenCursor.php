@@ -57,6 +57,7 @@ abstract class TokenCursor
     /**
      * The next tokens, at most the count of them, without reading them.
      *
+     * @param  int  $count
      * @return list<T>
      */
     final public function upcoming(int $count): array

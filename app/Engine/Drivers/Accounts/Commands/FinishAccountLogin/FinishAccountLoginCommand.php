@@ -15,6 +15,9 @@ use PhpOption\Option;
 final readonly class FinishAccountLoginCommand extends Command
 {
     /**
+     * @param  string  $loginId
+     * @param  bool  $isLoginHeld
+     * @param  string  $failure
      * @param  Option<string>  $accountName
      */
     public function __construct(

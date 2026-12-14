@@ -120,6 +120,7 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
     /**
      * The agent's container while it runs.
      *
+     * @param  string  $actorId
      * @return Option<ContainerInspection>
      */
     private function runningContainerOf(string $actorId): Option

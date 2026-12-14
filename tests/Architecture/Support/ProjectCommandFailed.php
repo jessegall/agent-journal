@@ -19,6 +19,7 @@ final class ProjectCommandFailed extends RuntimeException
 
     /**
      * @param  list<string>  $command
+     * @param  string  $errors
      * @return self
      */
     public static function failed(array $command, string $errors): self

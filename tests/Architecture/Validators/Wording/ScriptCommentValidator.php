@@ -119,6 +119,7 @@ final readonly class ScriptCommentValidator extends CodeValidator
     }
 
     /**
+     * @param  ParsedFile  $file
      * @return list<array{int, list<string>}> each comment's first line and its prose
      */
     private static function commentsOf(ParsedFile $file): array

@@ -36,6 +36,7 @@ final readonly class DomainDependencyReader
     /**
      * Where the domain class names each domain it requires.
      *
+     * @param  ClassLike  $class
      * @return list<ClassConstFetch>
      */
     public static function requiredOf(ClassLike $class): array
@@ -46,6 +47,7 @@ final readonly class DomainDependencyReader
     /**
      * Where the domain class names each domain it has something extra for.
      *
+     * @param  ClassLike  $class
      * @return list<ClassConstFetch>
      */
     public static function optionalOf(ClassLike $class): array
@@ -56,6 +58,7 @@ final readonly class DomainDependencyReader
     /**
      * The optional domains the class is marked for, by the full names of their classes.
      *
+     * @param  ClassLike  $class
      * @return list<string>
      */
     public static function marksOf(ClassLike $class): array
@@ -100,6 +103,8 @@ final readonly class DomainDependencyReader
     }
 
     /**
+     * @param  ClassLike  $class
+     * @param  string  $list
      * @return list<ClassConstFetch>
      */
     private static function namedIn(ClassLike $class, string $list): array

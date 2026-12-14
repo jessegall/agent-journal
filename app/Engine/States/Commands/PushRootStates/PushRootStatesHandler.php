@@ -16,6 +16,7 @@ final readonly class PushRootStatesHandler extends StateStackHandler
     /**
      * Pushes the root states of the actor's type onto its stack.
      *
+     * @param  Actor  $actor
      * @return Generator<int, BusMessage>
      */
     public function handle(Actor $actor): Generator

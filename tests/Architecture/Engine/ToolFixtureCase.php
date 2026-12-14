@@ -18,6 +18,8 @@ final readonly class ToolFixtureCase
     public const string AFTER_FOLDER = 'after';
 
     /**
+     * @param  string  $name
+     * @param  RefactorTool  $tool
      * @param  list<string>  $paths  the input files, relative to the project, under tests/Fixtures
      */
     public function __construct(

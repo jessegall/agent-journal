@@ -11,6 +11,7 @@ namespace Tests\Architecture\Engine;
 final readonly class FixtureCase
 {
     /**
+     * @param  string  $name
      * @param  list<string>  $paths  folders and files relative to the project, under tests/Fixtures
      * @param  list<mixed>  $expected  what the rule's validate() gives on those files
      * @param  list<mixed>|null  $leftAfterTool  what it gives after the rule's tool ran; null when no tool proof

@@ -17,6 +17,8 @@ use Spatie\LaravelData\Attributes\Validation\Present;
 final class CreateProjectLeftoverData extends JournalData
 {
     /**
+     * @param  string  $projectName
+     * @param  int  $projectNumber
      * @param  list<LeftoverBackupData>  $backups
      * @param  list<VolumeInspectionData>  $volumes
      * @param  list<string>  $folderGrants

@@ -33,6 +33,7 @@ final readonly class ProjectsApi implements DomainApi
     /**
      * The project with the id, if there is one.
      *
+     * @param  string  $id
      * @return Option<Project>
      */
     public function find(string $id): Option
@@ -61,6 +62,7 @@ final readonly class ProjectsApi implements DomainApi
     /**
      * The project whose link waits on the code, while the code has not run out.
      *
+     * @param  string  $code
      * @return Option<Project>
      */
     public function findWaitingOnLinkCode(string $code): Option
@@ -71,6 +73,7 @@ final readonly class ProjectsApi implements DomainApi
     /**
      * The project a linked folder's key belongs to.
      *
+     * @param  string  $key
      * @return Option<Project>
      */
     public function findByLinkKey(string $key): Option

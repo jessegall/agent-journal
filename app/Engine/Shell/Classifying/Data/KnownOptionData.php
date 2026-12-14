@@ -14,8 +14,11 @@ final class KnownOptionData extends JournalData
 {
     /**
      * @param  list<string>  $names
+     * @param  bool  $takesValue
+     * @param  bool  $isRequired
      * @param  list<Action>  $actions  the actions the command takes with this option in place of its rule's; none
      *                                 when the option does not change them
+     * @param  bool  $isUncertain
      */
     public function __construct(
         public readonly array $names,
@@ -60,6 +63,7 @@ final class KnownOptionData extends JournalData
     /**
      * Gives whether a long name followed by = starts the argument.
      *
+     * @param  string  $argument
      * @return callable(string): bool
      */
     private function isValuePrefixOf(string $argument): callable
