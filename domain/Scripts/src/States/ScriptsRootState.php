@@ -34,10 +34,12 @@ use Domain\Scripts\Language\ScriptNameResolver;
 use Domain\Scripts\Language\ScriptRunner;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptStoreValue;
+use Domain\Scripts\Nodes\StoreNode;
 use Domain\Scripts\Runs\CachedBlock;
 use Domain\Scripts\Runs\CompiledScriptCache;
 use Domain\Scripts\Runs\KeptValue;
 use Domain\Scripts\Runs\ScriptChain;
+use Domain\Scripts\Runs\StoreChangeRecorder;
 use Domain\Scripts\Runs\StoreClear;
 use Domain\Scripts\Runs\StoreWrite;
 use Generator;
@@ -274,6 +276,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
 
         $actor = $this->actors->actorOf($this->actorId);
         $records = $this->bindings->recordsOf($actor);
+        $changes = new StoreChangeRecorder();
 
         foreach ($this->typeOf($actor) as $type) {
             foreach ($this->registry->triggersFor($source) as $trigger) {
@@ -287,9 +290,13 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
                 foreach ($chosen as $cached) {
                     $this->chain->enter($cached->scriptId);
 
-                    yield from $this->runBlock($cached, $trigger, $occurrence, $actor, $type, $delivery);
+                    yield from $this->runBlock($cached, $trigger, $occurrence, $actor, $type, $delivery, $changes);
                 }
             }
+        }
+
+        if ($changes->changed() !== []) {
+            yield new AtomicCommandBatch($this->storeCommandsOf($changes));
         }
     }
 
@@ -360,15 +367,15 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
         Contracts\Actor $actor,
         RegisteredScope $type,
         ScriptDelivery $delivery,
+        StoreChangeRecorder $changes,
     ): iterable {
         $payload = ActorPayload::ofActor($actor, $type);
 
         $recipient = $this->registry->recipientOf($type->key());
         $names = ScriptNameResolver::ofRegistry($this->registry);
-        $kept = $this->keptValuesOf($cached, $actor);
-        $storeValues = array_map(static fn (KeptValue $value): mixed => $value->value(), $kept);
+        $kept = $this->keptValuesOf($cached, $actor, $changes);
+        $storeValues = $changes->valuesOf($kept, $cached->scriptId, $actor);
         $storeStarts = array_map(static fn (KeptValue $value): mixed => $value->store->startValue(), $kept);
-        $written = [];
 
         foreach ($trigger->trigger->valuesFor($occurrence, $actor) as $values) {
             $objects = [
@@ -383,7 +390,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
 
             foreach ($results as $line => $given) {
                 if ($given instanceof StoreWrite) {
-                    $written[$given->name] = $given;
+                    $changes->change($kept[$given->name]->store, $cached->scriptId, $actor, $given);
 
                     $storeValues[$given->name] = $given->value;
 
@@ -391,7 +398,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
                 }
 
                 if ($given instanceof StoreClear) {
-                    $written[$given->name] = $given;
+                    $changes->change($kept[$given->name]->store, $cached->scriptId, $actor, $given);
 
                     $storeValues[$given->name] = $storeStarts[$given->name];
 
@@ -401,34 +408,44 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
                 yield $line => self::toleratedOf($given);
             }
         }
-
-        if ($written !== []) {
-            yield new AtomicCommandBatch($this->storeCommandsOf($cached, $actor, $kept, $written));
-        }
     }
 
     /**
      * The stores of the block's script with the values they keep for the actor, by the name the script calls them, each
-     * read with a lock until the run's writes commit, so two runs at once both count.
+     * read once for the event with a lock until its writes commit, so two runs at once both count.
      *
      * @param  CachedBlock  $cached
      * @param  Contracts\Actor  $actor
+     * @param  StoreChangeRecorder  $changes
      * @return array<string, KeptValue>
      */
-    private function keptValuesOf(CachedBlock $cached, Contracts\Actor $actor): array
+    private function keptValuesOf(CachedBlock $cached, Contracts\Actor $actor, StoreChangeRecorder $changes): array
     {
         $kept = [];
 
         foreach ($cached->stores as $store) {
-            $actorId = $store->actorIdFor($actor);
-            $scriptId = $store->scriptIdFor($cached->scriptId);
-            $query = ScriptStoreValue::query()->of($scriptId, $actorId, $store->name);
-            $storeValue = $query->lockForUpdate()->option();
+            $saved = self::savedValueOf($store, $cached, $actor);
 
-            $kept[$store->nameInScript()] = new KeptValue($store, $storeValue);
+            $kept[$store->nameInScript()] = $changes->keptFor($store, $cached->scriptId, $actor, $saved);
         }
 
         return $kept;
+    }
+
+    /**
+     * The value the store keeps for the actor, read with a lock until the event's writes commit.
+     *
+     * @param  StoreNode  $store
+     * @param  CachedBlock  $cached
+     * @param  Contracts\Actor  $actor
+     * @return Option<ScriptStoreValue>
+     */
+    private static function savedValueOf(StoreNode $store, CachedBlock $cached, Contracts\Actor $actor): Option
+    {
+        $actorId = $store->actorIdFor($actor);
+        $scriptId = $store->scriptIdFor($cached->scriptId);
+
+        return ScriptStoreValue::query()->of($scriptId, $actorId, $store->name)->lockForUpdate()->option();
     }
 
     /**
@@ -445,39 +462,30 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
     }
 
     /**
-     * The commands that keep the last change the run made to each of its stores: a value it set, or a store it cleared.
+     * The commands that keep the last change the event made to each store: a value it set, or a store it cleared.
      *
-     * @param  CachedBlock  $cached
-     * @param  Contracts\Actor  $actor
-     * @param  array<string, KeptValue>  $kept
-     * @param  array<string, StoreWrite|StoreClear>  $written
+     * @param  StoreChangeRecorder  $changes
      * @return Generator<int, SetScriptStoreValueCommand|DeleteScriptStoreValueCommand>
      */
-    private function storeCommandsOf(
-        CachedBlock $cached,
-        Contracts\Actor $actor,
-        array $kept,
-        array $written,
-    ): Generator {
-        foreach ($written as $name => $change) {
-            if ($change instanceof StoreClear) {
-                yield from $this->clearCommandsOf($kept[$name]);
+    private function storeCommandsOf(StoreChangeRecorder $changes): Generator
+    {
+        foreach ($changes->changed() as $changed) {
+            if ($changed->change instanceof StoreClear) {
+                yield from $this->clearCommandsOf($changed->kept);
 
                 continue;
             }
 
-            $store = $kept[$name]->store;
-            $actorId = Option::fromValue($store->actorIdFor($actor))->filter(static fn (string $id): bool => $id !== '');
-            $storeValueId = $kept[$name]->storeValue->map(static fn (ScriptStoreValue $found): string => $found->id);
+            $scriptId = Option::fromValue($changed->scriptId)->filter(static fn (string $id): bool => $id !== '');
+            $actorId = Option::fromValue($changed->actorId)->filter(static fn (string $id): bool => $id !== '');
+            $storeValueId = $changed->kept->storeValue->map(static fn (ScriptStoreValue $found): string => $found->id);
 
             $data = SetScriptStoreValueData::from([
-                'name' => $store->name,
+                'name' => $changed->kept->store->name,
                 'value' => [
-                    'value' => $change->value,
+                    'value' => $changed->change->value,
                 ],
             ]);
-
-            $scriptId = Option::fromValue($store->scriptIdFor($cached->scriptId))->filter(static fn (string $id): bool => $id !== '');
 
             yield new SetScriptStoreValueCommand($scriptId, $actorId, $storeValueId, $data);
         }

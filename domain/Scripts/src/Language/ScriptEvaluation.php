@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Language;
 
 use App\Engine\Bus\Command;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Scripting\Contracts\ScriptPage;
 use App\Engine\Scripting\Contracts\ScriptRecipient;
@@ -16,9 +17,10 @@ use App\Engine\States\StateResponse;
 use Domain\Scripts\Commands\OpenScriptPage\OpenScriptPageCommand;
 use Domain\Scripts\Data\OpenScriptPageData;
 use Domain\Scripts\Exceptions\ScriptValidatorBroken;
+use Illuminate\Validation\ValidationException;
 use Override;
 use PhpOption\Option;
-use Throwable;
+use Spatie\LaravelData\Exceptions\CannotCreateData;
 
 /**
  * What a script reads while it runs, and what its statements give: lines, refusals and commands.
@@ -135,7 +137,7 @@ final class ScriptEvaluation implements ScriptRun
 
         try {
             return $this->commandWith($registered->get(), $values);
-        } catch (Throwable $failure) {
+        } catch (DomainRefusal|ValidationException|CannotCreateData $failure) {
             return new ContextLine(__('scripts.language.evaluation.command_of.failure', [
                 'name' => $name,
                 'reason' => $failure->getMessage(),

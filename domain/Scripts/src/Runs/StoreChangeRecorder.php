@@ -1,0 +1,112 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Runs;
+
+use App\Engine\Actors\Contracts\Actor;
+use Domain\Scripts\Models\ScriptStoreValue;
+use Domain\Scripts\Nodes\StoreNode;
+use PhpOption\Option;
+
+/**
+ * The stores of every block that runs for one event: a block reads what an earlier block of the same event wrote, and the
+ * last change of each store is saved once, at the end.
+ */
+final class StoreChangeRecorder
+{
+    /**
+     * Each store the blocks read, by the script, actor and name it is kept under.
+     *
+     * @var array<string, KeptValue>
+     */
+    private array $kept = [];
+
+    /**
+     * The last change of each store, with the script and actor it is kept under, by the same key.
+     *
+     * @var array<string, StoreChange>
+     */
+    private array $changes = [];
+
+    /**
+     * The store as the blocks of the event see it, kept with the value saved when the first of them read it.
+     *
+     * @param  StoreNode  $store
+     * @param  string  $scriptId
+     * @param  Actor  $actor
+     * @param  Option<ScriptStoreValue>  $saved
+     * @return KeptValue
+     */
+    public function keptFor(StoreNode $store, string $scriptId, Actor $actor, Option $saved): KeptValue
+    {
+        $key = self::keyOf($store, $scriptId, $actor);
+
+        return $this->kept[$key] ??= new KeptValue($store, $saved);
+    }
+
+    /**
+     * The value each store holds for the block now, by the name the script calls it.
+     *
+     * @param  array<string, KeptValue>  $kept
+     * @param  string  $scriptId
+     * @param  Actor  $actor
+     * @return array<string, mixed>
+     */
+    public function valuesOf(array $kept, string $scriptId, Actor $actor): array
+    {
+        $values = [];
+
+        foreach ($kept as $name => $value) {
+            $values[$name] = $this->valueOf($value->store, $scriptId, $actor);
+        }
+
+        return $values;
+    }
+
+    /**
+     * The value the block reads from the store.
+     */
+    private function valueOf(StoreNode $store, string $scriptId, Actor $actor): mixed
+    {
+        $key = self::keyOf($store, $scriptId, $actor);
+        $changed = $this->changes[$key] ?? null;
+
+        if ($changed === null) {
+            return $this->kept[$key]->value();
+        }
+
+        return $changed->change->valueAfter($store);
+    }
+
+    /**
+     * Keeps the change a block made to the store.
+     */
+    public function change(StoreNode $store, string $scriptId, Actor $actor, StoreWrite|StoreClear $change): void
+    {
+        $key = self::keyOf($store, $scriptId, $actor);
+
+        $storeScriptId = $store->scriptIdFor($scriptId);
+        $storeActorId = $store->actorIdFor($actor);
+
+        $this->changes[$key] = new StoreChange($this->kept[$key], $change, $storeScriptId, $storeActorId);
+    }
+
+    /**
+     * The last change of each store that changed.
+     *
+     * @return list<StoreChange>
+     */
+    public function changed(): array
+    {
+        return array_values($this->changes);
+    }
+
+    /**
+     * The key a store is kept under: its script, its actor and its name, empty where the store is shared.
+     */
+    private static function keyOf(StoreNode $store, string $scriptId, Actor $actor): string
+    {
+        return implode("\n", [$store->scriptIdFor($scriptId), $store->actorIdFor($actor), $store->name]);
+    }
+}

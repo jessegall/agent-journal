@@ -46,8 +46,8 @@ final readonly class ReplyToMessage implements ShouldQueue
     }
 
     /**
-     * Runs one turn on all messages that wait, which the agent has read once its program takes them. The message of this job
-     * only tells whether a turn covered it already. A turn its folder refuses leaves them unread for the next.
+     * Runs one turn on all messages that wait, which the agent has read once its program takes them; nothing when a turn
+     * covered this job's message already.
      */
     private function reply(
         InboxesApi $inboxes,

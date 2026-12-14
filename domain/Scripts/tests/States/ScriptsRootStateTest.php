@@ -635,6 +635,24 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->assertDatabaseHas('script_store_values', ['actor_id' => '', 'name' => 'runs', 'value' => '{"value":2}']);
     }
 
+    public function test_two_blocks_on_one_event_both_count(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $block = "ON ToolRequested\n  SET counted = counted + 1\n  SEND \"counted={counted}\"\nEND\n";
+        $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nLOCAL STORE runs AS counted = 0\n\n{$block}\n{$block}";
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Count', 'source' => $source]));
+
+        $tool = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
+
+        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $tool));
+
+        $this->assertStringContainsString('counted=2', $response->context);
+        $this->assertDatabaseHas('script_store_values', ['actor_id' => '', 'name' => 'runs', 'value' => '{"value":2}']);
+    }
+
     public function test_a_second_script_reads_the_count_of_a_shared_store_the_first_one_made(): void
     {
         $this->actor();
