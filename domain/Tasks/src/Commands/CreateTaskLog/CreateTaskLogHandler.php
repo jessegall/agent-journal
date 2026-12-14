@@ -19,6 +19,6 @@ final readonly class CreateTaskLogHandler extends CommandHandler
      */
     public function handle(Task $task, Actor $actor, CreateTaskLogData $data): TaskLog
     {
-        return $task->createLog($actor, $data);
+        return $task->addLog($actor, $data);
     }
 }

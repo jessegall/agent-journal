@@ -102,7 +102,7 @@ trait DocumentRevisionsApi
      *
      * @return DocumentRevision
      */
-    public function createRevision(Actor $actor): DocumentRevision
+    protected function createRevision(Actor $actor): DocumentRevision
     {
         return DocumentRevision::create($this, $actor);
     }

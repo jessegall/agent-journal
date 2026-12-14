@@ -92,7 +92,7 @@ trait InboxMembersApi
      *
      * @return InboxMember
      */
-    public function createMember(Actor $actor): InboxMember
+    protected function createMember(Actor $actor): InboxMember
     {
         return InboxMember::create($this, $actor);
     }

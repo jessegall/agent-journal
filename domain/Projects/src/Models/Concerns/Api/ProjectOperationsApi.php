@@ -103,7 +103,7 @@ trait ProjectOperationsApi
      *
      * @return StorageOperation
      */
-    public function createOperation(ProjectStorage $storage, CreateStorageOperationData $data): StorageOperation
+    protected function createOperation(ProjectStorage $storage, CreateStorageOperationData $data): StorageOperation
     {
         return StorageOperation::create($this, $storage, $data);
     }

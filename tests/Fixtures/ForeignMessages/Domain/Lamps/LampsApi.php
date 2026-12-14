@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ForeignMessages\Domain\Lamps;
 
+use App\Engine\Bus\CommandBus;
 use Tests\Fixtures\ForeignMessages\Domain\Lamps\Commands\LightLampCommand;
 
 final readonly class LampsApi
 {
-    public function lightLampCommand(string $lampId): LightLampCommand
+    public function __construct(private CommandBus $commands) {}
+
+    public function light(string $lampId): void
     {
-        return new LightLampCommand($lampId);
+        $this->commands->dispatch(new LightLampCommand($lampId));
     }
 }

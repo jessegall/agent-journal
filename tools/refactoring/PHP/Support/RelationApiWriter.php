@@ -583,6 +583,7 @@ final class RelationApiWriter
             $tags,
             self::signatureOf($name, $signature, $relatedName),
             "{$relatedName}::create({$passed})",
+            isProtected: true,
         );
 
         return [
@@ -852,16 +853,19 @@ final class RelationApiWriter
     }
 
     /**
-     * One generated method's code; a signature over several lines opens its body on its last line.
+     * One generated method's code; a signature over several lines opens its body on its last line. A create is protected,
+     * so only the parent itself creates its children.
      *
      * @param  string  $line
      * @param  list<string>  $tags
      * @param  string  $signature
      * @param  string  $body
+     * @param  bool  $isProtected
      * @return string
      */
-    private function method(string $line, array $tags, string $signature, string $body): string
+    private function method(string $line, array $tags, string $signature, string $body, bool $isProtected = false): string
     {
+        $visibility = $isProtected ? 'protected' : 'public';
         $tagLines = '';
 
         foreach ($tags as $tag) {
@@ -870,7 +874,7 @@ final class RelationApiWriter
 
         $opening = str_contains($signature, "\n") ? ' {' : "\n    {";
 
-        return "    /**\n     * {$line}\n     *\n{$tagLines}     */\n    public function {$signature}{$opening}\n"
+        return "    /**\n     * {$line}\n     *\n{$tagLines}     */\n    {$visibility} function {$signature}{$opening}\n"
             ."        return {$body};\n    }\n";
     }
 

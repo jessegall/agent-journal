@@ -19,9 +19,11 @@ use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\ScriptActionsData;
 use Domain\Scripts\Data\ScriptListItemData;
 use Domain\Scripts\Data\ScriptReaderData;
+use Domain\Scripts\Data\ScriptTestResultData;
 use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Dtos\ScriptAccess;
 use Domain\Scripts\Dtos\ScriptVocabulary;
+use Domain\Scripts\Dtos\TestedSource;
 use Domain\Scripts\Events\ScriptCompiled;
 use Domain\Scripts\Events\ScriptCreated;
 use Domain\Scripts\Events\ScriptDeleted;
@@ -136,6 +138,19 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Adds the results of a test of the source, run by the actor.
+     *
+     * @param  Actor  $actor
+     * @param  list<ScriptTestResultData>  $results
+     * @param  TestedSource  $source
+     * @return ScriptTestRun
+     */
+    public function addTestRun(Actor $actor, array $results, TestedSource $source): ScriptTestRun
+    {
+        return $this->createTestRun($actor, $results, $source);
+    }
 
     /**
      * Changes the script to the given values; a new source becomes its next revision and the text being edited.

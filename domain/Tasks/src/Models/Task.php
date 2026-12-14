@@ -18,6 +18,7 @@ use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Data\TaskActionsData;
 use Domain\Tasks\Data\TaskListItemData;
 use Domain\Tasks\Data\TaskReaderData;
@@ -120,6 +121,14 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Nu
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Adds a line to the task's log, written by the actor.
+     */
+    public function addLog(Actor $actor, CreateTaskLogData $data): TaskLog
+    {
+        return $this->createLog($actor, $data);
+    }
 
     /**
      * Changes the task by the given values and raises its update event.

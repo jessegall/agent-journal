@@ -102,7 +102,7 @@ trait SkillReadersApi
      *
      * @return SkillReader
      */
-    public function createReader(Actor $actor): SkillReader
+    protected function createReader(Actor $actor): SkillReader
     {
         return SkillReader::create($this, $actor);
     }

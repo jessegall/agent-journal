@@ -25,7 +25,7 @@ final readonly class StoreQueryValidator extends CodeValidator
     /**
      * The end of a class name that makes a class a store of the engine or the API of a domain.
      */
-    private const string STORE_CLASS = '/(Store|Api)$/';
+    public const string STORE_CLASS = '/(Store|Api)$/';
 
     /**
      * The return types that hand out a query: a builder or a relation.

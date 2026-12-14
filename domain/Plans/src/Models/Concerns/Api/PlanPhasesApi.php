@@ -102,7 +102,7 @@ trait PlanPhasesApi
      *
      * @return Phase
      */
-    public function createPhase(CreatePhaseData $data): Phase
+    protected function createPhase(CreatePhaseData $data): Phase
     {
         return Phase::create($this, $data);
     }

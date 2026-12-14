@@ -28,7 +28,7 @@ final readonly class CreateProjectTransferHandler extends CommandHandler
         Project $project,
         CreateProjectTransferData $data,
     ): Generator {
-        $transfer = $project->createTransfer($data);
+        $transfer = $project->addTransfer($data);
 
         yield new PreviewProjectTransfer($command->projectId, $transfer->id);
 

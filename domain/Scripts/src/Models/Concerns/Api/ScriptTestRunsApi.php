@@ -107,7 +107,7 @@ trait ScriptTestRunsApi
      * @param  TestedSource  $source
      * @return ScriptTestRun
      */
-    public function createTestRun(Actor $actor, array $results, TestedSource $source): ScriptTestRun
+    protected function createTestRun(Actor $actor, array $results, TestedSource $source): ScriptTestRun
     {
         return ScriptTestRun::create($this, $actor, $results, $source);
     }

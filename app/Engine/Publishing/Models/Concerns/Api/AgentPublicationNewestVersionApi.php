@@ -82,7 +82,7 @@ trait AgentPublicationNewestVersionApi
      *
      * @return PublicationVersion
      */
-    public function createNewestVersion(CreatePublicationVersionData $data): PublicationVersion
+    protected function createNewestVersion(CreatePublicationVersionData $data): PublicationVersion
     {
         return PublicationVersion::create($this, $data);
     }

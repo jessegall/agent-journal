@@ -2,11 +2,13 @@
 
 - Core is what the journal cannot run without: the machinery every part stands on (the bus, actors and access, agents, sessions and starts, records and links, the engine, settings, pages). Core never points to a domain: no core file names a domain's class.
 - Core never names a domain built on other domains, not even in a comment, a string or an example: the words come from each domain's `dependencies()`, never a written list, and memory, rule, actor, agent, instruction, message, script, document, terminal, project and skill stay core words; a skill is a word of every program the journal runs, which reads SKILL.md files (`CoreDomainWordValidator`).
+- Core holds nothing of a domain either: no folder or request header named after it, no value of it that every page is
+  sent, no file of the shell made for it. The domain adds that from its own class (`CoreDomainNameValidator`).
 - The domains everything else is built from are core domains and live in `domain/Core/<Name>`, namespace `Domain\Core\<Name>`: Actors, Agents and Inboxes. A core domain may require only core domains (`CoreDomainRequirementValidator`); every other domain lives in `domain/<Name>`, even one that requires nothing.
 - A domain is a capability the journal can run without. Each of these holds, or it belongs in core:
   1. Removable: switched off or deleted, core and every domain that does not require it still boot and work; a domain that requires it goes off with it.
   2. One way in: it depends only on core and on the domains it declares as required in `dependencies()`.
-  A domain uses no class of a domain its `dependencies()` do not require, directly or through a domain it requires (`DomainRequirementValidator`).
+  A domain uses no class of a domain its own `dependencies()` do not name (`DomainRequirementValidator`).
   It holds no id of such a domain's records either, in a column, a property, a command or an event: holding the id is
   crossing the boundary as much as naming the class (`DomainRequirementValidator` reads every id property and column).
   A record of a core domain therefore never keeps the id of a record of another domain, and the engine none but a core
@@ -20,13 +22,22 @@
   with the other moves into the domain that owns the subject, as Projects docks its own cards in the chat through
   `ChatApi` (`DomainCycleValidator`).
 - A domain dispatches only its own commands and raises only its own events, and an engine part only its own. It reaches
-  another domain only through that domain's API, whose methods dispatch that domain's own commands or, for a write inside
-  the caller's own transaction, build one for the caller to yield in its batch (`ActorsApi::createActorCommand(...)`); it
-  never builds another domain's command or event itself (`ForeignMessageValidator`, `php tools/refactor api-commands
-  --apply`). It learns what happened in another domain only by listening to that domain's events.
+  another domain only through that domain's API, whose methods dispatch that domain's own commands and give back their
+  result, never the command (`ApiCommandValidator`); it never builds another domain's command or event itself
+  (`ForeignMessageValidator`). The one exception is a state: it may yield a command of a domain its own domain requires.
+  It learns what happened in another domain only by listening to that domain's events.
+- A command that makes one thing of records of several domains is marked `#[Atomic]`: every command dispatched while its
+  handler runs, also inside another domain's API, runs at once in the same transaction and gives back its result, so the
+  handler calls the APIs plainly. Their events and jobs go out once, after the whole commit.
   3. Whole: it owns its subject end to end in its own folder (models, migrations, commands, events, pages, tools, texts, frontend and tests), and nothing of that subject lives outside it.
 - An expansion pack is always a domain. Core is the machinery only: a subject many domains require, such as the inboxes and their messages, is still a domain, which those domains require in `dependencies()`.
-- A domain may use any class of a domain it requires, and a state may listen to any event of one and answer it with its commands. There is no export list: what a domain may use is decided by its `dependencies()`.
+- A domain names each domain it uses itself in `dependencies()`, also when another one it requires brings it along
+  (`DomainRequirementValidator`).
+- What a domain may use of one it names is what that domain offers: its API, its events to listen to, its contracts to fill
+  in, the values its API takes and gives back, its models as the type of what the API gave, and the layout a child page
+  extends. Its helpers, its commands, its statuses and the records below a record are its own: ask its API, or let it do the
+  work. A record of another domain is kept as an id, never as a relation (`ForeignUseValidator`). A state may listen to any
+  event of a domain it requires and answer it with that domain's commands.
 - A domain requires another one when it cannot do its work without it: a model, a command, a state or a page of its own navigation
   uses it. When only extras use it, such as a page beside another domain's page, a listener, a card or a tool, it is optional
   (`RequiredDomainUseValidator`).

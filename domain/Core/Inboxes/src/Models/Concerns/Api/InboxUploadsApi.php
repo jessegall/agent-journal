@@ -103,7 +103,7 @@ trait InboxUploadsApi
      *
      * @return Upload
      */
-    public function createUpload(Actor $actor, CreateUploadData $data): Upload
+    protected function createUpload(Actor $actor, CreateUploadData $data): Upload
     {
         return Upload::create($this, $actor, $data);
     }

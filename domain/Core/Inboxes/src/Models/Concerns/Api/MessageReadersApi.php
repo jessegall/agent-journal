@@ -102,7 +102,7 @@ trait MessageReadersApi
      *
      * @return MessageReader
      */
-    public function createReader(Actor $actor): MessageReader
+    protected function createReader(Actor $actor): MessageReader
     {
         return MessageReader::create($this, $actor);
     }

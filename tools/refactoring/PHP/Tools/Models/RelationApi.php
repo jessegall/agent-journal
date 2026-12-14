@@ -10,6 +10,7 @@ use Override;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
@@ -24,8 +25,8 @@ use Tools\Refactoring\PHP\Tools\CodeGenerator;
 
 /**
  * Writes every model's relation API: a trait per relation with its read methods and, for a child, the parent's
- * create method; the model uses its RelationApi trait, a child is created through its parent's create method, and a
- * generated file no model needs is deleted. Takes no arguments.
+ * protected create method; the model uses its RelationApi trait, a child the parent creates with its static create goes
+ * through that method, and a generated file no model needs is deleted. Takes no arguments.
  */
 final class RelationApi extends CodeGenerator
 {
@@ -155,7 +156,7 @@ final class RelationApi extends CodeGenerator
     }
 
     /**
-     * Puts the parent's create method call in the child's create call's place.
+     * Puts the parent's create method call in the child's create call's place, when the parent itself makes the child.
      *
      * @param  TreeFile  $file
      * @param  StaticCall  $call
@@ -171,10 +172,14 @@ final class RelationApi extends CodeGenerator
             return;
         }
 
-        $rest = array_slice($arguments, 1);
         $parent = $arguments[0]->value;
+        $isMadeByParent = $parent instanceof Variable && $parent->name === 'this';
 
-        $file->replace($call, new MethodCall($parent, $creates[$class][1], $rest));
+        if ($isMadeByParent) {
+            $rest = array_slice($arguments, 1);
+
+            $file->replace($call, new MethodCall($parent, $creates[$class][1], $rest));
+        }
     }
 
     /**
@@ -225,7 +230,7 @@ final class RelationApi extends CodeGenerator
 
                 $this->assertStringContainsString('public function getBook(string $id): Book', $trait);
                 $this->assertStringContainsString('public function countBooks(): int', $trait);
-                $this->assertStringContainsString('public function createBook(string $title): Book', $trait);
+                $this->assertStringContainsString('protected function createBook(string $title): Book', $trait);
                 $this->assertStringContainsString('return Book::create($this, $title);', $trait);
                 $this->assertStringContainsString('use ShelfBooksApi;', $api);
                 $this->assertStringContainsString('use ShelfRelationApi;', $tree->codeOf($this->path('Shelf.php')));
@@ -239,11 +244,12 @@ final class RelationApi extends CodeGenerator
                 $this->assertStringNotContainsString('create', $trait);
             }
 
-            public function test_a_child_created_outside_its_parent_is_created_through_the_parent(): void
+            public function test_a_child_its_parent_creates_goes_through_the_parent_s_method_and_one_created_elsewhere_stays(): void
             {
                 $tree = $this->treeAfterRun();
 
-                $this->assertStringContainsString('$shelf->createBook($title)', $tree->codeOf($this->path('Library.php')));
+                $this->assertStringContainsString('$this->createBook($title)', $tree->codeOf($this->path('Shelf.php')));
+                $this->assertStringContainsString('Book::create($shelf, $title)', $tree->codeOf($this->path('Library.php')));
             }
 
             public function test_a_trait_whose_relation_is_gone_is_deleted_by_its_generated_attribute(): void

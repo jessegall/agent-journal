@@ -15,10 +15,8 @@ use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Support\RelationApiWriter;
 use Tools\Refactoring\PHP\Tools\CodeGenerator;
-use Tools\Refactoring\PHP\Tools\Models\RelationApi;
 
 /**
  * A child model created anywhere but its parent's generated create method: a Child::create(...) call outside the
@@ -110,17 +108,8 @@ final readonly class ChildCreationValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Create a child through its parent: $parent->create<Child>(...), generated from the relation. Fix them '
-            .'all with php tools/refactor relation-api --apply';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function fixingTool(): RefactorTool
-    {
-        return new RelationApi();
+        return 'Only a parent creates its children: give the parent a public add<Child>(...) that checks its rules and calls '
+            .'its generated, protected create<Child>(...), and call that one.';
     }
 
     /**

@@ -102,7 +102,7 @@ trait ProjectTransfersApi
      *
      * @return ProjectTransfer
      */
-    public function createTransfer(CreateProjectTransferData $data): ProjectTransfer
+    protected function createTransfer(CreateProjectTransferData $data): ProjectTransfer
     {
         return ProjectTransfer::create($this, $data);
     }

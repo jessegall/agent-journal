@@ -102,7 +102,7 @@ trait ProfileAgentsApi
      *
      * @return AgentProfile
      */
-    public function createAgent(Actor $actor): AgentProfile
+    protected function createAgent(Actor $actor): AgentProfile
     {
         return AgentProfile::create($this, $actor);
     }

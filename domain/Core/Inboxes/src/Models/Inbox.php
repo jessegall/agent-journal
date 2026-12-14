@@ -17,6 +17,8 @@ use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Data\InboxActionsData;
 use Domain\Core\Inboxes\Data\InboxListItemData;
 use Domain\Core\Inboxes\Data\InboxReaderData;
@@ -110,6 +112,28 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Adds a message of a member, replying to another one or not, with uploads of the inbox attached.
+     *
+     * @param  Actor  $actor
+     * @param  Option<Message>  $repliesTo
+     * @param  list<Upload>  $uploads
+     * @param  CreateMessageData  $data
+     * @return Message
+     */
+    public function addMessage(Actor $actor, Option $repliesTo, array $uploads, CreateMessageData $data): Message
+    {
+        return $this->createMessage($actor, $repliesTo, $uploads, $data);
+    }
+
+    /**
+     * Adds a file a member uploads, to be attached to a message.
+     */
+    public function addUpload(Actor $actor, CreateUploadData $data): Upload
+    {
+        return $this->createUpload($actor, $data);
+    }
 
     /**
      * Changes the inbox to the given values.

@@ -50,7 +50,7 @@ trait ProjectFolderStorageApi
      *
      * @return ProjectStorage
      */
-    public function createFolderStorage(CreateProjectStorage $data): ProjectStorage
+    protected function createFolderStorage(CreateProjectStorage $data): ProjectStorage
     {
         return ProjectStorage::create($this, $data);
     }

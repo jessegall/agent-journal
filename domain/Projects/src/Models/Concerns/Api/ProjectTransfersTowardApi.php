@@ -77,7 +77,7 @@ trait ProjectTransfersTowardApi
      *
      * @return ProjectTransfer
      */
-    public function createTransfersToward(CreateProjectTransferData $data): ProjectTransfer
+    protected function createTransfersToward(CreateProjectTransferData $data): ProjectTransfer
     {
         return ProjectTransfer::create($this, $data);
     }

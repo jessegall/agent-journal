@@ -76,7 +76,7 @@ trait ProjectFoldersAtApi
      *
      * @return ProjectStorage
      */
-    public function createFoldersAt(CreateProjectStorage $data): ProjectStorage
+    protected function createFoldersAt(CreateProjectStorage $data): ProjectStorage
     {
         return ProjectStorage::create($this, $data);
     }

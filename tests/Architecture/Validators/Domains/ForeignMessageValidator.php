@@ -6,7 +6,9 @@ namespace Tests\Architecture\Validators\Domains;
 
 use Override;
 use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name;
+use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -14,13 +16,11 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\DomainDependencyReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\Domains\ApiCommandWriter;
 
 /**
  * A domain that builds another domain's command or event: a domain dispatches only its own commands and raises only its
- * own events, and reaches another domain through its API, which builds or dispatches that domain's own commands. Each
- * fault is "line<TAB>Domain builds Other's Class".
+ * own events, and reaches another domain through its API. Only a state may yield a command of another domain. Each fault
+ * is "line<TAB>Domain builds Other's Class".
  *
  * @extends CodeValidator<string>
  */
@@ -32,6 +32,11 @@ final readonly class ForeignMessageValidator extends CodeValidator
      */
     private const string DOMAIN_NAMESPACE = '/(?:^|\\\\)Domain\\\\(?:Core\\\\)?([A-Z][A-Za-z]*)(?:\\\\|$)/';
 
+    /**
+     * The class every state extends.
+     */
+    private const string STATE_CLASS = 'ActorState';
+
     // ----------[ Rule ]----------
 
     /**
@@ -40,7 +45,7 @@ final readonly class ForeignMessageValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'foreign-message:1';
+        return 'foreign-message:2';
     }
 
     /**
@@ -62,12 +67,14 @@ final readonly class ForeignMessageValidator extends CodeValidator
                 continue;
             }
 
-            foreach (NodeIndex::findInstanceOf($class, New_::class) as $new) {
-                $built = $new->class instanceof Name ? DomainDependencyReader::fullNameOf($new->class) : '';
+            foreach (self::creationsIn($class) as $creation) {
+                $built = $creation->class instanceof Name ? DomainDependencyReader::fullNameOf($creation->class) : '';
                 $builtDomain = self::domainOf($built);
 
-                if ($builtDomain !== '' && $builtDomain !== $domain && self::isMessage($built)) {
-                    $faults[] = "{$new->getStartLine()}\t{$domain} builds {$builtDomain}'s ".class_basename($built);
+                $isForeign = $builtDomain !== '' && $builtDomain !== $domain;
+
+                if ($isForeign && self::isMessage($built) && ! self::isYieldedByState($class, $built)) {
+                    $faults[] = "{$creation->getStartLine()}\t{$domain} builds {$builtDomain}'s ".class_basename($built);
                 }
             }
         }
@@ -81,17 +88,32 @@ final readonly class ForeignMessageValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'A domain builds only its own commands and events: yield the command the other domain\'s API builds, or '
-            .'call the API method that dispatches it. Route them all with php tools/refactor api-commands --apply';
+        return 'A domain builds only its own commands and events: call the method of the other domain\'s API that does the '
+            .'work, or let that domain listen to your event. Only a state may yield another domain\'s command.';
     }
 
     /**
-     * {@inheritDoc}
+     * Where the class makes an object: each new, and each call of a static method of a class.
+     *
+     * @param  ClassLike  $class
+     * @return list<New_|StaticCall>
      */
-    #[Override]
-    public function fixingTool(): RefactorTool
+    private static function creationsIn(ClassLike $class): array
     {
-        return new ApiCommandWriter();
+        return [
+            ...NodeIndex::findInstanceOf($class, New_::class),
+            ...NodeIndex::findInstanceOf($class, StaticCall::class),
+        ];
+    }
+
+    /**
+     * Whether a state yields it: the one place where a command of another domain may be sent.
+     */
+    private static function isYieldedByState(ClassLike $class, string $className): bool
+    {
+        $isState = $class instanceof Class_ && $class->extends?->getLast() === self::STATE_CLASS;
+
+        return $isState && str_ends_with($className, 'Command');
     }
 
     /**
@@ -117,7 +139,7 @@ final readonly class ForeignMessageValidator extends CodeValidator
     // ----------[ Tests ]----------
 
     /**
-     * A domain building another domain's command is found, and the command that domain's API builds is not.
+     * A domain building another domain's command or event is found, and a state yielding one is not.
      */
     #[Override]
     public function tests(): CodeValidatorTestCase
@@ -132,12 +154,15 @@ final readonly class ForeignMessageValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'another domain\'s command built by hand is found, and one its API builds and one of its own are not',
+                        'a command and an event of another domain are found, also built through a static method, in a trait or kept in a variable; a write of its API, a command of its own and one a state yields are not',
                         [
                             'tests/Fixtures/ForeignMessages',
                         ],
                         [
-                            "17\tShades builds Lamps's LightLampCommand",
+                            "22\tShades builds Lamps's LightLampCommand",
+                            "26\tShades builds Lamps's LampLit",
+                            "24\tShades builds Lamps's LightLampCommand",
+                            "13\tShades builds Lamps's LightLampCommand",
                         ],
                     ),
                 ];

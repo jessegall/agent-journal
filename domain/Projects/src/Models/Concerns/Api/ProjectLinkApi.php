@@ -49,7 +49,7 @@ trait ProjectLinkApi
      *
      * @return ProjectLink
      */
-    public function createLink(): ProjectLink
+    protected function createLink(): ProjectLink
     {
         return ProjectLink::create($this);
     }

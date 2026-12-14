@@ -108,7 +108,7 @@ trait InboxMessagesApi
      * @param  CreateMessageData  $data
      * @return Message
      */
-    public function createMessage(Actor $actor, Option $repliesTo, array $uploads, CreateMessageData $data): Message
+    protected function createMessage(Actor $actor, Option $repliesTo, array $uploads, CreateMessageData $data): Message
     {
         return Message::create($this, $actor, $repliesTo, $uploads, $data);
     }

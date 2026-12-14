@@ -102,7 +102,7 @@ trait ScriptRevisionsApi
      *
      * @return ScriptRevision
      */
-    public function createRevision(Actor $actor): ScriptRevision
+    protected function createRevision(Actor $actor): ScriptRevision
     {
         return ScriptRevision::create($this, $actor);
     }

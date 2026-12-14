@@ -103,7 +103,7 @@ trait MessageReactionsApi
      *
      * @return MessageReaction
      */
-    public function createReaction(Actor $actor, MessageReactionData $data): MessageReaction
+    protected function createReaction(Actor $actor, MessageReactionData $data): MessageReaction
     {
         return MessageReaction::create($this, $actor, $data);
     }

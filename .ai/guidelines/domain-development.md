@@ -32,11 +32,12 @@ code. Read it before writing or changing a domain.
   (`getMessagesBefore($position, $limit)`). A model that needs a record to change itself or to check a rule uses those
   reads too. A record of the model itself is found by its scopes where it is needed, never by a static finder
   (`ModelReadValidator`, `php tools/refactor model-reads relation-api --apply`).
-- A child is created only through its parent's generated `create<Child>` (`$inbox->createMessage(...)`), never with
-  `Child::create(...)` elsewhere (`ChildCreationValidator`). `php tools/refactor relation-api --apply` writes each model's
-  relation API from its relations (get, has and count reads per relation, scoped relations included, and the public
-  `create<Child>`), has the model use its `<Model>RelationApi` trait, and rewrites stray child creations; run it after
-  changing a relation or a child's `create`.
+- Only a parent creates its children. Each relation to a child gives the parent a generated, protected `create<Child>`; the
+  parent offers a public `add<Child>(...)` that asserts its rules and calls it (`$inbox->addMember($actor)`), and nothing
+  else calls `Child::create(...)` (`ChildCreationValidator`). `php tools/refactor relation-api --apply` writes each model's
+  relation API from its relations (get, has and count reads per relation, scoped relations included, and the protected
+  `create<Child>`) and has the model use its `<Model>RelationApi` trait; run it after changing a relation or a child's
+  `create`.
 - A model makes its own row with a static `create(<models it depends on>, <Verb><Model>Data)` and changes it with
   `updateWith`, `delete`, `add<Related>`, `remove<Related>`. Each asserts its own rules in `assert...` methods, writes only
   its own rows and raises its own event.
@@ -94,6 +95,9 @@ code. Read it before writing or changing a domain.
   `NumberAllocator::nextAmong($root->revisions())`. Both use `MatchesNumber` for the scopes `withNumber` and
   `newestNumberFirst`, and a root with a number implements `NumberedRecord`, so a tool finds it by `task:12`
   (`RecordTypeRegistry::referenceOf`).
+- The name of a record type, such as `project`, is written once, in its domain's `recordTypes()`. Everyone else names the
+  class: `RecordReference::to(Project::class, $id)`, or the subject class the domain offers. A name before a colon, in a
+  constant or given to a `new RecordReference` is a fault (`RecordTypeNameValidator`).
 - A domain's search extends `RecordSearch`: it gives the query that matches the words and how one record shows as a hit.
 - What every model shares comes from the engine, so a model declares only what differs: the `MatchesWords` scope finds
   rows by the column its `WORDS_COLUMN` names, and a status enum that `use StaysEnded` refuses a move once it has ended.
@@ -138,14 +142,14 @@ code. Read it before writing or changing a domain.
   when it is not, so no handler reads an optional id and looks it up itself. Each binding attribute is handed its property by the reflector (`PropertyAttribute`) and
   reads, resolves and names it itself; code never reaches back to the property beside its attribute (`PropertyAttributeValidator`). One attribute is read with `findAttribute(X::class)`, an Option, never
   `attributes(X)->first()` (`php tools/refactor find-attribute --apply`). A handler only calls models, checks nothing itself, and uses only idempotent classes. It calls no `assert...` method of a model: the model asserts its own rules inside the constructor or change it offers (`HandlerAssertValidator`).
-- A handler gives back the record it created or changed (the model, or the resource an atomic batch answers), never
+- A handler gives back the record it created or changed (the model, or the resource another command answered), never
   its id; the caller reads the id (`HandlerReturnsRecordValidator`).
 - When `handle()` takes the command it handles, the command is its first parameter (`HandlerCommandFirstValidator`, `php tools/refactor handler-command-first --apply`).
 - There are as few commands as possible, as the model does nearly everything itself. A command is right when a person, an
   agent or an event from outside causes exactly that. A step of something larger that has a command, a note of how far a
   job came and an ordinary update under a name of its own are no commands of their own.
 - A model does the whole change itself, its related records included: a handler never splits it into small commands of
-  its own domain, also not in an atomic batch (`DomainCommandYieldValidator`). Cancelling a link is the model's own method,
+  its own domain, also not in an `#[Atomic]` command (`DomainCommandYieldValidator`). Cancelling a link is the model's own method,
   never a `CancelProjectLink` command a handler yields.
 - A command never dispatches another. A handler may yield commands, events or jobs: they are sent after the commit,
   never awaited. Each command is one transaction. Follow-up work in another domain is a listener that dispatches that
@@ -154,11 +158,11 @@ code. Read it before writing or changing a domain.
   is a listener on the event of the domain that owns it: Questions answers a question and raises `QuestionAnswered`, and
   Chat listens to it and writes the answer in the chat, wherever the question was answered. A domain the user works through,
   such as Chat, only checks what is its own and passes the request on as one command, unless it creates one new thing
-  (`ForeignCommandValidator`).
-- Work that makes one thing out of several records at once, such as creating a chat (an actor, an agent, an inbox), is one command
-  whose handler yields an atomic batch: `$inbox = yield $this->atomic(self::stepsOf(...));`. The steps are a
-  private generator method that yields the commands; each runs at once in the same transaction and its answer is sent
-  back to the steps, and the handler gets the last command's answer.
+  (`ForeignWriteValidator`).
+- Work that makes one thing out of several records at once, such as creating a chat (an actor, an agent, an inbox), is one
+  command marked `#[Atomic]`: `$inbox = $this->inboxes->create(...)`. Every command dispatched while its handler runs, also
+  inside another domain's API, runs at once in the same transaction and gives back its result; one failure undoes all, and
+  the events and jobs go out once, after the whole commit. A command without the attribute dispatches no other.
 - In every domain, when several kinds of record go through the same job (docking a card in a chat is one example), there is one command for that
   job, and it takes an interface that every kind implements: `DockRecordCommand` takes a `Dockable`. Never a command,
   handler, listener or Data per kind of record. The domain that owns the job owns the interface and ships the
@@ -225,7 +229,7 @@ code. Read it before writing or changing a domain.
   `ScriptTrigger`), the interface of the domain is that name with `Provider` (`ReaderAdditionProvider::readerAdditions()`),
   and `DomainRegistry::providing()` finds the domains. Never a verb phrase (`PublishesFiles`), and never a domain class
   that reads records itself.
-- A domain never listens to its own events: what follows inside a domain is done or sent by the handler of the command, or by a state (`DomainEventListenerValidator`). `listeners()` is for the events of others, and for a listener of its own marked `#[RequiresOptionalDomain]` that hands its event to that optional domain's API, such as docking a new record in the chat.
+- A domain never listens to its own events: what follows inside a domain is done or sent by the handler of the command, or by a state (`DomainEventListenerValidator`). `listeners()` is for the events of others alone. What follows in an optional domain, such as docking a new record in the chat, is a job marked `#[RequiresOptionalDomain(...)]` that the handler yields: it calls that domain's API after the commit, and is left out while that domain is off.
 - What follows in one domain from an event of another is an ordinary listener in `listeners()` that dispatches a command.
   Never a listener of a special kind, and never a contract of the engine that stands in for the other domain's command.
 - A contract takes one base type, never a list of its kinds: `AgentNotice`, not `InboxMessageNotice|FinishedWaitNotice`.
@@ -242,9 +246,9 @@ code. Read it before writing or changing a domain.
 
 - A domain gives its records a card for the chat and its dock with three pieces, and Chat never names it: a `RecordCard`
   (the record's class, its cards read in one query, the event groups that change them), named in the domain class's
-  `recordCards()` (`RecordCardProvider`); and, to dock a new record in the chat its agent works in, a listener marked
-  `#[RequiresOptionalDomain(ChatDomain::class)]` that dispatches Chat's `DockRecordCommand` with its own `Dockable`, with
-  Chat among its optional domains. `tests/Fixtures/DockCards` is the worked example.
+  `recordCards()` (`RecordCardProvider`); and, to dock a new record in the chat its agent works in, a job marked
+  `#[RequiresOptionalDomain(ChatDomain::class)]` that the handler of the record's command yields and that calls
+  `ChatApi::dock()` with the domain's own `Dockable`, with Chat among its optional domains. `tests/Fixtures/DockCards` is the worked example.
 
 ## Pages, tools and tests
 

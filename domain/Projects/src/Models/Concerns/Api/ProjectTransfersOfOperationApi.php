@@ -76,7 +76,7 @@ trait ProjectTransfersOfOperationApi
      *
      * @return ProjectTransfer
      */
-    public function createTransfersOfOperation(CreateProjectTransferData $data): ProjectTransfer
+    protected function createTransfersOfOperation(CreateProjectTransferData $data): ProjectTransfer
     {
         return ProjectTransfer::create($this, $data);
     }

@@ -102,7 +102,7 @@ trait DriverRunFileChangesApi
      *
      * @return DriverRunFileChange
      */
-    public function createFileChange(FileChangeData $change): DriverRunFileChange
+    protected function createFileChange(FileChangeData $change): DriverRunFileChange
     {
         return DriverRunFileChange::create($this, $change);
     }

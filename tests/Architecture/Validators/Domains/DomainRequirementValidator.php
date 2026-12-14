@@ -75,7 +75,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'domain-requirement:3';
+        return 'domain-requirement:4';
     }
 
     /**
@@ -161,15 +161,14 @@ final readonly class DomainRequirementValidator extends CodeValidator
 
         foreach ($uses as $use) {
             $optional = array_intersect($use['marks'], $named['optional'][$use['domain']] ?? []);
-            $required = self::reachableFrom($named['requires'][$use['domain']] ?? [], $named['requires']);
-            $extra = self::reachableFrom(array_values($optional), $named['requires']);
             $used = $use['named'][0] ?? '';
 
-            if (in_array($used, $required, true)) {
-                continue;
-            }
+            $usableDomains = [
+                ...$named['requires'][$use['domain']] ?? [],
+                ...$optional,
+            ];
 
-            if (! in_array($used, $extra, true)) {
+            if (! in_array($used, $usableDomains, true)) {
                 $faults[] = "{$use['location']}\t{$use['domain']} uses {$used} without requiring it";
             }
         }
@@ -180,8 +179,8 @@ final readonly class DomainRequirementValidator extends CodeValidator
             $optional = array_intersect($hold['marks'], $named['optional'][$hold['domain']] ?? []);
 
             $usableDomains = [
-                ...self::reachableFrom($named['requires'][$hold['domain']] ?? [], $named['requires']),
-                ...self::reachableFrom(array_values($optional), $named['requires']),
+                ...$named['requires'][$hold['domain']] ?? [],
+                ...$optional,
             ];
 
             $isEngineWord = isset($engineSubjects["{$model}s"]);
@@ -205,8 +204,8 @@ final readonly class DomainRequirementValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'A domain uses only core and the domains it requires: name the domain in dependencies() where the use is '
-            .'right, or reach it through the store of a domain it requires.';
+        return 'A domain uses only core and the domains it names itself: name the domain in dependencies() where the use is '
+            .'right, also when another domain it requires requires it.';
     }
 
     /**
@@ -357,31 +356,6 @@ final readonly class DomainRequirementValidator extends CodeValidator
     }
 
     /**
-     * These domains and every domain they require, directly or through the domains they require.
-     *
-     * @param  list<string>  $domains
-     * @param  array<string, list<string>>  $requires
-     * @return list<string>
-     */
-    private static function reachableFrom(array $domains, array $requires): array
-    {
-        $reached = [];
-        $waiting = $domains;
-
-        while ($waiting !== []) {
-            $next = array_shift($waiting);
-
-            if (! in_array($next, $reached, true)) {
-                $reached[] = $next;
-
-                array_push($waiting, ...($requires[$next] ?? []));
-            }
-        }
-
-        return $reached;
-    }
-
-    /**
      * @param  list<ClassConstFetch>  $fetches
      * @return list<string>
      */
@@ -410,7 +384,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
     // ----------[ Tests ]----------
 
     /**
-     * A domain using a domain it does not require is found, and one it requires through another is not.
+     * A domain using a domain it does not name itself is found, also one that another domain it requires requires.
      */
     #[Override]
     public function tests(): CodeValidatorTestCase
@@ -425,11 +399,12 @@ final readonly class DomainRequirementValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a use of a domain that is not required is found, and one required through another domain is not',
+                        'a use of a domain that is not required is found, also when it is required through another domain',
                         [
                             'tests/Fixtures/DomainRequirements',
                         ],
                         [
+                            "tests/Fixtures/DomainRequirements/Domains.php:25\tZebras uses Fields without requiring it",
                             "tests/Fixtures/DomainRequirements/Domains.php:26\tZebras uses Stables without requiring it",
                         ],
                     ),

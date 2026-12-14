@@ -102,7 +102,7 @@ trait ProjectReadySourcesApi
      *
      * @return ProjectStorage
      */
-    public function createReadySource(CreateProjectStorage $data): ProjectStorage
+    protected function createReadySource(CreateProjectStorage $data): ProjectStorage
     {
         return ProjectStorage::create($this, $data);
     }

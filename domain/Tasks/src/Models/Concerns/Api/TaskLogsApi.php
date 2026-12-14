@@ -103,7 +103,7 @@ trait TaskLogsApi
      *
      * @return TaskLog
      */
-    public function createLog(Actor $actor, CreateTaskLogData $data): TaskLog
+    protected function createLog(Actor $actor, CreateTaskLogData $data): TaskLog
     {
         return TaskLog::create($this, $actor, $data);
     }

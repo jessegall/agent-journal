@@ -102,7 +102,7 @@ trait ProjectVolumeStoragesApi
      *
      * @return ProjectStorage
      */
-    public function createVolumeStorage(CreateProjectStorage $data): ProjectStorage
+    protected function createVolumeStorage(CreateProjectStorage $data): ProjectStorage
     {
         return ProjectStorage::create($this, $data);
     }

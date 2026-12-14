@@ -30,7 +30,7 @@ final readonly class CreateScriptTestRunHandler extends CommandHandler
         $source = new TestedSource($data->text, $script->source, $this->accessOf($actor, $script));
         $results = $this->tester->resultsOf($source->compiled(), $data->cases);
 
-        return $script->createTestRun($actor, $results, $source);
+        return $script->addTestRun($actor, $results, $source);
     }
 
     /**

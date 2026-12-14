@@ -106,6 +106,7 @@ use Tests\Architecture\Validators\Data\ValueConstructorScan;
 use Tests\Architecture\Validators\Data\ValueRulesValidator;
 use Tests\Architecture\Validators\Data\WireArrayScan;
 use Tests\Architecture\Validators\Domains\AgentColumnValidator;
+use Tests\Architecture\Validators\Domains\ApiCommandValidator;
 use Tests\Architecture\Validators\Domains\AuthenticatedActorValidator;
 use Tests\Architecture\Validators\Domains\CommandDataIdsValidator;
 use Tests\Architecture\Validators\Domains\CommandHandlerPairValidator;
@@ -121,8 +122,9 @@ use Tests\Architecture\Validators\Domains\DomainEventListenerValidator;
 use Tests\Architecture\Validators\Domains\DomainListValidator;
 use Tests\Architecture\Validators\Domains\DomainRequirementValidator;
 use Tests\Architecture\Validators\Domains\EventGroupValidator;
-use Tests\Architecture\Validators\Domains\ForeignCommandValidator;
 use Tests\Architecture\Validators\Domains\ForeignMessageValidator;
+use Tests\Architecture\Validators\Domains\ForeignUseValidator;
+use Tests\Architecture\Validators\Domains\ForeignWriteValidator;
 use Tests\Architecture\Validators\Domains\HandlerAssertValidator;
 use Tests\Architecture\Validators\Domains\HandlerCommandFirstValidator;
 use Tests\Architecture\Validators\Domains\HandlerReturnsRecordValidator;
@@ -131,6 +133,7 @@ use Tests\Architecture\Validators\Domains\OptionalCoreDomainValidator;
 use Tests\Architecture\Validators\Domains\OptionalDomainValidator;
 use Tests\Architecture\Validators\Domains\QueueOnlyCommandValidator;
 use Tests\Architecture\Validators\Domains\RecordCommandCopyValidator;
+use Tests\Architecture\Validators\Domains\RecordTypeNameValidator;
 use Tests\Architecture\Validators\Domains\RecordVerbValidator;
 use Tests\Architecture\Validators\Domains\RequiredDomainUseValidator;
 use Tests\Architecture\Validators\Domains\ScriptWordValidator;
@@ -214,6 +217,7 @@ use Tests\Architecture\Validators\Models\ResourceBuildScan;
 use Tests\Architecture\Validators\Models\ScopeIndexValidator;
 use Tests\Architecture\Validators\Models\TableModelValidator;
 use Tests\Architecture\Validators\Pages\BroadPageChangeValidator;
+use Tests\Architecture\Validators\Pages\ChildPageRouteValidator;
 use Tests\Architecture\Validators\Pages\ChildPageScan;
 use Tests\Architecture\Validators\Pages\EagerPageValueScan;
 use Tests\Architecture\Validators\Pages\FormattedDateArgumentScan;
@@ -252,6 +256,7 @@ use Tests\Architecture\Validators\Tests\WireTestsValidator;
 use Tests\Architecture\Validators\Wording\AgentTextToolNameValidator;
 use Tests\Architecture\Validators\Wording\ClassTermValidator;
 use Tests\Architecture\Validators\Wording\CommentValidator;
+use Tests\Architecture\Validators\Wording\CoreDomainNameValidator;
 use Tests\Architecture\Validators\Wording\CoreDomainWordValidator;
 use Tests\Architecture\Validators\Wording\CoreTextValidator;
 use Tests\Architecture\Validators\Wording\DocumentCommentWordsValidator;
@@ -340,11 +345,14 @@ final class CodeValidatorRegistry
         DataExitValidator::class,
         TypesDeclared::class,
         AgentColumnValidator::class,
+        ApiCommandValidator::class,
         EmptyDefaultScan::class,
         EnvironmentVariableValidator::class,
         EventGroupValidator::class,
+        RecordTypeNameValidator::class,
         RecordVerbValidator::class,
-        ForeignCommandValidator::class,
+        ForeignUseValidator::class,
+        ForeignWriteValidator::class,
         GlobalEventValidator::class,
         FluentChainValidator::class,
         FormattedDatesValidator::class,
@@ -380,6 +388,7 @@ final class CodeValidatorRegistry
         HandWrittenLinkTypeValidator::class,
         NamedIfScan::class,
         NegatedFilterScan::class,
+        CoreDomainNameValidator::class,
         CoreDomainWordValidator::class,
         LocalArgumentNameValidator::class,
         PaddedSlotValidator::class,
@@ -462,6 +471,7 @@ final class CodeValidatorRegistry
         DomainApiValidator::class,
         CoreDomainRequirementValidator::class,
         OptionalCoreDomainValidator::class,
+        ChildPageRouteValidator::class,
         PageRouteValidator::class,
         DomainCycleValidator::class,
         ForeignMessageValidator::class,

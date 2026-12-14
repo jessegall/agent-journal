@@ -49,7 +49,6 @@ use Tools\Refactoring\PHP\Tools\Data\JournalBaseSwitcher;
 use Tools\Refactoring\PHP\Tools\Data\ValidationAttributeListWriter;
 use Tools\Refactoring\PHP\Tools\Data\ValueFromWriter;
 use Tools\Refactoring\PHP\Tools\DeadCode\DeadClassRemover;
-use Tools\Refactoring\PHP\Tools\Domains\ApiCommandWriter;
 use Tools\Refactoring\PHP\Tools\Domains\AuthenticatedActorMover;
 use Tools\Refactoring\PHP\Tools\Domains\CommandIdReadWriter;
 use Tools\Refactoring\PHP\Tools\Domains\CommandMerger;
@@ -151,7 +150,6 @@ final class RefactorToolRegistry
         'parameter-tags' => ParameterTagWriter::class,
         'negated-conditions' => NegatedConditionWriter::class,
         'core-domains-required' => RequiredCoreDomainWriter::class,
-        'api-commands' => ApiCommandWriter::class,
         'doc-blocks' => MethodDocumentationWriter::class,
         'split-long-strings' => LongStringSplitter::class,
         'trailing-nulls' => TrailingNullRemover::class,

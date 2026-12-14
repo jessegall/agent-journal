@@ -35,6 +35,11 @@ final class Shelf extends RootModel
         return $this->labels()->inColors($colors)->limit($limit);
     }
 
+    public function addBook(string $title): Book
+    {
+        return Book::create($this, $title);
+    }
+
     public function asResource(): Resource
     {
         return ShelfResource::from($this);

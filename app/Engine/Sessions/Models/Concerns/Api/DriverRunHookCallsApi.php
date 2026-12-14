@@ -102,7 +102,7 @@ trait DriverRunHookCallsApi
      *
      * @return DriverRunHookCall
      */
-    public function createHookCall(CreateDriverRunHookCall $data): DriverRunHookCall
+    protected function createHookCall(CreateDriverRunHookCall $data): DriverRunHookCall
     {
         return DriverRunHookCall::create($this, $data);
     }

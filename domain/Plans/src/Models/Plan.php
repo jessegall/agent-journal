@@ -16,6 +16,7 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Data\PlanActionsData;
 use Domain\Plans\Data\PlanListItemData;
@@ -122,6 +123,14 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Nu
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Adds a phase after the plan's last one.
+     */
+    public function addPhase(CreatePhaseData $data): Phase
+    {
+        return $this->createPhase($data);
+    }
 
     /**
      * Changes the plan to the given values.

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Override;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr\ClassConstFetch;
@@ -18,8 +17,7 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A domain that listens to an event of its own: what follows inside a domain is done by the handler of the command or by
- * a state; only a listener marked for an optional domain, which hands the event to that domain's API, may listen to it.
- * Each fault is "Domain<TAB>event".
+ * a state, also when it needs an optional domain. Each fault is "Domain<TAB>event".
  *
  * @extends CodeValidator<string>
  */
@@ -35,7 +33,7 @@ final readonly class DomainEventListenerValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'own-event-listener:1';
+        return 'own-event-listener:2';
     }
 
     /**
@@ -58,9 +56,7 @@ final readonly class DomainEventListenerValidator extends CodeValidator
             foreach (NodeIndex::findInstanceOf($listeners->stmts ?? [], ArrayItem::class) as $item) {
                 $event = self::eventOf($item);
 
-                $isDomainEvent = $namespace !== '' && str_starts_with($event, $namespace.'\\');
-
-                if ($isDomainEvent && ! self::bridgesOptionalDomain($item)) {
+                if ($namespace !== '' && str_starts_with($event, $namespace.'\\')) {
                     $faults[] = "{$class->name}\t{$event}";
                 }
             }
@@ -89,32 +85,8 @@ final readonly class DomainEventListenerValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Let the handler of the command do or send what follows; a domain listens only to the events of others.';
-    }
-
-    /**
-     * Whether every listener of the item is marked for an optional domain: it hands the event to that domain's API, which
-     * a handler may not call, and runs only while that domain is on.
-     */
-    private static function bridgesOptionalDomain(ArrayItem $item): bool
-    {
-        $listeners = NodeIndex::findInstanceOf([$item->value], ClassConstFetch::class);
-
-        if ($listeners === []) {
-            return false;
-        }
-
-        foreach ($listeners as $listener) {
-            $class = $listener->class instanceof Name ? $listener->class->getAttribute('resolvedName', $listener->class) : null;
-            $name = $class instanceof Name ? $class->toString() : '';
-            $isMarked = ParsedFile::isLoadable($name) && ParsedFile::reflectionOf($name)->hasAttribute(RequiresOptionalDomain::class);
-
-            if (! $isMarked) {
-                return false;
-            }
-        }
-
-        return true;
+        return 'Let the handler of the command do or send what follows; a domain listens only to the events of others. What '
+            .'needs an optional domain is a job marked #[RequiresOptionalDomain] that the handler yields.';
     }
 
     /**
@@ -155,12 +127,13 @@ final readonly class DomainEventListenerValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a domain listening to its own event is found, one listening to another domain is not',
+                        'a domain listening to its own event is found, also with a listener for an optional domain; one listening to another domain is not',
                         [
                             'tests/Fixtures/OwnEventListeners',
                         ],
                         [
                             "ShelvesDomain\tTests\\Fixtures\\OwnEventListeners\\Shelves\\Events\\ShelfCreated",
+                            "ShelvesDomain\tTests\\Fixtures\\OwnEventListeners\\Shelves\\Events\\ShelfDeleted",
                         ],
                     ),
                 ];

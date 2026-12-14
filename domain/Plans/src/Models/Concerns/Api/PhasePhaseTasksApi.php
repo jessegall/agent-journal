@@ -102,7 +102,7 @@ trait PhasePhaseTasksApi
      *
      * @return PhaseTask
      */
-    public function createPhaseTask(Task $task): PhaseTask
+    protected function createPhaseTask(Task $task): PhaseTask
     {
         return PhaseTask::create($this, $task);
     }

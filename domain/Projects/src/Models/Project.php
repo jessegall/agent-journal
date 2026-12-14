@@ -22,6 +22,7 @@ use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Projects\Data\ApplyProjectTransferData;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Data\CreateProjectTransferData;
 use Domain\Projects\Data\CreateStorageOperationData;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\DeleteProjectStorageData;
@@ -152,6 +153,14 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Adds a transfer of files between the project and the linked folder.
+     */
+    public function addTransfer(CreateProjectTransferData $data): ProjectTransfer
+    {
+        return $this->createTransfer($data);
+    }
 
     /**
      * Changes the project by the given values and raises its update event.
