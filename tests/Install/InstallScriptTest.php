@@ -6,8 +6,10 @@ namespace Tests\Install;
 
 use App\Engine\Testing\RecordedDocker;
 use App\Engine\Testing\ShellRun;
+use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\TestCase;
+use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * The one-line installer, run for real as a shell script against a docker that answers from a recording, with the
@@ -24,6 +26,8 @@ final class InstallScriptTest extends TestCase
     private const string SAMPLE_DETAILS_FORMAT_SERVERVERSION = 'info --format {{.ServerVersion}}';
 
     private RecordedDocker|null $docker = null;
+
+    private ReleaseRepository|null $repository = null;
 
     /**
      * @var list<resource>
@@ -64,6 +68,38 @@ final class InstallScriptTest extends TestCase
         $this->assertGreaterThan($start, $migration);
         $this->assertStringContainsString("http://localhost:$port/setup", $run->output);
         $this->assertMatchesRegularExpression('/^[0-9a-f]{40}$/', trim((string) file_get_contents($this->folder($docker).'/.installed-commit')));
+    }
+
+    #[TimeLimit(seconds: 10, reason: 'It installs into two folders and then replaces one of them.')]
+    public function test_two_folders_of_one_name_install_side_by_side_and_replacing_the_second_keeps_the_first(): void
+    {
+        $docker = $this->installedDocker();
+        $first = $docker->home.'/work/journal';
+        $second = $docker->home.'/play/journal';
+
+        mkdir(dirname($first));
+        mkdir(dirname($second));
+
+        $firstRun = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_FOLDER' => $first], hasFolder: false);
+        $secondRun = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_FOLDER' => $second], hasFolder: false);
+
+        $this->assertTrue($firstRun->hasSucceeded() && $secondRun->hasSucceeded(), $firstRun->errorOutput.$secondRun->errorOutput);
+
+        $firstName = $this->composeNameOf($first);
+
+        $this->assertNotSame($firstName, $this->composeNameOf($second));
+
+        $environment = [
+            'APP_PORT' => (string) $this->freePort(),
+            'JOURNAL_FOLDER' => $second,
+            'JOURNAL_REPLACE' => 'yes',
+        ];
+
+        $again = $this->install($docker, $environment, hasFolder: false);
+
+        $this->assertTrue($again->hasSucceeded(), $again->errorOutput);
+        $this->assertSame($firstName, $this->composeNameOf($first));
+        $this->assertFileExists($first.'/.env');
     }
 
     public function test_the_folder_defaults_to_agent_journal_in_the_home_folder(): void
@@ -295,7 +331,7 @@ final class InstallScriptTest extends TestCase
     private function install(RecordedDocker $docker, array $environment, bool $hasFolder = true): ShellRun
     {
         $given = [
-            'JOURNAL_REPOSITORY' => $this->repositoryFor($docker)->address(),
+            'JOURNAL_REPOSITORY' => $this->repositoryOf($docker)->address(),
             'JOURNAL_BRANCH' => 'version-6',
         ];
 
@@ -304,6 +340,16 @@ final class InstallScriptTest extends TestCase
         }
 
         return $docker->run(dirname(__DIR__, 2).'/install.sh', $given + $environment);
+    }
+
+    /**
+     * The repository the installs of one test download from, built at the first install.
+     */
+    private function repositoryOf(RecordedDocker $docker): ReleaseRepository
+    {
+        $this->repository ??= $this->repositoryFor($docker);
+
+        return $this->repository;
     }
 
     /**
@@ -389,5 +435,15 @@ final class InstallScriptTest extends TestCase
         $this->listeners[] = $taken;
 
         return $port;
+    }
+
+    /**
+     * The Compose name the installation in the folder was given.
+     */
+    private function composeNameOf(string $folder): string
+    {
+        $settings = (string) file_get_contents($folder.'/.env');
+
+        return Str::of($settings)->match('/^COMPOSE_PROJECT_NAME=(.+)$/m')->toString();
     }
 }

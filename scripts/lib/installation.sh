@@ -1,12 +1,12 @@
 #!/bin/sh
 # Shared by the install and update scripts: the settings files of an installation and waiting for it to answer.
-#   . scripts/lib/settings.sh; . scripts/lib/random.sh; . scripts/lib/installation.sh
+#   . scripts/lib/settings.sh; . scripts/lib/random.sh; . scripts/lib/lock.sh; . scripts/lib/installation.sh
 
 # Writes .env from .env.example, with this installation's keys, database password, project name, port and address.
 write_environment() {
     local folder=$1 port=$2 key
     cp .env.example .env
-    set_setting COMPOSE_PROJECT_NAME "$(read_project_name "$folder")"
+    set_setting COMPOSE_PROJECT_NAME "$(name_installation "$folder")"
     set_setting COMPOSE_FILE compose.yaml
     set_setting APP_KEY "base64:$(random_base64 32)"
     set_setting APP_DEBUG false
@@ -49,10 +49,48 @@ read_project_name() {
     echo "journal-$name"
 }
 
+# Prints the Compose name of the installation in the folder: the one it was given, or its folder's name for one older
+# than that. Two installations never share it, so their containers and volumes stay apart.
+installation_name() {
+    local name=
+    if [ -f "$1/.env" ]; then
+        name=$(sed -n 's/^COMPOSE_PROJECT_NAME=//p' "$1/.env" | tail -n 1)
+    fi
+    if [ -n "$name" ]; then printf '%s\n' "$name"; else read_project_name "$1"; fi
+}
+
+# Gives the folder a Compose name of its own, its folder's name with a number when another installation has it, and
+# keeps it in the list of installations of this user. The list is read and written under a lock.
+name_installation() {
+    local folder=$1 list lock name
+    list="${XDG_STATE_HOME:-$HOME/.local/state}/journal/installations"
+    lock="$list.lock"
+    mkdir -p "$(dirname "$list")" && : >> "$list" || return 1
+    until acquire_lock "$lock"; do sleep 1; done
+    name=$(free_installation_name "$list" "$folder")
+    printf '%s\t%s\n' "$name" "$folder" >> "$list"
+    drop_lock "$lock"
+    printf '%s\n' "$name"
+}
+
+# The name the folder had, or the folder's name with the first number no other folder in the list holds.
+free_installation_name() {
+    local list=$1 folder=$2 base name number=1
+    name=$(awk -F '\t' -v folder="$folder" '$2 == folder { print $1; exit }' "$list")
+    if [ -n "$name" ]; then printf '%s\n' "$name"; return; fi
+    base=$(read_project_name "$folder")
+    name=$base
+    while awk -F '\t' -v name="$name" '$1 == name { found = 1 } END { exit !found }' "$list"; do
+        number=$((number + 1))
+        name="$base-$number"
+    done
+    printf '%s\n' "$name"
+}
+
 # Prints where the installation in the folder keeps what agents made, one place a line; nothing when there is none.
 list_agent_storage() {
     local folder=$1 volume
-    volume="$(read_project_name "$folder")_agent-docker-data"
+    volume="$(installation_name "$folder")_agent-docker-data"
     if docker volume inspect --format '{{.Name}}' "$volume" >/dev/null 2>&1; then
         echo "  the Docker volume $volume"
     fi
