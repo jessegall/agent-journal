@@ -19,6 +19,7 @@ final class InstructionPreviewPieceData extends JournalData
 {
     public function __construct(
         public readonly string $key,
+        public readonly string $label,
         public readonly string $source,
         public readonly string $size,
         public readonly string $text,
@@ -42,6 +43,13 @@ final class InstructionPreviewPieceData extends JournalData
         $size = Number::fileSize(strlen($piece->text));
         $isProjectFile = $piece->section->is(InstructionSection::Project);
 
-        return new self($piece->key, $piece->section->label(), $size, $piece->text, $isProjectFile);
+        return new self(
+            $piece->key,
+            $piece->label(),
+            $piece->section->label(),
+            $size,
+            $piece->text,
+            $isProjectFile,
+        );
     }
 }

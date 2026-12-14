@@ -99,23 +99,23 @@ final readonly class InstructionPreviewReader
 
         return $overLimit->map(static fn (int $maxBytes): string => __('core.instructions.preview.too_long', [
             'limit' => Number::fileSize($maxBytes),
-            'pieces' => implode(', ', self::largestKeysOf($pieces)),
+            'pieces' => implode(', ', self::largestLabelsOf($pieces)),
         ]));
     }
 
     /**
-     * The keys of the largest pieces, the largest first.
+     * What the largest pieces are called, the largest first.
      *
      * @param  list<Instruction>  $pieces
      * @return list<string>
      */
-    private static function largestKeysOf(array $pieces): array
+    private static function largestLabelsOf(array $pieces): array
     {
         usort($pieces, self::largerFirst(...));
 
         $largest = array_slice($pieces, 0, self::SHORTEN_COUNT);
 
-        return array_map(static fn (Instruction $piece): string => $piece->key, $largest);
+        return array_map(static fn (Instruction $piece): string => $piece->label(), $largest);
     }
 
     /**

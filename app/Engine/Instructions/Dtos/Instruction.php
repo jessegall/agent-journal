@@ -6,6 +6,7 @@ namespace App\Engine\Instructions\Dtos;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Instructions\Enums\InstructionSection;
+use Illuminate\Support\Str;
 use PhpOption\None;
 use PhpOption\Option;
 use Symfony\Component\Finder\SplFileInfo;
@@ -19,6 +20,11 @@ final class Instruction extends JournalDto
      * The extension of a file that holds a piece.
      */
     public const string EXTENSION = 'md';
+
+    /**
+     * What a title of Markdown begins with.
+     */
+    private const string TITLE = '# ';
 
     /**
      * @param  string  $key
@@ -44,6 +50,28 @@ final class Instruction extends JournalDto
     public static function ofUser(string $key, string $text, Option $authorId): self
     {
         return new self($key, InstructionSection::User, $text, $authorId);
+    }
+
+    /**
+     * What the piece is called on a screen: a file of the project by its path, and any other by the title its text begins
+     * with. A text without a title goes by its key.
+     */
+    public function label(): string
+    {
+        if ($this->section->is(InstructionSection::Project)) {
+            return $this->key;
+        }
+
+        $text = ltrim($this->text);
+        $firstLine = Str::before($text, "\n");
+
+        if (! str_starts_with($firstLine, self::TITLE)) {
+            return $this->key;
+        }
+
+        $title = Str::after($firstLine, self::TITLE);
+
+        return trim($title);
     }
 
     /**

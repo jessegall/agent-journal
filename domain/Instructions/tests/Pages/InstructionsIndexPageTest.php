@@ -31,7 +31,7 @@ final class InstructionsIndexPageTest extends EngineTestCase
             ->where('frame.forms.0.fields.1.type', 'markdown')
             ->where('frame.forms.0.fields.1.options', fn (Collection $options): bool => $options->contains('value', 'agent.name'))
             ->where('reader.title', __('instructions.shipped.title'))
-            ->where('reader.sections.0.lines.0.text', 'access'));
+            ->where('reader.sections.0.lines.0.text', 'Access'));
     }
 
     public function test_the_preview_shows_what_the_chosen_agent_reads_and_is_read_only_on_its_reload(): void
@@ -53,6 +53,7 @@ final class InstructionsIndexPageTest extends EngineTestCase
                     'Grace',
                 ])
                 ->where('preview.pieces.0.key', 'access')
+                ->where('preview.pieces.0.label', 'Access')
                 ->where('preview.pieces.0.source', __('core.instructions.section.journal'))));
 
         $this->assertNotSame($ada->getKey(), $grace->getKey());

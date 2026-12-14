@@ -20,6 +20,7 @@ use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Http\Pages\ProfileShowPage;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(ProfileShowPage::class)]
@@ -69,6 +70,19 @@ final class ProfileShowPageTest extends EngineTestCase
             ->where('reader.menu.forms.0.fields.5.chosen', ['read'])
             ->where('reader.menu.forms.0.fields.7.value', 'docs')
             ->etc());
+    }
+
+    public function test_the_form_names_each_piece_a_profile_leaves_out_by_its_title(): void
+    {
+        $profile = $this->profile();
+
+        $isShell = static fn (array $option): bool => $option['value'] === 'shell' && $option['label'] === 'Shell';
+
+        $isSwitches = static fn (array $field): bool => $field['name'] === 'excludedInstructions'
+            && new Collection($field['options'])->contains($isShell);
+
+        $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.menu.forms.0.fields', fn (Collection $fields): bool => $fields->contains($isSwitches)));
     }
 
     public function test_publish_reaches_only_the_agents_of_the_profile_and_is_gone_while_they_are_offline(): void

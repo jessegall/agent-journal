@@ -8,8 +8,22 @@ const preview = {
     agentId: "01JA",
     access: "Shown with the access of Ada.",
     pieces: [
-        { key: "access", source: "The journal", size: "1 KB", text: "Ask first.", isProjectFile: false },
-        { key: "CLAUDE.md", source: "The project", size: "2 KB", text: "# Rules", isProjectFile: true },
+        {
+            key: "access",
+            label: "Access",
+            source: "The journal",
+            size: "1 KB",
+            text: "Ask first.",
+            isProjectFile: false,
+        },
+        {
+            key: "CLAUDE.md",
+            label: "CLAUDE.md",
+            source: "The project",
+            size: "2 KB",
+            text: "# Rules",
+            isProjectFile: true,
+        },
     ],
     size: "3 KB",
     tooLongNote: "Shorten one of these: CLAUDE.md.",
@@ -22,7 +36,7 @@ describe("InstructionPreview", () => {
         const view = mount(InstructionPreview, { props: { preview } });
         const pieces = view.findAll("[data-instruction-piece]");
 
-        expect(pieces.map((piece) => piece.find("span").text())).toEqual(["access", "CLAUDE.md"]);
+        expect(pieces.map((piece) => piece.find("span").text())).toEqual(["Access", "CLAUDE.md"]);
         expect(pieces[1]?.text()).toContain("The project");
         expect(pieces[1]?.get("pre").text()).toBe("# Rules");
         expect(view.text()).toContain("Shorten one of these: CLAUDE.md.");

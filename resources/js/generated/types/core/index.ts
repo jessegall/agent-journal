@@ -591,6 +591,7 @@ readonly notes: string[],
 };
 export type InstructionPreviewPieceData = {
 readonly key: string,
+readonly label: string,
 readonly source: string,
 readonly size: string,
 readonly text: string,

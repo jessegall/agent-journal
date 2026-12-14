@@ -310,7 +310,9 @@ final class ProjectReaderData extends RecordReaderData
      */
     private static function stateOf(ProjectStorage $storage, string $usedId): string
     {
-        if ($storage->id === $usedId) {
+        $isInUse = $storage->id === $usedId;
+
+        if ($isInUse) {
             return __('projects.reader.in_use');
         }
 

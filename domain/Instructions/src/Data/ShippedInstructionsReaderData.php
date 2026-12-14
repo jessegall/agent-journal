@@ -32,14 +32,14 @@ final class ShippedInstructionsReaderData extends RecordReaderData
     }
 
     /**
-     * One piece: its key, where it comes from and how many agents read it.
+     * One piece: its name, where it comes from and how many agents read it.
      */
     private static function lineOf(Instruction $piece, int $count): ReaderLineData
     {
         $source = self::sourceOf($piece->section);
         $note = trans_choice('instructions.shipped.note', $count, ['source' => $source, 'count' => $count]);
 
-        return ReaderLineData::from(['text' => $piece->key, 'note' => $note]);
+        return ReaderLineData::from(['text' => $piece->label(), 'note' => $note]);
     }
 
     /**

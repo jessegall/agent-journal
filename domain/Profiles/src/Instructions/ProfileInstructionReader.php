@@ -40,11 +40,13 @@ final class ProfileInstructionReader
     public static function switchablePieces(): array
     {
         $viewer = Container::getInstance()->make(CurrentActor::class)->actor();
-        $keys = Container::getInstance()->make(InstructionComposer::class)->switchableKeys($viewer);
+        $labels = Container::getInstance()->make(InstructionComposer::class)->switchableLabels($viewer);
+        $options = [];
 
-        return array_map(static fn (string $key): CreationOptionData => CreationOptionData::from([
-            'value' => $key,
-            'label' => $key,
-        ]), $keys);
+        foreach ($labels as $key => $label) {
+            $options[] = CreationOptionData::from(['value' => $key, 'label' => $label]);
+        }
+
+        return $options;
     }
 }

@@ -89,21 +89,23 @@ final readonly class InstructionComposer
     }
 
     /**
-     * The keys of the pieces the actor gets that a filter may leave out: the journal's, the domains' and the users'.
+     * What each piece the actor gets that a filter may leave out is called, by its key: the journal's, the domains' and the
+     * users', in the order of their names.
      *
      * @param  Actor  $actor
-     * @return list<string>
+     * @return array<string, string>
      */
-    public function switchableKeys(Actor $actor): array
+    public function switchableLabels(Actor $actor): array
     {
-        $pieces = $this->piecesFor($actor);
-        $switchable = array_filter($pieces, self::isSwitchable(...));
-        $keys = array_map(static fn (Instruction $piece): string => $piece->key, $switchable);
-        $distinct = array_unique($keys);
+        $labels = [];
 
-        sort($distinct);
+        foreach (array_filter($this->piecesFor($actor), self::isSwitchable(...)) as $piece) {
+            $labels[$piece->key] = $piece->label();
+        }
 
-        return $distinct;
+        asort($labels);
+
+        return $labels;
     }
 
     /**

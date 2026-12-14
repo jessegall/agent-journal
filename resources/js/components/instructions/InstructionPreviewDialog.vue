@@ -44,7 +44,12 @@ onMounted(() => readPreview(null));
 function readPreview(chosen: string | null): void {
     const data = chosen === null ? {} : { agent: chosen };
 
-    router.reload({ only: ["preview"], data, preserveErrors: true, onSuccess: () => (agentId.value = props.preview?.agentId ?? null) });
+    router.reload({
+        only: ["preview"],
+        data,
+        preserveErrors: true,
+        onSuccess: () => (agentId.value = props.preview?.agentId ?? null),
+    });
 }
 </script>
 
