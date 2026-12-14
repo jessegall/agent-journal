@@ -18,9 +18,8 @@ use PhpOption\None;
 use PhpOption\Option;
 
 /**
- * Sends the files a transfer chose into a copy of the project's current files: waits for writers, copies the files with
- * their Git history, checks the journal's files did not change since the preview, writes the chosen files and checks they
- * arrived as they are on the machine. The project uses the copy once it is done; the files before stay.
+ * Sends the files a transfer chose into a copy of the project's current files, with the machine's history when the owner
+ * agreed to it, and checks they arrived as they are on the machine; the project then uses the copy, the files before stay.
  */
 class SendProjectTransfer extends CopyFilesIntoVolume
 {
@@ -36,6 +35,7 @@ class SendProjectTransfer extends CopyFilesIntoVolume
             $this->copyFiles(...),
             $this->compareFiles(...),
             $this->compareWithPreview(...),
+            $this->fetchHistory(...),
             $this->writeFiles(...),
             $this->compareWithMachine(...),
         ];
@@ -53,6 +53,28 @@ class SendProjectTransfer extends CopyFilesIntoVolume
         $listed = self::listedCopyOf($project, $operation);
 
         self::transferOf($project, $operation)->assertPreviewedAs($listed);
+
+        return None::create();
+    }
+
+    /**
+     * Fetches the machine's history into the copy when the owner agreed to send it; nothing otherwise.
+     *
+     * @param  Project  $project
+     * @param  StorageOperation  $operation
+     * @return Option<VolumeInspectionData>
+     */
+    protected function fetchHistory(Project $project, StorageOperation $operation): Option
+    {
+        $transfer = self::transferOf($project, $operation);
+
+        if (! $transfer->includes_history) {
+            return None::create();
+        }
+
+        if (! self::applier()->fetchHistory($transfer->id, self::volumeOf($project, $operation))) {
+            throw ProjectRefused::transferHistoryRefused();
+        }
 
         return None::create();
     }

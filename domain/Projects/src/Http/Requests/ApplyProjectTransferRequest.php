@@ -38,6 +38,10 @@ final class ApplyProjectTransferRequest extends LinkedFolderRequest
                 'sometimes',
                 'boolean',
             ],
+            'history' => [
+                'sometimes',
+                'file',
+            ],
         ];
     }
 
@@ -55,6 +59,16 @@ final class ApplyProjectTransferRequest extends LinkedFolderRequest
     public function isSeparateCopy(): bool
     {
         return $this->boolean('copy');
+    }
+
+    /**
+     * The git bundle of the machine's history, when the owner agreed to send it.
+     *
+     * @return Option<UploadedFile>
+     */
+    public function history(): Option
+    {
+        return Option::fromValue($this->file('history'))->filter(static fn (mixed $file): bool => $file instanceof UploadedFile);
     }
 
     /**

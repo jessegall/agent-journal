@@ -28,6 +28,7 @@ final class SendFirstProjectTransfer extends SendProjectTransfer
         return [
             $this->makeVolume(...),
             $this->cloneRemote(...),
+            $this->fetchHistory(...),
             $this->writeFiles(...),
             $this->compareWithMachine(...),
         ];

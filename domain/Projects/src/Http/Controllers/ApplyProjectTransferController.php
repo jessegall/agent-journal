@@ -33,16 +33,31 @@ final readonly class ApplyProjectTransferController
             throw new NotFoundHttpException();
         }
 
-        $this->applier->stage($transfer, $request->paths(), $request->archive());
-
-        $data = ApplyProjectTransferData::from([
-            'machineListDigest' => $request->digest(),
-            'paths' => $request->paths(),
-            'isSeparateCopy' => $request->isSeparateCopy(),
-        ]);
+        $data = $this->stagedChoiceOf($request, $transfer);
 
         $this->commands->dispatch(new ApplyProjectTransferCommand($project->id, $transfer, $data));
 
         return new Response(self::SENDING, 202, ['Content-Type' => 'text/plain']);
+    }
+
+    /**
+     * Keeps what the machine sent where the agents' Docker reads it, and gives the choice it makes.
+     */
+    private function stagedChoiceOf(ApplyProjectTransferRequest $request, string $transfer): ApplyProjectTransferData
+    {
+        $history = $request->history();
+
+        $this->applier->stage($transfer, $request->paths(), $request->archive());
+
+        foreach ($history as $bundle) {
+            $this->applier->stageHistory($transfer, $bundle);
+        }
+
+        return ApplyProjectTransferData::from([
+            'machineListDigest' => $request->digest(),
+            'paths' => $request->paths(),
+            'isSeparateCopy' => $request->isSeparateCopy(),
+            'includesHistory' => $history->isDefined(),
+        ]);
     }
 }

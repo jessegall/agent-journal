@@ -36,6 +36,8 @@ final class SendProjectTransferTest extends EngineTestCase
 
     private const string APPLY_SCRIPT = 'domain/Projects/resources/file-transfer/transfer.sh';
 
+    private const string HISTORY_FOLDERS_SCRIPT = 'domain/Projects/tests/Support/scripts/history-folders.sh';
+
     public function test_the_chosen_files_arrive_in_a_copy_that_the_project_then_uses(): void
     {
         $this->actor();
@@ -148,6 +150,66 @@ final class SendProjectTransferTest extends EngineTestCase
         $this->assertTrue($isRepository);
     }
 
+    public function test_the_history_script_moves_the_branch_to_the_machines_commits(): void
+    {
+        $root = sys_get_temp_dir().'/history-'.Str::random(8);
+
+        Process::run(['sh', base_path(self::HISTORY_FOLDERS_SCRIPT), $root])->throw();
+
+        $machineHead = Process::path("{$root}/machine")->run(['git', 'rev-parse', 'HEAD'])->throw()->output();
+
+        Process::env(self::historyEnvironment($root))->run(['sh', base_path(self::APPLY_SCRIPT)])->throw();
+
+        $targetHead = Process::path("{$root}/target")->run(['git', 'rev-parse', 'HEAD'])->throw()->output();
+
+        File::deleteDirectory($root);
+
+        $this->assertSame($machineHead, $targetHead);
+    }
+
+    public function test_a_history_that_once_held_a_private_file_is_refused_and_leaves_nothing(): void
+    {
+        $root = sys_get_temp_dir().'/history-'.Str::random(8);
+
+        Process::run(['sh', base_path(self::HISTORY_FOLDERS_SCRIPT), $root, 'private'])->throw();
+
+        $before = Process::path("{$root}/target")->run(['git', 'rev-parse', 'HEAD'])->throw()->output();
+        $result = Process::env(self::historyEnvironment($root))->run(['sh', base_path(self::APPLY_SCRIPT)]);
+        $after = Process::path("{$root}/target")->run(['git', 'rev-parse', 'HEAD'])->throw()->output();
+        $machineRefs = Process::path("{$root}/target")->run(['git', 'for-each-ref', 'refs/remotes/machine'])->throw()->output();
+
+        File::deleteDirectory($root);
+
+        $this->assertFalse($result->successful());
+        $this->assertSame($before, $after);
+        $this->assertSame('', $machineRefs);
+    }
+
+    public function test_the_history_is_fetched_only_after_its_yes(): void
+    {
+        $this->actor();
+        $project = $this->readyProject();
+        $transfer = $this->sendingTransferOf($project, false, true);
+
+        $this->runSend($project, $transfer, [
+            '',
+            '',
+            self::SERVER_LIST,
+            '',
+            '',
+            self::MACHINE_LIST,
+        ]);
+
+        $docker = $this->app->make(DockerService::class);
+
+        $this->assertInstanceOf(SeenDocker::class, $docker);
+
+        $histories = array_filter($docker->startedContainers, static fn (ContainerStart $start): bool => ($start->environment['MODE'] ?? '') === 'history');
+
+        $this->assertSame(ProjectTransferStatus::Completed, $project->fresh()->getTransfer($transfer->id)->status);
+        $this->assertCount(1, $histories);
+    }
+
     public function test_the_apply_script_writes_the_chosen_files_deletes_the_missing_and_refuses_a_path_not_chosen(): void
     {
         $root = sys_get_temp_dir().'/apply-'.Str::random(8);
@@ -190,7 +252,7 @@ final class SendProjectTransferTest extends EngineTestCase
     /**
      * A transfer whose README the owner chose to send, into the project's files or a separate copy, its job not run yet.
      */
-    private function sendingTransferOf(Project $project, bool $isSeparateCopy = false): ProjectTransfer
+    private function sendingTransferOf(Project $project, bool $isSeparateCopy = false, bool $includesHistory = false): ProjectTransfer
     {
         $transfer = $this->previewedTransferOf($project, self::MACHINE_LIST, self::SERVER_LIST);
         $digest = ListedFolder::fromPrinted(self::MACHINE_LIST)->digest;
@@ -198,6 +260,7 @@ final class SendProjectTransferTest extends EngineTestCase
             'machineListDigest' => $digest,
             'paths' => ['README'],
             'isSeparateCopy' => $isSeparateCopy,
+            'includesHistory' => $includesHistory,
         ]);
 
         Bus::fake([SendProjectTransfer::class, SendFirstProjectTransfer::class]);
@@ -231,5 +294,20 @@ final class SendProjectTransferTest extends EngineTestCase
         $job = new SendProjectTransfer($project->id, $transfer->operation_id->get());
 
         $job->handle($this->app->make(CommandBus::class));
+    }
+
+    /**
+     * What the history mode of the transfer script reads: the target repository and the machine's bundle.
+     *
+     * @param  string  $root
+     * @return array<string, string>
+     */
+    private static function historyEnvironment(string $root): array
+    {
+        return [
+            'MODE' => 'history',
+            'TARGET' => "{$root}/target",
+            'BUNDLE' => "{$root}/history.bundle",
+        ];
     }
 }

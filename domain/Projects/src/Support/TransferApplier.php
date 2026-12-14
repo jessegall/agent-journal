@@ -61,6 +61,18 @@ final readonly class TransferApplier
     }
 
     /**
+     * Keeps the git bundle of the machine's history where the agents' Docker reads it.
+     */
+    public function stageHistory(string $transferId, UploadedFile $bundle): void
+    {
+        $folder = $this->stagedFolder();
+
+        $this->files->ensureDirectoryExists($folder);
+
+        $bundle->move($folder, "{$transferId}.bundle");
+    }
+
+    /**
      * Whether the transfer's files were written into the volume: each chosen path from the archive, or deleted when the
      * archive does not hold it.
      */
@@ -110,6 +122,22 @@ final readonly class TransferApplier
             'COMMIT' => $commit->getOrElse(''),
         ], [
             Mount::writable($volume, self::TARGET_FOLDER),
+        ], $this->isApplied(...));
+    }
+
+    /**
+     * Whether the machine's history arrived in the volume: its commits fetched beside the journal's own branches, and the
+     * current branch moved to them when nothing is lost; refused for a history that holds a private file.
+     */
+    public function fetchHistory(string $transferId, string $volume): bool
+    {
+        return $this->containers->run(self::IMAGE, self::DOCKERFILE, [
+            'MODE' => 'history',
+            'TARGET' => self::TARGET_FOLDER,
+            'BUNDLE' => self::STAGED_FOLDER."/{$transferId}.bundle",
+        ], [
+            Mount::writable($volume, self::TARGET_FOLDER),
+            Mount::readOnly($this->stagedFolder(), self::STAGED_FOLDER),
         ], $this->isApplied(...));
     }
 

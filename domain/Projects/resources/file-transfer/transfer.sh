@@ -1,13 +1,14 @@
 #!/bin/sh
-# Moves the files of a transfer. MODE apply writes into TARGET each path in PATHS (one a line) that the archive ARCHIVE
-# holds, and deletes each one it does not hold; an archive with any other entry changes nothing. MODE pack writes the
-# paths of PATHS that SOURCE holds into ARCHIVE. MODE clone makes TARGET a clone of REMOTE at COMMIT, or an empty repository.
+# Moves the files of a transfer, by MODE: apply writes the chosen PATHS from ARCHIVE into TARGET, pack packs them from
+# SOURCE into ARCHIVE, clone makes TARGET a clone of REMOTE at COMMIT, and history fetches the git bundle BUNDLE into
+# TARGET. Each step says above it what it refuses.
 set -eu
 
 main() {
     case "${MODE:-apply}" in
         pack) pack_files ;;
         clone) clone_remote ;;
+        history) fetch_history ;;
         *) apply_files ;;
     esac
 }
@@ -66,14 +67,40 @@ clone_remote() {
         git init -q .
         return 0
     fi
-    git_safely clone -q --no-recurse-submodules -- "$REMOTE" . || exit 1
+    git_over https clone -q --no-recurse-submodules -- "$REMOTE" . || exit 1
     if [ -n "${COMMIT:-}" ]; then
-        git_safely checkout -q "$COMMIT" 2> /dev/null || :
+        git_over https checkout -q "$COMMIT" 2> /dev/null || :
     fi
 }
 
-git_safely() {
-    env HOME=/tmp GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/false GIT_ALLOW_PROTOCOL=https \
+# The machine's commits beside the journal's own branches, and the current branch moved to them when nothing is lost.
+fetch_history() {
+    local head
+    cd "$TARGET"
+    git_over file bundle verify -q "$BUNDLE" > /dev/null 2>&1 || { echo "refused bundle"; exit 1; }
+    git_over file fetch -q "$BUNDLE" '+refs/heads/*:refs/remotes/machine/*' || exit 1
+    refuse_private_history
+    head=$(git_over file bundle list-heads "$BUNDLE" | awk '$2 == "HEAD" {print $1}')
+    [ -n "$head" ] && git_over file merge -q --ff-only "$head" 2> /dev/null || :
+}
+
+# CLAUDE.local.md or the .journal folder anywhere in the machine's history, also deleted later, refuses all of it.
+refuse_private_history() {
+    local reference
+    if git_over file log --remotes=machine --format= --name-only | grep -qE '(^|/)CLAUDE\.local\.md$|^\.journal/'; then
+        git_over file for-each-ref --format='%(refname)' refs/remotes/machine | while IFS= read -r reference; do
+            git_over file update-ref -d "$reference"
+        done
+        echo "refused private"
+        exit 1
+    fi
+}
+
+# Git with no prompt, stored login or hook, reaching only over the protocol named first: https for a remote, file for a bundle.
+git_over() {
+    local protocol=$1
+    shift
+    env HOME=/tmp GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/false GIT_ALLOW_PROTOCOL="$protocol" \
         git -c core.hooksPath=/dev/null -c credential.helper= -c safe.directory='*' "$@"
 }
 

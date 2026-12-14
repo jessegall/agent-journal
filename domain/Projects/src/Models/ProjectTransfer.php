@@ -144,6 +144,7 @@ final class ProjectTransfer extends ChildModel
 
         $this->chosen_paths = $data->paths;
         $this->is_separate_copy = $data->isSeparateCopy;
+        $this->includes_history = $data->includesHistory;
         $this->operation_id = $operation->map(self::idOf(...));
         $this->status = ProjectTransferStatus::Sending;
 

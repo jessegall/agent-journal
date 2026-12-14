@@ -86,6 +86,7 @@ return [
     'refused.backup_submodule' => 'The submodule :path stores its Git data outside the project, so it cannot be backed up. Run git submodule absorbgitdirs and try again.',
     'refused.backup_unsaved' => 'A file could not be saved, so no backup was made. Try again.',
     'refused.transfer_files_differ' => ':path did not arrive as it is on your machine, so the project keeps its files. Send again.',
+    'refused.transfer_history_refused' => 'The history was not sent: it holds a private file such as CLAUDE.local.md, also in an older commit. Send the files without the history.',
     'refused.transfer_list_changed' => 'Your files changed since you looked. Look again before you send.',
     'refused.transfer_nothing_chosen' => 'At least one file stays chosen. To move nothing, close the window.',
     'refused.transfer_not_ready' => 'This transfer cannot send files now. Look at your files again.',

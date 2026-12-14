@@ -46,14 +46,19 @@ print_preview() {
 }
 
 # Sends the chosen files of a transfer the journal previewed: the named paths, or else those chosen on the project page
-# or by default; then waits until they arrived, in the project's files or, with --copy, in a separate copy.
+# or by default, with the history only after --history; then waits until they arrived, in the project's files or, with
+# --copy, in a separate copy.
 send_files() {
-    local transfer=$1 copy=0 origin header preview paths archive list digest answer
+    local transfer=$1 copy=0 history= origin header preview paths archive list digest answer
     shift
-    if [ "${1:-}" = --copy ]; then
-        copy=1
+    while [ "$#" -gt 0 ]; do
+        case "$1" in
+            --copy) copy=1 ;;
+            --history) history=$(bundle_history) || fail 'The history holds a private file such as CLAUDE.local.md. Send without --history.' ;;
+            *) break ;;
+        esac
         shift
-    fi
+    done
     origin=$(cat "$JOURNAL_SERVER_FOLDER/origin")
     header=$(key_header)
     preview=$(curl -fsS -H "@$header" "$origin/projects/transfers/$transfer") || fail 'The journal could not be reached.'
@@ -64,8 +69,8 @@ send_files() {
     list=$(env FOLDER="$JOURNAL_PROJECT_ROOT" sh "$JOURNAL_BUNDLE/host/file-list.sh") || fail 'The files of this folder could not be listed.'
     digest=$(printf '%s' "$list" | sha256_of)
     pack_files "$paths" "$archive"
-    answer=$(post_files "$origin" "$header" "$transfer" "$digest" "$paths" "$archive" "$copy") || fail 'The journal did not take the files. Look again and send.'
-    rm -f "$paths" "$archive"
+    answer=$(post_files "$origin" "$header" "$transfer" "$digest" "$paths" "$archive" "$copy" "$history") || fail 'The journal did not take the files. Look again and send.'
+    rm -f "$paths" "$archive" "$history"
     wait_until_sent "$origin" "$header" "$transfer"
 }
 
@@ -102,12 +107,29 @@ pack_files() {
 }
 
 post_files() {
-    local origin=$1 header=$2 transfer=$3 digest=$4 paths=$5 archive=$6 copy=$7
-    if [ -f "$archive" ]; then
-        curl -fsS -H "@$header" -F "digest=$digest" -F "copy=$copy" -F "paths=<$paths" -F "files=@$archive" "$origin/projects/transfers/$transfer/files"
-    else
-        curl -fsS -H "@$header" -F "digest=$digest" -F "copy=$copy" -F "paths=<$paths" "$origin/projects/transfers/$transfer/files"
+    local origin=$1 header=$2 transfer=$3 digest=$4 paths=$5 archive=$6 copy=$7 history=$8
+    set -- -fsS -H "@$header" -F "digest=$digest" -F "copy=$copy" -F "paths=<$paths"
+    [ -f "$archive" ] && set -- "$@" -F "files=@$archive"
+    [ -n "$history" ] && set -- "$@" -F "history=@$history"
+    curl "$@" "$origin/projects/transfers/$transfer/files"
+}
+
+# A git bundle of the folder's whole history after showing its branches, commits, size and digest; refused when any
+# commit holds CLAUDE.local.md or the .journal folder, also one deleted later.
+bundle_history() {
+    local bundle
+    if git -C "$JOURNAL_PROJECT_ROOT" log --all --format= --name-only | grep -qE '(^|/)CLAUDE\.local\.md$|^\.journal/'; then
+        return 1
     fi
+    bundle=$(mktemp)
+    git -C "$JOURNAL_PROJECT_ROOT" bundle create -q "$bundle" --all > /dev/null 2>&1 || return 1
+    {
+        printf 'History to send:\n'
+        git -C "$JOURNAL_PROJECT_ROOT" bundle list-heads "$bundle"
+        printf '%s commits, %s bytes, digest %s\n' "$(git -C "$JOURNAL_PROJECT_ROOT" rev-list --count --all)" \
+            "$(wc -c < "$bundle" | tr -d ' ')" "$(sha256_of < "$bundle")"
+    } >&2
+    printf '%s' "$bundle"
 }
 
 # Asks until the journal uses the sent files, for ten minutes at most.
@@ -224,7 +246,7 @@ main() {
             get_files "$@"
             ;;
         send)
-            [ "$#" -ge 2 ] || fail 'Usage: journal tools send TRANSFER [--copy] [PATH...].'
+            [ "$#" -ge 2 ] || fail 'Usage: journal tools send TRANSFER [--copy] [--history] [PATH...].'
             shift
             send_files "$@"
             ;;

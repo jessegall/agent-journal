@@ -358,4 +358,12 @@ final class ProjectRefused extends DomainRefusal
     {
         return new self('project.transfer_remote_unreachable', __('projects.refused.transfer_remote_unreachable'));
     }
+
+    /**
+     * The refusal of a history that holds a private file, such as CLAUDE.local.md, or that is not a whole bundle.
+     */
+    public static function transferHistoryRefused(): self
+    {
+        return new self('project.transfer_history_refused', __('projects.refused.transfer_history_refused'));
+    }
 }
