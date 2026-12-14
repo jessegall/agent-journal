@@ -78,7 +78,7 @@ final readonly class AgentFilesDeletionReader
         $lines = [];
 
         foreach ($folder as $found) {
-            $lines = array_map(ReaderLineData::ofFolderEntry(...), $found->snapshot->entries);
+            $lines = array_values(ReaderLineData::collect($found->snapshot->entries));
         }
 
         if ($lines === []) {

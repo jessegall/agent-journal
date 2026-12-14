@@ -21,8 +21,9 @@ final class ProfileActionsData extends RecordActionsData
     public static function fromProfile(Profile $profile): self
     {
         $edit = ProfileForm::forEdit($profile);
+        $preview = InstructionPreviewData::openAction()->onPage(route('profiles.show', $profile->id));
 
-        return self::of([InstructionPreviewData::openAction()])
+        return self::of([$preview])
             ->withPrimaryForm(__('profiles.form.edit_label'), $edit)
             ->withDelete(DeleteProfileCommand::class, $profile->id, __('profiles.actions.delete_question'), __('profiles.actions.deleted'));
     }

@@ -59,15 +59,28 @@ final class ProjectActionsData extends RecordActionsData
             ->withForm(__('projects.actions.connect'), self::connectFormOf($project))
             ->withForm(__('projects.actions.link'), $link);
 
-        $actions = self::withFilesWorkOf($project, self::withStorageActionsOf($project, $actions));
+        $withStorages = self::withStorageActionsOf($project, $actions);
 
-        if ($project->isLinked()) {
-            $actions = $actions
-                ->withAction(SendFilesDialog::openActionOf(TransferDirection::Send->value))
-                ->withAction(GetFilesDialog::openActionOf(TransferDirection::Get->value));
+        return self::withPageDialogsOf($project, self::withFilesWorkOf($project, $withStorages));
+    }
+
+    /**
+     * The actions with those that open a dialog of the project's page: sending and getting files while a folder of the
+     * user's machine is linked, and the delete.
+     */
+    private static function withPageDialogsOf(Project $project, self $actions): self
+    {
+        $page = route('projects.show', $project->id);
+        $delete = ProjectDeleteDialog::openActionOf($project->id)->onPage($page);
+
+        if (! $project->isLinked()) {
+            return $actions->withDeleteAction($delete);
         }
 
-        return $actions->withDeleteAction(ProjectDeleteDialog::openActionOf($project->id));
+        $send = SendFilesDialog::openActionOf(TransferDirection::Send->value)->onPage($page);
+        $get = GetFilesDialog::openActionOf(TransferDirection::Get->value)->onPage($page);
+
+        return $actions->withAction($send)->withAction($get)->withDeleteAction($delete);
     }
 
     /**

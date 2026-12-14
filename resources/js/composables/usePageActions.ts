@@ -1,5 +1,5 @@
 import { router } from "@inertiajs/vue3";
-import { inject, provide, shallowRef, type InjectionKey } from "vue";
+import { inject, nextTick, onBeforeUnmount, onMounted, provide, shallowRef, type InjectionKey } from "vue";
 import type { CreationFormData, PageActionData } from "@/generated/types/core";
 import type { MenuPageActions } from "@shared/menuActions";
 
@@ -7,6 +7,12 @@ import type { MenuPageActions } from "@shared/menuActions";
 export type ActionScope = {
     forms: () => CreationFormData[];
     openOther: (action: PageActionData) => void;
+};
+
+/** The dialogs the open page declares, for whatever stands outside the page, such as the shell's menu. */
+export type PageDialogs = {
+    declares: (action: PageActionData) => boolean;
+    open: (action: PageActionData) => void;
 };
 
 /** An action chosen in a scope, with the form it opens captured when it was chosen; none for an action without one. */
@@ -47,6 +53,9 @@ export function usePageActions() {
 
     /** The form open in the host, with the action that opened it; none while none is open. */
     const opened = shallowRef<ChosenAction | null>(null);
+
+    /** The dialogs of the open page; none while it offers none. */
+    const pageDialogs = shallowRef<PageDialogs | null>(null);
 
     function run(chosen: ChosenAction): void {
         if (chosen.form !== null) {
@@ -92,7 +101,23 @@ export function usePageActions() {
         opened.value = null;
     }
 
-    return { pending, opened, chooseWithForms, confirm, cancel, closeForm };
+    function openDeclared(action: PageActionData): boolean {
+        if (!pageDialogs.value?.declares(action)) return false;
+
+        pageDialogs.value.open(action);
+
+        return true;
+    }
+
+    /** Opens a dialog of the open page, or goes first to the page the action names when that page declares it. */
+    function openPageDialog(action: PageActionData): void {
+        if (openDeclared(action)) return;
+        if (action.href === null) throw new DialogOpenerMissing(action.dialog);
+
+        router.visit(action.href, { onSuccess: () => void nextTick(() => openDeclared(action)) });
+    }
+
+    return { pending, opened, pageDialogs, chooseWithForms, confirm, cancel, closeForm, openPageDialog };
 }
 
 export type PageActions = ReturnType<typeof usePageActions>;
@@ -124,6 +149,19 @@ export function provideActionScope(scope: {
     });
 }
 
+/** Offers the dialogs a page declares to what stands outside the page, as long as the page is there. */
+export function offerPageDialogs(dialogs: PageDialogs): void {
+    const actions = inject(pageActionsKey, null);
+
+    onMounted(() => {
+        if (actions !== null) actions.pageDialogs.value = dialogs;
+    });
+
+    onBeforeUnmount(() => {
+        if (actions?.pageDialogs.value === dialogs) actions.pageDialogs.value = null;
+    });
+}
+
 /** The address of an action that is a plain link; none for one that posts, asks or opens a dialog. */
 export function linkOf(action: PageActionData): string | undefined {
     const isLink = action.method === "get" && action.confirm === null && action.dialog === null;
@@ -141,15 +179,14 @@ export function useHostedActions(): { linkOf: typeof linkOf; choose: (action: Pa
     return { linkOf, choose: (action) => actions.chooseWithForms(action, scope) };
 }
 
-/** The actions of the page, chosen with the forms a menu sent; a dialog none of them answers goes to the scope around. */
+/** The actions of the page, chosen with the forms a menu sent; a dialog none of them answers is one the page declares. */
 export function useHostedPageActions(): MenuPageActions {
     const actions = inject(pageActionsKey, null);
-    const scope = inject(actionScopeKey, NO_SCOPE);
 
     if (actions === null) throw new PageActionHostMissing();
 
     return {
         choose: (action, forms) =>
-            actions.chooseWithForms(action, { forms: () => [...forms], openOther: scope.openOther }),
+            actions.chooseWithForms(action, { forms: () => [...forms], openOther: actions.openPageDialog }),
     };
 }

@@ -127,6 +127,14 @@ final class PageActionData extends JournalData
     }
 
     /**
+     * The same action with the address of the page that declares its dialog, for a menu that opens it from another page.
+     */
+    public function onPage(string $href): self
+    {
+        return clone ($this, ['href' => $href]);
+    }
+
+    /**
      * An action that opens a creation dialog by its name, which an agent may draft from a sentence.
      */
     public static function draft(string $label, string $dialog): self

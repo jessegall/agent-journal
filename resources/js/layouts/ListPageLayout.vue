@@ -15,7 +15,7 @@ import type {
     ListResultsData,
     PageActionData,
 } from "@/generated/types/core";
-import { provideActionScope } from "@/composables/usePageActions";
+import { offerPageDialogs, provideActionScope } from "@/composables/usePageActions";
 import { useMenuTarget } from "@shared/useContextMenu";
 import { pageComponent, UndeclaredDialog } from "./pageComponents";
 
@@ -99,11 +99,16 @@ watch(
 // ----------[ Lifecycle ]----------
 
 provideActionScope({ forms: () => props.frame.forms, openOther: openDialog });
+offerPageDialogs({ declares: declaresDialog, open: openDialog });
 
 // ----------[ Methods ]----------
 
 function openDialog(action: PageActionData): void {
     shownDialog.value = dialogNamed(action.dialog);
+}
+
+function declaresDialog(action: PageActionData): boolean {
+    return props.frame.dialogs.some((dialog) => dialog.name === action.dialog);
 }
 
 function closeDialog(): void {

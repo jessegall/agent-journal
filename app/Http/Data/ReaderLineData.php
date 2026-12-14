@@ -26,7 +26,7 @@ final class ReaderLineData extends JournalData
     /**
      * A file or folder with its size.
      */
-    public static function ofFolderEntry(FolderEntry $entry): self
+    public static function fromFolderEntry(FolderEntry $entry): self
     {
         return self::from(['text' => $entry->name, 'note' => Number::fileSize($entry->bytes)]);
     }
