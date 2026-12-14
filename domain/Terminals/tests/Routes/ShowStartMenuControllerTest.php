@@ -42,6 +42,30 @@ final class ShowStartMenuControllerTest extends EngineTestCase
         $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
     }
 
+    public function test_a_program_that_is_gone_is_explained_also_when_the_screen_is_read_again(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $screen = $this->withToken($key)->getJson('/terminal/menus/v1/start?program=nothing')->assertOk();
+        $again = $this->withToken($key)->getJson($screen->json('refreshAddress'))->assertOk();
+
+        $this->assertSame('notice', $screen->json('sections.1.type'));
+        $this->assertSame($screen->json('sections.1'), $again->json('sections.1'));
+        $this->assertSame('claude', $again->json('values.program'));
+    }
+
+    public function test_a_refused_registration_shows_on_the_screen_until_something_is_chosen(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $screen = $this->withToken($key)->getJson('/terminal/menus/v1/start?program=codex&notice=not-registered')->assertOk();
+        $again = $this->withToken($key)->getJson($screen->json('refreshAddress'))->assertOk();
+
+        $this->assertSame('codex', $screen->json('values.program'));
+        $this->assertSame(__('terminals.menus.start.not_registered.title'), $again->json('sections.1.notice.title'));
+        $this->assertArrayNotHasKey('notice', $again->json('values'));
+    }
+
     public function test_a_request_without_a_folder_key_is_refused(): void
     {
         $this->linkedFolderKey($this->actor());

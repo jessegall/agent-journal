@@ -85,7 +85,6 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         $this->assertSame("{$commit}\n", File::get("{$client}/current"));
         $this->assertFileEquals(base_path('resources/terminal/launcher.sh'), "{$client}/{$commit}/launcher.sh");
-        $this->assertSame("[]\n", File::get("{$client}/{$commit}/drivers.json"));
         $this->assertSame("file://{$home}/repository\n", File::get("{$client}/{$commit}/repository"));
 
         $report = File::json("{$home}/report.json");
@@ -248,7 +247,6 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         File::copy(base_path('scripts/lib/release.sh'), "{$source}/scripts/lib/release.sh");
         File::copy(base_path('resources/terminal/launcher.sh'), "{$source}/resources/terminal/launcher.sh");
         File::put("{$source}/installer/client-files.txt", "launcher.sh\tresources/terminal/launcher.sh\n");
-        File::put("{$source}/installer/client-drivers.json", "[]\n");
 
         Process::path($source)->run(['git', 'init', '--quiet'])->throw();
         Process::path($source)->run(['git', 'add', '.'])->throw();

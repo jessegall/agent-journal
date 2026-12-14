@@ -29,7 +29,6 @@ use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalCha
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 use Domain\Terminals\Events\TerminalChatCreated;
 use Domain\Terminals\Files\ClientFilesFile;
-use Domain\Terminals\Files\ClientProgramsFile;
 use Domain\Terminals\Http\Additions\ContinuationReaderAddition;
 use Domain\Terminals\Jobs\EndQuietTerminalRun;
 use Domain\Terminals\Listeners\DisconnectChatOfEndedRun;
@@ -165,7 +164,6 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, ChildScreen
     {
         return [
             ClientFilesFile::class,
-            ClientProgramsFile::class,
         ];
     }
 

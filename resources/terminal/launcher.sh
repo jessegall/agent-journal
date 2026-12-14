@@ -6,21 +6,21 @@ set -u
 
 . "$JOURNAL_BUNDLE/lib/menu.sh"
 . "$JOURNAL_BUNDLE/lib/connection-check.sh"
-. "$JOURNAL_BUNDLE/lib/project-tools-menu.sh"
 . "$JOURNAL_BUNDLE/lib/screen-requests.sh"
 . "$JOURNAL_BUNDLE/lib/switch-key.sh"
 
-# The addresses of the start screen and of the folder's conversations.
+# The addresses of the start screen, the folder's conversations and its files.
 START_SCREEN=/terminal/menus/v1/start
 CHATS_SCREEN=/terminal/menus/v1/chats
+FILES_SCREEN=/terminal/menus/v1/project-files
 
 main() {
-    local origin key program token reply session config name model effort fixed_model fixed_effort values start chosen
-    local requested account
+    local origin key program token session fixed_model fixed_effort values start chosen address reply
     origin=$(cat "$JOURNAL_SERVER_FOLDER/origin")
     if [ "${1:-}" = tools ]; then
         shift
-        project_tools_menu "$origin" "$@"
+        [ "$#" -eq 0 ] || exec sh "$JOURNAL_BUNDLE/project-tools.sh" "$@"
+        open_project_files "$origin" "$(cat "$JOURNAL_SERVER_FOLDER/key")"
         exit $?
     fi
     if [ "${1:-}" = settings ]; then
@@ -35,42 +35,35 @@ main() {
     key=$(cat "$JOURNAL_SERVER_FOLDER/key")
     tell_old_link
     wait_for_journal "$origin"
-    chosen=$(show_start_screen "$origin" "$key") || exit $?
-    refuse_shared_connection
-    offer_old_logins_removal
-    session=$(start_value "$chosen" session)
-    if [ -n "$session" ]; then
-        go_on_with_chat "$origin" "$chosen" "$session" "$@"
-    fi
-    requested=${1:-$(start_value "$chosen" program)}
-    program=$(choose_program "$origin" "$requested") || exit $?
-    [ "$#" -eq 0 ] || shift
-    if [ "$program" = tools ]; then
-        project_tools_menu "$origin"
-        exit $?
-    fi
-
-    . "$JOURNAL_BUNDLE/lib/programs/$program.sh"
-
-    name="$(basename "$PWD") $(date '+%d %b %H:%M')"
+    program=
+    case "${1:-}" in
+        '' | -*) ;;
+        *) program=$1 && shift ;;
+    esac
     fixed_model=$(option_value --model "$@")
     fixed_effort=$(option_value --effort "$@")
-    [ -n "$fixed_model" ] || fixed_model=$(start_value "$chosen" model)
-    [ -n "$fixed_effort" ] || fixed_effort=$(start_value "$chosen" effort)
-    values=$(choose_chat "$origin" "$program" "$name" "$fixed_model" "$fixed_effort" "$@") || exit $?
-    name=$(menu_value "$values" name) || exit 1
-    model=$(menu_value "$values" model) || exit 1
-    effort=$(menu_value "$values" effort) || exit 1
-
-    token=$(make_secret)
+    address=$(start_address "$program" "$fixed_model" "$fixed_effort" '')
+    if menu_has_terminal; then
+        chosen=$(show_start_screen "$origin" "$key" "$address") || exit $?
+    else
+        chosen=$(read_start_values "$origin" "$key" "$address" "$program") || exit $?
+    fi
+    refuse_shared_connection
+    offer_old_logins_removal
     start=$(make_secret | cut -c1-24)
-    account=$(start_value "$chosen" account)
-    reply=$(register_chat "$origin" "$key" "$program" "$token" "$name" "$model" "$effort" "$start" "$account" "$chosen") ||
-        stop_unregistered
-    session=$(printf '%s' "$reply" | jq -er '.session | select(type == "string" and test("^[0-9a-z]+$"))') ||
-        stop_unregistered
-    config=$(write_chat_config "$origin" "$session") || stop_unconfigured
-    run_program "$program" "$config" "$token" "$model" "$effort" "$@"
+    while :; do
+        session=$(start_value "$chosen" session)
+        if [ -n "$session" ]; then
+            start_program "$origin" "$chosen" "$(start_value "$chosen" token)" "$@"
+        fi
+        values=$(chat_values "$chosen" "$fixed_model" "$fixed_effort") || exit 1
+        token=$(make_secret)
+        reply=$(register_chat "$origin" "$key" "$token" "$start" "$values") && break
+        menu_has_terminal || stop_unregistered
+        chosen=$(show_start_screen "$origin" "$key" "$(start_address_again "$values")") || exit $?
+    done
+    values=$(printf '%s\n' "$values" "$reply" | jq -sc '.[0] + .[1]') || stop_unregistered
+    start_program "$origin" "$values" "$token" "$@"
 }
 
 # A folder linked before the client was installed runs the launcher the journal serves, which holds no repository file;
@@ -104,11 +97,11 @@ wait_for_journal() {
 # opens its list, and Start prints the chosen program, account, model and effort as JSON. Without a user at the terminal
 # nothing is shown or printed.
 show_start_screen() {
-    local origin=$1 key=$2 folder answer chosen refresher continued= status=1
+    local origin=$1 key=$2 address=$3 folder answer chosen refresher continued= status=1
     menu_has_terminal || return 0
     require_safe_origin "$origin"
     folder=$(mktemp -d) || exit 1
-    fetch_screen "$origin" "$key" "$START_SCREEN" "$folder/screen.json" 20 || stop_for_first_screen "$?"
+    fetch_screen "$origin" "$key" "$address" "$folder/screen.json" 20 || stop_for_first_screen "$?"
     cp "$folder/screen.json" "$folder/good.json"
     printf '{"read":0}\n' > "$folder/values.json"
     refresh_screen "$origin" "$key" "$folder" &
@@ -171,14 +164,19 @@ show_tabs() {
         esac
         [ -f "$folder/screen.json" ] || break
         if [ "$(jq -r '.key' "$folder/screen.json")" = start ]; then
-            cp "$folder/screen.json" "$start/good.json"
-            mv "$folder/screen.json" "$start/screen.json"
+            [ -z "$start" ] || replace_start_screen "$folder/screen.json" "$start"
             break
         fi
         answer=$(screen_run "$folder/screen.json" < /dev/tty 2> /dev/tty) || break
         address=$(item_address "$folder/screen.json" "$answer")
     done
     rm -rf -- "$folder"
+}
+
+# The start screen a choice led to takes the place of the one open; journal tools has none open, and just ends.
+replace_start_screen() {
+    cp "$1" "$2/good.json"
+    mv "$1" "$2/screen.json"
 }
 
 # Shows the page's address and opens it in the user's browser once they agree; the folder's key never goes along.
@@ -214,7 +212,7 @@ continue_chat() {
         request_continuation "$origin" "$key" "$chat" "$folder" || continue
         wait_for_owner "$origin" "$key" "$chat" "$folder" || continue
         jq -c --slurpfile run "$folder/run.json" --arg token "$(cat "$folder/token")" \
-            '.values + {session: $run[0].session, token: $token}' "$folder/continue.json"
+            '.values + {session: $run[0].session, programLabel: $run[0].programLabel, token: $token}' "$folder/continue.json"
         break
     done
     rm -rf -- "$folder"
@@ -281,6 +279,25 @@ tell_refusal() {
     [ -n "$message" ] || message='The journal did not let this terminal go on with that conversation.'
     printf '\r\n%s Press Enter to go back.' "$message" > /dev/tty
     read -r _ < /dev/tty
+}
+
+# The start screen's address with what was named on the command line, so it opens with that chosen, and with the notice
+# it shows, such as a chat that could not be registered.
+start_address() {
+    printf '%s\n' "$START_SCREEN" | jq -rR --arg program "$1" --arg model "$2" --arg effort "$3" --arg notice "$4" \
+        -f "$JOURNAL_BUNDLE/screen-address.jq"
+}
+
+# The start screen again with everything chosen before, saying that the journal did not register the chat.
+start_address_again() {
+    printf '%s\n' "$START_SCREEN" | jq -rR --argjson values "$1" --arg notice not-registered -f "$JOURNAL_BUNDLE/screen-address.jq"
+}
+
+# The files of this folder's project, for journal tools.
+open_project_files() {
+    menu_has_terminal || return 1
+    require_safe_origin "$1"
+    show_tabs "$1" "$2" '' "$FILES_SCREEN"
 }
 
 # One value the start screen's choices hold, or nothing.
@@ -386,53 +403,27 @@ journal_answers() {
     curl -q --silent --fail --max-time 10 --output /dev/null "$1/up"
 }
 
-choose_program() {
-    local origin=$1 requested=$2 values name first
-    if [ -n "$requested" ]; then
-        case "$requested" in
-            *[!a-z0-9-]*) ;;
-            *)
-                if jq -e --arg command "$requested" 'any(.[]; .command == $command)' "$JOURNAL_BUNDLE/drivers.json" >/dev/null
-                then
-                    printf '%s\n' "$requested"
-                    return
-                fi
-                ;;
-        esac
-        printf '%s\n' 'journal: choose a program from the journal menu.' >&2
+# What the start screen would start with, for a start without a user at the terminal; a program the journal does not
+# offer starts nothing.
+read_start_values() {
+    local origin=$1 key=$2 address=$3 program=$4 file status=0 values
+    require_safe_origin "$origin"
+    file=$(mktemp) || return 1
+    fetch_screen "$origin" "$key" "$address" "$file" 20 || status=$?
+    values=$(jq -c '.values' "$file" 2> /dev/null) || values=
+    rm -f -- "$file"
+    [ "$status" = 0 ] || stop_for_first_screen "$status"
+    if [ -n "$program" ] && [ "$(start_value "$values" program)" != "$program" ]; then
+        printf 'journal: there is no program called %s. Run journal to choose one.\n' "$program" >&2
         return 2
     fi
-
-    first=$(jq -er '.[0].command' "$JOURNAL_BUNDLE/drivers.json") || return 1
-    if ! menu_has_terminal; then
-        printf '%s\n' "$first"
-        return
-    fi
-
-    name=$(basename "$JOURNAL_PROJECT_ROOT")
-    values=$(show_menu program chat_state "$origin" "$first" "$name" '' '') || return $?
-    menu_value "$values" program
+    printf '%s\n' "$values"
 }
 
-choose_chat() {
-    local origin=$1 program=$2 name=$3 model=$4 effort=$5
-    shift 5
-    if menu_has_terminal && ! has_continue "$@"; then
-        show_menu new-chat chat_state "$origin" "$program" "$name" "$model" "$effort"
-        return $?
-    fi
-
-    chat_state "$origin" "$program" "$name" "$model" "$effort" |
-        jq -er 'to_entries[] | select(.key == "defaultName" or .key == "model" or .key == "effort")
-               | (if .key == "defaultName" then "name" else .key end) + "=" + (.value | tojson)'
-}
-
-has_continue() {
-    local argument
-    for argument do
-        [ "$argument" != --continue ] || return 0
-    done
-    return 1
+# What the chat starts with as JSON: what was chosen, its name, and the options given on the command line, which win.
+chat_values() {
+    printf '%s\n' "$1" | jq -c --arg model "$2" --arg effort "$3" \
+        --arg name "$(basename "$PWD") $(date '+%d %b %H:%M')" -f "$JOURNAL_BUNDLE/chat-values.jq"
 }
 
 option_value() {
@@ -450,16 +441,6 @@ option_value() {
     done
 }
 
-chat_state() {
-    local project folder
-    project=$(basename "$JOURNAL_PROJECT_ROOT")
-    folder="$JOURNAL_SERVER_FOLDER/folder.json"
-    if [ ! -r "$folder" ]; then folder=/dev/null; fi
-    jq -n --arg journal "$1" --arg program "$2" --arg name "$3" --arg model "$4" --arg effort "$5" \
-        --arg path "$JOURNAL_PROJECT_ROOT" --arg project "$project" --slurpfile folders "$folder" \
-        --slurpfile programs "$JOURNAL_BUNDLE/drivers.json" -f "$JOURNAL_BUNDLE/launcher-state.jq"
-}
-
 make_secret() {
     od -An -N32 -tx1 /dev/urandom | tr -d ' \n'
 }
@@ -472,48 +453,42 @@ sha256_of() {
     fi
 }
 
-# The folder key reaches curl on its standard input and the journal keeps only the token's digest.
+# Registers the chat with its values and prints its session and its program's name; the folder key reaches curl on its standard input, and the
+# journal keeps only the token's digest. The same start code gives back the one chat.
 register_chat() {
-    local digest name=$5 model=$6 effort=$7 start=$8 account=${9:-} chosen=${10:-} terminal reply
-    digest=$(printf '%s' "$4" | sha256_of)
+    local origin=$1 key=$2 token=$3 start=$4 values=$5 digest terminal reply
+    digest=$(printf '%s' "$token" | sha256_of)
     terminal="tty-$(make_secret | cut -c1-8)"
     reply=$({
-        printf 'header = "Authorization: Bearer %s"\n' "$2"
-        tab_choices "$chosen"
-    } | curl -q --config - --silent --fail --max-time 20 --data-urlencode "command=$3" --data-urlencode "name=$name" --data-urlencode "terminal=$terminal" \
-        --data-urlencode "token_digest=$digest" --data-urlencode "model=$model" --data-urlencode "effort=$effort" \
-        --data-urlencode "start=$start" --data-urlencode "account=$account" \
-        --header 'Accept: application/json' "$1/terminal/sessions") || return 1
-    printf '%s' "$reply"
-}
-
-# What was chosen on each tab of the start screen, as values for curl's configuration.
-tab_choices() {
-    [ -n "$1" ] || return 0
-    printf '%s\n' "$1" | jq -r 'to_entries[] | select(.key | startswith("tab-"))
-        | "data-urlencode = " + ("\(.key)=\(.value)" | tojson)'
+        printf 'header = "Authorization: Bearer %s"\n' "$key"
+        printf '%s\n' "$values" | jq -r -f "$JOURNAL_BUNDLE/curl-values.jq"
+    } | curl -q --config - --silent --fail --max-time 20 --data-urlencode "terminal=$terminal" \
+        --data-urlencode "token_digest=$digest" --data-urlencode "start=$start" \
+        --header 'Accept: application/json' "$origin/terminal/sessions") || return 1
+    printf '%s' "$reply" | jq -ec 'select(.session | type == "string" and test("^[0-9a-z]+$")) | {session, programLabel}'
 }
 
 stop_unregistered() {
-    if menu_has_terminal; then
-        menu_run "$JOURNAL_BUNDLE/menus/error.json" "$JOURNAL_BUNDLE/menus/registration-error.json" || :
-    fi
-
     printf 'journal: the journal did not register this chat; nothing was started.\n' >&2
     exit 1
 }
 
-# Starts the program of a conversation taken up again, with its agent's model and effort and the new run's token.
-go_on_with_chat() {
-    local origin=$1 chosen=$2 session=$3 program model effort token config
+# Starts the program of a registered chat in its own folder, with its model and effort and its run's token.
+start_program() {
+    local origin=$1 values=$2 token=$3 program config
     shift 3
-    program=$(choose_program "$origin" "$(start_value "$chosen" program)") || exit $?
-    model=$(start_value "$chosen" model)
-    effort=$(start_value "$chosen" effort)
-    token=$(start_value "$chosen" token)
+    program=$(start_value "$values" program)
+    case "$program" in
+        '' | *[!0-9a-z-]*) program=none ;;
+    esac
+    if [ ! -f "$JOURNAL_BUNDLE/lib/programs/$program.sh" ]; then
+        printf 'journal: this version of the journal command cannot start that program; link the folder again to update it.\n' >&2
+        exit 1
+    fi
     . "$JOURNAL_BUNDLE/lib/programs/$program.sh"
-    config=$(write_chat_config "$origin" "$session") || stop_unconfigured
-    run_program "$program" "$config" "$token" "$model" "$effort" "$@"
+    config=$(write_chat_config "$origin" "$(start_value "$values" session)") || stop_unconfigured
+    remember_run "$config" "$token" "$(start_value "$values" programLabel)"
+    run_program "$program" "$config" "$token" "$(start_value "$values" model)" "$(start_value "$values" effort)" "$@"
 }
 
 write_chat_config() (
@@ -577,7 +552,6 @@ run_program() {
     # Ctrl-C belongs to the program; a closed terminal or a stop still ends the chat's run.
     trap ':' INT
     trap 'forget_run "$config"; end_chat_run; exit 129' HUP TERM
-    remember_run "$config" "$program"
     launch_program "$config" "$model" "$effort" "$@"
     status=$?
     forget_run "$config"
@@ -588,12 +562,9 @@ run_program() {
 # The run's token and folder stay in its own chat folder while it runs, so journal settings in another terminal of
 # this user can open its settings.
 remember_run() (
-    local label
     umask 077
-    printf '%s' "$JOURNAL_TOKEN" > "$1/token"
-    label=$(jq -r --arg command "$2" 'first(.[] | select(.command == $command) | .label) // $command' \
-        "$JOURNAL_BUNDLE/drivers.json")
-    jq -n --arg folder "$JOURNAL_PROJECT_ROOT" --argjson pid "$$" --arg program "$label" --arg started "$(date '+%H:%M')" \
+    printf '%s' "$2" > "$1/token"
+    jq -n --arg folder "$JOURNAL_PROJECT_ROOT" --argjson pid "$$" --arg program "$3" --arg started "$(date '+%H:%M')" \
         '{folder: $folder, pid: $pid, program: $program, started: $started}' > "$1/running.json"
 )
 

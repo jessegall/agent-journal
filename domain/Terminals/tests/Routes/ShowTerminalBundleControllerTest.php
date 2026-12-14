@@ -11,6 +11,7 @@ use App\Engine\Testing\StandInServer;
 use Domain\Terminals\Http\Controllers\ShowTerminalBundleController;
 use Domain\Terminals\TerminalBundle;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
+use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
@@ -43,34 +44,9 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
         $this->assertTrue(isset($files['launcher.sh'], $files['journal-hook.sh'], $files['lib/menu.sh']));
         $this->assertTrue(isset($files['codex-hooks.json'], $files['claude-context-usage.jq']));
 
-        $programs = json_decode($files['drivers.json']->getContent(), true, flags: JSON_THROW_ON_ERROR);
-
-        foreach ($this->app->make(AccountProviderRegistry::class)->all() as $index => $provider) {
-            $key = $provider->key();
-
-            $this->assertSame($key, $programs[$index]['command']);
-            $this->assertSame($provider->modelKeys(), $programs[$index]['models']);
-            $this->assertSame($provider->models()[0]->key(), $programs[$index]['defaultModel']);
-            $this->assertSame($provider->efforts()[0]->key(), $programs[$index]['defaultEffort']);
+        foreach ($this->app->make(AccountProviderRegistry::class)->keys() as $key) {
             $this->assertTrue(isset($files["lib/programs/{$key}.sh"], $files["{$key}-context-usage.jq"]));
         }
-    }
-
-    public function test_the_project_tools_offer_sending_and_getting_files(): void
-    {
-        $key = $this->servedFolderKey($this->actor());
-        $digest = $this->app->make(TerminalBundle::class)->digest();
-
-        $response = $this->withToken($key)->get("/terminal/bundle/{$digest}")->assertOk();
-        $files = new PharData($response->baseResponse->getFile()->getPathname());
-        $menu = json_decode($files['menus/tools.json']->getContent(), true, flags: JSON_THROW_ON_ERROR);
-        $tools = array_column($menu['components'][1]['items'], 'value');
-
-        $this->assertSame(['send', 'get'], $tools);
-        $this->assertFalse(isset($files['menus/clone.json'], $files['menus/worktree.json']));
-        $this->assertFalse(isset($files['host/workspace-clone.sh']) || isset($files['host/workspace-worktree.sh']));
-        $this->assertTrue(isset($files['commands/journal-send.md']));
-        $this->assertFalse(isset($files['commands/journal-clone.md']) || isset($files['commands/journal-worktree.md']));
     }
 
     public function test_an_old_digest_is_not_found(): void
@@ -86,46 +62,9 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
     {
         $home = sys_get_temp_dir().'/terminal-'.Str::random(8);
         $project = "{$home}/project";
-        $bundle = $this->app->make(TerminalBundle::class);
-        $router = base_path('tests/Fixtures/Terminals/terminal-journal.php');
-
-        $journal = StandInServer::start($router, [
-            'BUNDLE_FILE' => $bundle->archivePath(),
-            'REPORT_FILE' => "{$home}/report.json",
-        ]);
-
         $server = "{$project}/.journal/stand-in";
 
-        File::ensureDirectoryExists($server);
-
-        File::put("{$server}/origin", $journal->address()."\n");
-        File::put("{$server}/key", str_repeat('b', 64)."\n");
-
-        File::copy(base_path('resources/host-scripts/journal-stub.sh'), "{$project}/.journal/journal");
-        File::ensureDirectoryExists("{$home}/bin");
-        File::put("{$home}/bin/claude", "#!/bin/sh\nprintf '%s\\n' \"\$@\" \"config=\$CLAUDE_CONFIG_DIR\" \"folder=\$PWD\" \"token=\$JOURNAL_TOKEN\" > \"\$HOME/claude-ran\"\n");
-
-        chmod("{$home}/bin/claude", 0755);
-
-        $path = "{$home}/bin:".getenv('PATH');
-
-        $environment = [
-            'HOME' => $home,
-            'PATH' => $path,
-            'XDG_STATE_HOME' => "{$home}/state",
-            'XDG_DATA_HOME' => "{$home}/data",
-        ];
-
-        $installer = '. installer/lib/client.sh && install_client "$1" "$2" "$3" "$4"';
-
-        Process::path(base_path())
-            ->env($environment)
-            ->run(['sh', '-c', $installer, 'install-client', base_path(), self::SAMPLE_COMMIT, 'file:///nowhere', 'version-6'])
-            ->throw();
-
-        $result = Process::path($project)->env($environment)->run(['sh', '.journal/journal']);
-
-        $journal->stop();
+        $result = $this->runInstalledJournal($home, []);
 
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertDirectoryDoesNotExist("{$server}/bundles");
@@ -144,7 +83,7 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
             $report['fields']['effort'],
         ]);
 
-        $ran = explode("\n", trim(File::get("{$home}/claude-ran")));
+        $ran = explode("\n", trim(File::get("{$home}/program-ran")));
 
         $this->assertContains('sonnet', $ran);
         $this->assertContains("config={$home}/state/journal/stand-in/01kterminalchat", $ran);
@@ -154,6 +93,32 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
         $token = Str::of(implode("\n", $ran))->match('/^token=(.+)$/m')->toString();
 
         $this->assertSame($report['fields']['token_digest'], hash('sha256', $token));
+    }
+
+    public function test_a_program_and_options_on_the_command_line_start_without_a_screen(): void
+    {
+        $home = sys_get_temp_dir().'/terminal-'.Str::random(8);
+
+        $result = $this->runInstalledJournal($home, ['codex', '--model', 'gpt-6.1-terra']);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+
+        $fields = File::json("{$home}/report.json")['fields'];
+
+        $this->assertSame('codex', $fields['command']);
+        $this->assertSame('gpt-6.1-terra', $fields['model']);
+        $this->assertFileExists("{$home}/program-ran");
+    }
+
+    public function test_an_unknown_program_starts_nothing(): void
+    {
+        $home = sys_get_temp_dir().'/terminal-'.Str::random(8);
+
+        $result = $this->runInstalledJournal($home, ['nothing']);
+
+        $this->assertFalse($result->successful());
+        $this->assertStringContainsString('nothing', $result->errorOutput());
+        $this->assertFileDoesNotExist("{$home}/report.json");
     }
 
     public function test_typing_journal_in_a_program_never_reaches_the_journal_or_the_model(): void
@@ -213,5 +178,64 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
         $this->assertSame(1, $result->exitCode());
         $this->assertStringContainsString(self::SAMPLE_UNANSWERED_ORIGIN, $result->errorOutput());
         $this->assertFileDoesNotExist("{$home}/claude-ran");
+    }
+
+    /**
+     * Installs the client in the home and runs the journal command in a folder linked to a stand-in journal, with the
+     * arguments and without a terminal.
+     *
+     * @param  string  $home
+     * @param  list<string>  $arguments
+     * @return ProcessResult
+     */
+    private function runInstalledJournal(string $home, array $arguments): ProcessResult
+    {
+        $project = "{$home}/project";
+        $bundle = $this->app->make(TerminalBundle::class);
+        $router = base_path('tests/Fixtures/Terminals/terminal-journal.php');
+
+        $journal = StandInServer::start($router, [
+            'BUNDLE_FILE' => $bundle->archivePath(),
+            'REPORT_FILE' => "{$home}/report.json",
+        ]);
+
+        $server = "{$project}/.journal/stand-in";
+
+        File::ensureDirectoryExists($server);
+
+        File::put("{$server}/origin", $journal->address()."\n");
+        File::put("{$server}/key", str_repeat('b', 64)."\n");
+
+        File::copy(base_path('resources/host-scripts/journal-stub.sh'), "{$project}/.journal/journal");
+        File::ensureDirectoryExists("{$home}/bin");
+        $program = "#!/bin/sh\nprintf '%s\\n' \"\$@\" \"config=\$CLAUDE_CONFIG_DIR\" \"folder=\$PWD\" \"token=\$JOURNAL_TOKEN\" > \"\$HOME/program-ran\"\n";
+
+        foreach (['claude', 'codex'] as $command) {
+            File::put("{$home}/bin/{$command}", $program);
+
+            chmod("{$home}/bin/{$command}", 0755);
+        }
+
+        $path = "{$home}/bin:".getenv('PATH');
+
+        $environment = [
+            'HOME' => $home,
+            'PATH' => $path,
+            'XDG_STATE_HOME' => "{$home}/state",
+            'XDG_DATA_HOME' => "{$home}/data",
+        ];
+
+        $installer = '. installer/lib/client.sh && install_client "$1" "$2" "$3" "$4"';
+
+        Process::path(base_path())
+            ->env($environment)
+            ->run(['sh', '-c', $installer, 'install-client', base_path(), self::SAMPLE_COMMIT, 'file:///nowhere', 'version-6'])
+            ->throw();
+
+        $result = Process::path($project)->env($environment)->run(['sh', '.journal/journal', ...$arguments]);
+
+        $journal->stop();
+
+        return $result;
     }
 }

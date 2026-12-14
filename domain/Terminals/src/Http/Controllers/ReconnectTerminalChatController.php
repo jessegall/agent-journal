@@ -11,6 +11,7 @@ use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
 use Domain\Terminals\Http\Requests\ReconnectTerminalChatRequest;
+use Domain\Terminals\Menus\TerminalChatsMenuReader;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Http\JsonResponse;
 
@@ -25,6 +26,7 @@ final readonly class ReconnectTerminalChatController
         private CommandBus $commands,
         private ActorsApi $actors,
         private AgentsApi $agents,
+        private TerminalChatsMenuReader $chats,
     ) {}
 
     /**
@@ -41,7 +43,10 @@ final readonly class ReconnectTerminalChatController
 
         $run = $this->reconnect($request, $chat);
 
-        return new JsonResponse(['session' => strtolower($run->id)]);
+        return new JsonResponse([
+            'session' => strtolower($run->id),
+            'programLabel' => $this->chats->programLabelOf($chat),
+        ]);
     }
 
     /**

@@ -6,7 +6,6 @@ namespace Domain\Terminals;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use Domain\Terminals\Dtos\TerminalProgram;
 use Domain\Terminals\Exceptions\TerminalBundleUnreadable;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
@@ -28,12 +27,6 @@ final readonly class TerminalBundle
         'bin/journal-segment' => 'app/Drivers/resources/journal-segment.sh',
         'host/file-list.sh' => 'domain/Projects/resources/file-list/list.sh',
     ];
-
-    private const string PROGRAMS_NAME = 'drivers.json';
-
-    private const string RELEASE_LIST_PATH = 'installer/client-files.txt';
-
-    private const string RELEASE_PROGRAMS_PATH = 'installer/client-drivers.json';
 
     public function __construct(private Filesystem $files, private AccountProviderRegistry $providers) {}
 
@@ -68,21 +61,16 @@ final readonly class TerminalBundle
     }
 
     /**
-     * The files a machine installs from a release of the journal's repository, by their path in the repository: the list
-     * of every file of the bundle with its place in the repository, and the list of programs.
-     *
-     * @return array<string, string>
+     * The list a machine installs the files by from a release of the journal's repository: every file of the bundle with
+     * its place in the repository.
      */
-    public function releaseFiles(): array
+    public function releaseList(): string
     {
         $sources = $this->sources();
         $names = array_keys($sources);
         $lines = array_map(self::releaseLineOf(...), $names, $sources);
 
-        return [
-            self::RELEASE_LIST_PATH => implode("\n", $lines)."\n",
-            self::RELEASE_PROGRAMS_PATH => $this->programs()."\n",
-        ];
+        return implode("\n", $lines)."\n";
     }
 
     /**
@@ -94,15 +82,13 @@ final readonly class TerminalBundle
     {
         $contents = array_map($this->files->get(...), $this->sources());
 
-        $contents[self::PROGRAMS_NAME] = $this->programs();
-
         ksort($contents);
 
         return $contents;
     }
 
     /**
-     * Every file of the bundle but the list of programs: its path in the bundle and its path on disk.
+     * Every file of the bundle: its path in the bundle and its path on disk.
      *
      * @return array<string, string>
      */
@@ -159,16 +145,6 @@ final readonly class TerminalBundle
         }
 
         return $paths;
-    }
-
-    /**
-     * The list of terminal programs the launcher offers, as JSON.
-     */
-    private function programs(): string
-    {
-        $programs = TerminalProgram::collect($this->providers->all());
-
-        return json_encode($programs, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
     }
 
     /**

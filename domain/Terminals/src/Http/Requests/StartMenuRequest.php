@@ -16,6 +16,11 @@ final class StartMenuRequest extends TerminalRequest
     use ParsesOptionalInput;
 
     /**
+     * The notice a terminal asks for after the journal did not register its chat.
+     */
+    public const string NOT_REGISTERED = 'not-registered';
+
+    /**
      * What the request names, each empty when it names none.
      */
     public function selection(): StartSelection
@@ -27,5 +32,13 @@ final class StartMenuRequest extends TerminalRequest
             'effort' => $this->optionalString('effort')->getOrElse(''),
             'tabChoices' => StartSelection::tabChoicesIn($this->all()),
         ]);
+    }
+
+    /**
+     * Whether the terminal opens the screen again because the journal did not register its chat.
+     */
+    public function isUnregistered(): bool
+    {
+        return $this->optionalString('notice')->getOrElse('') === self::NOT_REGISTERED;
     }
 }

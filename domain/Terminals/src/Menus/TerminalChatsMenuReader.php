@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use Domain\Projects\Models\Project;
@@ -15,7 +16,7 @@ use Illuminate\Support\Carbon;
  */
 final readonly class TerminalChatsMenuReader
 {
-    public function __construct(private SettingsMenuReader $settings) {}
+    public function __construct(private SettingsMenuReader $settings, private AccountProviderRegistry $providers) {}
 
     /**
      * The screen of the owner's conversations in the project, newest first.
@@ -46,6 +47,17 @@ final readonly class TerminalChatsMenuReader
         $agent = $this->settings->agentOfChat($chat);
 
         return SettingsMenuReader::selectionOf($agent)->values();
+    }
+
+    /**
+     * The name of the program the conversation's agent runs on.
+     */
+    public function programLabelOf(TerminalChat $chat): string
+    {
+        $agent = $this->settings->agentOfChat($chat);
+        $program = SettingsMenuReader::selectionOf($agent)->program;
+
+        return $this->providers->of($program)->label();
     }
 
     /**

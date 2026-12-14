@@ -23,6 +23,10 @@ final readonly class ShowStartMenuController
         $project = $request->project();
         $selection = $request->selection();
 
+        if ($request->isUnregistered()) {
+            return $this->reader->unregisteredMenuOf($project, $selection)->toMenuResponse();
+        }
+
         return $this->reader->startMenuOf($project, $selection)->toMenuResponse();
     }
 }

@@ -35,5 +35,4 @@ copy_client_files() {
         [ -n "$target" ] || continue
         mkdir -p "$client/$(dirname "$target")" && cp "$release/$source" "$client/$target" || return 1
     done < "$release/installer/client-files.txt"
-    cp "$release/installer/client-drivers.json" "$client/drivers.json"
 }

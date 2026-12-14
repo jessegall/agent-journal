@@ -38,7 +38,7 @@ final class StartMenu extends TerminalMenu
     #[Override]
     protected function refreshAddress(): Option
     {
-        $query = http_build_query($this->settings->values);
+        $query = http_build_query($this->settings->refreshValues);
 
         return new Some(self::ADDRESS.'?'.$query);
     }

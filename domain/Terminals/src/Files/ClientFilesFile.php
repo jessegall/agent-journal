@@ -24,6 +24,6 @@ final readonly class ClientFilesFile implements PregeneratedFile
     #[Override]
     public function contents(): string
     {
-        return $this->bundle->releaseFiles()[$this->path()];
+        return $this->bundle->releaseList();
     }
 }

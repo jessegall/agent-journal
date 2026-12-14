@@ -1,32 +1,8 @@
 #!/bin/sh
-# Sourced by the launcher and the installer. Menus draw to the controlling terminal and return chosen JSON values on stdout.
-
-# Shows a menu of the bundle with the state the given command prints, and prints the values chosen.
-show_menu() (
-    local menu=$1 state
-    shift
-    state=$(mktemp "${TMPDIR:-/tmp}/journal-menu-state.XXXXXXXX") || return 1
-    trap 'rm -f -- "$state"' 0
-    "$@" > "$state" || return 1
-    menu_run "$JOURNAL_BUNDLE/menus/$menu.json" "$state"
-)
+# Sourced by the launcher and the installer. Screens draw to the controlling terminal and print what was chosen as JSON.
 
 menu_has_terminal() (
     [ -t 0 ] && [ -t 2 ] && (stty -g < /dev/tty) > /dev/null 2>&1
-)
-
-menu_run() (
-    local menu=$1 state=$2 saved_mode scratch status=0
-    menu_has_terminal || return 1
-    saved_mode=$(stty -g < /dev/tty) || return 1
-    scratch=$(mktemp -d "${TMPDIR:-/tmp}/journal-menu.XXXXXXXX") || return 1
-    trap 'menu_restore "$saved_mode" "$scratch"' 0
-    trap 'exit 130' INT
-    trap 'exit 143' TERM
-    trap 'exit 129' HUP
-    menu_enter || return 1
-    menu_loop "$menu" "$state" "$scratch" || status=$?
-    return "$status"
 )
 
 menu_enter() {
@@ -38,46 +14,6 @@ menu_restore() {
     printf '\033[?2004l\033[?25h\033[?1049l' > /dev/tty
     stty "$1" < /dev/tty
     rm -rf -- "$2"
-}
-
-menu_loop() {
-    local menu=$1 state=$2 scratch=$3 key controls size height width colors drawn_size= dirty=yes
-    colors=yes
-    if [ "${NO_COLOR+x}" = x ] || [ "${TERM:-dumb}" = dumb ]; then
-        colors=no
-    fi
-
-    controls=$(jq -e --slurpfile s "$state" -f "$JOURNAL_BUNDLE/fill.jq" "$menu") || return 1
-    controls=$(printf '%s\n' "$controls" | menu_step init) || return 1
-
-    while :; do
-        size=$(stty size < /dev/tty) || return 1
-        height=${size% *}
-        width=${size#* }
-        if [ "$height" -eq 0 ]; then height=24; fi
-        if [ "$width" -eq 0 ]; then width=80; fi
-
-        if [ "$dirty" = yes ] || [ "$size" != "$drawn_size" ]; then
-            printf '%s\n' "$controls" | jq -e -j --argjson height "$height" --argjson width "$width" \
-                --arg colors "$colors" -f "$JOURNAL_BUNDLE/menu-draw.jq" > /dev/tty || return 1
-            drawn_size=$size
-            dirty=no
-        fi
-
-        key=$(menu_read_key "$scratch") || return 1
-        case "$key" in
-            escape) return 1 ;;
-            interrupt) return 130 ;;
-            idle) continue ;;
-        esac
-
-        dirty=yes
-        controls=$(printf '%s\n' "$controls" | menu_step "$key") || return 1
-        case $(printf '%s\n' "$controls" | jq -r '.result // "pending"') in
-            submit) printf '%s\n' "$controls" | menu_step values; return $? ;;
-            back) return 2 ;;
-        esac
-    done
 }
 
 # Shows a screen over the whole terminal and prints what was chosen as JSON, its {state.<name>} marks filled from the
@@ -206,10 +142,6 @@ screen_theme() {
     esac
 }
 
-menu_step() {
-    jq -e -r --arg key "$1" -f "$JOURNAL_BUNDLE/menu-step.jq"
-}
-
 menu_read_key() {
     local byte
     byte=$(dd bs=1 count=1 < /dev/tty 2>/dev/null && printf '.') || return 1
@@ -303,10 +235,4 @@ menu_read_paste() {
         esac
     done
     return 1
-}
-
-menu_value() {
-    local found
-    found=$(printf '%s\n' "$1" | awk -v id="$2" 'index($0, id "=") == 1 {print substr($0, length(id) + 2); exit}')
-    printf '%s\n' "$found" | jq -e -r '.'
 }

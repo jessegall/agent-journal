@@ -70,6 +70,8 @@ return [
     'menus.profile.label' => 'Profile',
     'menus.profile.none' => 'No profile',
     'menus.profile.current' => 'Current',
+    'menus.start.not_registered.title' => 'The chat was not started',
+    'menus.start.not_registered.text' => 'Press Enter to try again.',
 
     // ----------[ Continuation ]----------
 

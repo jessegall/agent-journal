@@ -59,15 +59,17 @@ def column:
 
 # A line of text as the rows of the column it fills: broken between words, and a word longer than the column, such
 # as a web address, broken where the column ends.
-def wrapped:
-    if length <= column then [.]
+def wrapped($width):
+    if length <= $width then [.]
     else reduce (split(" ")[] | select(length > 0)) as $word ([""];
             if (.[-1] | length) == 0 then .[-1] = $word
-            elif (.[-1] | length) + 1 + ($word | length) <= column then .[-1] += " " + $word
+            elif (.[-1] | length) + 1 + ($word | length) <= $width then .[-1] += " " + $word
             else . + [$word] end)
-        | map(if length > column then [range(0; length; column) as $at | .[$at:$at + column]] else [.] end)
+        | map(if length > $width then [range(0; length; $width) as $at | .[$at:$at + $width]] else [.] end)
         | add
     end;
+
+def wrapped: wrapped(column);
 
 # A piece of a row: its text, its role and whether it is bold.
 def piece($text; $role): {text: ($text | clean), role: $role, bold: false};
@@ -112,7 +114,7 @@ def button_rows($section; $focus):
 def notice_rows($section):
     ({info: "i", good: "✓", warning: "!", danger: "✕"}[$section.role] // "i") as $sign
     | [row([piece($sign; $section.role), piece("  " + $section.notice.title; "text")]; []; false)]
-      + (if $section.notice.text then [row([piece("   " + $section.notice.text; "muted")]; []; false)] else [] end);
+      + [$section.notice.text // empty | wrapped(column - 3)[] | row([piece("   " + .; "muted")]; []; false)];
 
 def keys_row($section):
     [$section.keys[] | [strong(.key; "key"), piece(" " + .label; "verb")]]

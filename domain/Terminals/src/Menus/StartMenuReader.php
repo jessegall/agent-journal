@@ -16,6 +16,7 @@ use App\Http\TerminalMenus\Data\MenuKeyData;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Dtos\StartSelection;
 use Domain\Terminals\Dtos\StartSettings;
+use Domain\Terminals\Http\Requests\StartMenuRequest;
 use Illuminate\Container\Attributes\Config;
 
 /**
@@ -53,13 +54,36 @@ final readonly class StartMenuReader
      */
     public function startMenuOf(Project $project, StartSelection $selection): StartMenu
     {
+        return new StartMenu($this->settingsOf($project, $selection));
+    }
+
+    /**
+     * The start screen of the project opened again because the journal did not register the chat, with a notice that says
+     * so.
+     */
+    public function unregisteredMenuOf(Project $project, StartSelection $selection): StartMenu
+    {
+        $title = __('terminals.menus.start.not_registered.title');
+        $text = __('terminals.menus.start.not_registered.text');
+        $notice = PageNoticeData::of(Icon::Terminal, $title, $text);
+
+        $settings = $this->settingsOf($project, $selection)->withNotice(StartMenuRequest::NOT_REGISTERED, $notice);
+
+        return new StartMenu($settings);
+    }
+
+    /**
+     * Everything the start screen shows for the choices.
+     */
+    private function settingsOf(Project $project, StartSelection $selection): StartSettings
+    {
         $resolved = $this->resolved($project, $selection);
         $values = $this->valuesOf($project, $resolved);
         $choiceItems = $this->choiceItemsOf($project, $resolved);
         $tabItems = $this->tabs->startItemsOf($project, $resolved);
         $notices = $this->noticesOf($selection, $resolved);
 
-        $settings = StartSettings::from([
+        return StartSettings::from([
             'journalName' => $this->journalName,
             'projectName' => $project->name,
             'choiceItems' => [
@@ -69,9 +93,8 @@ final readonly class StartMenuReader
             'keys' => self::startKeys(),
             'notices' => $notices,
             'values' => $values,
+            'refreshValues' => $selection->values(),
         ]);
-
-        return new StartMenu($settings);
     }
 
     /**

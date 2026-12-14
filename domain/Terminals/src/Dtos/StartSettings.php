@@ -23,6 +23,7 @@ final class StartSettings extends JournalDto
      * @param  list<MenuKeyData>  $keys
      * @param  list<PageNoticeData>  $notices
      * @param  array<string, string>  $values
+     * @param  array<string, string>  $refreshValues
      */
     public function __construct(
         public readonly string $journalName,
@@ -34,5 +35,23 @@ final class StartSettings extends JournalDto
         #[DataCollectionOf(PageNoticeData::class)]
         public readonly array $notices,
         public readonly array $values,
+        public readonly array $refreshValues,
     ) {}
+
+    /**
+     * The settings with one more notice, which the screen keeps while it is read again under the name it was asked by.
+     */
+    public function withNotice(string $name, PageNoticeData $notice): self
+    {
+        return clone ($this, [
+            'notices' => [
+                $notice,
+                ...$this->notices,
+            ],
+            'refreshValues' => [
+                ...$this->refreshValues,
+                'notice' => $name,
+            ],
+        ]);
+    }
 }
