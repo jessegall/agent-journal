@@ -15,7 +15,6 @@ use App\Engine\Scripting\Contracts\ScriptKeywordProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Screens\Contracts\ChildScreenProvider;
-use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
@@ -80,7 +79,6 @@ final readonly class ScriptsDomain implements ChildScreenProvider, Domain, Sched
     {
         return new DependencyDeclaration(
             required: [
-                ActorsDomain::class,
                 AgentsDomain::class,
             ],
         );

@@ -45,7 +45,7 @@ use Domain\Core\Agents\Scripting\StopRequestedTrigger;
 use Domain\Core\Agents\Scripting\ToolFinishedTrigger;
 use Domain\Core\Agents\Scripting\ToolRequestedTrigger;
 use Domain\Core\Agents\States\AgentsRootState;
-use Domain\Core\Agents\States\MessagesRootState;
+use Domain\Core\Agents\States\MessagesState;
 use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Inboxes\Events\MessageCreated;
@@ -161,7 +161,7 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
     {
         return [
             AgentsRootState::class,
-            MessagesRootState::class,
+            MessagesState::class,
             ShellLineState::class,
             WaitingState::class,
         ];

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Commands\SetScriptStoreValue;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Core\Actors\Models\Actor;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptStoreValue;

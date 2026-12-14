@@ -22,7 +22,6 @@ use App\Engine\States\ContextLine;
 use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
-use Domain\Core\Actors\Models\Actor;
 use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Data\SetScriptStoreValueData;
@@ -44,7 +43,7 @@ use PhpOption\Option;
  * The root state of every agent: it runs every saved script's handlers for the agent's hooks and the journal's
  * events.
  */
-#[State(Actor::class, 'scripts.root', isRoot: true)]
+#[State(Contracts\Actor::class, 'scripts.root', isRoot: true)]
 final class ScriptsRootState extends ActorState implements AnyEventReceiver
 {
     /**
@@ -162,12 +161,32 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     #[Override]
     public function onEvent(BusMessage $event): iterable
     {
+        if (! $this->isWaitedFor($event::class)) {
+            return [];
+        }
+
         $occurrenceKey = $event::class.':'.hash('sha256', serialize($event));
 
         return $this->runScripts($event::class, $event, ScriptDelivery::later($occurrenceKey));
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether a block of a saved script waits for the hook or the event, so the state does nothing for one none waits for.
+     */
+    private function isWaitedFor(string|HookType $source): bool
+    {
+        return array_any($this->registry->triggersFor($source), $this->hasBlocks(...));
+    }
+
+    /**
+     * Whether a saved script has a block for the trigger.
+     */
+    private function hasBlocks(RegisteredTrigger $trigger): bool
+    {
+        return $this->compiledScripts->blocksOf($trigger->name()) !== [];
+    }
 
     /**
      * The one refusal of a stop that carries every line the scripts sent at it, each text once a turn, so the agent

@@ -18,15 +18,15 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Agents\States\MessagesRootState;
+use Domain\Core\Agents\States\MessagesState;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Override;
 use PhpOption\None;
 
-#[Tests(MessagesRootState::class)]
-final class MessagesRootStateTest extends EngineTestCase
+#[Tests(MessagesState::class)]
+final class MessagesStateTest extends EngineTestCase
 {
     private const string TEXT = 'Use the blue one.';
 

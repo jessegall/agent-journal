@@ -49,6 +49,26 @@ final readonly class ActorResolver
     }
 
     /**
+     * The classes whose records are actors: the actor record a domain offers, and the user who signs in.
+     *
+     * @return list<class-string<Actor>>
+     */
+    public function actorClasses(): array
+    {
+        $recordClass = $this->records->findClassOf(self::ACTOR_TYPE);
+
+        /**
+         * @var list<class-string<Actor>> $classes
+         */
+        $classes = [
+            ...$recordClass->map(static fn (string $class): array => [$class])->getOrElse([]),
+            User::class,
+        ];
+
+        return $classes;
+    }
+
+    /**
      * The record as an actor; none for a record that is no actor.
      *
      * @param  object  $record

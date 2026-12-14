@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Commands\DeleteActorScriptStoreValues;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Target;
-use Domain\Core\Actors\Models\Actor;
 use Domain\Scripts\Commands\ScriptCommand;
 
 /**

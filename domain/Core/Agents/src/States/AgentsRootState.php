@@ -67,6 +67,7 @@ final class AgentsRootState extends ActorState
     public function onEnter(): iterable
     {
         yield $this->states->build(ShellLineState::class, [], $this->actorId);
+        yield $this->states->build(MessagesState::class, [], $this->actorId);
     }
 
     // ----------[ Hooks ]----------

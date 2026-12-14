@@ -178,6 +178,18 @@ final class ScriptsRootStateTest extends EngineTestCase
         ]);
     }
 
+    public function test_a_user_gets_the_scripts_root_alone_while_an_agent_keeps_its_roots(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+
+        $this->assertDatabaseHas('actor_frames', ['actor_id' => $user->getKey(), 'type' => 'scripts.root']);
+        $this->assertDatabaseMissing('actor_frames', ['actor_id' => $user->getKey(), 'type' => 'agents.messages']);
+        $this->assertDatabaseMissing('actor_frames', ['actor_id' => $user->getKey(), 'type' => 'tasks.root']);
+        $this->assertDatabaseHas('actor_frames', ['actor_id' => $agent->getKey(), 'type' => 'scripts.root']);
+        $this->assertDatabaseHas('actor_frames', ['actor_id' => $agent->getKey(), 'type' => 'agents.messages']);
+    }
+
     public function test_a_stop_names_each_php_file_the_agent_changed_outside_vendor(): void
     {
         $this->actor();

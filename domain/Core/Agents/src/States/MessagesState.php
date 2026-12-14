@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\States;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
@@ -14,6 +13,7 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
+use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
@@ -25,8 +25,8 @@ use Domain\Core\Inboxes\InboxesApi;
  * Gives a working agent the messages written in the inbox its turn is about, so its reply covers them. A message in
  * another inbox waits for a turn there.
  */
-#[State(Actor::class, 'agents.messages', isRoot: true)]
-final class MessagesRootState extends ActorState
+#[State(Actor::class, 'agents.messages')]
+final class MessagesState extends ActorState
 {
     /**
      * The inbox of each message written during the turn that the agent has not read yet, by the message's id.
