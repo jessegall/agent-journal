@@ -1103,6 +1103,7 @@ readonly generation: string,
 export type ScriptDelivery = {
 readonly isReadInReply: boolean,
 readonly occurrenceKey: string,
+readonly scriptName: string,
 };
 export type ScriptNode = {
 type: string,
@@ -1154,6 +1155,25 @@ saveLabel: string,
 resetLabel: string,
 setupsLabel: string,
 setupsHref: string,
+panel?: PagePanelData,
+};
+export type SettingsPageLayout = {
+title: string,
+groups: SettingGroupData[],
+saveLabel: string,
+resetLabel: string,
+setupsLabel: string,
+setupsHref: string,
+panel?: PagePanelData,
+};
+export type SettingsPanelPageLayout = {
+title: string,
+groups: SettingGroupData[],
+saveLabel: string,
+resetLabel: string,
+setupsLabel: string,
+setupsHref: string,
+panel?: PagePanelData,
 };
 export type SetupActionData = {
 readonly label: string,

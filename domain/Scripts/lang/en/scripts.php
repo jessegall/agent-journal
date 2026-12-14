@@ -135,6 +135,7 @@ return [
     'controllers.clear_store.done' => 'The store is cleared.',
     'controllers.clear_shared_value.done' => 'The shared value is cleared.',
     'controllers.clear_agent_store.done' => 'The store of this agent is cleared.',
+    'controllers.clear_user_store.done' => 'Your store is cleared.',
 
     // ----------[ Creation Forms ]----------
 
@@ -311,4 +312,10 @@ return [
     // ----------[ States ]----------
 
     'states.scripts_root_state.broken_guard' => 'A script that checks this failed, so it was not done: :reason',
+
+    // ----------[ User Store Panel ]----------
+
+    'user_store_panel.title' => 'What scripts keep for you',
+    'user_store_panel.empty_line' => 'No script keeps a value for you yet.',
+    'user_store_panel.clear_question' => 'Clear what scripts keep for you? Their stores start at their first value again for you only.',
 ];

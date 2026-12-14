@@ -32,6 +32,12 @@ readonly href: string,
 readonly body?: PageComponentData,
 readonly contextMenu: string | null,
 };
+export type TaskCreatedPayload = {
+readonly number: number,
+readonly title: string,
+readonly authorId: string,
+readonly status: string,
+};
 export type TaskListFilter = '' | 'open' | 'done';
 export type TaskListItemData = {
 readonly key: string,

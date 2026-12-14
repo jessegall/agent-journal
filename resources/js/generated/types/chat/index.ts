@@ -183,6 +183,9 @@ export type ChatNewPage = {
 title: string,
 form?: NewChatFormData,
 };
+export type ChatPageInput = {
+readonly inboxId: string,
+};
 export type ChatPageLayout = {
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
@@ -431,6 +434,11 @@ readonly label: string,
 readonly program: string,
 readonly model: string,
 readonly effort: string,
+};
+export type QuestionCreatedPayload = {
+readonly number: number,
+readonly title: string,
+readonly inboxId: string,
 };
 export type QuoteMessageMenuActionData = {
 readonly messageId: string,

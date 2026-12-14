@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Domain\Scripts\Http\Controllers\ClearAgentStoreController;
 use Domain\Scripts\Http\Controllers\ClearScriptStoreController;
 use Domain\Scripts\Http\Controllers\ClearSharedStoreValueController;
+use Domain\Scripts\Http\Controllers\ClearUserStoreController;
 use Domain\Scripts\Http\Controllers\RepeatScriptTestRunController;
 use Domain\Scripts\Http\Controllers\UpdateScriptController;
 use Domain\Scripts\Http\Pages\AgentStorePage;
@@ -13,6 +14,7 @@ use Domain\Scripts\Http\Pages\ScriptFlowPage;
 use Domain\Scripts\Http\Pages\ScriptsIndexPage;
 use Domain\Scripts\Http\Pages\ScriptStorePage;
 use Domain\Scripts\Http\Pages\ScriptTestPage;
+use Domain\Scripts\Http\Pages\UserStorePage;
 use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
 use Illuminate\Foundation\Http\Middleware\TrimStrings;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +28,8 @@ Route::post('/scripts/{script}/store/clear', ClearScriptStoreController::class)-
 Route::post('/scripts/{script}/store/{storeValue}/clear', ClearSharedStoreValueController::class)->name('scripts.store.clear-shared');
 Route::page(AgentStorePage::ROUTE, AgentStorePage::class)->name('agents.store');
 Route::post('/agents/{agent}/store/clear', ClearAgentStoreController::class)->name('agents.store.clear');
+Route::page(UserStorePage::ROUTE, UserStorePage::class)->name('settings.store');
+Route::post('/settings/store/clear', ClearUserStoreController::class)->name('settings.store.clear');
 // The text of a script is kept as it is typed, its last empty line included.
 Route::post('/scripts/{script}', UpdateScriptController::class)
     ->withoutMiddleware([TrimStrings::class, ConvertEmptyStringsToNull::class])

@@ -365,6 +365,7 @@ return [
     'pages.login.throttled_note' => 'Too many tries. Please wait a minute and try again.',
     'pages.login.title' => 'Welcome back',
     'pages.login.wrong_note' => 'That email and password don\'t match. Please try again.',
+    'pages.settings.panel_label' => 'Settings panels',
     'pages.settings.reset_label' => 'Reset to default',
     'pages.settings.save_label' => 'Save',
     'pages.settings.setups_index.actions_of.label.continue' => 'Continue',

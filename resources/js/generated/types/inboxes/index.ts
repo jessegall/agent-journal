@@ -9,6 +9,10 @@ export type CreateMessageInput = {
 readonly inboxId: string,
 readonly body: string,
 };
+export type CreateMessageRequestedPayload = {
+readonly inboxId: string,
+readonly body: string,
+};
 export type CreateUploadData = {
 readonly file: undefined,
 };

@@ -1,37 +1,45 @@
 <script setup lang="ts">
-import TitledSection from "@components/display/TitledSection.vue";
 import PageHeader from "@components/reader/PageHeader.vue";
-import SettingControl from "./partials/SettingControl.vue";
+import SettingGroups from "./partials/SettingGroups.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
+import PagePanelLayout from "@layouts/PagePanelLayout.vue";
+import { pageComponent } from "@layouts/pageComponents";
 import type { SettingsPage } from "@/generated/types/core";
 
 /**
- * The settings page: every part of the journal's settings as a group, each setting with its control. A switch saves as
- * it is flipped; a text or number saves with its button; a changed setting can go back to its default.
+ * The settings page: every part of the journal's settings as a group, each setting with its control, and the panels
+ * domains add to the settings beside them. A switch saves as it is flipped; a text or number saves with its button; a
+ * changed setting can go back to its default.
  */
 
 // ----------[ Setup ]----------
 
-defineProps<SettingsPage>();
+defineProps<Required<SettingsPage>>();
+
+defineOptions({
+    inheritAttrs: false,
+});
 </script>
 
 <template>
-    <div class="h-full overflow-y-auto" data-settings-page>
-        <PageHeader :title="title">
-            <template #actions>
-                <SecondaryButton size="small" :href="setupsHref" data-settings-setups>
-                    {{ setupsLabel }}
-                </SecondaryButton>
-            </template>
-        </PageHeader>
-        <div class="flex max-w-190 flex-col gap-6 px-5.5 py-4.5">
-            <template v-for="group in groups" :key="group.title">
-                <TitledSection :title="group.title" :level="2" data-setting-group>
-                    <template v-for="setting in group.settings" :key="setting.key">
-                        <SettingControl :setting="setting" :save-label="saveLabel" :reset-label="resetLabel" />
+    <PagePanelLayout :panel="panel">
+        <div class="h-full overflow-y-auto" data-settings-page>
+            <PageHeader :title="title">
+                <template #actions>
+                    <template v-for="tab in panel.tabs" :key="tab.key">
+                        <SecondaryButton size="small" :href="tab.href" :data-settings-panel="tab.key">
+                            {{ tab.label }}
+                        </SecondaryButton>
                     </template>
-                </TitledSection>
-            </template>
+                    <SecondaryButton size="small" :href="setupsHref" data-settings-setups>
+                        {{ setupsLabel }}
+                    </SecondaryButton>
+                </template>
+            </PageHeader>
+            <SettingGroups :groups="groups" :save-label="saveLabel" :reset-label="resetLabel" />
         </div>
-    </div>
+        <template v-if="panel.component" #panel>
+            <component :is="pageComponent(panel.component)" v-bind="$attrs" />
+        </template>
+    </PagePanelLayout>
 </template>

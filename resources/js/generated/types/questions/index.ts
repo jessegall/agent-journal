@@ -36,6 +36,9 @@ readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
 };
+export type QuestionOrigin = {
+readonly runSubject: string | null,
+};
 export type QuestionReaderData = {
 readonly title: string,
 readonly meta?: string,

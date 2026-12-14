@@ -227,6 +227,7 @@ export type StopPayload = {
 readonly event: string,
 readonly closingWords: string,
 readonly isAfterRefusedStop: boolean,
+readonly changedFiles: string[],
 };
 export type SwitchAgentAccountData = {
 readonly model: string,

@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Layouts\Settings;
+
+use App\Http\Attributes\DataResolver;
+use App\Http\Pages\PageObject;
+use App\Http\Pages\Settings\SettingGroupData;
+use App\Http\Pages\Settings\SettingsDataResolver;
+use App\Http\Screens\ChildScreenRegistry;
+use App\Http\Screens\Data\PagePanelData;
+use Override;
+use PhpOption\None;
+use PhpOption\Option;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+
+/**
+ * The page object of the settings: every declared setting with its label, its value and its default, with the panels
+ * any domain adds to the settings as child screens beside them; the settings alone open none.
+ */
+abstract class SettingsPageLayout extends PageObject
+{
+    #[Hidden, FromContainer(ChildScreenRegistry::class)]
+    public ChildScreenRegistry $childScreens;
+
+    #[Computed]
+    public string $title {
+        get => __('core.pages.settings.title');
+    }
+
+    /**
+     * @var list<SettingGroupData>
+     */
+    #[DataResolver(SettingsDataResolver::class), DataCollectionOf(SettingGroupData::class)]
+    public ClosureLazy|array $groups;
+
+    /**
+     * The word on a setting's save button.
+     */
+    #[Computed]
+    public string $saveLabel {
+        get => __('core.pages.settings.save_label');
+    }
+
+    /**
+     * The word on a changed setting's reset button.
+     */
+    #[Computed]
+    public string $resetLabel {
+        get => __('core.pages.settings.reset_label');
+    }
+
+    #[Computed]
+    public string $setupsLabel {
+        get => __('core.pages.settings.setups_label');
+    }
+
+    /**
+     * Where the setups list is.
+     */
+    #[Computed]
+    public string $setupsHref {
+        get => route('settings.setups');
+    }
+
+    /**
+     * The panel beside the settings, with the child screens of the settings as its tabs.
+     */
+    #[Computed]
+    public ClosureLazy|PagePanelData $panel {
+        get => Lazy::closure($this->panelOf(...));
+    }
+
+    /**
+     * The settings page under the app's pages.
+     */
+    #[Override]
+    final public function component(): string
+    {
+        return 'settings/Index';
+    }
+
+    /**
+     * The panel the page has open; none for the settings alone.
+     *
+     * @return Option<class-string<SettingsPanelPageLayout>>
+     */
+    protected function openPanelPage(): Option
+    {
+        return None::create();
+    }
+
+    /**
+     * The panel beside the settings.
+     */
+    private function panelOf(): PagePanelData
+    {
+        $open = $this->openPanelPage();
+        $tabs = $this->childScreens->tabsOf(SettingsPanelPageLayout::class, []);
+        $closeHref = route('settings');
+
+        return PagePanelData::ofChildScreens('settings', __('core.pages.settings.panel_label'), $tabs, $open, $closeHref);
+    }
+}

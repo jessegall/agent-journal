@@ -1,4 +1,4 @@
-import { RecordReaderData, PagePanelData, AccountLoginResource, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ScriptNode, PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData } from '../core';
+import { RecordReaderData, PagePanelData, AccountLoginResource, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ScriptNode, PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, SettingGroupData } from '../core';
 import { AddAccountDialogData } from '../agents';
 export type ActorPayload = {
 readonly id: string,
@@ -165,6 +165,9 @@ export type NotNode = {
 readonly condition: ConditionNode,
 type: string,
 };
+export type OpenScriptPageData = {
+readonly address: string,
+};
 export type OperandNode = {
 type: string,
 position: SourcePositionData,
@@ -175,6 +178,12 @@ type: string,
 };
 export type PredicateNode = {
 readonly operand: OperandNode,
+type: string,
+};
+export type RedirectNode = {
+readonly page: string,
+readonly value: OperandNode,
+readonly line: number,
 type: string,
 };
 export type RequireNode = {
@@ -482,6 +491,16 @@ export type UseNode = {
 readonly group: string,
 readonly line: number,
 type: string,
+};
+export type UserStorePage = {
+store?: ScriptStorePanelData,
+title: string,
+groups: SettingGroupData[],
+saveLabel: string,
+resetLabel: string,
+setupsLabel: string,
+setupsHref: string,
+panel?: PagePanelData,
 };
 export type VarNode = {
 readonly name: string,

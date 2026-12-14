@@ -43,6 +43,7 @@ use Domain\Scripts\Http\Pages\ScriptCompilationPage;
 use Domain\Scripts\Http\Pages\ScriptFlowPage;
 use Domain\Scripts\Http\Pages\ScriptStorePage;
 use Domain\Scripts\Http\Pages\ScriptTestPage;
+use Domain\Scripts\Http\Pages\UserStorePage;
 use Domain\Scripts\Jobs\CompileScriptsAgain;
 use Domain\Scripts\Keywords\ActorStoreKeyword;
 use Domain\Scripts\Keywords\ClearKeyword;
@@ -184,6 +185,7 @@ final readonly class ScriptsDomain implements ChildScreenProvider, Domain, Sched
             ScriptTestPage::class,
             ScriptStorePage::class,
             AgentStorePage::class,
+            UserStorePage::class,
         ];
     }
 

@@ -37,6 +37,10 @@ readonly href: string,
 readonly body?: PageComponentData,
 readonly contextMenu: string | null,
 };
+export type PlanCompletedPayload = {
+readonly number: number,
+readonly title: string,
+};
 export type PlanListItemData = {
 readonly key: string,
 readonly label: string,

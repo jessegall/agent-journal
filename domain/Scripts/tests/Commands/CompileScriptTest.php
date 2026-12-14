@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Tests\Commands;
 
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
@@ -110,6 +111,7 @@ final class CompileScriptTest extends EngineTestCase
 
         $this->app->forgetInstance(DomainRegistry::class);
         $this->app->forgetInstance(CompiledScriptCache::class);
+        $this->app->forgetInstance(ScriptRegistry::class);
     }
 
     /**
@@ -123,5 +125,6 @@ final class CompileScriptTest extends EngineTestCase
 
         $this->app->forgetInstance(DomainRegistry::class);
         $this->app->forgetInstance(CompiledScriptCache::class);
+        $this->app->forgetInstance(ScriptRegistry::class);
     }
 }
