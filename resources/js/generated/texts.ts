@@ -130,6 +130,7 @@ export const texts = {
     "scripts.frontend.reader.flow_panel.show_large": "Show large",
     "scripts.frontend.reader.flow_panel.the_flow_shows_once_the_problems": "Fix the problems to see the flow.",
     "scripts.frontend.reader.flow_panel.the_flow_shows_once_the_script": "Add a handler to see the flow.",
+    "scripts.frontend.reader.format": "Format",
     "scripts.frontend.reader.line_was_just_changed": "Line :from was just changed.",
     "scripts.frontend.reader.lines_to_were_just": "Lines :from to :to were just changed.",
     "scripts.frontend.reader.ln_col": "Ln :line, Col :column",

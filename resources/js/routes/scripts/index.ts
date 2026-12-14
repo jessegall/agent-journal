@@ -333,6 +333,55 @@ store.head = (args: { script: string | number } | [script: string | number ] | s
 })
 
 /**
+* @see \Domain\Scripts\Http\Controllers\FormatScriptController::__invoke
+* @route '/scripts/{script}/format'
+*/
+export const format = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: format.url(args, options),
+    method: 'post',
+})
+
+format.definition = {
+    methods: ["post"],
+    url: '/scripts/{script}/format',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Scripts\Http\Controllers\FormatScriptController::__invoke
+* @route '/scripts/{script}/format'
+*/
+format.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { script: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            script: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        script: args.script,
+    }
+
+    return format.definition.url
+            .replace('{script}', parsedArgs.script.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Scripts\Http\Controllers\FormatScriptController::__invoke
+* @route '/scripts/{script}/format'
+*/
+format.post = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: format.url(args, options),
+    method: 'post',
+})
+
+/**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
 * @route '/scripts/{script}'
 */
@@ -388,6 +437,7 @@ const scripts = {
     flow: Object.assign(flow, flow),
     test: Object.assign(test, test),
     store: Object.assign(store, storeE72b01),
+    format: Object.assign(format, format),
     update: Object.assign(update, update),
     testRuns: Object.assign(testRuns, testRuns),
 }

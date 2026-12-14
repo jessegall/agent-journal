@@ -27,6 +27,7 @@ use Domain\Scripts\Events\ScriptDeleted;
 use Domain\Scripts\Events\ScriptUpdated;
 use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Language\Grammar\ScriptParser;
+use Domain\Scripts\Language\ScriptFormatter;
 use Domain\Scripts\Language\ScriptValidator;
 use Domain\Scripts\Models\Concerns\Api\ScriptRelationApi;
 use Domain\Scripts\Nodes\StoreNode;
@@ -173,11 +174,17 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     /**
      * Takes a newly saved source as the working copy too.
      */
-    private function keepInWorkingCopy(mixed $value, string $property): void
+    private function keepInWorkingCopy(mixed $value, string $property): mixed
     {
         if ($property === 'source') {
-            $this->working_copy = new Some($value);
+            $formatted = ScriptFormatter::format($value);
+
+            $this->working_copy = new Some($formatted);
+
+            return $formatted;
         }
+
+        return $value;
     }
 
     /**

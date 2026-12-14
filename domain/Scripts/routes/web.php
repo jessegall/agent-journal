@@ -6,6 +6,7 @@ use Domain\Scripts\Http\Controllers\ClearAgentStoreController;
 use Domain\Scripts\Http\Controllers\ClearScriptStoreController;
 use Domain\Scripts\Http\Controllers\ClearSharedStoreValueController;
 use Domain\Scripts\Http\Controllers\ClearUserStoreController;
+use Domain\Scripts\Http\Controllers\FormatScriptController;
 use Domain\Scripts\Http\Controllers\RepeatScriptTestRunController;
 use Domain\Scripts\Http\Controllers\UpdateScriptController;
 use Domain\Scripts\Http\Pages\AgentStorePage;
@@ -24,6 +25,7 @@ Route::page(ScriptCompilationPage::ROUTE, ScriptCompilationPage::class)->name('s
 Route::page(ScriptFlowPage::ROUTE, ScriptFlowPage::class)->name('scripts.flow');
 Route::page(ScriptTestPage::ROUTE, ScriptTestPage::class)->name('scripts.test');
 Route::page(ScriptStorePage::ROUTE, ScriptStorePage::class)->name('scripts.store');
+Route::post('/scripts/{script}/format', FormatScriptController::class)->name('scripts.format');
 Route::post('/scripts/{script}/store/clear', ClearScriptStoreController::class)->name('scripts.store.clear');
 Route::post('/scripts/{script}/store/{storeValue}/clear', ClearSharedStoreValueController::class)->name('scripts.store.clear-shared');
 Route::page(AgentStorePage::ROUTE, AgentStorePage::class)->name('agents.store');

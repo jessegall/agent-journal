@@ -8,7 +8,7 @@ import { basicSetup } from "codemirror";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import ViewMenu from "@components/menu/ViewMenu.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
-import { update } from "@generated/routes/scripts";
+import { format, update } from "@generated/routes/scripts";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import ScriptNotice from "../feedback/ScriptNotice.vue";
 import EmptyScript from "./EmptyScript.vue";
@@ -58,6 +58,7 @@ END
 const host = ref<HTMLElement | null>(null);
 const cursor = ref({ line: 1, column: 1 });
 const isSaving = ref(false);
+const isFormatting = ref(false);
 const isEmpty = ref(workingText() === "");
 let view: EditorView | null = null;
 let keepTimer: ReturnType<typeof setTimeout> | null = null;
@@ -88,6 +89,8 @@ const status = computed(() => {
 
     return { text: translate("scripts.frontend.reader.saved"), look: "text-tone-good" };
 });
+
+const saveLabel = computed(() => (problemCount.value > 0 ? status.value.text : translate("scripts.frontend.reader.save")));
 
 const scheme = computed(() => scriptColorSchemes.find((candidate) => candidate.key === schemeKey.value));
 const isFlowLarge = computed(() => props.panel.openKey === "flow" && flowPosition.value === "large");
@@ -219,6 +222,14 @@ function keepSoon(): void {
 }
 
 function save(): boolean {
+    const firstProblem = props.compilation.problems[0];
+
+    if (firstProblem) {
+        void goToLine(firstProblem.line);
+
+        return true;
+    }
+
     if (keepTimer !== null) {
         keep(store);
 
@@ -237,7 +248,29 @@ function store(): void {
     router.post(
         update.url(props.script.id),
         { source: workingText() },
-        { preserveScroll: true, preserveState: true, onFinish: () => (isSaving.value = false) },
+        {
+            preserveScroll: true,
+            preserveState: true,
+            onSuccess: () => replaceText(props.script.source),
+            onFinish: () => (isSaving.value = false),
+        },
+    );
+}
+
+function formatText(): void {
+    if (view === null) return;
+
+    isFormatting.value = true;
+    router.post(
+        format.url(props.script.id),
+        { workingCopy: view.state.doc.toString() },
+        {
+            only: ["compilation", "script"],
+            preserveScroll: true,
+            preserveState: true,
+            onSuccess: () => replaceText(workingText()),
+            onFinish: () => (isFormatting.value = false),
+        },
     );
 }
 
@@ -282,13 +315,16 @@ function writeExample(): void {
                 <span class="size-1.75 rounded-full bg-current" aria-hidden="true" />
                 {{ status.text }}
             </span>
+            <SecondaryButton :pending="isFormatting" data-script-format @click="formatText">
+                {{ translate("scripts.frontend.reader.format") }}
+            </SecondaryButton>
             <PrimaryButton
                 :pending="isSaving"
-                :disabled="problemCount > 0 || !isChanged || isEmpty"
+                :disabled="problemCount === 0 && (!isChanged || isEmpty)"
                 data-script-save
                 @click="save"
             >
-                {{ translate("scripts.frontend.reader.save") }}
+                {{ saveLabel }}
             </PrimaryButton>
         </template>
         <PagePanelLayout :panel="panel" :is-panel-alone="isFlowLarge" data-script-editor>

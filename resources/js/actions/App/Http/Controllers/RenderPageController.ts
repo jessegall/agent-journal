@@ -3198,6 +3198,46 @@ RenderPageControllerb39b72642ba3a6fc0287ae4b9b81b155.head = (args: { agent: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/store'
+*/
+const RenderPageControllerd487df1f52212598590247a32aefe053 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerd487df1f52212598590247a32aefe053.url(options),
+    method: 'get',
+})
+
+RenderPageControllerd487df1f52212598590247a32aefe053.definition = {
+    methods: ["get","head"],
+    url: '/settings/store',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/store'
+*/
+RenderPageControllerd487df1f52212598590247a32aefe053.url = (options?: RouteQueryOptions) => {
+    return RenderPageControllerd487df1f52212598590247a32aefe053.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/store'
+*/
+RenderPageControllerd487df1f52212598590247a32aefe053.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerd487df1f52212598590247a32aefe053.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/store'
+*/
+RenderPageControllerd487df1f52212598590247a32aefe053.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllerd487df1f52212598590247a32aefe053.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/login'
 */
 const RenderPageControllerb6041c76e8e1cd791f8f89d035d48611 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3789,6 +3829,7 @@ const RenderPageController = {
     '/scripts/{script}/test': RenderPageController6bae3b6f446a228a511880f38855677c,
     '/scripts/{script}/store': RenderPageControllerd742a5dc850b54d1fe8ed118aef2e8cc,
     '/agents/{agent}/store': RenderPageControllerb39b72642ba3a6fc0287ae4b9b81b155,
+    '/settings/store': RenderPageControllerd487df1f52212598590247a32aefe053,
     '/login': RenderPageControllerb6041c76e8e1cd791f8f89d035d48611,
     '/login/code': RenderPageController9e779959ab583f8eda7eff35e243b367,
     '/login/backup-code': RenderPageController4793e5c19dcb25941f3eaebdd0a9b6ff,

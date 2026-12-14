@@ -1,6 +1,46 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/store'
+*/
+export const store = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: store.url(options),
+    method: 'get',
+})
+
+store.definition = {
+    methods: ["get","head"],
+    url: '/settings/store',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/store'
+*/
+store.url = (options?: RouteQueryOptions) => {
+    return store.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/store'
+*/
+store.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: store.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/store'
+*/
+store.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: store.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/settings/setups'
 */
 export const setups = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({

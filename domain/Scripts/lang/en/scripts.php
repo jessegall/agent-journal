@@ -181,6 +181,7 @@ return [
     'frontend.reader.ln_col' => 'Ln :line, Col :column',
     'frontend.reader.not_saved_yet' => 'Not saved yet',
     'frontend.reader.problems.line' => 'Line :line',
+    'frontend.reader.format' => 'Format',
     'frontend.reader.save' => 'Save',
     'frontend.reader.saved' => 'Saved',
     'frontend.reader.script' => 'Script',
