@@ -14,7 +14,11 @@
   their agents, so the agents table holds no project and no folder, and the chat that starts an agent in a project raises
   `ChatStartedInProject` for the Projects domain to act on.
 - A core domain always runs, so a domain lists it under `required` in `dependencies()`, never `optional`, and no class is
-  marked `#[RequiresOptionalDomain]` for it.
+  marked `#[RequiresOptionalDomain]` for it (`OptionalCoreDomainValidator`, `php tools/refactor core-domains-required
+  --apply`).
+- The domains' dependencies, required and optional alike, form no cycle: two domains never name each other. What one does
+  with the other moves into the domain that owns the subject, as Projects docks its own cards in the chat through
+  `ChatApi` (`DomainCycleValidator`).
 - A domain dispatches only its own commands and raises only its own events, and an engine part only its own. It reaches
   another domain only through that domain's API, whose methods dispatch that domain's own commands; it learns what happened
   in another domain only by listening to that domain's events.

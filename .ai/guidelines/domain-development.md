@@ -217,7 +217,7 @@ code. Read it before writing or changing a domain.
   `ScriptTrigger`), the interface of the domain is that name with `Provider` (`ReaderAdditionProvider::readerAdditions()`),
   and `DomainRegistry::providing()` finds the domains. Never a verb phrase (`PublishesFiles`), and never a domain class
   that reads records itself.
-- A domain never listens to its own events: what follows inside a domain is done or sent by the handler of the command, or by a state (`DomainEventListenerValidator`). `listeners()` is for the events of others.
+- A domain never listens to its own events: what follows inside a domain is done or sent by the handler of the command, or by a state (`DomainEventListenerValidator`). `listeners()` is for the events of others, and for a listener of its own marked `#[RequiresOptionalDomain]` that hands its event to that optional domain's API, such as docking a new record in the chat.
 - What follows in one domain from an event of another is an ordinary listener in `listeners()` that dispatches a command.
   Never a listener of a special kind, and never a contract of the engine that stands in for the other domain's command.
 - A contract takes one base type, never a list of its kinds: `AgentNotice`, not `InboxMessageNotice|FinishedWaitNotice`.

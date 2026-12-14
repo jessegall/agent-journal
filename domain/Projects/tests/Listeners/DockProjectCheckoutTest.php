@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Tests\Listeners;
+namespace Domain\Projects\Tests\Listeners;
 
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\Listeners\DockProjectCheckout;
+use Domain\Projects\Listeners\DockProjectCheckout;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;

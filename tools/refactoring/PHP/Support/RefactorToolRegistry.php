@@ -57,6 +57,7 @@ use Tools\Refactoring\PHP\Tools\Domains\DomainCommandRegistrar;
 use Tools\Refactoring\PHP\Tools\Domains\DriverClassWriter;
 use Tools\Refactoring\PHP\Tools\Domains\HandlerCommandFirst;
 use Tools\Refactoring\PHP\Tools\Domains\HookAttributeWriter;
+use Tools\Refactoring\PHP\Tools\Domains\RequiredCoreDomainWriter;
 use Tools\Refactoring\PHP\Tools\Domains\StateAttributeWriter;
 use Tools\Refactoring\PHP\Tools\Domains\StateSectionSorter;
 use Tools\Refactoring\PHP\Tools\Domains\StoreCallInliner;
@@ -146,6 +147,7 @@ final class RefactorToolRegistry
         'return-tags' => ReturnTagWriter::class,
         'parameter-tags' => ParameterTagWriter::class,
         'negated-conditions' => NegatedConditionWriter::class,
+        'core-domains-required' => RequiredCoreDomainWriter::class,
         'doc-blocks' => MethodDocumentationWriter::class,
         'split-long-strings' => LongStringSplitter::class,
         'trailing-nulls' => TrailingNullRemover::class,

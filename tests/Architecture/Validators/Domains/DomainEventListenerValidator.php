@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Override;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr\ClassConstFetch;
@@ -17,7 +18,8 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A domain that listens to an event of its own: what follows inside a domain is done by the handler of the command or by
- * a state, and listeners() is for the events of other domains. Each fault is "Domain<TAB>event".
+ * a state; only a listener marked for an optional domain, which hands the event to that domain's API, may listen to it.
+ * Each fault is "Domain<TAB>event".
  *
  * @extends CodeValidator<string>
  */
@@ -56,7 +58,9 @@ final readonly class DomainEventListenerValidator extends CodeValidator
             foreach (NodeIndex::findInstanceOf($listeners->stmts ?? [], ArrayItem::class) as $item) {
                 $event = self::eventOf($item);
 
-                if ($namespace !== '' && str_starts_with($event, $namespace.'\\')) {
+                $isDomainEvent = $namespace !== '' && str_starts_with($event, $namespace.'\\');
+
+                if ($isDomainEvent && ! self::bridgesOptionalDomain($item)) {
                     $faults[] = "{$class->name}\t{$event}";
                 }
             }
@@ -86,6 +90,31 @@ final readonly class DomainEventListenerValidator extends CodeValidator
     public function message(): string
     {
         return 'Let the handler of the command do or send what follows; a domain listens only to the events of others.';
+    }
+
+    /**
+     * Whether every listener of the item is marked for an optional domain: it hands the event to that domain's API, which
+     * a handler may not call, and runs only while that domain is on.
+     */
+    private static function bridgesOptionalDomain(ArrayItem $item): bool
+    {
+        $listeners = NodeIndex::findInstanceOf([$item->value], ClassConstFetch::class);
+
+        if ($listeners === []) {
+            return false;
+        }
+
+        foreach ($listeners as $listener) {
+            $class = $listener->class instanceof Name ? $listener->class->getAttribute('resolvedName', $listener->class) : null;
+            $name = $class instanceof Name ? $class->toString() : '';
+            $isMarked = ParsedFile::isLoadable($name) && ParsedFile::reflectionOf($name)->hasAttribute(RequiresOptionalDomain::class);
+
+            if (! $isMarked) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

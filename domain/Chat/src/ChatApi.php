@@ -6,6 +6,8 @@ namespace Domain\Chat;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Records\RecordReference;
+use Domain\Chat\Commands\CloseDockItems\CloseDockItemsCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Chat\Models\DockItem;
@@ -28,5 +30,16 @@ final readonly class ChatApi implements DomainApi
     public function dock(string $inboxId, Dockable $dockable): Option
     {
         return $this->commands->dispatch(new DockRecordCommand($inboxId, $dockable));
+    }
+
+    /**
+     * Closes every card of the record in every chat.
+     *
+     * @param  RecordReference  $record
+     * @return void
+     */
+    public function closeDock(RecordReference $record): void
+    {
+        $this->commands->dispatch(new CloseDockItemsCommand($record->toText()));
     }
 }

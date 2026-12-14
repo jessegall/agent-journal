@@ -115,6 +115,7 @@ use Tests\Architecture\Validators\Domains\CoreDomainRequirementValidator;
 use Tests\Architecture\Validators\Domains\CoreNamesDomainValidator;
 use Tests\Architecture\Validators\Domains\DomainApiValidator;
 use Tests\Architecture\Validators\Domains\DomainBoundaryValidator;
+use Tests\Architecture\Validators\Domains\DomainCycleValidator;
 use Tests\Architecture\Validators\Domains\DomainEventListenerValidator;
 use Tests\Architecture\Validators\Domains\DomainListValidator;
 use Tests\Architecture\Validators\Domains\DomainRequirementValidator;
@@ -123,6 +124,7 @@ use Tests\Architecture\Validators\Domains\ForeignCommandValidator;
 use Tests\Architecture\Validators\Domains\HandlerCommandFirstValidator;
 use Tests\Architecture\Validators\Domains\HandlerReturnsRecordValidator;
 use Tests\Architecture\Validators\Domains\InboxOwnershipScan;
+use Tests\Architecture\Validators\Domains\OptionalCoreDomainValidator;
 use Tests\Architecture\Validators\Domains\OptionalDomainValidator;
 use Tests\Architecture\Validators\Domains\QueueOnlyCommandValidator;
 use Tests\Architecture\Validators\Domains\RecordCommandCopyValidator;
@@ -452,6 +454,8 @@ final class CodeValidatorRegistry
         DomainBoundaryValidator::class,
         DomainApiValidator::class,
         CoreDomainRequirementValidator::class,
+        OptionalCoreDomainValidator::class,
+        DomainCycleValidator::class,
         CommandHandlerPairValidator::class,
         DomainEventListenerValidator::class,
         ToolCommandValidator::class,

@@ -63,6 +63,9 @@ use Domain\Projects\Commands\UpdateProjectBackup\UpdateProjectBackupCommand;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Commands\WriteProjectInstructions\WriteProjectInstructionsCommand;
+use Domain\Projects\Events\ProjectCheckoutCreated;
+use Domain\Projects\Events\ProjectCreated;
+use Domain\Projects\Events\ProjectDeleted;
 use Domain\Projects\Http\Menus\ProjectCheckoutMenuAddition;
 use Domain\Projects\Http\ProjectAgentsReaderAddition;
 use Domain\Projects\Http\ProjectCard;
@@ -76,8 +79,11 @@ use Domain\Projects\Instructions\ProjectNamePlaceholder;
 use Domain\Projects\Jobs\ReadFolderAccess;
 use Domain\Projects\Jobs\RemakeableVolumeCleanup;
 use Domain\Projects\Jobs\ResumeStorageWork;
+use Domain\Projects\Listeners\CloseProjectDock;
 use Domain\Projects\Listeners\CreateCheckoutOfNewAgent;
 use Domain\Projects\Listeners\DeleteStorageLockOfIdleActor;
+use Domain\Projects\Listeners\DockProject;
+use Domain\Projects\Listeners\DockProjectCheckout;
 use Domain\Projects\Mcp\Tools\CreateProjectBackupTool;
 use Domain\Projects\Mcp\Tools\CreateProjectCheckoutTool;
 use Domain\Projects\Mcp\Tools\CreateProjectTool;
@@ -99,8 +105,10 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            optional: [
+            required: [
                 AgentsDomain::class,
+            ],
+            optional: [
                 ChatDomain::class,
             ],
         );
@@ -172,6 +180,15 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
         return [
             ChatStartedInProject::class => [
                 CreateCheckoutOfNewAgent::class,
+            ],
+            ProjectCreated::class => [
+                DockProject::class,
+            ],
+            ProjectCheckoutCreated::class => [
+                DockProjectCheckout::class,
+            ],
+            ProjectDeleted::class => [
+                CloseProjectDock::class,
             ],
             DriverRunEnded::class => [
                 DeleteStorageLockOfIdleActor::class,

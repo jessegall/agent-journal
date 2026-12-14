@@ -62,13 +62,10 @@ use Domain\Chat\Listeners\CloseCancelledQuestion;
 use Domain\Chat\Listeners\CloseDeletedDocument;
 use Domain\Chat\Listeners\CloseDeletedQuestion;
 use Domain\Chat\Listeners\ClosePlanDock;
-use Domain\Chat\Listeners\CloseProjectDock;
 use Domain\Chat\Listeners\DockCreatedDocument;
 use Domain\Chat\Listeners\DockCreatedQuestion;
 use Domain\Chat\Listeners\DockPlan;
 use Domain\Chat\Listeners\DockProcessOfChat;
-use Domain\Chat\Listeners\DockProject;
-use Domain\Chat\Listeners\DockProjectCheckout;
 use Domain\Chat\Listeners\ExpireEndedProcessDock;
 use Domain\Chat\Listeners\FlagAgentWait;
 use Domain\Chat\Listeners\LogAgentShellSegment;
@@ -95,10 +92,6 @@ use Domain\Documents\Events\DocumentDeleted;
 use Domain\Plans\Events\PlanUpdated;
 use Domain\Plans\PlansDomain;
 use Domain\Profiles\ProfilesDomain;
-use Domain\Projects\Events\ProjectCheckoutCreated;
-use Domain\Projects\Events\ProjectCreated;
-use Domain\Projects\Events\ProjectDeleted;
-use Domain\Projects\ProjectsDomain;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionCreated;
 use Domain\Questions\Events\QuestionDeleted;
@@ -123,7 +116,6 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
                 ProfilesDomain::class,
             ],
             optional: [
-                ProjectsDomain::class,
                 QuestionsDomain::class,
                 ScriptsDomain::class,
                 DocumentsDomain::class,
@@ -229,15 +221,6 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
             PlanUpdated::class => [
                 DockPlan::class,
                 ClosePlanDock::class,
-            ],
-            ProjectCreated::class => [
-                DockProject::class,
-            ],
-            ProjectCheckoutCreated::class => [
-                DockProjectCheckout::class,
-            ],
-            ProjectDeleted::class => [
-                CloseProjectDock::class,
             ],
         ];
     }
