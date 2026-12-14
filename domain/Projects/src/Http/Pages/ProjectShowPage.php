@@ -10,12 +10,17 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use Domain\Projects\Data\ProjectChangesData;
 use Domain\Projects\Data\ProjectDeletionsData;
+use Domain\Projects\Data\ProjectTransfersData;
+use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Http\CheckoutChangesDialog;
+use Domain\Projects\Http\GetFilesDialog;
 use Domain\Projects\Http\Layouts\ProjectsPageLayout;
 use Domain\Projects\Http\ProjectDeleteDialog;
 use Domain\Projects\Http\Requests\ProjectRequest;
 use Domain\Projects\Http\Resolvers\ProjectChangesResolver;
 use Domain\Projects\Http\Resolvers\ProjectDeletionsResolver;
+use Domain\Projects\Http\Resolvers\ProjectTransfersResolver;
+use Domain\Projects\Http\SendFilesDialog;
 use Domain\Projects\Http\StorageDeleteDialog;
 use Inertia\OptionalProp;
 use Override;
@@ -51,6 +56,12 @@ final class ProjectShowPage extends ProjectsPageLayout
     public OptionalProp|ProjectDeletionsData $deletions;
 
     /**
+     * The newest transfer of each direction of a linked project, read only when its dialog opens.
+     */
+    #[DataResolver(ProjectTransfersResolver::class)]
+    public OptionalProp|ProjectTransfersData $transfers;
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -65,6 +76,11 @@ final class ProjectShowPage extends ProjectsPageLayout
 
         foreach ($project->allStorages()->filter->isDeletable() as $storage) {
             $dialogs[] = StorageDeleteDialog::of($storage->id);
+        }
+
+        if ($project->isLinked()) {
+            $dialogs[] = SendFilesDialog::of(TransferDirection::Send->value);
+            $dialogs[] = GetFilesDialog::of(TransferDirection::Get->value);
         }
 
         $dialogs[] = ProjectDeleteDialog::of($project->id);

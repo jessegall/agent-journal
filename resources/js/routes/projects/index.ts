@@ -1,5 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 import checkouts from './checkouts'
+import transfers from './transfers'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/projects'
@@ -384,6 +385,7 @@ const projects = {
     linkScript: Object.assign(linkScript, linkScript),
     linkStatus: Object.assign(linkStatus, linkStatus),
     linkFolder: Object.assign(linkFolder, linkFolder),
+    transfers: Object.assign(transfers, transfers),
 }
 
 export default projects

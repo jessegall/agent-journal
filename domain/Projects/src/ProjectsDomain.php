@@ -32,6 +32,7 @@ use Domain\Core\Agents\AgentsDomain;
 use Domain\Projects\Commands\ApplyProjectTransfer\ApplyProjectTransferCommand;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
 use Domain\Projects\Commands\CancelProjectLink\CancelProjectLinkCommand;
+use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
 use Domain\Projects\Commands\CleanProjectLeftover\CleanProjectLeftoverCommand;
 use Domain\Projects\Commands\ConfirmProjectBackup\ConfirmProjectBackupCommand;
 use Domain\Projects\Commands\ConfirmProjectCheckout\ConfirmProjectCheckoutCommand;
@@ -156,6 +157,7 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
             CreateProjectBackupCommand::class,
             CreateProjectTransferCommand::class,
             ApplyProjectTransferCommand::class,
+            ChooseProjectTransferCommand::class,
             ConfirmProjectBackupCommand::class,
             UpdateProjectBackupCommand::class,
             UpdateProjectTransferCommand::class,

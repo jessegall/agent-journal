@@ -342,4 +342,12 @@ final class ProjectRefused extends DomainRefusal
     {
         return new self('project.transfer_files_differ', __('projects.refused.transfer_files_differ', ['path' => $path]));
     }
+
+    /**
+     * The refusal to leave out the last file of a transfer.
+     */
+    public static function transferNothingChosen(): self
+    {
+        return new self('project.transfer_nothing_chosen', __('projects.refused.transfer_nothing_chosen'));
+    }
 }

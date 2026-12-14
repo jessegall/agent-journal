@@ -19,6 +19,12 @@ return [
     'frontend.checkout.checkout_changes_dialog.title' => 'Changed files',
     'frontend.deletion.delete_dialog.reading' => 'Checking what would be lost…',
     'frontend.deletion.delete_dialog.cancel' => 'Cancel',
+    'frontend.transfer.transfer_dialog.close' => 'Close',
+    'frontend.transfer.transfer_dialog.copied' => 'Copied',
+    'frontend.transfer.transfer_dialog.copy' => 'Copy',
+    'frontend.transfer.transfer_dialog.reading' => 'Reading the files…',
+    'frontend.transfer.transfer_dialog.show' => 'Show',
+    'frontend.transfer.transfer_dialog.unsupported' => 'Cannot be moved',
 
     // ----------[ Checkout Changes Dialog ]----------
 
@@ -81,6 +87,7 @@ return [
     'refused.backup_unsaved' => 'A file could not be saved, so no backup was made. Try again.',
     'refused.transfer_files_differ' => ':path did not arrive as it is on your machine, so the project keeps its files. Send again.',
     'refused.transfer_list_changed' => 'Your files changed since you looked. Look again before you send.',
+    'refused.transfer_nothing_chosen' => 'At least one file stays chosen. To move nothing, close the window.',
     'refused.transfer_not_ready' => 'This transfer cannot send files now. Look at your files again.',
     'refused.transfer_path_unknown' => ':path is not among the files to send. Look again and choose from the list.',
     'refused.transfer_server_changed' => 'The files on the journal changed since you looked. Look again before you send.',
@@ -234,6 +241,34 @@ return [
     'storage_delete_dialog.backup' => 'Backup',
     'storage_delete_dialog.tested_backup' => 'A tested backup of it exists.',
     'storage_delete_dialog.no_tested_backup' => 'No tested backup of it exists.',
+
+    // ----------[ Send Files Dialog ]----------
+
+    'send_files_dialog.open' => 'Send my files',
+
+    // ----------[ Get Files Dialog ]----------
+
+    'get_files_dialog.open' => 'Get files',
+
+    // ----------[ Transfer Dialog ]----------
+
+    'transfer_dialog.change.added' => 'New',
+    'transfer_dialog.change.changed' => 'Changed',
+    'transfer_dialog.change.changed_on_both_sides' => 'Changed on both sides',
+    'transfer_dialog.change.deleted' => 'Deleted',
+    'transfer_dialog.choose' => 'Choose',
+    'transfer_dialog.command.move' => 'journal tools :direction :id',
+    'transfer_dialog.command.preview' => 'journal tools preview :direction',
+    'transfer_dialog.leave_out' => 'Leave out',
+    'transfer_dialog.line.completed' => 'Done. Run this in the project folder on your machine to look again.',
+    'transfer_dialog.line.failed' => 'That did not work. Run this in the project folder on your machine to look again.',
+    'transfer_dialog.line.none' => 'Run this in the project folder on your machine to see what would change.',
+    'transfer_dialog.line.previewed' => 'Choose the files, then run this in the project folder on your machine.',
+    'transfer_dialog.line.previewing' => 'The journal is looking at the files.',
+    'transfer_dialog.line.ready' => 'The files are ready. Your machine is getting them.',
+    'transfer_dialog.line.sending' => 'The files are being moved.',
+    'transfer_dialog.title.get' => 'Get the files from the journal',
+    'transfer_dialog.title.send' => 'Send your files to the journal',
 
     // ----------[ Project Delete Dialog ]----------
 

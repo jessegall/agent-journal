@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Commands\ChooseProjectTransfer;
+
+use App\Engine\Bus\Attributes\Target;
+use Domain\Projects\Commands\ProjectCommand;
+use Domain\Projects\Data\ChooseProjectTransferData;
+use Domain\Projects\Models\Project;
+
+/**
+ * Moves one file of a transfer's preview, or leaves it out; the machine's script moves the chosen files.
+ */
+final readonly class ChooseProjectTransferCommand extends ProjectCommand
+{
+    public function __construct(
+        #[Target(Project::class)]
+        public string $projectId,
+        public string $transferId,
+        public ChooseProjectTransferData $data,
+    ) {}
+}

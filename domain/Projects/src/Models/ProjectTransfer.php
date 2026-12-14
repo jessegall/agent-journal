@@ -7,6 +7,7 @@ namespace Domain\Projects\Models;
 use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
 use Domain\Projects\Data\ApplyProjectTransferData;
+use Domain\Projects\Data\ChooseProjectTransferData;
 use Domain\Projects\Data\CreateProjectTransferData;
 use Domain\Projects\Data\TransferPreviewData;
 use Domain\Projects\Data\UpdateProjectTransferData;
@@ -148,6 +149,32 @@ final class ProjectTransfer extends ChildModel
     }
 
     /**
+     * Moves one file of the preview or leaves it out; refused for a file the preview does not move, and when it would leave
+     * no file to move.
+     */
+    public function choose(Project $project, ChooseProjectTransferData $data): void
+    {
+        $this->assertPreviewed();
+        $this->assertInPreview([$data->path]);
+
+        $remaining = array_diff($this->chosenPaths(), [$data->path]);
+        $others = array_values($remaining);
+
+        $chosen = $data->isChosen ? [
+            ...$others,
+            $data->path,
+        ] : $others;
+
+        $this->assertAnyChosen($chosen);
+
+        $this->chosen_paths = $chosen;
+
+        $this->save();
+
+        $this->raise(new ProjectTransferUpdated($project->id, $project->number, $this->id));
+    }
+
+    /**
      * Marks the chosen files as arrived.
      */
     public function complete(Project $project): void
@@ -216,6 +243,31 @@ final class ProjectTransfer extends ChildModel
     }
 
     /**
+     * The files the transfer moves: those the owner chose, or else every change of the preview in its direction that only
+     * one side made to a tracked file.
+     *
+     * @return list<string>
+     */
+    public function chosenPaths(): array
+    {
+        if ($this->chosen_paths !== []) {
+            return $this->chosen_paths;
+        }
+
+        return $this->preview->map($this->defaultPathsIn(...))->getOrElse([]);
+    }
+
+    /**
+     * The changes of the preview in the transfer's direction, none before the preview is made.
+     *
+     * @return list<TransferChangeData>
+     */
+    public function previewedChanges(): array
+    {
+        return $this->preview->map($this->changesIn(...))->getOrElse([]);
+    }
+
+    /**
      * The files the machine listed.
      */
     public function machineFiles(): ListedFolder
@@ -246,6 +298,28 @@ final class ProjectTransfer extends ChildModel
     }
 
     /**
+     * The changes of the preview in the transfer's direction that only one side made to a tracked file.
+     *
+     * @param  TransferPreviewData  $preview
+     * @return list<string>
+     */
+    private function defaultPathsIn(TransferPreviewData $preview): array
+    {
+        return $preview->defaultPathsToward($this->direction);
+    }
+
+    /**
+     * The changes of the preview in the transfer's direction.
+     *
+     * @param  TransferPreviewData  $preview
+     * @return list<TransferChangeData>
+     */
+    private function changesIn(TransferPreviewData $preview): array
+    {
+        return $preview->changesToward($this->direction);
+    }
+
+    /**
      * The id of the storage work.
      */
     private static function idOf(StorageOperation $operation): string
@@ -254,6 +328,19 @@ final class ProjectTransfer extends ChildModel
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a choice that leaves no file to move.
+     *
+     * @param  list<string>  $chosen
+     * @return void
+     */
+    private function assertAnyChosen(array $chosen): void
+    {
+        if ($chosen === []) {
+            throw ProjectRefused::transferNothingChosen();
+        }
+    }
 
     /**
      * Refuses a copy of the journal's files that differs from the files the preview was made of.

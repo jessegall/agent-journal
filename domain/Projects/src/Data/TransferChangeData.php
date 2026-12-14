@@ -37,6 +37,14 @@ final class TransferChangeData extends JournalData
     }
 
     /**
+     * Whether a transfer moves the change unless the owner chooses otherwise: a tracked file only one side changed.
+     */
+    public function isMovedByDefault(): bool
+    {
+        return $this->isTracked && $this->type->isNot(TransferChangeType::ChangedOnBothSides);
+    }
+
+    /**
      * The change as one line for the machine's script: the direction, type, size, tracked or untracked, mode only or
      * not, and the path, split by tabs.
      */

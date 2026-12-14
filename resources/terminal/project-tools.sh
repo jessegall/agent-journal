@@ -59,8 +59,8 @@ print_preview() {
     fail 'The journal is still listing its files. Try again in a minute.'
 }
 
-# Sends the chosen files of a transfer the journal previewed: the named paths, or else every change that only this
-# machine made to a tracked file; then waits until the journal uses them.
+# Sends the chosen files of a transfer the journal previewed: the named paths, or else those chosen on the project page
+# or by default; then waits until the journal uses them.
 send_files() {
     local transfer=$1 origin header preview paths archive list digest answer
     shift
@@ -79,7 +79,7 @@ send_files() {
     wait_until_sent "$origin" "$header" "$transfer"
 }
 
-# The paths named after the transfer, or the send changes of the preview that are not changed on both sides and are tracked.
+# The paths named after the transfer, or else the ones chosen on the project page or by default.
 choose_paths() {
     local preview=$1
     shift
@@ -87,7 +87,7 @@ choose_paths() {
         printf '%s\n' "$@"
         return 0
     fi
-    printf '%s\n' "$preview" | awk -F '\t' '$1 == "send" && $2 != "changed_on_both_sides" && $4 == "tracked" {print $6}'
+    printf '%s\n' "$preview" | awk -F '\t' '$1 == "chosen" {print $2}'
 }
 
 sha256_of() {
@@ -160,7 +160,7 @@ get_files() {
     printf 'Done. Replaced files are kept in %s.\n' "$keep"
 }
 
-# The paths named after the transfer, or the get changes of the preview that are not changed on both sides and are tracked.
+# The paths named after the transfer, or else the ones chosen on the project page or by default.
 choose_got_paths() {
     local preview=$1
     shift
@@ -168,7 +168,7 @@ choose_got_paths() {
         printf '%s\n' "$@"
         return 0
     fi
-    printf '%s\n' "$preview" | awk -F '\t' '$1 == "get" && $2 != "changed_on_both_sides" && $4 == "tracked" {print $6}'
+    printf '%s\n' "$preview" | awk -F '\t' '$1 == "chosen" {print $2}'
 }
 
 # Asks until the journal packed the files, for five minutes at most, and prints its answer.

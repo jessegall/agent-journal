@@ -230,27 +230,27 @@ export type CreateBackgroundProcessData = {
 readonly name: string,
 readonly command: string,
 };
-export type CreateDriverRunData = {
+export type CreateDriverRun = {
 readonly subject: string,
 readonly tokenHash: string,
 readonly driver: string,
 readonly type: DriverRunType,
 readonly workingFolder: string | null,
 };
-export type CreateDriverRunHookCallData = {
+export type CreateDriverRunHookCall = {
 readonly event: string,
 readonly payload: Record<string, any>,
 readonly toolName: string | null,
 readonly toolType: ToolType,
 readonly detail: string | null,
 };
-export type CreateFirstUserData = {
+export type CreateFirstUser = {
 readonly firstName: string,
 readonly lastName: string,
 readonly email: string,
 readonly password: string,
 };
-export type CreateLearnedClassificationData = {
+export type CreateLearnedClassification = {
 readonly shape: string,
 readonly program: string,
 readonly actions: Action[],
@@ -258,18 +258,11 @@ readonly actions: Action[],
 export type CreateLocalAccountData = {
 readonly provider: string,
 };
-export type CreateProcessData = {
+export type CreateProcess = {
 readonly toolCallId: string,
 readonly command: string,
 };
-export type CreateProjectLeftoverData = {
-readonly projectName: string,
-readonly projectNumber: number,
-readonly backups: LeftoverBackupData[],
-readonly volumes: VolumeInspectionData[],
-readonly folderGrants: string[],
-};
-export type CreateSetupRunData = {
+export type CreateSetupRun = {
 readonly setup: string,
 };
 export type CreationFieldData = {
@@ -570,14 +563,6 @@ readonly shape: string,
 readonly program: string,
 readonly actions: string,
 };
-export type LeftoverBackupData = {
-readonly location: string,
-readonly digest: string,
-readonly keyReference: string,
-readonly disk: string,
-readonly isRestoreTested: boolean,
-readonly madeAt: string,
-};
 export type LengthAwarePaginator<TKey, TValue> = {
 data: TKey extends string ? Record<TKey, TValue> : TValue[],
 links: {
@@ -679,6 +664,9 @@ readonly href: string,
 export type LoginChallengeData = {
 readonly url: string,
 readonly code: string | null,
+};
+export type LoginFilePresence = {
+readonly isHeld: boolean,
 };
 export type LoginFormData = {
 readonly email: string,
@@ -898,13 +886,6 @@ export type ProcessStatus = 'running' | 'finished' | 'stopped';
 export type ProgramRuleSetData = {
 readonly spellings: string[],
 readonly rules: ClassificationRuleData[],
-};
-export type ProjectLeftoverResource = {
-readonly id: string,
-readonly projectId: string,
-readonly projectName: string,
-readonly projectNumber: number,
-readonly isCleaned: boolean,
 };
 export type ReaderFieldData = {
 readonly label: string,

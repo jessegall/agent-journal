@@ -5,6 +5,11 @@ import SwitchProjectCheckoutController from './SwitchProjectCheckoutController'
 import ShowProjectLinkScriptController from './ShowProjectLinkScriptController'
 import ShowProjectLinkStatusController from './ShowProjectLinkStatusController'
 import UpdateProjectLinkController from './UpdateProjectLinkController'
+import CreateProjectTransferController from './CreateProjectTransferController'
+import ShowProjectTransferController from './ShowProjectTransferController'
+import ApplyProjectTransferController from './ApplyProjectTransferController'
+import ShowProjectTransferFilesController from './ShowProjectTransferFilesController'
+import CompleteProjectTransferController from './CompleteProjectTransferController'
 
 const Controllers = {
     StartLocalProjectSetupController: Object.assign(StartLocalProjectSetupController, StartLocalProjectSetupController),
@@ -14,6 +19,11 @@ const Controllers = {
     ShowProjectLinkScriptController: Object.assign(ShowProjectLinkScriptController, ShowProjectLinkScriptController),
     ShowProjectLinkStatusController: Object.assign(ShowProjectLinkStatusController, ShowProjectLinkStatusController),
     UpdateProjectLinkController: Object.assign(UpdateProjectLinkController, UpdateProjectLinkController),
+    CreateProjectTransferController: Object.assign(CreateProjectTransferController, CreateProjectTransferController),
+    ShowProjectTransferController: Object.assign(ShowProjectTransferController, ShowProjectTransferController),
+    ApplyProjectTransferController: Object.assign(ApplyProjectTransferController, ApplyProjectTransferController),
+    ShowProjectTransferFilesController: Object.assign(ShowProjectTransferFilesController, ShowProjectTransferFilesController),
+    CompleteProjectTransferController: Object.assign(CompleteProjectTransferController, CompleteProjectTransferController),
 }
 
 export default Controllers

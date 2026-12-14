@@ -36,7 +36,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
-use Domain\Projects\Tests\Support\SeedsStorage;
+use Domain\Projects\Tests\Support\SeedsTransfers;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\File;
@@ -47,7 +47,7 @@ use Inertia\Testing\AssertableInertia;
 #[Tests(ProjectShowPage::class)]
 final class ProjectShowPageTest extends EngineTestCase
 {
-    use SeedsStorage;
+    use SeedsTransfers;
 
     public function test_the_project_shows_beside_the_list(): void
     {
@@ -174,6 +174,29 @@ final class ProjectShowPageTest extends EngineTestCase
                 ->where('deletions.deletions.0.deleteAction.href', fn (string $href): bool => str_contains($href, $digest))
                 ->where('deletions.deletions.1.recordId', $project->id)
                 ->where('deletions.deletions.1.title', __('projects.actions.delete_question'))));
+    }
+
+    public function test_a_linked_project_offers_sending_and_getting_files_whose_dialog_reads_the_newest_transfers(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $machineList = "head\tnone\nfile\ttracked\t100644\taaaa\t4\tREADME";
+
+        $this->linkProject($project);
+
+        $this->previewedTransferOf($project, $machineList, $machineList);
+
+        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.dialogs', fn (Collection $dialogs): bool => $dialogs->contains('name', 'projects.transfer.send'))
+            ->where('frame.dialogs', fn (Collection $dialogs): bool => $dialogs->contains('name', 'projects.transfer.get'))
+            ->missing('transfers')
+            ->reloadOnly('transfers', fn (AssertableInertia $reload) => $reload
+                ->where('transfers.transfers.0.direction', 'send')
+                ->where('transfers.transfers.0.choices.0.path', 'README')
+                ->where('transfers.transfers.0.choices.0.isChosen', true)
+                ->where('transfers.transfers.0.command', fn (string $command): bool => str_starts_with($command, 'journal tools send '))
+                ->where('transfers.transfers.1.command', 'journal tools preview get')));
     }
 
     public function test_the_project_offers_move_and_using_restored_files(): void

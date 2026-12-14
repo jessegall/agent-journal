@@ -1288,6 +1288,17 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
+     * The transfers of files in the direction, the newest first.
+     *
+     * @param  TransferDirection  $direction
+     * @return HasMany<ProjectTransfer, $this>
+     */
+    public function transfersToward(TransferDirection $direction): HasMany
+    {
+        return $this->hasMany(ProjectTransfer::class, 'project_id')->where('direction', $direction)->latest();
+    }
+
+    /**
      * The transfers whose chosen files the storage work sends.
      *
      * @param  string  $operationId

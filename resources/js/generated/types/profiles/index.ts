@@ -4,7 +4,7 @@ readonly id: string,
 readonly profileId: string,
 readonly actorId: string,
 };
-export type CreateHiddenProfileData = {
+export type CreateHiddenProfile = {
 readonly key: string,
 readonly profile: CreateProfileData,
 };

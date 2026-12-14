@@ -23,7 +23,10 @@ use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionComman
 use Domain\Projects\Commands\SwitchProjectStorage\SwitchProjectStorageCommand;
 use Domain\Projects\Commands\UnlinkProjectStorage\UnlinkProjectStorageCommand;
 use Domain\Projects\Enums\ProjectLinkStatus;
+use Domain\Projects\Enums\TransferDirection;
+use Domain\Projects\Http\GetFilesDialog;
 use Domain\Projects\Http\ProjectDeleteDialog;
+use Domain\Projects\Http\SendFilesDialog;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Models\ProjectLink;
@@ -57,6 +60,12 @@ final class ProjectActionsData extends RecordActionsData
             ->withForm(__('projects.actions.link'), $link);
 
         $actions = self::withFilesWorkOf($project, self::withStorageActionsOf($project, $actions));
+
+        if ($project->isLinked()) {
+            $actions = $actions
+                ->withAction(SendFilesDialog::openActionOf(TransferDirection::Send->value))
+                ->withAction(GetFilesDialog::openActionOf(TransferDirection::Get->value));
+        }
 
         return $actions->withDeleteAction(ProjectDeleteDialog::openActionOf($project->id));
     }

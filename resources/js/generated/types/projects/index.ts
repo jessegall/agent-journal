@@ -1,4 +1,8 @@
-import { SetupHeaderData, SetupStepLayoutData, FolderMode, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderSectionData, PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, RecordReaderData, VolumeInspectionData } from '../core';
+import { SetupHeaderData, SetupStepLayoutData, FolderMode, VolumeInspectionData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderSectionData, PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, RecordReaderData } from '../core';
+export type ApplyProjectTransferData = {
+readonly machineListDigest: string,
+readonly paths: string[],
+};
 export type BackupDisk = 'other' | 'same' | 'unknown';
 export type CheckoutChangesData = {
 readonly checkoutId: string,
@@ -7,6 +11,10 @@ readonly files: string[],
 export type CheckoutStart = {
 readonly commit: string,
 readonly branch: string,
+};
+export type ChooseProjectTransferData = {
+readonly path: string,
+readonly isChosen: boolean,
 };
 export type ConfirmProjectBackupData = {
 readonly location: string,
@@ -29,9 +37,20 @@ export type CreateProjectData = {
 readonly name: string,
 readonly folder: string,
 };
-export type CreateProjectStorageData = {
+export type CreateProjectLeftover = {
+readonly projectName: string,
+readonly projectNumber: number,
+readonly backups: LeftoverBackupData[],
+readonly volumes: VolumeInspectionData[],
+readonly folderGrants: string[],
+};
+export type CreateProjectStorage = {
 readonly type: StorageType,
 readonly location: string,
+};
+export type CreateProjectTransferData = {
+readonly direction: TransferDirection,
+readonly machineList: string,
 };
 export type CreateStorageLockData = {
 readonly holderName: string,
@@ -86,6 +105,27 @@ connectHref: string,
 commandHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+};
+export type LeftoverBackupData = {
+readonly location: string,
+readonly digest: string,
+readonly keyReference: string,
+readonly disk: string,
+readonly isRestoreTested: boolean,
+readonly madeAt: string,
+};
+export type ListedFile = {
+readonly mode: string,
+readonly blob: string,
+readonly bytes: number,
+readonly isTracked: boolean,
+};
+export type ListedFolder = {
+readonly head: string | null,
+readonly files: Record<string, ListedFile>,
+readonly unsupported: string[],
+readonly base: Record<string, ListedFile> | null,
+readonly digest: string,
 };
 export type LocalProjectSetupPage = {
 steps?: string[],
@@ -160,6 +200,13 @@ export type ProjectCheckoutStatus = 'preparing' | 'ready' | 'failed' | 'ended';
 export type ProjectDeletionsData = {
 readonly deletions: DeletionData[],
 };
+export type ProjectLeftoverResource = {
+readonly id: string,
+readonly projectId: string,
+readonly projectName: string,
+readonly projectNumber: number,
+readonly isCleaned: boolean,
+};
 export type ProjectLinkResource = {
 readonly id: string,
 readonly projectId: string,
@@ -202,6 +249,7 @@ export type ProjectShowPage = {
 reader?: RecordReaderData,
 changes?: ProjectChangesData,
 deletions?: ProjectDeletionsData,
+transfers?: ProjectTransfersData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
@@ -219,6 +267,16 @@ readonly generation: string,
 readonly status: ProjectStorageStatus,
 };
 export type ProjectStorageStatus = 'not-checked' | 'ready' | 'missing' | 'changed' | 'waiting-for-access' | 'refused' | 'unlinking' | 'waiting-for-files' | 'deleting';
+export type ProjectTransferResource = {
+readonly id: string,
+readonly projectId: string,
+readonly direction: TransferDirection,
+readonly status: ProjectTransferStatus,
+};
+export type ProjectTransferStatus = 'completed' | 'failed' | 'previewed' | 'previewing' | 'ready' | 'sending';
+export type ProjectTransfersData = {
+readonly transfers: TransferViewData[],
+};
 export type ProjectsConnectedSetupPage = {
 anotherLabel: string,
 projectNames?: string[],
@@ -300,8 +358,37 @@ readonly progress: number,
 readonly outcome: string,
 };
 export type StorageOperationStatus = 'running' | 'done' | 'failed';
-export type StorageOperationType = 'prepare-volume' | 'prepare-checkout' | 'unlink' | 'fill' | 'move-into-volume' | 'backup' | 'restore' | 'delete' | 'copy';
+export type StorageOperationType = 'prepare-volume' | 'prepare-checkout' | 'unlink' | 'fill' | 'move-into-volume' | 'backup' | 'restore' | 'delete' | 'copy' | 'transfer';
 export type StorageType = 'folder' | 'volume';
+export type TransferChangeData = {
+readonly path: string,
+readonly type: TransferChangeType,
+readonly bytes: number,
+readonly isTracked: boolean,
+readonly isModeOnly: boolean,
+};
+export type TransferChangeType = 'added' | 'changed' | 'changed_on_both_sides' | 'deleted';
+export type TransferChoiceData = {
+readonly path: string,
+readonly change: string,
+readonly size: string,
+readonly isChosen: boolean,
+readonly choiceAction: PageActionData,
+};
+export type TransferDirection = 'get' | 'send';
+export type TransferPreviewData = {
+readonly sending: TransferChangeData[],
+readonly getting: TransferChangeData[],
+readonly unsupported: string[],
+};
+export type TransferViewData = {
+readonly direction: string,
+readonly title: string,
+readonly line: string,
+readonly command: string,
+readonly choices: TransferChoiceData[],
+readonly unsupported: string[],
+};
 export type UnusedFilesFilter = '' | 'lost' | 'remakeable' | 'unrecognised';
 export type UnusedFilesPage = {
 results?: ListResultsData,
@@ -349,6 +436,12 @@ readonly code: string,
 readonly machine: string,
 readonly folder: string,
 readonly remote: string | null,
+};
+export type UpdateProjectTransferData = {
+readonly status: ProjectTransferStatus,
+readonly serverListDigest?: string,
+readonly base?: string,
+readonly preview?: TransferPreviewData,
 };
 export type UpdateStorageOperationData = {
 readonly status: StorageOperationStatus,

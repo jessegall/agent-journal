@@ -38,9 +38,53 @@ final class TransferPreviewData extends JournalData
      */
     public function pathsToward(TransferDirection $direction): array
     {
-        $changes = $direction->is(TransferDirection::Send) ? $this->sending : $this->getting;
+        return array_map(self::pathOf(...), $this->changesToward($direction));
+    }
 
-        return array_map(static fn (TransferChangeData $change): string => $change->path, $changes);
+    /**
+     * The changes a transfer in the direction would make.
+     *
+     * @param  TransferDirection  $direction
+     * @return list<TransferChangeData>
+     */
+    public function changesToward(TransferDirection $direction): array
+    {
+        if ($direction->is(TransferDirection::Send)) {
+            return $this->sending;
+        }
+
+        return $this->getting;
+    }
+
+    /**
+     * The paths a transfer in the direction moves unless the owner chooses otherwise: every change only one side made to
+     * a tracked file.
+     *
+     * @param  TransferDirection  $direction
+     * @return list<string>
+     */
+    public function defaultPathsToward(TransferDirection $direction): array
+    {
+        $defaults = array_filter($this->changesToward($direction), self::isMovedByDefault(...));
+        $paths = array_map(self::pathOf(...), $defaults);
+
+        return array_values($paths);
+    }
+
+    /**
+     * Whether a transfer moves the change unless the owner chooses otherwise.
+     */
+    private static function isMovedByDefault(TransferChangeData $change): bool
+    {
+        return $change->isMovedByDefault();
+    }
+
+    /**
+     * The path of the change.
+     */
+    private static function pathOf(TransferChangeData $change): string
+    {
+        return $change->path;
     }
 
     /**
