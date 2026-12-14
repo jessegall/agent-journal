@@ -20,4 +20,12 @@ final class ReaderLineData extends JournalData
         public readonly string|Optional $note,
         public readonly PageActionData|Optional $action = new Optional(),
     ) {}
+
+    /**
+     * A line with its note and an action on it.
+     */
+    public static function withAction(string $text, string $note, PageActionData $action): self
+    {
+        return new self($text, $note, $action);
+    }
 }

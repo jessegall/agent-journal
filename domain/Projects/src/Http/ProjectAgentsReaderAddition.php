@@ -76,11 +76,9 @@ final readonly class ProjectAgentsReaderAddition implements ReaderAddition
             $name = $names[$checkout->actor_id] ?? __('projects.agents_reader_addition.unknown_agent');
             $note = self::noteOf($checkout, in_array($checkout->actor_id, $writerIds, true));
 
-            $lines[] = ReaderLineData::from([
-                'text' => $name,
-                'note' => $note,
-                'action' => CheckoutChangesDialog::openActionOf($checkout->id),
-            ]);
+            $action = CheckoutChangesDialog::openActionOf($checkout->id);
+
+            $lines[] = ReaderLineData::withAction($name, $note, $action);
         }
 
         return $lines;

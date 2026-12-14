@@ -19,6 +19,7 @@ final class ChooseSettingsMenuControllerTest extends EngineTestCase
     public function test_a_changed_model_is_there_when_the_settings_are_opened_again(): void
     {
         $this->actor();
+
         $this->startedChat('first-token', 'first');
 
         $settings = $this->withToken('first-token')->getJson(self::SETTINGS)->assertOk();
@@ -45,6 +46,7 @@ final class ChooseSettingsMenuControllerTest extends EngineTestCase
     public function test_a_change_is_kept_only_for_the_conversation_of_the_run(): void
     {
         $this->actor();
+
         $this->startedChat('first-token', 'first');
         $this->startedChat('second-token', 'second');
 

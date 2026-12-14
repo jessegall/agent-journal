@@ -130,12 +130,11 @@ final class ProjectReaderData extends RecordReaderData
     private static function lastBackupLineOf(ProjectBackup $backup): ReaderLineData
     {
         $testedNote = self::restoreTestOf($backup);
+        $text = __('projects.reader.last_backup', ['time' => $backup->created_at?->ago()]);
+        $note = "{$testedNote} {$backup->disk->label()}";
+        $action = ProjectActionsData::restoreActionOf($backup);
 
-        return ReaderLineData::from([
-            'text' => __('projects.reader.last_backup', ['time' => $backup->created_at?->ago()]),
-            'note' => "{$testedNote} {$backup->disk->label()}",
-            'action' => ProjectActionsData::restoreActionOf($backup),
-        ]);
+        return ReaderLineData::withAction($text, $note, $action);
     }
 
     /**

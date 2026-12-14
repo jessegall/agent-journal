@@ -19,6 +19,7 @@ final class ShowSettingsMenuControllerTest extends EngineTestCase
     public function test_a_running_conversation_shows_its_settings(): void
     {
         $this->actor();
+
         $this->startedChat('first-token', 'first');
 
         $settings = $this->withToken('first-token')->getJson(self::SETTINGS)->assertOk();

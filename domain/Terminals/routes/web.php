@@ -6,6 +6,8 @@ use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Http\Controllers\ChooseSettingsMenuController;
 use Domain\Terminals\Http\Controllers\ChooseStartMenuController;
 use Domain\Terminals\Http\Controllers\EndTerminalChatController;
+use Domain\Terminals\Http\Controllers\ReconnectTerminalChatController;
+use Domain\Terminals\Http\Controllers\RequestTerminalChatContinuationController;
 use Domain\Terminals\Http\Controllers\ShowSettingsMenuController;
 use Domain\Terminals\Http\Controllers\ShowStartMenuController;
 use Domain\Terminals\Http\Controllers\ShowTerminalBundleController;
@@ -29,6 +31,12 @@ Route::withoutMiddleware(['auth', PreventRequestForgery::class])->group(function
             ->name('terminals.bundle');
 
         Route::post('/terminal/sessions', StartTerminalSessionController::class)->name('terminals.sessions');
+
+        Route::post('/terminal/chats/{chat}/continue', RequestTerminalChatContinuationController::class)
+            ->name('terminals.chats.continue');
+
+        Route::post('/terminal/chats/{chat}/reconnect', ReconnectTerminalChatController::class)
+            ->name('terminals.chats.reconnect');
 
         Route::post('/terminal/menus/v1/start', ChooseStartMenuController::class)
             ->middleware(UndrawableScreenMiddleware::class)

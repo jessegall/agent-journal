@@ -4,21 +4,31 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Models;
 
+use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
 use Carbon\CarbonInterface;
 use Domain\Projects\Models\Project;
+use Domain\Terminals\Data\ContinuationProofData;
 use Domain\Terminals\Data\CreateTerminalChatData;
+use Domain\Terminals\Data\RequestTerminalChatContinuationData;
 use Domain\Terminals\Events\TerminalChatConnectionRenewed;
+use Domain\Terminals\Events\TerminalChatContinuationAllowed;
+use Domain\Terminals\Events\TerminalChatContinuationRequested;
 use Domain\Terminals\Events\TerminalChatCreated;
 use Domain\Terminals\Events\TerminalChatDisconnected;
+use Domain\Terminals\Events\TerminalChatReconnected;
+use Domain\Terminals\Exceptions\TerminalChatContinuationRefused;
 use Domain\Terminals\Resources\TerminalChatResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * A chat started in a linked folder on a user's machine: the agent in it, the inbox the owner and the agent talk in,
@@ -35,14 +45,23 @@ use Override;
  * @property Carbon|null $updated_at
  * @property bool $is_connected
  * @property Carbon $connected_until
+ * @property int $version
+ * @property Option<string> $continue_code
+ * @property Option<string> $continue_secret_digest
+ * @property Option<string> $continue_machine
+ * @property Option<string> $continue_until
+ * @property bool $is_continue_allowed
  *
  * @method static \App\Engine\Domains\ModelQuery<static> connected()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofAgent(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofOwner(string $ownerId)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofRun(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> quietConnectedSince(\Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingToContinue()
  * @method static \App\Engine\Domains\ModelQuery<static> withStartCode(string $startCode)
  *
  * @mixin \Eloquent
@@ -56,14 +75,26 @@ final class TerminalChat extends RootModel
     public const int QUIET_MINUTES = 2;
 
     /**
+     * How long a terminal waits for the owner to allow it to take up the chat.
+     */
+    public const int CONTINUE_MINUTES = 10;
+
+    /**
      * {@inheritDoc}
      */
     protected $attributes = [
         'is_connected' => true,
+        'version' => 1,
+        'is_continue_allowed' => false,
     ];
 
     /**
      * {@inheritDoc}
+     *
+     * @column continue_code \PhpOption\Option<string>
+     * @column continue_secret_digest \PhpOption\Option<string>
+     * @column continue_machine \PhpOption\Option<string>
+     * @column continue_until \PhpOption\Option<string>
      */
     #[Override]
     protected function casts(): array
@@ -71,6 +102,12 @@ final class TerminalChat extends RootModel
         return [
             'is_connected' => 'boolean',
             'connected_until' => 'datetime',
+            'version' => 'integer',
+            'continue_code' => OptionCast::class,
+            'continue_secret_digest' => OptionCast::class,
+            'continue_machine' => OptionCast::class,
+            'continue_until' => OptionCast::class,
+            'is_continue_allowed' => 'boolean',
         ];
     }
 
@@ -131,6 +168,62 @@ final class TerminalChat extends RootModel
         $this->raise(new TerminalChatDisconnected($this->id, $this->agent_actor_id, $this->inbox_id));
     }
 
+    /**
+     * Waits for the owner to allow a terminal to take up the chat, which is offline. Raises the event for it.
+     */
+    public function requestToContinue(RequestTerminalChatContinuationData $data): void
+    {
+        $this->assertOffline();
+
+        $this->fillFromData($data);
+
+        $this->continue_until = new Some(now()->addMinutes(self::CONTINUE_MINUTES)->toIso8601String());
+        $this->is_continue_allowed = false;
+
+        $this->save();
+
+        $this->raise(new TerminalChatContinuationRequested($this->id, $this->agent_actor_id, $this->project_id));
+    }
+
+    /**
+     * Lets the terminal that requested it take up the chat. Raises the event for it.
+     */
+    public function allowContinuation(): void
+    {
+        $this->assertRequested();
+
+        $this->is_continue_allowed = true;
+
+        $this->save();
+
+        $this->raise(new TerminalChatContinuationAllowed($this->id, $this->agent_actor_id, $this->project_id));
+    }
+
+    /**
+     * Binds the chat to the new run of the terminal that was allowed, the same agent and inbox, and counts a new version.
+     * Raises the event for it.
+     */
+    public function reconnect(RecordReference $run, ContinuationProofData $proof): void
+    {
+        $this->assertOffline();
+        $this->assertRequested();
+        $this->assertAllowedFor($proof);
+
+        $this->driver_run_id = $run->id;
+        $this->is_connected = true;
+        $this->connected_until = now()->addMinutes(self::QUIET_MINUTES);
+        $this->version += 1;
+        $this->continue_code = None::create();
+        $this->continue_secret_digest = None::create();
+        $this->continue_machine = None::create();
+        $this->continue_until = None::create();
+        $this->is_continue_allowed = false;
+
+        $this->save();
+
+        $this->raise(new TerminalChatReconnected($this->id, $this->agent_actor_id, $run->id));
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -140,6 +233,50 @@ final class TerminalChat extends RootModel
     public function asResource(): TerminalChatResource
     {
         return TerminalChatResource::from($this);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses while a terminal still has the chat open.
+     */
+    private function assertOffline(): void
+    {
+        if ($this->is_connected) {
+            throw TerminalChatContinuationRefused::stillOpen();
+        }
+    }
+
+    /**
+     * Refuses when no terminal waits to take up the chat now.
+     */
+    private function assertRequested(): void
+    {
+        $until = $this->continue_until->map(static fn (string $time): Carbon => Carbon::parse($time));
+        $isWaiting = $until->filter(static fn (Carbon $time): bool => $time->isFuture())->isDefined();
+
+        if (! $isWaiting) {
+            throw TerminalChatContinuationRefused::notRequested();
+        }
+    }
+
+    /**
+     * Refuses a terminal the owner did not allow, that asks with another secret, or that showed another version.
+     */
+    private function assertAllowedFor(ContinuationProofData $proof): void
+    {
+        $isSameSecret = $this->continue_secret_digest->get() === $proof->secretDigest;
+        $isAllowedTerminal = $this->is_continue_allowed && $isSameSecret;
+
+        if (! $isAllowedTerminal) {
+            throw TerminalChatContinuationRefused::notAllowed();
+        }
+
+        $isWrongVersion = $this->version !== $proof->version;
+
+        if ($isWrongVersion) {
+            throw TerminalChatContinuationRefused::changed();
+        }
     }
 
     // ----------[ Scopes ]----------
@@ -193,6 +330,41 @@ final class TerminalChat extends RootModel
     protected function ofAgent(Builder $query, string $actorId): void
     {
         $query->where('agent_actor_id', $actorId);
+    }
+
+    /**
+     * Keeps the chats of the owner.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $ownerId
+     */
+    #[Scope]
+    protected function ofOwner(Builder $query, string $ownerId): void
+    {
+        $query->where('owner_id', $ownerId);
+    }
+
+    /**
+     * Keeps the chats of the project.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $projectId
+     */
+    #[Scope]
+    protected function ofProject(Builder $query, string $projectId): void
+    {
+        $query->where('project_id', $projectId);
+    }
+
+    /**
+     * Keeps the chats a terminal waits to go on with, whose owner has not allowed it yet.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function waitingToContinue(Builder $query): void
+    {
+        $query->where('continue_until', '>', now())->where('is_continue_allowed', false);
     }
 
     /**

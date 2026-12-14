@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Tests\Commands;
+
+use App\Drivers\Codex\TerminalDriver;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
+use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
+use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
+use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
+use Domain\Terminals\Data\ContinuationProofData;
+use Domain\Terminals\Data\RequestTerminalChatContinuationData;
+use Domain\Terminals\Exceptions\TerminalChatContinuationRefused;
+use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+
+#[Tests(ReconnectTerminalChatCommand::class)]
+final class ReconnectTerminalChatTest extends EngineTestCase
+{
+    use StartsTerminalChats;
+
+    private const string SECRET = 'the-secret-of-the-terminal';
+
+    public function test_an_allowed_terminal_goes_on_with_the_same_agent_on_a_new_run(): void
+    {
+        $chat = $this->requestedChat();
+
+        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id));
+
+        $run = $this->dispatch(self::reconnectOf($chat, 1));
+        $again = $chat->fresh();
+
+        $this->assertSame($chat->agent_actor_id, $run->actorId);
+        $this->assertSame($run->id, $again->driver_run_id);
+        $this->assertTrue($again->is_connected);
+        $this->assertSame(2, $again->version);
+    }
+
+    public function test_a_terminal_the_owner_did_not_allow_is_refused(): void
+    {
+        $chat = $this->requestedChat();
+
+        $this->expectException(TerminalChatContinuationRefused::class);
+
+        $this->dispatch(self::reconnectOf($chat, 1));
+    }
+
+    public function test_a_second_terminal_after_the_first_went_on_is_refused(): void
+    {
+        $chat = $this->requestedChat();
+
+        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id));
+        $this->dispatch(self::reconnectOf($chat, 1));
+
+        $this->expectException(TerminalChatContinuationRefused::class);
+
+        $this->dispatch(self::reconnectOf($chat, 1, 'a-second-token'));
+    }
+
+    /**
+     * The chat of a new terminal, closed, with a terminal waiting to go on with it under the secret.
+     */
+    private function requestedChat(): TerminalChat
+    {
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
+
+        $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
+
+        $data = RequestTerminalChatContinuationData::from([
+            'continueCode' => 'ABC123',
+            'continueSecretDigest' => hash('sha256', self::SECRET),
+            'continueMachine' => 'laptop',
+        ]);
+
+        $this->dispatch(new RequestTerminalChatContinuationCommand($chat->id, $data));
+
+        return $chat->fresh();
+    }
+
+    /**
+     * The command that goes on with the chat under the secret, with the version the terminal showed and its program's new
+     * token.
+     */
+    private static function reconnectOf(TerminalChat $chat, int $version, string $token = 'a-new-token'): ReconnectTerminalChatCommand
+    {
+        $proof = ContinuationProofData::from([
+            'secretDigest' => hash('sha256', self::SECRET),
+            'version' => $version,
+        ]);
+
+        $tokenHash = DriverRun::hashOf($token);
+
+        return new ReconnectTerminalChatCommand($chat->id, $chat->project_id, $tokenHash, TerminalDriver::class, $proof);
+    }
+}

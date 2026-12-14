@@ -49,4 +49,15 @@ return [
     'menus.settings.next_start' => 'A new account is used the next time you start.',
     'menus.settings.switch_key' => 'F12',
     'menus.settings.back_to' => 'back to :program',
+
+    // ----------[ Continuation ]----------
+
+    'continuation.still_open' => 'Already open in another terminal.',
+    'continuation.not_requested' => 'No terminal waits to go on with this conversation. Try again from the terminal.',
+    'continuation.not_allowed' => 'Going on with this conversation was not allowed for this terminal.',
+    'continuation.changed' => 'This conversation changed since the terminal showed it. Choose it again.',
+    'continuation.section' => 'Terminals that want to go on',
+    'continuation.line' => ':chat in the terminal on :machine',
+    'continuation.code' => 'Code :code',
+    'continuation.allow' => 'Allow',
 ];

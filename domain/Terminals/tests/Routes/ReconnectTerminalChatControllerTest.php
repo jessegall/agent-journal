@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Tests\Routes;
+
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
+use Domain\Terminals\Http\Controllers\ReconnectTerminalChatController;
+use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Tests\Concerns\LinksFolders;
+
+#[Tests(ReconnectTerminalChatController::class)]
+final class ReconnectTerminalChatControllerTest extends EngineTestCase
+{
+    use LinksFolders;
+
+    private const string TOKEN = 'a-terminal-token';
+
+    /**
+     * The key of a linked folder with a chat started from it and closed again.
+     */
+    private function folderWithClosedChat(): string
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $chat = [
+            'command' => 'codex',
+            'name' => 'Grace',
+            'model' => 'gpt-6-luna',
+            'effort' => 'high',
+            'token_digest' => DriverRun::hashOf(self::TOKEN),
+            'start' => 'a1b2c3',
+        ];
+
+        $this->withToken($key)->postJson('/terminal/sessions', $chat)->assertOk();
+        $this->withToken(self::TOKEN)->post(route('terminals.end'))->assertNoContent();
+
+        return $key;
+    }
+
+    /**
+     * The closed chat of the folder.
+     */
+    private static function closedChat(): TerminalChat
+    {
+        return TerminalChat::query()->withStartCode('a1b2c3')->firstOrFail();
+    }
+
+    private const string NEW_TOKEN = 'a-new-terminal-token';
+
+    public function test_an_allowed_terminal_goes_on_with_the_chat_its_new_token_opens(): void
+    {
+        $key = $this->folderWithClosedChat();
+        $chat = self::closedChat();
+        $continueAddress = route('terminals.chats.continue', $chat->id);
+        $secret = $this->withToken($key)->postJson($continueAddress, ['machine' => 'laptop'])->json('secret');
+
+        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id));
+
+        $reconnect = [
+            'secret' => $secret,
+            'version' => 1,
+            'token_digest' => DriverRun::hashOf(self::NEW_TOKEN),
+        ];
+
+        $reconnectAddress = route('terminals.chats.reconnect', $chat->id);
+
+        $this->withToken($key)->postJson($reconnectAddress, $reconnect)->assertOk();
+
+        $run = DriverRun::query()->withToken(self::NEW_TOKEN)->firstOrFail();
+
+        $this->assertSame($run->id, $chat->fresh()->driver_run_id);
+    }
+
+    public function test_a_terminal_its_owner_did_not_allow_gets_a_conflict(): void
+    {
+        $key = $this->folderWithClosedChat();
+        $chat = self::closedChat();
+        $continueAddress = route('terminals.chats.continue', $chat->id);
+        $secret = $this->withToken($key)->postJson($continueAddress, ['machine' => 'laptop'])->json('secret');
+
+        $reconnect = [
+            'secret' => $secret,
+            'version' => 1,
+            'token_digest' => DriverRun::hashOf(self::NEW_TOKEN),
+        ];
+
+        $this->withExceptionHandling();
+
+        $reconnectAddress = route('terminals.chats.reconnect', $chat->id);
+
+        $this->withToken($key)->postJson($reconnectAddress, $reconnect)->assertConflict();
+    }
+}
