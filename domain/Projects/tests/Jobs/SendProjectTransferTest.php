@@ -56,6 +56,29 @@ final class SendProjectTransferTest extends EngineTestCase
         $this->assertTrue($stored->hasStorage($before->id));
     }
 
+    public function test_files_sent_into_a_separate_copy_leave_the_project_files_as_they_were(): void
+    {
+        $this->actor();
+        $project = $this->readyProject();
+        $before = $project->checkoutSource();
+        $transfer = $this->sendingTransferOf($project, true);
+
+        $this->runSend($project, $transfer, [
+            '',
+            '',
+            self::SERVER_LIST,
+            '',
+            self::MACHINE_LIST,
+        ]);
+
+        $stored = $project->fresh();
+        $copy = $stored->getStorage($stored->getOperation($transfer->operation_id->get())->storage_id);
+
+        $this->assertSame(ProjectTransferStatus::Completed, $stored->getTransfer($transfer->id)->status);
+        $this->assertSame($before->id, $stored->checkoutSource()->id);
+        $this->assertTrue($copy->isSwitchable());
+    }
+
     public function test_journal_files_that_changed_since_the_preview_keep_the_current_files(): void
     {
         $this->actor();
@@ -165,13 +188,17 @@ final class SendProjectTransferTest extends EngineTestCase
     }
 
     /**
-     * A transfer whose README the owner chose to send, its job not run yet.
+     * A transfer whose README the owner chose to send, into the project's files or a separate copy, its job not run yet.
      */
-    private function sendingTransferOf(Project $project): ProjectTransfer
+    private function sendingTransferOf(Project $project, bool $isSeparateCopy = false): ProjectTransfer
     {
         $transfer = $this->previewedTransferOf($project, self::MACHINE_LIST, self::SERVER_LIST);
         $digest = ListedFolder::fromPrinted(self::MACHINE_LIST)->digest;
-        $data = ApplyProjectTransferData::from(['machineListDigest' => $digest, 'paths' => ['README']]);
+        $data = ApplyProjectTransferData::from([
+            'machineListDigest' => $digest,
+            'paths' => ['README'],
+            'isSeparateCopy' => $isSeparateCopy,
+        ]);
 
         Bus::fake([SendProjectTransfer::class, SendFirstProjectTransfer::class]);
 

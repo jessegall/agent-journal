@@ -34,6 +34,10 @@ final class ApplyProjectTransferRequest extends LinkedFolderRequest
                 'sometimes',
                 'file',
             ],
+            'copy' => [
+                'sometimes',
+                'boolean',
+            ],
         ];
     }
 
@@ -43,6 +47,14 @@ final class ApplyProjectTransferRequest extends LinkedFolderRequest
     public function digest(): string
     {
         return $this->string('digest')->toString();
+    }
+
+    /**
+     * Whether the files go into a separate copy instead of the project's own files.
+     */
+    public function isSeparateCopy(): bool
+    {
+        return $this->boolean('copy');
     }
 
     /**

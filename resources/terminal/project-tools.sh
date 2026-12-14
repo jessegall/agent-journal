@@ -46,10 +46,14 @@ print_preview() {
 }
 
 # Sends the chosen files of a transfer the journal previewed: the named paths, or else those chosen on the project page
-# or by default; then waits until the journal uses them.
+# or by default; then waits until they arrived, in the project's files or, with --copy, in a separate copy.
 send_files() {
-    local transfer=$1 origin header preview paths archive list digest answer
+    local transfer=$1 copy=0 origin header preview paths archive list digest answer
     shift
+    if [ "${1:-}" = --copy ]; then
+        copy=1
+        shift
+    fi
     origin=$(cat "$JOURNAL_SERVER_FOLDER/origin")
     header=$(key_header)
     preview=$(curl -fsS -H "@$header" "$origin/projects/transfers/$transfer") || fail 'The journal could not be reached.'
@@ -60,7 +64,7 @@ send_files() {
     list=$(env FOLDER="$JOURNAL_PROJECT_ROOT" sh "$JOURNAL_BUNDLE/host/file-list.sh") || fail 'The files of this folder could not be listed.'
     digest=$(printf '%s' "$list" | sha256_of)
     pack_files "$paths" "$archive"
-    answer=$(post_files "$origin" "$header" "$transfer" "$digest" "$paths" "$archive") || fail 'The journal did not take the files. Look again and send.'
+    answer=$(post_files "$origin" "$header" "$transfer" "$digest" "$paths" "$archive" "$copy") || fail 'The journal did not take the files. Look again and send.'
     rm -f "$paths" "$archive"
     wait_until_sent "$origin" "$header" "$transfer"
 }
@@ -98,11 +102,11 @@ pack_files() {
 }
 
 post_files() {
-    local origin=$1 header=$2 transfer=$3 digest=$4 paths=$5 archive=$6
+    local origin=$1 header=$2 transfer=$3 digest=$4 paths=$5 archive=$6 copy=$7
     if [ -f "$archive" ]; then
-        curl -fsS -H "@$header" -F "digest=$digest" -F "paths=<$paths" -F "files=@$archive" "$origin/projects/transfers/$transfer/files"
+        curl -fsS -H "@$header" -F "digest=$digest" -F "copy=$copy" -F "paths=<$paths" -F "files=@$archive" "$origin/projects/transfers/$transfer/files"
     else
-        curl -fsS -H "@$header" -F "digest=$digest" -F "paths=<$paths" "$origin/projects/transfers/$transfer/files"
+        curl -fsS -H "@$header" -F "digest=$digest" -F "copy=$copy" -F "paths=<$paths" "$origin/projects/transfers/$transfer/files"
     fi
 }
 
@@ -220,7 +224,7 @@ main() {
             get_files "$@"
             ;;
         send)
-            [ "$#" -ge 2 ] || fail 'Usage: journal tools send TRANSFER [PATH...].'
+            [ "$#" -ge 2 ] || fail 'Usage: journal tools send TRANSFER [--copy] [PATH...].'
             shift
             send_files "$@"
             ;;

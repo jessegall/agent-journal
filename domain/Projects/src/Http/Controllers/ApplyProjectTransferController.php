@@ -38,6 +38,7 @@ final readonly class ApplyProjectTransferController
         $data = ApplyProjectTransferData::from([
             'machineListDigest' => $request->digest(),
             'paths' => $request->paths(),
+            'isSeparateCopy' => $request->isSeparateCopy(),
         ]);
 
         $this->commands->dispatch(new ApplyProjectTransferCommand($project->id, $transfer, $data));

@@ -660,14 +660,19 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Uses the files a transfer sent once its work is done, and marks the transfer as arrived or failed.
+     * Uses the files a transfer sent once its work is done, unless they went into a separate copy, and marks the transfer
+     * as arrived or failed.
      */
     private function endTransferOf(StorageOperation $operation, StorageOperationStatus $status): void
     {
         foreach ($this->getTransfersOfOperation($operation->id) as $transfer) {
-            if ($status->is(StorageOperationStatus::Done)) {
-                $this->useStorage($this->getStorage($operation->storage_id));
+            $isIntoProjectFiles = $status->is(StorageOperationStatus::Done) && ! $transfer->is_separate_copy;
 
+            if ($isIntoProjectFiles) {
+                $this->useStorage($this->getStorage($operation->storage_id));
+            }
+
+            if ($status->is(StorageOperationStatus::Done)) {
                 $transfer->complete($this);
             } elseif ($status->is(StorageOperationStatus::Failed)) {
                 $transfer->fail($this);

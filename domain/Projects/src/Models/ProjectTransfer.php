@@ -45,8 +45,9 @@ use PhpOption\Option;
  * @property Option<TransferPreviewData> $preview
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property array<array-key, mixed> $chosen_paths
+ * @property list<string> $chosen_paths
  * @property Option<string> $operation_id
+ * @property bool $is_separate_copy
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -66,6 +67,7 @@ final class ProjectTransfer extends ChildModel
     protected $attributes = [
         'status' => 'previewing',
         'includes_history' => false,
+        'is_separate_copy' => false,
     ];
 
     /**
@@ -83,6 +85,7 @@ final class ProjectTransfer extends ChildModel
             'server_list_digest' => OptionCast::class,
             'base' => OptionCast::class,
             'includes_history' => 'boolean',
+            'is_separate_copy' => 'boolean',
             'preview' => OptionCast::class.':'.TransferPreviewData::class,
             'chosen_paths' => 'array',
             'operation_id' => OptionCast::class,
@@ -140,6 +143,7 @@ final class ProjectTransfer extends ChildModel
         $this->assertInPreview($data->paths);
 
         $this->chosen_paths = $data->paths;
+        $this->is_separate_copy = $data->isSeparateCopy;
         $this->operation_id = $operation->map(self::idOf(...));
         $this->status = ProjectTransferStatus::Sending;
 
