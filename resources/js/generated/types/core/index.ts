@@ -715,15 +715,31 @@ readonly code: string | null,
 export type MenuActionData = {
 type: string,
 };
+export type MenuButtonData = {
+type: string,
+readonly key: string,
+readonly label: string,
+readonly confirm: string | null,
+};
 export type MenuData = {
 readonly key: string,
 readonly subject: string,
 readonly groups: MenuGroupData[],
 readonly forms: CreationFormData[],
 };
+export type MenuFieldData = {
+type: string,
+readonly field: CreationFieldData,
+readonly error: string | null,
+};
 export type MenuGroupData = {
 readonly key: string,
 readonly items: MenuItemData[],
+};
+export type MenuHeaderData = {
+type: string,
+readonly title: string,
+readonly line: string | null,
 };
 export type MenuItemData = {
 readonly key: string,
@@ -737,6 +753,32 @@ readonly shortcut: string | null,
 readonly display: MenuItemDisplay | null,
 };
 export type MenuItemDisplay = 'collapsed' | 'expanded';
+export type MenuKeyData = {
+readonly key: string,
+readonly label: string,
+};
+export type MenuKeysData = {
+type: string,
+readonly keys: MenuKeyData[],
+};
+export type MenuListData = {
+type: string,
+readonly key: string,
+readonly items: ListPageItemData[],
+readonly pageSize: number,
+};
+export type MenuNoticeData = {
+type: string,
+readonly notice: PageNoticeData,
+readonly role: MenuRole,
+};
+export type MenuProgressData = {
+type: string,
+readonly key: string,
+readonly label: string,
+readonly done: number,
+readonly total: number | null,
+};
 export type MenuReplyData = {
 readonly opening: string,
 readonly key: string,
@@ -749,6 +791,24 @@ export type MenuRequest = {
 readonly key: string,
 readonly subject: string,
 readonly actor: undefined,
+};
+export type MenuResponseData = {
+readonly key: string,
+readonly title: string,
+readonly sections: (MenuButtonData| MenuFieldData| MenuHeaderData| MenuKeysData| MenuListData| MenuNoticeData| MenuProgressData| MenuTabsData)[],
+readonly refreshAddress: string | null,
+};
+export type MenuRole = 'text' | 'muted' | 'accent' | 'cursor_line' | 'disabled' | 'good' | 'warning' | 'danger' | 'line';
+export type MenuTabsData = {
+type: string,
+readonly key: string,
+readonly tabItems: ListPageItemData[],
+readonly openKey: string,
+};
+export type MissingStatementNode = {
+readonly words: string,
+readonly line: number,
+type: string,
 };
 export type Mount = {
 readonly type: MountType,
@@ -1040,6 +1100,14 @@ readonly id: string,
 readonly actorId: string,
 readonly generation: string,
 };
+export type ScriptDelivery = {
+readonly isReadInReply: boolean,
+readonly occurrenceKey: string,
+};
+export type ScriptNode = {
+type: string,
+line: number,
+};
 export type ScriptType = 'text' | 'number' | 'yes_no' | 'list';
 export type ScrollListData = {
 readonly title: string,
@@ -1206,7 +1274,7 @@ readonly provider: string,
 };
 export type StateTone = 'good' | 'warn' | 'danger' | 'busy' | 'quiet' | 'waiting';
 export type StreamJsonEventType = 'assistant' | 'result' | 'control_response';
-export type SyntaxPieceType = 'text' | 'value' | 'condition' | 'name' | 'arguments' | 'else';
+export type SyntaxPieceType = 'text' | 'value' | 'condition' | 'name' | 'arguments' | 'else' | 'new_name' | 'assigned_value' | 'list' | 'alias' | 'choice';
 export type TextBlockData = {
 readonly html: string | null,
 readonly code: CodeBlockData | null,

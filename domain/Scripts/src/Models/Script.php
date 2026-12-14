@@ -29,6 +29,7 @@ use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ScriptValidator;
 use Domain\Scripts\Models\Concerns\Api\ScriptRelationApi;
+use Domain\Scripts\Nodes\StoreNode;
 use Domain\Scripts\Resources\ScriptResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -300,6 +301,30 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     public function newestTestRuns(): HasMany
     {
         return $this->testRuns()->newestFirst();
+    }
+
+    /**
+     * The shared stores the newest version of the script declares.
+     *
+     * @return list<StoreNode>
+     */
+    public function sharedStores(): array
+    {
+        $newest = $this->firstNewestRevision();
+        $compiled = $newest->flatMap(static fn (ScriptRevision $revision): Option => $revision->compiled);
+        $stores = $compiled->map(static fn (CompiledScriptData $found): array => $found->stores)->getOrElse([]);
+
+        $shared = array_filter($stores, static fn (StoreNode $store): bool => $store->isShared());
+
+        return array_values($shared);
+    }
+
+    /**
+     * Whether the newest version of the script declares the shared store kept under the name.
+     */
+    public function hasSharedStore(string $storeName): bool
+    {
+        return array_any($this->sharedStores(), static fn (StoreNode $store): bool => $store->name === $storeName);
     }
 
     // ----------[ Asserts ]----------

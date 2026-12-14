@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Resources;
 
 use App\Engine\Data\JournalResource;
+use Carbon\CarbonImmutable;
 use Domain\Scripts\Data\StoreValueData;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -21,5 +22,6 @@ final class ScriptStoreValueResource extends JournalResource
         public readonly string $id,
         public readonly string $name,
         public readonly StoreValueData $value,
+        public readonly CarbonImmutable $updatedAt,
     ) {}
 }

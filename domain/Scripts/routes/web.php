@@ -2,11 +2,14 @@
 
 declare(strict_types=1);
 
+use Domain\Scripts\Http\Controllers\ClearScriptStoreController;
+use Domain\Scripts\Http\Controllers\ClearSharedStoreValueController;
 use Domain\Scripts\Http\Controllers\RepeatScriptTestRunController;
 use Domain\Scripts\Http\Controllers\UpdateScriptController;
 use Domain\Scripts\Http\Pages\ScriptCompilationPage;
 use Domain\Scripts\Http\Pages\ScriptFlowPage;
 use Domain\Scripts\Http\Pages\ScriptsIndexPage;
+use Domain\Scripts\Http\Pages\ScriptStorePage;
 use Domain\Scripts\Http\Pages\ScriptTestPage;
 use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
 use Illuminate\Foundation\Http\Middleware\TrimStrings;
@@ -16,6 +19,9 @@ Route::page('/scripts', ScriptsIndexPage::class)->name('scripts.index');
 Route::page(ScriptCompilationPage::ROUTE, ScriptCompilationPage::class)->name('scripts.show');
 Route::page(ScriptFlowPage::ROUTE, ScriptFlowPage::class)->name('scripts.flow');
 Route::page(ScriptTestPage::ROUTE, ScriptTestPage::class)->name('scripts.test');
+Route::page(ScriptStorePage::ROUTE, ScriptStorePage::class)->name('scripts.store');
+Route::post('/scripts/{script}/store/clear', ClearScriptStoreController::class)->name('scripts.store.clear');
+Route::post('/scripts/{script}/store/{storeValue}/clear', ClearSharedStoreValueController::class)->name('scripts.store.clear-shared');
 // The text of a script is kept as it is typed, its last empty line included.
 Route::post('/scripts/{script}', UpdateScriptController::class)
     ->withoutMiddleware([TrimStrings::class, ConvertEmptyStringsToNull::class])

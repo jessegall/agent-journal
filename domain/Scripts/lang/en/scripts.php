@@ -127,6 +127,8 @@ return [
     // ----------[ Controllers ]----------
 
     'controllers.repeat_test_run.done' => 'Test run started.',
+    'controllers.clear_store.done' => 'The store is cleared.',
+    'controllers.clear_shared_value.done' => 'The shared value is cleared.',
 
     // ----------[ Creation Forms ]----------
 
@@ -220,6 +222,7 @@ return [
     'pages.compilation.label' => 'Check',
     'pages.flow.label' => 'Flow',
     'pages.test.label' => 'Test',
+    'pages.store.label' => 'Store',
 
     // ----------[ Panel ]----------
 
@@ -279,4 +282,16 @@ return [
     // ----------[ Refused ]----------
 
     'refused.shared_store_type' => 'The store :store keeps another type in the script :script. Start it at a value of that type.',
+
+    // ----------[ Store Panel ]----------
+
+    'store_panel.title' => 'What this script keeps',
+    'store_panel.empty_line' => 'This script keeps no value yet.',
+    'store_panel.clear_label' => 'Clear store',
+    'store_panel.clear_question' => 'Clear what this script keeps for every agent? Its stores start at their first value again.',
+    'store_panel.cancel_label' => 'Cancel',
+    'store_panel.clear_shared_label' => 'Clear',
+    'store_panel.whose_script' => 'This script',
+    'store_panel.whose_shared' => 'Every script',
+    'store_panel.shared_note' => 'Shared with :scripts',
 ];

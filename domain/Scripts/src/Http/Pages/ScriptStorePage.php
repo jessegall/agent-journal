@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Http\Pages;
+
+use App\Enums\Icon;
+use App\Http\Attributes\DataResolver;
+use App\Http\Data\PageComponentData;
+use Domain\Scripts\Data\ScriptStorePanelData;
+use Domain\Scripts\Events\ScriptEvent;
+use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
+use Domain\Scripts\Http\Resolvers\ScriptStorePanelDataResolver;
+use Inertia\LiveProp;
+use Override;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A script with the values it keeps beside it.
+ */
+#[TypeScript]
+final class ScriptStorePage extends ScriptPanelPageLayout
+{
+    public const string ROUTE = '/scripts/{script}/store';
+
+    /**
+     * @var LiveProp|ScriptStorePanelData
+     */
+    #[DataResolver(ScriptStorePanelDataResolver::class, invalidatedBy: [ScriptEvent::class])]
+    public LiveProp|ScriptStorePanelData $store;
+
+    #[Override]
+    public static function key(): string
+    {
+        return 'store';
+    }
+
+    #[Override]
+    public static function label(): string
+    {
+        return __('scripts.pages.store.label');
+    }
+
+    #[Override]
+    public static function icon(): Icon
+    {
+        return Icon::Records;
+    }
+
+    #[Override]
+    public static function route(): string
+    {
+        return 'scripts.store';
+    }
+
+    #[Override]
+    public static function position(): int
+    {
+        return 30;
+    }
+
+    #[Override]
+    public static function panelComponent(): PageComponentData
+    {
+        return PageComponentData::ofPage(self::class, 'components/reader/ScriptStorePanel');
+    }
+}

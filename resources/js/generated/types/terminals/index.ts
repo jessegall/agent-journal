@@ -1,5 +1,12 @@
+import { ListPageItemData, MenuKeyData } from '../core';
 export type CreateTerminalChatData = {
 readonly startCode: string,
+};
+export type StartSettings = {
+readonly journalName: string,
+readonly projectName: string,
+readonly choiceItems: ListPageItemData[],
+readonly keys: MenuKeyData[],
 };
 export type TerminalChatResource = {
 readonly id: string,

@@ -21,6 +21,7 @@ use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand;
+use Domain\Scripts\Commands\DeleteScriptStoreValues\DeleteScriptStoreValuesCommand;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
 use Domain\Scripts\Comparisons\AtLeastComparison;
@@ -37,6 +38,7 @@ use Domain\Scripts\Comparisons\PrefixComparison;
 use Domain\Scripts\Comparisons\SuffixComparison;
 use Domain\Scripts\Http\Pages\ScriptCompilationPage;
 use Domain\Scripts\Http\Pages\ScriptFlowPage;
+use Domain\Scripts\Http\Pages\ScriptStorePage;
 use Domain\Scripts\Http\Pages\ScriptTestPage;
 use Domain\Scripts\Jobs\CompileScriptsAgain;
 use Domain\Scripts\Keywords\ActorStoreKeyword;
@@ -97,6 +99,7 @@ final readonly class ScriptsDomain implements ChildScreenProvider, Domain, Sched
             CompileScriptCommand::class,
             SetScriptStoreValueCommand::class,
             DeleteScriptStoreValueCommand::class,
+            DeleteScriptStoreValuesCommand::class,
         ];
     }
 
@@ -173,6 +176,7 @@ final readonly class ScriptsDomain implements ChildScreenProvider, Domain, Sched
             ScriptCompilationPage::class,
             ScriptFlowPage::class,
             ScriptTestPage::class,
+            ScriptStorePage::class,
         ];
     }
 

@@ -1,5 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 import chatB2e4da from './chat'
+import storeE72b01 from './store'
 import testRuns from './test-runs'
 /**
 * @see \Domain\Chat\Http\Controllers\OpenScriptChatController::__invoke
@@ -274,6 +275,64 @@ test.head = (args: { script: string | number } | [script: string | number ] | st
 })
 
 /**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/scripts/{script}/store'
+*/
+export const store = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: store.url(args, options),
+    method: 'get',
+})
+
+store.definition = {
+    methods: ["get","head"],
+    url: '/scripts/{script}/store',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/scripts/{script}/store'
+*/
+store.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { script: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            script: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        script: args.script,
+    }
+
+    return store.definition.url
+            .replace('{script}', parsedArgs.script.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/scripts/{script}/store'
+*/
+store.get = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: store.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/scripts/{script}/store'
+*/
+store.head = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: store.url(args, options),
+    method: 'head',
+})
+
+/**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
 * @route '/scripts/{script}'
 */
@@ -328,6 +387,7 @@ const scripts = {
     show: Object.assign(show, show),
     flow: Object.assign(flow, flow),
     test: Object.assign(test, test),
+    store: Object.assign(store, storeE72b01),
     update: Object.assign(update, update),
     testRuns: Object.assign(testRuns, testRuns),
 }

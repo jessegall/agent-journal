@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Tests\Commands;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Commands\DeleteScriptStoreValues\DeleteScriptStoreValuesCommand;
+use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
+use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\Data\SetScriptStoreValueData;
+use Domain\Scripts\ScriptsApi;
+use PhpOption\None;
+use PhpOption\Some;
+
+#[Tests(DeleteScriptStoreValuesCommand::class)]
+final class DeleteScriptStoreValuesTest extends EngineTestCase
+{
+    public function test_clear_store_empties_the_script_while_another_script_keeps_its_values(): void
+    {
+        $actor = $this->actor();
+        $cleared = $this->createScript('Cleared');
+        $kept = $this->createScript('Kept');
+
+        $this->dispatch(new SetScriptStoreValueCommand(new Some($cleared), new Some($actor->getKey()), None::create(), self::valueOf('stops')));
+        $this->dispatch(new SetScriptStoreValueCommand(new Some($cleared), None::create(), None::create(), self::valueOf('runs')));
+        $this->dispatch(new SetScriptStoreValueCommand(new Some($kept), None::create(), None::create(), self::valueOf('runs')));
+
+        $this->dispatch(new DeleteScriptStoreValuesCommand($cleared));
+
+        $this->assertDatabaseMissing('script_store_values', ['script_id' => $cleared]);
+        $this->assertDatabaseHas('script_store_values', ['script_id' => $kept]);
+    }
+
+    /**
+     * Saves a script of the name and gives its id.
+     */
+    private function createScript(string $name): string
+    {
+        $data = CreateScriptData::from([
+            'name' => $name,
+            'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
+        ]);
+
+        return $this->domain(ScriptsApi::class)->create($data)->id;
+    }
+
+    /**
+     * The value 1 of a store under the name.
+     */
+    private static function valueOf(string $name): SetScriptStoreValueData
+    {
+        return SetScriptStoreValueData::from([
+            'name' => $name,
+            'value' => [
+                'value' => 1,
+            ],
+        ]);
+    }
+}

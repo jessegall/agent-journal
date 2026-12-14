@@ -1,8 +1,59 @@
-import { PageActionData, CreationFormData, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData } from '../core';
+import { ScriptNode, PageActionData, CreationFormData, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData } from '../core';
 export type ActorPayload = {
 readonly id: string,
 readonly name: string,
 readonly type: string,
+};
+export type ActorStoreNode = {
+readonly name: string,
+readonly alias: string | null,
+readonly start: OperandNode,
+readonly line: number,
+type: string,
+};
+export type AndNode = {
+readonly conditions: ConditionNode[],
+type: string,
+};
+export type ArgumentNode = {
+readonly name: string,
+readonly value: OperandNode,
+readonly position: SourcePositionData,
+};
+export type ArithmeticNode = {
+readonly left: OperandNode,
+readonly right: OperandNode,
+readonly position: SourcePositionData,
+type: string,
+};
+export type BlockNode = {
+readonly scope: string | null,
+readonly trigger: string,
+readonly children: ScriptNode[],
+readonly line: number,
+};
+export type ClearNode = {
+readonly store: string,
+readonly name: string,
+readonly line: number,
+type: string,
+};
+export type ComparisonNode = {
+readonly left: OperandNode,
+readonly right: OperandNode,
+type: string,
+};
+export type CompiledScriptData = {
+readonly stores: StoreNode[],
+readonly blocks: BlockNode[],
+readonly uses: string[],
+};
+export type ConditionGroupNode = {
+readonly conditions: ConditionNode[],
+type: string,
+};
+export type ConditionNode = {
+type: string,
 };
 export type CreateScriptData = {
 readonly name: string,
@@ -10,6 +61,112 @@ readonly source: string,
 };
 export type CreateScriptTestRunData = {
 readonly cases: ScriptTestCaseData[],
+};
+export type DenyNode = {
+readonly value: OperandNode,
+readonly line: number,
+type: string,
+};
+export type DifferenceNode = {
+readonly left: OperandNode,
+readonly right: OperandNode,
+readonly position: SourcePositionData,
+type: string,
+};
+export type DispatchNode = {
+readonly command: string,
+readonly arguments: ArgumentNode[],
+readonly line: number,
+type: string,
+};
+export type FieldNode = {
+readonly path: string[],
+readonly position: SourcePositionData,
+type: string,
+};
+export type ForEachNode = {
+readonly name: string,
+readonly list: OperandNode,
+readonly children: ScriptNode[],
+readonly line: number,
+type: string,
+};
+export type GlobalScopeNode = {
+readonly scope: string,
+readonly line: number,
+type: string,
+};
+export type GlobalStoreNode = {
+readonly name: string,
+readonly alias: string | null,
+readonly start: OperandNode,
+readonly line: number,
+type: string,
+};
+export type HandlerNode = {
+readonly triggerName: string,
+readonly trigger: undefined | null,
+readonly statements: ScriptNode[],
+readonly position: SourcePositionData,
+readonly endLine: number,
+readonly line: number,
+type: string,
+};
+export type IfNode = {
+readonly condition: ConditionNode,
+readonly conditionText: string,
+readonly children: ScriptNode[],
+readonly otherwise: ScriptNode[],
+readonly line: number,
+type: string,
+};
+export type ListNode = {
+readonly values: OperandNode[],
+readonly position: SourcePositionData,
+type: string,
+};
+export type LiteralNode = {
+readonly value: any,
+readonly position: SourcePositionData,
+type: string,
+};
+export type LocalScopeNode = {
+readonly scope: string,
+readonly line: number,
+type: string,
+};
+export type LocalStoreNode = {
+readonly name: string,
+readonly alias: string | null,
+readonly start: OperandNode,
+readonly line: number,
+type: string,
+};
+export type MissingConditionNode = {
+readonly words: string,
+type: string,
+};
+export type NotNode = {
+readonly condition: ConditionNode,
+type: string,
+};
+export type OperandNode = {
+type: string,
+position: SourcePositionData,
+};
+export type OrNode = {
+readonly conditions: ConditionNode[],
+type: string,
+};
+export type PredicateNode = {
+readonly operand: OperandNode,
+type: string,
+};
+export type RequireNode = {
+readonly condition: ConditionNode,
+readonly conditionText: string,
+readonly line: number,
+type: string,
 };
 export type ScriptActionsData = {
 readonly actions: PageActionData[],
@@ -128,6 +285,45 @@ readonly scriptId: string,
 readonly number: number,
 readonly source: string,
 };
+export type ScriptStoreItemData = {
+readonly key: string,
+readonly name: string,
+readonly whose: string,
+readonly value: string,
+readonly changed: string,
+readonly sharedNote?: string,
+readonly clearHref?: string,
+};
+export type ScriptStorePage = {
+store?: ScriptStorePanelData,
+reader?: RecordReaderData,
+vocabulary?: ScriptVocabularyData,
+script?: ScriptResource,
+compilation?: ScriptCompilationData,
+panel?: PagePanelData,
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+selectedKey: string | null,
+};
+export type ScriptStorePanelData = {
+title: string,
+emptyLine: string,
+clearLabel: string,
+clearQuestion: string,
+cancelLabel: string,
+clearSharedLabel: string,
+readonly items: ScriptStoreItemData[],
+readonly clearHref: string,
+};
+export type ScriptStoreValueResource = {
+readonly id: string,
+readonly name: string,
+readonly value: StoreValueData,
+};
 export type ScriptTestCaseData = {
 readonly trigger: string,
 readonly situation: string,
@@ -196,6 +392,9 @@ readonly scriptId: string,
 readonly number: number,
 readonly results: ScriptTestResultData[],
 };
+export type ScriptVocabulary = {
+readonly names: string[],
+};
 export type ScriptVocabularyData = {
 readonly keywords: string[],
 readonly hooks: string[],
@@ -218,8 +417,59 @@ folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
+export type SendNode = {
+readonly value: OperandNode,
+readonly line: number,
+type: string,
+};
+export type SetNode = {
+readonly name: string,
+readonly value: OperandNode,
+readonly line: number,
+type: string,
+};
+export type SetScriptStoreValueData = {
+readonly name: string,
+readonly value: StoreValueData,
+};
+export type SourcePositionData = {
+readonly line: number,
+readonly column: number,
+readonly length: number,
+};
+export type StopNode = {
+readonly line: number,
+type: string,
+};
+export type StoreNode = {
+readonly name: string,
+readonly alias: string | null,
+readonly start: OperandNode,
+readonly line: number,
+type: string,
+};
+export type StoreValueData = {
+readonly value: any,
+};
+export type SumNode = {
+readonly left: OperandNode,
+readonly right: OperandNode,
+readonly position: SourcePositionData,
+type: string,
+};
 export type UpdateScriptData = {
 readonly name?: string,
 readonly source?: string,
 readonly workingCopy?: string,
+};
+export type UseNode = {
+readonly group: string,
+readonly line: number,
+type: string,
+};
+export type VarNode = {
+readonly name: string,
+readonly value: OperandNode,
+readonly line: number,
+type: string,
 };
