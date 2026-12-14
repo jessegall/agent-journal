@@ -5,67 +5,109 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Reflection\Reflector;
+use App\Engine\Scripting\Contracts\ScriptCondition;
 use App\Engine\Scripting\Contracts\ScriptKeyword;
+use App\Engine\Scripting\RegisteredDispatch;
+use App\Engine\Scripting\RegisteredEnum;
+use App\Engine\Scripting\RegisteredPage;
+use App\Engine\Scripting\RegisteredScope;
 use App\Engine\Scripting\RegisteredTrigger;
 use App\Engine\Scripting\ScriptRegistry;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The words of the script language the editor highlights and completes: its keywords and the triggers a handler
- * names after ON.
+ * The script language as the editor offers it: every word with its help, the comparisons, the triggers and commands
+ * with their values, and the scopes, pages and fixed sets the enabled domains add.
  */
 #[TypeScript]
 final class ScriptVocabularyData extends JournalData
 {
     /**
-     * @param  list<string>  $keywords
-     * @param  list<string>  $hooks
+     * @param  list<ScriptWordData>  $keywords
+     * @param  list<ScriptWordData>  $comparisons
+     * @param  list<ScriptNameData>  $triggers
+     * @param  list<ScriptNameData>  $commands
+     * @param  list<string>  $scopes
+     * @param  list<string>  $pages
+     * @param  list<string>  $enums  each value of each fixed set by its full name
      */
     public function __construct(
+        #[DataCollectionOf(ScriptWordData::class)]
         public readonly array $keywords,
-        public readonly array $hooks,
+        #[DataCollectionOf(ScriptWordData::class)]
+        public readonly array $comparisons,
+        #[DataCollectionOf(ScriptNameData::class)]
+        public readonly array $triggers,
+        #[DataCollectionOf(ScriptNameData::class)]
+        public readonly array $commands,
+        public readonly array $scopes,
+        public readonly array $pages,
+        public readonly array $enums,
     ) {}
 
     /**
-     * The language as the parser reads it, with the words the enabled domains add.
+     * The language with what the enabled domains add.
      */
     public static function ofLanguage(ScriptRegistry $registry): self
     {
-        $triggerNames = array_map(self::namesOf(...), $registry->triggers());
-        $hooks = array_merge([], ...$triggerNames);
-        $keywordWords = array_map(self::wordsOf(...), $registry->keywords());
-        $words = array_merge([], ...$keywordWords);
-        $distinctWords = array_unique($words);
-        $keywords = array_values($distinctWords);
+        $enumValues = array_map(static fn (RegisteredEnum $enum): array => array_keys($enum->values()), $registry->enums());
 
-        return self::from(['keywords' => $keywords, 'hooks' => $hooks]);
+        return self::from([
+            'keywords' => array_map(self::keywordOf(...), $registry->keywords()),
+            'comparisons' => array_map(self::comparisonOf(...), $registry->conditions()),
+            'triggers' => array_map(self::triggerOf(...), $registry->triggers()),
+            'commands' => array_map(self::commandOf(...), $registry->commands()),
+            'scopes' => array_map(static fn (RegisteredScope $scope): string => $scope->name(), $registry->scopes()),
+            'pages' => array_map(static fn (RegisteredPage $page): string => $page->name(), $registry->pages()),
+            'enums' => array_merge([], ...$enumValues),
+        ]);
     }
 
     /**
-     * The words of a keyword and those its syntax adds.
-     *
-     * @param  ScriptKeyword  $keyword
-     * @return list<string>
+     * A keyword with its help.
      */
-    private static function wordsOf(ScriptKeyword $keyword): array
+    private static function keywordOf(ScriptKeyword $keyword): ScriptWordData
     {
-        return [
-            $keyword::words(),
-            ...$keyword->syntax()->addedWords(),
-        ];
+        return ScriptWordData::from(['words' => $keyword::words(), 'help' => $keyword->help()]);
     }
 
     /**
-     * The names a script may give a trigger after ON: its last part and its full name.
-     *
-     * @param  RegisteredTrigger  $registered
-     * @return list<string>
+     * A comparison with its help.
      */
-    private static function namesOf(RegisteredTrigger $registered): array
+    private static function comparisonOf(ScriptCondition $condition): ScriptWordData
     {
-        return [
-            $registered->trigger::key(),
-            $registered->name(),
-        ];
+        return ScriptWordData::from(['words' => implode(' ', $condition::words()), 'help' => $condition->help()]);
+    }
+
+    /**
+     * A trigger with the values a block reads.
+     */
+    private static function triggerOf(RegisteredTrigger $registered): ScriptNameData
+    {
+        $values = Reflector::of($registered->trigger->values())->properties();
+
+        return ScriptNameData::from([
+            'name' => $registered->name(),
+            'key' => $registered->trigger::key(),
+            'valuesName' => $registered->valuesName(),
+            'values' => array_map(ScriptValueData::ofProperty(...), $values),
+        ]);
+    }
+
+    /**
+     * A command with the values a DISPATCH names.
+     */
+    private static function commandOf(RegisteredDispatch $registered): ScriptNameData
+    {
+        $values = Reflector::of($registered->command->values())->properties();
+
+        return ScriptNameData::from([
+            'name' => $registered->name(),
+            'key' => $registered->key(),
+            'valuesName' => '',
+            'values' => array_map(ScriptValueData::ofProperty(...), $values),
+        ]);
     }
 }

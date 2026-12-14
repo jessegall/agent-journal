@@ -256,6 +256,12 @@ readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
 };
+export type ScriptNameData = {
+readonly name: string,
+readonly key: string,
+readonly valuesName: string,
+readonly values: ScriptValueData[],
+};
 export type ScriptPanelPageLayout = {
 reader?: RecordReaderData,
 vocabulary?: ScriptVocabularyData,
@@ -416,12 +422,26 @@ readonly scriptId: string,
 readonly number: number,
 readonly results: ScriptTestResultData[],
 };
+export type ScriptValueData = {
+readonly name: string,
+readonly type: string,
+readonly help: string,
+};
 export type ScriptVocabulary = {
 readonly names: string[],
 };
 export type ScriptVocabularyData = {
-readonly keywords: string[],
-readonly hooks: string[],
+readonly keywords: ScriptWordData[],
+readonly comparisons: ScriptWordData[],
+readonly triggers: ScriptNameData[],
+readonly commands: ScriptNameData[],
+readonly scopes: string[],
+readonly pages: string[],
+readonly enums: string[],
+};
+export type ScriptWordData = {
+readonly words: string,
+readonly help: string,
 };
 export type ScriptsIndexPage = {
 results?: ListResultsData,

@@ -135,7 +135,7 @@ watch(problems, markProblems);
 // ----------[ Lifecycle ]----------
 
 onMounted(() => {
-    const vocabulary = vocabularyOf();
+    const vocabulary: ScriptVocabulary = props.vocabulary;
     const state = EditorState.create({
         doc: keptText,
         extensions: [
@@ -171,15 +171,6 @@ onBeforeUnmount(() => {
 });
 
 // ----------[ Methods ]----------
-
-function vocabularyOf(): ScriptVocabulary {
-    return {
-        keywords: props.vocabulary.keywords,
-        members: {},
-        commands: [],
-        hooks: Object.fromEntries(props.vocabulary.hooks.map((hook) => [hook, []])),
-    };
-}
 
 function workingText(): string {
     return props.script.source;
