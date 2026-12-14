@@ -26,7 +26,7 @@ final class ProfileShowPageTest extends EngineTestCase
             ->where('frame.slotComponent.path', 'components/reader/ProfileReader')
             ->where('reader.meta', "Profile {$profile->number}")
             ->where('reader.title', 'Worker')
-            ->where('reader.fields.0.value', 'claude')
+            ->where('reader.fields.0.value', $profile->program->label())
             ->where('reader.bodyHtml', SafeMarkdown::htmlOf('Write the code the task asks for.'))
             ->where('reader.menu.forms.0.fields.0.value', 'Worker'));
     }

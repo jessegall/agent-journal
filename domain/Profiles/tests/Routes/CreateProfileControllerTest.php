@@ -34,4 +34,19 @@ final class CreateProfileControllerTest extends EngineTestCase
 
         $this->assertDatabaseCount('profiles', 0);
     }
+
+    public function test_a_program_the_journal_does_not_run_comes_back_as_an_error_of_its_field(): void
+    {
+        $this->actor();
+        $this->withExceptionHandling();
+
+        $this->from(route('profiles.index'))->post(route('profiles.store'), [
+            'name' => 'Reviewer',
+            'program' => 'unknown',
+            'model' => 'sonnet',
+            'brief' => 'Review the change.',
+        ])->assertSessionHasErrors('program');
+
+        $this->assertDatabaseCount('profiles', 0);
+    }
 }

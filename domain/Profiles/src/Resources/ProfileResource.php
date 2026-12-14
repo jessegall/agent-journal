@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Resources;
 
 use App\Engine\Data\JournalResource;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileRequirementData;
@@ -25,7 +26,7 @@ final class ProfileResource extends JournalResource implements ActionNotice
      * @param  string  $actorId
      * @param  int  $number
      * @param  string  $name
-     * @param  string  $program
+     * @param  AccountProvider  $program
      * @param  string  $model
      * @param  string  $effort
      * @param  string  $brief
@@ -39,7 +40,7 @@ final class ProfileResource extends JournalResource implements ActionNotice
         public readonly string $actorId,
         public readonly int $number,
         public readonly string $name,
-        public readonly string $program,
+        public readonly AccountProvider $program,
         public readonly string $model,
         public readonly string $effort,
         public readonly string $brief,

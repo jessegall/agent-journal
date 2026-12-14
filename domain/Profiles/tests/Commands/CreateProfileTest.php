@@ -86,7 +86,6 @@ final class CreateProfileTest extends EngineTestCase
         ];
 
         $mistakes = [
-            'program' => 'unknown',
             'model' => Codex\Model::Luna->value,
             'effort' => Codex\Effort::Ultra->value,
         ];

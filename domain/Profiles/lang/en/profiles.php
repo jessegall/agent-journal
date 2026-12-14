@@ -143,7 +143,6 @@ return [
     // ----------[ Refused ]----------
 
     'refused.hidden' => 'There is no such profile.',
-    'refused.program_unknown' => 'Unknown program ":program".',
 
     // ----------[ Resource ]----------
 

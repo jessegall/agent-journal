@@ -25,6 +25,6 @@ final class ProfileListItemData extends ListPageItemData
             $profile->name,
             Icon::IdCard,
             $href,
-        )->withLine("{$profile->program} · {$profile->model}");
+        )->withLine("{$profile->program->label()} · {$profile->model}");
     }
 }

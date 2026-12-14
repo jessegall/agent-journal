@@ -13,7 +13,7 @@ use Illuminate\Container\Container;
 
 /**
  * The fields of what an agent of a profile runs on: the program, and the model and effort that follow the chosen program.
- * Each offers what the programs have, with the profile's own value when that is no longer among it.
+ * A model or an effort the program no longer has stays offered while the profile has it.
  */
 final readonly class ProfileStartFieldFactory
 {
@@ -21,13 +21,13 @@ final readonly class ProfileStartFieldFactory
 
     /**
      * @param  list<AccountProvider>  $providers
-     * @param  string  $program
+     * @param  AccountProvider  $program
      * @param  string  $model
      * @param  string  $effort
      */
     private function __construct(
         private array $providers,
-        private string $program,
+        private AccountProvider $program,
         private string $model,
         private string $effort,
     ) {}
@@ -40,7 +40,7 @@ final readonly class ProfileStartFieldFactory
         $providers = self::offered();
         $first = $providers[0];
 
-        return new self($providers, $first->key(), $first->modelKeys()[0], $first->effortKeys()[0]);
+        return new self($providers, $first, $first->modelKeys()[0], $first->effortKeys()[0]);
     }
 
     /**
@@ -71,7 +71,7 @@ final readonly class ProfileStartFieldFactory
         );
 
         return [
-            CreationFieldData::choice(self::PROGRAM, __('profiles.start_field.fields.label.program'), $this->programs(), $this->program),
+            CreationFieldData::choice(self::PROGRAM, __('profiles.start_field.fields.label.program'), $this->programs(), $this->program->key()),
             CreationFieldData::choice('model', __('profiles.start_field.fields.label.model'), $models, $this->model, self::PROGRAM),
             CreationFieldData::choice('effort', __('profiles.start_field.fields.label.effort'), $efforts, $this->effort, self::PROGRAM),
         ];
@@ -100,9 +100,7 @@ final readonly class ProfileStartFieldFactory
             $options[] = CreationOptionData::from(['value' => $provider->key(), 'label' => $provider->label()]);
         }
 
-        $current = CreationOptionData::from(['value' => $this->program, 'label' => $this->program]);
-
-        return self::withCurrent($options, $current);
+        return $options;
     }
 
     /**
@@ -122,7 +120,7 @@ final readonly class ProfileStartFieldFactory
             }
         }
 
-        return self::withCurrent($options, CreationOptionData::under($this->program, $current));
+        return self::withCurrent($options, CreationOptionData::under($this->program->key(), $current));
     }
 
     /**

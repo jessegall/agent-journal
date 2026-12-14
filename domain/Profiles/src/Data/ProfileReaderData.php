@@ -24,7 +24,7 @@ final class ProfileReaderData extends RecordReaderData
 
         return self::titled($profile->name)
             ->withMeta(__('profiles.from_profile.with_meta', ['number' => $profile->number]))
-            ->withField(__('profiles.reader_program'), $profile->program)
+            ->withField(__('profiles.reader_program'), $profile->program->label())
             ->withField(__('profiles.reader_model'), $profile->model)
             ->withField(__('profiles.reader_effort'), $profile->effort)
             ->withField(__('profiles.reader_tools'), Str::ucfirst(self::listOf($tools)))

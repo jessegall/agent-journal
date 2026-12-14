@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Requests;
 
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Mcp\JournalServer;
 use Domain\Profiles\Data\CreateProfileData;
@@ -20,9 +21,10 @@ final class ProfileFormRequest extends FormRequest
     /**
      * What an agent starts with is filled in; what it may use is left empty to allow everything.
      *
+     * @param  AccountProviderRegistry  $providers
      * @return array<string, mixed>
      */
-    public function rules(): array
+    public function rules(AccountProviderRegistry $providers): array
     {
         $toolTypes = array_column(ToolType::cases(), 'value');
 
@@ -35,7 +37,7 @@ final class ProfileFormRequest extends FormRequest
             'program' => [
                 'required',
                 'string',
-                'max:32',
+                Rule::in($providers->keys()),
             ],
             'model' => [
                 'required',

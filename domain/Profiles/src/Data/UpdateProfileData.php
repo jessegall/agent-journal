@@ -6,6 +6,7 @@ namespace Domain\Profiles\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Instructions\Attributes\InstructionText;
 use Domain\Profiles\Attributes\DistinctNames;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -20,7 +21,7 @@ final class UpdateProfileData extends JournalData
 {
     /**
      * @param  string|Optional  $name
-     * @param  string|Optional  $program
+     * @param  AccountProvider|Optional  $program
      * @param  string|Optional  $model
      * @param  string|Optional  $effort
      * @param  string|Optional  $brief
@@ -32,8 +33,7 @@ final class UpdateProfileData extends JournalData
         #[Trimmed]
         #[Filled, Max(120)]
         public readonly string|Optional $name = new Optional(),
-        #[Max(32)]
-        public readonly string|Optional $program = new Optional(),
+        public readonly AccountProvider|Optional $program = new Optional(),
         #[Max(64)]
         public readonly string|Optional $model = new Optional(),
         #[Max(32)]

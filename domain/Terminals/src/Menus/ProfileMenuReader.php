@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Terminals\Menus;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use Domain\Profiles\Models\Profile;
@@ -26,11 +25,7 @@ final readonly class ProfileMenuReader
      */
     private const string NO_PROFILE = 'none';
 
-    public function __construct(
-        private StartMenuTabReader $tabs,
-        private ProfilesApi $profiles,
-        private AccountProviderRegistry $providers,
-    ) {}
+    public function __construct(private StartMenuTabReader $tabs, private ProfilesApi $profiles) {}
 
     /**
      * The profiles tab of the folder's project, with the profile chosen so far marked.
@@ -71,9 +66,7 @@ final readonly class ProfileMenuReader
             return $option->withLine(__('terminals.menus.profile.current'));
         }
 
-        $program = $this->providers->of($profile->program)->label();
-
-        return $option->withLine("{$program} · {$profile->model}");
+        return $option->withLine("{$profile->program->label()} · {$profile->model}");
     }
 
     /**
@@ -81,11 +74,12 @@ final readonly class ProfileMenuReader
      */
     private static function chosen(Profile $profile, StartSelection $selection): StartSelection
     {
-        $isSameProgram = $selection->program === $profile->program;
+        $program = $profile->program->key();
+        $isSameProgram = $selection->program === $program;
         $account = $isSameProgram ? $selection->account : '';
 
         return $selection
-            ->with('program', $profile->program)
+            ->with('program', $program)
             ->with('account', $account)
             ->with('model', $profile->model)
             ->with('effort', $profile->effort)

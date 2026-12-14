@@ -13,7 +13,7 @@ use App\Engine\Domains\Concerns\TracksText;
 use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
-use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -35,7 +35,6 @@ use Domain\Profiles\Events\ProfileUpdated;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\Concerns\Api\ProfileRelationApi;
 use Domain\Profiles\Resources\ProfileResource;
-use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -54,7 +53,7 @@ use Spatie\LaravelData\DataCollection;
  * @property string $actor_id
  * @property int $number
  * @property string $name
- * @property string $program
+ * @property AccountProvider $program
  * @property string $model
  * @property string $brief
  * @property Carbon|null $created_at
@@ -125,6 +124,7 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     {
         return [
             'key' => OptionCast::class,
+            'program' => AccountProvider::class,
             'is_main_agent' => 'boolean',
             'access' => ProfileAccessData::class,
             'requirements' => DataCollection::class.':'.ProfileRequirementData::class,
@@ -285,32 +285,16 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Refuses a program the journal does not run, and a model or an effort the program does not have.
+     * Refuses a model or an effort the program does not have.
      */
     private function assertStarts(): void
     {
-        $providers = self::providers();
+        $this->program->modelOf($this->model);
 
-        if (! in_array($this->program, $providers->keys(), true)) {
-            throw ProfileRefused::programUnknown($this->program);
-        }
-
-        $provider = $providers->of($this->program);
-
-        $provider->modelOf($this->model);
-
-        $provider->effortOf($this->effort);
+        $this->program->effortOf($this->effort);
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * The account providers, with the models and efforts of their programs.
-     */
-    private static function providers(): AccountProviderRegistry
-    {
-        return Container::getInstance()->make(AccountProviderRegistry::class);
-    }
 
     /**
      * Refuses a changed program, model or effort the program does not have; one it offered before stays valid until it
@@ -329,22 +313,8 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     private function setMissingEffort(): void
     {
         if (! $this->hasAttribute('effort')) {
-            $this->effort = $this->firstEffort();
+            $this->effort = $this->program->effortKeys()[0];
         }
-    }
-
-    /**
-     * The effort the program starts with; empty for a program the journal does not run, which is refused after.
-     */
-    private function firstEffort(): string
-    {
-        $providers = self::providers();
-
-        if (! in_array($this->program, $providers->keys(), true)) {
-            return '';
-        }
-
-        return $providers->of($this->program)->effortKeys()[0];
     }
 
     // ----------[ Scopes ]----------

@@ -27,6 +27,6 @@ final class NewChatProfileData extends JournalData
      */
     public static function fromProfile(Profile $profile): self
     {
-        return new self($profile->id, $profile->name, $profile->program, $profile->model, $profile->effort);
+        return new self($profile->id, $profile->name, $profile->program->key(), $profile->model, $profile->effort);
     }
 }

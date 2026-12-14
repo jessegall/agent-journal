@@ -16,14 +16,6 @@ final class ProfileRefused extends DomainRefusal
      */
 
     /**
-     * The refusal for a program no account provider brings.
-     */
-    public static function programUnknown(string $program): self
-    {
-        return new self('profile.program_unknown', __('profiles.refused.program_unknown', ['program' => $program]), 'program');
-    }
-
-    /**
      * The refusal for changing a profile the journal uses itself, which nobody is shown.
      */
     public static function hidden(): self
