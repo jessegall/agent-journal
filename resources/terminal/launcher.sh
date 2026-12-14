@@ -19,6 +19,7 @@ main() {
 
     key=$(cat "$JOURNAL_SERVER_FOLDER/key")
     tell_old_link
+    wait_for_journal "$origin"
     refuse_shared_connection
     offer_old_logins_removal
     program=$(choose_program "$origin" "${1:-}") || exit $?
@@ -52,6 +53,30 @@ main() {
 tell_old_link() {
     [ -f "$JOURNAL_BUNDLE/repository" ] && return 0
     printf '%s\n' "This folder was linked with an older journal command: link it again from its project page to install the new one." >&2
+}
+
+# The journal answers before anything is asked of it; while it does not, the offline screen offers to try again.
+wait_for_journal() {
+    local values answer
+    journal_answers "$1" && return 0
+    if ! menu_has_terminal; then
+        printf 'journal: the journal at %s could not be reached; nothing was started.\n' "$1" >&2
+        exit 1
+    fi
+    values=$(mktemp) || exit 1
+    jq -n --arg journal "${JOURNAL_SERVER_FOLDER##*/}" --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
+        '{journal: $journal, project: $project}' > "$values"
+    until journal_answers "$1"; do
+        answer=$(screen_run "$JOURNAL_BUNDLE/offline/journal-offline.json" "$values" < /dev/tty 2> /dev/tty) || answer=
+        [ "$(printf '%s\n' "$answer" | jq -r '.key // ""' 2> /dev/null)" = retry ] && continue
+        rm -f -- "$values"
+        exit 1
+    done
+    rm -f -- "$values"
+}
+
+journal_answers() {
+    curl -q --silent --fail --max-time 10 --output /dev/null "$1/up"
 }
 
 choose_program() {

@@ -9,6 +9,7 @@ use App\Engine\Reflection\Reflector;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Contracts\PregeneratedFileProvider;
 use App\Http\TerminalMenus\Exceptions\MenuNotPregenerated;
+use App\Http\TerminalMenus\Offline\FolderNotConnectedMenu;
 use App\Http\TerminalMenus\Offline\InstallDockerMenu;
 use App\Http\TerminalMenus\Offline\InstallFailureMenu;
 use App\Http\TerminalMenus\Offline\InstallGuideMenu;
@@ -18,6 +19,7 @@ use App\Http\TerminalMenus\Offline\InstallPermissionMenu;
 use App\Http\TerminalMenus\Offline\InstallProgressMenu;
 use App\Http\TerminalMenus\Offline\InstallReadyMenu;
 use App\Http\TerminalMenus\Offline\InstallRequirementsMenu;
+use App\Http\TerminalMenus\Offline\JournalOfflineMenu;
 use App\Http\TerminalMenus\Offline\StartDockerMenu;
 use App\Http\TerminalMenus\Offline\WaitForDockerMenu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -50,6 +52,8 @@ final class TerminalFileWriter extends Command
         WaitForDockerMenu::class,
         InstallFailureMenu::class,
         InstallReadyMenu::class,
+        JournalOfflineMenu::class,
+        FolderNotConnectedMenu::class,
     ];
 
     /**
@@ -83,6 +87,11 @@ final class TerminalFileWriter extends Command
         if ($this->option('check')) {
             return $this->reportDiffering($files, $contents);
         }
+
+        $this->writeAll($files, $contents);
+
+        // A domain's file may list the files just written, such as the screens the client installs: it is made again.
+        $contents = $this->contentsByPath($domains, $container);
 
         return $this->writeAll($files, $contents);
     }

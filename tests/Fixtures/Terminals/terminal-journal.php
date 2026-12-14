@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 /*
  * A journal answering the journal command, for the terminal scenario: it serves the archive BUNDLE_FILE names under
- * its digest, keeps what a chat registration posted in REPORT_FILE and answers a session.
+ * its digest, answers /up while it runs, keeps what a chat registration posted in REPORT_FILE and answers a session.
  */
 $path = (string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $bundle = (string) getenv('BUNDLE_FILE');
 $digest = hash_file('sha256', $bundle);
 
-if ($path === '/terminal/bundle') {
+if ($path === '/up') {
+    echo 'up';
+} elseif ($path === '/terminal/bundle') {
     header('Content-Type: application/json');
     echo json_encode(['digest' => $digest]);
 } elseif ($path === "/terminal/bundle/{$digest}") {

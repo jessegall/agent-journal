@@ -1,0 +1,61 @@
+{
+    "key": "journal-offline",
+    "title": "{state.journal} is offline",
+    "sections": [
+        {
+            "type": "header",
+            "title": "{state.journal} is offline",
+            "line": "{state.project}"
+        },
+        {
+            "type": "text",
+            "lines": [
+                "We could not reach your journal."
+            ]
+        },
+        {
+            "type": "list",
+            "key": "offline",
+            "items": [
+                {
+                    "key": "retry",
+                    "label": "Try again",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "key": "quit",
+                    "label": "Quit",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                }
+            ],
+            "pageSize": 0,
+            "isChoosable": true
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "Enter",
+                    "label": "try again"
+                },
+                {
+                    "key": "Esc",
+                    "label": "quit"
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null
+}

@@ -19,6 +19,8 @@ use PharData;
 #[Tests(ShowTerminalBundleController::class)]
 final class ShowTerminalBundleControllerTest extends EngineTestCase
 {
+    private const string SAMPLE_UNANSWERED_ORIGIN = 'http://127.0.0.1:9';
+
     private const string SAMPLE_COMMIT = '0123456789abcdef0123456789abcdef01234567';
 
     private const string SAMPLE_BEARER = 'Bearer ';
@@ -152,5 +154,45 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
         $token = Str::of(implode("\n", $ran))->match('/^token=(.+)$/m')->toString();
 
         $this->assertSame($report['fields']['token_digest'], hash('sha256', $token));
+    }
+
+    public function test_the_journal_command_starts_nothing_while_the_journal_is_unreachable(): void
+    {
+        $home = sys_get_temp_dir().'/terminal-'.Str::random(8);
+        $project = "{$home}/project";
+        $server = "{$project}/.journal/stand-in";
+
+        File::ensureDirectoryExists($server);
+
+        File::put("{$server}/origin", self::SAMPLE_UNANSWERED_ORIGIN."\n");
+        File::put("{$server}/key", str_repeat('b', 64)."\n");
+
+        File::copy(base_path('resources/host-scripts/journal-stub.sh'), "{$project}/.journal/journal");
+        File::ensureDirectoryExists("{$home}/bin");
+        File::put("{$home}/bin/claude", "#!/bin/sh\ntouch \"\$HOME/claude-ran\"\n");
+
+        chmod("{$home}/bin/claude", 0755);
+
+        $path = "{$home}/bin:".getenv('PATH');
+
+        $environment = [
+            'HOME' => $home,
+            'PATH' => $path,
+            'XDG_STATE_HOME' => "{$home}/state",
+            'XDG_DATA_HOME' => "{$home}/data",
+        ];
+
+        $installer = '. installer/lib/client.sh && install_client "$1" "$2" "$3" "$4"';
+
+        Process::path(base_path())
+            ->env($environment)
+            ->run(['sh', '-c', $installer, 'install-client', base_path(), self::SAMPLE_COMMIT, 'file:///nowhere', 'version-6'])
+            ->throw();
+
+        $result = Process::path($project)->env($environment)->run(['sh', '.journal/journal']);
+
+        $this->assertSame(1, $result->exitCode());
+        $this->assertStringContainsString(self::SAMPLE_UNANSWERED_ORIGIN, $result->errorOutput());
+        $this->assertFileDoesNotExist("{$home}/claude-ran");
     }
 }
