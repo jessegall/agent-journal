@@ -5,6 +5,7 @@ readonly version: number,
 };
 export type CreateTerminalChatData = {
 readonly startCode: string,
+readonly tabChoices: Record<string, string>,
 };
 export type RequestTerminalChatContinuationData = {
 readonly continueCode: string,
@@ -24,6 +25,7 @@ readonly program: string,
 readonly account: string,
 readonly model: string,
 readonly effort: string,
+readonly tabChoices: Record<string, string>,
 };
 export type StartSettings = {
 readonly journalName: string,

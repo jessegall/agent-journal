@@ -138,7 +138,7 @@ final class TerminalChat extends RootModel
 
         $chat->save();
 
-        $chat->raise(new TerminalChatCreated($chat->id, $agent->id, $inbox->id, $project->id));
+        $chat->raise(new TerminalChatCreated($chat->id, $agent->id, $inbox->id, $project->id, $data->tabChoices));
 
         return $chat;
     }

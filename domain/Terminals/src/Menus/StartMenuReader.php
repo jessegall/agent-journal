@@ -56,7 +56,7 @@ final readonly class StartMenuReader
         $resolved = $this->resolved($project, $selection);
         $values = $this->valuesOf($project, $resolved);
         $choiceItems = $this->choiceItemsOf($project, $resolved);
-        $tabItems = $this->tabs->startItemsOf($project);
+        $tabItems = $this->tabs->startItemsOf($project, $resolved);
         $notices = $this->noticesOf($selection, $resolved);
 
         $settings = StartSettings::from([
@@ -146,6 +146,7 @@ final readonly class StartMenuReader
             'account' => self::offeredOrFirst($selection->account, $accounts),
             'model' => self::offeredOrFirst($selection->model, $models),
             'effort' => self::offeredOrFirst($selection->effort, $efforts),
+            'tabChoices' => $selection->tabChoices,
         ]);
     }
 

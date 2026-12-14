@@ -9,6 +9,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Terminals\Data\CreateTerminalChatData;
+use Domain\Terminals\Dtos\StartSelection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use PhpOption\Option;
@@ -86,11 +87,15 @@ final class StartTerminalSessionRequest extends TerminalRequest
     }
 
     /**
-     * The chat's start code, which the launcher sends again when it retries the same start.
+     * The chat's start code, which the launcher sends again when it retries the same start, and what was chosen on the tabs
+     * of the start screen.
      */
     public function chat(): CreateTerminalChatData
     {
-        return CreateTerminalChatData::from(['startCode' => $this->string('start')->toString()]);
+        return CreateTerminalChatData::from([
+            'startCode' => $this->string('start')->toString(),
+            'tabChoices' => StartSelection::tabChoicesIn($this->all()),
+        ]);
     }
 
     /**

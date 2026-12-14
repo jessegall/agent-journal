@@ -12,6 +12,7 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Support\SetupOptionReader;
 use Domain\Projects\Models\Project;
+use Domain\Terminals\Dtos\StartSelection;
 
 /**
  * Reads the connection tab of a folder: what the folder is connected to, how each program signs in, and the ways the
@@ -26,11 +27,11 @@ final readonly class ConnectionMenuReader
     ) {}
 
     /**
-     * The connection tab of the folder's project.
+     * The connection tab of the folder's project, keeping the start's choices.
      */
-    public function connectionMenuOf(Project $project): ConnectionMenu
+    public function connectionMenuOf(Project $project, StartSelection $selection): ConnectionMenu
     {
-        $frame = $this->tabs->frameOf($project);
+        $frame = $this->tabs->frameOf($project, $selection);
         $connectionItems = $this->connectionItemsOf($project);
         $choiceItems = array_map(self::choiceItemOf(...), $this->options->options());
 

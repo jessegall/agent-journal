@@ -19,6 +19,7 @@ use App\Http\TerminalMenus\Contracts\PregeneratedFileProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
 use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
@@ -26,12 +27,15 @@ use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
+use Domain\Terminals\Events\TerminalChatCreated;
 use Domain\Terminals\Files\ClientFilesFile;
 use Domain\Terminals\Files\ClientProgramsFile;
 use Domain\Terminals\Http\Additions\ContinuationReaderAddition;
 use Domain\Terminals\Jobs\EndQuietTerminalRun;
 use Domain\Terminals\Listeners\DisconnectChatOfEndedRun;
+use Domain\Terminals\Listeners\TerminalProfileAssigner;
 use Domain\Terminals\Menus\ConnectionMenu;
+use Domain\Terminals\Menus\ProfileMenu;
 use Domain\Terminals\Menus\ProjectFilesMenu;
 use Domain\Terminals\Runners\TerminalAgentRunner;
 use Override;
@@ -51,6 +55,9 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, ChildScreen
                 AgentsDomain::class,
                 InboxesDomain::class,
                 ProjectsDomain::class,
+            ],
+            optional: [
+                ProfilesDomain::class,
             ],
         );
     }
@@ -86,6 +93,9 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, ChildScreen
         return [
             DriverRunEnded::class => [
                 DisconnectChatOfEndedRun::class,
+            ],
+            TerminalChatCreated::class => [
+                TerminalProfileAssigner::class,
             ],
         ];
     }
@@ -173,6 +183,7 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, ChildScreen
         return [
             ConnectionMenu::class,
             ProjectFilesMenu::class,
+            ProfileMenu::class,
         ];
     }
 }

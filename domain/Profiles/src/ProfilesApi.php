@@ -104,6 +104,14 @@ final readonly class ProfilesApi implements DomainApi
     }
 
     /**
+     * Puts the agent on the profile, in place of the one it had.
+     */
+    public function addAgent(string $profileId, string $actorId): void
+    {
+        $this->commands->dispatch(new AddProfileAgentCommand($profileId, $actorId));
+    }
+
+    /**
      * The AddProfileAgentCommand for a caller to yield in its own batch.
      *
      * @param  string  $profileId

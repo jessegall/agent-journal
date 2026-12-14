@@ -191,6 +191,46 @@ projectFiles.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 })
 
 /**
+* @see \Domain\Terminals\Http\Controllers\ShowProfileMenuController::__invoke
+* @route '/terminal/menus/v1/profiles'
+*/
+export const profiles = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: profiles.url(options),
+    method: 'get',
+})
+
+profiles.definition = {
+    methods: ["get","head"],
+    url: '/terminal/menus/v1/profiles',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Terminals\Http\Controllers\ShowProfileMenuController::__invoke
+* @route '/terminal/menus/v1/profiles'
+*/
+profiles.url = (options?: RouteQueryOptions) => {
+    return profiles.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Terminals\Http\Controllers\ShowProfileMenuController::__invoke
+* @route '/terminal/menus/v1/profiles'
+*/
+profiles.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: profiles.url(options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Terminals\Http\Controllers\ShowProfileMenuController::__invoke
+* @route '/terminal/menus/v1/profiles'
+*/
+profiles.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: profiles.url(options),
+    method: 'head',
+})
+
+/**
 * @see \Domain\Terminals\Http\Controllers\ShowSettingsMenuController::__invoke
 * @route '/terminal/menus/v1/settings'
 */
@@ -267,6 +307,7 @@ const menus = {
     chats: Object.assign(chats, chats),
     connection: Object.assign(connection, connection),
     projectFiles: Object.assign(projectFiles, projectFiles),
+    profiles: Object.assign(profiles, profiles),
     settings: Object.assign(settings, settings),
     settingsChoose: Object.assign(settingsChoose, settingsChoose),
 }

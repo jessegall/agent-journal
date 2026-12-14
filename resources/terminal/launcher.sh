@@ -65,7 +65,7 @@ main() {
     token=$(make_secret)
     start=$(make_secret | cut -c1-24)
     account=$(start_value "$chosen" account)
-    reply=$(register_chat "$origin" "$key" "$program" "$token" "$name" "$model" "$effort" "$start" "$account") ||
+    reply=$(register_chat "$origin" "$key" "$program" "$token" "$name" "$model" "$effort" "$start" "$account" "$chosen") ||
         stop_unregistered
     session=$(printf '%s' "$reply" | jq -er '.session | select(type == "string" and test("^[0-9a-z]+$"))') ||
         stop_unregistered
@@ -125,7 +125,7 @@ show_start_screen() {
             retry) : > "$folder/retry" ;;
             quit) break ;;
             finished) status=$(jq -r '.ended' "$folder/values.json") && break ;;
-            *) show_tabs "$origin" "$key" "$(item_address "$folder/screen.json" "$answer")" ;;
+            *) show_tabs "$origin" "$key" "$folder" "$(item_address "$folder/screen.json" "$answer")" ;;
         esac
     done
     kill "$refresher" 2> /dev/null
@@ -158,10 +158,10 @@ item_address() {
     jq -r --argjson answer "$2" -f "$JOURNAL_BUNDLE/item-address.jq" "$1"
 }
 
-# Shows the screen at an address of the journal, and each screen or tab chosen from it, until Esc goes back; a page of
-# the journal opens in the browser instead.
+# Shows the screen at an address of the journal, and each screen or tab chosen from it, until Esc goes back or a choice
+# leads to the start screen, which then replaces the one open; a page of the journal opens in the browser instead.
 show_tabs() {
-    local origin=$1 key=$2 address=$3 folder answer
+    local origin=$1 key=$2 start=$3 address=$4 folder answer
     folder=$(mktemp -d) || return 0
     while :; do
         case "$address" in
@@ -170,6 +170,11 @@ show_tabs() {
             *) tell_not_built_yet ;;
         esac
         [ -f "$folder/screen.json" ] || break
+        if [ "$(jq -r '.key' "$folder/screen.json")" = start ]; then
+            cp "$folder/screen.json" "$start/good.json"
+            mv "$folder/screen.json" "$start/screen.json"
+            break
+        fi
         answer=$(screen_run "$folder/screen.json" < /dev/tty 2> /dev/tty) || break
         address=$(item_address "$folder/screen.json" "$answer")
     done
@@ -469,15 +474,24 @@ sha256_of() {
 
 # The folder key reaches curl on its standard input and the journal keeps only the token's digest.
 register_chat() {
-    local digest name=$5 model=$6 effort=$7 start=$8 account=${9:-} terminal reply
+    local digest name=$5 model=$6 effort=$7 start=$8 account=${9:-} chosen=${10:-} terminal reply
     digest=$(printf '%s' "$4" | sha256_of)
     terminal="tty-$(make_secret | cut -c1-8)"
-    reply=$(printf 'header = "Authorization: Bearer %s"\n' "$2" | curl -q --config - --silent --fail --max-time 20 \
-        --data-urlencode "command=$3" --data-urlencode "name=$name" --data-urlencode "terminal=$terminal" \
+    reply=$({
+        printf 'header = "Authorization: Bearer %s"\n' "$2"
+        tab_choices "$chosen"
+    } | curl -q --config - --silent --fail --max-time 20 --data-urlencode "command=$3" --data-urlencode "name=$name" --data-urlencode "terminal=$terminal" \
         --data-urlencode "token_digest=$digest" --data-urlencode "model=$model" --data-urlencode "effort=$effort" \
         --data-urlencode "start=$start" --data-urlencode "account=$account" \
         --header 'Accept: application/json' "$1/terminal/sessions") || return 1
     printf '%s' "$reply"
+}
+
+# What was chosen on each tab of the start screen, as values for curl's configuration.
+tab_choices() {
+    [ -n "$1" ] || return 0
+    printf '%s\n' "$1" | jq -r 'to_entries[] | select(.key | startswith("tab-"))
+        | "data-urlencode = " + ("\(.key)=\(.value)" | tojson)'
 }
 
 stop_unregistered() {

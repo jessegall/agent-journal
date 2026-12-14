@@ -48,6 +48,11 @@ trait ParsesScreenChoice
                 'nullable',
                 Rule::in(StartMenuReader::CHOSEN_ITEMS),
             ],
+            'values.*' => [
+                'nullable',
+                'string',
+                'max:200',
+            ],
             'values.program' => [
                 'nullable',
                 'string',
@@ -113,6 +118,7 @@ trait ParsesScreenChoice
             'account' => $this->string('values.account')->value(),
             'model' => $this->string('values.model')->value(),
             'effort' => $this->string('values.effort')->value(),
+            'tabChoices' => StartSelection::tabChoicesIn($this->array('values')),
         ]);
     }
 }

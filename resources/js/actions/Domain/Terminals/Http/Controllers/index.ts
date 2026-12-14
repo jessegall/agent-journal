@@ -8,6 +8,7 @@ import ShowStartMenuController from './ShowStartMenuController'
 import ShowTerminalChatsMenuController from './ShowTerminalChatsMenuController'
 import ShowConnectionMenuController from './ShowConnectionMenuController'
 import ShowProjectFilesMenuController from './ShowProjectFilesMenuController'
+import ShowProfileMenuController from './ShowProfileMenuController'
 import WakeTerminalProgramController from './WakeTerminalProgramController'
 import SignTerminalChatController from './SignTerminalChatController'
 import ShowSettingsMenuController from './ShowSettingsMenuController'
@@ -25,6 +26,7 @@ const Controllers = {
     ShowTerminalChatsMenuController: Object.assign(ShowTerminalChatsMenuController, ShowTerminalChatsMenuController),
     ShowConnectionMenuController: Object.assign(ShowConnectionMenuController, ShowConnectionMenuController),
     ShowProjectFilesMenuController: Object.assign(ShowProjectFilesMenuController, ShowProjectFilesMenuController),
+    ShowProfileMenuController: Object.assign(ShowProfileMenuController, ShowProfileMenuController),
     WakeTerminalProgramController: Object.assign(WakeTerminalProgramController, WakeTerminalProgramController),
     SignTerminalChatController: Object.assign(SignTerminalChatController, SignTerminalChatController),
     ShowSettingsMenuController: Object.assign(ShowSettingsMenuController, ShowSettingsMenuController),

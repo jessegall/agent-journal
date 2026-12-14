@@ -1,0 +1,123 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Menus;
+
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Enums\Icon;
+use App\Http\Data\ListPageItemData;
+use App\Http\TerminalMenus\Menu;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\ProfilesApi;
+use Domain\Profiles\ProfilesDomain;
+use Domain\Projects\Models\Project;
+use Domain\Terminals\Dtos\StartMenuTabFrame;
+use Illuminate\Container\Container;
+use Override;
+use PhpOption\Option;
+
+/**
+ * The profiles a new terminal chat can start on, as a tab of the start screen; choosing one goes back to the start screen
+ * with its program, model and effort.
+ */
+#[RequiresOptionalDomain(ProfilesDomain::class)]
+final class ProfileMenu extends StartMenuTab
+{
+    /**
+     * The tab's key, under which the start keeps the profile chosen.
+     */
+    public const string KEY = 'profiles';
+
+    /**
+     * The name of the route that answers the tab.
+     */
+    public const string ROUTE = 'terminals.menus.profiles';
+
+    /**
+     * @param  StartMenuTabFrame  $frame
+     * @param  list<ListPageItemData>  $profileItems
+     */
+    public function __construct(StartMenuTabFrame $frame, public readonly array $profileItems)
+    {
+        parent::__construct($frame);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function key(): string
+    {
+        return self::KEY;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function label(): string
+    {
+        return __('terminals.menus.profile.label');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function icon(): Icon
+    {
+        return Icon::IdCard;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function route(): string
+    {
+        return self::ROUTE;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function position(): int
+    {
+        return 30;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function startLine(Project $project, Option $choice): string
+    {
+        $profiles = Container::getInstance()->make(ProfilesApi::class);
+
+        return $choice
+            ->flatMap($profiles->find(...))
+            ->map(self::nameOf(...))
+            ->getOrElse(__('terminals.menus.profile.none'));
+    }
+
+    /**
+     * The profile's name.
+     */
+    private static function nameOf(Profile $profile): string
+    {
+        return $profile->name;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function tabSections(): array
+    {
+        return [
+            Menu::pagedList('profiles', $this->profileItems),
+        ];
+    }
+}

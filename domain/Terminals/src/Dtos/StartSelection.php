@@ -7,6 +7,7 @@ namespace Domain\Terminals\Dtos;
 use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Domain\Core\Agents\Models\Agent;
+use PhpOption\Option;
 
 /**
  * What a new chat in a folder starts with as the journal command last showed it: the program, the account, the model
@@ -14,12 +15,46 @@ use Domain\Core\Agents\Models\Agent;
  */
 final class StartSelection extends JournalDto
 {
+    /**
+     * What the name of a tab's choice starts with among the values a screen carries, before the tab's key.
+     */
+    private const string TAB_PREFIX = 'tab-';
+
+    /**
+     * @param  string  $program
+     * @param  string  $account
+     * @param  string  $model
+     * @param  string  $effort
+     * @param  array<string, string>  $tabChoices
+     */
     public function __construct(
         public readonly string $program,
         public readonly string $account,
         public readonly string $model,
         public readonly string $effort,
+        public readonly array $tabChoices = [],
     ) {}
+
+    /**
+     * What was chosen on each tab, by the tab's key, read from the values a screen carried.
+     *
+     * @param  array<array-key, mixed>  $values
+     * @return array<string, string>
+     */
+    public static function tabChoicesIn(array $values): array
+    {
+        $tabChoices = [];
+
+        foreach ($values as $name => $value) {
+            $isTabChoice = is_string($value) && $value !== '' && str_starts_with((string) $name, self::TAB_PREFIX);
+
+            if ($isTabChoice) {
+                $tabChoices[self::tabNamed((string) $name)] = $value;
+            }
+        }
+
+        return $tabChoices;
+    }
 
     /**
      * What the agent runs on: the program of its account, its account, its model and its effort.
@@ -35,18 +70,24 @@ final class StartSelection extends JournalDto
     }
 
     /**
-     * Each choice by its name.
+     * Each choice by its name, with what was chosen on a tab under the tab's name.
      *
-     * @return array{program: string, account: string, model: string, effort: string}
+     * @return array<string, string>
      */
     public function values(): array
     {
-        return [
+        $values = [
             'program' => $this->program,
             'account' => $this->account,
             'model' => $this->model,
             'effort' => $this->effort,
         ];
+
+        foreach ($this->tabChoices as $tab => $choice) {
+            $values[self::TAB_PREFIX.$tab] = $choice;
+        }
+
+        return $values;
     }
 
     /**
@@ -54,6 +95,35 @@ final class StartSelection extends JournalDto
      */
     public function with(string $name, string $value): self
     {
-        return self::from([...$this->values(), $name => $value]);
+        return clone ($this, [$name => $value]);
+    }
+
+    /**
+     * The choices with what was chosen on a tab.
+     */
+    public function withTabChoice(string $tab, string $choice): self
+    {
+        return clone ($this, ['tabChoices' => [...$this->tabChoices, $tab => $choice]]);
+    }
+
+    /**
+     * What was chosen on a tab, if anything was.
+     *
+     * @param  string  $tab
+     * @return Option<string>
+     */
+    public function tabChoice(string $tab): Option
+    {
+        return Option::fromArraysValue($this->tabChoices, $tab);
+    }
+
+    /**
+     * The tab's key in the name of its choice.
+     */
+    private static function tabNamed(string $name): string
+    {
+        $length = strlen(self::TAB_PREFIX);
+
+        return substr($name, $length);
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Domains\Attributes\ChildValue;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Regex;
 
@@ -13,8 +14,14 @@ use Spatie\LaravelData\Attributes\Validation\Regex;
  */
 final class CreateTerminalChatData extends JournalData
 {
+    /**
+     * @param  string  $startCode
+     * @param  array<string, string>  $tabChoices
+     */
     public function __construct(
         #[Max(64), Regex('/^[0-9a-z]+$/')]
         public readonly string $startCode,
+        #[ChildValue]
+        public readonly array $tabChoices = [],
     ) {}
 }

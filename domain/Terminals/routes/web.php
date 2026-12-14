@@ -9,6 +9,7 @@ use Domain\Terminals\Http\Controllers\EndTerminalChatController;
 use Domain\Terminals\Http\Controllers\ReconnectTerminalChatController;
 use Domain\Terminals\Http\Controllers\RequestTerminalChatContinuationController;
 use Domain\Terminals\Http\Controllers\ShowConnectionMenuController;
+use Domain\Terminals\Http\Controllers\ShowProfileMenuController;
 use Domain\Terminals\Http\Controllers\ShowProjectFilesMenuController;
 use Domain\Terminals\Http\Controllers\ShowSettingsMenuController;
 use Domain\Terminals\Http\Controllers\ShowStartMenuController;
@@ -22,6 +23,7 @@ use Domain\Terminals\Http\Middleware\LinkedFolderThrottleMiddleware;
 use Domain\Terminals\Http\Middleware\UndrawableScreenMiddleware;
 use Domain\Terminals\Menus\ConnectionMenu;
 use Domain\Terminals\Menus\ProjectFilesMenu;
+use Domain\Terminals\Menus\StartMenuTab;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
@@ -58,12 +60,16 @@ Route::withoutMiddleware(['auth', PreventRequestForgery::class])->group(function
         ->name('terminals.menus.chats');
 
     Route::get('/terminal/menus/v1/connection', ShowConnectionMenuController::class)
-        ->middleware([LinkedFolderThrottleMiddleware::class.':screens,120', UndrawableScreenMiddleware::class, 'cache.headers:no_store'])
+        ->middleware(StartMenuTab::MIDDLEWARE)
         ->name(ConnectionMenu::ROUTE);
 
     Route::get('/terminal/menus/v1/project-files', ShowProjectFilesMenuController::class)
-        ->middleware([LinkedFolderThrottleMiddleware::class.':screens,120', UndrawableScreenMiddleware::class, 'cache.headers:no_store'])
+        ->middleware(StartMenuTab::MIDDLEWARE)
         ->name(ProjectFilesMenu::ROUTE);
+
+    Route::get('/terminal/menus/v1/profiles', ShowProfileMenuController::class)
+        ->middleware(StartMenuTab::MIDDLEWARE)
+        ->name('terminals.menus.profiles');
 });
 
 // The waiter beside a program in a terminal asks, with the run's token, whether work waits for the program's agent.

@@ -200,7 +200,7 @@ readonly startCommit: string,
 readonly branch: string,
 };
 export type ProjectCheckoutStatus = 'preparing' | 'ready' | 'failed' | 'ended';
-export type ProjectConnectionData = {
+export type ProjectConnection = {
 readonly name: string,
 readonly folder: string,
 readonly copyState: string,

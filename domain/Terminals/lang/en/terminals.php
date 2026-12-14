@@ -67,6 +67,9 @@ return [
     'menus.project_files.folder' => 'Your folder',
     'menus.project_files.copy' => 'Copy in the journal',
     'menus.project_files.page' => 'Open the project in your browser',
+    'menus.profile.label' => 'Profile',
+    'menus.profile.none' => 'No profile',
+    'menus.profile.current' => 'Current',
 
     // ----------[ Continuation ]----------
 

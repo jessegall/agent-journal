@@ -11,6 +11,7 @@ use Domain\Projects\Dtos\ProjectConnection;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Dtos\StartMenuTabFrame;
 use Override;
+use PhpOption\Option;
 
 /**
  * The files of a linked folder on the start screen: the folder, the state of the copy the journal holds, and the
@@ -77,7 +78,7 @@ final class ProjectFilesMenu extends StartMenuTab
      * {@inheritDoc}
      */
     #[Override]
-    public static function startLine(Project $project): string
+    public static function startLine(Project $project, Option $choice): string
     {
         return ProjectConnection::from($project)->copyState;
     }

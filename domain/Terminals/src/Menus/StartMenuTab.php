@@ -19,7 +19,10 @@ use App\Http\TerminalMenus\Sections\MenuTextData;
 use App\Http\TerminalMenus\TerminalMenu;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Dtos\StartMenuTabFrame;
+use Domain\Terminals\Http\Middleware\LinkedFolderThrottleMiddleware;
+use Domain\Terminals\Http\Middleware\UndrawableScreenMiddleware;
 use Override;
+use PhpOption\Option;
 
 /**
  * A tab of the start screen, which any domain adds by naming it among its child screens: a screen of its own, and an
@@ -27,12 +30,27 @@ use Override;
  */
 abstract class StartMenuTab extends TerminalMenu implements ChildScreen
 {
+    /**
+     * What every route that answers a tab passes: the folder's count of screens read, the sections its terminal draws, and
+     * no cache, as a tab shows the folder's own choices.
+     */
+    public const array MIDDLEWARE = [
+        LinkedFolderThrottleMiddleware::class.':screens,120',
+        UndrawableScreenMiddleware::class,
+        'cache.headers:no_store',
+    ];
+
     public function __construct(public readonly StartMenuTabFrame $frame) {}
 
     /**
-     * What the tab's item says on the start screen beside its label, for the folder's project.
+     * What the tab's item says on the start screen beside its label, for the folder's project and what was chosen on the
+     * tab.
+     *
+     * @param  Project  $project
+     * @param  Option<string>  $choice
+     * @return string
      */
-    abstract public static function startLine(Project $project): string;
+    abstract public static function startLine(Project $project, Option $choice): string;
 
     /**
      * What the tab shows under the bar of tabs.

@@ -9,10 +9,18 @@ namespace Domain\Terminals\Events;
  */
 final readonly class TerminalChatCreated implements TerminalChatEvent
 {
+    /**
+     * @param  string  $terminalChatId
+     * @param  string  $agentActorId
+     * @param  string  $inboxId
+     * @param  string  $projectId
+     * @param  array<string, string>  $tabChoices
+     */
     public function __construct(
         public string $terminalChatId,
         public string $agentActorId,
         public string $inboxId,
         public string $projectId,
+        public array $tabChoices,
     ) {}
 }
