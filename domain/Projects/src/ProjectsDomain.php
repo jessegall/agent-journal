@@ -90,6 +90,7 @@ use Domain\Projects\Instructions\ProjectFolderPlaceholder;
 use Domain\Projects\Instructions\ProjectInstructionSource;
 use Domain\Projects\Instructions\ProjectInstructionsPreviewAddition;
 use Domain\Projects\Instructions\ProjectNamePlaceholder;
+use Domain\Projects\Jobs\InspectInstallationStorage;
 use Domain\Projects\Jobs\ReadFolderAccess;
 use Domain\Projects\Jobs\RemakeableVolumeCleanup;
 use Domain\Projects\Jobs\ResumeStorageWork;
@@ -340,6 +341,7 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
         return [
             ScheduledJob::from(['job' => ResumeStorageWork::class, 'minutes' => 1]),
             ScheduledJob::from(['job' => ReadFolderAccess::class, 'minutes' => 1]),
+            ScheduledJob::from(['job' => InspectInstallationStorage::class, 'minutes' => 30]),
         ];
     }
 

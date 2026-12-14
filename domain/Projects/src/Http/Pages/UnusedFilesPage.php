@@ -103,7 +103,9 @@ final class UnusedFilesPage extends ListPageLayout
     #[Override]
     protected function actions(): PageActionSetData
     {
-        $address = ReaderActionAddress::withoutRecord(StartInstallationInspectionCommand::class);
+        $address = ReaderActionAddress::withoutRecord(StartInstallationInspectionCommand::class, [
+            'notice' => __('projects.pages.unused_files.checking'),
+        ]);
 
         return PageActionSetData::withPrimary(PageActionData::post(__('projects.pages.unused_files.check'), $address));
     }

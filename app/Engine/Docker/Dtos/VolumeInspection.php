@@ -43,13 +43,12 @@ final class VolumeInspection extends JournalDto
     }
 
     /**
-     * Whether the volume holds only what the journal makes again whenever it needs it, by the purpose on its label.
+     * What the volume is for, by its label; a project's files when the label says nothing known.
      */
-    public function isRemakeable(): bool
+    public function purpose(): VolumePurpose
     {
         $label = $this->labels[VolumeLabel::Purpose->value] ?? VolumePurpose::Repository->value;
-        $purpose = VolumePurpose::tryFrom($label) ?? VolumePurpose::Repository;
 
-        return $purpose->isRemakeable();
+        return VolumePurpose::tryFrom($label) ?? VolumePurpose::Repository;
     }
 }

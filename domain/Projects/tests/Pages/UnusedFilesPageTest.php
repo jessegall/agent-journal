@@ -46,12 +46,16 @@ final class UnusedFilesPageTest extends EngineTestCase
             'made_on' => '2026-12-09',
         ]);
 
+        $address = ReaderActionAddress::withoutRecord(StartInstallationInspectionCommand::class, [
+            'notice' => __('projects.pages.unused_files.checking'),
+        ]);
+
         $this->get(route('projects.unused-files'))->assertInertia(static fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('results.items.0.label', 'journal-left')
             ->where('results.items.0.line', $line)
             ->where('results.items.0.actions', [])
-            ->where('frame.actions.primary.href', ReaderActionAddress::withoutRecord(StartInstallationInspectionCommand::class)));
+            ->where('frame.actions.primary.href', $address));
     }
 
     public function test_a_deleted_project_still_being_cleaned_up_is_named_until_it_is_clean(): void

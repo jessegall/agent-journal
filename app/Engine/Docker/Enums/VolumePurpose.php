@@ -23,13 +23,10 @@ enum VolumePurpose: string
     case Previous = 'previous';
 
     /**
-     * Whether a volume of this purpose holds only what the journal makes again whenever it needs it.
+     * Whether a volume of this purpose is left over once its work is done, and holds only what the journal makes again.
      */
     public function isRemakeable(): bool
     {
-        return match ($this) {
-            self::RestoreTest, self::DiskProbe => true,
-            default => false,
-        };
+        return $this->is(self::RestoreTest);
     }
 }

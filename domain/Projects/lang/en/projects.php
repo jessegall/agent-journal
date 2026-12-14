@@ -131,7 +131,7 @@ return [
     'pages.deleted_projects.item' => ':name (project :number)',
     'pages.deleted_projects.backups' => '{0} No backups|{1} 1 backup, :time|[2,*] :count backups, latest :time',
     'pages.deleted_projects.restore' => 'Restore as a new project',
-    'pages.deleted_projects.restore_question' => 'Restore the latest backup as a new project? Its folders will be reconnected.',
+    'pages.deleted_projects.restore_question' => 'Restore the latest backup as a new project? Connect its folders again afterwards.',
     'pages.deleted_projects.restoring' => 'Restoring backup…',
     'pages.deleted_projects.empty_notice.title' => 'No backups of deleted projects',
     'pages.deleted_projects.empty_notice.text' => 'Backups of deleted projects appear here.',
@@ -178,8 +178,9 @@ return [
     'pages.setups.ready.title' => 'You\'re ready',
     'pages.unused_files.title' => 'Unused files',
     'pages.unused_files.check' => 'Check now',
+    'pages.unused_files.checking' => 'Checking the storage.',
     'pages.unused_files.empty_notice.title' => 'Nothing to review',
-    'pages.unused_files.empty_notice.text' => 'Unused storage appears here after a check. Nothing is deleted automatically.',
+    'pages.unused_files.empty_notice.text' => 'Storage no project uses appears here. Only storage that can be recreated is removed automatically.',
 
     // ----------[ Actions ]----------
 

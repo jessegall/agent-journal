@@ -6,6 +6,7 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\UnusedVolumeData;
@@ -68,7 +69,7 @@ final readonly class UnusedVolumeFinder
     }
 
     /**
-     * Every volume of the installation, without those agents keep their own files in.
+     * Every volume of the installation, without those agents keep their own files in and the one that measures the disk.
      *
      * @return list<VolumeInspection>
      */
@@ -78,6 +79,7 @@ final readonly class UnusedVolumeFinder
         $volumes = new Collection($this->docker->volumes($this->installation->value()));
 
         return $volumes->reject(static fn (VolumeInspection $volume): bool => in_array($volume->name, $scratchNames, true))
+            ->reject(static fn (VolumeInspection $volume): bool => $volume->purpose()->is(VolumePurpose::DiskProbe))
             ->values()
             ->all();
     }
@@ -118,7 +120,7 @@ final readonly class UnusedVolumeFinder
     private static function faultOf(VolumeInspection $volume, Option $storage): Option
     {
         if ($storage->isEmpty()) {
-            $fault = $volume->isRemakeable() ? VolumeFault::LeftAfterWork : VolumeFault::NotRecorded;
+            $fault = $volume->purpose()->isRemakeable() ? VolumeFault::LeftAfterWork : VolumeFault::NotRecorded;
 
             return new Some($fault);
         }
