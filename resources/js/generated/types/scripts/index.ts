@@ -447,6 +447,37 @@ readonly name: string,
 readonly type: string,
 readonly help: string,
 };
+export type ScriptVersionData = {
+readonly number: number,
+readonly savedBy: string,
+readonly savedAt: string,
+readonly source: string,
+readonly sourceBefore: string,
+readonly isCurrent: boolean,
+};
+export type ScriptVersionsPage = {
+versions?: ScriptVersionsPanelData,
+reader?: RecordReaderData,
+vocabulary?: ScriptVocabularyData,
+script?: ScriptResource,
+compilation?: ScriptCompilationData,
+panel?: PagePanelData,
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+selectedKey: string | null,
+};
+export type ScriptVersionsPanelData = {
+readonly title: string,
+readonly turnBackLabel: string,
+readonly currentLabel: string,
+readonly updateHref: string,
+readonly currentSource: string,
+readonly versions: ScriptVersionData[],
+};
 export type ScriptVocabulary = {
 readonly names: string[],
 };

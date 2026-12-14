@@ -152,5 +152,6 @@ export const texts = {
     "scripts.frontend.reader.test_panel.no_test_run_yet": "No test runs yet. Ask an agent to test this script.",
     "scripts.frontend.reader.test_panel.test_run": "Test run",
     "scripts.frontend.reader.this_script_was_changed": "This script was changed elsewhere.",
-    "scripts.frontend.reader.undo": "Undo"
+    "scripts.frontend.reader.undo": "Undo",
+    "scripts.frontend.versions_panel.version": "Version :number"
 } as const;

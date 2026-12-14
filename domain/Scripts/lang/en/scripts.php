@@ -202,6 +202,7 @@ return [
     'frontend.draft_continue.unnamed' => 'A script without a name',
     'frontend.new_script.name' => 'Name',
     'frontend.new_script.name_placeholder' => 'What the script does',
+    'frontend.versions_panel.version' => 'Version :number',
 
     // ----------[ Mcp ]----------
 
@@ -236,6 +237,7 @@ return [
     'pages.flow.label' => 'Flow',
     'pages.test.label' => 'Test',
     'pages.store.label' => 'Store',
+    'pages.versions.label' => 'Versions',
 
     // ----------[ Panel ]----------
 
@@ -329,4 +331,10 @@ return [
     'user_store_panel.title' => 'What scripts keep for you',
     'user_store_panel.empty_line' => 'No script keeps a value for you yet.',
     'user_store_panel.clear_question' => 'Clear what scripts keep for you? Their stores start at their first value again for you only.',
+
+    // ----------[ Versions Panel ]----------
+
+    'versions_panel.title' => 'Versions of this script',
+    'versions_panel.turn_back' => 'Turn back to this',
+    'versions_panel.current' => 'Runs now',
 ];

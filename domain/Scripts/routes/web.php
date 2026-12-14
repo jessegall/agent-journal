@@ -18,6 +18,7 @@ use Domain\Scripts\Http\Pages\ScriptNewPage;
 use Domain\Scripts\Http\Pages\ScriptsIndexPage;
 use Domain\Scripts\Http\Pages\ScriptStorePage;
 use Domain\Scripts\Http\Pages\ScriptTestPage;
+use Domain\Scripts\Http\Pages\ScriptVersionsPage;
 use Domain\Scripts\Http\Pages\UserStorePage;
 use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
 use Illuminate\Foundation\Http\Middleware\TrimStrings;
@@ -31,6 +32,7 @@ Route::page(ScriptCompilationPage::ROUTE, ScriptCompilationPage::class)->name('s
 Route::page(ScriptFlowPage::ROUTE, ScriptFlowPage::class)->name('scripts.flow');
 Route::page(ScriptTestPage::ROUTE, ScriptTestPage::class)->name('scripts.test');
 Route::page(ScriptStorePage::ROUTE, ScriptStorePage::class)->name('scripts.store');
+Route::page(ScriptVersionsPage::ROUTE, ScriptVersionsPage::class)->name('scripts.versions');
 Route::post('/scripts/{script}/format', FormatScriptController::class)->name('scripts.format');
 Route::post('/scripts/{script}/store/clear', ClearScriptStoreController::class)->name('scripts.store.clear');
 Route::post('/scripts/{script}/store/{storeValue}/clear', ClearSharedStoreValueController::class)->name('scripts.store.clear-shared');

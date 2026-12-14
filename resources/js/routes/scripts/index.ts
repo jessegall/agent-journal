@@ -435,6 +435,64 @@ store.head = (args: { script: string | number } | [script: string | number ] | s
 })
 
 /**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/scripts/{script}/versions'
+*/
+export const versions = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: versions.url(args, options),
+    method: 'get',
+})
+
+versions.definition = {
+    methods: ["get","head"],
+    url: '/scripts/{script}/versions',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/scripts/{script}/versions'
+*/
+versions.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { script: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            script: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        script: args.script,
+    }
+
+    return versions.definition.url
+            .replace('{script}', parsedArgs.script.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/scripts/{script}/versions'
+*/
+versions.get = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: versions.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/scripts/{script}/versions'
+*/
+versions.head = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: versions.url(args, options),
+    method: 'head',
+})
+
+/**
 * @see \Domain\Scripts\Http\Controllers\FormatScriptController::__invoke
 * @route '/scripts/{script}/format'
 */
@@ -542,6 +600,7 @@ const scripts = {
     flow: Object.assign(flow, flow),
     test: Object.assign(test, test),
     store: Object.assign(store, storeE72b01),
+    versions: Object.assign(versions, versions),
     format: Object.assign(format, format),
     update: Object.assign(update, update),
     testRuns: Object.assign(testRuns, testRuns),
