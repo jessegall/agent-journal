@@ -14,8 +14,6 @@ use Domain\Terminals\Http\Controllers\ShowProfileMenuController;
 use Domain\Terminals\Http\Controllers\ShowProjectFilesMenuController;
 use Domain\Terminals\Http\Controllers\ShowSettingsMenuController;
 use Domain\Terminals\Http\Controllers\ShowStartMenuController;
-use Domain\Terminals\Http\Controllers\ShowTerminalBundleController;
-use Domain\Terminals\Http\Controllers\ShowTerminalBundleDigestController;
 use Domain\Terminals\Http\Controllers\ShowTerminalChatsMenuController;
 use Domain\Terminals\Http\Controllers\ShowTransferMenuController;
 use Domain\Terminals\Http\Controllers\SignTerminalChatController;
@@ -33,12 +31,6 @@ use Illuminate\Support\Facades\Route;
 // checked before any count; a folder reads screens 120 times a minute and sends 60 other requests, counted apart.
 Route::withoutMiddleware(['auth', PreventRequestForgery::class])->group(function (): void {
     Route::middleware(LinkedFolderThrottleMiddleware::class.':actions,60')->group(function (): void {
-        Route::get('/terminal/bundle', ShowTerminalBundleDigestController::class)->name('terminals.bundle-digest');
-
-        Route::get('/terminal/bundle/{digest}', ShowTerminalBundleController::class)
-            ->where('digest', '[0-9a-f]{64}')
-            ->name('terminals.bundle');
-
         Route::post('/terminal/sessions', StartTerminalSessionController::class)->name('terminals.sessions');
 
         Route::post('/terminal/chats/{chat}/continue', RequestTerminalChatContinuationController::class)

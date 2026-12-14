@@ -26,18 +26,6 @@ class TerminalRequest extends FormRequest
     }
 
     /**
-     * The project whose linked folder holds the key and starts the journal with the launcher the journal serves; refused
-     * for a folder that runs the installed client, which needs no launcher from the journal.
-     */
-    public function servedProject(): Project
-    {
-        $key = (string) $this->bearerToken();
-        $project = $this->container->make(ProjectsApi::class)->findByServedLinkKey($key);
-
-        return $project->getOrThrow(new UnauthorizedHttpException('Bearer'));
-    }
-
-    /**
      * The id of the actor the request acts as: the owner of the linked project.
      */
     public function ownerId(): string

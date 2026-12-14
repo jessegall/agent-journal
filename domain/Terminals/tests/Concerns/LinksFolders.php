@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\UpdateProjectLinkData;
-use Domain\Projects\Enums\LinkedClient;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 
@@ -43,18 +42,5 @@ trait LinksFolders
         $this->dispatch(new ConfirmProjectLinkCommand($project->id));
 
         return $project->fresh()->findLink()->get()->key()->get();
-    }
-
-    /**
-     * The key of a folder linked before the client was installed on machines, which runs the launcher the journal serves.
-     */
-    private function servedFolderKey(Actor $actor): string
-    {
-        $key = $this->linkedFolderKey($actor);
-        $project = $this->domain(ProjectsApi::class)->findByLinkKey($key)->get();
-
-        $project->findLink()->get()->forceFill(['client' => LinkedClient::Served])->saveQuietly();
-
-        return $key;
     }
 }

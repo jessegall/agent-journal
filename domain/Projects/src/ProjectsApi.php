@@ -79,20 +79,6 @@ final readonly class ProjectsApi implements DomainApi
         return Project::query()->linkedByKeyDigest($digest)->option();
     }
 
-    /**
-     * The project a linked folder's key belongs to, when that folder starts the journal with the launcher the journal
-     * serves: a folder linked before the client was installed on its machine.
-     *
-     * @param  string  $key
-     * @return Option<Project>
-     */
-    public function findByServedLinkKey(string $key): Option
-    {
-        $digest = ProjectLink::digestOf($key);
-
-        return Project::query()->linkedByServedKeyDigest($digest)->option();
-    }
-
     // ----------[ Writes ]----------
 
     /**

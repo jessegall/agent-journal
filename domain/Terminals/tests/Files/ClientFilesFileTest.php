@@ -2,61 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Domain\Terminals\Tests\Routes;
+namespace Domain\Terminals\Tests\Files;
 
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\StandInServer;
-use Domain\Terminals\Http\Controllers\ShowTerminalBundleController;
-use Domain\Terminals\TerminalBundle;
-use Domain\Terminals\Tests\Concerns\LinksFolders;
+use Domain\Terminals\Files\ClientFilesFile;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
-use PharData;
 
-#[Tests(ShowTerminalBundleController::class)]
-final class ShowTerminalBundleControllerTest extends EngineTestCase
+#[Tests(ClientFilesFile::class)]
+final class ClientFilesFileTest extends EngineTestCase
 {
     private const string SAMPLE_UNANSWERED_ORIGIN = 'http://127.0.0.1:9';
 
     private const string SAMPLE_COMMIT = '0123456789abcdef0123456789abcdef01234567';
 
     private const string SAMPLE_BEARER = 'Bearer ';
-
-    use LinksFolders;
-
-    public function test_the_archive_under_its_digest_holds_the_launcher_and_the_hook_relay(): void
-    {
-        $key = $this->servedFolderKey($this->actor());
-        $digest = $this->app->make(TerminalBundle::class)->digest();
-
-        $response = $this->withToken($key)->get("/terminal/bundle/{$digest}")->assertOk();
-
-        $archive = $response->baseResponse->getFile()->getPathname();
-
-        $this->assertSame($digest, hash_file('sha256', $archive));
-
-        $files = new PharData($archive);
-
-        $this->assertTrue(isset($files['launcher.sh'], $files['journal-hook.sh'], $files['lib/menu.sh']));
-        $this->assertTrue(isset($files['codex-hooks.json'], $files['claude-context-usage.jq']));
-
-        foreach ($this->app->make(AccountProviderRegistry::class)->keys() as $key) {
-            $this->assertTrue(isset($files["lib/programs/{$key}.sh"], $files["{$key}-context-usage.jq"]));
-        }
-    }
-
-    public function test_an_old_digest_is_not_found(): void
-    {
-        $key = $this->servedFolderKey($this->actor());
-
-        $this->withExceptionHandling();
-
-        $this->withToken($key)->get('/terminal/bundle/'.str_repeat('0', 64))->assertNotFound();
-    }
 
     public function test_the_journal_command_runs_the_installed_client_registers_the_chat_and_starts_the_program(): void
     {
@@ -67,7 +31,6 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
         $result = $this->runInstalledJournal($home, []);
 
         $this->assertTrue($result->successful(), $result->errorOutput());
-        $this->assertDirectoryDoesNotExist("{$server}/bundles");
 
         $report = File::json("{$home}/report.json");
 
@@ -191,13 +154,9 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
     private function runInstalledJournal(string $home, array $arguments): ProcessResult
     {
         $project = "{$home}/project";
-        $bundle = $this->app->make(TerminalBundle::class);
         $router = base_path('tests/Fixtures/Terminals/terminal-journal.php');
 
-        $journal = StandInServer::start($router, [
-            'BUNDLE_FILE' => $bundle->archivePath(),
-            'REPORT_FILE' => "{$home}/report.json",
-        ]);
+        $journal = StandInServer::start($router, ['REPORT_FILE' => "{$home}/report.json"]);
 
         $server = "{$project}/.journal/stand-in";
 

@@ -6,14 +6,11 @@ namespace Domain\Terminals;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use Domain\Terminals\Exceptions\TerminalBundleUnreadable;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
-use PharData;
 
 /**
- * The archive the journal command downloads and runs: the terminal launcher with the drivers' hook relay and readers,
- * built once for each set of files it holds.
+ * The files the journal command runs on a machine: the terminal launcher with the drivers' hook relay and readers.
  */
 final readonly class TerminalBundle
 {
@@ -31,36 +28,6 @@ final readonly class TerminalBundle
     public function __construct(private Filesystem $files, private AccountProviderRegistry $providers) {}
 
     /**
-     * The SHA-256 digest of the archive's bytes, which the journal command checks its download against.
-     */
-    public function digest(): string
-    {
-        $archive = $this->archivePath();
-        $digest = $this->files->hash($archive, 'sha256');
-
-        if ($digest === false) {
-            throw TerminalBundleUnreadable::at($archive);
-        }
-
-        return $digest;
-    }
-
-    /**
-     * The path of the archive, built when its files changed since it was last built.
-     */
-    public function archivePath(): string
-    {
-        $contents = $this->contents();
-        $path = storage_path('app/terminal-bundles/'.self::fingerprintOf($contents).'.tar');
-
-        if (! $this->files->exists($path)) {
-            $this->build($contents, $path);
-        }
-
-        return $path;
-    }
-
-    /**
      * The list a machine installs the files by from a release of the journal's repository: every file of the bundle with
      * its place in the repository.
      */
@@ -71,20 +38,6 @@ final readonly class TerminalBundle
         $lines = array_map(self::releaseLineOf(...), $names, $sources);
 
         return implode("\n", $lines)."\n";
-    }
-
-    /**
-     * Every file of the bundle: its path in the bundle and its text.
-     *
-     * @return array<string, string>
-     */
-    private function contents(): array
-    {
-        $contents = array_map($this->files->get(...), $this->sources());
-
-        ksort($contents);
-
-        return $contents;
     }
 
     /**
@@ -148,39 +101,6 @@ final readonly class TerminalBundle
     }
 
     /**
-     * Writes the archive beside its place and moves it in, so a half-written archive is never served.
-     *
-     * @param  array<string, string>  $contents
-     * @param  string  $path
-     */
-    private function build(array $contents, string $path): void
-    {
-        $this->files->ensureDirectoryExists(dirname($path));
-
-        $staged = $path.'.'.getmypid().'.tar';
-        $archive = new PharData($staged);
-
-        foreach ($contents as $name => $text) {
-            $archive->addFromString($name, $text);
-        }
-
-        $this->files->move($staged, $path);
-    }
-
-    /**
-     * A digest of the files' names and texts, the same for the same files.
-     *
-     * @param  array<string, string>  $contents
-     * @return string
-     */
-    private static function fingerprintOf(array $contents): string
-    {
-        $lines = array_map(self::lineOf(...), array_keys($contents), $contents);
-
-        return hash('sha256', implode("\n", $lines));
-    }
-
-    /**
      * One file of the release list: its path in the bundle and its path in the repository, apart by a tab.
      */
     private static function releaseLineOf(string $name, string $path): string
@@ -188,13 +108,5 @@ final readonly class TerminalBundle
         $repositoryPath = Str::after($path, base_path().'/');
 
         return "{$name}\t{$repositoryPath}";
-    }
-
-    /**
-     * One file's name with the digest of its text.
-     */
-    private static function lineOf(string $name, string $text): string
-    {
-        return $name.' '.hash('sha256', $text);
     }
 }

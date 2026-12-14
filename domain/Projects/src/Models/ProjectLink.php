@@ -8,7 +8,6 @@ use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
 use Domain\Projects\Data\UpdateProjectLinkData;
-use Domain\Projects\Enums\LinkedClient;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Events\ProjectLinkCreated;
 use Domain\Projects\Events\ProjectLinkUpdated;
@@ -42,7 +41,6 @@ use PhpOption\Some;
  * @property Option<string> $key_issued_at
  * @property Option<string> $machine
  * @property bool $keeps_files
- * @property LinkedClient $client
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -68,7 +66,6 @@ final class ProjectLink extends ChildModel
      */
     protected $attributes = [
         'keeps_files' => false,
-        'client' => 'served',
     ];
 
     /**
@@ -79,7 +76,6 @@ final class ProjectLink extends ChildModel
     {
         return [
             'status' => ProjectLinkStatus::class,
-            'client' => LinkedClient::class,
             'code_digest' => OptionCast::class,
             'code_expires_at' => 'datetime',
             'folder' => OptionCast::class,
@@ -169,7 +165,6 @@ final class ProjectLink extends ChildModel
         $this->machine = $this->report_machine;
         $this->remote = $this->report_remote;
         $this->key_issued_at = Some::create(now()->startOfSecond()->toIso8601String());
-        $this->client = LinkedClient::Installed;
         $this->report_machine = None::create();
         $this->report_folder = None::create();
         $this->report_remote = None::create();

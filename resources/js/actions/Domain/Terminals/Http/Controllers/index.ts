@@ -1,5 +1,3 @@
-import ShowTerminalBundleDigestController from './ShowTerminalBundleDigestController'
-import ShowTerminalBundleController from './ShowTerminalBundleController'
 import StartTerminalSessionController from './StartTerminalSessionController'
 import RequestTerminalChatContinuationController from './RequestTerminalChatContinuationController'
 import ReconnectTerminalChatController from './ReconnectTerminalChatController'
@@ -8,6 +6,8 @@ import ShowStartMenuController from './ShowStartMenuController'
 import ShowTerminalChatsMenuController from './ShowTerminalChatsMenuController'
 import ShowConnectionMenuController from './ShowConnectionMenuController'
 import ShowProjectFilesMenuController from './ShowProjectFilesMenuController'
+import ShowTransferMenuController from './ShowTransferMenuController'
+import ChooseTransferMenuController from './ChooseTransferMenuController'
 import ShowProfileMenuController from './ShowProfileMenuController'
 import WakeTerminalProgramController from './WakeTerminalProgramController'
 import SignTerminalChatController from './SignTerminalChatController'
@@ -16,8 +16,6 @@ import ChooseSettingsMenuController from './ChooseSettingsMenuController'
 import EndTerminalChatController from './EndTerminalChatController'
 
 const Controllers = {
-    ShowTerminalBundleDigestController: Object.assign(ShowTerminalBundleDigestController, ShowTerminalBundleDigestController),
-    ShowTerminalBundleController: Object.assign(ShowTerminalBundleController, ShowTerminalBundleController),
     StartTerminalSessionController: Object.assign(StartTerminalSessionController, StartTerminalSessionController),
     RequestTerminalChatContinuationController: Object.assign(RequestTerminalChatContinuationController, RequestTerminalChatContinuationController),
     ReconnectTerminalChatController: Object.assign(ReconnectTerminalChatController, ReconnectTerminalChatController),
@@ -26,6 +24,8 @@ const Controllers = {
     ShowTerminalChatsMenuController: Object.assign(ShowTerminalChatsMenuController, ShowTerminalChatsMenuController),
     ShowConnectionMenuController: Object.assign(ShowConnectionMenuController, ShowConnectionMenuController),
     ShowProjectFilesMenuController: Object.assign(ShowProjectFilesMenuController, ShowProjectFilesMenuController),
+    ShowTransferMenuController: Object.assign(ShowTransferMenuController, ShowTransferMenuController),
+    ChooseTransferMenuController: Object.assign(ChooseTransferMenuController, ChooseTransferMenuController),
     ShowProfileMenuController: Object.assign(ShowProfileMenuController, ShowProfileMenuController),
     WakeTerminalProgramController: Object.assign(WakeTerminalProgramController, WakeTerminalProgramController),
     SignTerminalChatController: Object.assign(SignTerminalChatController, SignTerminalChatController),

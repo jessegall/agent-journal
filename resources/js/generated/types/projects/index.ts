@@ -116,7 +116,6 @@ readonly disk: string,
 readonly isRestoreTested: boolean,
 readonly madeAt: string,
 };
-export type LinkedClient = 'served' | 'installed';
 export type ListedFile = {
 readonly mode: string,
 readonly blob: string,
