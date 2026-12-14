@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Support\AffectedTests;
 
 use Illuminate\Support\Str;
-use PhpParser\Error;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\Array_;
@@ -22,10 +21,8 @@ use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Property;
 use PhpParser\NodeFinder;
-use PhpParser\NodeTraverser;
-use PhpParser\NodeVisitor\NameResolver;
-use PhpParser\Parser;
-use PhpParser\ParserFactory;
+use Tests\Support\ScanCache\Exceptions\ParseFailed;
+use Tests\Support\ScanCache\ParsedTreeCache;
 
 /**
  * Reads one PHP file's syntax tree into the facts the affected-test selection follows.
@@ -58,34 +55,26 @@ final class CodeScan
     private const array SCHEMA_CALLS = ['create', 'table', 'drop', 'dropIfExists', 'rename'];
 
     /**
-     * The PHP parser for the running PHP version.
-     */
-    private readonly Parser $parser;
-
-    /**
      * Finds nodes of a type in a syntax tree.
      */
     private readonly NodeFinder $finder;
 
     public function __construct()
     {
-        $this->parser = new ParserFactory()->createForHostVersion();
         $this->finder = new NodeFinder();
     }
 
     /**
-     * The facts of one PHP source; a file that does not parse has none.
+     * The facts of one PHP file, read from the tree the architecture walk and the refactor tools share, so an unchanged
+     * file is never parsed again; a file that does not parse has none.
      */
-    public function of(string $source): FileSummary
+    public function of(string $path, string $source): FileSummary
     {
         try {
-            $statements = $this->parser->parse($source) ?? [];
-        } catch (Error) {
+            $statements = ParsedTreeCache::of($path, $source);
+        } catch (ParseFailed) {
             return new FileSummary();
         }
-
-        $traverser = new NodeTraverser(new NameResolver());
-        $statements = $traverser->traverse($statements);
 
         $declares = [];
         $serves = [];

@@ -15,7 +15,7 @@
         <testsuite name="Engine">
             <directory>tests/Engine</directory>
         </testsuite>
-        <!-- Each domain's commands, pages and MCP tools: a suite of its own, run when named (owner 77593). -->
+        <!-- Each domain's commands, pages and MCP tools: a suite of its own, run when named. -->
         <testsuite name="Actors">
             <directory>domain/Core/Actors/tests</directory>
         </testsuite>

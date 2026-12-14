@@ -24,7 +24,7 @@ require __DIR__.'/test-runs.php';
 
 // The test runs get the shell's environment with APP_ENV testing, so phpunit.xml chooses their database, settings and
 // queue. It is read before the application starts: starting it puts the .env values into the environment, and a run
-// that got them would queue its jobs on the development stack's queue instead of running them (task 6080).
+// that got them would queue its jobs on the development stack's queue instead of running them.
 $environment = [
     ...getenv(),
     'APP_ENV' => 'testing',

@@ -167,7 +167,7 @@ final readonly class AffectedTestPicker
                     continue;
                 }
 
-                $facts[$path] = $this->scan->of((string) file_get_contents($file->getPathname()));
+                $facts[$path] = $this->scan->of($file->getPathname(), (string) file_get_contents($file->getPathname()));
             }
         }
 
