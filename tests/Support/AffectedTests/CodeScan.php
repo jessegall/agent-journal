@@ -1,0 +1,344 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Support\AffectedTests;
+
+use Illuminate\Support\Str;
+use PhpParser\Error;
+use PhpParser\Node;
+use PhpParser\Node\Arg;
+use PhpParser\Node\Expr\Array_;
+use PhpParser\Node\Expr\CallLike;
+use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
+use PhpParser\Node\Scalar\String_;
+use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassLike;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Property;
+use PhpParser\NodeFinder;
+use PhpParser\NodeTraverser;
+use PhpParser\NodeVisitor\NameResolver;
+use PhpParser\Parser;
+use PhpParser\ParserFactory;
+
+/**
+ * Reads one PHP file's syntax tree into the facts the affected-test selection follows.
+ */
+final class CodeScan
+{
+    /**
+     * The attribute that marks a PHPUnit test method.
+     */
+    private const string TEST_ATTRIBUTE = 'PHPUnit\Framework\Attributes\Test';
+
+    /**
+     * The attribute that puts a PHPUnit test class in a group.
+     */
+    private const string GROUP_ATTRIBUTE = 'PHPUnit\Framework\Attributes\Group';
+
+    /**
+     * The methods whose parameter types name what a handler or listener serves.
+     */
+    private const array HANDLING_METHODS = ['handle', '__invoke'];
+
+    /**
+     * The calls that name a route.
+     */
+    private const array ROUTE_CALLS = ['route', 'to_route', 'redirectToRoute', 'routeIs', 'assertRedirectToRoute'];
+
+    /**
+     * The Schema calls whose first argument is a table a migration creates or changes.
+     */
+    private const array SCHEMA_CALLS = ['create', 'table', 'drop', 'dropIfExists', 'rename'];
+
+    /**
+     * The PHP parser for the running PHP version.
+     */
+    private readonly Parser $parser;
+
+    /**
+     * Finds nodes of a type in a syntax tree.
+     */
+    private readonly NodeFinder $finder;
+
+    public function __construct()
+    {
+        $this->parser = new ParserFactory()->createForHostVersion();
+        $this->finder = new NodeFinder();
+    }
+
+    /**
+     * The facts of one PHP source; a file that does not parse has none.
+     */
+    public function of(string $source): FileSummary
+    {
+        try {
+            $statements = $this->parser->parse($source) ?? [];
+        } catch (Error) {
+            return new FileSummary();
+        }
+
+        $traverser = new NodeTraverser(new NameResolver());
+        $statements = $traverser->traverse($statements);
+
+        $declares = [];
+        $serves = [];
+        $testMethods = [];
+        $tables = [];
+        $groups = [];
+        $extends = '';
+
+        foreach ($this->finder->findInstanceOf($statements, ClassLike::class) as $class) {
+            if ($class->namespacedName !== null) {
+                $declares[] = $class->namespacedName->toString();
+            }
+
+            if ($class instanceof Class_) {
+                $extends = $extends === '' ? ($class->extends?->toString() ?? '') : $extends;
+                array_push($groups, ...$this->groupsOf($class));
+
+                foreach ($class->implements as $interface) {
+                    $serves[] = $interface->toString();
+                }
+
+                array_push($tables, ...$this->modelTablesOf($class));
+            }
+
+            foreach ($class->getMethods() as $method) {
+                if ($this->isTest($method)) {
+                    $testMethods[] = $method->name->toString();
+                }
+
+                array_push($serves, ...$this->handledTypesOf($method));
+            }
+        }
+
+        return new FileSummary(
+            declares: $declares,
+            names: array_values(array_unique(array_map(
+                fn (Name\FullyQualified $name): string => $name->toString(),
+                $this->finder->findInstanceOf($statements, Name\FullyQualified::class),
+            ))),
+            serves: array_values(array_unique($serves)),
+            links: $this->linksOf($statements),
+            testMethods: $testMethods,
+            definesRoutes: $this->stringArgumentsOf($statements, MethodCall::class, ['name'], 0),
+            usesRoutes: $this->stringArgumentsOf($statements, CallLike::class, self::ROUTE_CALLS, 0),
+            tables: array_values(array_unique([
+                ...$tables,
+                ...$this->schemaTablesOf($statements),
+            ])),
+            groups: $groups,
+            extends: $extends,
+        );
+    }
+
+    /**
+     * The classes one call names together as X::class, directly or in an array argument.
+     *
+     * @param  array<Node>  $statements
+     * @return list<list<string>>
+     */
+    private function linksOf(array $statements): array
+    {
+        $links = [];
+
+        foreach ($this->finder->findInstanceOf($statements, CallLike::class) as $call) {
+            if ($call->isFirstClassCallable()) {
+                continue;
+            }
+
+            $classes = [];
+
+            foreach ($call->getArgs() as $argument) {
+                $values = $argument->value instanceof Array_
+                    ? array_map(fn (Node\ArrayItem $item): Node\Expr => $item->value, array_filter($argument->value->items))
+                    : [$argument->value];
+
+                foreach ($values as $value) {
+                    if ($value instanceof ClassConstFetch && $value->class instanceof Name
+                        && $value->name instanceof Identifier && $value->name->toString() === 'class') {
+                        $classes[] = $value->class->toString();
+                    }
+                }
+            }
+
+            $classes = array_values(array_unique($classes));
+
+            if (count($classes) > 1) {
+                $links[] = $classes;
+            }
+        }
+
+        return $links;
+    }
+
+    /**
+     * The string literal at one argument position of the named calls of one type.
+     *
+     * @param  array<Node>  $statements
+     * @param  class-string<Node>  $type
+     * @param  list<string>  $callNames
+     * @return list<string>
+     */
+    private function stringArgumentsOf(array $statements, string $type, array $callNames, int $position): array
+    {
+        $values = [];
+
+        foreach ($this->finder->findInstanceOf($statements, $type) as $call) {
+            if (! $call instanceof CallLike || $call->isFirstClassCallable() || ! in_array($this->callName($call), $callNames, true)) {
+                continue;
+            }
+
+            $argument = $call->getArgs()[$position] ?? null;
+
+            if ($argument instanceof Arg && $argument->value instanceof String_) {
+                $values[] = $argument->value->value;
+            }
+        }
+
+        return array_values(array_unique($values));
+    }
+
+    /**
+     * The function or method name a call makes, or an empty string for a dynamic one.
+     */
+    private function callName(CallLike $call): string
+    {
+        $name = match (true) {
+            $call instanceof FuncCall => $call->name,
+            $call instanceof MethodCall, $call instanceof StaticCall => $call->name,
+            default => null,
+        };
+
+        if ($name instanceof Name) {
+            return $name->getLast();
+        }
+
+        return $name instanceof Identifier ? $name->toString() : '';
+    }
+
+    /**
+     * The tables the Schema calls of a migration create, change, drop or rename.
+     *
+     * @param  array<Node>  $statements
+     * @return list<string>
+     */
+    private function schemaTablesOf(array $statements): array
+    {
+        $tables = [];
+
+        foreach ($this->finder->findInstanceOf($statements, StaticCall::class) as $call) {
+            if (! $call->class instanceof Name || $call->class->getLast() !== 'Schema'
+                || ! in_array($this->callName($call), self::SCHEMA_CALLS, true)) {
+                continue;
+            }
+
+            $argument = $call->getArgs()[0] ?? null;
+
+            if ($argument instanceof Arg && $argument->value instanceof String_) {
+                $tables[] = $argument->value->value;
+            }
+        }
+
+        return $tables;
+    }
+
+    /**
+     * The table an Eloquent model maps: its $table property, or the plural snake case of its name.
+     *
+     * @return list<string>
+     */
+    private function modelTablesOf(Class_ $class): array
+    {
+        $extends = $class->extends?->toString() ?? '';
+
+        if ($class->name === null || ! preg_match('~(^|\\\\)(Model|Authenticatable|Pivot)$~', $extends)) {
+            return [];
+        }
+
+        foreach ($this->finder->findInstanceOf($class->stmts, Property::class) as $property) {
+            foreach ($property->props as $item) {
+                if ($item->name->toString() === 'table' && $item->default instanceof String_) {
+                    return [$item->default->value];
+                }
+            }
+        }
+
+        return [Str::snake(Str::pluralStudly($class->name->toString()))];
+    }
+
+    /**
+     * The PHPUnit groups a class carries through its Group attributes.
+     *
+     * @return list<string>
+     */
+    private function groupsOf(Class_ $class): array
+    {
+        $groups = [];
+
+        foreach ($class->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                $argument = $attribute->args[0] ?? null;
+
+                if ($attribute->name->toString() === self::GROUP_ATTRIBUTE && $argument !== null && $argument->value instanceof String_) {
+                    $groups[] = $argument->value->value;
+                }
+            }
+        }
+
+        return $groups;
+    }
+
+    /**
+     * The classes a handle or __invoke method takes, which its class serves.
+     *
+     * @return list<string>
+     */
+    private function handledTypesOf(ClassMethod $method): array
+    {
+        if (! in_array($method->name->toString(), self::HANDLING_METHODS, true)) {
+            return [];
+        }
+
+        $types = [];
+
+        foreach ($method->params as $parameter) {
+            if ($parameter->type instanceof Name) {
+                $types[] = $parameter->type->toString();
+            }
+        }
+
+        return $types;
+    }
+
+    /**
+     * Whether a method is a PHPUnit test: public, and named test… or marked with the Test attribute.
+     */
+    private function isTest(ClassMethod $method): bool
+    {
+        if (! $method->isPublic()) {
+            return false;
+        }
+
+        if (str_starts_with($method->name->toString(), 'test')) {
+            return true;
+        }
+
+        foreach ($method->attrGroups as $group) {
+            foreach ($group->attrs as $attribute) {
+                if ($attribute->name->toString() === self::TEST_ATTRIBUTE) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+}

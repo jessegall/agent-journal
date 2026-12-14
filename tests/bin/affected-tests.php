@@ -5,11 +5,12 @@ declare(strict_types=1);
 use Illuminate\Contracts\Console\Kernel;
 use Tests\Architecture\Support\ProjectNameReader;
 use Tests\Architecture\TestCase;
-use Tests\Support\AffectedTestPicker;
+use Tests\Support\AffectedTests\AffectedTestPicker;
 
 /*
- * Runs the tests nearest to the changed files, found through the code's syntax trees, up to the most test methods an
- * affected run takes. It reads the changes git sees, or those since --since=<commit>, or the paths given.
+ * Runs the tests a change can break, found ring by ring through the code's syntax trees (AffectedTestPicker), up to the
+ * most test methods an affected run takes, or the whole suite when a file every test depends on changed. It reads the
+ * changes git sees, or those since --since=<commit>, or the paths given.
  *
  *   composer test:affected
  *   composer test:affected -- --since=main
@@ -96,25 +97,35 @@ if ($files === []) {
 }
 
 $selection = new AffectedTestPicker($root)->for($files);
+$environment[TestCase::CHANGED_FILES] = implode("\n", $files);
 
-if ($selection->runFiles() === []) {
+if ($selection->isFull) {
+    fwrite(STDOUT, 'A file every test depends on changed ('.implode(', ', $selection->globalFiles).'), so the whole suite runs.'."\n");
+
+    exit((int) run(['php', 'artisan', 'test', '--parallel', ...PARALLEL_RUNNER_OPTIONS], $environment, $root, false));
+}
+
+if ($selection->files() === []) {
     fwrite(STDOUT, "No test reaches the changed code.\n");
 
     exit(0);
 }
 
 fwrite(STDOUT, sprintf(
-    'Running the %d test methods nearest the change, in %d files, reached %d steps out; %d reached methods left out.'
-    .' The architecture tests run whole beside them, judging only the changed files.'."\n",
+    'Running the %d test methods nearest the change, in %d files, reached %d rings out; %d reached methods left out.'."\n",
     $selection->methodCount(),
-    count($selection->testsByFile),
-    $selection->reach,
+    count($selection->files()),
+    $selection->farthestStep,
     $selection->leftOut,
 ));
 
-$environment[TestCase::CHANGED_FILES] = implode("\n", $files);
-$configuration = configurationFor($root, $selection->runFiles());
-$processes = processesFor($root, [], $selection->runFiles());
+foreach ($selection->trailToTests() as $step) {
+    $via = $step->via === [] ? '' : ' via '.implode(', ', $step->via);
+    fwrite(STDOUT, "  ring {$step->step}: {$step->file}{$via}\n");
+}
+
+$configuration = configurationFor($root, $selection->files());
+$processes = processesFor($root, [], $selection->files());
 $heldDatabases = prepareWorkerDatabases($root, $environment, $processes);
 $exitCode = (int) run(
     [

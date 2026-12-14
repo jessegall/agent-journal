@@ -1,0 +1,216 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Support\AffectedTests;
+
+/**
+ * Picks the tests a change can break from the code's syntax trees: the classes the changed files declare, then the
+ * files that name them, outwards one ring at a time, also through interfaces, handlers, listeners, bindings, route
+ * names and the tables a migration changes. A change to a file every test depends on asks for the full suite.
+ */
+final readonly class AffectedTestPicker
+{
+    /**
+     * The most test methods an affected run takes; nearer rings are taken first.
+     */
+    public const int MOST_TEST_METHODS = 200;
+
+    /**
+     * The most steps out from the changed classes the reach goes.
+     */
+    private const int FARTHEST_REACH = 3;
+
+    /**
+     * The folders whose PHP files are read.
+     */
+    private const array CODE_FOLDERS = ['app', 'domain', 'database', 'routes', 'tests'];
+
+    /**
+     * The test files every affected run takes whole, since they judge the build and the code base itself.
+     */
+    private const array ALWAYS_RUN = [];
+
+    /**
+     * The test folders an affected run leaves to their own jobs.
+     */
+    private const array SEPARATE_RUN_FOLDERS = ['tests/Architecture/', 'tests/Fixtures/', 'tests/Recordings/'];
+
+    /**
+     * Files every test depends on, whose change asks for the full suite.
+     */
+    private const array GLOBAL_FILES = [
+        '~^composer\.(json|lock)$~', '~^config/~', '~^app/Providers/~', '~^bootstrap/~', '~^phpunit[^/]*\.xml$~',
+        '~^tests/(TestCase|bootstrap)\.php$~', '~^tests/Support/~', '~^\.env\.~', '~^database/seeders/~',
+    ];
+
+    /**
+     * @param  string  $root  the project root the changed files are relative to
+     */
+    public function __construct(private string $root, private CodeScan $scan = new CodeScan()) {}
+
+    /**
+     * The test files and methods a change reaches, or the full suite when it changes a file every test depends on.
+     *
+     * @param  list<string>  $changedFiles  paths relative to the project root
+     * @param  int  $mostMethods  the most test methods to take, less than the cap when other tests go first
+     */
+    public function for(array $changedFiles, int $mostMethods = self::MOST_TEST_METHODS): AffectedTestSelection
+    {
+        $global = array_values(array_filter($changedFiles, fn (string $file): bool => $this->isGlobal($file)));
+
+        if ($global !== []) {
+            return AffectedTestSelection::fullSuite($global);
+        }
+
+        $index = CodeIndex::of($this->factsByFile());
+        $alwaysRun = array_filter($index->tests, fn (string $path): bool => $this->isAlwaysRun($path), ARRAY_FILTER_USE_KEY);
+        $tests = array_diff_key($index->tests, $alwaysRun);
+        $reached = array_values(array_filter($changedFiles, fn (string $file): bool => isset($index->facts[$file])));
+        $ranked = $this->rankedAmong($reached, 0, [], $tests);
+        $classes = $index->startingClassesOf($changedFiles, $reached, $this->root);
+        $step = 0;
+        $trail = [];
+        $origin = [];
+
+        foreach ($reached as $file) {
+            $trail[$file] = new TrailStep($file, 0);
+
+            foreach ($index->classesReachedThrough([$file]) as $name) {
+                $origin[$name] ??= $file;
+            }
+        }
+
+        while ($step < self::FARTHEST_REACH && $this->methodCountOf($ranked) < $mostMethods) {
+            $step++;
+            $users = array_values(array_diff($index->usersOf($classes), $reached));
+            $reached = [...$reached, ...$users];
+
+            foreach ($users as $user) {
+                $via = array_values(array_filter($classes, fn (string $name): bool => in_array($user, $index->usersOf([$name]), true)));
+                $from = array_values(array_unique(array_filter(array_map(fn (string $name): string|null => $origin[$name] ?? null, $via))));
+                $trail[$user] = new TrailStep($user, $step, $via, $from);
+            }
+
+            foreach ($users as $user) {
+                foreach ($index->classesReachedThrough([$user]) as $name) {
+                    $origin[$name] ??= $user;
+                }
+            }
+
+            $ranked = [...$ranked, ...$this->rankedAmong($users, $step, $classes, $tests)];
+            $classes = $index->classesReachedThrough($users);
+        }
+
+        return AffectedTestSelection::nearestOf($ranked, $mostMethods, $step)->withAlwaysRun($alwaysRun)->withTrail($trail);
+    }
+
+    /**
+     * Whether a changed file is one every test depends on.
+     */
+    private function isGlobal(string $file): bool
+    {
+        return array_any(self::GLOBAL_FILES, fn (string $pattern): bool => preg_match($pattern, $file) === 1);
+    }
+
+    /**
+     * Whether a test file belongs to a folder every affected run takes whole.
+     */
+    private function isAlwaysRun(string $path): bool
+    {
+        return array_any(self::ALWAYS_RUN, fn (string $folder): bool => str_starts_with($path, $folder));
+    }
+
+    /**
+     * The test methods of each named test class the code holds, by class.
+     *
+     * @param  list<string>  $classes
+     * @return array<string, list<string>>
+     */
+    public function testMethodsOf(array $classes): array
+    {
+        $found = [];
+
+        foreach (CodeIndex::of($this->factsByFile())->tests as $facts) {
+            $class = $facts->declares[0] ?? '';
+
+            if (in_array($class, $classes, true)) {
+                $found[$class] = $facts->testMethods;
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * Each PHP file of the code folders, by its path relative to the root, with its facts.
+     *
+     * @return array<string, FileSummary>
+     */
+    private function factsByFile(): array
+    {
+        $facts = [];
+
+        foreach (self::CODE_FOLDERS as $folder) {
+            $folderPath = "{$this->root}/{$folder}";
+
+            if (! is_dir($folderPath)) {
+                continue;
+            }
+
+            $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($folderPath, \FilesystemIterator::SKIP_DOTS));
+
+            foreach ($files as $file) {
+                $path = substr($file->getPathname(), strlen($this->root) + 1);
+
+                if ($file->getExtension() !== 'php' || array_any(self::SEPARATE_RUN_FOLDERS, fn (string $folder): bool => str_starts_with($path, $folder))) {
+                    continue;
+                }
+
+                $facts[$path] = $this->scan->of((string) file_get_contents($file->getPathname()));
+            }
+        }
+
+        return $facts;
+    }
+
+    /**
+     * The test files among the files one step reached, the file naming more of the step's classes first, then by path.
+     *
+     * @param  list<string>  $paths
+     * @param  list<string>  $classes  the classes whose users this step reached
+     * @param  array<string, FileSummary>  $tests
+     * @return list<RankedTest>
+     */
+    private function rankedAmong(array $paths, int $step, array $classes, array $tests): array
+    {
+        $ranked = [];
+
+        foreach ($paths as $path) {
+            if (isset($tests[$path])) {
+                $ranked[] = new RankedTest(
+                    file: $path,
+                    class: $tests[$path]->declares[0] ?? '',
+                    methods: $tests[$path]->testMethods,
+                    step: $step,
+                    connections: count(array_intersect($tests[$path]->names, $classes)),
+                );
+            }
+        }
+
+        usort($ranked, fn (RankedTest $first, RankedTest $second): int => [$second->connections, $first->file]
+            <=> [$first->connections, $second->file]);
+
+        return $ranked;
+    }
+
+    /**
+     * The number of test methods the ranked tests hold.
+     *
+     * @param  list<RankedTest>  $ranked
+     */
+    private function methodCountOf(array $ranked): int
+    {
+        return array_sum(array_map(fn (RankedTest $test): int => count($test->methods), $ranked));
+    }
+}

@@ -263,10 +263,14 @@ code. Read it before writing or changing a domain.
 - Each domain has a test suite of its own in phpunit.xml, named after it (`Scripts`, `Agents`), and runs only when it
   is named: `php artisan test --testsuite=Scripts`. A new domain gets its suite with `php tools/refactor
   domain-test-suites --apply` (`DomainTestSuiteValidator`).
-- While working on a domain, and before a commit, run only the suites of what changed: `sh tools/changed-suite-tests.sh`
-  runs each changed domain's suite and those of the domains that name it in their dependencies, required or optional,
-  one level deep, Engine when the engine or the shared test support changed and App for the rest of
-  the app. The whole run, every suite, is for the end of a plan.
+- While working on a domain, run only the suites of what changed: `sh tools/changed-suite-tests.sh` runs each changed
+  domain's suite and those of the domains that name it in their dependencies, required or optional, one level deep,
+  Engine when the engine or the shared test support changed and App for the rest of the app.
+- Before a commit, run Affected Tests, `composer test:affected`: `Tests\Support\AffectedTests\AffectedTestPicker` walks
+  out from the changed files ring by ring (the classes they declare, then the files naming them, also through the
+  interfaces, handlers, listeners, bindings, route names and tables they serve), at most three rings and 200 test
+  methods, nearest first, and asks for the whole suite when a file every test depends on changed. The whole run is for
+  the end of a plan.
 
 ## Old code
 
