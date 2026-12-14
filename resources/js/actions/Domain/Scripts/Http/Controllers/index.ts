@@ -1,5 +1,6 @@
-import FormatScriptController from './FormatScriptController'
+import CreateScriptController from './CreateScriptController'
 import CheckScriptController from './CheckScriptController'
+import FormatScriptController from './FormatScriptController'
 import ClearScriptStoreController from './ClearScriptStoreController'
 import ClearSharedStoreValueController from './ClearSharedStoreValueController'
 import ClearAgentStoreController from './ClearAgentStoreController'
@@ -8,8 +9,9 @@ import UpdateScriptController from './UpdateScriptController'
 import RepeatScriptTestRunController from './RepeatScriptTestRunController'
 
 const Controllers = {
-    FormatScriptController: Object.assign(FormatScriptController, FormatScriptController),
+    CreateScriptController: Object.assign(CreateScriptController, CreateScriptController),
     CheckScriptController: Object.assign(CheckScriptController, CheckScriptController),
+    FormatScriptController: Object.assign(FormatScriptController, FormatScriptController),
     ClearScriptStoreController: Object.assign(ClearScriptStoreController, ClearScriptStoreController),
     ClearSharedStoreValueController: Object.assign(ClearSharedStoreValueController, ClearSharedStoreValueController),
     ClearAgentStoreController: Object.assign(ClearAgentStoreController, ClearAgentStoreController),

@@ -269,6 +269,18 @@ readonly key: string,
 readonly valuesName: string,
 readonly values: ScriptValueData[],
 };
+export type ScriptNewPage = {
+vocabulary?: ScriptVocabularyData,
+createHref: string,
+checkHref: string,
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+selectedKey: string | null,
+};
 export type ScriptPanelPageLayout = {
 reader?: RecordReaderData,
 vocabulary?: ScriptVocabularyData,

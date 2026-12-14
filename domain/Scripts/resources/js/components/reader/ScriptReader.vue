@@ -218,7 +218,7 @@ function keep(onSuccess?: () => void): void {
     isKeptHere.value = keepDraft(props.script.id, keptText, baseSource.value);
 
     router.post(
-        check.url(props.script.id),
+        check.url(),
         { text: keptText },
         {
             preserveScroll: true,

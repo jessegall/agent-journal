@@ -1,50 +1,32 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
 * @see \Domain\Scripts\Http\Controllers\CheckScriptController::__invoke
-* @route '/scripts/{script}/check'
+* @route '/scripts/check'
 */
-const CheckScriptController = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: CheckScriptController.url(args, options),
+const CheckScriptController = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: CheckScriptController.url(options),
     method: 'post',
 })
 
 CheckScriptController.definition = {
     methods: ["post"],
-    url: '/scripts/{script}/check',
+    url: '/scripts/check',
 } satisfies RouteDefinition<["post"]>
 
 /**
 * @see \Domain\Scripts\Http\Controllers\CheckScriptController::__invoke
-* @route '/scripts/{script}/check'
+* @route '/scripts/check'
 */
-CheckScriptController.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { script: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            script: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        script: args.script,
-    }
-
-    return CheckScriptController.definition.url
-            .replace('{script}', parsedArgs.script.toString())
-            .replace(/\/+$/, '') + queryParams(options)
+CheckScriptController.url = (options?: RouteQueryOptions) => {
+    return CheckScriptController.definition.url + queryParams(options)
 }
 
 /**
 * @see \Domain\Scripts\Http\Controllers\CheckScriptController::__invoke
-* @route '/scripts/{script}/check'
+* @route '/scripts/check'
 */
-CheckScriptController.post = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: CheckScriptController.url(args, options),
+CheckScriptController.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: CheckScriptController.url(options),
     method: 'post',
 })
 

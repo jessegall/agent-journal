@@ -23,7 +23,7 @@ final class CheckScriptControllerTest extends EngineTestCase
         ]));
 
         $this->from("/scripts/{$script->id}")
-            ->post("/scripts/{$script->id}/check", ['text' => "ON Journal.Agents.Hooks.PromptSubmitted\n  NOTHING\nEND\n"])
+            ->post('/scripts/check', ['text' => "ON Journal.Agents.Hooks.PromptSubmitted\n  NOTHING\nEND\n"])
             ->assertInertiaFlash('scriptCompilation.problems.0.line', 2);
 
         $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => $script->source]);

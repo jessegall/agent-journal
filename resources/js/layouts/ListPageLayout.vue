@@ -84,6 +84,8 @@ const slotComponent = computed(() => {
 
 const back = computed(() => ({ href: props.filters.listHref, label: props.frame.title }));
 const isReaderShown = computed(() => slotComponent.value !== null);
+
+const topComponent = computed(() => (props.frame.topComponent ? pageComponent(props.frame.topComponent) : null));
 const isListHidden = computed(() => props.frame.isListHidden && isReaderShown.value);
 const hasReader = computed(() => isReaderShown.value || start.value !== undefined);
 
@@ -176,6 +178,9 @@ function search(words: string): void {
                             class="sticky top-0 z-10 bg-bg"
                         />
                     </template>
+                    <template v-if="topComponent">
+                        <component :is="topComponent" v-bind="pageProps" />
+                    </template>
                     <template v-if="results.items.length === 0 && isSearched && listSearch">
                         <ListPageNoMatch :list-search="listSearch" @search="search" />
                     </template>
@@ -198,10 +203,6 @@ function search(words: string): void {
         </ListReaderLayout>
     </template>
     <template v-if="shownDialog">
-        <component
-            :is="shownDialog.component"
-            v-bind="{ ...pageProps, ...shownDialog.values }"
-            @close="closeDialog"
-        />
+        <component :is="shownDialog.component" v-bind="{ ...pageProps, ...shownDialog.values }" @close="closeDialog" />
     </template>
 </template>

@@ -2908,6 +2908,46 @@ RenderPageControllere01f7fa0166704d728762cc90ac64200.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/scripts/new'
+*/
+const RenderPageController4e8f1718082eafb5d64409b441a0b8ac = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController4e8f1718082eafb5d64409b441a0b8ac.url(options),
+    method: 'get',
+})
+
+RenderPageController4e8f1718082eafb5d64409b441a0b8ac.definition = {
+    methods: ["get","head"],
+    url: '/scripts/new',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/scripts/new'
+*/
+RenderPageController4e8f1718082eafb5d64409b441a0b8ac.url = (options?: RouteQueryOptions) => {
+    return RenderPageController4e8f1718082eafb5d64409b441a0b8ac.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/scripts/new'
+*/
+RenderPageController4e8f1718082eafb5d64409b441a0b8ac.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController4e8f1718082eafb5d64409b441a0b8ac.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/scripts/new'
+*/
+RenderPageController4e8f1718082eafb5d64409b441a0b8ac.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController4e8f1718082eafb5d64409b441a0b8ac.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/scripts/{script}'
 */
 const RenderPageController0ad67968511ca3af21ee49a65d71d031 = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3824,6 +3864,7 @@ const RenderPageController = {
     '/memories': RenderPageController9209cc78390ad987cdf09ddefca567f3,
     '/memories/{memory}': RenderPageControllerad0526064a106252f744c24040219d8b,
     '/scripts': RenderPageControllere01f7fa0166704d728762cc90ac64200,
+    '/scripts/new': RenderPageController4e8f1718082eafb5d64409b441a0b8ac,
     '/scripts/{script}': RenderPageController0ad67968511ca3af21ee49a65d71d031,
     '/scripts/{script}/flow': RenderPageController890da67d8425b1d323bdc349d5d69e33,
     '/scripts/{script}/test': RenderPageController6bae3b6f446a228a511880f38855677c,

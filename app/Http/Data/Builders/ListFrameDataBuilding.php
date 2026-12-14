@@ -32,12 +32,16 @@ final class ListFrameDataBuilding extends ValueBuilding
         'start',
         'itemComponent',
         'slotComponent',
+        'topComponent',
         'forms',
         'dialogs',
     ];
 
     /**
      * The builder with the title set.
+     *
+     * @param  string  $title
+     * @return self
      */
     public function title(string $title): self
     {
@@ -46,6 +50,9 @@ final class ListFrameDataBuilding extends ValueBuilding
 
     /**
      * The builder with the actions set.
+     *
+     * @param  PageActionSetData  $actions
+     * @return self
      */
     public function actions(PageActionSetData $actions): self
     {
@@ -65,6 +72,9 @@ final class ListFrameDataBuilding extends ValueBuilding
 
     /**
      * The builder with the note set.
+     *
+     * @param  string|null  $note
+     * @return self
      */
     public function note(string|null $note = null): self
     {
@@ -73,6 +83,9 @@ final class ListFrameDataBuilding extends ValueBuilding
 
     /**
      * The builder with the empty set.
+     *
+     * @param  PageNoticeData  $empty
+     * @return self
      */
     public function empty(PageNoticeData $empty): self
     {
@@ -81,6 +94,9 @@ final class ListFrameDataBuilding extends ValueBuilding
 
     /**
      * The builder with the start set.
+     *
+     * @param  PageNoticeData|Optional  $start
+     * @return self
      */
     public function start(PageNoticeData|Optional $start): self
     {
@@ -89,6 +105,9 @@ final class ListFrameDataBuilding extends ValueBuilding
 
     /**
      * The builder with the item component set.
+     *
+     * @param  PageComponentData|Optional  $itemComponent
+     * @return self
      */
     public function itemComponent(PageComponentData|Optional $itemComponent): self
     {
@@ -97,10 +116,24 @@ final class ListFrameDataBuilding extends ValueBuilding
 
     /**
      * The builder with the slot component set.
+     *
+     * @param  PageComponentData|Optional  $slotComponent
+     * @return self
      */
     public function slotComponent(PageComponentData|Optional $slotComponent): self
     {
         return $this->with('slotComponent', $slotComponent);
+    }
+
+    /**
+     * The builder with the top component set.
+     *
+     * @param  PageComponentData|Optional  $topComponent
+     * @return self
+     */
+    public function topComponent(PageComponentData|Optional $topComponent): self
+    {
+        return $this->with('topComponent', $topComponent);
     }
 
     /**
@@ -127,6 +160,9 @@ final class ListFrameDataBuilding extends ValueBuilding
 
     /**
      * The builder with the is list hidden set.
+     *
+     * @param  bool  $isListHidden
+     * @return self
      */
     public function isListHidden(bool $isListHidden): self
     {
@@ -135,6 +171,9 @@ final class ListFrameDataBuilding extends ValueBuilding
 
     /**
      * The builder with the menu set.
+     *
+     * @param  MenuData|null  $menu
+     * @return self
      */
     public function menu(MenuData|null $menu = null): self
     {

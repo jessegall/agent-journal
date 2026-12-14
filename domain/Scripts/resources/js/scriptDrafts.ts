@@ -11,7 +11,13 @@ export type ScriptDraft = {
     text: string;
     base: string;
     at: number;
+    name?: string;
 };
+
+/**
+ * What the drafts of a script not yet saved are kept under.
+ */
+export const NEW_SCRIPT = "new";
 
 function tabId(): string {
     const known = sessionStorage.getItem(TAB_KEY);
@@ -52,9 +58,10 @@ export function newestDraft(scriptId: string): ScriptDraft | null {
 /**
  * Keeps the typed text for the script in this tab; gives whether the browser kept it.
  */
-export function keepDraft(scriptId: string, text: string, base: string): boolean {
+export function keepDraft(scriptId: string, text: string, base: string, name = ""): boolean {
     try {
-        localStorage.setItem(`${DRAFT_PREFIX}${scriptId}:${tabId()}`, JSON.stringify({ text, base, at: Date.now() }));
+        const draft: ScriptDraft = { text, base, at: Date.now(), name };
+        localStorage.setItem(`${DRAFT_PREFIX}${scriptId}:${tabId()}`, JSON.stringify(draft));
 
         return true;
     } catch {

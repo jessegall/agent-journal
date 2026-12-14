@@ -39,6 +39,9 @@ final class ChatLayoutDataBuilding extends ValueBuilding
 
     /**
      * The builder with the title set.
+     *
+     * @param  string  $title
+     * @return self
      */
     public function title(string $title): self
     {
@@ -58,6 +61,9 @@ final class ChatLayoutDataBuilding extends ValueBuilding
 
     /**
      * The builder with the current key set.
+     *
+     * @param  string  $currentKey
+     * @return self
      */
     public function currentKey(string $currentKey): self
     {
@@ -66,6 +72,9 @@ final class ChatLayoutDataBuilding extends ValueBuilding
 
     /**
      * The builder with the tabs label set.
+     *
+     * @param  string  $tabsLabel
+     * @return self
      */
     public function tabsLabel(string $tabsLabel): self
     {
@@ -74,6 +83,9 @@ final class ChatLayoutDataBuilding extends ValueBuilding
 
     /**
      * The builder with the list label set.
+     *
+     * @param  string  $listLabel
+     * @return self
      */
     public function listLabel(string $listLabel): self
     {
@@ -82,6 +94,9 @@ final class ChatLayoutDataBuilding extends ValueBuilding
 
     /**
      * The builder with the list href set.
+     *
+     * @param  string  $listHref
+     * @return self
      */
     public function listHref(string $listHref): self
     {
@@ -90,6 +105,9 @@ final class ChatLayoutDataBuilding extends ValueBuilding
 
     /**
      * The builder with the panel set.
+     *
+     * @param  PagePanelData  $panel
+     * @return self
      */
     public function panel(PagePanelData $panel): self
     {
@@ -109,6 +127,9 @@ final class ChatLayoutDataBuilding extends ValueBuilding
 
     /**
      * The builder with the input label set.
+     *
+     * @param  string  $inputLabel
+     * @return self
      */
     public function inputLabel(string $inputLabel): self
     {
@@ -117,6 +138,9 @@ final class ChatLayoutDataBuilding extends ValueBuilding
 
     /**
      * The builder with the output label set.
+     *
+     * @param  string  $outputLabel
+     * @return self
      */
     public function outputLabel(string $outputLabel): self
     {
@@ -125,6 +149,9 @@ final class ChatLayoutDataBuilding extends ValueBuilding
 
     /**
      * The builder with the no output text set.
+     *
+     * @param  string  $noOutputText
+     * @return self
      */
     public function noOutputText(string $noOutputText): self
     {
@@ -133,6 +160,9 @@ final class ChatLayoutDataBuilding extends ValueBuilding
 
     /**
      * The builder with the new chat label set.
+     *
+     * @param  string  $newChatLabel
+     * @return self
      */
     public function newChatLabel(string $newChatLabel): self
     {
@@ -141,6 +171,9 @@ final class ChatLayoutDataBuilding extends ValueBuilding
 
     /**
      * The builder with the new chat href set.
+     *
+     * @param  string  $newChatHref
+     * @return self
      */
     public function newChatHref(string $newChatHref): self
     {

@@ -6,8 +6,8 @@ namespace Domain\Scripts\Http\Controllers;
 
 use App\Http\Responses\PageActionResponder;
 use Domain\Scripts\Data\ScriptCompilationData;
-use Domain\Scripts\Http\Requests\ScriptRequest;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 /**
@@ -20,7 +20,7 @@ final readonly class CheckScriptController
     /**
      * The typed text compiled, sent back once with the page.
      */
-    public function __invoke(ScriptRequest $request): RedirectResponse
+    public function __invoke(Request $request): RedirectResponse
     {
         $text = $request->string('text')->toString();
 

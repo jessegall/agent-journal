@@ -6,16 +6,14 @@ namespace Domain\Scripts\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
-use App\Http\Actions\ReaderActionAddress;
-use App\Http\Data\CreationFieldData;
-use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
+use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
-use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Models\Script;
 use Override;
+use PhpOption\Option;
 
 /**
  * Every script, newest first: the list every script page shows.
@@ -49,25 +47,20 @@ abstract class ScriptsPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::dialog(__('scripts.actions.label'), 'scripts.create');
+        $primary = PageActionData::visit(__('scripts.actions.label'), route('scripts.new'));
 
         return PageActionSetData::withPrimary($primary);
     }
 
+    /**
+     * The offer to go on with a new script the browser still holds, above the list.
+     *
+     * @return Option<PageComponentData>
+     */
     #[Override]
-    final protected function creationForms(): array
+    final protected function topComponent(): Option
     {
-        $fields = [
-            CreationFieldData::text('name', __('scripts.creation_forms.label.name'), __('scripts.creation_forms.placeholder.what_the_script')),
-            CreationFieldData::multiline('source', __('scripts.creation_forms.label.script'), __('scripts.creation_forms.placeholder.what_every_agent')),
-        ];
-
-        $address = ReaderActionAddress::withoutRecord(CreateScriptCommand::class);
-        $form = CreationFormData::of('scripts.create', __('scripts.creation_forms.title'), $fields, __('scripts.creation_forms.submit'), $address);
-
-        return [
-            $form,
-        ];
+        return self::relativeComponent('components/reader/ScriptDraftContinue');
     }
 
     #[Override]

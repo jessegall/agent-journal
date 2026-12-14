@@ -102,6 +102,108 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/scripts/new'
+*/
+export const newMethod = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: newMethod.url(options),
+    method: 'get',
+})
+
+newMethod.definition = {
+    methods: ["get","head"],
+    url: '/scripts/new',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/scripts/new'
+*/
+newMethod.url = (options?: RouteQueryOptions) => {
+    return newMethod.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/scripts/new'
+*/
+newMethod.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: newMethod.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/scripts/new'
+*/
+newMethod.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: newMethod.url(options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Scripts\Http\Controllers\CreateScriptController::__invoke
+* @route '/scripts'
+*/
+export const create = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: create.url(options),
+    method: 'post',
+})
+
+create.definition = {
+    methods: ["post"],
+    url: '/scripts',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Scripts\Http\Controllers\CreateScriptController::__invoke
+* @route '/scripts'
+*/
+create.url = (options?: RouteQueryOptions) => {
+    return create.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Scripts\Http\Controllers\CreateScriptController::__invoke
+* @route '/scripts'
+*/
+create.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: create.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Scripts\Http\Controllers\CheckScriptController::__invoke
+* @route '/scripts/check'
+*/
+export const check = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: check.url(options),
+    method: 'post',
+})
+
+check.definition = {
+    methods: ["post"],
+    url: '/scripts/check',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Scripts\Http\Controllers\CheckScriptController::__invoke
+* @route '/scripts/check'
+*/
+check.url = (options?: RouteQueryOptions) => {
+    return check.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Scripts\Http\Controllers\CheckScriptController::__invoke
+* @route '/scripts/check'
+*/
+check.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: check.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/scripts/{script}'
 */
 export const show = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -382,55 +484,6 @@ format.post = (args: { script: string | number } | [script: string | number ] | 
 })
 
 /**
-* @see \Domain\Scripts\Http\Controllers\CheckScriptController::__invoke
-* @route '/scripts/{script}/check'
-*/
-export const check = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: check.url(args, options),
-    method: 'post',
-})
-
-check.definition = {
-    methods: ["post"],
-    url: '/scripts/{script}/check',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Scripts\Http\Controllers\CheckScriptController::__invoke
-* @route '/scripts/{script}/check'
-*/
-check.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { script: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            script: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        script: args.script,
-    }
-
-    return check.definition.url
-            .replace('{script}', parsedArgs.script.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \Domain\Scripts\Http\Controllers\CheckScriptController::__invoke
-* @route '/scripts/{script}/check'
-*/
-check.post = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: check.url(args, options),
-    method: 'post',
-})
-
-/**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
 * @route '/scripts/{script}'
 */
@@ -482,12 +535,14 @@ update.post = (args: { script: string | number } | [script: string | number ] | 
 const scripts = {
     chat: Object.assign(chat, chatB2e4da),
     index: Object.assign(index, index),
+    new: Object.assign(newMethod, newMethod),
+    create: Object.assign(create, create),
+    check: Object.assign(check, check),
     show: Object.assign(show, show),
     flow: Object.assign(flow, flow),
     test: Object.assign(test, test),
     store: Object.assign(store, storeE72b01),
     format: Object.assign(format, format),
-    check: Object.assign(check, check),
     update: Object.assign(update, update),
     testRuns: Object.assign(testRuns, testRuns),
 }

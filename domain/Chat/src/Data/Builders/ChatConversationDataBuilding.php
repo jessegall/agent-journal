@@ -35,6 +35,9 @@ final class ChatConversationDataBuilding extends ValueBuilding
 
     /**
      * The builder with the key set.
+     *
+     * @param  string  $key
+     * @return self
      */
     public function key(string $key): self
     {
@@ -43,6 +46,9 @@ final class ChatConversationDataBuilding extends ValueBuilding
 
     /**
      * The builder with the title set.
+     *
+     * @param  string  $title
+     * @return self
      */
     public function title(string $title): self
     {
@@ -95,6 +101,9 @@ final class ChatConversationDataBuilding extends ValueBuilding
 
     /**
      * The builder with the empty text set.
+     *
+     * @param  string  $emptyText
+     * @return self
      */
     public function emptyText(string $emptyText): self
     {
@@ -103,6 +112,9 @@ final class ChatConversationDataBuilding extends ValueBuilding
 
     /**
      * The builder with the composer placeholder set.
+     *
+     * @param  string  $composerPlaceholder
+     * @return self
      */
     public function composerPlaceholder(string $composerPlaceholder): self
     {
@@ -111,6 +123,9 @@ final class ChatConversationDataBuilding extends ValueBuilding
 
     /**
      * The builder with the send label set.
+     *
+     * @param  string  $sendLabel
+     * @return self
      */
     public function sendLabel(string $sendLabel): self
     {
@@ -119,6 +134,9 @@ final class ChatConversationDataBuilding extends ValueBuilding
 
     /**
      * The builder with the mark when label set.
+     *
+     * @param  string  $markWhenLabel
+     * @return self
      */
     public function markWhenLabel(string $markWhenLabel): self
     {
@@ -127,6 +145,9 @@ final class ChatConversationDataBuilding extends ValueBuilding
 
     /**
      * The builder with the mark segments label set.
+     *
+     * @param  string  $markSegmentsLabel
+     * @return self
      */
     public function markSegmentsLabel(string $markSegmentsLabel): self
     {

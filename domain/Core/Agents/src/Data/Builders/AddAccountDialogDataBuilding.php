@@ -47,6 +47,9 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
 
     /**
      * The builder with the dialog set.
+     *
+     * @param  string  $dialog
+     * @return self
      */
     public function dialog(string $dialog): self
     {
@@ -55,6 +58,9 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
 
     /**
      * The builder with the title set.
+     *
+     * @param  string  $title
+     * @return self
      */
     public function title(string $title): self
     {
@@ -74,6 +80,9 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
 
     /**
      * The builder with the provider label set.
+     *
+     * @param  string  $providerLabel
+     * @return self
      */
     public function providerLabel(string $providerLabel): self
     {
@@ -82,6 +91,9 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
 
     /**
      * The builder with the method label set.
+     *
+     * @param  string  $methodLabel
+     * @return self
      */
     public function methodLabel(string $methodLabel): self
     {
@@ -90,6 +102,9 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
 
     /**
      * The builder with the choose hint set.
+     *
+     * @param  string  $chooseHint
+     * @return self
      */
     public function chooseHint(string $chooseHint): self
     {
@@ -98,6 +113,9 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
 
     /**
      * The builder with the name label set.
+     *
+     * @param  string  $nameLabel
+     * @return self
      */
     public function nameLabel(string $nameLabel): self
     {
@@ -106,6 +124,9 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
 
     /**
      * The builder with the name hint set.
+     *
+     * @param  string  $nameHint
+     * @return self
      */
     public function nameHint(string $nameHint): self
     {
@@ -114,6 +135,9 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
 
     /**
      * The builder with the continue label set.
+     *
+     * @param  string  $continueLabel
+     * @return self
      */
     public function continueLabel(string $continueLabel): self
     {
@@ -122,6 +146,9 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
 
     /**
      * The builder with the back label set.
+     *
+     * @param  string  $backLabel
+     * @return self
      */
     public function backLabel(string $backLabel): self
     {
@@ -130,6 +157,9 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
 
     /**
      * The builder with the connect label set.
+     *
+     * @param  string  $connectLabel
+     * @return self
      */
     public function connectLabel(string $connectLabel): self
     {
@@ -138,6 +168,9 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
 
     /**
      * The builder with the connected title set.
+     *
+     * @param  string  $connectedTitle
+     * @return self
      */
     public function connectedTitle(string $connectedTitle): self
     {
@@ -146,6 +179,9 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
 
     /**
      * The builder with the done label set.
+     *
+     * @param  string  $doneLabel
+     * @return self
      */
     public function doneLabel(string $doneLabel): self
     {
@@ -154,6 +190,9 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
 
     /**
      * The builder with the url set.
+     *
+     * @param  string  $url
+     * @return self
      */
     public function url(string $url): self
     {
@@ -162,6 +201,9 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
 
     /**
      * The builder with the login url set.
+     *
+     * @param  string  $loginUrl
+     * @return self
      */
     public function loginUrl(string $loginUrl): self
     {
@@ -170,6 +212,9 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
 
     /**
      * The builder with the starting text set.
+     *
+     * @param  string  $startingText
+     * @return self
      */
     public function startingText(string $startingText): self
     {
@@ -178,6 +223,9 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
 
     /**
      * The builder with the open link label set.
+     *
+     * @param  string  $openLinkLabel
+     * @return self
      */
     public function openLinkLabel(string $openLinkLabel): self
     {
@@ -186,6 +234,9 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
 
     /**
      * The builder with the device code text set.
+     *
+     * @param  string  $deviceCodeText
+     * @return self
      */
     public function deviceCodeText(string $deviceCodeText): self
     {
@@ -194,6 +245,9 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
 
     /**
      * The builder with the code label set.
+     *
+     * @param  string  $codeLabel
+     * @return self
      */
     public function codeLabel(string $codeLabel): self
     {
@@ -202,6 +256,9 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
 
     /**
      * The builder with the code hint set.
+     *
+     * @param  string  $codeHint
+     * @return self
      */
     public function codeHint(string $codeHint): self
     {
@@ -210,6 +267,9 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
 
     /**
      * The builder with the send code label set.
+     *
+     * @param  string  $sendCodeLabel
+     * @return self
      */
     public function sendCodeLabel(string $sendCodeLabel): self
     {
@@ -218,6 +278,9 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
 
     /**
      * The builder with the waiting text set.
+     *
+     * @param  string  $waitingText
+     * @return self
      */
     public function waitingText(string $waitingText): self
     {
@@ -226,6 +289,9 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
 
     /**
      * The builder with the failed title set.
+     *
+     * @param  string  $failedTitle
+     * @return self
      */
     public function failedTitle(string $failedTitle): self
     {
@@ -234,6 +300,9 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
 
     /**
      * The builder with the try again label set.
+     *
+     * @param  string  $tryAgainLabel
+     * @return self
      */
     public function tryAgainLabel(string $tryAgainLabel): self
     {

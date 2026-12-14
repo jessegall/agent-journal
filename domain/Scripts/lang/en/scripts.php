@@ -198,6 +198,10 @@ return [
     'frontend.reader.test_panel.test_run' => 'Test run',
     'frontend.reader.this_script_was_changed' => 'This script was changed elsewhere.',
     'frontend.reader.undo' => 'Undo',
+    'frontend.draft_continue.title' => 'Continue your script',
+    'frontend.draft_continue.unnamed' => 'A script without a name',
+    'frontend.new_script.name' => 'Name',
+    'frontend.new_script.name_placeholder' => 'What the script does',
 
     // ----------[ Mcp ]----------
 

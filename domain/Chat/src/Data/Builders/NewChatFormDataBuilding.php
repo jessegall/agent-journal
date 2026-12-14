@@ -47,6 +47,9 @@ final class NewChatFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the title set.
+     *
+     * @param  string  $title
+     * @return self
      */
     public function title(string $title): self
     {
@@ -55,6 +58,9 @@ final class NewChatFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the name label set.
+     *
+     * @param  string  $nameLabel
+     * @return self
      */
     public function nameLabel(string $nameLabel): self
     {
@@ -63,6 +69,9 @@ final class NewChatFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the name placeholder set.
+     *
+     * @param  string  $namePlaceholder
+     * @return self
      */
     public function namePlaceholder(string $namePlaceholder): self
     {
@@ -71,6 +80,9 @@ final class NewChatFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the profile label set.
+     *
+     * @param  string  $profileLabel
+     * @return self
      */
     public function profileLabel(string $profileLabel): self
     {
@@ -79,6 +91,9 @@ final class NewChatFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the no profile label set.
+     *
+     * @param  string  $noProfileLabel
+     * @return self
      */
     public function noProfileLabel(string $noProfileLabel): self
     {
@@ -109,6 +124,9 @@ final class NewChatFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the project label set.
+     *
+     * @param  string  $projectLabel
+     * @return self
      */
     public function projectLabel(string $projectLabel): self
     {
@@ -117,6 +135,9 @@ final class NewChatFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the no project label set.
+     *
+     * @param  string  $noProjectLabel
+     * @return self
      */
     public function noProjectLabel(string $noProjectLabel): self
     {
@@ -136,6 +157,9 @@ final class NewChatFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the folder label set.
+     *
+     * @param  string  $folderLabel
+     * @return self
      */
     public function folderLabel(string $folderLabel): self
     {
@@ -166,6 +190,9 @@ final class NewChatFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the busy folder note set.
+     *
+     * @param  string  $busyFolderNote
+     * @return self
      */
     public function busyFolderNote(string $busyFolderNote): self
     {
@@ -174,6 +201,9 @@ final class NewChatFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the agent label set.
+     *
+     * @param  string  $agentLabel
+     * @return self
      */
     public function agentLabel(string $agentLabel): self
     {
@@ -193,6 +223,9 @@ final class NewChatFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the model label set.
+     *
+     * @param  string  $modelLabel
+     * @return self
      */
     public function modelLabel(string $modelLabel): self
     {
@@ -201,6 +234,9 @@ final class NewChatFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the effort label set.
+     *
+     * @param  string  $effortLabel
+     * @return self
      */
     public function effortLabel(string $effortLabel): self
     {
@@ -209,6 +245,9 @@ final class NewChatFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the no account text set.
+     *
+     * @param  string  $noAccountText
+     * @return self
      */
     public function noAccountText(string $noAccountText): self
     {
@@ -217,6 +256,9 @@ final class NewChatFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the add account label set.
+     *
+     * @param  string  $addAccountLabel
+     * @return self
      */
     public function addAccountLabel(string $addAccountLabel): self
     {
@@ -225,6 +267,9 @@ final class NewChatFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the add account href set.
+     *
+     * @param  string  $addAccountHref
+     * @return self
      */
     public function addAccountHref(string $addAccountHref): self
     {
@@ -233,6 +278,9 @@ final class NewChatFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the start label set.
+     *
+     * @param  string  $startLabel
+     * @return self
      */
     public function startLabel(string $startLabel): self
     {
@@ -241,6 +289,9 @@ final class NewChatFormDataBuilding extends ValueBuilding
 
     /**
      * The builder with the url set.
+     *
+     * @param  string  $url
+     * @return self
      */
     public function url(string $url): self
     {

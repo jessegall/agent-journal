@@ -312,6 +312,16 @@ abstract class ListPageLayout extends PageObject
     }
 
     /**
+     * The component the page names above its items, such as an offer to go on with unsaved work; none for nothing.
+     *
+     * @return Option<PageComponentData>
+     */
+    protected function topComponent(): Option
+    {
+        return None::create();
+    }
+
+    /**
      * The page's own row component, for rows that draw more than a label and a line; none for the default row.
      *
      * @return Option<PageComponentData>
@@ -437,6 +447,7 @@ abstract class ListPageLayout extends PageObject
     private function buildFrame(): ListFrameData
     {
         $slotComponent = $this->slotComponent()->getOrCall(Optional::create(...));
+        $topComponent = $this->topComponent()->getOrCall(Optional::create(...));
         $itemComponent = $this->itemComponent()->getOrCall(Optional::create(...));
         $start = $this->startNotice()->getOrCall(Optional::create(...));
         $forms = $this->draftedForms();
@@ -452,6 +463,7 @@ abstract class ListPageLayout extends PageObject
             ->start($start)
             ->itemComponent($itemComponent)
             ->slotComponent($slotComponent)
+            ->topComponent($topComponent)
             ->forms($forms)
             ->dialogs($this->dialogs())
             ->isListHidden($this->isListHidden())
