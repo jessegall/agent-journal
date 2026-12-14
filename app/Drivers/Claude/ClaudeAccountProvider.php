@@ -191,6 +191,14 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     }
 
     #[Override]
+    public function skillFolders(): array
+    {
+        return [
+            '.claude/skills',
+        ];
+    }
+
+    #[Override]
     public function instructionFiles(): InstructionFileFormat
     {
         return InstructionFileFormat::from([

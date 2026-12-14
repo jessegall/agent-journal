@@ -9,6 +9,7 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
+use App\Engine\Publishing\Contracts\AgentFileSourceProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
@@ -24,13 +25,14 @@ use Domain\Skills\Mcp\Tools\DeleteSkillTool;
 use Domain\Skills\Mcp\Tools\ReadSkillTool;
 use Domain\Skills\Mcp\Tools\UpdateSkillTool;
 use Domain\Skills\Models\Skill;
+use Domain\Skills\Publishing\SkillFileSource;
 use Domain\Skills\States\SkillsRootState;
 use Override;
 
 /**
  * The Skills domain: instructions an agent reads before a kind of work: a name, when to read it, and its Markdown body.
  */
-final readonly class SkillsDomain implements Domain, InstructionSourceProvider
+final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, InstructionSourceProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -135,6 +137,14 @@ final readonly class SkillsDomain implements Domain, InstructionSourceProvider
     public function pages(): array
     {
         return [];
+    }
+
+    #[Override]
+    public function agentFileSources(): array
+    {
+        return [
+            SkillFileSource::class,
+        ];
     }
 
     #[Override]

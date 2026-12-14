@@ -273,6 +273,17 @@ final readonly class CodexAccountProvider extends AccountProvider
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function skillFolders(): array
+    {
+        return [
+            '.agents/skills',
+        ];
+    }
+
+    /**
      * AGENTS.override.md wins over AGENTS.md, nothing is imported, and 32 KiB is read at most
      * (https://developers.openai.com/codex/guides/agents-md/).
      */

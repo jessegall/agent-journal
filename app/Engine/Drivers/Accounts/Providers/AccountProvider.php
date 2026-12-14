@@ -169,6 +169,13 @@ abstract readonly class AccountProvider implements Castable
     abstract public function instructionFiles(): InstructionFileFormat;
 
     /**
+     * The folders of a project the provider's program finds the project's own skills in.
+     *
+     * @return list<string>
+     */
+    abstract public function skillFolders(): array;
+
+    /**
      * The name of whoever the login file belongs to, such as their email; none when the file does not say.
      *
      * @param  string  $login
