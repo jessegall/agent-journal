@@ -51,7 +51,7 @@ final readonly class ScriptsApi implements DomainApi
      */
     public function create(CreateScriptData $data): ScriptResource
     {
-        return $this->commands->dispatch(new CreateScriptCommand($data));
+        return $this->commands->dispatch(new CreateScriptCommand(None::create(), $data));
     }
 
     /**

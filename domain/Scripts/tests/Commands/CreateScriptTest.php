@@ -12,7 +12,11 @@ use Domain\Scripts\Events\ScriptCreated;
 use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Nodes\SendNode;
+use Domain\Scripts\Runs\CompiledScriptCache;
 use Illuminate\Validation\ValidationException;
+use Inertia\Testing\AssertableInertia;
+use PhpOption\None;
+use PhpOption\Some;
 
 #[Tests(CreateScriptCommand::class)]
 final class CreateScriptTest extends EngineTestCase
@@ -25,7 +29,7 @@ final class CreateScriptTest extends EngineTestCase
 
         $this->actor();
 
-        $script = $this->dispatch(new CreateScriptCommand(CreateScriptData::from([
+        $script = $this->dispatch(new CreateScriptCommand(None::create(), CreateScriptData::from([
             'name' => 'Review',
             'source' => $source,
         ])));
@@ -41,7 +45,7 @@ final class CreateScriptTest extends EngineTestCase
 
         $this->actor();
 
-        $script = $this->dispatch(new CreateScriptCommand(CreateScriptData::from([
+        $script = $this->dispatch(new CreateScriptCommand(None::create(), CreateScriptData::from([
             'name' => 'Review',
             'source' => $source,
         ])));
@@ -56,10 +60,10 @@ final class CreateScriptTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->dispatch(new CreateScriptCommand(CreateScriptData::from(['name' => 'Counting', 'source' => self::sharedStoreScript('0')])));
+        $this->dispatch(new CreateScriptCommand(None::create(), CreateScriptData::from(['name' => 'Counting', 'source' => self::sharedStoreScript('0')])));
 
         $this->assertThrows(
-            fn () => $this->dispatch(new CreateScriptCommand(CreateScriptData::from(['name' => 'Labelling', 'source' => self::sharedStoreScript('"none"')]))),
+            fn () => $this->dispatch(new CreateScriptCommand(None::create(), CreateScriptData::from(['name' => 'Labelling', 'source' => self::sharedStoreScript('"none"')]))),
             ScriptRefused::class,
         );
 
@@ -75,7 +79,7 @@ final class CreateScriptTest extends EngineTestCase
 
         $this->actor();
 
-        $command = new CreateScriptCommand($data);
+        $command = new CreateScriptCommand(None::create(), $data);
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseCount('scripts', 0);
@@ -96,15 +100,15 @@ final class CreateScriptTest extends EngineTestCase
             'source' => "ON Journal.Agents.Hooks.StopRequested\n  RUN tests\nEND\n",
         ]);
 
-        $this->assertThrows(fn () => $this->dispatch(new CreateScriptCommand($unknownData)), ValidationException::class);
-        $this->assertThrows(fn () => $this->dispatch(new CreateScriptCommand($runData)), ValidationException::class);
+        $this->assertThrows(fn () => $this->dispatch(new CreateScriptCommand(None::create(), $unknownData)), ValidationException::class);
+        $this->assertThrows(fn () => $this->dispatch(new CreateScriptCommand(None::create(), $runData)), ValidationException::class);
     }
 
     public function test_a_blank_name_is_refused(): void
     {
         $this->actor();
 
-        $command = new CreateScriptCommand(CreateScriptData::from([
+        $command = new CreateScriptCommand(None::create(), CreateScriptData::from([
             'name' => '  ',
             'source' => "ON Journal.Agents.Hooks.StopRequested\nEND\n",
         ]));
@@ -118,5 +122,20 @@ final class CreateScriptTest extends EngineTestCase
     private static function sharedStoreScript(string $start): string
     {
         return "GLOBAL STORE reviews = {$start}\n\nON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n";
+    }
+
+    public function test_a_script_of_a_profile_stays_out_of_the_list_and_runs_for_nobody(): void
+    {
+        $this->actor();
+
+        $data = CreateScriptData::from(['name' => 'Profile', 'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n"]);
+        $script = $this->dispatch(new CreateScriptCommand(new Some('profile:01ARZ3NDEKTSV4RRFFQ69G5FAV'), $data));
+
+        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'binding_type' => 'profile', 'binding_id' => '01ARZ3NDEKTSV4RRFFQ69G5FAV']);
+        $this->assertSame([], $this->domain(CompiledScriptCache::class)->blocksOf('Journal.Agents.Hooks.StopRequested'));
+
+        $this->get(route('scripts.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 0)
+            ->etc());
     }
 }

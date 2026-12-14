@@ -31,7 +31,7 @@ abstract class ScriptsPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListQuery
     {
-        return new ListQuery(Script::query()->newestFirst());
+        return new ListQuery(Script::query()->global()->newestFirst());
     }
 
     #[Override]

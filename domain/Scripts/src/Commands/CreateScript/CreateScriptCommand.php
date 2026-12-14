@@ -8,6 +8,7 @@ use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Scripts\Commands\ScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
+use PhpOption\Option;
 
 /**
  * Saves a script.
@@ -16,7 +17,13 @@ final readonly class CreateScriptCommand extends ScriptCommand implements Authen
 {
     use HasAuthenticatedActor;
 
+    /**
+     * @param  Option<string>  $binding  the record the script belongs to, written type:id, such as profile:01J...; none
+     *                                   for a script of everybody
+     * @param  CreateScriptData  $data
+     */
     public function __construct(
+        public Option $binding,
         public CreateScriptData $data,
     ) {}
 }

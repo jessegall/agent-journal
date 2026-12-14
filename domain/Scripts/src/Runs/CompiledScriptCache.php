@@ -77,7 +77,7 @@ final class CompiledScriptCache
         $scripts = [];
         $vocabulary = ScriptVocabulary::of($this->registry);
 
-        foreach (Script::query()->newestFirst()->get() as $script) {
+        foreach (Script::query()->global()->newestFirst()->get() as $script) {
             foreach (array_slice($script->newestRevisionIds(), 0, 1) as $revisionId) {
                 $cached = $this->heldOrLoaded($script, $revisionId);
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
@@ -86,6 +87,7 @@ use Spatie\LaravelData\DataCollection;
 #[Table('profiles')]
 final class Profile extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
 {
+    use BelongsToOneActor;
     use MatchesNumber;
     use MatchesWords;
     use ProfileRelationApi;

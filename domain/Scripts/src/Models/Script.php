@@ -7,6 +7,7 @@ namespace Domain\Scripts\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
+use App\Engine\Records\RecordReference;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -103,11 +104,12 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
      * another type than one of the saved scripts does.
      *
      * @param  Actor  $actor
+     * @param  Option<RecordReference>  $binding  the record the script belongs to; none for a script of everybody
      * @param  list<self>  $savedScripts
      * @param  CreateScriptData  $data
      * @return self
      */
-    public static function create(Actor $actor, array $savedScripts, CreateScriptData $data): self
+    public static function create(Actor $actor, Option $binding, array $savedScripts, CreateScriptData $data): self
     {
         self::assertSharedStoresMatch($data->source, $savedScripts, '');
 
@@ -116,6 +118,8 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         $script->fillFromData($data);
 
         $script->actor_id = $actor->getKey();
+        $script->binding_type = $binding->map(static fn (RecordReference $record): string => $record->type)->getOrElse('');
+        $script->binding_id = $binding->map(static fn (RecordReference $record): string => $record->id)->getOrElse('');
 
         $script->save();
         $script->createRevision($actor);
@@ -337,6 +341,29 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the scripts of everybody, those that belong to no record.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function global(Builder $query): void
+    {
+        $query->where('binding_type', '');
+    }
+
+    /**
+     * Keeps the scripts that belong to the record.
+     *
+     * @param  Builder<self>  $query
+     * @param  RecordReference  $record
+     */
+    #[Scope]
+    protected function boundTo(Builder $query, RecordReference $record): void
+    {
+        $query->where('binding_type', $record->type)->where('binding_id', $record->id);
+    }
 
     /**
      * Orders the scripts newest first.

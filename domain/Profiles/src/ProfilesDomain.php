@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ScriptBindingProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
@@ -34,14 +35,16 @@ use Domain\Profiles\Mcp\Tools\CreateProfileTool;
 use Domain\Profiles\Mcp\Tools\DeleteProfileTool;
 use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
 use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Scripting\ProfileScriptBinding;
 use Domain\Profiles\States\ProfileRootState;
+use Domain\Scripts\ScriptsDomain;
 use Override;
 
 /**
  * The Profiles domain: the settings an agent starts with: which program and model it runs on, and the brief it starts
  * from.
  */
-final readonly class ProfilesDomain implements Domain, InstructionFilterProvider, InstructionPlaceholderProvider, InstructionSourceProvider, PublishedChangeProvider
+final readonly class ProfilesDomain implements Domain, InstructionFilterProvider, InstructionPlaceholderProvider, InstructionSourceProvider, PublishedChangeProvider, ScriptBindingProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -50,6 +53,9 @@ final readonly class ProfilesDomain implements Domain, InstructionFilterProvider
             required: [
                 ActorsDomain::class,
                 NotificationsDomain::class,
+            ],
+            optional: [
+                ScriptsDomain::class,
             ],
         );
     }
@@ -172,6 +178,14 @@ final readonly class ProfilesDomain implements Domain, InstructionFilterProvider
         return [
             ProfileUpdated::class,
             ProfileAgentAdded::class,
+        ];
+    }
+
+    #[Override]
+    public function scriptBindings(): array
+    {
+        return [
+            ProfileScriptBinding::class,
         ];
     }
 }
