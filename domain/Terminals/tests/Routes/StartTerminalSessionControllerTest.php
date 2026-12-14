@@ -37,6 +37,7 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
             'model' => 'gpt-6-luna',
             'effort' => 'high',
             'token_digest' => DriverRun::hashOf(self::TOKEN),
+            'start' => 'a1b2c3',
         ];
 
         $response = $this->withToken($key)->postJson('/terminal/sessions', $chat)->assertOk();
@@ -48,6 +49,7 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
         $this->assertSame(['Grace', TerminalDriver::class, Model::Luna], [$agent->name, $agent->driver, $agent->model]);
 
         $this->withToken(self::TOKEN)->postJson('/agent/mcp/v1', self::LIST_TOOLS)->assertOk();
+        $this->assertDatabaseHas('terminal_chats', ['start_code' => 'a1b2c3', 'agent_actor_id' => $run->actor_id]);
     }
 
     public function test_a_key_no_folder_holds_starts_nothing(): void
@@ -62,6 +64,7 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
             'model' => 'opus',
             'effort' => 'high',
             'token_digest' => str_repeat('a', 64),
+            'start' => 'a1b2c4',
         ];
 
         $this->withToken(str_repeat('0', 64))->postJson('/terminal/sessions', $chat)->assertUnauthorized();

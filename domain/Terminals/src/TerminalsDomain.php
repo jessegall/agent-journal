@@ -11,6 +11,7 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Projects\ProjectsDomain;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 use Override;
@@ -28,6 +29,7 @@ final readonly class TerminalsDomain implements Domain
             required: [
                 ActorsDomain::class,
                 AgentsDomain::class,
+                InboxesDomain::class,
                 ProjectsDomain::class,
             ],
         );

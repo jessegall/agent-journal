@@ -7,6 +7,7 @@ namespace Domain\Terminals\Http\Requests;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Terminals\Data\CreateTerminalChatData;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -48,6 +49,12 @@ final class StartTerminalSessionRequest extends TerminalRequest
                 'required',
                 'regex:/^[0-9a-f]{64}$/',
             ],
+            'start' => [
+                'required',
+                'string',
+                'max:64',
+                'regex:/^[0-9a-z]+$/',
+            ],
         ];
     }
 
@@ -57,6 +64,14 @@ final class StartTerminalSessionRequest extends TerminalRequest
     public function providerKey(): string
     {
         return $this->string('command')->toString();
+    }
+
+    /**
+     * The chat's start code, which the launcher sends again when it retries the same start.
+     */
+    public function chat(): CreateTerminalChatData
+    {
+        return CreateTerminalChatData::from(['startCode' => $this->string('start')->toString()]);
     }
 
     /**
