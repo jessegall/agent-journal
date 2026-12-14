@@ -1,6 +1,6 @@
 # Turns a screen the journal sends into what the drawing holds, and moves it on by one key.
 # Arguments: $key, "init" for the first state, or a key the loop read: up, down, tab, enter, backspace, text:<characters>
-# or paste:<text>.
+# or paste:<text>, or "reload" with the screen read again as $ARGS.named.screen.
 # Input: the screen's JSON for init, otherwise the state this gave before.
 
 def is_choice($field): $field.type == "choice" or $field.type == "choices";
@@ -71,9 +71,22 @@ def hinted($state; $letter):
     [$state.screen.sections[] | select(.type == "keys") | .keys[] | select((.key | ascii_downcase) == ($letter | ascii_downcase))]
     | first;
 
+# A screen read again replaces the one shown: what was typed and chosen stays, and the cursor stays where it stood while
+# that row is still there.
+def reloaded($state; $screen):
+    focusable($screen) as $keys
+    | $state + {
+        screen: $screen,
+        focusable: $keys,
+        focus: (if ($keys | index($state.focus)) != null then $state.focus else first_focus($screen) end),
+        values: (field_values($screen) + ($state.values | with_entries(select(.key as $name | field_values($screen) | has($name))))),
+        choices: (field_choices($screen) + ($state.choices | with_entries(select(.key as $name | field_choices($screen) | has($name)))))
+    };
+
 if $key == "init" then
     {screen: ., focus: first_focus(.), focusable: focusable(.), values: field_values(.), choices: field_choices(.),
         result: null}
+elif $key == "reload" then reloaded(.; $ARGS.named.screen)
 elif $key == "up" then moved(.; -1)
 elif $key == "down" or $key == "tab" then moved(.; 1)
 elif ($key == "back" or $key == "right") and tabs_at(.) then switched(.; tabs_at(.); (if $key == "back" then -1 else 1 end))

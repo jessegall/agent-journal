@@ -79,25 +79,85 @@ wait_for_journal() {
     rm -f -- "$values"
 }
 
-# The start screen the journal sends for this folder, checked before it is drawn; Start goes on to the chat's choices,
-# and a choice this version cannot do yet says so. Without a user at the terminal nothing is shown.
+# The start screen the journal sends for this folder, checked before it is drawn and read again while it is open; Start
+# goes on to the chat's choices, and a choice this version cannot do yet says so. Without a user at the terminal nothing
+# is shown.
 show_start_screen() {
-    local origin=$1 key=$2 screen answer
+    local origin=$1 key=$2 folder answer refresher status=1
     menu_has_terminal || return 0
     require_safe_origin "$origin"
-    screen=$(mktemp) || exit 1
-    fetch_screen "$origin" "$key" /terminal/menus/v1/start "$screen"
-    while answer=$(screen_run "$screen" < /dev/tty 2> /dev/tty); do
-        case "$(printf '%s\n' "$answer" | jq -r '.key // ""')" in
-            start)
-                rm -f -- "$screen"
-                return 0
-                ;;
+    folder=$(mktemp -d) || exit 1
+    fetch_screen "$origin" "$key" /terminal/menus/v1/start "$folder/screen.json" 20 || stop_for_first_screen "$?"
+    cp "$folder/screen.json" "$folder/good.json"
+    printf '{"read":0}\n' > "$folder/values.json"
+    refresh_screen "$origin" "$key" "$folder" &
+    refresher=$!
+    while answer=$(screen_run "$folder/screen.json" "$folder/values.json" < /dev/tty 2> /dev/tty); do
+        case "$(printf '%s\n' "$answer" | jq -r '(.key // .action) // ""')" in
+            start) status=0 && break ;;
+            retry) : > "$folder/retry" ;;
+            quit) break ;;
+            finished) status=$(jq -r '.ended' "$folder/values.json") && break ;;
             *) tell_not_built_yet ;;
         esac
     done
-    rm -f -- "$screen"
-    exit 1
+    kill "$refresher" 2> /dev/null
+    rm -rf -- "$folder"
+    [ "$status" = 0 ] || stop_for_screen "$status"
+}
+
+# Reads the open screen again every two seconds, one request at a time: a new screen replaces it and keeps what was typed,
+# no answer shows it offline until the journal is back, and a refused key or a screen that is gone ends it.
+refresh_screen() {
+    local origin=$1 key=$2 folder=$3 path wait=2 reads=0 status
+    path=$(jq -r '.refreshAddress // ""' "$folder/screen.json")
+    [ -n "$path" ] || return 0
+    while :; do
+        wait_or_retry "$folder" "$wait"
+        wait=2
+        status=0
+        fetch_screen "$origin" "$key" "$path" "$folder/fresh.json" 5 || status=$?
+        reads=$((reads + 1))
+        case "$status" in
+            0)
+                cp "$folder/fresh.json" "$folder/good.json"
+                mv "$folder/fresh.json" "$folder/screen.json"
+                ;;
+            5) wait=$(cat "$folder/fresh.json.wait") ;;
+            2 | 3 | 4)
+                jq -n --argjson ended "$status" '{finished: "yes", ended: $ended}' > "$folder/values.json.new"
+                mv "$folder/values.json.new" "$folder/values.json"
+                return 0
+                ;;
+            *) show_offline "$folder" ;;
+        esac
+        jq -n --argjson read "$reads" '{read: $read}' > "$folder/values.json.new"
+        mv "$folder/values.json.new" "$folder/values.json"
+    done
+}
+
+# Waits the seconds given, or less when Try again was chosen.
+wait_or_retry() {
+    local waited=0
+    while [ "$waited" -lt "$2" ]; do
+        if [ -f "$1/retry" ]; then
+            rm -f -- "$1/retry"
+            return 0
+        fi
+        sleep 1
+        waited=$((waited + 1))
+    done
+}
+
+# The open screen becomes the offline screen, which keeps its progress and offers Try again and Quit.
+show_offline() {
+    local names offline
+    names=$(jq -n --arg journal "${JOURNAL_SERVER_FOLDER##*/}" --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
+        '{journal: $journal, project: $project}')
+    offline=$(jq --argjson state "$names" -f "$JOURNAL_BUNDLE/screen-fill.jq" "$JOURNAL_BUNDLE/offline/journal-offline.json") ||
+        return 0
+    jq --argjson offline "$offline" -f "$JOURNAL_BUNDLE/screen-offline.jq" "$1/good.json" > "$1/offline.json" &&
+        mv "$1/offline.json" "$1/screen.json"
 }
 
 # The key goes only to the confirmed journal, over HTTPS or to this machine itself.
@@ -111,29 +171,64 @@ require_safe_origin() {
     esac
 }
 
-# Reads a screen of the journal into the file: at most 64 KiB of JSON, checked by screen-check.jq, its texts cleaned.
+# Reads a screen of at most 64 KiB of JSON into the file, checked by screen-check.jq. Ends with 0 when read, 2 for a
+# refused key, 3 for a screen that is gone, 4 for one this version cannot draw, 5 when asked to wait (seconds in the
+# file's .wait), 6 for an address it does not follow and 1 for no usable answer.
 fetch_screen() {
-    local origin=$1 key=$2 path=$3 file=$4 status
+    local origin=$1 key=$2 path=$3 file=$4 deadline=$5 status
     case "$path" in
-        /[!/]*) ;;
-        *) stop_screen "the journal named an address this command does not follow" ;;
+        /[!/]* | /) ;;
+        *) return 6 ;;
     esac
     case "$path" in
-        */./* | */../* | */. | */..) stop_screen "the journal named an address this command does not follow" ;;
+        */./* | */../* | */. | */..) return 6 ;;
     esac
-    status=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --max-time 20 \
+    status=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --max-time "$deadline" \
         --max-filesize 65536 --header 'Accept: application/json' --header "Journal-Screen-Sections: $DRAWN_SECTIONS" \
-        --output "$file.raw" --write-out '%{http_code} %{content_type}' "$origin$path") || status='000 none'
+        --dump-header "$file.headers" --output "$file.raw" --write-out '%{http_code} %{content_type}' "$origin$path") ||
+        status='000 none'
     case "$status" in
         '200 application/json'*) ;;
-        406*) stop_screen "the journal sends a screen this version cannot draw; update the journal command by linking the folder again" ;;
-        404*) stop_screen "this version asks for a screen the journal does not have; update the journal" ;;
+        401*) return 2 ;;
+        404* | 410*) return 3 ;;
+        406*) return 4 ;;
+        429* | 503*)
+            retry_after "$file.headers" > "$file.wait"
+            return 5
+            ;;
+        *) return 1 ;;
+    esac
+    [ "$(wc -c < "$file.raw")" -le 65536 ] || return 1
+    jq --argjson sections "$(printf '%s' "$DRAWN_SECTIONS" | jq -R 'split(",")')" -f "$JOURNAL_BUNDLE/screen-check.jq" \
+        "$file.raw" > "$file" 2> /dev/null || return 1
+    rm -f -- "$file.raw" "$file.headers"
+}
+
+# The seconds a Retry-After header asks for, kept between 2 and 30.
+retry_after() {
+    local seconds
+    seconds=$(tr -d '\r' < "$1" | sed -n 's/^[Rr]etry-[Aa]fter: *\([0-9][0-9]*\)$/\1/p' | head -n 1)
+    [ -n "$seconds" ] || seconds=2
+    [ "$seconds" -ge 2 ] || seconds=2
+    [ "$seconds" -le 30 ] || seconds=30
+    printf '%s\n' "$seconds"
+}
+
+# The first screen's address missing means the journal is older than this command.
+stop_for_first_screen() {
+    [ "$1" != 3 ] || stop_screen "this version asks for a screen the journal does not have; update the journal"
+    stop_for_screen "$1"
+}
+
+# Says why a screen cannot be shown, from what fetch_screen ended with.
+stop_for_screen() {
+    case "$1" in
+        2) stop_screen "this folder is no longer linked to the journal; link it again from its project page" ;;
+        3) stop_screen "this is no longer there" ;;
+        4) stop_screen "the journal sends a screen this version cannot draw; update the journal command by linking the folder again" ;;
+        6) stop_screen "the journal named an address this command does not follow" ;;
         *) stop_screen "the journal did not send its screen" ;;
     esac
-    [ "$(wc -c < "$file.raw")" -le 65536 ] || stop_screen "the journal's screen is larger than 64 KiB"
-    jq --argjson sections "$(printf '%s' "$DRAWN_SECTIONS" | jq -R 'split(",")')" -f "$JOURNAL_BUNDLE/screen-check.jq" \
-        "$file.raw" > "$file" 2> /dev/null || stop_screen "the journal's screen could not be read"
-    rm -f -- "$file.raw"
 }
 
 stop_screen() {

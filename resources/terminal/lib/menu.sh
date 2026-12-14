@@ -145,7 +145,8 @@ screen_loop() {
                         return 0
                     fi
                     filled=$(screen_filled "$screen" "$values" "$scratch") || return 1
-                    state=$(printf '%s\n' "$state" | jq -c --slurpfile screen "$filled" '.screen = $screen[0]') || return 1
+                    state=$(printf '%s\n' "$state" | jq -c --arg key reload --argjson screen "$(cat "$filled")" \
+                        -f "$JOURNAL_BUNDLE/menu-state.jq") || return 1
                     dirty=yes
                 fi
                 continue
