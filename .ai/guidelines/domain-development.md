@@ -260,8 +260,12 @@ code. Read it before writing or changing a domain.
 
 ## Running tests
 
-- While working on a domain, run only that domain's tests: `journal engine-tests --filter` on its test folder, or
-  `php artisan test domain/<Name>/tests`. Run the engine's suite too only when you changed the engine.
+- Each domain has a test suite of its own in phpunit.xml, named after it (`Scripts`, `Agents`), and runs only when it
+  is named: `php artisan test --testsuite=Scripts`. A new domain gets its suite with `php tools/refactor
+  domain-test-suites --apply` (`DomainTestSuiteValidator`).
+- While working on a domain, and before a commit, run only the suites of what changed: `sh tools/changed-suite-tests.sh`
+  runs each changed domain's suite, Engine when the engine or the shared test support changed and App for the rest of
+  the app. The whole run, every suite, is for the end of a plan.
 
 ## Old code
 

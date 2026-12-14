@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit defaultTestSuite="Engine,Alpha,Beta">
+    <testsuites>
+        <testsuite name="Engine">
+            <directory>tests/Engine</directory>
+        </testsuite>
+        <testsuite name="Alpha">
+            <directory>domain/Alpha/tests</directory>
+        </testsuite>
+        <testsuite name="Beta">
+            <directory>domain/Beta/tests</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

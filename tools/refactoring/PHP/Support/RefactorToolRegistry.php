@@ -106,6 +106,7 @@ use Tools\Refactoring\PHP\Tools\Names\ScreenTextAccepter;
 use Tools\Refactoring\PHP\Tools\Names\SharedPrefixRenamer;
 use Tools\Refactoring\PHP\Tools\Names\TestNameRenamer;
 use Tools\Refactoring\PHP\Tools\Names\TextKeyWriter;
+use Tools\Refactoring\PHP\Tools\Tests\DomainTestSuiteWriter;
 use Tools\Refactoring\PHP\Tools\Tests\RuleTestSectionWriter;
 use Tools\Refactoring\PHP\Tools\Tests\TestValidatorMover;
 use Tools\Refactoring\PHP\Tools\Tests\ToolFixtureRecorder;
@@ -224,6 +225,7 @@ final class RefactorToolRegistry
         'rule-test-sections' => RuleTestSectionWriter::class,
         'tool-test-sections' => ToolTestSectionWriter::class,
         'record-tool-fixtures' => ToolFixtureRecorder::class,
+        'domain-test-suites' => DomainTestSuiteWriter::class,
 
         'remove-methods' => MethodRemover::class,
         'remove-attribute' => RemoveAttribute::class,

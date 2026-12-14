@@ -241,6 +241,7 @@ use Tests\Architecture\Validators\Rebuild\PropertyAttributeValidator;
 use Tests\Architecture\Validators\Rebuild\TestedSubjectsValidator;
 use Tests\Architecture\Validators\Tests\ArchitectureTestValidator;
 use Tests\Architecture\Validators\Tests\CommandTestRequestScan;
+use Tests\Architecture\Validators\Tests\DomainTestSuiteValidator;
 use Tests\Architecture\Validators\Tests\LiteralSentenceAssertionScan;
 use Tests\Architecture\Validators\Tests\PureValidatorValidator;
 use Tests\Architecture\Validators\Tests\RefactorToolValidator;
@@ -394,6 +395,7 @@ final class CodeValidatorRegistry
         MethodDescriptionValidator::class,
         DocumentCommentWordsValidator::class,
         CoreNamesDomainValidator::class,
+        DomainTestSuiteValidator::class,
         ClassTermValidator::class,
         OptionalInputReadScan::class,
         OptionalInterfaceScan::class,

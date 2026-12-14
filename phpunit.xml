@@ -5,37 +5,79 @@
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="tests/bootstrap.php"
          colors="true"
-         defaultTestSuite="Engine,Domains,App"
+         defaultTestSuite="Engine,Actors,Agents,Inboxes,Autofill,Chat,Comments,Documents,Instructions,Integrations,Memory,Notifications,Plans,Profiles,Projects,Questions,Reminders,Rules,Scripts,Skills,Tasks,Terminals,App"
 >
     <extensions>
         <bootstrap class="Tests\Support\TimeLimits\TimeLimitExtension"/>
     </extensions>
     <testsuites>
-        <!-- The engine's own machinery tests: what composer test runs, with the rebuilt domains. -->
+        <!-- The engine's own machinery tests. -->
         <testsuite name="Engine">
             <directory>tests/Engine</directory>
         </testsuite>
-        <!-- The domains rebuilt on the engine: their commands, pages and MCP tools. -->
-        <testsuite name="Domains">
+        <!-- Each domain's commands, pages and MCP tools: a suite of its own, run when named (owner 77593). -->
+        <testsuite name="Actors">
             <directory>domain/Core/Actors/tests</directory>
+        </testsuite>
+        <testsuite name="Agents">
             <directory>domain/Core/Agents/tests</directory>
+        </testsuite>
+        <testsuite name="Inboxes">
             <directory>domain/Core/Inboxes/tests</directory>
-            <directory>domain/Plans/tests</directory>
-            <directory>domain/Rules/tests</directory>
-            <directory>domain/Memory/tests</directory>
-            <directory>domain/Questions/tests</directory>
-            <directory>domain/Documents/tests</directory>
-            <directory>domain/Profiles/tests</directory>
-            <directory>domain/Skills/tests</directory>
-            <directory>domain/Reminders/tests</directory>
-            <directory>domain/Comments/tests</directory>
-            <directory>domain/Projects/tests</directory>
-            <directory>domain/Integrations/tests</directory>
-            <directory>domain/Notifications/tests</directory>
+        </testsuite>
+        <testsuite name="Autofill">
+            <directory>domain/Autofill/tests</directory>
+        </testsuite>
+        <testsuite name="Chat">
             <directory>domain/Chat/tests</directory>
-            <directory>domain/Terminals/tests</directory>
-            <directory>domain/Tasks/tests</directory>
+        </testsuite>
+        <testsuite name="Comments">
+            <directory>domain/Comments/tests</directory>
+        </testsuite>
+        <testsuite name="Documents">
+            <directory>domain/Documents/tests</directory>
+        </testsuite>
+        <testsuite name="Instructions">
+            <directory>domain/Instructions/tests</directory>
+        </testsuite>
+        <testsuite name="Integrations">
+            <directory>domain/Integrations/tests</directory>
+        </testsuite>
+        <testsuite name="Memory">
+            <directory>domain/Memory/tests</directory>
+        </testsuite>
+        <testsuite name="Notifications">
+            <directory>domain/Notifications/tests</directory>
+        </testsuite>
+        <testsuite name="Plans">
+            <directory>domain/Plans/tests</directory>
+        </testsuite>
+        <testsuite name="Profiles">
+            <directory>domain/Profiles/tests</directory>
+        </testsuite>
+        <testsuite name="Projects">
+            <directory>domain/Projects/tests</directory>
+        </testsuite>
+        <testsuite name="Questions">
+            <directory>domain/Questions/tests</directory>
+        </testsuite>
+        <testsuite name="Reminders">
+            <directory>domain/Reminders/tests</directory>
+        </testsuite>
+        <testsuite name="Rules">
+            <directory>domain/Rules/tests</directory>
+        </testsuite>
+        <testsuite name="Scripts">
             <directory>domain/Scripts/tests</directory>
+        </testsuite>
+        <testsuite name="Skills">
+            <directory>domain/Skills/tests</directory>
+        </testsuite>
+        <testsuite name="Tasks">
+            <directory>domain/Tasks/tests</directory>
+        </testsuite>
+        <testsuite name="Terminals">
+            <directory>domain/Terminals/tests</directory>
         </testsuite>
         <!-- The app's own parts beside the engine: sign-in. -->
         <testsuite name="App">
