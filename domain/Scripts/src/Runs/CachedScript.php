@@ -28,14 +28,25 @@ final readonly class CachedScript
      */
     public function blocksOf(string $trigger): array
     {
-        return array_map($this->cachedOf(...), $this->compiled->blocksOf($trigger));
+        $blocks = $this->compiled->blocksOf($trigger);
+        $positions = array_keys($blocks);
+
+        return array_map($this->cachedOf(...), $blocks, $positions);
     }
 
     /**
      * The block as a run holds it.
      */
-    private function cachedOf(BlockNode $block): CachedBlock
+    private function cachedOf(BlockNode $block, int $index): CachedBlock
     {
-        return new CachedBlock($this->scriptId, $this->name, $this->ownerId, $this->compiled->stores, $block);
+        return new CachedBlock(
+            $this->scriptId,
+            $this->name,
+            $this->revisionId,
+            $index,
+            $this->ownerId,
+            $this->compiled->stores,
+            $block,
+        );
     }
 }

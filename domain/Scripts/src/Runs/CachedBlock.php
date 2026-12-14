@@ -16,6 +16,8 @@ final readonly class CachedBlock
     /**
      * @param  string  $scriptId
      * @param  string  $scriptName
+     * @param  string  $revisionId  the revision the block comes from
+     * @param  int  $index  the place of the block among the blocks of its trigger
      * @param  string  $ownerId
      * @param  list<StoreNode>  $stores
      * @param  BlockNode  $block
@@ -23,6 +25,8 @@ final readonly class CachedBlock
     public function __construct(
         public string $scriptId,
         public string $scriptName,
+        public string $revisionId,
+        public int $index,
         public string $ownerId,
         public array $stores,
         public BlockNode $block,

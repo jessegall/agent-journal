@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Runs;
 
+use App\Engine\Actors\Contracts\Actor;
 use Domain\Scripts\Models\ScriptStoreValue;
 use Domain\Scripts\Nodes\StoreNode;
 use PhpOption\Option;
@@ -25,6 +26,38 @@ final readonly class KeptValue
     public function value(): mixed
     {
         return $this->storeValue->map(self::valueOf(...))->getOrCall($this->store->startValue(...));
+    }
+
+    /**
+     * The script whose store this is; none for a global store.
+     *
+     * @param  string  $scriptId
+     * @return Option<string>
+     */
+    public function scriptIdOf(string $scriptId): Option
+    {
+        return Option::fromValue($this->store->scriptIdFor($scriptId))->filter(static fn (string $id): bool => $id !== '');
+    }
+
+    /**
+     * The actor whose store this is; none for a store of no actor.
+     *
+     * @param  Actor  $actor
+     * @return Option<string>
+     */
+    public function actorIdOf(Actor $actor): Option
+    {
+        return Option::fromValue($this->store->actorIdFor($actor))->filter(static fn (string $id): bool => $id !== '');
+    }
+
+    /**
+     * The saved value's id; none before anything set it.
+     *
+     * @return Option<string>
+     */
+    public function storeValueId(): Option
+    {
+        return $this->storeValue->map(static fn (ScriptStoreValue $found): string => $found->id);
     }
 
     /**

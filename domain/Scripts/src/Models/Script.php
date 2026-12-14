@@ -58,6 +58,8 @@ use PhpOption\Some;
  * @property-read int|null $newest_test_runs_count
  * @property-read Collection<int, ScriptRevision> $revisions
  * @property-read int|null $revisions_count
+ * @property-read Collection<int, ScriptRunRecord> $runs
+ * @property-read int|null $runs_count
  * @property-read Collection<int, ScriptStoreValue> $storeValues
  * @property-read int|null $store_values_count
  * @property-read Collection<int, ScriptTestRun> $testRuns
@@ -261,6 +263,16 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     public function revisions(): HasMany
     {
         return $this->hasMany(ScriptRevision::class);
+    }
+
+    /**
+     * The runs of the script's blocks.
+     *
+     * @return HasMany<ScriptRunRecord, $this>
+     */
+    public function runs(): HasMany
+    {
+        return $this->hasMany(ScriptRunRecord::class, 'script_id');
     }
 
     /**
