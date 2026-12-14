@@ -32,6 +32,8 @@ return [
     // ----------[ From Skill ]----------
 
     'from_skill.with_meta' => 'Skill :number · folder :folder',
+    'from_skill.agents' => 'No agent has it yet|:count agent has it|:count agents have it',
+    'from_skill.agents_label' => 'Agents',
 
     // ----------[ Mcp ]----------
 

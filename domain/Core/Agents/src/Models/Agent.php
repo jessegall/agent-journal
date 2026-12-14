@@ -20,6 +20,7 @@ use App\Engine\Drivers\Casts\DriverModelCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Sessions\SessionSettings;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -38,10 +39,12 @@ use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentUpdated;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Models\Concerns\Api\AgentRelationApi;
 use Domain\Core\Agents\Resources\AgentResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -58,6 +61,7 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property DriverEffort $effort
+ * @property-read AgentPublication|null $publication
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -76,6 +80,7 @@ use Override;
 #[Table('agents')]
 final class Agent extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
 {
+    use AgentRelationApi;
     use BelongsToOneActor;
     use MatchesNumber;
     use MatchesWords;
@@ -265,6 +270,18 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
             $subject,
             $mounts,
         );
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The files the journal gives the agent, with the version it has in use.
+     *
+     * @return HasOne<AgentPublication, $this>
+     */
+    public function publication(): HasOne
+    {
+        return $this->hasOne(AgentPublication::class, 'actor_id', 'actor_id');
     }
 
     // ----------[ Asserts ]----------

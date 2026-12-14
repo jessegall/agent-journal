@@ -35,12 +35,18 @@ use PhpOption\Some;
  * @property string $actor_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Option<string> $selected_digest
+ * @property int $requested_number
+ * @property Option<string> $delivery_failure
  * @property-read Collection<int, PublicationVersion> $newestVersion
  * @property-read int|null $newest_version_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingFile(string $destination)
+ * @method static \App\Engine\Domains\ModelQuery<static> inUse()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -167,6 +173,33 @@ final class AgentPublication extends RootModel
     }
 
     /**
+     * The number of the version in use; none before the first delivery.
+     *
+     * @return Option<int>
+     */
+    public function numberInUse(): Option
+    {
+        $inUse = $this->allNewestVersion()->first($this->isInUse(...));
+
+        return Option::fromValue($inUse)->map(self::numberOf(...));
+    }
+
+    /**
+     * The number of a newer version than the one in use, which the agent reads once its files are published; none when
+     * the version in use is the newest.
+     *
+     * @return Option<int>
+     */
+    public function waitingNumber(): Option
+    {
+        $inUse = $this->numberInUse()->getOrElse(0);
+
+        $newest = $this->firstNewestVersion()->map(self::numberOf(...));
+
+        return $newest->filter(static fn (int $number): bool => $number > $inUse);
+    }
+
+    /**
      * The digest of the version in use; none before the first delivery.
      *
      * @return Option<string>
@@ -207,6 +240,14 @@ final class AgentPublication extends RootModel
         $sameDigest = $this->selected_digest->filter(static fn (string $digest): bool => $digest === $version->digest);
 
         return $sameDigest->isDefined();
+    }
+
+    /**
+     * The version's number.
+     */
+    private static function numberOf(PublicationVersion $version): int
+    {
+        return $version->number;
     }
 
     /**
@@ -257,6 +298,22 @@ final class AgentPublication extends RootModel
     protected function inUse(Builder $query): void
     {
         $query->whereNotNull('selected_digest');
+    }
+
+    /**
+     * Limits the publications to those whose version in use holds a file at the destination.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $destination
+     * @return void
+     */
+    #[Scope]
+    protected function holdingFile(Builder $query, string $destination): void
+    {
+        $query->whereHas('newestVersion', static function (Builder $versions) use ($destination): void {
+            $versions->whereColumn('publication_versions.digest', 'agent_publications.selected_digest')
+                ->whereJsonContains('files', [['destination' => $destination]]);
+        });
     }
 
     /**

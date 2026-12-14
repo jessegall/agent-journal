@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Data;
 
+use App\Engine\Publishing\Models\AgentPublication;
 use App\Http\Data\RecordReaderData;
 use Domain\Core\Agents\Models\Agent;
+use PhpOption\Option;
 
 /**
  * An agent as the reader beside its list shows it, built from the model.
@@ -13,13 +15,70 @@ use Domain\Core\Agents\Models\Agent;
 final class AgentReaderData extends RecordReaderData
 {
     /**
-     * The agent with the model and the effort it runs on.
+     * The agent with the model and the effort it runs on, and the version of its instructions and skills.
      */
     public static function fromAgent(Agent $agent): RecordReaderData
     {
+        $publication = $agent->findPublication();
+        $inUse = $publication->flatMap(self::numberInUseOf(...))->map(self::versionLabelOf(...));
+        $waiting = $publication->flatMap(self::waitingNumberOf(...))->map(self::versionLabelOf(...));
+        $failure = $publication->flatMap(self::deliveryFailureOf(...))->map(self::failureLabel(...));
+
         return self::titled($agent->name)
             ->withMeta(__('agents.from_agent.with_meta', ['number' => $agent->number]))
             ->withField(__('agents.reader_model'), $agent->model->key())
-            ->withField(__('agents.reader_effort'), $agent->effort->key());
+            ->withField(__('agents.reader_effort'), $agent->effort->key())
+            ->withFieldWhenSet(__('agents.reader.files_in_use'), $inUse)
+            ->withFieldWhenSet(__('agents.reader.files_waiting'), $waiting)
+            ->withFieldWhenSet(__('agents.reader.delivery'), $failure);
+    }
+
+    /**
+     * The number of the version the agent has in use.
+     *
+     * @param  AgentPublication  $publication
+     * @return Option<int>
+     */
+    private static function numberInUseOf(AgentPublication $publication): Option
+    {
+        return $publication->numberInUse();
+    }
+
+    /**
+     * The number of a newer version that waits to be published.
+     *
+     * @param  AgentPublication  $publication
+     * @return Option<int>
+     */
+    private static function waitingNumberOf(AgentPublication $publication): Option
+    {
+        return $publication->waitingNumber();
+    }
+
+    /**
+     * Why the last delivery failed.
+     *
+     * @param  AgentPublication  $publication
+     * @return Option<string>
+     */
+    private static function deliveryFailureOf(AgentPublication $publication): Option
+    {
+        return $publication->delivery_failure;
+    }
+
+    /**
+     * Version and its number.
+     */
+    private static function versionLabelOf(int $number): string
+    {
+        return __('agents.reader.version', ['number' => $number]);
+    }
+
+    /**
+     * The notice of a failed delivery, without the reason the disk gave.
+     */
+    private static function failureLabel(): string
+    {
+        return __('agents.reader.delivery_failed');
     }
 }

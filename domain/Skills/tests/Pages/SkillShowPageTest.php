@@ -24,10 +24,14 @@ final class SkillShowPageTest extends EngineTestCase
             ->component('list/Index')
             ->where('selectedKey', $skill->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
-            ->where('reader.meta', __('skills.from_skill.with_meta', ['number' => $skill->number, 'folder' => $skill->folderName]))
+            ->where('reader.meta', __('skills.from_skill.with_meta', [
+                'number' => $skill->number,
+                'folder' => $skill->folderName,
+            ]))
             ->where('reader.title', 'Messages')
             ->where('reader.subtitle', 'Read before answering messages.')
             ->where('reader.state.label', 'Optional')
+            ->where('reader.fields.0.value', trans_choice('skills.from_skill.agents', 0, ['count' => 0]))
             ->where('reader.bodyHtml', SafeMarkdown::htmlOf('# Messages'))
             ->where('reader.menu.groups.1.items.0.label', 'Make required'));
     }

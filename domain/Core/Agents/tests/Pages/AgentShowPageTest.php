@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Pages;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Publishing\AgentFileInstaller;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
@@ -12,6 +13,8 @@ use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Http\AgentFormFactory;
 use Domain\Core\Agents\Http\Pages\AgentShowPage;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(AgentShowPage::class)]
@@ -39,6 +42,36 @@ final class AgentShowPageTest extends EngineTestCase
             ->where('reader.menu.groups.0.items.0.label', AgentFormFactory::RENAME)
             ->where('reader.menu.groups.3.items.0.label', 'Delete')
             ->whereNot('reader.menu.groups.3.items.0.action.page.confirm', null));
+    }
+
+    public function test_the_agent_shows_the_version_of_its_instructions_and_skills_in_use(): void
+    {
+        $root = sys_get_temp_dir().'/publishing-'.Str::random(8);
+
+        config(['journal.publishing.root' => $root]);
+
+        $this->actor();
+
+        $actors = $this->domain(ActorsApi::class);
+        $participant = $actors->findOrFail($actors->create()->id);
+
+        $agent = $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        $this->app->make(AgentFileInstaller::class)->install($participant, 0);
+
+        $response = $this->get("/agents/{$agent->id}");
+
+        File::deleteDirectory($root);
+
+        $response->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.fields.2.label', __('agents.reader.files_in_use'))
+            ->where('reader.fields.2.value', __('agents.reader.version', ['number' => 1]))
+            ->missing('reader.fields.3'));
     }
 
     public function test_an_unknown_agent_is_not_found(): void

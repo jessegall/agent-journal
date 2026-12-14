@@ -160,4 +160,12 @@ return [
     // ----------[ Instructions ]----------
 
     'instructions.placeholders.agent_name' => 'The name of the agent',
+
+    // ----------[ Reader ]----------
+
+    'reader.delivery' => 'Delivery',
+    'reader.delivery_failed' => 'The files could not be delivered. The agent keeps its earlier text.',
+    'reader.files_in_use' => 'Instructions and skills',
+    'reader.files_waiting' => 'Waiting to publish',
+    'reader.version' => 'Version :number',
 ];
