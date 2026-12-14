@@ -11,6 +11,7 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\DriverStartOptions;
+use App\Engine\Publishing\AgentPublicationRunner;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
@@ -35,6 +36,7 @@ final readonly class SessionRunner
         private CommandBus $commands,
         private ProgramLauncher $launcher,
         private AccountProviderRegistry $providers,
+        private AgentPublicationRunner $publications,
     ) {}
 
     /**
@@ -60,7 +62,7 @@ final readonly class SessionRunner
      */
     public function request(Actor $agent, SessionSettings $settings, string $prompt): Option
     {
-        $start = $this->driverStartFor($agent, $settings);
+        $start = $this->publications->publishedStartOf($agent, $this->driverStartFor($agent, $settings));
         $collector = new TurnCollector();
         $sessionId = $this->runTurn($agent, $start, $settings, $prompt, $collector);
 

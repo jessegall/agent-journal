@@ -97,10 +97,11 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $this->assertCount(2, $docker->startedContainers);
         $this->assertContains('/srv/journal/instructions/01jactor:'.Mount::INSTRUCTIONS_FOLDER.':ro', $claudeMounts);
         $this->assertContains('/srv/journal/instructions/01jactorb:'.Mount::INSTRUCTIONS_FOLDER.':ro', $codexMounts);
+
         $dockerfiles = implode("\n", array_map(self::dockerfileOf(...), $docker->builtImages));
 
-        $this->assertMatchesRegularExpression('#/journal/instructions/AGENTS\.md\s+/home/agent/\.claude/CLAUDE\.md#', $dockerfiles);
-        $this->assertMatchesRegularExpression('#/journal/instructions/AGENTS\.md\s+/home/agent/\.codex/AGENTS\.md#', $dockerfiles);
+        $this->assertMatchesRegularExpression('#/journal/instructions/current/AGENTS\.md\s+/home/agent/\.claude/CLAUDE\.md#', $dockerfiles);
+        $this->assertMatchesRegularExpression('#/journal/instructions/current/AGENTS\.md\s+/home/agent/\.codex/AGENTS\.md#', $dockerfiles);
     }
 
     public function test_a_start_without_published_instructions_mounts_none(): void
@@ -136,6 +137,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $launcher->start($scratchStart);
 
         $this->workInRun($actor, 'box:x');
+
         $this->mock(ProcessLauncher::class)->shouldIgnoreMissing()->shouldReceive('canStartFor')->andReturnTrue();
 
         $processData = CreateBackgroundProcessData::from(['name' => 'server', 'command' => 'npm start']);
@@ -260,6 +262,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $folder = new AgentContainer(self::ACTOR)->sharedFolderIn(storage_path('framework/testing/driver-stdio'));
 
         File::deleteDirectory($folder);
+
         File::ensureDirectoryExists($folder);
 
         return $folder;

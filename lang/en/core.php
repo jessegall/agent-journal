@@ -34,6 +34,8 @@ return [
     'engine.projects.checkout_file_refused.changed' => ':path changed since you opened it, so nothing was saved. Reopen it to see the latest version.',
     'engine.projects.checkout_file_refused.no_folder' => 'This agent has no folder on the server, so nothing was written.',
     'engine.projects.checkout_file_refused.outside' => ':path is outside the agent\'s folder.',
+    'engine.publishing.publication_refused.duplicate' => 'Two files would be published as :path. Give one of them another name.',
+    'engine.publishing.publication_refused.path' => ':path cannot be published: it leaves its folder or names a private file.',
     'engine.projects.checkout_file_refused.private' => ':path is private, so no instruction file may import it.',
     'engine.projects.checkout_file_refused.too_large' => ':path is larger than :limit and cannot be shown.',
     'engine.projects.checkout_file_refused.too_many' => 'The agent\'s folder holds more than :limit files named :name, so none can be shown.',

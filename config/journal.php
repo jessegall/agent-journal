@@ -150,6 +150,20 @@ return [
     | The uploads volume, at the same path in the app, the workers and the agent daemon, and where an agent's container
     | finds the folders of it that it holds.
     */
+    /*
+    |--------------------------------------------------------------------------
+    | Publishing
+    |--------------------------------------------------------------------------
+    |
+    | Where the versions of the files each agent gets are written, at the same path in the app, the workers and the agents'
+    | Docker, which mounts an agent's folder for its turns.
+    |
+    */
+
+    'publishing' => [
+        'root' => env('JOURNAL_PUBLISHING_ROOT', '/srv/journal/session-skills'),
+    ],
+
     'uploads' => [
         'root' => env('JOURNAL_UPLOADS_ROOT', '/srv/journal/uploads'),
         'container_root' => '/uploads',

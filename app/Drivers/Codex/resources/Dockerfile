@@ -7,7 +7,7 @@ RUN apt-get update \
 RUN install -d -o agent -g agent /home/agent/.codex
 # The journal's published instructions, when a start brings them, are mounted at /journal/instructions; Codex reads
 # them as its global instructions, and finds no file there when a start brings none.
-RUN ln -s /journal/instructions/AGENTS.md /home/agent/.codex/AGENTS.md
+RUN ln -s /journal/instructions/current/AGENTS.md /home/agent/.codex/AGENTS.md
 COPY --chown=agent:agent config.toml /home/agent/.codex/
 # The provider marks its working folder trusted through this script before the program starts.
 COPY trust-folder.sh /usr/local/bin/journal-trust-folder
