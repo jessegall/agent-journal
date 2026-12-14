@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Models;
 
+use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\NumberAllocator;
+use Domain\Scripts\Data\CompiledScriptData;
 use Domain\Scripts\Resources\ScriptRevisionResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * One revision of a script: its number and the source it had then.
@@ -24,6 +28,7 @@ use Override;
  * @property string $source
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Option|null $compiled
  * @property-read Script $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -39,10 +44,21 @@ final class ScriptRevision extends ChildModel
 {
     use MatchesNumber;
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'compiled' => OptionCast::class.':'.CompiledScriptData::class,
+        ];
+    }
+
     // ----------[ Constructors ]----------
 
     /**
-     * A new revision of the script, numbered one past its last, holding the script's source.
+     * A new revision of the script, numbered one past its last, holding the script's source and the script compiled.
      */
     public static function create(Script $script, Actor $actor): self
     {
@@ -52,6 +68,7 @@ final class ScriptRevision extends ChildModel
         $revision->actor_id = $actor->getKey();
         $revision->number = NumberAllocator::nextAmong($script->revisions());
         $revision->source = $script->source;
+        $revision->compiled = new Some(CompiledScriptData::ofSource($script->source));
 
         $revision->save();
 

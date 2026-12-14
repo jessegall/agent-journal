@@ -74,7 +74,7 @@ final class ScriptParserTest extends EngineTestCase
         $this->assertInstanceOf(AndNode::class, $condition->conditions[0]);
         $this->assertInstanceOf(NotNode::class, $condition->conditions[0]->conditions[0]);
         $this->assertInstanceOf(ComparisonNode::class, $condition->conditions[1]);
-        $this->assertInstanceOf(InequalityComparison::class, $condition->conditions[1]->comparison);
+        $this->assertSame(implode(' ', InequalityComparison::words()), $condition->conditions[1]->comparisonWords);
     }
 
     public function test_an_operand_is_a_field_or_the_value_it_writes(): void
@@ -170,7 +170,7 @@ final class ScriptParserTest extends EngineTestCase
         $condition = $this->conditionOf('hook.closingWords STARTS WITHOUT "no"');
 
         $this->assertInstanceOf(ComparisonNode::class, $condition);
-        $this->assertInstanceOf(StartsWithout::class, $condition->comparison);
+        $this->assertSame(implode(' ', StartsWithout::words()), $condition->comparisonWords);
     }
 
     public function test_every_mistake_is_listed_with_its_line(): void

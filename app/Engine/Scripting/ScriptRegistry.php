@@ -138,6 +138,28 @@ final readonly class ScriptRegistry
     }
 
     /**
+     * The registered condition of the type whose words are these, such as the comparison STARTS WITH; none when no
+     * domain that is on gives it.
+     *
+     * @template TCondition of ScriptCondition
+     *
+     * @param  string  $words
+     * @param  class-string<TCondition>  $type
+     * @return Option<TCondition>
+     */
+    public function conditionOf(string $words, string $type): Option
+    {
+        $ofType = array_filter(
+            $this->conditions(),
+            static fn (ScriptCondition $found): bool => $found instanceof $type,
+        );
+
+        $condition = array_find($ofType, static fn (ScriptCondition $found): bool => implode(' ', $found::words()) === $words);
+
+        return Option::fromValue($condition);
+    }
+
+    /**
      * The type of actor of the key; none when no domain adds it.
      *
      * @param  string  $key

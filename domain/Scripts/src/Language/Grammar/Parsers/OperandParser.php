@@ -40,7 +40,7 @@ final readonly class OperandParser
         $token = $cursor->next();
 
         if ($token->type->is(ScriptTokenType::Name)) {
-            return new FieldNode(explode('.', $token->text), $cursor->positionOf($token));
+            return FieldNode::of(explode('.', $token->text), $cursor->positionOf($token));
         }
 
         return $this->literal($cursor, $token);
@@ -66,7 +66,7 @@ final readonly class OperandParser
 
         $cursor->expect(')', __('scripts.language.grammar.parsers.operand.list.close'));
 
-        return new ListNode($values, $position);
+        return ListNode::of($values, $position);
     }
 
     /**

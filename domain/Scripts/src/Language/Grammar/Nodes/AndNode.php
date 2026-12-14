@@ -10,8 +10,16 @@ use Override;
 /**
  * Conditions joined with AND: true when each holds.
  */
-final readonly class AndNode extends ConditionGroupNode
+final class AndNode extends ConditionGroupNode
 {
+    public const string WORD = 'AND';
+
+    #[Override]
+    public function word(): string
+    {
+        return self::WORD;
+    }
+
     #[Override]
     public function holds(ScriptRun $run): bool
     {

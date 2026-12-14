@@ -10,6 +10,7 @@ use App\Engine\Scripting\ScriptNode;
 use Domain\Scripts\Keywords\IfKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\ConditionNode;
 use Override;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
  * IF with its condition, its statements, and the statements after ELSE.
@@ -26,23 +27,51 @@ final class IfNode extends ScriptNode
     public function __construct(
         public readonly ConditionNode $condition,
         public readonly string $conditionText,
+        #[DataCollectionOf(ScriptNode::class)]
         public readonly array $children,
+        #[DataCollectionOf(ScriptNode::class)]
         public readonly array $otherwise,
         public readonly int $line,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function keyword(): string
     {
         return IfKeyword::words();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function summary(): string
     {
         return $this->conditionText;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function uses(): array
+    {
+        $statementUses = array_map(static fn (ScriptNode $statement): array => $statement->uses(), $this->statements());
+        $conditionUses = $this->condition->uses();
+        $branchUses = array_merge(...$statementUses);
+
+        return [
+            $this->type,
+            ...$conditionUses,
+            ...$branchUses,
+        ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function run(ScriptRun $run): iterable
     {
@@ -53,16 +82,32 @@ final class IfNode extends ScriptNode
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
-    public function validate(ScriptValidation $validation): void
+    public function validateWith(ScriptValidation $validation): void
     {
-        $this->condition->validate($validation);
+        $this->condition->validateWith($validation);
 
         foreach ([
             ...$this->children,
             ...$this->otherwise,
         ] as $statement) {
-            $statement->validate($validation);
+            $statement->validateWith($validation);
         }
+    }
+
+    /**
+     * The statements of both branches.
+     *
+     * @return list<ScriptNode>
+     */
+    private function statements(): array
+    {
+        return [
+            ...$this->children,
+            ...$this->otherwise,
+        ];
     }
 }

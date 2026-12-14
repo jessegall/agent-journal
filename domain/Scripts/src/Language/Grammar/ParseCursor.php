@@ -12,7 +12,7 @@ use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
 use Domain\Scripts\Language\Lexing\ScriptSource;
 use Domain\Scripts\Language\Lexing\ScriptToken;
 use Domain\Scripts\Language\Lexing\ScriptTokenType;
-use Domain\Scripts\Language\Lexing\SourcePosition;
+use Domain\Scripts\Language\Lexing\SourcePositionData;
 use Domain\Scripts\Language\ScriptSyntaxError;
 use Override;
 use PhpOption\None;
@@ -154,7 +154,7 @@ final class ParseCursor extends TokenCursor
     /**
      * Where the next token stands, or the end of the script.
      */
-    public function here(): SourcePosition
+    public function here(): SourcePositionData
     {
         $end = $this->position();
 
@@ -168,7 +168,7 @@ final class ParseCursor extends TokenCursor
     /**
      * Where a token stands.
      */
-    public function positionOf(ScriptToken $token): SourcePosition
+    public function positionOf(ScriptToken $token): SourcePositionData
     {
         return $this->source->positionOf($token->span());
     }
@@ -261,7 +261,7 @@ final class ParseCursor extends TokenCursor
     /**
      * Reads the END of what the keyword opened there, alone on its line, and gives the line it stands on.
      */
-    public function close(string $keyword, SourcePosition $opening): int
+    public function close(string $keyword, SourcePositionData $opening): int
     {
         $line = $this->here()->line;
 

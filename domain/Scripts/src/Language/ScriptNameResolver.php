@@ -76,6 +76,16 @@ final readonly class ScriptNameResolver
     }
 
     /**
+     * The full name of the command the written name stands for; any other word as it is written.
+     */
+    public function fullNameOf(string $name): string
+    {
+        $fullName = $this->commandOf($name)->map(static fn (RegisteredDispatch $command): string => $command->name());
+
+        return $fullName->getOrElse($name);
+    }
+
+    /**
      * Why no command stands for the written name, and what to write instead.
      */
     public function commandProblemWith(string $name): string

@@ -10,6 +10,7 @@ use App\Engine\Scripting\ScriptNode;
 use Domain\Scripts\Keywords\DispatchKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\ArgumentNode;
 use Override;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
  * DISPATCH with the name of a command a domain lets scripts run, and its values: named, or one without a name.
@@ -21,7 +22,12 @@ final class DispatchNode extends ScriptNode
      * @param  list<ArgumentNode>  $arguments
      * @param  int  $line
      */
-    public function __construct(public readonly string $command, public readonly array $arguments, public readonly int $line) {}
+    public function __construct(
+        public readonly string $command,
+        #[DataCollectionOf(ArgumentNode::class)]
+        public readonly array $arguments,
+        public readonly int $line,
+    ) {}
 
     #[Override]
     public function keyword(): string
@@ -33,6 +39,15 @@ final class DispatchNode extends ScriptNode
     public function summary(): string
     {
         return $this->command;
+    }
+
+    #[Override]
+    public function uses(): array
+    {
+        return [
+            $this->type,
+            $this->command,
+        ];
     }
 
     #[Override]
@@ -48,12 +63,12 @@ final class DispatchNode extends ScriptNode
     }
 
     #[Override]
-    public function validate(ScriptValidation $validation): void
+    public function validateWith(ScriptValidation $validation): void
     {
         $valueTypes = [];
 
         foreach ($this->arguments as $argument) {
-            $argument->value->validate($validation);
+            $argument->value->validateWith($validation);
 
             $valueTypes[$argument->name] = $argument->value->typeIn($validation);
         }

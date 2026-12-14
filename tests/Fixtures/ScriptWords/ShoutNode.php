@@ -30,5 +30,5 @@ final class ShoutNode extends ScriptNode
         yield $run->lineOf($this->text);
     }
 
-    public function validate(ScriptValidation $validation): void {}
+    public function validateWith(ScriptValidation $validation): void {}
 }

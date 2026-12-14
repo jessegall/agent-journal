@@ -77,7 +77,7 @@ final readonly class ConditionParser
     private function term(ParseCursor $cursor): ConditionNode
     {
         if ($cursor->accept('NOT')) {
-            return new NotNode($this->term($cursor));
+            return NotNode::of($this->term($cursor));
         }
 
         if (! $cursor->accept('(')) {
@@ -113,14 +113,14 @@ final readonly class ConditionParser
     private function conditionOf(OperandNode $left, ScriptCondition $condition, ParseCursor $cursor): ConditionNode
     {
         if ($condition instanceof ScriptPredicate) {
-            return new PredicateNode($left, $condition);
+            return PredicateNode::of($left, $condition);
         }
 
         if (! $condition instanceof ScriptComparison) {
             throw new LogicException('A script condition is a comparison or a predicate: '.$condition::class);
         }
 
-        return new ComparisonNode($left, $condition, $cursor->operand());
+        return ComparisonNode::of($left, $condition, $cursor->operand());
     }
 
     /**

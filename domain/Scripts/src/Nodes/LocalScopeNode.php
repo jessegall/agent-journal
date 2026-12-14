@@ -36,5 +36,5 @@ final class LocalScopeNode extends ScriptNode
     }
 
     #[Override]
-    public function validate(ScriptValidation $validation): void {}
+    public function validateWith(ScriptValidation $validation): void {}
 }

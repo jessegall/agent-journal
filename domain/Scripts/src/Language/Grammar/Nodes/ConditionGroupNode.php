@@ -6,16 +6,20 @@ namespace Domain\Scripts\Language\Grammar\Nodes;
 
 use App\Engine\Scripting\Contracts\ScriptValidation;
 use Override;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
  * Conditions joined together, with AND or OR.
  */
-abstract readonly class ConditionGroupNode implements ConditionNode
+abstract class ConditionGroupNode extends ConditionNode
 {
     /**
      * @param  non-empty-list<ConditionNode>  $conditions
      */
-    final private function __construct(public array $conditions) {}
+    final public function __construct(
+        #[DataCollectionOf(ConditionNode::class)]
+        public readonly array $conditions,
+    ) {}
 
     /**
      * The group of these conditions; one alone stands as itself.
@@ -47,10 +51,21 @@ abstract readonly class ConditionGroupNode implements ConditionNode
      * {@inheritDoc}
      */
     #[Override]
-    final public function validate(ScriptValidation $validation): void
+    final public function uses(): array
+    {
+        $uses = array_map(static fn (ConditionNode $condition): array => $condition->uses(), $this->conditions);
+
+        return array_merge(...$uses);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final public function validateWith(ScriptValidation $validation): void
     {
         foreach ($this->conditions as $condition) {
-            $condition->validate($validation);
+            $condition->validateWith($validation);
         }
     }
 }

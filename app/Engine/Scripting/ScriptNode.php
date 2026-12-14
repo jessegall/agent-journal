@@ -4,14 +4,31 @@ declare(strict_types=1);
 
 namespace App\Engine\Scripting;
 
+use App\Engine\Data\JournalData;
+use App\Engine\Scripting\Contracts\ScriptKeyword;
 use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
+use Illuminate\Container\Container;
+use Override;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\PropertyForMorph;
+use Spatie\LaravelData\Contracts\PropertyMorphableData;
 
 /**
  * One statement of a parsed script, with the line it came from: what is checked, and what runs.
  */
-abstract class ScriptNode
+abstract class ScriptNode extends JournalData implements PropertyMorphableData
 {
+    private const string MORPHED_BY = 'type';
+
+    /**
+     * The words the statement is registered under, such as IF, which a stored statement is read back by.
+     */
+    #[Computed, PropertyForMorph]
+    public string $type {
+        get => $this->keyword();
+    }
+
     /**
      * The line the statement begins on.
      */
@@ -38,5 +55,34 @@ abstract class ScriptNode
     /**
      * Hands the validation what the statement names, before the script is saved.
      */
-    abstract public function validate(ScriptValidation $validation): void;
+    abstract public function validateWith(ScriptValidation $validation): void;
+
+    /**
+     * The registered words the statement needs, its own among them.
+     *
+     * @return list<string>
+     */
+    public function uses(): array
+    {
+        return [
+            $this->type,
+        ];
+    }
+
+    /**
+     * The class of the stored statement whose registered words its values name.
+     *
+     * @param  array<string, mixed>  $properties
+     * @return class-string<ScriptNode>|null
+     */
+    #[Override]
+    public static function morph(array $properties): string|null
+    {
+        $registry = Container::getInstance()->make(ScriptRegistry::class);
+        $words = (string) $properties[self::MORPHED_BY];
+
+        $nodeClass = $registry->keywordOf($words)->map(static fn (ScriptKeyword $keyword): string => $keyword->node());
+
+        return $nodeClass->getOrElse(null);
+    }
 }

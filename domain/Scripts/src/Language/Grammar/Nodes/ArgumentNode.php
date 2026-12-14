@@ -4,12 +4,25 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Nodes;
 
-use Domain\Scripts\Language\Lexing\SourcePosition;
+use App\Engine\Data\JournalData;
+use Domain\Scripts\Language\Lexing\SourcePositionData;
 
 /**
  * One named value of a DISPATCH.
  */
-final readonly class ArgumentNode implements Node
+final class ArgumentNode extends JournalData implements Node
 {
-    public function __construct(public string $name, public OperandNode $value, public SourcePosition $position) {}
+    public function __construct(
+        public readonly string $name,
+        public readonly OperandNode $value,
+        public readonly SourcePositionData $position,
+    ) {}
+
+    /**
+     * The value of the name, where it stands.
+     */
+    public static function of(string $name, OperandNode $value, SourcePositionData $position): self
+    {
+        return new self($name, $value, $position);
+    }
 }

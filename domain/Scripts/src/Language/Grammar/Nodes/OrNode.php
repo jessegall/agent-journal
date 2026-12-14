@@ -10,8 +10,16 @@ use Override;
 /**
  * Conditions joined with OR: true when one holds.
  */
-final readonly class OrNode extends ConditionGroupNode
+final class OrNode extends ConditionGroupNode
 {
+    public const string WORD = 'OR';
+
+    #[Override]
+    public function word(): string
+    {
+        return self::WORD;
+    }
+
     #[Override]
     public function holds(ScriptRun $run): bool
     {

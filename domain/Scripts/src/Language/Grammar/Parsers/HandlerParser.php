@@ -30,7 +30,7 @@ final readonly class HandlerParser
         $statements = $cursor->statements();
         $endLine = $cursor->close(OnKeyword::words(), $position);
 
-        return new HandlerNode(
+        return HandlerNode::of(
             $triggerName,
             None::create(),
             $statements,

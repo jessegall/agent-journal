@@ -4,21 +4,109 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Grammar\Nodes;
 
+use App\Engine\Data\JournalData;
+use App\Engine\Scripting\Contracts\ScriptComparison;
+use App\Engine\Scripting\Contracts\ScriptPredicate;
 use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
+use App\Engine\Scripting\ScriptRegistry;
+use Illuminate\Container\Container;
+use Override;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\PropertyForMorph;
+use Spatie\LaravelData\Contracts\PropertyMorphableData;
 
 /**
- * A condition of a script.
+ * A condition a script tests: an operand, a comparison, a question about a value, or conditions joined together.
  */
-interface ConditionNode
+abstract class ConditionNode extends JournalData implements PropertyMorphableData
 {
+    private const string MORPHED_BY = 'type';
+
+    /**
+     * The classes of the conditions the language itself has, by the word a stored condition names.
+     *
+     * @var array<string, class-string<ConditionNode>>
+     */
+    private const array LANGUAGE_CONDITIONS = [
+        AndNode::WORD => AndNode::class,
+        OrNode::WORD => OrNode::class,
+        NotNode::WORD => NotNode::class,
+        FieldNode::WORD => FieldNode::class,
+        LiteralNode::WORD => LiteralNode::class,
+        ListNode::WORD => ListNode::class,
+    ];
+
+    /**
+     * The word a stored condition is read back by: a registered comparison or question, or a word of the language.
+     */
+    #[Computed, PropertyForMorph]
+    public string $type {
+        get => $this->word();
+    }
+
+    /**
+     * The word the condition is stored under.
+     */
+    abstract public function word(): string;
+
     /**
      * Whether the condition holds for what the script reads.
      */
-    public function holds(ScriptRun $run): bool;
+    abstract public function holds(ScriptRun $run): bool;
 
     /**
      * Hands the validator what the condition names.
      */
-    public function validate(ScriptValidation $validation): void;
+    abstract public function validateWith(ScriptValidation $validation): void;
+
+    /**
+     * The registered words the condition needs.
+     *
+     * @return list<string>
+     */
+    public function uses(): array
+    {
+        return [];
+    }
+
+    /**
+     * The class of the stored condition whose word its values name.
+     *
+     * @param  array<string, mixed>  $properties
+     * @return class-string<ConditionNode>|null
+     */
+    #[Override]
+    public static function morph(array $properties): string|null
+    {
+        $word = (string) $properties[self::MORPHED_BY];
+
+        return self::LANGUAGE_CONDITIONS[$word] ?? self::registeredConditionClassOf($word);
+    }
+
+    /**
+     * The registry of the words of scripts.
+     */
+    protected static function registry(): ScriptRegistry
+    {
+        return Container::getInstance()->make(ScriptRegistry::class);
+    }
+
+    /**
+     * The class of a stored comparison or question of these registered words; none when no domain that is on gives
+     * them.
+     *
+     * @param  string  $words
+     * @return class-string<ConditionNode>|null
+     */
+    private static function registeredConditionClassOf(string $words): string|null
+    {
+        if (self::registry()->conditionOf($words, ScriptComparison::class)->isDefined()) {
+            return ComparisonNode::class;
+        }
+
+        $predicate = self::registry()->conditionOf($words, ScriptPredicate::class);
+
+        return $predicate->map(static fn (): string => PredicateNode::class)->getOrElse(null);
+    }
 }

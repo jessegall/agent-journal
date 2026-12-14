@@ -390,7 +390,7 @@ final class ScriptValidator implements ScriptValidation
         $this->valueNames = self::valueNamesOf($trigger);
         $this->valueTypes = self::valueTypesOf($trigger);
 
-        $handler->validate($this);
+        $handler->validateWith($this);
     }
 
     /**

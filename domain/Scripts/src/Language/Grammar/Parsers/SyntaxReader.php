@@ -177,7 +177,7 @@ final readonly class SyntaxReader
         $position = $cursor->here();
 
         return [
-            new ArgumentNode('', $this->value($cursor), $position),
+            ArgumentNode::of('', $this->value($cursor), $position),
         ];
     }
 
@@ -191,7 +191,7 @@ final readonly class SyntaxReader
 
         $cursor->expect(':', __('scripts.language.grammar.parsers.syntax_reader.takes_named_value'));
 
-        return new ArgumentNode($name, $cursor->operand(), $position);
+        return ArgumentNode::of($name, $cursor->operand(), $position);
     }
 
     /**

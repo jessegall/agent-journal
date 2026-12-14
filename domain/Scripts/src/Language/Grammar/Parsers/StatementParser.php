@@ -8,7 +8,7 @@ use App\Engine\Scripting\Contracts\ScriptKeyword;
 use App\Engine\Scripting\ScriptNode;
 use App\Engine\Scripting\ScriptRegistry;
 use Domain\Scripts\Language\Grammar\ParseCursor;
-use Domain\Scripts\Language\Lexing\SourcePosition;
+use Domain\Scripts\Language\Lexing\SourcePositionData;
 
 /**
  * Parses a statement: the registry names the keyword of its first word, and the keyword's syntax says what follows.
@@ -83,10 +83,10 @@ final readonly class StatementParser
      *
      * @param  ScriptKeyword  $keyword
      * @param  ParseCursor  $cursor
-     * @param  SourcePosition  $position
+     * @param  SourcePositionData  $position
      * @return array<string, mixed>
      */
-    private function valuesOf(ScriptKeyword $keyword, ParseCursor $cursor, SourcePosition $position): array
+    private function valuesOf(ScriptKeyword $keyword, ParseCursor $cursor, SourcePositionData $position): array
     {
         $syntax = $keyword->syntax();
 

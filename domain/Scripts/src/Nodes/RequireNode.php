@@ -33,6 +33,15 @@ final class RequireNode extends ScriptNode
     }
 
     #[Override]
+    public function uses(): array
+    {
+        return [
+            $this->type,
+            ...$this->condition->uses(),
+        ];
+    }
+
+    #[Override]
     public function run(ScriptRun $run): iterable
     {
         if (! $this->condition->holds($run)) {
@@ -41,8 +50,8 @@ final class RequireNode extends ScriptNode
     }
 
     #[Override]
-    public function validate(ScriptValidation $validation): void
+    public function validateWith(ScriptValidation $validation): void
     {
-        $this->condition->validate($validation);
+        $this->condition->validateWith($validation);
     }
 }

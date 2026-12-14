@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
-use Domain\Scripts\Language\Lexing\SourcePosition;
+use Domain\Scripts\Language\Lexing\SourcePositionData;
 use RuntimeException;
 
 /**
@@ -32,7 +32,7 @@ final class ScriptSyntaxError extends RuntimeException
     /**
      * The mistake for the reason at the position of what is wrong.
      */
-    public static function atPosition(SourcePosition $position, string $reason): self
+    public static function atPosition(SourcePositionData $position, string $reason): self
     {
         return new self($position->line, $position->column, $position->length, $reason);
     }

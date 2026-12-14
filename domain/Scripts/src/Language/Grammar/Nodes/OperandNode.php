@@ -13,7 +13,7 @@ use PhpOption\Option;
 /**
  * A value in a condition or among the values of a command; alone in a condition it holds when its value is truthy.
  */
-abstract readonly class OperandNode implements ConditionNode, Node
+abstract class OperandNode extends ConditionNode implements Node
 {
     /**
      * The operand's value for what the script reads.

@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Scripts\Language;
 
 use App\Engine\Scripting\RegisteredScope;
-use App\Engine\Scripting\RegisteredTrigger;
 use App\Engine\Scripting\ScriptNode;
 use App\Engine\States\Enums\HookType;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
+use Domain\Scripts\Nodes\BlockNode;
 use Domain\Scripts\Nodes\GlobalScopeNode;
 use Domain\Scripts\Nodes\LocalScopeNode;
 use PhpOption\None;
@@ -130,6 +130,19 @@ final readonly class ParsedScript
     }
 
     /**
+     * The blocks of the handlers, each with the scope and the trigger it runs for; a handler that names no scope makes
+     * none, as it runs for nobody.
+     *
+     * @return list<BlockNode>
+     */
+    public function blocks(): array
+    {
+        $blocks = array_map($this->blocksOf(...), $this->handlers);
+
+        return array_merge(...$blocks);
+    }
+
+    /**
      * Whether a handler runs for nobody, as neither it nor the script names a scope.
      */
     public function hasHandlerWithoutScope(): bool
@@ -150,5 +163,19 @@ final readonly class ParsedScript
         }
 
         return new Some($item);
+    }
+
+    /**
+     * The block of the handler in the scope it runs in, or none when it names no scope or no known trigger.
+     *
+     * @param  HandlerNode  $handler
+     * @return list<BlockNode>
+     */
+    private function blocksOf(HandlerNode $handler): array
+    {
+        $scope = $this->scopeOf($handler);
+        $blocks = $scope->map(static fn (RegisteredScope $found): array => $handler->blocksIn($found->name()));
+
+        return $blocks->getOrElse([]);
     }
 }

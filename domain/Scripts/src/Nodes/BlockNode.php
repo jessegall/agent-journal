@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Nodes;
+
+use App\Engine\Data\JournalData;
+use App\Engine\Scripting\ScriptNode;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+
+/**
+ * The statements a script runs when a trigger happens for an actor of a scope.
+ */
+final class BlockNode extends JournalData
+{
+    /**
+     * @param  string  $scope  the full name of the scope, such as Journal.Actors.Scope.Agent
+     * @param  string  $trigger  the full name of the trigger, such as Journal.Agents.Hooks.StopRequested
+     * @param  list<ScriptNode>  $children
+     * @param  int  $line
+     */
+    public function __construct(
+        public readonly string $scope,
+        public readonly string $trigger,
+        #[DataCollectionOf(ScriptNode::class)]
+        public readonly array $children,
+        public readonly int $line,
+    ) {}
+
+    /**
+     * The statements that run for the trigger in the scope, from the line the block begins on.
+     *
+     * @param  string  $scope
+     * @param  string  $trigger
+     * @param  list<ScriptNode>  $children
+     * @param  int  $line
+     * @return self
+     */
+    public static function of(string $scope, string $trigger, array $children, int $line): self
+    {
+        return new self($scope, $trigger, $children, $line);
+    }
+
+    /**
+     * The registered names and words the block needs: its scope, its trigger and those of its statements.
+     *
+     * @return list<string>
+     */
+    public function uses(): array
+    {
+        $statementUses = array_map(static fn (ScriptNode $statement): array => $statement->uses(), $this->children);
+
+        return [
+            $this->scope,
+            $this->trigger,
+            ...array_merge(...$statementUses),
+        ];
+    }
+}

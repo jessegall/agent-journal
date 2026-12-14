@@ -96,7 +96,7 @@ final readonly class DataExitScan extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'data-exits-32';
+        return 'data-exits-33';
     }
 
     /**
@@ -107,8 +107,9 @@ final readonly class DataExitScan extends CodeValidator
     {
         $results = [];
 
+        // An abstract value class is a value too: what its subclasses hold crosses with it.
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
-            if ($class->namespacedName === null || $class->isAbstract()) {
+            if ($class->namespacedName === null) {
                 continue;
             }
 

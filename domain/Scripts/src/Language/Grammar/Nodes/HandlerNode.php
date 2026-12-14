@@ -10,7 +10,8 @@ use App\Engine\Scripting\RegisteredTrigger;
 use App\Engine\Scripting\ScriptNode;
 use App\Engine\States\Enums\HookType;
 use Domain\Scripts\Keywords\OnKeyword;
-use Domain\Scripts\Language\Lexing\SourcePosition;
+use Domain\Scripts\Language\Lexing\SourcePositionData;
+use Domain\Scripts\Nodes\BlockNode;
 use Override;
 use PhpOption\Option;
 
@@ -23,7 +24,7 @@ final class HandlerNode extends ScriptNode implements Node
      * @param  string  $triggerName
      * @param  Option<RegisteredTrigger>  $trigger
      * @param  list<ScriptNode>  $statements
-     * @param  SourcePosition  $position
+     * @param  SourcePositionData  $position
      * @param  int  $endLine
      * @param  int  $line
      */
@@ -31,10 +32,39 @@ final class HandlerNode extends ScriptNode implements Node
         public readonly string $triggerName,
         public readonly Option $trigger,
         public readonly array $statements,
-        public readonly SourcePosition $position,
+        public readonly SourcePositionData $position,
         public readonly int $endLine,
         public readonly int $line,
     ) {}
+
+    /**
+     * ON the trigger as it was written, with the statements it runs.
+     *
+     * @param  string  $triggerName
+     * @param  Option<RegisteredTrigger>  $trigger
+     * @param  list<ScriptNode>  $statements
+     * @param  SourcePositionData  $position
+     * @param  int  $endLine
+     * @param  int  $line
+     * @return self
+     */
+    public static function of(
+        string $triggerName,
+        Option $trigger,
+        array $statements,
+        SourcePositionData $position,
+        int $endLine,
+        int $line,
+    ): self {
+        return new self(
+            $triggerName,
+            $trigger,
+            $statements,
+            $position,
+            $endLine,
+            $line,
+        );
+    }
 
     /**
      * {@inheritDoc}
@@ -69,10 +99,10 @@ final class HandlerNode extends ScriptNode implements Node
      * {@inheritDoc}
      */
     #[Override]
-    public function validate(ScriptValidation $validation): void
+    public function validateWith(ScriptValidation $validation): void
     {
         foreach ($this->statements as $statement) {
-            $statement->validate($validation);
+            $statement->validateWith($validation);
         }
     }
 
@@ -84,7 +114,7 @@ final class HandlerNode extends ScriptNode implements Node
      */
     public function withTrigger(Option $trigger): self
     {
-        return new self(
+        return self::of(
             $this->triggerName,
             $trigger,
             $this->statements,
@@ -92,6 +122,21 @@ final class HandlerNode extends ScriptNode implements Node
             $this->endLine,
             $this->line,
         );
+    }
+
+    /**
+     * The block of the handler in the scope, or none when no known trigger has its name.
+     *
+     * @param  string  $scope  the full name of the scope
+     * @return list<BlockNode>
+     */
+    public function blocksIn(string $scope): array
+    {
+        $blocks = $this->trigger->map(fn (RegisteredTrigger $trigger): array => [
+            BlockNode::of($scope, $trigger->name(), $this->statements, $this->line),
+        ]);
+
+        return $blocks->getOrElse([]);
     }
 
     /**

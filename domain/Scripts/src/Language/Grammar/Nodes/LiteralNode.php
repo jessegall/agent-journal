@@ -9,24 +9,35 @@ use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\Enums\ScriptType;
 use Domain\Scripts\Language\Lexing\ScriptToken;
-use Domain\Scripts\Language\Lexing\SourcePosition;
+use Domain\Scripts\Language\Lexing\SourcePositionData;
 use Override;
 use PhpOption\Option;
 
 /**
  * An operand that is the value itself: a text, a number, true or false.
  */
-final readonly class LiteralNode extends OperandNode
+final class LiteralNode extends OperandNode
 {
-    private function __construct(public mixed $value, public SourcePosition $position) {}
+    public const string WORD = 'literal';
+
+    public function __construct(public readonly mixed $value, public readonly SourcePositionData $position) {}
 
     /**
      * The value a token writes.
      */
     #[DecodesAnyJson]
-    public static function of(ScriptToken $token, SourcePosition $position): self
+    public static function of(ScriptToken $token, SourcePositionData $position): self
     {
         return new self(json_decode($token->text, true), $position);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function word(): string
+    {
+        return self::WORD;
     }
 
     /**
@@ -42,7 +53,7 @@ final readonly class LiteralNode extends OperandNode
      * {@inheritDoc}
      */
     #[Override]
-    public function validate(ScriptValidation $validation): void {}
+    public function validateWith(ScriptValidation $validation): void {}
 
     /**
      * {@inheritDoc}

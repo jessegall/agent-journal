@@ -17,7 +17,7 @@ final readonly class ScriptSource
     /**
      * The line, the column and the length in characters of a span.
      */
-    public function positionOf(SourceSpan $span): SourcePosition
+    public function positionOf(SourceSpan $span): SourcePositionData
     {
         $before = substr($this->text, 0, $span->start);
         $line = substr_count($before, SourceCursor::NEWLINE) + 1;
@@ -25,7 +25,7 @@ final readonly class ScriptSource
         $column = mb_strlen((string) $sameLine);
         $length = mb_strlen($span->slice($this->text));
 
-        return new SourcePosition($line, $column, $length);
+        return SourcePositionData::at($line, $column, $length);
     }
 
     /**

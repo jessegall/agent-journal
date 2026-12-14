@@ -164,7 +164,8 @@ final readonly class ClassTermValidator extends CodeValidator
             $faults[] = 'hides its kind';
         }
 
-        if ($is('data') && ! $is('dto') && ! $endsIn('Data') && ! $endsIn('Page') && ! $endsIn('Layout') && $name !== 'PageObject') {
+        // A node of a stored tree, such as a script's IfNode, is named for its place in the tree.
+        if ($is('data') && ! $is('dto') && ! $endsIn('Data') && ! $endsIn('Page') && ! $endsIn('Layout') && ! $endsIn('Node') && $name !== 'PageObject') {
             $faults[] = 'a Data class is named Data';
         }
 

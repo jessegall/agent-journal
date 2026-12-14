@@ -40,7 +40,7 @@ final readonly class ScriptText
      */
     public function validate(ScriptValidation $validation, int $line): void
     {
-        $this->value->validate($validation);
+        $this->value->validateWith($validation);
 
         if (! $this->value instanceof LiteralNode) {
             return;

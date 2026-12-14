@@ -9,13 +9,48 @@ use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\Enums\ScriptType;
 use Override;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Attributes\MapInputName;
 
 /**
  * Two operands compared by a comparison, such as hook.prompt STARTS WITH "deploy".
  */
-final readonly class ComparisonNode implements ConditionNode
+final class ComparisonNode extends ConditionNode
 {
-    public function __construct(public OperandNode $left, public ScriptComparison $comparison, public OperandNode $right) {}
+    public function __construct(
+        public readonly OperandNode $left,
+        #[Hidden, MapInputName('type')]
+        public readonly string $comparisonWords,
+        public readonly OperandNode $right,
+    ) {}
+
+    /**
+     * The two operands compared by the comparison.
+     */
+    public static function of(OperandNode $left, ScriptComparison $comparison, OperandNode $right): self
+    {
+        return new self($left, implode(' ', $comparison::words()), $right);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function word(): string
+    {
+        return $this->comparisonWords;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function uses(): array
+    {
+        return [
+            $this->comparisonWords,
+        ];
+    }
 
     /**
      * {@inheritDoc}
@@ -23,24 +58,24 @@ final readonly class ComparisonNode implements ConditionNode
     #[Override]
     public function holds(ScriptRun $run): bool
     {
-        return $this->comparison->holds($this->left->valueIn($run), $this->right->valueIn($run));
+        return $this->comparison()->holds($this->left->valueIn($run), $this->right->valueIn($run));
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function validate(ScriptValidation $validation): void
+    public function validateWith(ScriptValidation $validation): void
     {
-        $this->left->validate($validation);
-        $this->right->validate($validation);
+        $this->left->validateWith($validation);
+        $this->right->validateWith($validation);
 
         foreach ($this->left->typeIn($validation) as $type) {
-            $this->validateType($validation, $type, $this->comparison->operands()->takesLeft($type));
+            $this->validateType($validation, $type, $this->comparison()->operands()->takesLeft($type));
         }
 
         foreach ($this->right->typeIn($validation) as $type) {
-            $this->validateType($validation, $type, $this->comparison->operands()->takesRight($type));
+            $this->validateType($validation, $type, $this->comparison()->operands()->takesRight($type));
         }
     }
 
@@ -51,9 +86,17 @@ final readonly class ComparisonNode implements ConditionNode
     {
         if (! $isTaken) {
             $validation->refuse($this->left->position->line, __('scripts.language.grammar.nodes.comparison.type', [
-                'words' => implode(' ', $this->comparison::words()),
+                'words' => implode(' ', $this->comparison()::words()),
                 'type' => $type->label(),
             ]));
         }
+    }
+
+    /**
+     * The registered comparison of the node's words.
+     */
+    private function comparison(): ScriptComparison
+    {
+        return self::registry()->conditionOf($this->comparisonWords, ScriptComparison::class)->get();
     }
 }

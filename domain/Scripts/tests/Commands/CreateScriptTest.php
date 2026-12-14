@@ -9,6 +9,8 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Events\ScriptCreated;
+use Domain\Scripts\Models\Script;
+use Domain\Scripts\Nodes\SendNode;
 use Illuminate\Validation\ValidationException;
 
 #[Tests(CreateScriptCommand::class)]
@@ -32,6 +34,23 @@ final class CreateScriptTest extends EngineTestCase
         $this->assertRaised(ScriptCreated::class);
     }
 
+    public function test_the_saved_version_holds_the_script_compiled(): void
+    {
+        $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"Read the diff.\"\nEND\n";
+
+        $this->actor();
+
+        $script = $this->dispatch(new CreateScriptCommand(CreateScriptData::from([
+            'name' => 'Review',
+            'source' => $source,
+        ])));
+
+        $compiled = Script::query()->findOrFail($script->id)->firstRevision()->get()->compiled->get();
+
+        $this->assertSame('Journal.Agents.Hooks.PromptSubmitted', $compiled->blocks[0]->trigger);
+        $this->assertInstanceOf(SendNode::class, $compiled->blocks[0]->children[0]);
+    }
+
     public function test_a_script_that_does_not_read_is_refused_with_its_line(): void
     {
         $data = CreateScriptData::from([
@@ -45,6 +64,7 @@ final class CreateScriptTest extends EngineTestCase
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseCount('scripts', 0);
+        $this->assertDatabaseCount('script_revisions', 0);
     }
 
     public function test_a_script_naming_what_the_journal_does_not_have_is_refused(): void

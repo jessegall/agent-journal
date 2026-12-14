@@ -11,19 +11,53 @@ use Override;
 /**
  * NOT before a condition.
  */
-final readonly class NotNode implements ConditionNode
+final class NotNode extends ConditionNode
 {
-    public function __construct(public ConditionNode $condition) {}
+    public const string WORD = 'NOT';
 
+    public function __construct(public readonly ConditionNode $condition) {}
+
+    /**
+     * NOT before the condition.
+     */
+    public static function of(ConditionNode $condition): self
+    {
+        return new self($condition);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function word(): string
+    {
+        return self::WORD;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function uses(): array
+    {
+        return $this->condition->uses();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function holds(ScriptRun $run): bool
     {
         return ! $this->condition->holds($run);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
-    public function validate(ScriptValidation $validation): void
+    public function validateWith(ScriptValidation $validation): void
     {
-        $this->condition->validate($validation);
+        $this->condition->validateWith($validation);
     }
 }

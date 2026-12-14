@@ -37,7 +37,7 @@ final class StopNode extends ScriptNode
     }
 
     #[Override]
-    public function validate(ScriptValidation $validation): void
+    public function validateWith(ScriptValidation $validation): void
     {
         $validation->refuseUnderEvent($this->line, StopKeyword::words());
     }
