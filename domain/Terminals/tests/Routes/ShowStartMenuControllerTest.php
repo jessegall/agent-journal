@@ -14,6 +14,10 @@ final class ShowStartMenuControllerTest extends EngineTestCase
 {
     use LinksFolders;
 
+    private const int SCREENS_PER_MINUTE = 120;
+
+    private const int UNKNOWN_KEYS_PER_MINUTE = 10;
+
     public function test_a_linked_folder_gets_its_projects_start_screen_which_no_cache_keeps(): void
     {
         $key = $this->linkedFolderKey($this->actor());
@@ -34,5 +38,46 @@ final class ShowStartMenuControllerTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $this->getJson('/terminal/menus/v1/start')->assertUnauthorized();
+    }
+
+    public function test_screens_read_120_times_a_minute_still_leave_starting_a_chat(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $this->withExceptionHandling();
+
+        foreach (range(1, self::SCREENS_PER_MINUTE) as $ignored) {
+            $this->withToken($key)->getJson('/terminal/menus/v1/start')->assertOk();
+        }
+
+        $this->withToken($key)->getJson('/terminal/menus/v1/start')->assertTooManyRequests();
+        $this->withToken($key)->postJson('/terminal/sessions', ['command' => 'nothing'])->assertUnprocessable();
+    }
+
+    public function test_keys_no_folder_holds_are_counted_by_address_and_refused_first(): void
+    {
+        $this->linkedFolderKey($this->actor());
+
+        $this->withExceptionHandling();
+
+        foreach (range(1, self::UNKNOWN_KEYS_PER_MINUTE) as $ignored) {
+            $this->withToken(str_repeat('0', 64))->getJson('/terminal/menus/v1/start')->assertUnauthorized();
+        }
+
+        $this->withToken(str_repeat('0', 64))->getJson('/terminal/menus/v1/start')->assertTooManyRequests();
+    }
+
+    public function test_a_screen_with_a_section_the_command_cannot_draw_is_refused_as_not_acceptable(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $this->withExceptionHandling();
+
+        $response = $this->withToken($key)
+            ->withHeader('Journal-Screen-Sections', 'header,list,keys')
+            ->getJson('/terminal/menus/v1/start')
+            ->assertStatus(406);
+
+        $this->assertSame(['button'], $response->json('missing'));
     }
 }

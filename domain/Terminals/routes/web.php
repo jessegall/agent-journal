@@ -10,22 +10,28 @@ use Domain\Terminals\Http\Controllers\ShowTerminalBundleDigestController;
 use Domain\Terminals\Http\Controllers\SignTerminalChatController;
 use Domain\Terminals\Http\Controllers\StartTerminalSessionController;
 use Domain\Terminals\Http\Controllers\WakeTerminalProgramController;
+use Domain\Terminals\Http\Middleware\LinkedFolderThrottleMiddleware;
+use Domain\Terminals\Http\Middleware\UndrawableScreenMiddleware;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
-// The journal command on the user's machine calls these with its linked folder's key, never with a session.
-Route::withoutMiddleware(['auth', PreventRequestForgery::class])->middleware('throttle:60,1')->group(function (): void {
-    Route::get('/terminal/bundle', ShowTerminalBundleDigestController::class)->name('terminals.bundle-digest');
+// The journal command on the user's machine calls these with its linked folder's key, never with a session. The key is
+// checked before any count; a folder reads screens 120 times a minute and sends 60 other requests, counted apart.
+Route::withoutMiddleware(['auth', PreventRequestForgery::class])->group(function (): void {
+    Route::middleware(LinkedFolderThrottleMiddleware::class.':actions,60')->group(function (): void {
+        Route::get('/terminal/bundle', ShowTerminalBundleDigestController::class)->name('terminals.bundle-digest');
 
-    Route::get('/terminal/bundle/{digest}', ShowTerminalBundleController::class)
-        ->where('digest', '[0-9a-f]{64}')
-        ->name('terminals.bundle');
+        Route::get('/terminal/bundle/{digest}', ShowTerminalBundleController::class)
+            ->where('digest', '[0-9a-f]{64}')
+            ->name('terminals.bundle');
 
-    Route::post('/terminal/sessions', StartTerminalSessionController::class)->name('terminals.sessions');
+        Route::post('/terminal/sessions', StartTerminalSessionController::class)->name('terminals.sessions');
+    });
 
     // No cache keeps the start screen: it shows the folder's own choices.
     Route::get('/terminal/menus/v1/start', ShowStartMenuController::class)
-        ->middleware('cache.headers:no_store')->name('terminals.menus.start');
+        ->middleware([LinkedFolderThrottleMiddleware::class.':screens,120', UndrawableScreenMiddleware::class, 'cache.headers:no_store'])
+        ->name('terminals.menus.start');
 });
 
 // The waiter beside a program in a terminal asks, with the run's token, whether work waits for the program's agent.
