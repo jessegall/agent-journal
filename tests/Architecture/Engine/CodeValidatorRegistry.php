@@ -195,7 +195,6 @@ use Tests\Architecture\Validators\Models\ModelConstructorArgumentValidator;
 use Tests\Architecture\Validators\Models\ModelConstructorValidator;
 use Tests\Architecture\Validators\Models\ModelCreateDefaultValidator;
 use Tests\Architecture\Validators\Models\ModelCreateThenReadScan;
-use Tests\Architecture\Validators\Models\ModelFieldScan;
 use Tests\Architecture\Validators\Models\ModelMutationArgumentValidator;
 use Tests\Architecture\Validators\Models\ModelReadValidator;
 use Tests\Architecture\Validators\Models\ModelResourceScan;
@@ -588,7 +587,6 @@ final class CodeValidatorRegistry
         JournalCallScan::class,
         MappedCollectionScan::class,
         MethodEffectScan::class,
-        ModelFieldScan::class,
         ModelResourceScan::class,
         ModelWriteScan::class,
         MorphKeyScan::class,

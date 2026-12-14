@@ -610,7 +610,8 @@ final class ScanCache
     }
 
     /**
-     * The scan's key with the version of its code, so a changed scan never reads the facts of its old self.
+     * The scan's key with the version of its code and of the classes it names, so a changed scan never reads the facts of
+     * its old self.
      *
      * @param  FileScan<mixed>  $scan
      * @return string
@@ -628,8 +629,11 @@ final class ScanCache
      */
     private static function versionedKeyOf(FileScan $scan): string
     {
-        $code = self::codeFileOf($scan)->map(fn (string $file) => FileFingerprint::ofFile($file))->getOrElse('');
-        $others = $scan instanceof CodeDependentScan ? self::codeOf($scan->codeFiles()) : '';
+        $file = self::codeFileOf($scan);
+        $code = $file->map(fn (string $file) => FileFingerprint::ofFile($file))->getOrElse('');
+        $named = $file->map(NamedCodeFinder::filesFrom(...))->getOrElse([]);
+        $declared = $scan instanceof CodeDependentScan ? $scan->codeFiles() : [];
+        $others = self::codeOf([...$declared, ...$named]);
         $version = $others === '' ? $code : FileFingerprint::combined([$code, $others]);
 
         return $scan->key().'@'.(substr($version, 0, 12) ?: 'none');

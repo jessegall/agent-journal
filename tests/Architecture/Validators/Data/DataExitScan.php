@@ -109,16 +109,21 @@ final readonly class DataExitScan extends CodeValidator
 
         // An abstract value class is a value too: what its subclasses hold crosses with it.
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
-            if ($class->namespacedName === null) {
+            $isBase = isset(self::SPATIE_BASES[$class->namespacedName?->toString() ?? '']);
+
+            // The journal's own bases are no values: counted as one, each would link every value class to every other.
+            if ($class->namespacedName === null || $isBase) {
                 continue;
             }
 
+            $parent = $class->extends?->toString() ?? '';
+
             $results[] = [
                 'type' => $class->namespacedName->toString(),
-                'base' => self::SPATIE_BASES[$class->extends?->toString() ?? ''] ?? null,
+                'base' => self::SPATIE_BASES[$parent] ?? null,
                 'isTyped' => self::hasAttribute($class->attrGroups, 'TypeScript'),
                 'holds' => self::heldTypesOf($class),
-                'parent' => $class->extends?->toString(),
+                'parent' => $parent === '' || isset(self::SPATIE_BASES[$parent]) ? null : $parent,
                 'returns' => self::returnTypesOf($class),
                 'sends' => self::sentTypesOf($class, $file->path),
                 'stores' => self::storedTypesOf($class, $file->path),
