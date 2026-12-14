@@ -35,7 +35,14 @@ final class ShowStartMenuControllerTest extends EngineTestCase
         $items = $response->json('sections.1.items');
         $addresses = array_column($items, 'href', 'key');
 
-        $this->assertSame(['program', 'account', 'model', 'effort', 'folder'], array_slice(array_keys($addresses), 0, 5));
+        $this->assertSame([
+            'program',
+            'account',
+            'model',
+            'effort',
+            'folder',
+        ], array_slice(array_keys($addresses), 0, 5));
+
         $this->assertStringStartsWith('/terminal/menus/v1/connection?program=', $addresses['connection']);
         $this->assertStringStartsWith('/terminal/menus/v1/project-files?program=', $addresses['project-files']);
 

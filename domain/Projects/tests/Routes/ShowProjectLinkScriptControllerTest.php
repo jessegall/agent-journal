@@ -117,6 +117,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         File::put("{$home}/bin/journal", $another);
         File::ensureDirectoryExists("{$home}/.local/share/journal/".self::SAMPLE_COMMIT);
+
         File::put("{$home}/.local/share/journal/".self::SAMPLE_COMMIT.'/launcher.sh', "#!/bin/sh\n");
         File::put("{$home}/.local/share/journal/current", self::SAMPLE_COMMIT."\n");
 
@@ -243,13 +244,16 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         File::ensureDirectoryExists("{$source}/installer/lib");
         File::ensureDirectoryExists("{$source}/scripts/lib");
         File::ensureDirectoryExists("{$source}/resources/terminal");
+
         File::copy(base_path('installer/lib/client.sh'), "{$source}/installer/lib/client.sh");
         File::copy(base_path('scripts/lib/release.sh'), "{$source}/scripts/lib/release.sh");
         File::copy(base_path('resources/terminal/launcher.sh'), "{$source}/resources/terminal/launcher.sh");
+
         File::put("{$source}/installer/client-files.txt", "launcher.sh\tresources/terminal/launcher.sh\n");
 
         Process::path($source)->run(['git', 'init', '--quiet'])->throw();
         Process::path($source)->run(['git', 'add', '.'])->throw();
+
         Process::path($source)
             ->run([
                 'git',
@@ -268,7 +272,15 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         $tarball = "{$home}/repository/archive/refs/heads/version-6.tar.gz";
 
-        Process::path($source)->run(['git', 'archive', '--format=tar.gz', '--prefix=agent-journal-version-6/', '-o', $tarball, 'HEAD'])->throw();
+        Process::path($source)->run([
+            'git',
+            'archive',
+            '--format=tar.gz',
+            '--prefix=agent-journal-version-6/',
+            '-o',
+            $tarball,
+            'HEAD',
+        ])->throw();
 
         return trim(Process::path($source)->run(['git', 'rev-parse', 'HEAD'])->throw()->output());
     }

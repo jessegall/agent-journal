@@ -32,6 +32,7 @@ final class ShowSettingsMenuControllerTest extends EngineTestCase
     public function test_the_settings_name_the_terminals_switch_key_and_none_when_switching_is_off(): void
     {
         $this->actor();
+
         $this->startedChat('first-token', 'first');
 
         $withF5 = $this->withToken('first-token')->withHeader('Journal-Switch-Key', 'F5')->getJson(self::SETTINGS);

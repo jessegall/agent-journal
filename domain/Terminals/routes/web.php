@@ -46,11 +46,19 @@ Route::withoutMiddleware(['auth', PreventRequestForgery::class])->group(function
 
     // No cache keeps the start screen: it shows the folder's own choices.
     Route::get('/terminal/menus/v1/start', ShowStartMenuController::class)
-        ->middleware([LinkedFolderThrottleMiddleware::class.':screens,120', UndrawableScreenMiddleware::class, 'cache.headers:no_store'])
+        ->middleware([
+            LinkedFolderThrottleMiddleware::class.':screens,120',
+            UndrawableScreenMiddleware::class,
+            'cache.headers:no_store',
+        ])
         ->name('terminals.menus.start');
 
     Route::get('/terminal/menus/v1/chats', ShowTerminalChatsMenuController::class)
-        ->middleware([LinkedFolderThrottleMiddleware::class.':screens,120', UndrawableScreenMiddleware::class, 'cache.headers:no_store'])
+        ->middleware([
+            LinkedFolderThrottleMiddleware::class.':screens,120',
+            UndrawableScreenMiddleware::class,
+            'cache.headers:no_store',
+        ])
         ->name('terminals.menus.chats');
 
     Route::get('/terminal/menus/v1/connection', ShowConnectionMenuController::class)

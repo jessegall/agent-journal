@@ -38,6 +38,7 @@ final class ShowConnectionMenuControllerTest extends EngineTestCase
         $key = $this->linkedFolderKey($this->actor());
 
         config(['journal.domains' => array_values(array_diff(config('journal.domains'), [IntegrationsDomain::class]))]);
+
         $this->app->forgetInstance(DomainRegistry::class);
 
         $screen = $this->withToken($key)->getJson(self::CONNECTION)->assertOk();

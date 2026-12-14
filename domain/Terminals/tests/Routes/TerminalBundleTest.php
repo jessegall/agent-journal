@@ -272,14 +272,29 @@ final class TerminalBundleTest extends EngineTestCase
      */
     public static function refusedPaths(): iterable
     {
-        foreach (['send', 'get'] as $direction) {
-            yield "{$direction} above the folder" => [$direction, '../outside/secret'];
+        foreach ([
+            'send',
+            'get',
+        ] as $direction) {
+            yield "{$direction} above the folder" => [
+                $direction,
+                '../outside/secret',
+            ];
 
-            yield "{$direction} through a linked folder" => [$direction, 'linked/secret'];
+            yield "{$direction} through a linked folder" => [
+                $direction,
+                'linked/secret',
+            ];
 
-            yield "{$direction} in Git" => [$direction, '.git/config'];
+            yield "{$direction} in Git" => [
+                $direction,
+                '.git/config',
+            ];
 
-            yield "{$direction} in Git in capitals" => [$direction, '.GIT/config'];
+            yield "{$direction} in Git in capitals" => [
+                $direction,
+                '.GIT/config',
+            ];
         }
     }
 

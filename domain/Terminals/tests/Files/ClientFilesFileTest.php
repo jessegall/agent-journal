@@ -133,7 +133,16 @@ final class ClientFilesFileTest extends EngineTestCase
 
         Process::path(base_path())
             ->env($environment)
-            ->run(['sh', '-c', $installer, 'install-client', base_path(), self::SAMPLE_COMMIT, 'file:///nowhere', 'version-6'])
+            ->run([
+                'sh',
+                '-c',
+                $installer,
+                'install-client',
+                base_path(),
+                self::SAMPLE_COMMIT,
+                'file:///nowhere',
+                'version-6',
+            ])
             ->throw();
 
         $result = Process::path($project)->env($environment)->run(['sh', '.journal/journal']);
@@ -167,9 +176,13 @@ final class ClientFilesFileTest extends EngineTestCase
 
         File::copy(base_path('resources/host-scripts/journal-stub.sh'), "{$project}/.journal/journal");
         File::ensureDirectoryExists("{$home}/bin");
+
         $program = "#!/bin/sh\nprintf '%s\\n' \"\$@\" \"config=\$CLAUDE_CONFIG_DIR\" \"folder=\$PWD\" \"token=\$JOURNAL_TOKEN\" > \"\$HOME/program-ran\"\n";
 
-        foreach (['claude', 'codex'] as $command) {
+        foreach ([
+            'claude',
+            'codex',
+        ] as $command) {
             File::put("{$home}/bin/{$command}", $program);
 
             chmod("{$home}/bin/{$command}", 0755);
@@ -188,7 +201,16 @@ final class ClientFilesFileTest extends EngineTestCase
 
         Process::path(base_path())
             ->env($environment)
-            ->run(['sh', '-c', $installer, 'install-client', base_path(), self::SAMPLE_COMMIT, 'file:///nowhere', 'version-6'])
+            ->run([
+                'sh',
+                '-c',
+                $installer,
+                'install-client',
+                base_path(),
+                self::SAMPLE_COMMIT,
+                'file:///nowhere',
+                'version-6',
+            ])
             ->throw();
 
         $result = Process::path($project)->env($environment)->run(['sh', '.journal/journal', ...$arguments]);
