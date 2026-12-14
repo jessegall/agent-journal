@@ -88,6 +88,8 @@ use PhpOption\Option;
  * @property-read int|null $running_operations_count
  * @property-read Collection<int, ProjectStorage> $storages
  * @property-read int|null $storages_count
+ * @property-read Collection<int, ProjectTransfer> $transfers
+ * @property-read int|null $transfers_count
  * @property-read Collection<int, ProjectStorage> $volumeStorages
  * @property-read int|null $volume_storages_count
  * @property-read Collection<int, ProjectCheckout> $workingCheckouts
@@ -1184,6 +1186,16 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         return $this->hasMany(ProjectCheckout::class, 'project_id')
             ->where('actor_id', $actorId)
             ->where('status', '<>', ProjectCheckoutStatus::Ended);
+    }
+
+    /**
+     * Every transfer of files between the project's linked machine and the journal, the oldest first.
+     *
+     * @return HasMany<ProjectTransfer, $this>
+     */
+    public function transfers(): HasMany
+    {
+        return $this->hasMany(ProjectTransfer::class, 'project_id')->oldest();
     }
 
     /**

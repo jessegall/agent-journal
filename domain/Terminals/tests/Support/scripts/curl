@@ -1,0 +1,21 @@
+#!/bin/sh
+# Stands in for curl in a test of the project tools: records each argument in CALLS and answers a new transfer with its
+# id, keeping the list it was sent in LIST, and a read of the transfer with a preview of one change.
+set -eu
+
+main() {
+    record_arguments "$@"
+    case "$*" in
+        *projects/transfers/*) printf 'status=previewed\nsend\tchanged\t4\ttracked\tcontents\tREADME\n' ;;
+        *) cat > "$LIST"; printf 'transfer=01JTRANSFERAAAAAAAAAAAAAAA\n' ;;
+    esac
+}
+
+record_arguments() {
+    local argument
+    for argument do
+        printf '%s\n' "$argument" >> "$CALLS"
+    done
+}
+
+main "$@"

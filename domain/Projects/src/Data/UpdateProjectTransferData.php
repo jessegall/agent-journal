@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Data;
+
+use App\Engine\Data\JournalData;
+use Domain\Projects\Dtos\ListedFolder;
+use Domain\Projects\Enums\ProjectTransferStatus;
+use PhpOption\Option;
+use Spatie\LaravelData\Attributes\Validation\Filled;
+use Spatie\LaravelData\Optional;
+
+/**
+ * How far a transfer is, with the digest of the journal's file list, the commit both sides started from and the preview,
+ * once known.
+ */
+final class UpdateProjectTransferData extends JournalData
+{
+    public function __construct(
+        public readonly ProjectTransferStatus $status,
+        #[Filled]
+        public readonly string|Optional $serverListDigest = new Optional(),
+        #[Filled]
+        public readonly string|Optional $base = new Optional(),
+        public readonly TransferPreviewData|Optional $preview = new Optional(),
+    ) {}
+
+    /**
+     * A transfer whose journal files could not be listed.
+     */
+    public static function failed(): self
+    {
+        return self::from(['status' => ProjectTransferStatus::Failed]);
+    }
+
+    /**
+     * A transfer with its preview, the digest of the journal's list and the commit both sides started from when the
+     * journal holds it.
+     *
+     * @param  ListedFolder  $server
+     * @param  TransferPreviewData  $preview
+     * @param  Option<string>  $base
+     * @return self
+     */
+    public static function previewed(ListedFolder $server, TransferPreviewData $preview, Option $base): self
+    {
+        $values = [
+            'status' => ProjectTransferStatus::Previewed,
+            'serverListDigest' => $server->digest,
+            'preview' => $preview,
+        ];
+
+        foreach ($base as $commit) {
+            $values['base'] = $commit;
+        }
+
+        return self::from($values);
+    }
+}

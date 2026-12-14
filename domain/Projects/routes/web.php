@@ -5,8 +5,10 @@ declare(strict_types=1);
 use App\Http\Middleware\RecordSetupStep;
 use Domain\Projects\Http\Controllers\ConnectFolderSetupController;
 use Domain\Projects\Http\Controllers\CreateProjectLinkController;
+use Domain\Projects\Http\Controllers\CreateProjectTransferController;
 use Domain\Projects\Http\Controllers\ShowProjectLinkScriptController;
 use Domain\Projects\Http\Controllers\ShowProjectLinkStatusController;
+use Domain\Projects\Http\Controllers\ShowProjectTransferController;
 use Domain\Projects\Http\Controllers\StartLocalProjectSetupController;
 use Domain\Projects\Http\Controllers\SwitchProjectCheckoutController;
 use Domain\Projects\Http\Controllers\UpdateProjectLinkController;
@@ -53,3 +55,15 @@ Route::post('/projects/link', UpdateProjectLinkController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
     ->middleware('throttle:20,1')
     ->name('projects.link-folder');
+
+// A linked computer's script asks with its folder's key as its bearer value and no session.
+Route::post('/projects/transfers', CreateProjectTransferController::class)
+    ->withoutMiddleware(['auth', PreventRequestForgery::class])
+    ->middleware('throttle:20,1')
+    ->name('projects.transfers.store');
+
+Route::get('/projects/transfers/{transfer}', ShowProjectTransferController::class)
+    ->where('transfer', '[0-9A-Za-z]{26}')
+    ->withoutMiddleware(['auth'])
+    ->middleware('throttle:120,1')
+    ->name('projects.transfers.show');

@@ -34,6 +34,51 @@ final class TerminalBundleTest extends EngineTestCase
         }
     }
 
+    public function test_the_preview_tool_sends_the_folders_file_list_with_its_key_out_of_sight_and_prints_the_changes(): void
+    {
+        $root = sys_get_temp_dir().'/tools-'.Facades\File::name((string) tempnam(sys_get_temp_dir(), 'tools'));
+        $key = str_repeat('a', 64);
+
+        Facades\File::ensureDirectoryExists("{$root}/server");
+        Facades\File::ensureDirectoryExists("{$root}/project");
+        Facades\File::ensureDirectoryExists("{$root}/bundle/host");
+
+        Facades\File::put("{$root}/server/origin", "http://journal.test\n");
+        Facades\File::put("{$root}/server/key", "{$key}\n");
+        Facades\File::put("{$root}/project/README", "a\n");
+
+        Facades\File::copy(base_path('domain/Projects/resources/file-list/list.sh'), "{$root}/bundle/host/file-list.sh");
+
+        $environment = [
+            'PATH' => base_path('domain/Terminals/tests/Support/scripts').':'.getenv('PATH'),
+            'CALLS' => "{$root}/calls",
+            'LIST' => "{$root}/list",
+            'JOURNAL_SERVER_FOLDER' => "{$root}/server",
+            'JOURNAL_PROJECT_ROOT' => "{$root}/project",
+            'JOURNAL_BUNDLE' => "{$root}/bundle",
+        ];
+
+        $script = base_path('resources/terminal/project-tools.sh');
+        $result = Facades\Process::env($environment)->run(['sh', $script, 'preview', 'send'])->throw();
+        $calls = Facades\File::get("{$root}/calls");
+        $list = Facades\File::get("{$root}/list");
+
+        Facades\File::deleteDirectory($root);
+
+        $this->assertStringContainsString(implode("\t", [
+            'send',
+            'changed',
+            '4',
+            'tracked',
+            'contents',
+            'README',
+        ]), $result->output());
+        $this->assertStringContainsString('http://journal.test/projects/transfers/01JTRANSFERAAAAAAAAAAAAAAA', $calls);
+        $this->assertStringNotContainsString($key, $calls);
+        $this->assertStringContainsString(implode("\t", ['head', 'none']), $list);
+        $this->assertStringContainsString('README', $list);
+    }
+
     /**
      * The paths the scripts send requests to, with each shell variable in a path written as x.
      *

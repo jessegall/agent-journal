@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Http\Controllers;
+
+use Domain\Projects\Http\Requests\LinkedFolderRequest;
+use Domain\Projects\Models\ProjectTransfer;
+use Illuminate\Http\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+/**
+ * Where a transfer of the linked machine's project stands, with its preview once made, one entry a line; a transfer
+ * of another project is not found.
+ */
+final readonly class ShowProjectTransferController
+{
+    /**
+     * The transfer's status and preview.
+     */
+    public function __invoke(LinkedFolderRequest $request, string $transfer): Response
+    {
+        $project = $request->project();
+
+        if (! $project->hasTransfer($transfer)) {
+            throw new NotFoundHttpException();
+        }
+
+        $lines = self::linesOf($project->getTransfer($transfer));
+        $body = implode("\n", $lines)."\n";
+
+        return new Response($body, 200, ['Content-Type' => 'text/plain', 'Cache-Control' => 'no-store']);
+    }
+
+    /**
+     * The status, then each change of the preview with its direction, and each file neither side can send.
+     *
+     * @param  ProjectTransfer  $transfer
+     * @return list<string>
+     */
+    private static function linesOf(ProjectTransfer $transfer): array
+    {
+        $lines = [
+            'status='.$transfer->status->value,
+        ];
+
+        foreach ($transfer->preview as $preview) {
+            array_push($lines, ...$preview->printedLines());
+        }
+
+        return $lines;
+    }
+}

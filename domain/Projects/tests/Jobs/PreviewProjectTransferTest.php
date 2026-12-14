@@ -1,0 +1,129 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Tests\Jobs;
+
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Projects\Data\TransferChangeData;
+use Domain\Projects\Enums\ProjectTransferStatus;
+use Domain\Projects\Jobs\PreviewProjectTransfer;
+use Domain\Projects\Tests\Support\SeedsTransfers;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
+use Tests\Drivers\SeenDocker;
+
+#[Tests(PreviewProjectTransfer::class)]
+final class PreviewProjectTransferTest extends EngineTestCase
+{
+    use SeedsTransfers;
+
+    private const string LIST_SCRIPT = 'domain/Projects/resources/file-list/list.sh';
+
+    private const string FOLDERS_SCRIPT = 'domain/Projects/tests/Support/scripts/transfer-folders.sh';
+
+    public function test_the_preview_lists_what_each_side_changed_since_the_commit_both_started_from(): void
+    {
+        $root = sys_get_temp_dir().'/transfer-'.Str::random(8);
+
+        Process::run(['sh', base_path(self::FOLDERS_SCRIPT), $root])->throw();
+
+        $machineList = $this->listOf("{$root}/machine", '');
+        $head = Process::path("{$root}/machine")->run(['git', 'rev-parse', 'HEAD'])->throw()->output();
+        $serverList = $this->listOf("{$root}/server", trim($head));
+
+        $this->actor();
+
+        $project = $this->readyProject();
+        $transfer = $this->transferOf($project, $machineList);
+        $docker = $this->app->make(DockerService::class);
+
+        $this->assertInstanceOf(SeenDocker::class, $docker);
+
+        $docker->output = $serverList;
+
+        $this->app->call([new PreviewProjectTransfer($project->id, $transfer->id), 'handle']);
+
+        File::deleteDirectory($root);
+
+        $stored = $project->fresh()->getTransfer($transfer->id);
+        $preview = $stored->preview->get();
+        $sending = array_map(self::describe(...), $preview->sending);
+        $getting = array_map(self::describe(...), $preview->getting);
+
+        $this->assertSame(ProjectTransferStatus::Previewed, $stored->status);
+        $this->assertSame(trim($head), $stored->base->get());
+
+        $this->assertSame([
+            [
+                'README',
+                'changed',
+                'contents',
+            ],
+            [
+                'run.sh',
+                'changed',
+                'mode',
+            ],
+            [
+                'shared.txt',
+                'changed_on_both_sides',
+                'contents',
+            ],
+        ], $sending);
+
+        $this->assertSame([['shared.txt', 'changed_on_both_sides', 'contents']], $getting);
+
+        $this->assertSame(['pipe'], $preview->unsupported);
+    }
+
+    public function test_a_listing_that_does_not_end_fails_the_transfer(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $transfer = $this->transferOf($project, "head\tnone");
+        $docker = $this->app->make(DockerService::class);
+
+        $this->assertInstanceOf(SeenDocker::class, $docker);
+
+        $docker->exitCode = 137;
+
+        $this->app->call([new PreviewProjectTransfer($project->id, $transfer->id), 'handle']);
+
+        $this->assertSame(ProjectTransferStatus::Failed, $project->fresh()->getTransfer($transfer->id)->status);
+    }
+
+    /**
+     * What the list script prints for the folder, with the files of the base commit when one is given.
+     */
+    private function listOf(string $folder, string $base): string
+    {
+        $environment = [
+            'FOLDER' => $folder,
+            'BASE' => $base,
+        ];
+
+        return Process::env($environment)->run(['sh', base_path(self::LIST_SCRIPT)])->throw()->output();
+    }
+
+    /**
+     * A change as its path, type and whether only its mode differs.
+     *
+     * @param  TransferChangeData  $change
+     * @return list<string>
+     */
+    private static function describe(TransferChangeData $change): array
+    {
+        $mode = $change->isModeOnly ? 'mode' : 'contents';
+
+        return [
+            $change->path,
+            $change->type->value,
+            $mode,
+        ];
+    }
+}

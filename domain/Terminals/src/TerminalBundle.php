@@ -26,6 +26,7 @@ final readonly class TerminalBundle
         'journal-hook.sh' => 'app/Drivers/resources/journal-hook.sh',
         'bin/journal-segment' => 'app/Drivers/resources/journal-segment.sh',
         'host/project-push.sh' => 'resources/host-scripts/project-push.sh',
+        'host/file-list.sh' => 'domain/Projects/resources/file-list/list.sh',
     ];
 
     private const string PROGRAMS_NAME = 'drivers.json';

@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Commands\UpdateProjectTransfer;
+
+use App\Engine\Bus\Attributes\Target;
+use Domain\Projects\Commands\ProjectCommand;
+use Domain\Projects\Data\UpdateProjectTransferData;
+use Domain\Projects\Models\Project;
+
+/**
+ * Keeps how far a transfer of files is and what its preview found.
+ */
+final readonly class UpdateProjectTransferCommand extends ProjectCommand
+{
+    public function __construct(
+        #[Target(Project::class)]
+        public string $projectId,
+        public string $transferId,
+        public UpdateProjectTransferData $data,
+    ) {}
+}

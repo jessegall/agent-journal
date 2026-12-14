@@ -22,6 +22,7 @@ trait ProjectRelationApi
     use ProjectCheckoutsApi;
     use ProjectWorkingCheckoutsApi;
     use ProjectActiveCheckoutsOfApi;
+    use ProjectTransfersApi;
     use ProjectBackupsApi;
     use ProjectBackupsOfOperationApi;
     use ProjectLastBackupApi;
