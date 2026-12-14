@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Domain\Terminals\Http\Controllers\ShowStartMenuController;
 use Domain\Terminals\Http\Controllers\ShowTerminalBundleController;
 use Domain\Terminals\Http\Controllers\ShowTerminalBundleDigestController;
 use Domain\Terminals\Http\Controllers\StartTerminalSessionController;
@@ -17,4 +18,6 @@ Route::withoutMiddleware(['auth', PreventRequestForgery::class])->middleware('th
         ->name('terminals.bundle');
 
     Route::post('/terminal/sessions', StartTerminalSessionController::class)->name('terminals.sessions');
+
+    Route::get('/terminal/menus/start', ShowStartMenuController::class)->name('terminals.menus.start');
 });

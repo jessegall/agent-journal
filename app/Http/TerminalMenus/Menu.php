@@ -1,0 +1,185 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\TerminalMenus;
+
+use App\Http\Data\CreationFieldData;
+use App\Http\Data\ListPageItemData;
+use App\Http\Data\PageNoticeData;
+use App\Http\TerminalMenus\Data\MenuKeyData;
+use App\Http\TerminalMenus\Enums\MenuRole;
+use App\Http\TerminalMenus\Exceptions\MenuSectionRefused;
+use App\Http\TerminalMenus\Sections\MenuButtonData;
+use App\Http\TerminalMenus\Sections\MenuFieldData;
+use App\Http\TerminalMenus\Sections\MenuHeaderData;
+use App\Http\TerminalMenus\Sections\MenuKeysData;
+use App\Http\TerminalMenus\Sections\MenuListData;
+use App\Http\TerminalMenus\Sections\MenuNoticeData;
+use App\Http\TerminalMenus\Sections\MenuProgressData;
+use App\Http\TerminalMenus\Sections\MenuTabsData;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * Makes the sections a terminal screen is written from, so a screen names its sections and never draws.
+ */
+final class Menu
+{
+    /**
+     * The items of one page of a paged list, on every screen.
+     */
+    public const int PAGE_SIZE = 20;
+
+    /**
+     * The title of the screen and the line under it.
+     */
+    public static function header(string $title, string $line = ''): MenuHeaderData
+    {
+        return MenuHeaderData::of($title, Option::fromValue($line, ''));
+    }
+
+    /**
+     * A list of the items, all shown.
+     *
+     * @param  string  $key
+     * @param  list<ListPageItemData>  $items
+     * @return MenuListData
+     */
+    public static function list(string $key, array $items): MenuListData
+    {
+        return MenuListData::of($key, $items, 0);
+    }
+
+    /**
+     * A list of the items shown one page at a time.
+     *
+     * @param  string  $key
+     * @param  list<ListPageItemData>  $items
+     * @return MenuListData
+     */
+    public static function pagedList(string $key, array $items): MenuListData
+    {
+        return MenuListData::of($key, $items, self::PAGE_SIZE);
+    }
+
+    /**
+     * A choice of one of the field's options.
+     */
+    public static function choice(CreationFieldData $field): MenuFieldData
+    {
+        return self::field($field);
+    }
+
+    /**
+     * A choice of more of the field's options.
+     */
+    public static function choices(CreationFieldData $field): MenuFieldData
+    {
+        return self::field($field);
+    }
+
+    /**
+     * A field; a type a terminal cannot show, such as several lines, is refused.
+     */
+    public static function field(CreationFieldData $field): MenuFieldData
+    {
+        if (! $field->type->isShownInTerminal()) {
+            throw MenuSectionRefused::fieldType($field->name, $field->type);
+        }
+
+        return MenuFieldData::of($field, None::create());
+    }
+
+    /**
+     * A field with the error its last value got.
+     */
+    public static function fieldWithError(CreationFieldData $field, string $error): MenuFieldData
+    {
+        return MenuFieldData::of(self::field($field)->field, new Some($error));
+    }
+
+    /**
+     * Tabs, with the one of the key open.
+     *
+     * @param  string  $key
+     * @param  list<ListPageItemData>  $tabItems
+     * @param  string  $openKey
+     * @return MenuTabsData
+     */
+    public static function tabs(string $key, array $tabItems, string $openKey): MenuTabsData
+    {
+        return MenuTabsData::of($key, $tabItems, $openKey);
+    }
+
+    /**
+     * A spinner with the time so far, for work whose end is not known.
+     */
+    public static function spinner(string $key, string $label): MenuProgressData
+    {
+        return MenuProgressData::of($key, $label, 0, None::create());
+    }
+
+    /**
+     * A bar of the work done of its total.
+     */
+    public static function progress(string $key, string $label, int $done, int $total): MenuProgressData
+    {
+        return MenuProgressData::of($key, $label, $done, new Some($total));
+    }
+
+    /**
+     * A notice in the colour of what it means.
+     */
+    public static function notice(PageNoticeData $notice, MenuRole $role): MenuNoticeData
+    {
+        return MenuNoticeData::of($notice, $role);
+    }
+
+    /**
+     * Each notice, in the colour of a notice that informs.
+     *
+     * @param  list<PageNoticeData>  $notices
+     * @return list<MenuNoticeData>
+     */
+    public static function notices(array $notices): array
+    {
+        return array_map(self::informingNotice(...), $notices);
+    }
+
+    /**
+     * A button.
+     */
+    public static function button(string $key, string $label): MenuButtonData
+    {
+        return MenuButtonData::of($key, $label, None::create());
+    }
+
+    /**
+     * A dangerous button that asks the question first.
+     */
+    public static function dangerousButton(string $key, string $label, string $confirm): MenuButtonData
+    {
+        return MenuButtonData::of($key, $label, new Some($confirm));
+    }
+
+    /**
+     * The keys of the screen and what each does.
+     *
+     * @param  list<MenuKeyData>  $keys
+     * @return MenuKeysData
+     */
+    public static function keys(array $keys): MenuKeysData
+    {
+        return MenuKeysData::of($keys);
+    }
+
+    /**
+     * A notice in the colour of one that informs.
+     */
+    private static function informingNotice(PageNoticeData $notice): MenuNoticeData
+    {
+        return MenuNoticeData::of($notice, MenuRole::Accent);
+    }
+}

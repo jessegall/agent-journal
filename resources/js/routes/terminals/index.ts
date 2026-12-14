@@ -1,4 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import menus from './menus'
 /**
 * @see \Domain\Terminals\Http\Controllers\ShowTerminalBundleDigestController::__invoke
 * @route '/terminal/bundle'
@@ -132,6 +133,7 @@ const terminals = {
     bundleDigest: Object.assign(bundleDigest, bundleDigest),
     bundle: Object.assign(bundle, bundle),
     sessions: Object.assign(sessions, sessions),
+    menus: Object.assign(menus, menus),
 }
 
 export default terminals
