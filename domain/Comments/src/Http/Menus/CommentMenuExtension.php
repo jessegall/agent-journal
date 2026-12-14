@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\Http\Menus;
 
 use App\Engine\Records\RecordReference;
-use App\Http\Menus\Contracts\MenuAddition;
+use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
@@ -16,7 +16,7 @@ use Override;
 /**
  * Adds Comment to the menu of every record that takes comments.
  */
-final readonly class CommentMenuAddition implements MenuAddition
+final readonly class CommentMenuExtension implements MenuExtension
 {
     /**
      * {@inheritDoc}
@@ -33,7 +33,8 @@ final readonly class CommentMenuAddition implements MenuAddition
     #[Override]
     public function addTo(MenuData $menu, MenuRequest $request): MenuData
     {
-        $takesComments = RecordReference::findInText($request->subject)->filter(CommentableRecord::allows(...))->isDefined();
+        $subject = RecordReference::findInText($request->subject);
+        $takesComments = $subject->filter(CommentableRecord::allows(...))->isDefined();
 
         if (! $takesComments) {
             return $menu;

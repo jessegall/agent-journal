@@ -10,14 +10,14 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
-use App\Http\Menus\Contracts\MenuAdditionProvider;
-use App\Http\Pages\Contracts\ReaderAdditionProvider;
+use App\Http\Menus\Contracts\MenuExtensionProvider;
+use App\Http\Pages\Contracts\ReaderExtensionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
-use Domain\Comments\Http\CommentsReaderAddition;
-use Domain\Comments\Http\Menus\CommentMenuAddition;
+use Domain\Comments\Http\CommentsReaderExtension;
+use Domain\Comments\Http\Menus\CommentMenuExtension;
 use Domain\Comments\Http\Pages\CommentShowPage;
 use Domain\Comments\Http\Pages\CommentsIndexPage;
 use Domain\Comments\Mcp\Tools\CreateCommentTool;
@@ -29,7 +29,7 @@ use Override;
 /**
  * The Comments domain: a remark written on a record of any domain, such as a task or a document.
  */
-final readonly class CommentsDomain implements Domain, MenuAdditionProvider, ReaderAdditionProvider, ScreenProvider
+final readonly class CommentsDomain implements Domain, MenuExtensionProvider, ReaderExtensionProvider, ScreenProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -123,18 +123,18 @@ final readonly class CommentsDomain implements Domain, MenuAdditionProvider, Rea
     }
 
     #[Override]
-    public function readerAdditions(): array
+    public function readerExtensions(): array
     {
         return [
-            CommentsReaderAddition::class,
+            CommentsReaderExtension::class,
         ];
     }
 
     #[Override]
-    public function menuAdditions(): array
+    public function menuExtensions(): array
     {
         return [
-            CommentMenuAddition::class,
+            CommentMenuExtension::class,
         ];
     }
 }

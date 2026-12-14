@@ -419,14 +419,14 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $docker->output = "changed src/A.php\nchanged README.md\n";
 
-        $note = __('projects.agents_reader_addition.note', [
+        $note = __('projects.agents_reader_extension.note', [
             'folder' => __('projects.checkout_card.mode.project_folder'),
             'branch' => 'main',
-            'state' => __('projects.agents_reader_addition.writing'),
+            'state' => __('projects.agents_reader_extension.writing'),
         ]);
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.sections', fn (Collection $sections): bool => $sections->contains(static fn (array $section): bool => $section['title'] === __('projects.agents_reader_addition.section')
+            ->where('reader.sections', fn (Collection $sections): bool => $sections->contains(static fn (array $section): bool => $section['title'] === __('projects.agents_reader_extension.section')
                 && $section['lines'][0]['text'] === 'Ada'
                 && $section['lines'][0]['note'] === $note
                 && $section['lines'][0]['action']['dialog'] === "projects.changes.{$stored->id}"))

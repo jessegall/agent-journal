@@ -13,8 +13,8 @@ use App\Engine\Drivers\Contracts\AgentRunnerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use App\Engine\Sessions\Events\DriverRunEnded;
-use App\Http\Menus\Contracts\MenuAdditionProvider;
-use App\Http\Pages\Contracts\ReaderAdditionProvider;
+use App\Http\Menus\Contracts\MenuExtensionProvider;
+use App\Http\Pages\Contracts\ReaderExtensionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use App\Http\TerminalMenus\Contracts\PregeneratedFileProvider;
 use Domain\Core\Actors\ActorsDomain;
@@ -31,8 +31,8 @@ use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalCha
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 use Domain\Terminals\Events\TerminalChatCreated;
 use Domain\Terminals\Files\ClientFilesFile;
-use Domain\Terminals\Http\Additions\ContinuationReaderAddition;
-use Domain\Terminals\Http\Additions\TerminalAgentMenuAddition;
+use Domain\Terminals\Http\Extensions\ContinuationReaderExtension;
+use Domain\Terminals\Http\Extensions\TerminalAgentMenuExtension;
 use Domain\Terminals\Jobs\EndQuietTerminalRun;
 use Domain\Terminals\Listeners\DisconnectChatOfEndedRun;
 use Domain\Terminals\Listeners\TerminalProfileAssigner;
@@ -46,7 +46,7 @@ use Override;
  * The Terminals domain: Claude or Codex started on the user's own machine, in a linked folder, as an agent of the
  * journal.
  */
-final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, MenuAdditionProvider, PregeneratedFileProvider, ReaderAdditionProvider, ScheduledJobProvider, ScreenProvider
+final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, MenuExtensionProvider, PregeneratedFileProvider, ReaderExtensionProvider, ScheduledJobProvider, ScreenProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -172,18 +172,18 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, Men
     }
 
     #[Override]
-    public function menuAdditions(): array
+    public function menuExtensions(): array
     {
         return [
-            TerminalAgentMenuAddition::class,
+            TerminalAgentMenuExtension::class,
         ];
     }
 
     #[Override]
-    public function readerAdditions(): array
+    public function readerExtensions(): array
     {
         return [
-            ContinuationReaderAddition::class,
+            ContinuationReaderExtension::class,
         ];
     }
 

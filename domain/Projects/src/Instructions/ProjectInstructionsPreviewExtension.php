@@ -11,7 +11,7 @@ use App\Http\Data\CreationFormData;
 use App\Http\Data\InstructionPreviewData;
 use App\Http\Data\InstructionPreviewPieceData;
 use App\Http\Data\PageActionData;
-use App\Http\Pages\Contracts\InstructionPreviewAddition;
+use App\Http\Pages\Contracts\InstructionPreviewExtension;
 use Domain\Projects\Commands\WriteProjectInstructions\WriteProjectInstructionsCommand;
 use Domain\Projects\Models\ProjectCheckout;
 use Override;
@@ -20,7 +20,7 @@ use Override;
  * Edit on each of the project's own instruction files in an agent's preview: a form with the real file's text that
  * writes it back in the agent's folder, refused when the file changed in between.
  */
-final readonly class ProjectInstructionsPreviewAddition implements InstructionPreviewAddition
+final readonly class ProjectInstructionsPreviewExtension implements InstructionPreviewExtension
 {
     private const string DIALOG = 'projects.instructions.';
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\MenuAdditions;
+namespace Tests\Fixtures\MenuExtensions;
 
 use App\Engine\Domains\Contracts\DomainApi;
 

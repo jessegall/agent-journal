@@ -12,8 +12,8 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\ScheduledJob;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
-use App\Http\Menus\Contracts\MenuAdditionProvider;
-use App\Http\Pages\Contracts\ReaderAdditionProvider;
+use App\Http\Menus\Contracts\MenuExtensionProvider;
+use App\Http\Pages\Contracts\ReaderExtensionProvider;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
@@ -24,7 +24,7 @@ use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
-use Domain\Integrations\Http\Menus\RecloneMenuAddition;
+use Domain\Integrations\Http\Menus\RecloneMenuExtension;
 use Domain\Integrations\Http\Pages\IntegrationShowPage;
 use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
 use Domain\Integrations\Http\Pages\Setups\GithubCommandSetupPage;
@@ -33,7 +33,7 @@ use Domain\Integrations\Http\Pages\Setups\GithubRepositoriesSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubRepositoryPreviewSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubTokenSetupPage;
-use Domain\Integrations\Http\RepositoryImportReaderAddition;
+use Domain\Integrations\Http\RepositoryImportReaderExtension;
 use Domain\Integrations\Http\Setups\GithubSetupOption;
 use Domain\Integrations\Jobs\ResumeCloneWork;
 use Domain\Integrations\Mcp\Tools\CreateIntegrationAccountTool;
@@ -47,7 +47,7 @@ use Override;
  * The Integrations domain: an actor's accounts with outside services, GitHub first, and the repositories cloned into
  * projects through them.
  */
-final readonly class IntegrationsDomain implements Domain, MenuAdditionProvider, ReaderAdditionProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider
+final readonly class IntegrationsDomain implements Domain, MenuExtensionProvider, ReaderExtensionProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -166,10 +166,10 @@ final readonly class IntegrationsDomain implements Domain, MenuAdditionProvider,
     }
 
     #[Override]
-    public function readerAdditions(): array
+    public function readerExtensions(): array
     {
         return [
-            RepositoryImportReaderAddition::class,
+            RepositoryImportReaderExtension::class,
         ];
     }
 
@@ -182,10 +182,10 @@ final readonly class IntegrationsDomain implements Domain, MenuAdditionProvider,
     }
 
     #[Override]
-    public function menuAdditions(): array
+    public function menuExtensions(): array
     {
         return [
-            RecloneMenuAddition::class,
+            RecloneMenuExtension::class,
         ];
     }
 }

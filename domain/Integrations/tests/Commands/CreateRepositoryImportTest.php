@@ -48,7 +48,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
         $this->assertFalse($project->hasLink());
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.fields', fn (Collection $fields): bool => $fields->contains('label', __('integrations.reader_addition.cloning'))));
+            ->where('reader.fields', fn (Collection $fields): bool => $fields->contains('label', __('integrations.reader_extension.cloning'))));
 
         $this->assertRaised(RepositoryImportCreated::class, fn (RepositoryImportCreated $event) => $event->importId === $import->id);
         Bus::assertDispatched(CloneRepository::class, fn (CloneRepository $job) => $job->importId === $import->id);

@@ -7,12 +7,12 @@ namespace App\Http\Menus\Contracts;
 /**
  * A domain that adds to the menus of other owners.
  */
-interface MenuAdditionProvider
+interface MenuExtensionProvider
 {
     /**
      * The classes of what the domain adds to menus.
      *
-     * @return list<class-string<MenuAddition>>
+     * @return list<class-string<MenuExtension>>
      */
-    public function menuAdditions(): array;
+    public function menuExtensions(): array;
 }

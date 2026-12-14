@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\MenuAdditions;
+namespace Tests\Fixtures\MenuExtensions;
 
-use App\Http\Menus\Contracts\MenuAddition;
+use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
@@ -13,7 +13,7 @@ use Override;
 /**
  * Adds an empty group to the menu of a chat message, a menu of another key than a record's.
  */
-final readonly class PinMessageMenuAddition implements MenuAddition
+final readonly class PinMessageMenuExtension implements MenuExtension
 {
     #[Override]
     public static function menuKey(): string

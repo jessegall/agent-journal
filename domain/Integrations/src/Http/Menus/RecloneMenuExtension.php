@@ -7,7 +7,7 @@ namespace Domain\Integrations\Http\Menus;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Data\PageActionData;
-use App\Http\Menus\Contracts\MenuAddition;
+use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
@@ -21,7 +21,7 @@ use PhpOption\Option;
 /**
  * Adds Clone again to the menu of a project whose clone failed, cloning the repository's newest commit.
  */
-final readonly class RecloneMenuAddition implements MenuAddition
+final readonly class RecloneMenuExtension implements MenuExtension
 {
     public function __construct(private RecordTypeRegistry $recordTypes) {}
 

@@ -7,7 +7,7 @@ namespace Domain\Integrations\Http;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Data\RecordReaderData;
-use App\Http\Pages\Contracts\ReaderAddition;
+use App\Http\Pages\Contracts\ReaderExtension;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Projects\Models\Project;
 use Override;
@@ -16,7 +16,7 @@ use Override;
  * Says on a project's page that its repository is still being cloned, with the branch and commit it clones, or why the
  * clone failed.
  */
-final readonly class RepositoryImportReaderAddition implements ReaderAddition
+final readonly class RepositoryImportReaderExtension implements ReaderExtension
 {
     private const int SHORT_COMMIT_LENGTH = 7;
 
@@ -34,15 +34,17 @@ final readonly class RepositoryImportReaderAddition implements ReaderAddition
             return $reader;
         }
 
+        $extended = $reader;
+
         foreach (RepositoryImport::query()->cloningInto($record->id)->option() as $import) {
-            $reader = $reader->withField(__('integrations.reader_addition.cloning'), self::cloningOf($import));
+            $extended = $extended->withField(__('integrations.reader_extension.cloning'), self::cloningOf($import));
         }
 
         foreach (RepositoryImport::query()->failedInto($record->id)->option() as $import) {
-            $reader = $reader->withField(__('integrations.reader_addition.clone_failed'), $import->note);
+            $extended = $extended->withField(__('integrations.reader_extension.clone_failed'), $import->note);
         }
 
-        return $reader;
+        return $extended;
     }
 
     /**
@@ -52,7 +54,7 @@ final readonly class RepositoryImportReaderAddition implements ReaderAddition
     {
         $commit = substr($import->commit, 0, self::SHORT_COMMIT_LENGTH);
 
-        return __('integrations.reader_addition.cloning_value', [
+        return __('integrations.reader_extension.cloning_value', [
             'repository' => $import->repository,
             'branch' => $import->branch,
             'commit' => $commit,

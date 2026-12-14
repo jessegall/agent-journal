@@ -7,12 +7,12 @@ namespace App\Http\Pages\Contracts;
 /**
  * A domain that adds a part to the preview of an agent's instructions, beside its own registrations.
  */
-interface InstructionPreviewAdditionProvider
+interface InstructionPreviewExtensionProvider
 {
     /**
      * The parts the domain adds to every preview, in order.
      *
-     * @return list<class-string<InstructionPreviewAddition>>
+     * @return list<class-string<InstructionPreviewExtension>>
      */
-    public function instructionPreviewAdditions(): array;
+    public function instructionPreviewExtensions(): array;
 }

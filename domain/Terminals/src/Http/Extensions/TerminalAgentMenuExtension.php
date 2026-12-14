@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Domain\Terminals\Http\Additions;
+namespace Domain\Terminals\Http\Extensions;
 
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Data\PageActionData;
-use App\Http\Menus\Contracts\MenuAddition;
+use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
@@ -23,7 +23,7 @@ use PhpOption\Option;
 /**
  * Adds Run without terminal to the menu of an agent that runs in a terminal, greyed out while that terminal is open.
  */
-final readonly class TerminalAgentMenuAddition implements MenuAddition
+final readonly class TerminalAgentMenuExtension implements MenuExtension
 {
     private const string GROUP = 'terminals.run';
 

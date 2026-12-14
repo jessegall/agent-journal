@@ -92,6 +92,6 @@ final readonly class FileReaderDataResolver implements PageResolver
     {
         $request = MenuRequest::of(FileMenu::KEY, $upload->id, $this->current->actor());
 
-        return $this->menus->withAdditions(FileMenu::menuOf($upload), $request);
+        return $this->menus->withExtensions(FileMenu::menuOf($upload), $request);
     }
 }

@@ -10,7 +10,7 @@ use App\Http\Data\RecordReaderData;
 /**
  * What one domain adds to the reader of any record, such as the comments on it.
  */
-interface ReaderAddition
+interface ReaderExtension
 {
     /**
      * The record's reader with this domain's part added.

@@ -227,8 +227,8 @@ code. Read it before writing or changing a domain.
 ## What a domain adds to others
 
 - Everything a domain adds to a page, a menu, a chat or a script follows one pattern: a class says one thing, and the
-  domain class only names it. The interface of the class is the thing (`ReaderAddition`, `RecordCard`,
-  `ScriptTrigger`), the interface of the domain is that name with `Provider` (`ReaderAdditionProvider::readerAdditions()`),
+  domain class only names it. The interface of the class is the thing (`ReaderExtension`, `RecordCard`,
+  `ScriptTrigger`), the interface of the domain is that name with `Provider` (`ReaderExtensionProvider::readerExtensions()`),
   and `DomainRegistry::providing()` finds the domains. Never a verb phrase (`PublishesFiles`), and never a domain class
   that reads records itself.
 - A domain never listens to its own events: what follows inside a domain is done or sent by the handler of the command, or by a state (`DomainEventListenerValidator`). `listeners()` is for the events of others alone. What follows in an optional domain, such as docking a new record in the chat, is a job marked `#[RequiresOptionalDomain(...)]` that the handler yields: it calls that domain's API after the commit, and is left out while that domain is off.

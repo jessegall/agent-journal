@@ -8,7 +8,7 @@ use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Data\PageActionData;
-use App\Http\Menus\Contracts\MenuAddition;
+use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
@@ -21,7 +21,7 @@ use PhpOption\Option;
 /**
  * Adds the other folder choice to the menu of an agent's folder that could not be prepared.
  */
-final readonly class ProjectCheckoutMenuAddition implements MenuAddition
+final readonly class ProjectCheckoutMenuExtension implements MenuExtension
 {
     public function __construct(private RecordTypeRegistry $recordTypes) {}
 

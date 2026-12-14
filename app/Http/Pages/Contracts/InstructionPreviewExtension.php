@@ -10,7 +10,7 @@ use App\Http\Data\InstructionPreviewData;
 /**
  * What one domain adds to the preview of an agent's instructions, such as a way to edit a file of its project.
  */
-interface InstructionPreviewAddition
+interface InstructionPreviewExtension
 {
     /**
      * The agent's preview with this domain's part added.

@@ -20,9 +20,9 @@ decides which command an item runs.
 
 ## A domain adds to another owner's menu
 
-- Write a class that implements `App\Http\Menus\Contracts\MenuAddition`: `menuKey()` names the menu, such as `record`
+- Write a class that implements `App\Http\Menus\Contracts\MenuExtension`: `menuKey()` names the menu, such as `record`
   for every record's menu, and `addTo(MenuData, MenuRequest)` gives the menu with its items. Name it in the domain
-  class's `menuAdditions()` (`MenuAdditionProvider`). It is the one way, for a record's menu too.
+  class's `menuExtensions()` (`MenuExtensionProvider`). It is the one way, for a record's menu too.
 - Add with `MenuData::withGroup` or `withForm`: they put the new group before the delete, so Delete stays last.
 - The registry adds them once to a menu read when it opens, and the reader's menu gets them the same way. A domain that
   is off adds nothing.

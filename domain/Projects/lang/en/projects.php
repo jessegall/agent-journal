@@ -3,13 +3,13 @@
 declare(strict_types=1);
 
 return [
-    // ----------[ Agents Reader Addition ]----------
+    // ----------[ Agents Reader Extension ]----------
 
-    'agents_reader_addition.not_writing' => 'Not editing',
-    'agents_reader_addition.note' => ':folder :branch · :state',
-    'agents_reader_addition.section' => 'Agents working here',
-    'agents_reader_addition.unknown_agent' => 'An agent',
-    'agents_reader_addition.writing' => 'Editing files',
+    'agents_reader_extension.not_writing' => 'Not editing',
+    'agents_reader_extension.note' => ':folder :branch · :state',
+    'agents_reader_extension.section' => 'Agents working here',
+    'agents_reader_extension.unknown_agent' => 'An agent',
+    'agents_reader_extension.writing' => 'Editing files',
 
     // ----------[ Frontend ]----------
 

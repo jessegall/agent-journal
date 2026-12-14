@@ -13,8 +13,8 @@ use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\DocumentsApi;
-use Tests\Fixtures\MenuAdditions\PinRecordMenuAddition;
-use Tests\Fixtures\MenuAdditions\PinsDomain;
+use Tests\Fixtures\MenuExtensions\PinRecordMenuExtension;
+use Tests\Fixtures\MenuExtensions\PinsDomain;
 
 #[EngineTest(ContextMenuRegistry::class)]
 final class ContextMenuRegistryTest extends EngineTestCase
@@ -34,13 +34,13 @@ final class ContextMenuRegistryTest extends EngineTestCase
 
         $keys = array_column($this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'], 'key');
 
-        $this->assertSame(PinRecordMenuAddition::GROUP, $keys[count($keys) - 2]);
+        $this->assertSame(PinRecordMenuExtension::GROUP, $keys[count($keys) - 2]);
         $this->assertSame(MenuGroupData::DELETE, array_last($keys));
         $this->assertNotContains('message-pins', $keys);
 
         $readerKeys = array_column($this->get("/documents/{$document->id}")->inertiaProps('reader.menu.groups'), 'key');
 
-        $this->assertSame([PinRecordMenuAddition::GROUP], array_values(array_intersect($readerKeys, [PinRecordMenuAddition::GROUP])));
+        $this->assertSame([PinRecordMenuExtension::GROUP], array_values(array_intersect($readerKeys, [PinRecordMenuExtension::GROUP])));
         $this->assertSame(MenuGroupData::DELETE, array_last($readerKeys));
     }
 
@@ -57,7 +57,7 @@ final class ContextMenuRegistryTest extends EngineTestCase
 
         $keys = array_column($this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'], 'key');
 
-        $this->assertNotContains(PinRecordMenuAddition::GROUP, $keys);
+        $this->assertNotContains(PinRecordMenuExtension::GROUP, $keys);
     }
 
     /**

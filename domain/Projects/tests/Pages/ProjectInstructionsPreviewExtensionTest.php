@@ -15,14 +15,14 @@ use Domain\Projects\Commands\ConfirmProjectCheckout\ConfirmProjectCheckoutComman
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\ConfirmProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
-use Domain\Projects\Instructions\ProjectInstructionsPreviewAddition;
+use Domain\Projects\Instructions\ProjectInstructionsPreviewExtension;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(ProjectInstructionsPreviewAddition::class)]
-final class ProjectInstructionsPreviewAdditionTest extends EngineTestCase
+#[Tests(ProjectInstructionsPreviewExtension::class)]
+final class ProjectInstructionsPreviewExtensionTest extends EngineTestCase
 {
     use SeedsStorage;
 

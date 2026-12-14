@@ -10,7 +10,7 @@ use App\Http\Menus\MenuRequest;
 /**
  * What a domain adds to the menu of another owner, a record's menu included.
  */
-interface MenuAddition
+interface MenuExtension
 {
     /**
      * The key of the menu it adds to, such as record.

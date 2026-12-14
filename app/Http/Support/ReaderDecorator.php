@@ -12,8 +12,8 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
-use App\Http\Pages\Contracts\ReaderAddition;
-use App\Http\Pages\Contracts\ReaderAdditionProvider;
+use App\Http\Pages\Contracts\ReaderExtension;
+use App\Http\Pages\Contracts\ReaderExtensionProvider;
 use Illuminate\Contracts\Container\Container;
 
 /**
@@ -38,11 +38,11 @@ final readonly class ReaderDecorator
 
         $request = MenuRequest::of(RecordMenu::KEY, $reference->toText(), $this->current->actor());
 
-        $menu = $this->menus->withAdditions(RecordMenu::ofRecord($record), $request);
+        $menu = $this->menus->withExtensions(RecordMenu::ofRecord($record), $request);
         $added = $reader->withContextMenu($mark, $menu)->withTextBlocksOf($reference->toText());
 
-        foreach ($this->additions() as $addition) {
-            $added = $addition->addTo($added, $reference);
+        foreach ($this->extensions() as $extension) {
+            $added = $extension->addTo($added, $reference);
         }
 
         return $added;
@@ -51,19 +51,19 @@ final readonly class ReaderDecorator
     /**
      * Every part the enabled domains add to readers.
      *
-     * @return list<ReaderAddition>
+     * @return list<ReaderExtension>
      */
-    private function additions(): array
+    private function extensions(): array
     {
-        $additions = [];
+        $extensions = [];
 
-        foreach ($this->domains->providing(ReaderAdditionProvider::class) as $domain) {
-            $classes = $domain->readerAdditions();
+        foreach ($this->domains->providing(ReaderExtensionProvider::class) as $domain) {
+            $classes = $domain->readerExtensions();
             $made = array_map($this->container->make(...), $classes);
 
-            array_push($additions, ...$made);
+            array_push($extensions, ...$made);
         }
 
-        return $additions;
+        return $extensions;
     }
 }

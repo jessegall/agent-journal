@@ -15,12 +15,12 @@ use Domain\Comments\CommentsApi;
 use Domain\Comments\CommentsDomain;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Http\CommentForm;
-use Domain\Comments\Http\Menus\CommentMenuAddition;
+use Domain\Comments\Http\Menus\CommentMenuExtension;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\DocumentsApi;
 
-#[Tests(CommentMenuAddition::class)]
-final class CommentMenuAdditionTest extends EngineTestCase
+#[Tests(CommentMenuExtension::class)]
+final class CommentMenuExtensionTest extends EngineTestCase
 {
     public function test_a_record_offers_comment_once_before_delete_in_its_menu_and_its_reader(): void
     {

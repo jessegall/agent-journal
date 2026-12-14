@@ -41,9 +41,9 @@ return [
 
     'navigation.label' => 'Comments',
 
-    // ----------[ Reader Addition ]----------
+    // ----------[ Reader Extension ]----------
 
-    'reader_addition.section' => 'Comments',
+    'reader_extension.section' => 'Comments',
 
     // ----------[ Reader Record ]----------
 

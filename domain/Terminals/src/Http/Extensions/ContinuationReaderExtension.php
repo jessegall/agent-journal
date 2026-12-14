@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Domain\Terminals\Http\Additions;
+namespace Domain\Terminals\Http\Extensions;
 
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Pages\Contracts\ReaderAddition;
+use App\Http\Pages\Contracts\ReaderExtension;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Projects\Models\Project;
@@ -21,7 +21,7 @@ use Override;
  * The terminals that wait to go on with a conversation of a project, added to the project's reader: each with its chat,
  * its machine and the code it shows, and Allow.
  */
-final readonly class ContinuationReaderAddition implements ReaderAddition
+final readonly class ContinuationReaderExtension implements ReaderExtension
 {
     public function __construct(
         private RecordTypeRegistry $types,

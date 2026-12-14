@@ -116,11 +116,11 @@ return [
     'pages.setups.github_token.token_hint' => 'A token with the repo scope, from GitHub > Settings > Developer settings.',
     'pages.setups.github_token.token_label' => 'Token',
 
-    // ----------[ Reader Addition ]----------
+    // ----------[ Reader Extension ]----------
 
-    'reader_addition.clone_failed' => 'Clone failed',
-    'reader_addition.cloning' => 'Cloning',
-    'reader_addition.cloning_value' => ':repository, :branch at :commit',
+    'reader_extension.clone_failed' => 'Clone failed',
+    'reader_extension.cloning' => 'Cloning',
+    'reader_extension.cloning_value' => ':repository, :branch at :commit',
 
     // ----------[ Reclone Menu ]----------
 

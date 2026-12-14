@@ -6,7 +6,7 @@ namespace Domain\Skills\Instructions;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Http\Data\InstructionPreviewData;
-use App\Http\Pages\Contracts\InstructionPreviewAddition;
+use App\Http\Pages\Contracts\InstructionPreviewExtension;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Publishing\ProjectSkillReader;
 use Override;
@@ -14,7 +14,7 @@ use Override;
 /**
  * Says in an agent's preview which skills it reads from its project in place of the journal's.
  */
-final readonly class ReplacedSkillPreviewAddition implements InstructionPreviewAddition
+final readonly class ReplacedSkillPreviewExtension implements InstructionPreviewExtension
 {
     public function __construct(private ProjectSkillReader $projectSkills) {}
 

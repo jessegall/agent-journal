@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\MenuAdditions;
+namespace Tests\Fixtures\MenuExtensions;
 
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
-use App\Http\Menus\Contracts\MenuAdditionProvider;
+use App\Http\Menus\Contracts\MenuExtensionProvider;
 use Override;
 
 /**
  * A domain that adds Pin to every record's menu and a group to a chat message's.
  */
-final readonly class PinsDomain implements Domain, MenuAdditionProvider
+final readonly class PinsDomain implements Domain, MenuExtensionProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -90,11 +90,11 @@ final readonly class PinsDomain implements Domain, MenuAdditionProvider
     }
 
     #[Override]
-    public function menuAdditions(): array
+    public function menuExtensions(): array
     {
         return [
-            PinRecordMenuAddition::class,
-            PinMessageMenuAddition::class,
+            PinRecordMenuExtension::class,
+            PinMessageMenuExtension::class,
         ];
     }
 }

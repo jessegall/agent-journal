@@ -21,10 +21,10 @@ use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
-use App\Http\Menus\Contracts\MenuAdditionProvider;
-use App\Http\Pages\Contracts\InstructionPreviewAdditionProvider;
+use App\Http\Menus\Contracts\MenuExtensionProvider;
+use App\Http\Pages\Contracts\InstructionPreviewExtensionProvider;
 use App\Http\Pages\Contracts\ProjectChoiceSourceProvider;
-use App\Http\Pages\Contracts\ReaderAdditionProvider;
+use App\Http\Pages\Contracts\ReaderExtensionProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
@@ -71,7 +71,7 @@ use Domain\Projects\Commands\WriteProjectInstructions\WriteProjectInstructionsCo
 use Domain\Projects\Events\ProjectCheckoutCreated;
 use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Events\ProjectDeleted;
-use Domain\Projects\Http\Menus\ProjectCheckoutMenuAddition;
+use Domain\Projects\Http\Menus\ProjectCheckoutMenuExtension;
 use Domain\Projects\Http\Pages\DeletedProjectsPage;
 use Domain\Projects\Http\Pages\ProjectShowPage;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
@@ -81,14 +81,14 @@ use Domain\Projects\Http\Pages\Setups\LocalProjectSetupPage;
 use Domain\Projects\Http\Pages\Setups\ProjectsConnectedSetupPage;
 use Domain\Projects\Http\Pages\Setups\ReadySetupPage;
 use Domain\Projects\Http\Pages\UnusedFilesPage;
-use Domain\Projects\Http\ProjectAgentsReaderAddition;
+use Domain\Projects\Http\ProjectAgentsReaderExtension;
 use Domain\Projects\Http\ProjectCard;
 use Domain\Projects\Http\ProjectCheckoutCard;
 use Domain\Projects\Http\Setups\FolderSetupOption;
 use Domain\Projects\Http\StoredProjectChoiceSource;
 use Domain\Projects\Instructions\ProjectFolderPlaceholder;
 use Domain\Projects\Instructions\ProjectInstructionSource;
-use Domain\Projects\Instructions\ProjectInstructionsPreviewAddition;
+use Domain\Projects\Instructions\ProjectInstructionsPreviewExtension;
 use Domain\Projects\Instructions\ProjectNamePlaceholder;
 use Domain\Projects\Jobs\InspectInstallationStorage;
 use Domain\Projects\Jobs\ReadFolderAccess;
@@ -115,7 +115,7 @@ use Override;
 /**
  * The Projects domain: a codebase the journal works in: its name and the folder it lives in on the host.
  */
-final readonly class ProjectsDomain implements Domain, InstructionPlaceholderProvider, InstructionPreviewAdditionProvider, InstructionSourceProvider, MenuAdditionProvider, ProjectChoiceSourceProvider, ReaderAdditionProvider, RecordCardProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider, WorkingFolderSourceProvider
+final readonly class ProjectsDomain implements Domain, InstructionPlaceholderProvider, InstructionPreviewExtensionProvider, InstructionSourceProvider, MenuExtensionProvider, ProjectChoiceSourceProvider, ReaderExtensionProvider, RecordCardProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider, WorkingFolderSourceProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -312,10 +312,10 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
     }
 
     #[Override]
-    public function instructionPreviewAdditions(): array
+    public function instructionPreviewExtensions(): array
     {
         return [
-            ProjectInstructionsPreviewAddition::class,
+            ProjectInstructionsPreviewExtension::class,
         ];
     }
 
@@ -328,10 +328,10 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
     }
 
     #[Override]
-    public function readerAdditions(): array
+    public function readerExtensions(): array
     {
         return [
-            ProjectAgentsReaderAddition::class,
+            ProjectAgentsReaderExtension::class,
         ];
     }
 
@@ -361,10 +361,10 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
     }
 
     #[Override]
-    public function menuAdditions(): array
+    public function menuExtensions(): array
     {
         return [
-            ProjectCheckoutMenuAddition::class,
+            ProjectCheckoutMenuExtension::class,
         ];
     }
 

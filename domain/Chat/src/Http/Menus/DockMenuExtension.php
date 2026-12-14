@@ -8,7 +8,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\PageActionData;
-use App\Http\Menus\Contracts\MenuAddition;
+use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
@@ -25,7 +25,7 @@ use Override;
 /**
  * Adds Dock in chat to the menu of every record that has a card, offering the viewer's chats.
  */
-final readonly class DockMenuAddition implements MenuAddition
+final readonly class DockMenuExtension implements MenuExtension
 {
     public function __construct(
         private RecordTypeRegistry $recordTypes,

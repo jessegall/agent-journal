@@ -14,12 +14,11 @@ use App\Engine\Instructions\Dtos\Instruction;
 use App\Engine\Instructions\InstructionComposer;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\InstructionPreviewData;
-use App\Http\Pages\Contracts\InstructionPreviewAddition;
-use App\Http\Pages\Contracts\InstructionPreviewAdditionProvider;
+use App\Http\Pages\Contracts\InstructionPreviewExtension;
+use App\Http\Pages\Contracts\InstructionPreviewExtensionProvider;
 use App\Http\Requests\InstructionPreviewRequest;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Number;
-use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -85,7 +84,7 @@ final readonly class InstructionPreviewReader
 
         $preview = InstructionPreviewData::ofPieces($access, $pieces)->withAgent($agentId, $agents, $tooLongNote);
 
-        return $this->withAdditionsTo($preview, $agent);
+        return $this->withExtensionsTo($preview, $agent);
     }
 
     /**
@@ -109,21 +108,21 @@ final readonly class InstructionPreviewReader
     /**
      * The preview with what every enabled domain adds to it.
      */
-    private function withAdditionsTo(InstructionPreviewData $preview, Actor $agent): InstructionPreviewData
+    private function withExtensionsTo(InstructionPreviewData $preview, Actor $agent): InstructionPreviewData
     {
         $classes = $this->domains->classesOf(
-            InstructionPreviewAdditionProvider::class,
-            static fn (InstructionPreviewAdditionProvider $domain): array => $domain->instructionPreviewAdditions(),
+            InstructionPreviewExtensionProvider::class,
+            static fn (InstructionPreviewExtensionProvider $domain): array => $domain->instructionPreviewExtensions(),
         );
 
         $added = $preview;
 
         foreach ($classes as $class) {
             /**
-             * @var InstructionPreviewAddition $addition
+             * @var InstructionPreviewExtension $extension
              */
-            $addition = $this->container->make($class);
-            $added = $addition->addTo($added, $agent);
+            $extension = $this->container->make($class);
+            $added = $extension->addTo($added, $agent);
         }
 
         return $added;

@@ -7,7 +7,7 @@ namespace Domain\Comments\Http;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Pages\Contracts\ReaderAddition;
+use App\Http\Pages\Contracts\ReaderExtension;
 use Domain\Comments\Attributes\CommentableRecord;
 use Domain\Comments\Models\Comment;
 use Override;
@@ -16,7 +16,7 @@ use Override;
  * The comments on a record, oldest first, and the action that comments on it, added to the record's reader; a
  * comment's own reader gets none.
  */
-final readonly class CommentsReaderAddition implements ReaderAddition
+final readonly class CommentsReaderExtension implements ReaderExtension
 {
     /**
      * {@inheritDoc}
@@ -42,7 +42,7 @@ final readonly class CommentsReaderAddition implements ReaderAddition
             return $reader;
         }
 
-        return $reader->withSection(__('comments.reader_addition.section'), $lines);
+        return $reader->withSection(__('comments.reader_extension.section'), $lines);
     }
 
     /**

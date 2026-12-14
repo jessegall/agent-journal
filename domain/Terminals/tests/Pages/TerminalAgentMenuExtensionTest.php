@@ -15,14 +15,14 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
-use Domain\Terminals\Http\Additions\TerminalAgentMenuAddition;
+use Domain\Terminals\Http\Extensions\TerminalAgentMenuExtension;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(TerminalAgentMenuAddition::class)]
-final class TerminalAgentMenuAdditionTest extends EngineTestCase
+#[Tests(TerminalAgentMenuExtension::class)]
+final class TerminalAgentMenuExtensionTest extends EngineTestCase
 {
     use StartsTerminalChats;
 

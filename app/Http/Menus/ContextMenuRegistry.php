@@ -9,8 +9,8 @@ use App\Engine\Domains\DomainRegistry;
 use App\Http\Menus\Contracts\ContextMenu;
 use App\Http\Menus\Contracts\ContextMenuProvider;
 use App\Http\Menus\Contracts\LazyMenu;
-use App\Http\Menus\Contracts\MenuAddition;
-use App\Http\Menus\Contracts\MenuAdditionProvider;
+use App\Http\Menus\Contracts\MenuExtension;
+use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuReplyData;
 use App\Http\Menus\Exceptions\ContextMenuRefused;
@@ -58,7 +58,9 @@ final readonly class ContextMenuRegistry
     {
         foreach ($this->get($request->key) as $menu) {
             if ($menu instanceof LazyMenu) {
-                return $menu->open($request)->map(fn (MenuData $opened): MenuData => $this->withAdditions($opened, $request));
+                return $menu->open($request)->map(
+                    fn (MenuData $opened): MenuData => $this->withExtensions($opened, $request),
+                );
             }
         }
 
@@ -68,12 +70,12 @@ final readonly class ContextMenuRegistry
     /**
      * The menu with what the enabled domains add to menus of its key, each once.
      */
-    public function withAdditions(MenuData $menu, MenuRequest $request): MenuData
+    public function withExtensions(MenuData $menu, MenuRequest $request): MenuData
     {
         $added = $menu;
 
-        foreach ($this->additionsTo($menu->key) as $addition) {
-            $added = $addition->addTo($added, $request);
+        foreach ($this->extensionsTo($menu->key) as $extension) {
+            $added = $extension->addTo($added, $request);
         }
 
         return $added;
@@ -163,13 +165,17 @@ final readonly class ContextMenuRegistry
      * What the enabled domains add to menus of the key.
      *
      * @param  string  $key
-     * @return list<MenuAddition>
+     * @return list<MenuExtension>
      */
-    private function additionsTo(string $key): array
+    private function extensionsTo(string $key): array
     {
-        $classes = $this->domains->classesOf(MenuAdditionProvider::class, static fn (MenuAdditionProvider $domain): array => $domain->menuAdditions());
+        $classes = $this->domains->classesOf(
+            MenuExtensionProvider::class,
+            static fn (MenuExtensionProvider $domain): array => $domain->menuExtensions(),
+        );
+
         $matching = array_filter($classes, static fn (string $class): bool => $class::menuKey() === $key);
 
-        return array_values(array_map(fn (string $class): MenuAddition => $this->container->make($class), $matching));
+        return array_values(array_map(fn (string $class): MenuExtension => $this->container->make($class), $matching));
     }
 }

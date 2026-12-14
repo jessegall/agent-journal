@@ -25,7 +25,7 @@ use App\Engine\Shell\Models\Process;
 use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use App\Http\Menus\Contracts\ContextMenuProvider;
-use App\Http\Menus\Contracts\MenuAdditionProvider;
+use App\Http\Menus\Contracts\MenuExtensionProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
@@ -46,7 +46,7 @@ use Domain\Chat\Data\FloatingDockItemsPropsData;
 use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
 use Domain\Chat\Http\Menus\DockCardMenu;
-use Domain\Chat\Http\Menus\DockMenuAddition;
+use Domain\Chat\Http\Menus\DockMenuExtension;
 use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Chat\Http\Menus\FloatingCardMenu;
 use Domain\Chat\Http\Menus\MarkMenu;
@@ -113,7 +113,7 @@ use Override;
 /**
  * The Chat domain: an inbox drawn as a chat, with the marks of what its actors are doing.
  */
-final readonly class ChatDomain implements ContextMenuProvider, Domain, InstructionSourceProvider, MenuAdditionProvider, RecordCardProvider, ScreenProvider, ScriptPageProvider, ScriptTriggerProvider, SharedPropsProvider
+final readonly class ChatDomain implements ContextMenuProvider, Domain, InstructionSourceProvider, MenuExtensionProvider, RecordCardProvider, ScreenProvider, ScriptPageProvider, ScriptTriggerProvider, SharedPropsProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -314,10 +314,10 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
     }
 
     #[Override]
-    public function menuAdditions(): array
+    public function menuExtensions(): array
     {
         return [
-            DockMenuAddition::class,
+            DockMenuExtension::class,
         ];
     }
 

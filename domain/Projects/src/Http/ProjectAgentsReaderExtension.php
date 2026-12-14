@@ -9,7 +9,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Pages\Contracts\ReaderAddition;
+use App\Http\Pages\Contracts\ReaderExtension;
 use Domain\Projects\Data\ProjectCheckoutCardData;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Models\Project;
@@ -21,7 +21,7 @@ use Override;
  * The agents working in a project, added to its reader: each with its folder, its branch, whether it writes now and
  * Review for the files it changed.
  */
-final readonly class ProjectAgentsReaderAddition implements ReaderAddition
+final readonly class ProjectAgentsReaderExtension implements ReaderExtension
 {
     public function __construct(private RecordTypeRegistry $types, private ActorNameReader $names) {}
 
@@ -54,7 +54,7 @@ final readonly class ProjectAgentsReaderAddition implements ReaderAddition
 
         $lines = $this->linesOf($projectId, $checkouts);
 
-        return $reader->withSection(__('projects.agents_reader_addition.section'), $lines);
+        return $reader->withSection(__('projects.agents_reader_extension.section'), $lines);
     }
 
     /**
@@ -73,7 +73,7 @@ final readonly class ProjectAgentsReaderAddition implements ReaderAddition
         $lines = [];
 
         foreach ($checkouts as $checkout) {
-            $name = $names[$checkout->actor_id] ?? __('projects.agents_reader_addition.unknown_agent');
+            $name = $names[$checkout->actor_id] ?? __('projects.agents_reader_extension.unknown_agent');
             $note = self::noteOf($checkout, in_array($checkout->actor_id, $writerIds, true));
 
             $action = CheckoutChangesDialog::openActionOf($checkout->id);
@@ -92,7 +92,7 @@ final readonly class ProjectAgentsReaderAddition implements ReaderAddition
         $folder = ProjectCheckoutCardData::modeLabelOf($checkout->mode);
         $state = self::stateOf($checkout, $isWriting);
 
-        return __('projects.agents_reader_addition.note', [
+        return __('projects.agents_reader_extension.note', [
             'folder' => $folder,
             'branch' => $checkout->branch,
             'state' => $state,
@@ -109,10 +109,10 @@ final readonly class ProjectAgentsReaderAddition implements ReaderAddition
         }
 
         if ($isWriting) {
-            return __('projects.agents_reader_addition.writing');
+            return __('projects.agents_reader_extension.writing');
         }
 
-        return __('projects.agents_reader_addition.not_writing');
+        return __('projects.agents_reader_extension.not_writing');
     }
 
     /**

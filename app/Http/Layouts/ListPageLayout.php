@@ -495,7 +495,7 @@ abstract class ListPageLayout extends PageObject
         $start = $this->startNotice()->getOrCall(Optional::create(...));
         $forms = $this->draftedForms();
         $actions = $this->actions();
-        $menu = PageMenu::ofActions($this->listHref(), $actions, $forms)->map($this->withMenuAdditions(...));
+        $menu = PageMenu::ofActions($this->listHref(), $actions, $forms)->map($this->withMenuExtensions(...));
 
         return ListFrameData::builder()
             ->title($this->title())
@@ -517,11 +517,11 @@ abstract class ListPageLayout extends PageObject
     /**
      * The page's menu with what the enabled domains add to page menus.
      */
-    private function withMenuAdditions(MenuData $menu): MenuData
+    private function withMenuExtensions(MenuData $menu): MenuData
     {
         $request = MenuRequest::of(PageMenu::KEY, $menu->subject, $this->menuViewer->actor());
 
-        return $this->menuRegistry->withAdditions($menu, $request);
+        return $this->menuRegistry->withExtensions($menu, $request);
     }
 
     /**

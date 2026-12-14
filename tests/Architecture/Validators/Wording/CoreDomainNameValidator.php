@@ -137,7 +137,7 @@ final readonly class CoreDomainNameValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Core holds nothing named after a domain: let the domain add it from its own class, as a page addition, a listener or '
+        return 'Core holds nothing named after a domain: let the domain add it from its own class, as a page extension, a listener or '
             .'a folder of its own.';
     }
 
