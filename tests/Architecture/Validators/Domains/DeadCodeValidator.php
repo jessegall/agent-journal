@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use App\Engine\Domains\Contracts\DomainApi;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Array_;
@@ -14,6 +15,7 @@ use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
+use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\Function_;
 use PhpParser\Node\Stmt\Namespace_;
@@ -72,6 +74,9 @@ final readonly class DeadCodeValidator extends CodeValidator
 
             $types[] = $type;
 
+            // A domain's API is a public way in for other domains, so a method of it that nothing calls yet is not dead.
+            $isDomainApi = $class instanceof Class_ && array_any($class->implements, self::isDomainApi(...));
+
             foreach ($class->attrGroups as $group) {
                 foreach ($group->attrs as $attribute) {
                     $isTypeScript = $isTypeScript || $attribute->name->getLast() === 'TypeScript';
@@ -104,7 +109,7 @@ final readonly class DeadCodeValidator extends CodeValidator
 
                 $isFrameworkMethod = in_array($name, ['handle', 'boot', 'register', 'rules'], true);
 
-                if (! str_starts_with($name, '__') && ! $isFrameworkMethod) {
+                if (! str_starts_with($name, '__') && ! $isFrameworkMethod && ! $isDomainApi) {
                     $declarations[] = [
                         $method->getStartLine(),
                         $type,
@@ -400,14 +405,33 @@ final readonly class DeadCodeValidator extends CodeValidator
         return $keys;
     }
 
+    /**
+     * Whether the interface is the engine's contract of a domain's API.
+     */
+    private static function isDomainApi(Name $interface): bool
+    {
+        return self::fullNameOf($interface) === DomainApi::class;
+    }
+
     // ----------[ Tests ]----------
 
     /**
-     * Its own tests, for what its fixtures cannot say: none written yet.
+     * Its own tests, for what its fixtures cannot say: which public methods count as declared.
      */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {
-        return new class($this) extends CodeValidatorTestCase {};
+        return new class($this) extends CodeValidatorTestCase
+        {
+            public function test_a_method_of_a_domain_api_is_never_declared_as_dead_and_other_methods_are(): void
+            {
+                $fixture = ParsedFile::fromPath(base_path('tests/Fixtures/DeadCode/ApiMethods.php'));
+                $facts = new DeadCodeValidator()->collect($fixture);
+                $declared = array_column($facts[0]['declarations'], 2);
+
+                $this->assertContains('shout', $declared);
+                $this->assertNotContains('noteOf', $declared);
+            }
+        };
     }
 }
