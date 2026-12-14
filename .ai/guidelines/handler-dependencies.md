@@ -10,6 +10,3 @@ request, a file, Docker or a program.
   command, and hands back what the outside answered.
 - It never receives a model, only values, Data and the model's resource. The handler finds the models and calls them;
   every change is a model's own method.
-
-`tests/Machinery/Architecture/HandlerDependenciesTest.php` follows every method a handler calls on a class it uses and
-fails on one that reads or changes records, dispatches anything, keeps state past the call or takes a model.

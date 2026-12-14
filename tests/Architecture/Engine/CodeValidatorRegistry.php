@@ -191,6 +191,7 @@ use Tests\Architecture\Validators\Models\ChildCreationValidator;
 use Tests\Architecture\Validators\Models\ColumnJsonValidator;
 use Tests\Architecture\Validators\Models\FirstWrappedInOptionValidator;
 use Tests\Architecture\Validators\Models\GivenDataValidator;
+use Tests\Architecture\Validators\Models\HandedPieceValidator;
 use Tests\Architecture\Validators\Models\HandWrittenLinkTypeValidator;
 use Tests\Architecture\Validators\Models\ModelAccessorValidator;
 use Tests\Architecture\Validators\Models\ModelClauseValidator;
@@ -534,6 +535,7 @@ final class CodeValidatorRegistry
         ModelReadValidator::class,
         PrivateStepValidator::class,
         GivenDataValidator::class,
+        HandedPieceValidator::class,
         ConstructorShapeScan::class,
         DockerfileCacheValidator::class,
         ComparedValueScan::class,

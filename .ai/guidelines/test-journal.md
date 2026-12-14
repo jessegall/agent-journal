@@ -1,6 +1,11 @@
-# Tests work through the test journal
+# Tests work through the engine's test case
 
-- A test seeds with the test journal's verbs, sends every command with `run`, `runAs`, `runAsStart`, `asSystem` or `asOwner`, and asserts with the journal's assertions, written fluently.
-- A test never binds a mock into the container, sets an actor by hand or keeps a private helper where a journal verb fits. A missing verb is added to the test journal and proven by a test of the fixture (FixtureVerbsProvenTest).
-- A fluent chain keeps one subject: every call in it returns that same subject. Work on an inner object (the test host, a mock, an agent, a host process) goes in a closure that receives it: `->runTestHost('Mac', fn (TestHost $host) => $host->chooseActiveAccounts())`. Never a verb that carries the inner subject in its name (`chooseActiveAccountsOnTestHost`), and never a call that switches what the chain returns. The test journal follows Inertia's scoped assertions.
-- No hand-rolled mock data: every answer a mock gives in a test is played from a real recording with only fake values in it: the Docker mock's containers, and the Claude Code and Codex mocks. A missing answer is recorded from the real program (Haiku on Claude Code, Luna on Codex), sanitized to fake values, and played.
+- A test extends `App\Engine\Testing\EngineTestCase` and seeds through it: `actor()` signs a user in, `newActor()` makes
+  another one, `asActor($actor, ...)` does work as someone, `domain(TasksApi::class)` gives a domain's API, and
+  `dispatch($command)` runs a command. Seed through the domain's API or its commands, never by writing rows.
+- Events are recorded with `recordEvents()` and asserted with `assertRaised()` and `assertNotRaised()`.
+- What several tests of a domain seed the same way is a trait in its `tests/Support`, such as `SeedsAccounts`. A test of
+  another domain may use it.
+- No hand-rolled mock data: every answer a mock gives in a test is played from a real recording with only fake values in
+  it: `RecordedDocker` for Docker, and the recordings of Claude Code and Codex. A missing answer is recorded from the real
+  program (Haiku on Claude Code, Luna on Codex), sanitized to fake values, and played.

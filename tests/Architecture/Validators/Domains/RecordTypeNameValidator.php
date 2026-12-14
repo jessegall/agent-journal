@@ -146,9 +146,15 @@ final readonly class RecordTypeNameValidator extends CodeValidator
     {
         $written = [];
 
-        foreach ([...NodeIndex::findInstanceOf($class, String_::class), ...NodeIndex::findInstanceOf($class, InterpolatedStringPart::class)] as $text) {
+        foreach ([
+            ...NodeIndex::findInstanceOf($class, String_::class),
+            ...NodeIndex::findInstanceOf($class, InterpolatedStringPart::class),
+        ] as $text) {
             if (self::regexMatch(self::NAME_BEFORE_COLON, $text->value, $found) === 1) {
-                $written[] = [$found[1], $text->getStartLine()];
+                $written[] = [
+                    $found[1],
+                    $text->getStartLine(),
+                ];
             }
         }
 
@@ -157,7 +163,10 @@ final readonly class RecordTypeNameValidator extends CodeValidator
                 $isType = self::regexMatch(self::TYPE_CONSTANT, $item->name->toString()) === 1;
 
                 if ($isType && $item->value instanceof String_) {
-                    $written[] = [$item->value->value, $item->getStartLine()];
+                    $written[] = [
+                        $item->value->value,
+                        $item->getStartLine(),
+                    ];
                 }
             }
         }
@@ -167,7 +176,10 @@ final readonly class RecordTypeNameValidator extends CodeValidator
             $first = $isReference ? ($creation->getArgs()[0]->value ?? null) : null;
 
             if ($first instanceof String_) {
-                $written[] = [$first->value, $first->getStartLine()];
+                $written[] = [
+                    $first->value,
+                    $first->getStartLine(),
+                ];
             }
         }
 

@@ -28,7 +28,7 @@ final readonly class DocumentFormFactory
         $address = ReaderActionAddress::of(UpdateDocumentCommand::class, $document->id);
         $title = __('documents.form.edit.title', ['number' => $document->number]);
 
-        return CreationFormData::of('documents.edit', $title, self::fieldsOf($document), 'Save', $address);
+        return CreationFormData::of('documents.edit', $title, self::fieldsOf($document), __('documents.form.edit.submit'), $address);
     }
 
     /**

@@ -151,7 +151,10 @@ final readonly class DomainRequirementValidator extends CodeValidator
             match ($fact['type']) {
                 'uses' => $uses[] = $fact,
                 'holds' => $holds[] = $fact,
-                'model' => [$models[$fact['named'][0]], $coreModels[$fact['named'][0]]] = [$fact['domain'], $fact['marks'] !== []],
+                'model' => [$models[$fact['named'][0]], $coreModels[$fact['named'][0]]] = [
+                    $fact['domain'],
+                    $fact['marks'] !== [],
+                ],
                 'engine-part' => $engineSubjects[$fact['named'][0]] = true,
                 default => $named[$fact['type']][$fact['domain']] = $fact['named'],
             };

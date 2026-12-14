@@ -43,7 +43,12 @@ final readonly class SharedCodeValidator extends CodeValidator
     /**
      * Methods that list what is the class's own: the arguments a tool or a request takes, and the columns a model sets.
      */
-    private const array LISTING_METHODS = ['schema', 'rules', 'create', 'casts'];
+    private const array LISTING_METHODS = [
+        'schema',
+        'rules',
+        'create',
+        'casts',
+    ];
 
     /**
      * Classes that only list what is their own: a domain, its API and its tools, a page, a request and a refusal.

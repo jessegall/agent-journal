@@ -4,7 +4,11 @@
   or to that program's session. A driver only works for it at the moment, and another one can take over. No table, name or
   text ties an agent to a program or a session id, and no text of a page names a program, except where the user chooses
   one or signs in to it.
-- Both drivers run headless: Claude Code with `--print`, Codex with `exec`.
+- An agent the journal runs itself runs headless: Claude Code with `--print`, Codex with `exec`. The same agent can also work
+  in a terminal, where the user starts the program in their own shell or on the journal's page.
+- How a program in a terminal is woken for new work differs: typing into it, a channel of the program, or a hook in the
+  background. Each driver declares the ways it has, and the user chooses one in the terminal's settings. Nothing outside the
+  driver picks a way by the program's name.
 - No code asks which driver it runs on: no driver key, label, hook protocol or class is compared, matched or tested with instanceof outside that driver's own folder. What differs between drivers is declared by each driver (its adapter or capabilities) and asked of it. `DriverIdentityChecksTest` fails on such a check.
 
 ## Transcripts and how full a context is
@@ -44,6 +48,7 @@
 
 - An agent's turns run in one container of its own (`journal-agent-<actor>`), each turn through `docker exec`, so a
   command it starts in the background outlives the turn. The container is made anew when a turn needs another image,
-  account or folder, and stops only when its actor goes offline (`StopOfflineAgentContainer`). A terminal still runs in
-  a container of its own.
+  account or folder, and stops only when its actor goes offline (`StopOfflineAgentContainer`).
+- A terminal on the journal's page runs in a container of its own. A terminal on a user's machine runs no container: the
+  program there is the user's own, started in the folder they are in, with the journal's instructions and tools beside it.
 

@@ -3,11 +3,6 @@
 declare(strict_types=1);
 
 return [
-    // ----------[ Card ]----------
-
-    'card.from_document.label' => 'Document :number',
-    'card.from_document.revision' => 'Revision :number',
-
     // ----------[ Action ]----------
 
     'action.label.reopen' => 'Reopen',
@@ -18,6 +13,11 @@ return [
     'actions.delete_question' => 'Delete this document?',
     'actions.deleted' => 'Document deleted.',
     'actions.label' => 'New document',
+
+    // ----------[ Card ]----------
+
+    'card.from_document.label' => 'Document :number',
+    'card.from_document.revision' => 'Revision :number',
 
     // ----------[ Creation Forms ]----------
 
@@ -37,6 +37,7 @@ return [
 
     // ----------[ Form ]----------
 
+    'form.edit.submit' => 'Save',
     'form.edit.title' => 'Edit document :number',
     'form.fields_of.label.abstract' => 'Summary',
     'form.fields_of.label.text' => 'Text',

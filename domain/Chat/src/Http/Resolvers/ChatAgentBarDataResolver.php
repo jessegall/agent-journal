@@ -34,10 +34,6 @@ use PhpOption\Option;
  */
 final readonly class ChatAgentBarDataResolver implements PageResolver
 {
-    private const string IDLE = 'Idle';
-
-    private const string OFFLINE = 'Offline';
-
     public function __construct(
         private ChatRequest $request,
         private AgentsApi $agents,
@@ -62,7 +58,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
         $stop = $this->stopButtonOf($inbox->id);
         $waitingFor = $foundAgent->flatMap($this->waitOf(...))->orElse($this->returnAwaitedIn($inbox));
         $isOffline = $foundAgent->filterNot($this->isOnline(...))->isDefined();
-        $restingLabel = $isOffline ? self::OFFLINE : self::IDLE;
+        $restingLabel = self::restingLabelOf($isOffline);
 
         return new ChatAgentBarData(
             $stop->isDefined(),
@@ -78,6 +74,18 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
             __('chat.agent_bar.stopping_label'),
             $isOffline,
         );
+    }
+
+    /**
+     * What the bar says of an agent that does nothing now.
+     */
+    private static function restingLabelOf(bool $isOffline): string
+    {
+        if ($isOffline) {
+            return __('chat.agent_bar.offline');
+        }
+
+        return __('chat.agent_bar.idle');
     }
 
     /**

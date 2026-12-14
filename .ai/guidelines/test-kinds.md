@@ -1,15 +1,16 @@
 # What a test is and how it asserts
 
-- A domain built on the engine tests its commands, pages and MCP tools, and nothing else: one test file each
-  under `domain/<Name>/tests/Commands`, `tests/Pages` and `tests/Mcp`, naming its subject with the engine's
-  `#[Tests(<Class>::class)]` and seeding through the engine's test helper. The rules below hold for the old code that
-  is not rebuilt yet.
-- Every entry point of the journal has its test, and a test says with an attribute what it tests:
-  - every command has one test file under `tests/Commands` that seeds the state it needs through the test journal, runs the command itself (never a route, tool or host call) and covers its scenarios, refusals and edge cases (`#[TestsCommand]`);
-  - every agent state has one (`#[TestsState]`), every command middleware one (`#[TestsMiddleware]`), every read one (`#[TestsRead]`);
-  - every route, for each HTTP method it accepts, and every MCP tool has a test (`#[TestsRoute]`, `#[TestsMcpTool]`) that proves the request is reached, its access holds, and it dispatches the commands its action declares, with the right arguments, through every middleware to the test journal's bus sink, without running the command;
-  - every hook moment of every driver has a test (`#[TestsHook]`); what a state decides stays in its state test.
-- Beside these stand: unit tests (`tests/Unit`, `domain/*/tests/Unit`) of self-contained code, refused every query, HTTP call and bus run, with no database trait and a one second limit; machinery tests (`tests/Machinery`, `domain/*/tests/Machinery`) of engine code no entry owns, each naming the engine class it proves with `#[TestsMachinery]` and never an entry; Docker-mock tests (`#[TestsAgainstStandIn]`); and architecture tests. `EntryPointTestsTest` fails on an entry point no test names, on two tests naming one entry, on a test that names what no longer exists, and on a test of no kind. Any other test is removed, after what only it proves has moved into one of these.
+- A test says what it proves with one attribute: `#[Tests(<Class>::class)]` for a class of a domain, in that domain's
+  `tests` folder, and `#[EngineTest(<Class>::class)]` for the engine and the app, in `tests/Engine`, `tests/Http`,
+  `tests/Mcp` and `tests/Drivers`. Both extend `App\Engine\Testing\EngineTestCase`.
+- Every command, page and MCP tool of a domain has one test file, in `tests/Commands`, `tests/Pages` and `tests/Mcp`: what
+  it does, what it refuses, and what an agent or a page gets back. An architecture rule fails on one without.
+- A state, a listener, a job, a route or a reader of a language has a test of its own only for what those three cannot
+  show, such as what an agent is told at its next hook, in a folder of its kind (`tests/States`, `tests/Listeners`,
+  `tests/Jobs`, `tests/Routes`).
+- A frontend test is for behaviour the server cannot show, such as a context menu, a draft in two tabs or what stays typed
+  after a refusal. A component that only draws what it is given has none. Use them sparingly.
+- Everything that talks to Docker is tested with the Docker mock; see "Docker steps are tested with the Docker mock".
 - A check of the project's code is an architecture rule: a `CodeValidator` registered in `CodeValidatorRegistry`, with its test in `tests/Architecture` and a fixture that shows what it finds, and a fixer when its fix is mechanical; see "Architecture tests are validators, and their fixes are tools". Never a separate script, detector or ad hoc file read.
 - Every test of an Inertia page, or of a controller that renders one, uses Inertia's testing helper: `$response->assertInertia(fn (AssertableInertia $page) => ...)` with `component`, `has`, `where`, `missing` and `etc`; partial reloads with `reloadOnly` / `reloadExcept`, deferred props with `loadDeferredProps`, flash with `hasFlash` / `assertInertiaFlash`, props read with `inertiaProps()`. A test never builds an Inertia request by hand (no hand-set `X-Inertia`, `X-Inertia-Version` or `X-Inertia-Partial-*` headers).
 - A test never compares a literal sentence: no assertion takes a string literal with a space in it as its expected value or message. Assert the exception class and its fields, or compare against what the code builds, such as the named exception's factory or a constant, so rewording a text never breaks a test. `LiteralSentenceAssertionTest` fails on any such assertion.

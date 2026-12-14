@@ -45,6 +45,7 @@ return [
     'form.every_journal_tool' => 'None selected. All tools are allowed.',
     'form.every_tool' => 'None selected. All tools are allowed.',
     'form.folders_hint' => 'Shell commands can still write anywhere. Remove the shell tool to enforce folder limits.',
+    'form.for_edit.submit' => 'Save',
     'form.for_edit.title' => 'Edit profile :number',
     'form.for_new.submit' => 'Create profile',
     'form.for_new.title' => 'New profile',
@@ -67,6 +68,10 @@ return [
     // ----------[ From Profile ]----------
 
     'from_profile.with_meta' => 'Profile :number',
+
+    // ----------[ Instructions ]----------
+
+    'instructions.placeholders.profile_name' => 'The name of the agent\'s profile',
 
     // ----------[ Listeners ]----------
 
@@ -112,6 +117,18 @@ return [
     'notices.failed_requirements.text' => 'Profile: :profile. Checks not passed: :requirements.',
     'notices.failed_requirements.title' => ':agent_name stopped before its checks passed',
 
+    // ----------[ Pages ]----------
+
+    'pages.scripts.label' => 'Scripts',
+
+    // ----------[ Panel Of ]----------
+
+    'panel_of.label' => 'Profile panels',
+
+    // ----------[ Preview ]----------
+
+    'preview.template' => 'No agent uses this profile yet. Lines about the agent, its project and what it may use are left out.',
+
     // ----------[ Reader Effort ]----------
 
     'reader_effort' => 'Effort',
@@ -148,6 +165,14 @@ return [
 
     'resource.action_notice' => 'Profile :number saved.',
 
+    // ----------[ Scripts Panel ]----------
+
+    'scripts_panel.create_label' => 'New script',
+    'scripts_panel.empty_line' => 'No script belongs to this profile yet.',
+    'scripts_panel.name_label' => 'Name',
+    'scripts_panel.source_label' => 'Script',
+    'scripts_panel.title' => 'Scripts of this profile',
+
     // ----------[ Start Field ]----------
 
     'start_field.fields.label.effort' => 'Effort',
@@ -162,28 +187,4 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Profiles',
-
-    // ----------[ Instructions ]----------
-
-    'instructions.placeholders.profile_name' => 'The name of the agent\'s profile',
-
-    // ----------[ Panel Of ]----------
-
-    'panel_of.label' => 'Profile panels',
-
-    // ----------[ Pages ]----------
-
-    'pages.scripts.label' => 'Scripts',
-
-    // ----------[ Scripts Panel ]----------
-
-    'scripts_panel.title' => 'Scripts of this profile',
-    'scripts_panel.empty_line' => 'No script belongs to this profile yet.',
-    'scripts_panel.name_label' => 'Name',
-    'scripts_panel.source_label' => 'Script',
-    'scripts_panel.create_label' => 'New script',
-
-    // ----------[ Preview ]----------
-
-    'preview.template' => 'No agent uses this profile yet. Lines about the agent, its project and what it may use are left out.',
 ];

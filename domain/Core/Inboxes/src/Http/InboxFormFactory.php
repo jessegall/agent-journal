@@ -30,7 +30,7 @@ final readonly class InboxFormFactory
 
         $fields = [CreationFieldData::multiline('body', __('inboxes.inbox_form.write_form.label'), __('inboxes.inbox_form.write_form.placeholder'))];
 
-        return CreationFormData::of('inboxes.write', __('inboxes.inbox_form.write_form.title', ['label' => $inbox->label]), $fields, 'Send', $url);
+        return CreationFormData::of('inboxes.write', __('inboxes.inbox_form.write_form.title', ['label' => $inbox->label]), $fields, __('inboxes.inbox_form.write_form.submit'), $url);
     }
 
     /**

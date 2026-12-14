@@ -37,6 +37,12 @@ return [
 
     'attributes.repository_name.validate' => 'Enter the repository as owner/name.',
 
+    // ----------[ Clone ]----------
+
+    'clone.commit_gone' => 'That commit no longer exists in the repository. Choose the repository again to get the latest.',
+    'clone.failed' => 'The repository could not be cloned. Try again.',
+    'clone.incomplete' => ':repository uses Git LFS or submodules from other sources, which cloning does not support yet.',
+
     // ----------[ Empty Notice ]----------
 
     'empty_notice.text' => 'Connect GitHub to clone repositories into projects.',
@@ -46,6 +52,7 @@ return [
 
     'form.clone' => 'Clone a repository',
     'form.clone_form.label' => 'Repository',
+    'form.clone_form.submit' => 'Clone',
     'form.disconnect' => 'Disconnect',
     'form.disconnect.with_confirm' => 'Disconnect :label? The saved token will be deleted.',
 
@@ -93,15 +100,15 @@ return [
     'pages.setups.github_connecting.failed_text' => 'The repository could not be cloned.',
     'pages.setups.github_connecting.title' => 'Connecting',
     'pages.setups.github_connecting.try_again_label' => 'Try again',
-    'pages.setups.github_repository_preview.line' => 'Branch :branch at commit :commit will be cloned into a new project.',
-    'pages.setups.github_repository_preview.primary.label' => 'Clone',
-    'pages.setups.github_repository_preview.title' => 'Clone :repository?',
     'pages.setups.github_repositories.line' => 'Signed in as :login',
     'pages.setups.github_repositories.loading_text' => 'Loading repositories',
     'pages.setups.github_repositories.no_match_text' => 'No repository matches.',
     'pages.setups.github_repositories.search_label' => 'Search repositories',
     'pages.setups.github_repositories.title' => 'Choose a repository',
     'pages.setups.github_repositories.try_again_label' => 'Try again',
+    'pages.setups.github_repository_preview.line' => 'Branch :branch at commit :commit will be cloned into a new project.',
+    'pages.setups.github_repository_preview.primary.label' => 'Clone',
+    'pages.setups.github_repository_preview.title' => 'Clone :repository?',
     'pages.setups.github_token.connecting_label' => 'Connecting',
     'pages.setups.github_token.line' => 'Paste a token from GitHub.',
     'pages.setups.github_token.primary.label' => 'Connect',
@@ -109,23 +116,17 @@ return [
     'pages.setups.github_token.token_hint' => 'A token with the repo scope, from GitHub > Settings > Developer settings.',
     'pages.setups.github_token.token_label' => 'Token',
 
-    // ----------[ Clone ]----------
+    // ----------[ Reader Addition ]----------
 
-    'clone.commit_gone' => 'That commit no longer exists in the repository. Choose the repository again to get the latest.',
-    'clone.failed' => 'The repository could not be cloned. Try again.',
-    'clone.incomplete' => ':repository uses Git LFS or submodules from other sources, which cloning does not support yet.',
+    'reader_addition.clone_failed' => 'Clone failed',
+    'reader_addition.cloning' => 'Cloning',
+    'reader_addition.cloning_value' => ':repository, :branch at :commit',
 
     // ----------[ Reclone Menu ]----------
 
     'reclone_menu.clone_again' => 'Clone again',
     'reclone_menu.cloning' => 'Cloning latest commit…',
     'reclone_menu.question' => 'Clone the latest commit again?',
-
-    // ----------[ Reader Addition ]----------
-
-    'reader_addition.clone_failed' => 'Clone failed',
-    'reader_addition.cloning' => 'Cloning',
-    'reader_addition.cloning_value' => ':repository, :branch at :commit',
 
     // ----------[ Repository Import Refused ]----------
 

@@ -4,7 +4,9 @@
 @scoped(['tests/**', 'domain/*/tests/**'])
 # PHPUnit
 
-- This project uses PHPUnit. A test lives in the folder of its kind (`tests/Commands`, `tests/Routes`, `tests/Reads`, `tests/Machinery`, `tests/Unit`, `tests/Architecture`, and the same under `domain/*/tests`), names what it tests with its attribute, and works through the test journal; see "What a test is and how it asserts" and "Tests work through the test journal".
+- This project uses PHPUnit. A domain's tests live in its own `tests` folder, those of the engine and the app under
+  `tests`; each names what it proves with its attribute. See "What a test is and how it asserts" and "Tests work through
+  the engine's test case".
 - Read the `testing-best-practices` skill for guidance on coverage, naming, structure, dependency isolation, and review.
 
 ## Running Tests

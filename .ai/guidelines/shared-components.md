@@ -47,4 +47,5 @@ Shared Vue components live in `resources/js/components/<type>` and are imported 
 - An action shown as an icon alone is the library's `IconButton`: only the icon, without a border, with a background on
   hover. A button that changes its action, such as from send to stop, stays in the same place with the same size.
 - A domain shows another domain's UI only through that domain's `exports` folder, never by importing its pages or generated types.
-- Every library part keeps its own test beside it, and a new variant or slot comes with its test.
+- A library part with behaviour of its own, such as a menu, a dialog or a field that keeps a draft, has a test beside it; one
+  that only draws what it is given has none.

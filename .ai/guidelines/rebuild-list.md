@@ -44,8 +44,8 @@ Nothing waits: the old code is deleted, and what the owner picks next goes under
 - **Search**, **Sessions**, **Settings**, **Hooks** and **Shell** with its
   processes: engine parts.
 - **Setups**: plain app pages that make the first user.
-- **States**: the state machine, an engine part; **Scripts**: the syntax unchanged, each script run
-  by every agent's Scripts root state.
+- **States**: the state machine, an engine part; **Scripts**: a language of its own, run by the
+  Scripts root state of every actor in the scope the script names, a user as well as an agent.
 - **Sign-in**: a plain HTTP route on Laravel's default login, the signed-in user as the current actor.
 - **Mcp**: `app/Mcp`, the server and the `CommandTool` base.
 

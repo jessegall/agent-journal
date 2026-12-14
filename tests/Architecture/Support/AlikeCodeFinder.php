@@ -160,7 +160,10 @@ final readonly class AlikeCodeFinder
             if (array_intersect($group, $members) === []) {
                 $apart[] = $group;
             } else {
-                $members = [...$members, ...$group];
+                $members = [
+                    ...$members,
+                    ...$group,
+                ];
             }
         }
 

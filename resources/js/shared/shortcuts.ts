@@ -11,7 +11,10 @@ type Declared = { id: symbol; group: ShortcutGroup; shortcut: Shortcut };
 /**
  * The places the help lists shortcuts under, in the order they show.
  */
-const GROUPS = ["Anywhere", translate("core.frontend.shared.shortcuts.menus_and_lists")] as const;
+const GROUPS = [
+    translate("core.frontend.use_shell_overlays.anywhere"),
+    translate("core.frontend.shared.shortcuts.menus_and_lists"),
+] as const;
 
 export type ShortcutGroup = (typeof GROUPS)[number];
 

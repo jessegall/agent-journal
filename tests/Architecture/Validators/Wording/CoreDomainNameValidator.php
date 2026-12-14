@@ -90,7 +90,9 @@ final readonly class CoreDomainNameValidator extends CodeValidator
     {
         if (self::regexMatch(self::DOMAIN_CLASS, $file->path, $found) === 1) {
             return [
-                ['domain' => $found[1]],
+                [
+                    'domain' => $found[1],
+                ],
             ];
         }
 
@@ -162,7 +164,11 @@ final readonly class CoreDomainNameValidator extends CodeValidator
         }
 
         return [
-            ['location' => "{$relative}:1", 'word' => $found[1], 'name' => basename($path)],
+            [
+                'location' => "{$relative}:1",
+                'word' => $found[1],
+                'name' => basename($path),
+            ],
         ];
     }
 
@@ -180,11 +186,19 @@ final readonly class CoreDomainNameValidator extends CodeValidator
             $location = $relative.':'.($index + 1);
 
             if (self::regexMatch(self::NAME_IN_STRING, $line, $found) === 1) {
-                $names[] = ['location' => $location, 'word' => $found[1] ?: $found[2], 'name' => trim($found[0], '"\'`')];
+                $names[] = [
+                    'location' => $location,
+                    'word' => $found[1] ?: $found[2],
+                    'name' => trim($found[0], '"\'`'),
+                ];
             }
 
             if ($isAppContext && self::regexMatch(self::CONTEXT_VALUE, $line, $found) === 1) {
-                $names[] = ['location' => $location, 'word' => $found[1], 'name' => "\${$found[1]}"];
+                $names[] = [
+                    'location' => $location,
+                    'word' => $found[1],
+                    'name' => "\${$found[1]}",
+                ];
             }
         }
 

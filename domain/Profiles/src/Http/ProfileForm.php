@@ -53,7 +53,10 @@ final readonly class ProfileForm
 
         $switches = self::switchesField($profile->excluded_instructions);
 
-        return CreationFormData::of('profiles.edit', $title, [...$fields, $switches], 'Save', $url);
+        return CreationFormData::of('profiles.edit', $title, [
+            ...$fields,
+            $switches,
+        ], __('profiles.form.for_edit.submit'), $url);
     }
 
     /**

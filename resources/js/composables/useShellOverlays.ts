@@ -22,7 +22,7 @@ export function useShellOverlays() {
  * Each is declared for the help as it is handled.
  */
 export function useShellShortcuts(): void {
-    useShortcuts("Anywhere", [
+    useShortcuts(translate("core.frontend.use_shell_overlays.anywhere"), [
         { keys: ["Ctrl", "K"], does: translate("core.frontend.use_shell_overlays.every_command_page_and") },
         { keys: ["?"], does: translate("core.frontend.use_shell_overlays.open_this_help") },
     ]);

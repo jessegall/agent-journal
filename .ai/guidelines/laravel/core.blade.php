@@ -13,5 +13,5 @@
 @scoped(['tests/**', 'domain/*/tests/**'])
 ## Testing
 
-- A test seeds its state with the test journal's verbs; a model factory is used only where no journal verb fits. See "Tests work through the test journal".
+- A test seeds through the engine's test case and the domains' APIs, never through a model factory. See "Tests work through the engine's test case".
 @endscoped

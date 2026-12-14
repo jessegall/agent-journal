@@ -111,7 +111,8 @@ final class FrontendTextReader
     }
 
     /**
-     * The quoted sentences of the code, and a quoted word behind a key that shows on a page, by their offset.
+     * The quoted sentences of the code, a quoted word behind a key that shows on a page, and one with a capital that is an
+     * argument of its own, by their offset.
      *
      * @param  string  $code
      * @return array<int, array{string, FrontendTextPosition}>
@@ -127,6 +128,7 @@ final class FrontendTextReader
         $keys = str_replace('-', '', FrontendTextScan::LABEL_KEYS);
         $sentence = '/(["`\'])((?:[A-Z]|\$\{[^}]+\} )(?:(?!\1)[^\n<>=])*\s(?:(?!\1)[^\n<>=])*)\1/';
         $label = '/\b(?:'.$keys.')\s*:\s*(["`\'])((?:(?!\1)[^\n])+)\1/';
+        $argument = '/(?<=\(|, )(["\'])([A-Z][a-z]+)\1(?=, [\[{])/';
 
         $template = [
             (int) strpos($code, '<template>'),
@@ -138,6 +140,7 @@ final class FrontendTextReader
         foreach ([
             $sentence,
             $label,
+            $argument,
         ] as $pattern) {
             preg_match_all($pattern, $readable, $found, PREG_OFFSET_CAPTURE);
 

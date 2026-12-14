@@ -62,7 +62,7 @@ final class AccountSignInData extends JournalData
             true,
             $title,
             $line,
-            'Subscription',
+            __('core.engine.drivers.accounts.sign_in.by_login.aside'),
             None::create(),
         );
     }

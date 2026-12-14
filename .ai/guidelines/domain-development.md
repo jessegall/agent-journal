@@ -56,6 +56,8 @@ code. Read it before writing or changing a domain.
   takes the `ProjectStorage`, not its id (`ModelMutationArgumentValidator`). The handler finds a child through its root
   (`$project->getStorage($command->storageId)`); an id of another domain's record, which the model keeps as a link, stays
   an id.
+- A handler hands a model the whole record and the whole Data, never a value of one (`$data->mode`), an actor's id or an id
+  of the command (`HandedPieceValidator`).
 - The Data knows what a value must look like, and the model only takes it. A value is cleaned by a cast on its property
   (`#[Trimmed]`) and checked by validation attributes on it (`#[Max(120)]`). The command bus checks the Data of every
   command before its handler runs, wherever that Data was made, and checks one object once.
@@ -260,12 +262,10 @@ code. Read it before writing or changing a domain.
   a Data with `::from($request)`. A tool writes a `commandFor()` of its own only when it has to look something up first
   (`ToolCommandValidator`, `php tools/refactor tool-commands --apply`). The actions of a page are filled by the same
   `CommandBuilder`, each caller with its own `CommandInput`.
-- Commands, pages and MCP tools are always tested, and nothing else of a domain: one test file each, in
-  `domain/<Name>/tests/Commands`, `tests/Pages` (asserted with Inertia's `assertInertia`) and `tests/Mcp`. A test class
-  names its subject with the engine's `#[Tests(<Class>::class)]` and seeds through the engine's test helper; an
-  architecture rule fails on an untested command, page or tool.
-- Everything a rebuilt domain uses is new: the engine, its own classes and the engine's test tools. The engine's own tests live in `tests/Engine`, each marked `#[EngineTest(<EngineClass>::class)]`; `composer
-  test` runs only the engine suite and the rebuilt domains' tests, and the old suites run only when named.
+- Commands, pages and MCP tools are always tested, one test file each, in `domain/<Name>/tests/Commands`, `tests/Pages`
+  (asserted with Inertia's `assertInertia`) and `tests/Mcp`; what else gets a test, and how, is in "What a test is and how
+  it asserts".
+- The engine's own tests live in `tests/Engine`. Each domain has a suite of its own.
 
 ## Running tests
 

@@ -27,10 +27,14 @@ const turnedKeys = reactive(new Set<string>());
 
 // ----------[ Composables ]----------
 
-const { chosen: detail, option } = useViewOption(`chat-panel-detail:${props.panel.key}`, "Show", [
-    { key: "lines", label: translate("chat.frontend.display.terminal_panel.one_line_each") },
-    { key: "open", label: translate("chat.frontend.display.terminal_panel.with_output") },
-]);
+const { chosen: detail, option } = useViewOption(
+    `chat-panel-detail:${props.panel.key}`,
+    translate("chat.frontend.display.terminal_panel.show"),
+    [
+        { key: "lines", label: translate("chat.frontend.display.terminal_panel.one_line_each") },
+        { key: "open", label: translate("chat.frontend.display.terminal_panel.with_output") },
+    ],
+);
 
 // ----------[ Watchers ]----------
 

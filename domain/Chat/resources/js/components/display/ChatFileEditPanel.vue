@@ -32,10 +32,14 @@ const { chosen: look, option: lookOption } = useViewOption(
     ],
 );
 
-const { chosen: length, option: lengthOption } = useViewOption(`chat-panel-length:${props.panel.key}`, "Lines", [
-    { key: "short", label: translate("chat.frontend.display.file_edit_panel.5_lines_a_change") },
-    { key: "all", label: translate("chat.frontend.display.file_edit_panel.every_line") },
-]);
+const { chosen: length, option: lengthOption } = useViewOption(
+    `chat-panel-length:${props.panel.key}`,
+    translate("chat.frontend.display.file_edit_panel.lines"),
+    [
+        { key: "short", label: translate("chat.frontend.display.file_edit_panel.5_lines_a_change") },
+        { key: "all", label: translate("chat.frontend.display.file_edit_panel.every_line") },
+    ],
+);
 </script>
 
 <template>

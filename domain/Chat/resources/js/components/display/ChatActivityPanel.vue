@@ -20,10 +20,14 @@ const props = defineProps<{
 
 // ----------[ Composables ]----------
 
-const { chosen: detail, option } = useViewOption(`chat-panel-detail:${props.panel.key}`, "Show", [
-    { key: "lines", label: translate("chat.frontend.display.activity_panel.one_line_each") },
-    { key: "open", label: translate("chat.frontend.display.activity_panel.with_input_and_output") },
-]);
+const { chosen: detail, option } = useViewOption(
+    `chat-panel-detail:${props.panel.key}`,
+    translate("chat.frontend.display.activity_panel.show"),
+    [
+        { key: "lines", label: translate("chat.frontend.display.activity_panel.one_line_each") },
+        { key: "open", label: translate("chat.frontend.display.activity_panel.with_input_and_output") },
+    ],
+);
 </script>
 
 <template>

@@ -50,10 +50,28 @@ final readonly class PhpTextReader
         'question',
         'reason',
         'refuse',
+        'submit',
         'summary',
         'text',
         'title',
         'titled',
+    ];
+
+    /**
+     * A parameter with one of these words takes a name the code reads.
+     */
+    private const array NAMING_WORDS = [
+        'class',
+        'command',
+        'component',
+        'event',
+        'id',
+        'key',
+        'name',
+        'program',
+        'tool',
+        'type',
+        'value',
     ];
 
     /**
@@ -151,7 +169,7 @@ final readonly class PhpTextReader
             return ProjectText::left($words, $path, $line, 'a single word in small letters, so a name');
         }
 
-        $isShownWord = $holder instanceof Const_ && $this->isShown($holder, $words);
+        $isShownWord = $holder instanceof Const_ ? $this->isShown($holder, $words) : $this->isShownArgument($holder, $name, $words);
 
         if ($isNamedText || $isSentence || $isShownWord) {
             return ProjectText::moved(
@@ -189,6 +207,25 @@ final readonly class PhpTextReader
     }
 
     /**
+     * Whether one word with a capital fills a plain text of a value that a page is sent, such as what stands beside a
+     * choice; a parameter that says it is a name, a type or a key is left out.
+     */
+    private function isShownArgument(Node $holder, string $name, string $words): bool
+    {
+        $call = $holder instanceof Arg ? $holder->getAttribute('parent') : null;
+
+        if (! $call instanceof Expr\New_ || ! $call->class instanceof Name || preg_match('/^\p{Lu}\p{Ll}+$/u', $words) !== 1) {
+            return false;
+        }
+
+        $written = CodebaseTree::resolvedNameOf($call->class);
+        $class = in_array($written, ['self', 'static'], true) ? self::classAround($holder) : $written;
+        $isPageValue = preg_match('/\\\\Data\\\\\w+Data$/', $class) === 1;
+
+        return $isPageValue && array_intersect(NameWordSplitter::of($name), self::NAMING_WORDS) === [];
+    }
+
+    /**
      * Whether the value is an argument of a method, or given back as it is.
      */
     private function isHandedOn(Node $value): bool
@@ -202,7 +239,9 @@ final readonly class PhpTextReader
             return ! $isOfText && ! $call instanceof Expr\FuncCall;
         }
 
-        return $holder instanceof Stmt\Return_ || $holder instanceof ArrayItem || $holder instanceof Expr\ArrowFunction;
+        $isLabelLocal = $holder instanceof Expr\Assign && $this->namesText(TextPhrase::nameOf($holder->var));
+
+        return $isLabelLocal || $holder instanceof Stmt\Return_ || $holder instanceof ArrayItem || $holder instanceof Expr\ArrowFunction;
     }
 
     /**

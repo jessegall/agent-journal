@@ -57,7 +57,14 @@ final readonly class ForeignUseValidator extends CodeValidator
     /**
      * The calls that relate a model to another one.
      */
-    private const array RELATION_CALLS = ['hasOne', 'hasMany', 'belongsTo', 'belongsToMany', 'hasOneThrough', 'hasManyThrough'];
+    private const array RELATION_CALLS = [
+        'hasOne',
+        'hasMany',
+        'belongsTo',
+        'belongsToMany',
+        'hasOneThrough',
+        'hasManyThrough',
+    ];
 
     /**
      * The class every state extends; a state may yield a command of another domain.
@@ -114,7 +121,10 @@ final readonly class ForeignUseValidator extends CodeValidator
 
         foreach (array_merge([], ...array_values($facts)) as $fact) {
             if ($fact['type'] === 'children') {
-                $children[$fact['domain']] = [...$children[$fact['domain']] ?? [], ...$fact['names']];
+                $children[$fact['domain']] = [
+                    ...$children[$fact['domain']] ?? [],
+                    ...$fact['names'],
+                ];
             }
         }
 
@@ -234,7 +244,10 @@ final readonly class ForeignUseValidator extends CodeValidator
             $owner = $held[self::heldNameOf($read->var)] ?? '';
 
             if ($owner !== '' && $read->name instanceof Identifier) {
-                $facts[] = self::fact('read', $domain, [$owner, $read->name->toString()], (string) $read->getStartLine());
+                $facts[] = self::fact('read', $domain, [
+                    $owner,
+                    $read->name->toString(),
+                ], (string) $read->getStartLine());
             }
         }
 

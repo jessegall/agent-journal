@@ -3,23 +3,6 @@
 declare(strict_types=1);
 
 return [
-    // ----------[ Scripting ]----------
-
-    'scripting.create_message_requested_payload.body' => 'The text of the message about to be sent.',
-    'scripting.create_message_requested_payload.inbox_id' => 'The id of the chat the message goes to.',
-    'scripting.create_message_input.inbox_id' => 'The chat to write in.',
-    'scripting.create_message_input.body' => 'The text of the message.',
-    'scripting.read_message_input.message_id' => 'The message to mark read.',
-    'scripting.message_created_values.inbox_id' => 'The chat it was written in.',
-    'scripting.message_created_values.message_id' => 'The message itself.',
-    'scripting.message_created_values.number' => 'Its place in the chat, from 1.',
-    'scripting.message_created_values.author_id' => 'Who wrote it.',
-    'scripting.message_created_values.body' => 'Its text.',
-    'scripting.message_read_values.inbox_id' => 'The chat it stands in.',
-    'scripting.message_read_values.message_id' => 'The message itself.',
-    'scripting.message_read_values.number' => 'Its place in the chat, from 1.',
-    'scripting.message_read_values.reader_id' => 'Who read it.',
-
     // ----------[ Empty Notice ]----------
 
     'empty_notice.text' => 'An inbox holds the messages between you and your agents.',
@@ -47,6 +30,7 @@ return [
     'inbox_form.write' => 'Write a message',
     'inbox_form.write_form.label' => 'Message',
     'inbox_form.write_form.placeholder' => 'Write to the inbox',
+    'inbox_form.write_form.submit' => 'Send',
     'inbox_form.write_form.title' => 'Write to :label',
 
     // ----------[ Inbox Members ]----------
@@ -124,6 +108,23 @@ return [
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Inboxes',
+
+    // ----------[ Scripting ]----------
+
+    'scripting.create_message_input.body' => 'The text of the message.',
+    'scripting.create_message_input.inbox_id' => 'The chat to write in.',
+    'scripting.create_message_requested_payload.body' => 'The text of the message about to be sent.',
+    'scripting.create_message_requested_payload.inbox_id' => 'The id of the chat the message goes to.',
+    'scripting.message_created_values.author_id' => 'Who wrote it.',
+    'scripting.message_created_values.body' => 'Its text.',
+    'scripting.message_created_values.inbox_id' => 'The chat it was written in.',
+    'scripting.message_created_values.message_id' => 'The message itself.',
+    'scripting.message_created_values.number' => 'Its place in the chat, from 1.',
+    'scripting.message_read_values.inbox_id' => 'The chat it stands in.',
+    'scripting.message_read_values.message_id' => 'The message itself.',
+    'scripting.message_read_values.number' => 'Its place in the chat, from 1.',
+    'scripting.message_read_values.reader_id' => 'Who read it.',
+    'scripting.read_message_input.message_id' => 'The message to mark read.',
 
     // ----------[ Title ]----------
 
