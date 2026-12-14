@@ -1,0 +1,38 @@
+{
+    "key": "open-page",
+    "title": "Open in your browser",
+    "sections": [
+        {
+            "type": "header",
+            "title": "Open in your browser",
+            "line": "{state.project}"
+        },
+        {
+            "type": "text",
+            "lines": [
+                "{state.address}"
+            ]
+        },
+        {
+            "type": "button",
+            "key": "open",
+            "label": "Open",
+            "confirm": null
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "Enter",
+                    "label": "open"
+                },
+                {
+                    "key": "Esc",
+                    "label": "back"
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null,
+    "values": []
+}

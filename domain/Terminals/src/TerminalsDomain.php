@@ -14,6 +14,7 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Http\Pages\Contracts\ReaderAdditionProvider;
+use App\Http\Screens\Contracts\ChildScreenProvider;
 use App\Http\TerminalMenus\Contracts\PregeneratedFileProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -30,6 +31,7 @@ use Domain\Terminals\Files\ClientProgramsFile;
 use Domain\Terminals\Http\Additions\ContinuationReaderAddition;
 use Domain\Terminals\Jobs\EndQuietTerminalRun;
 use Domain\Terminals\Listeners\DisconnectChatOfEndedRun;
+use Domain\Terminals\Menus\ConnectionMenu;
 use Domain\Terminals\Runners\TerminalAgentRunner;
 use Override;
 
@@ -37,7 +39,7 @@ use Override;
  * The Terminals domain: Claude or Codex started on the user's own machine, in a linked folder, as an agent of the
  * journal.
  */
-final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, PregeneratedFileProvider, ReaderAdditionProvider, ScheduledJobProvider
+final readonly class TerminalsDomain implements AgentRunnerProvider, ChildScreenProvider, Domain, PregeneratedFileProvider, ReaderAdditionProvider, ScheduledJobProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -161,6 +163,14 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, Pre
     {
         return [
             ContinuationReaderAddition::class,
+        ];
+    }
+
+    #[Override]
+    public function childScreens(): array
+    {
+        return [
+            ConnectionMenu::class,
         ];
     }
 }

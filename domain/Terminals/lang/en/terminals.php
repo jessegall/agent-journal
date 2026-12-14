@@ -54,6 +54,14 @@ return [
     'menus.chats.open_elsewhere' => 'Already open in another terminal',
     'menus.chats.today' => 'Today, :time',
     'menus.chats.yesterday' => 'Yesterday, :time',
+    'menus.tab.next_key' => 'Tab',
+    'menus.tab.next' => 'next',
+    'menus.tab.continue' => 'continue',
+    'menus.connection.label' => 'Connection',
+    'menus.connection.folder' => 'Folder',
+    'menus.connection.signed_in' => 'Signed in',
+    'menus.connection.machine_sign_in' => 'Uses the sign-in of this machine',
+    'menus.connection.connect_another' => 'Connect another project in your browser:',
 
     // ----------[ Continuation ]----------
 

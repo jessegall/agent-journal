@@ -31,7 +31,11 @@ final class ShowStartMenuControllerTest extends EngineTestCase
         $this->assertSame('start', $response->json('key'));
         $this->assertSame('Journal', $response->json('sections.0.line'));
         $this->assertSame(['header', 'list', 'button', 'keys'], array_column($response->json('sections'), 'type'));
-        $this->assertSame(['program', 'account', 'model', 'effort', 'folder'], array_column($response->json('sections.1.items'), 'key'));
+        $this->assertSame(
+            ['program', 'account', 'model', 'effort', 'folder', 'connection'],
+            array_column($response->json('sections.1.items'), 'key'),
+        );
+        $this->assertSame('/terminal/menus/v1/connection', $response->json('sections.1.items.5.href'));
         $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
     }
 

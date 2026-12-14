@@ -43,6 +43,7 @@ final readonly class StartMenuReader
 
     public function __construct(
         private AccountProviderRegistry $providers,
+        private StartMenuTabReader $tabs,
         #[Config('app.name')]
         private string $journalName,
     ) {}
@@ -55,12 +56,16 @@ final readonly class StartMenuReader
         $resolved = $this->resolved($project, $selection);
         $values = $this->valuesOf($project, $resolved);
         $choiceItems = $this->choiceItemsOf($project, $resolved);
+        $tabItems = $this->tabs->startItemsOf($project);
         $notices = $this->noticesOf($selection, $resolved);
 
         $settings = StartSettings::from([
             'journalName' => $this->journalName,
             'projectName' => $project->name,
-            'choiceItems' => $choiceItems,
+            'choiceItems' => [
+                ...$choiceItems,
+                ...$tabItems,
+            ],
             'keys' => self::startKeys(),
             'notices' => $notices,
             'values' => $values,

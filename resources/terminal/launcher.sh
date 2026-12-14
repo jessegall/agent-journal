@@ -125,7 +125,7 @@ show_start_screen() {
             retry) : > "$folder/retry" ;;
             quit) break ;;
             finished) status=$(jq -r '.ended' "$folder/values.json") && break ;;
-            *) tell_not_built_yet ;;
+            *) show_tabs "$origin" "$key" "$(item_address "$folder/screen.json" "$answer")" ;;
         esac
     done
     kill "$refresher" 2> /dev/null
@@ -151,6 +151,48 @@ choose_on_list() {
     post_choice "$origin" "$key" "$START_SCREEN" start-choice "$option" "$folder/list.json" "$folder/next.json" || return 0
     cp "$folder/next.json" "$folder/good.json"
     mv "$folder/next.json" "$folder/screen.json"
+}
+
+# The address of the row or tab chosen on a screen, or nothing when it names none.
+item_address() {
+    jq -r --argjson answer "$2" -f "$JOURNAL_BUNDLE/item-address.jq" "$1"
+}
+
+# Shows the screen at an address of the journal, and each screen or tab chosen from it, until Esc goes back; a page of
+# the journal opens in the browser instead.
+show_tabs() {
+    local origin=$1 key=$2 address=$3 folder answer
+    folder=$(mktemp -d) || return 0
+    while :; do
+        case "$address" in
+            "$origin"/*) ask_to_open "$address" ;;
+            /*) fetch_screen "$origin" "$key" "$address" "$folder/screen.json" 20 || break ;;
+            *) tell_not_built_yet ;;
+        esac
+        [ -f "$folder/screen.json" ] || break
+        answer=$(screen_run "$folder/screen.json" < /dev/tty 2> /dev/tty) || break
+        address=$(item_address "$folder/screen.json" "$answer")
+    done
+    rm -rf -- "$folder"
+}
+
+# Shows the page's address and opens it in the user's browser once they agree; the folder's key never goes along.
+ask_to_open() {
+    local address=$1 values
+    values=$(mktemp) || return 0
+    jq -n --arg address "$address" --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
+        '{address: $address, project: $project}' > "$values"
+    if screen_run "$JOURNAL_BUNDLE/browser/open-page.json" "$values" < /dev/tty > /dev/null 2> /dev/tty; then
+        open_in_browser "$address"
+    fi
+    rm -f -- "$values"
+}
+
+open_in_browser() {
+    case "$(uname -s)" in
+        Darwin) open "$1" > /dev/null 2>&1 ;;
+        *) xdg-open "$1" > /dev/null 2>&1 ;;
+    esac
 }
 
 # The earlier conversations of this folder; a chosen one goes on here once its owner allows it on the project page.

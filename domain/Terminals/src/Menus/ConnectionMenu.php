@@ -1,0 +1,104 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Menus;
+
+use App\Enums\Icon;
+use App\Http\Data\ListPageItemData;
+use App\Http\TerminalMenus\Menu;
+use Domain\Projects\Models\Project;
+use Domain\Terminals\Dtos\StartMenuTabFrame;
+use Override;
+
+/**
+ * The connection of a folder on the start screen: the journal and project it belongs to, how each program signs in, and
+ * the ways to connect a project, which open in the browser.
+ */
+final class ConnectionMenu extends StartMenuTab
+{
+    /**
+     * The name of the route that answers the tab.
+     */
+    public const string ROUTE = 'terminals.menus.connection';
+
+    /**
+     * @param  StartMenuTabFrame  $frame
+     * @param  list<ListPageItemData>  $connectionItems
+     * @param  list<ListPageItemData>  $choiceItems
+     */
+    public function __construct(
+        StartMenuTabFrame $frame,
+        public readonly array $connectionItems,
+        public readonly array $choiceItems,
+    ) {
+        parent::__construct($frame);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function key(): string
+    {
+        return 'connection';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function label(): string
+    {
+        return __('terminals.menus.connection.label');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function icon(): Icon
+    {
+        return Icon::Terminal;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function route(): string
+    {
+        return self::ROUTE;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function position(): int
+    {
+        return 10;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function startLine(Project $project): string
+    {
+        return $project->name;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function tabSections(): array
+    {
+        return [
+            Menu::report('connected', $this->connectionItems),
+            Menu::text([__('terminals.menus.connection.connect_another')]),
+            Menu::list('connect', $this->choiceItems),
+        ];
+    }
+}
