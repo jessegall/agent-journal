@@ -14,6 +14,7 @@ const preview = {
     size: "3 KB",
     tooLongNote: "Shorten one of these: CLAUDE.md.",
     forms: [],
+    notes: ["Skill 3, Deploy, is replaced by the project's own."],
 };
 
 describe("InstructionPreview", () => {
@@ -25,6 +26,7 @@ describe("InstructionPreview", () => {
         expect(pieces[1]?.text()).toContain("The project");
         expect(pieces[1]?.get("pre").text()).toBe("# Rules");
         expect(view.text()).toContain("Shorten one of these: CLAUDE.md.");
+        expect(view.get("[data-preview-note]").text()).toContain("Skill 3, Deploy");
     });
 
     it("leaves the note out when the text fits", () => {

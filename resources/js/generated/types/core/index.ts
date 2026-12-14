@@ -565,6 +565,7 @@ readonly pieces: InstructionPreviewPieceData[],
 readonly size: string,
 readonly tooLongNote: string | null,
 readonly forms: CreationFormData[],
+readonly notes: string[],
 };
 export type InstructionPreviewPieceData = {
 readonly key: string,

@@ -24,6 +24,9 @@ defineProps<{
         <template v-if="preview.tooLongNote">
             <NoteBox tone="danger">{{ preview.tooLongNote }}</NoteBox>
         </template>
+        <template v-for="note in preview.notes" :key="note">
+            <NoteBox data-preview-note>{{ note }}</NoteBox>
+        </template>
         <ol class="space-y-3">
             <template v-for="piece in preview.pieces" :key="piece.key">
                 <InstructionPreviewPiece :piece="piece" />

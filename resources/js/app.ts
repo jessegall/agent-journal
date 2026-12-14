@@ -2,6 +2,7 @@ import { createInertiaApp } from "@inertiajs/vue3";
 import type { DefineComponent } from "vue";
 import { echoLive } from "@inertiajs/core/echo";
 import { journalEcho } from "@/echo";
+import { ignoreMissingReloads } from "@/framework/missingPages";
 import { watchRequestBursts } from "@/framework/requestBursts";
 import { watchBrowserErrors } from "@/framework/browserErrors";
 import AppSidebarLayout from "@layouts/AppSidebarLayout.vue";
@@ -25,6 +26,8 @@ const browserErrors = watchBrowserErrors(window, import.meta.url, import.meta.en
 import.meta.hot?.dispose(browserErrors.stop);
 
 if (import.meta.env.DEV) watchRequestBursts();
+
+ignoreMissingReloads();
 
 function layoutOf(name: string): DefineComponent | null {
     if (PAGE_PREFIXES_WITHOUT_FRAME.some((prefix) => name.startsWith(prefix))) return null;

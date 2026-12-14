@@ -30,6 +30,7 @@ final class InstructionPreviewData extends JournalData
      * @param  string  $size
      * @param  Option<string>  $tooLongNote
      * @param  list<CreationFormData>  $forms  the forms the pieces' actions open
+     * @param  list<string>  $notes  what a domain says about what the agent reads, above the pieces
      */
     public function __construct(
         #[DataCollectionOf(CreationOptionData::class)]
@@ -44,6 +45,7 @@ final class InstructionPreviewData extends JournalData
         public readonly Option $tooLongNote,
         #[DataCollectionOf(CreationFormData::class)]
         public readonly array $forms = [],
+        public readonly array $notes = [],
     ) {}
 
     /**
@@ -66,6 +68,14 @@ final class InstructionPreviewData extends JournalData
         }
 
         return clone ($this, ['pieces' => $pieces, 'forms' => [...$this->forms, $form]]);
+    }
+
+    /**
+     * The same preview with a line above its pieces.
+     */
+    public function withNote(string $note): self
+    {
+        return clone ($this, ['notes' => [...$this->notes, $note]]);
     }
 
     /**

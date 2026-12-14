@@ -27,9 +27,11 @@ use Domain\Projects\Tests\Support\SeedsStorage;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Publishing\SkillFileSource;
+use Domain\Skills\Resources\SkillResource;
 use Domain\Skills\SkillsApi;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia;
 use PhpOption\Option;
 use Symfony\Component\Yaml\Yaml;
 
@@ -70,6 +72,26 @@ final class SkillFileSourceTest extends EngineTestCase
         $this->agentsDocker()->output = "file\n.claude/skills/Code Review/SKILL.md\n";
 
         $this->assertSame(['skills/deploy/SKILL.md'], array_keys($this->filesFor($agent)));
+    }
+
+    public function test_the_preview_names_the_skill_the_project_replaces_with_its_path(): void
+    {
+        $agent = $this->agentWithCheckout();
+
+        $replaced = $this->skill('Code Review');
+
+        $this->skill('Deploy');
+
+        $this->agentsDocker()->output = "file\n.claude/skills/Code Review/SKILL.md\n";
+
+        $note = __('skills.instructions.replaced', [
+            'number' => $replaced->number,
+            'name' => $replaced->name,
+            'path' => '.claude/skills/Code Review/SKILL.md',
+        ]);
+
+        $this->get("/instructions?agent={$agent->getKey()}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->reloadOnly('preview', fn (AssertableInertia $reload) => $reload->where('preview.notes', [$note])));
     }
 
     public function test_an_agent_edit_waits_for_review_when_changes_publish_by_themselves(): void
@@ -224,9 +246,9 @@ final class SkillFileSourceTest extends EngineTestCase
     /**
      * A new skill of that name.
      */
-    private function skill(string $name): void
+    private function skill(string $name): SkillResource
     {
-        $this->domain(SkillsApi::class)->create(CreateSkillData::from([
+        return $this->domain(SkillsApi::class)->create(CreateSkillData::from([
             'name' => $name,
             'description' => 'Read before reviewing code.',
             'body' => self::BODY,

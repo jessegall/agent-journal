@@ -60,6 +60,7 @@ use PhpOption\Option;
  * @property-read int|null $readers_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> inFolders(list<string> $folderNames)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
@@ -288,6 +289,18 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
     protected function oldestNumberFirst(Builder $query): void
     {
         $query->orderBy('number');
+    }
+
+    /**
+     * Limits the skills to those of the folder names.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $folderNames
+     */
+    #[Scope]
+    protected function inFolders(Builder $query, array $folderNames): void
+    {
+        $query->whereIn('folder_name', $folderNames);
     }
 
     /**

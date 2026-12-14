@@ -1,0 +1,29 @@
+import { router } from "@inertiajs/vue3";
+
+const NOT_FOUND = 404;
+
+/**
+ * Keeps the open page as it is when a reload of a part of it finds its record deleted, such as a live value reloading while
+ * someone else deletes the record; a visit to a missing page still shows that it is missing.
+ */
+export function ignoreMissingReloads(): void {
+    const reloads = new Set<string>();
+    const visits = new Set<string>();
+
+    router.on("start", ({ detail: { visit } }) => {
+        const isReload = visit.method === "get" && visit.only.length > 0;
+
+        (isReload ? reloads : visits).add(visit.id);
+    });
+
+    router.on("finish", ({ detail: { visit } }) => {
+        reloads.delete(visit.id);
+        visits.delete(visit.id);
+    });
+
+    router.on("httpException", ({ detail: { response } }) => {
+        const isMissingReload = response.status === NOT_FOUND && reloads.size > 0 && visits.size === 0;
+
+        return !isMissingReload;
+    });
+}

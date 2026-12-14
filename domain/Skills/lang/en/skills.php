@@ -35,6 +35,10 @@ return [
     'from_skill.agents' => 'No agent has it yet|:count agent has it|:count agents have it',
     'from_skill.agents_label' => 'Agents',
 
+    // ----------[ Instructions ]----------
+
+    'instructions.replaced' => 'The project has its own skill at :path, so this agent does not get skill :number, :name.',
+
     // ----------[ Mcp ]----------
 
     'mcp.tools.create.body.description' => 'The instructions, in Markdown.',

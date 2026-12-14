@@ -21,6 +21,7 @@ const preview = {
     size: "1 KB",
     tooLongNote: null,
     forms: [],
+    notes: [],
 };
 
 describe("InstructionPreviewDialog", () => {
