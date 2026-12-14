@@ -1,0 +1,64 @@
+{
+    "key": "install-existing",
+    "title": "A journal is already here",
+    "sections": [
+        {
+            "type": "header",
+            "title": "A journal is already here",
+            "line": "Installing Agent Journal"
+        },
+        {
+            "type": "text",
+            "lines": [
+                "{state.existing_name}",
+                "{state.existing_folder}",
+                "{state.existing_notice}"
+            ]
+        },
+        {
+            "type": "list",
+            "key": "choices",
+            "items": [
+                {
+                    "key": "another",
+                    "label": "Choose another folder",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "key": "replace",
+                    "label": "Replace it",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                }
+            ],
+            "pageSize": 0,
+            "isChoosable": true
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "Enter",
+                    "label": "choose"
+                },
+                {
+                    "key": "Esc",
+                    "label": "back"
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null,
+    "values": []
+}

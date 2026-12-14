@@ -1,0 +1,56 @@
+#!/bin/sh
+# Runs the installer's questions about the folder CHOSEN_FOLDER with a user whose choices stand in the file choices in the
+# home folder, one line a screen: clear makes the folder free, choose asks for a place until its folder is free and prints it.
+# The questions read from a terminal, so the steps run in one of their own, and what they print goes through files.
+set -eu
+
+main() {
+    local status=0 place
+    if [ "${IN_TERMINAL:-no}" = no ]; then
+        export IN_TERMINAL=yes
+        script -q -e -c "sh '$0' > '$HOME/printed' 2> '$HOME/faults'" /dev/null < /dev/null > /dev/null || status=$?
+        cat "$HOME/printed"
+        cat "$HOME/faults" >&2
+        exit "$status"
+    fi
+    load_installer
+    case "$STEP" in
+        clear) clear_chosen_folder "$RELEASE" "$CHOSEN_FOLDER" ;;
+        choose)
+            place=$(choose_install_place "$RELEASE" "$CHOSEN_FOLDER" localhost:1)
+            place_value "$place" folder
+            ;;
+    esac
+}
+
+load_installer() {
+    local library
+    for library in settings random ports lock installation; do
+        . "$RELEASE/scripts/lib/$library.sh"
+    done
+    . "$RELEASE/installer/lib/install-menu.sh"
+    . "$RELEASE/installer/lib/install-existing.sh"
+}
+
+# Stands in for the screen: keeps its name and values, and gives the next choice as the screen would.
+screen_run() {
+    local screen choice count
+    screen=$(basename "$1" .json)
+    printf '%s\n' "$screen" >> "$HOME/shown"
+    count=$(wc -l < "$HOME/shown" | tr -d ' ')
+    cp "$2" "$HOME/values-$count"
+    choice=$(sed -n "${count}p" "$HOME/choices")
+    case "$choice" in
+        esc) return 1 ;;
+        place) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"localhost:1"}}\n' "$CHOSEN_FOLDER" ;;
+        place-elsewhere) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"localhost:1"}}\n' "$HOME/elsewhere" ;;
+        change-and-replace) mkdir -p "$CHOSEN_FOLDER/projects/new"; printf '{"action":"choose","key":"replace"}\n' ;;
+        *) printf '{"action":"choose","key":"%s"}\n' "$choice" ;;
+    esac
+}
+
+check_port() { :; }
+
+absolute_folder() { printf '%s\n' "$1"; }
+
+main "$@"

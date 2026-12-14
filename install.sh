@@ -28,8 +28,8 @@ main() {
         answers=$(show_install_menu "$private/release" "$HOME/agent-journal" "$(find_free_port "${JOURNAL_FIRST_PORT:-54700}")") ||
             exit 1
         shown=yes
-        folder=$(menu_value "$answers" folder)
-        port=$(menu_value "$answers" address | sed 's/.*://')
+        folder=$(place_value "$answers" folder)
+        port=$(place_value "$answers" address | sed 's/.*://')
     else
         require_docker
         folder=${JOURNAL_FOLDER:-$HOME/agent-journal}
@@ -100,6 +100,8 @@ load_libraries() {
     done
     # shellcheck disable=SC1091
     . "$1/installer/lib/install-menu.sh"
+    # shellcheck disable=SC1091
+    . "$1/installer/lib/install-existing.sh"
     # shellcheck disable=SC1091
     . "$1/installer/lib/install-docker.sh"
     # shellcheck disable=SC1091

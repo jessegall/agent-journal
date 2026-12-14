@@ -1,0 +1,63 @@
+{
+    "key": "install-replace",
+    "title": "Replace this journal?",
+    "sections": [
+        {
+            "type": "header",
+            "title": "Replace this journal?",
+            "line": "Installing Agent Journal"
+        },
+        {
+            "type": "text",
+            "lines": [
+                "{state.existing_folder}",
+                "Its chats, settings and files are deleted. You cannot undo this."
+            ]
+        },
+        {
+            "type": "list",
+            "key": "choices",
+            "items": [
+                {
+                    "key": "keep",
+                    "label": "Keep it",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "key": "replace",
+                    "label": "Replace it",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                }
+            ],
+            "pageSize": 0,
+            "isChoosable": true
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "Enter",
+                    "label": "choose"
+                },
+                {
+                    "key": "Esc",
+                    "label": "back"
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null,
+    "values": []
+}

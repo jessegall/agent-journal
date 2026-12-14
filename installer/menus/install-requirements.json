@@ -65,6 +65,17 @@
                     "markLabel": null,
                     "contextMenu": null,
                     "actions": []
+                },
+                {
+                    "key": "space",
+                    "label": "Free space",
+                    "line": "{state.found_space}",
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
                 }
             ],
             "pageSize": 0,

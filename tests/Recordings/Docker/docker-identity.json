@@ -1,0 +1,12 @@
+[
+    {
+        "arguments": [
+            "info",
+            "--format",
+            "{{.ID}}"
+        ],
+        "output": "0f3c1a52-7d44-4b0e-9c61-2a5b8e7f1d90\n",
+        "error": "",
+        "exit": 0
+    }
+]

@@ -1,0 +1,63 @@
+{
+    "key": "install-review",
+    "title": "Agents have work here",
+    "sections": [
+        {
+            "type": "header",
+            "title": "Agents have work here",
+            "line": "Installing Agent Journal"
+        },
+        {
+            "type": "text",
+            "lines": [
+                "{state.existing_work}",
+                "This is deleted too, also what was never pushed or backed up."
+            ]
+        },
+        {
+            "type": "list",
+            "key": "choices",
+            "items": [
+                {
+                    "key": "keep",
+                    "label": "Keep it",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "key": "delete",
+                    "label": "Delete it and replace the journal",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                }
+            ],
+            "pageSize": 0,
+            "isChoosable": true
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "Enter",
+                    "label": "choose"
+                },
+                {
+                    "key": "Esc",
+                    "label": "back"
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null,
+    "values": []
+}

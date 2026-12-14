@@ -1,19 +1,46 @@
 # Asks where the journal goes through the screens written ahead of time, and keeps the place, so running the line again
 # goes on at the screen where it stopped with what was typed. Sourced by install.sh after the terminal's menu library.
 
-# Welcomes the user, looks at what this machine has, and asks where the journal goes. Prints the folder and the
-# address chosen, as name=value lines; ends with 1 when the user quit, keeping what was typed.
+# Welcomes the user, looks at what this machine has, and asks where the journal goes until that folder is free. Prints
+# the folder and the address chosen, as name=value lines; ends with 1 when the user quit, keeping what was typed.
 install_menu_run() {
-    local release=$1 folder=$2 address=$3 saved answer status=0
+    local release=$1 folder=$2 address=$3
     screen_run "$release/installer/menus/install.json" < /dev/tty > /dev/null 2> /dev/tty || quit_install
     offer_docker "$release" || quit_install
     inspect_machine "$release" "${address##*:}" || quit_install
+    choose_install_place "$release" "$folder" "$address"
+}
+
+# Asks where the journal goes until the folder chosen is free, and prints the place as name=value lines.
+choose_install_place() {
+    local release=$1 folder=$2 address=$3 place chosen status
+    while :; do
+        status=0
+        place=$(ask_install_place "$release" "$folder" "$address") || quit_install
+        chosen=$(absolute_folder "$(place_value "$place" folder)")
+        check_port "$(place_value "$place" address | sed 's/.*://')"
+        clear_chosen_folder "$release" "$chosen" || status=$?
+        [ "$status" -ne 0 ] || break
+        [ "$status" -ne 2 ] || fail "Docker does not answer: start Docker, then run the install line again."
+    done
+    printf '%s\n' "$place"
+}
+
+# Asks for the folder and the address, offering what was typed the last time, and prints both as name=value lines; ends
+# with 1 when the user quits.
+ask_install_place() {
+    local release=$1 folder=$2 address=$3 saved answer status=0
     saved=$(install_place_file)
     write_install_place "$release" "$saved" "$folder" "$address" null
     answer=$(screen_run "$release/installer/menus/install-location.json" "$saved" < /dev/tty 2> /dev/tty) || status=$?
     write_install_place "$release" "$saved" "$folder" "$address" "${answer:-null}"
-    [ "$status" -eq 0 ] || quit_install
+    [ "$status" -eq 0 ] || return 1
     jq -r '"folder=" + (.folder | tojson), "address=" + (.address | tojson)' "$saved"
+}
+
+# The value of that name among the name=value lines of the chosen place.
+place_value() {
+    printf '%s\n' "$1" | sed -n "s/^$2=//p" | jq -r .
 }
 
 # Runs the install steps beside the progress screen until they succeed: a step that stops shows what failed, and Try
@@ -173,7 +200,7 @@ inspect_requirements() {
     local results=$1 port=$2 found
     found=$(jq -n --arg system "$(system_name)" --arg waiting "Waiting" '{
         found_system: $system, found_docker: $waiting, found_docker_running: $waiting,
-        found_compose: $waiting, found_address: $waiting}')
+        found_compose: $waiting, found_address: $waiting, found_space: $waiting}')
     write_findings "$results" "$found"
     until command -v docker > /dev/null 2>&1; do
         found=$(with_finding "$found" docker "Not installed")
@@ -190,6 +217,7 @@ inspect_requirements() {
     found=$(with_finding "$found" docker_running "Yes")
     found=$(with_finding "$found" compose "$(docker compose version --short 2> /dev/null || printf 'Not installed')")
     found=$(with_finding "$found" address "$(address_state "$port")")
+    found=$(with_finding "$found" space "$(free_space)")
     write_findings "$results" "$found"
     sleep 1
     write_findings "$results" "$(printf '%s\n' "$found" | jq -c '. + {finished: "yes"}')"
@@ -207,6 +235,11 @@ system_name() {
 
 with_finding() {
     printf '%s\n' "$1" | jq -c --arg name "found_$2" --arg value "$3" '.[$name] = $value'
+}
+
+# The free space of the disk with the user's home folder, where the journal goes unless they choose otherwise.
+free_space() {
+    df -Pk "$HOME" | awk 'NR == 2 { space = int($4 / 1048576); printf "%s%d GB\n", (space < 10 ? "Only " : ""), space }'
 }
 
 address_state() {

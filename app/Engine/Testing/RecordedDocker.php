@@ -43,6 +43,8 @@ final class RecordedDocker
         'mv',
         'od',
         'rm',
+        'rmdir',
+        'script',
         'sed',
         'sh',
         'sleep',

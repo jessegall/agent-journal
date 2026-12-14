@@ -1,0 +1,52 @@
+{
+    "key": "install-folder-in-use",
+    "title": "This folder is in use",
+    "sections": [
+        {
+            "type": "header",
+            "title": "This folder is in use",
+            "line": "Installing Agent Journal"
+        },
+        {
+            "type": "text",
+            "lines": [
+                "{state.existing_folder}",
+                "It holds other files, which the installer leaves alone."
+            ]
+        },
+        {
+            "type": "list",
+            "key": "choices",
+            "items": [
+                {
+                    "key": "another",
+                    "label": "Choose another folder",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                }
+            ],
+            "pageSize": 0,
+            "isChoosable": true
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "Enter",
+                    "label": "choose"
+                },
+                {
+                    "key": "Esc",
+                    "label": "back"
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null,
+    "values": []
+}

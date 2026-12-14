@@ -80,8 +80,15 @@ final class InstallScriptTest extends TestCase
         mkdir(dirname($first));
         mkdir(dirname($second));
 
-        $firstRun = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_FOLDER' => $first], hasFolder: false);
-        $secondRun = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_FOLDER' => $second], hasFolder: false);
+        $firstRun = $this->install($docker, [
+            'APP_PORT' => (string) $this->freePort(),
+            'JOURNAL_FOLDER' => $first,
+        ], hasFolder: false);
+
+        $secondRun = $this->install($docker, [
+            'APP_PORT' => (string) $this->freePort(),
+            'JOURNAL_FOLDER' => $second,
+        ], hasFolder: false);
 
         $this->assertTrue($firstRun->hasSucceeded() && $secondRun->hasSucceeded(), $firstRun->errorOutput.$secondRun->errorOutput);
 

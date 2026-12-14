@@ -1,0 +1,249 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Install;
+
+use App\Engine\Testing\RecordedDocker;
+use App\Engine\Testing\ShellRun;
+use Override;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The installer's questions about the folder chosen, run for real in a shell against a docker that answers from a
+ * recording; the choices made on the screens come from a list, the next one for each screen shown.
+ */
+final class InstallChosenFolderTest extends TestCase
+{
+    private const string DOWN = 'compose down --volumes --remove-orphans';
+
+    private RecordedDocker|null $docker = null;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function tearDown(): void
+    {
+        $this->docker?->stop();
+
+        parent::tearDown();
+    }
+
+    public function test_an_absent_or_empty_folder_is_free_without_a_question(): void
+    {
+        $docker = $this->recordedDocker();
+
+        mkdir("{$docker->home}/empty");
+
+        $absent = $this->clear($docker, "{$docker->home}/absent", []);
+        $empty = $this->clear($docker, "{$docker->home}/empty", []);
+
+        $this->assertSame([0, 0], [$absent->exitCode, $empty->exitCode]);
+        $this->assertSame([], $this->shownScreens($docker));
+    }
+
+    public function test_a_folder_the_installer_did_not_make_is_left_alone(): void
+    {
+        $docker = $this->recordedDocker();
+        $folder = "{$docker->home}/photos";
+
+        mkdir($folder);
+
+        file_put_contents("{$folder}/holiday.txt", 'mine');
+
+        $run = $this->clear($docker, $folder, ['another']);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertSame(['install-folder-in-use'], $this->shownScreens($docker));
+        $this->assertFileExists("{$folder}/holiday.txt");
+    }
+
+    public function test_a_checkout_of_the_journal_is_never_offered_for_replacing(): void
+    {
+        $docker = $this->recordedDocker();
+        $folder = $this->journalIn($docker);
+
+        mkdir("{$folder}/.git");
+
+        $run = $this->clear($docker, $folder, ['another']);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertSame(['install-folder-in-use'], $this->shownScreens($docker));
+    }
+
+    public function test_a_journal_goes_only_after_it_was_looked_at_and_confirmed(): void
+    {
+        $docker = $this->recordedDocker();
+        $folder = $this->journalIn($docker);
+
+        $run = $this->clear($docker, $folder, ['replace', 'keep', 'replace', 'replace']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+
+        $this->assertSame([
+            'install-existing',
+            'install-replace',
+            'install-existing',
+            'install-replace',
+        ], $this->shownScreens($docker));
+
+        $this->assertContains(self::DOWN, $docker->calls());
+        $this->assertDirectoryDoesNotExist($folder);
+    }
+
+    public function test_work_of_agents_is_named_and_needs_a_second_confirmation(): void
+    {
+        $docker = $this->recordedDocker();
+        $folder = $this->journalIn($docker);
+
+        mkdir("{$folder}/projects/atlas", recursive: true);
+        mkdir("{$folder}/projects/shop");
+
+        $run = $this->clear($docker, $folder, ['replace', 'replace', 'keep', 'another']);
+
+        $this->assertSame(1, $run->exitCode);
+
+        $this->assertSame([
+            'install-existing',
+            'install-replace',
+            'install-review',
+            'install-existing',
+        ], $this->shownScreens($docker));
+
+        $this->assertMatchesRegularExpression('/atlas.*shop/', $this->valuesOfScreen($docker, 3)['existing_work']);
+        $this->assertNotContains(self::DOWN, $docker->calls());
+        $this->assertDirectoryExists("{$folder}/projects/atlas");
+    }
+
+    public function test_a_journal_that_changed_since_it_was_looked_at_is_kept_and_shown_again(): void
+    {
+        $docker = $this->recordedDocker();
+        $folder = $this->journalIn($docker);
+
+        $run = $this->clear($docker, $folder, ['replace', 'change-and-replace', 'another']);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertSame(['install-existing', 'install-replace', 'install-existing'], $this->shownScreens($docker));
+        $this->assertSame('', $this->valuesOfScreen($docker, 1)['existing_notice']);
+        $this->assertNotSame('', $this->valuesOfScreen($docker, 3)['existing_notice']);
+        $this->assertNotContains(self::DOWN, $docker->calls());
+        $this->assertDirectoryExists($folder);
+    }
+
+    public function test_esc_goes_back_to_the_folder_question_with_the_journal_untouched(): void
+    {
+        $docker = $this->recordedDocker();
+        $folder = $this->journalIn($docker);
+
+        $run = $this->clear($docker, $folder, ['esc']);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertDirectoryExists($folder);
+    }
+
+    public function test_the_folder_question_repeats_until_a_free_folder_is_chosen(): void
+    {
+        $docker = $this->recordedDocker();
+        $folder = $this->journalIn($docker);
+
+        $run = $this->runChosen($docker, 'choose', $folder, ['place', 'another', 'place-elsewhere']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame("{$docker->home}/elsewhere", trim($run->output));
+    }
+
+    /**
+     * Clears the folder for a new journal, with the choices given to the screens in turn.
+     *
+     * @param  RecordedDocker  $docker
+     * @param  string  $folder
+     * @param  list<string>  $choices
+     * @return ShellRun
+     */
+    private function clear(RecordedDocker $docker, string $folder, array $choices): ShellRun
+    {
+        return $this->runChosen($docker, 'clear', $folder, $choices);
+    }
+
+    /**
+     * Runs a step of the installer's questions in the world, with the choices given to the screens in turn.
+     *
+     * @param  RecordedDocker  $docker
+     * @param  string  $step
+     * @param  string  $folder
+     * @param  list<string>  $choices
+     * @return ShellRun
+     */
+    private function runChosen(RecordedDocker $docker, string $step, string $folder, array $choices): ShellRun
+    {
+        $choiceLines = implode("\n", $choices)."\n";
+
+        file_put_contents("{$docker->home}/choices", $choiceLines);
+
+        return $docker->run(dirname(__DIR__).'/Fixtures/Install/chosen-questions.sh', [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => $step,
+            'CHOSEN_FOLDER' => $folder,
+        ]);
+    }
+
+    /**
+     * A folder the installer put a journal in.
+     */
+    private function journalIn(RecordedDocker $docker): string
+    {
+        $folder = "{$docker->home}/journal";
+
+        mkdir($folder);
+
+        file_put_contents("{$folder}/compose.yaml", "services: {}\n");
+        file_put_contents("{$folder}/.env", "COMPOSE_PROJECT_NAME=journal-journal\n");
+
+        return $folder;
+    }
+
+    /**
+     * The screens shown, in order.
+     *
+     * @param  RecordedDocker  $docker
+     * @return list<string>
+     */
+    private function shownScreens(RecordedDocker $docker): array
+    {
+        $file = "{$docker->home}/shown";
+
+        if (! is_file($file)) {
+            return [];
+        }
+
+        return file($file, FILE_IGNORE_NEW_LINES);
+    }
+
+    /**
+     * The values the screen of that number was filled with, counted from the first one shown.
+     *
+     * @param  RecordedDocker  $docker
+     * @param  int  $number
+     * @return array<string, string>
+     */
+    private function valuesOfScreen(RecordedDocker $docker, int $number): array
+    {
+        return json_decode((string) file_get_contents("{$docker->home}/values-{$number}"), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * A world whose docker answers as it does beside an installation.
+     */
+    private function recordedDocker(): RecordedDocker
+    {
+        $recordings = dirname(__DIR__).'/Recordings/Docker';
+
+        $this->docker = RecordedDocker::fromFiles([
+            "{$recordings}/docker-identity.json",
+            "{$recordings}/installed.json",
+        ]);
+
+        return $this->docker;
+    }
+}

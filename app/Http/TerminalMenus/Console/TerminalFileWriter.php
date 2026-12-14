@@ -9,6 +9,8 @@ use App\Engine\Reflection\Reflector;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Contracts\PregeneratedFileProvider;
 use App\Http\TerminalMenus\Exceptions\MenuNotPregenerated;
+use App\Http\TerminalMenus\Offline\ExistingInstallMenu;
+use App\Http\TerminalMenus\Offline\FolderInUseMenu;
 use App\Http\TerminalMenus\Offline\FolderNotConnectedMenu;
 use App\Http\TerminalMenus\Offline\InstallDockerMenu;
 use App\Http\TerminalMenus\Offline\InstallFailureMenu;
@@ -19,7 +21,9 @@ use App\Http\TerminalMenus\Offline\InstallPermissionMenu;
 use App\Http\TerminalMenus\Offline\InstallProgressMenu;
 use App\Http\TerminalMenus\Offline\InstallReadyMenu;
 use App\Http\TerminalMenus\Offline\InstallRequirementsMenu;
+use App\Http\TerminalMenus\Offline\InstallReviewMenu;
 use App\Http\TerminalMenus\Offline\JournalOfflineMenu;
+use App\Http\TerminalMenus\Offline\ReplaceInstallMenu;
 use App\Http\TerminalMenus\Offline\StartDockerMenu;
 use App\Http\TerminalMenus\Offline\WaitForDockerMenu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -44,6 +48,10 @@ final class TerminalFileWriter extends Command
         InstallMenu::class,
         InstallRequirementsMenu::class,
         InstallLocationMenu::class,
+        FolderInUseMenu::class,
+        ExistingInstallMenu::class,
+        ReplaceInstallMenu::class,
+        InstallReviewMenu::class,
         InstallProgressMenu::class,
         InstallDockerMenu::class,
         InstallPermissionMenu::class,
