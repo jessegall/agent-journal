@@ -168,4 +168,8 @@ return [
     'reader.files_in_use' => 'Instructions and skills',
     'reader.files_waiting' => 'Waiting to publish',
     'reader.version' => 'Version :number',
+
+    // ----------[ Notices ]----------
+
+    'notices.message' => 'A new message waits for you in your chat. Read your messages and reply there.',
 ];

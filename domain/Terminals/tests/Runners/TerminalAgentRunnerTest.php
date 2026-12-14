@@ -6,7 +6,12 @@ namespace Domain\Terminals\Tests\Runners;
 
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\TerminalDriver;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Instructions\InstructionComposer;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunResource;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
@@ -20,6 +25,7 @@ use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\TerminalAgentRunner;
+use PhpOption\None;
 
 #[Tests(TerminalAgentRunner::class)]
 final class TerminalAgentRunnerTest extends EngineTestCase
@@ -55,7 +61,58 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
 
+        $toolCall = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
+        $firstContext = $this->dispatch(new ListenHookCommand($run->actorId, $toolCall))->context;
+        $nextContext = $this->dispatch(new ListenHookCommand($run->actorId, $toolCall))->context;
+
         $this->assertSame([$message->id], $inboxes->unreadMessageIdsOf($chat->inbox_id, $agent));
         $this->assertSame(1, DriverRun::query()->count());
+        $this->assertSame(1, substr_count($firstContext, __('agents.notices.message')));
+        $this->assertStringNotContainsString(__('agents.notices.message'), $nextContext);
+    }
+
+    public function test_a_terminal_agent_is_given_the_journals_text_when_its_session_starts(): void
+    {
+        $run = $this->startedChat();
+        $sessionStart = new HookCall('SessionStart', '', None::create(), ['source' => 'startup'], ToolType::Other, None::create());
+
+        $context = $this->dispatch(new ListenHookCommand($run->actorId, $sessionStart))->context;
+        $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
+        $journalText = $this->app->make(InstructionComposer::class)->textFor($agent);
+
+        $this->assertStringContainsString($journalText, $context);
+    }
+
+    /**
+     * The run of a new terminal chat with the agent Grace in a project.
+     */
+    private function startedChat(): DriverRunResource
+    {
+        $this->actor();
+
+        $project = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
+            'name' => 'Journal',
+            'folder' => '/projects/journal',
+        ]));
+
+        $data = CreateAgentData::from([
+            'name' => 'Grace',
+            'driver' => TerminalDriver::class,
+            'model' => 'gpt-6-luna',
+            'effort' => 'low',
+        ]);
+
+        $chatData = CreateTerminalChatData::from(['startCode' => 'a1b2c3']);
+        $tokenHash = DriverRun::hashOf('a-terminal-token');
+        $localAccountId = '01JAAAAAAAAAAAAAAAAAAAAAAA';
+
+        return $this->dispatch(new StartTerminalSessionCommand(
+            $project->id,
+            $data,
+            $tokenHash,
+            new CodexAccountProvider(),
+            $localAccountId,
+            $chatData,
+        ));
     }
 }

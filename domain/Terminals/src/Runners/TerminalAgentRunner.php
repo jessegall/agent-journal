@@ -6,6 +6,7 @@ namespace Domain\Terminals\Runners;
 
 use App\Engine\Drivers\Contracts\AgentNotice;
 use App\Engine\Drivers\Contracts\AgentRunner;
+use Domain\Core\Agents\AgentsApi;
 use Domain\Terminals\Models\TerminalChat;
 use Override;
 
@@ -15,6 +16,8 @@ use Override;
  */
 final readonly class TerminalAgentRunner implements AgentRunner
 {
+    public function __construct(private AgentsApi $agents) {}
+
     /**
      * {@inheritDoc}
      */
@@ -25,8 +28,11 @@ final readonly class TerminalAgentRunner implements AgentRunner
     }
 
     /**
-     * Leaves the work waiting: a message stays unread in its inbox until the program in the terminal reads it.
+     * Holds the work for the agent, whose program in the terminal is sent at its next hook.
      */
     #[Override]
-    public function deliver(AgentNotice $notice): void {}
+    public function deliver(AgentNotice $notice): void
+    {
+        $this->agents->holdNotice($notice);
+    }
 }

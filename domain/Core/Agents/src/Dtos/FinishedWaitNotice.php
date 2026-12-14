@@ -38,4 +38,22 @@ final class FinishedWaitNotice extends JournalDto implements AgentNotice
     {
         return $this->agentActorId;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function source(): string
+    {
+        return 'wait:'.hash('sha256', $this->notice);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function text(): string
+    {
+        return $this->notice;
+    }
 }

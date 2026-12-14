@@ -39,4 +39,22 @@ final class InboxMessageNotice extends JournalDto implements AgentNotice
     {
         return $this->agentActorId;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function source(): string
+    {
+        return "message:{$this->messageId}";
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function text(): string
+    {
+        return __('agents.notices.message');
+    }
 }

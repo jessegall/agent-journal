@@ -22,6 +22,7 @@ use App\Http\Menus\Contracts\ContextMenuProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
@@ -83,6 +84,7 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
             StartAgentWaitCommand::class,
             MoveAgentsToAccountCommand::class,
             SwitchAgentAccountCommand::class,
+            HoldAgentNoticeCommand::class,
         ];
     }
 

@@ -13,4 +13,14 @@ interface AgentNotice
      * The id of the agent's actor.
      */
     public function actorId(): string;
+
+    /**
+     * What the notice is about, the same for the same work however often it is handed over.
+     */
+    public function source(): string;
+
+    /**
+     * What the agent is sent.
+     */
+    public function text(): string;
 }

@@ -7,10 +7,13 @@ namespace Domain\Core\Agents;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Drivers\Contracts\AgentNotice;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -104,6 +107,16 @@ final readonly class AgentsApi implements DomainApi
     public function update(string $agentId, UpdateAgentData $data): AgentResource
     {
         return $this->commands->dispatch(new UpdateAgentCommand($agentId, $data));
+    }
+
+    /**
+     * Holds work that waits for an agent running in a place of its own, which its program is sent at its next hook.
+     */
+    public function holdNotice(AgentNotice $notice): void
+    {
+        $data = HoldAgentNoticeData::from(['source' => $notice->source(), 'text' => $notice->text()]);
+
+        $this->commands->dispatch(new HoldAgentNoticeCommand($notice->actorId(), $data));
     }
 
     /**

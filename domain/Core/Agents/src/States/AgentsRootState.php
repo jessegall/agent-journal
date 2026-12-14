@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\ActorResolver;
+use App\Engine\Drivers\AgentRunnerResolver;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Publishing\PublishedTextReader;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
@@ -16,6 +18,7 @@ use App\Engine\States\StateBuilder;
 use App\Engine\States\StateResponse;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\CurrentInbox;
+use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Messages\TakeoverTextWriter;
 use Override;
@@ -32,11 +35,20 @@ final class AgentsRootState extends ActorState
      */
     public bool $isStopRequested = false;
 
+    /**
+     * The work that waits for an agent in a place of its own, by what it is about, sent at the next hook.
+     *
+     * @var array<string, string>
+     */
+    public array $heldNotices = [];
+
     public function __construct(
         private readonly StateBuilder $states,
         private readonly CurrentInbox $inbox,
         private readonly TakeoverTextWriter $takeover,
         private readonly ActorResolver $actors,
+        private readonly AgentRunnerResolver $runners,
+        private readonly PublishedTextReader $publishedText,
     ) {}
 
     // ----------[ Lifecycle ]----------
@@ -55,7 +67,8 @@ final class AgentsRootState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Starts each turn with no stop asked for, and gives an agent back from another program what it missed in the chat.
+     * Starts each turn with no stop asked for, gives an agent that runs in a place of its own the journal's text, and
+     * gives an agent back from another program what it missed in the chat.
      *
      * @param  HookCall  $call
      * @return iterable<ContextLine>
@@ -65,21 +78,25 @@ final class AgentsRootState extends ActorState
     {
         $this->isStopRequested = false;
 
+        yield from $this->publishedTextLines();
+
         foreach ($this->inbox->id()->flatMap($this->missedIn(...)) as $text) {
             yield new ContextLine($text);
         }
     }
 
     /**
-     * Ends the turn as the program asks to use a tool, once a stop was asked for.
+     * Sends the actor the work held for it, and ends the turn as the program asks to use a tool, once a stop was asked
+     * for.
      *
      * @param  HookCall  $call
-     * @return iterable<StateResponse>
+     * @return iterable<ContextLine|StateResponse>
      */
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): iterable
     {
-        return $this->stopReplies();
+        yield from $this->heldNoticeLines();
+        yield from $this->stopReplies();
     }
 
     /**
@@ -95,6 +112,23 @@ final class AgentsRootState extends ActorState
     }
 
     // ----------[ Events ]----------
+
+    /**
+     * Keeps work that waits for the actor, once for what it is about.
+     *
+     * @param  AgentNoticeHeld  $event
+     * @return iterable<never>
+     */
+    public function onAgentNoticeHeld(AgentNoticeHeld $event): iterable
+    {
+        $isForActor = $event->actorId === $this->actorId;
+
+        if ($isForActor) {
+            $this->heldNotices[$event->source] = $event->text;
+        }
+
+        return [];
+    }
 
     /**
      * Keeps that someone asked the actor's turn to stop.
@@ -138,6 +172,59 @@ final class AgentsRootState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The work held for the actor as context lines, sent once.
+     *
+     * @return list<ContextLine>
+     */
+    private function heldNoticeLines(): array
+    {
+        $texts = array_values($this->heldNotices);
+        $lines = array_map(self::contextLineOf(...), $texts);
+
+        $this->heldNotices = [];
+
+        return $lines;
+    }
+
+    /**
+     * The journal's text of the version in use, for an agent that runs in a place of its own; none for one in a
+     * container, which reads it from its files.
+     *
+     * @return list<ContextLine>
+     */
+    private function publishedTextLines(): array
+    {
+        $isElsewhere = $this->runners->claimingRunnerOf($this->actorId)->isDefined();
+
+        if (! $isElsewhere) {
+            return [];
+        }
+
+        return $this->publishedText->textOf($this->actorId)->map(self::contextLinesOf(...))->getOrElse([]);
+    }
+
+    /**
+     * The text as the one context line of a list.
+     *
+     * @param  string  $text
+     * @return list<ContextLine>
+     */
+    private static function contextLinesOf(string $text): array
+    {
+        return [
+            new ContextLine($text),
+        ];
+    }
+
+    /**
+     * The text as a context line.
+     */
+    private static function contextLineOf(string $text): ContextLine
+    {
+        return new ContextLine($text);
+    }
 
     /**
      * What was written in the inbox while the actor worked with another program; none when it did not.
