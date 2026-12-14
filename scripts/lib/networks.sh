@@ -4,7 +4,7 @@
 
 # Prints the first three numbers of a range of 256 addresses that is free, such as 172.30.209, or fails.
 find_free_range() {
-    { free_range_candidates; echo used; used_ranges; } | awk '
+    { list_range_candidates; echo used; list_used_ranges; } | awk '
         $1 == "used" { reading_used = 1; next }
         !reading_used { candidates[++count] = $1; next }
         $1 ~ /^[0-9.]+\/[0-9]+$/ { used[++used_count] = $1 }
@@ -30,7 +30,7 @@ find_free_range() {
         }'
 }
 
-free_range_candidates() {
+list_range_candidates() {
     awk 'BEGIN {
         for (number = 209; number < 255; number++) print "172.30." number
         for (number = 0; number < 100; number++) print "10.230." number
@@ -38,7 +38,7 @@ free_range_candidates() {
 }
 
 # The ranges of Docker's networks and those this machine has a route to, also one a removed network left behind.
-used_ranges() {
+list_used_ranges() {
     local network
     docker network ls -q 2> /dev/null | while read -r network; do
         docker network inspect --format '{{range .IPAM.Config}}{{println .Subnet}}{{end}}' "$network" 2> /dev/null
