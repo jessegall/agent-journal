@@ -16,9 +16,11 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Screens\Contracts\ChildScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
+use Domain\Core\Agents\AgentsDomain;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
+use Domain\Scripts\Commands\DeleteActorScriptStoreValues\DeleteActorScriptStoreValuesCommand;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand;
 use Domain\Scripts\Commands\DeleteScriptStoreValues\DeleteScriptStoreValuesCommand;
@@ -36,6 +38,7 @@ use Domain\Scripts\Comparisons\LessThanComparison;
 use Domain\Scripts\Comparisons\MembershipComparison;
 use Domain\Scripts\Comparisons\PrefixComparison;
 use Domain\Scripts\Comparisons\SuffixComparison;
+use Domain\Scripts\Http\Pages\AgentStorePage;
 use Domain\Scripts\Http\Pages\ScriptCompilationPage;
 use Domain\Scripts\Http\Pages\ScriptFlowPage;
 use Domain\Scripts\Http\Pages\ScriptStorePage;
@@ -78,6 +81,7 @@ final readonly class ScriptsDomain implements ChildScreenProvider, Domain, Sched
         return new DependencyDeclaration(
             required: [
                 ActorsDomain::class,
+                AgentsDomain::class,
             ],
         );
     }
@@ -100,6 +104,7 @@ final readonly class ScriptsDomain implements ChildScreenProvider, Domain, Sched
             SetScriptStoreValueCommand::class,
             DeleteScriptStoreValueCommand::class,
             DeleteScriptStoreValuesCommand::class,
+            DeleteActorScriptStoreValuesCommand::class,
         ];
     }
 
@@ -177,6 +182,7 @@ final readonly class ScriptsDomain implements ChildScreenProvider, Domain, Sched
             ScriptFlowPage::class,
             ScriptTestPage::class,
             ScriptStorePage::class,
+            AgentStorePage::class,
         ];
     }
 

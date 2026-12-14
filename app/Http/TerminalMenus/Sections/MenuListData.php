@@ -34,6 +34,11 @@ final class MenuListData extends JournalData implements MenuSection
 
     /**
      * The list of the items, paged by the page size, or all shown when it is 0.
+     *
+     * @param  string  $key
+     * @param  list<ListPageItemData>  $items
+     * @param  int  $pageSize
+     * @return self
      */
     public static function of(string $key, array $items, int $pageSize): self
     {

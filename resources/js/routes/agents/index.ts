@@ -1,4 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import storeE72b01 from './store'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/agents'
@@ -97,9 +98,68 @@ show.head = (args: { agent: string | number } | [agent: string | number ] | stri
     method: 'head',
 })
 
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/agents/{agent}/store'
+*/
+export const store = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: store.url(args, options),
+    method: 'get',
+})
+
+store.definition = {
+    methods: ["get","head"],
+    url: '/agents/{agent}/store',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/agents/{agent}/store'
+*/
+store.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { agent: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            agent: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        agent: args.agent,
+    }
+
+    return store.definition.url
+            .replace('{agent}', parsedArgs.agent.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/agents/{agent}/store'
+*/
+store.get = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: store.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/agents/{agent}/store'
+*/
+store.head = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: store.url(args, options),
+    method: 'head',
+})
+
 const agents = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
+    store: Object.assign(store, storeE72b01),
 }
 
 export default agents

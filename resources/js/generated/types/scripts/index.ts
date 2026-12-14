@@ -1,4 +1,5 @@
-import { ScriptNode, PageActionData, CreationFormData, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData } from '../core';
+import { RecordReaderData, PagePanelData, AccountLoginResource, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ScriptNode, PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData } from '../core';
+import { AddAccountDialogData } from '../agents';
 export type ActorPayload = {
 readonly id: string,
 readonly name: string,
@@ -10,6 +11,20 @@ readonly alias: string | null,
 readonly start: OperandNode,
 readonly line: number,
 type: string,
+};
+export type AgentStorePage = {
+store?: ScriptStorePanelData,
+reader?: RecordReaderData,
+panel?: PagePanelData,
+accountLogins: AccountLoginResource[],
+addAccount?: AddAccountDialogData,
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+selectedKey: string | null,
 };
 export type AndNode = {
 readonly conditions: ConditionNode[],
@@ -310,12 +325,12 @@ dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
 export type ScriptStorePanelData = {
-title: string,
-emptyLine: string,
 clearLabel: string,
-clearQuestion: string,
 cancelLabel: string,
 clearSharedLabel: string,
+readonly title: string,
+readonly emptyLine: string,
+readonly clearQuestion: string,
 readonly items: ScriptStoreItemData[],
 readonly clearHref: string,
 };
@@ -323,6 +338,7 @@ export type ScriptStoreValueResource = {
 readonly id: string,
 readonly name: string,
 readonly value: StoreValueData,
+readonly updatedAt: string,
 };
 export type ScriptTestCaseData = {
 readonly trigger: string,

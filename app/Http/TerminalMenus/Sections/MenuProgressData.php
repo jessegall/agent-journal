@@ -37,6 +37,12 @@ final class MenuProgressData extends JournalData implements MenuSection
 
     /**
      * The work done of its total, when the total is known.
+     *
+     * @param  string  $key
+     * @param  string  $label
+     * @param  int  $done
+     * @param  Option<int>  $total
+     * @return self
      */
     public static function of(string $key, string $label, int $done, Option $total): self
     {

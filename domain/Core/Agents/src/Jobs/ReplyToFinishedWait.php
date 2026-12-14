@@ -28,8 +28,8 @@ final readonly class ReplyToFinishedWait implements BusMessage, ShouldQueue
      */
     public function handle(InboxTurnRunner $runner, TurnQueue $turns, AgentRunnerResolver $runners): void
     {
-        foreach ($runners->claimingRunnerOf($this->actorId) as $runner) {
-            $runner->deliver(FinishedWaitNotice::of($this->actorId, $this->inboxId, $this->notice));
+        foreach ($runners->claimingRunnerOf($this->actorId) as $claimingRunner) {
+            $claimingRunner->deliver(FinishedWaitNotice::of($this->actorId, $this->inboxId, $this->notice));
 
             return;
         }

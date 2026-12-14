@@ -35,6 +35,11 @@ final class MenuButtonData extends JournalData implements MenuSection
 
     /**
      * The button, with the question a dangerous one asks first.
+     *
+     * @param  string  $key
+     * @param  string  $label
+     * @param  Option<string>  $confirm
+     * @return self
      */
     public static function of(string $key, string $label, Option $confirm): self
     {

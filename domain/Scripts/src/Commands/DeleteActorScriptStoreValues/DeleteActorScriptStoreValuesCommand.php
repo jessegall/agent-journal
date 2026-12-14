@@ -1,0 +1,21 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Commands\DeleteActorScriptStoreValues;
+
+use App\Engine\Bus\Attributes\Target;
+use Domain\Core\Actors\Models\Actor;
+use Domain\Scripts\Commands\ScriptCommand;
+
+/**
+ * Deletes every value scripts keep for the actor, so their actor stores start again for it; the values of every other
+ * actor stay.
+ */
+final readonly class DeleteActorScriptStoreValuesCommand extends ScriptCommand
+{
+    public function __construct(
+        #[Target(Actor::class)]
+        public string $actorId,
+    ) {}
+}

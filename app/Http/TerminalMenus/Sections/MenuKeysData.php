@@ -30,6 +30,9 @@ final class MenuKeysData extends JournalData implements MenuSection
 
     /**
      * The keys of the screen.
+     *
+     * @param  list<MenuKeyData>  $keys
+     * @return self
      */
     public static function of(array $keys): self
     {

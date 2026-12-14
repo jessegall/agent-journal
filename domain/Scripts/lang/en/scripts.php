@@ -129,6 +129,7 @@ return [
     'controllers.repeat_test_run.done' => 'Test run started.',
     'controllers.clear_store.done' => 'The store is cleared.',
     'controllers.clear_shared_value.done' => 'The shared value is cleared.',
+    'controllers.clear_agent_store.done' => 'The store of this agent is cleared.',
 
     // ----------[ Creation Forms ]----------
 
@@ -294,4 +295,11 @@ return [
     'store_panel.whose_script' => 'This script',
     'store_panel.whose_shared' => 'Every script',
     'store_panel.shared_note' => 'Shared with :scripts',
+
+    // ----------[ Agent Store Panel ]----------
+
+    'agent_store_panel.title' => 'What scripts keep for this agent',
+    'agent_store_panel.empty_line' => 'No script keeps a value for this agent yet.',
+    'agent_store_panel.clear_question' => 'Clear what scripts keep for :agent? Their stores start at their first value again for this agent only.',
+    'agent_store_panel.deleted_script' => 'A deleted script',
 ];

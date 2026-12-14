@@ -520,7 +520,9 @@ final class ScriptValidator implements ScriptValidation
     #[Override]
     public function defineName(string $name, Option $type): void
     {
-        $this->frames[array_key_last($this->frames)][$name] = $type;
+        $last = count($this->frames) - 1;
+
+        $this->frames[$last][$name] = $type;
     }
 
     /**

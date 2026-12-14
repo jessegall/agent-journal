@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Tests\Pages;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
+use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\Data\SetScriptStoreValueData;
+use Domain\Scripts\Http\Pages\AgentStorePage;
+use Domain\Scripts\ScriptsApi;
+use Inertia\Testing\AssertableInertia;
+use PhpOption\None;
+use PhpOption\Some;
+
+#[Tests(AgentStorePage::class)]
+final class AgentStorePageTest extends EngineTestCase
+{
+    use SeedsAccounts;
+
+    public function test_the_page_of_an_agent_shows_what_three_scripts_keep_for_it(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentOn($this->codexAccount('Store'));
+
+        foreach ([
+            'First',
+            'Second',
+            'Third',
+        ] as $name) {
+            $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
+                'name' => $name,
+                'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
+            ]));
+
+            $data = SetScriptStoreValueData::from([
+                'name' => 'stops',
+                'value' => [
+                    'value' => 1,
+                ],
+            ]);
+
+            $this->dispatch(new SetScriptStoreValueCommand(new Some($script->id), new Some($agent->actorId), None::create(), $data));
+        }
+
+        $this->get(route('agents.store', ['agent' => $agent->id]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('panel.openKey', 'store')
+            ->has('store.items', 3)
+            ->where('store.items.0.whose', 'First')
+            ->etc());
+    }
+}

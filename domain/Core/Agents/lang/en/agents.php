@@ -172,4 +172,8 @@ return [
     // ----------[ Notices ]----------
 
     'notices.message' => 'A new message waits for you in your chat. Read your messages and reply there.',
+
+    // ----------[ Panel Of ]----------
+
+    'panel_of.label' => 'Agent panels',
 ];

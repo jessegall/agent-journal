@@ -63,7 +63,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      *
      * @param  Actor  $actor
      * @param  ActorState  $state
-     * @return Generator<int, BusMessage>
+     * @return Generator<int, BusMessage|AtomicCommandBatch>
      */
     protected function push(Actor $actor, ActorState $state): Generator
     {
@@ -75,7 +75,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      * on top.
      *
      * @param  Actor  $actor
-     * @return Generator<int, BusMessage>
+     * @return Generator<int, BusMessage|AtomicCommandBatch>
      */
     protected function pushMissingRootStates(Actor $actor): Generator
     {
@@ -109,7 +109,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      * @param  Actor  $actor
      * @param  ActorState  $state
      * @param  Closure(Actor, string, array<string, mixed>): ActorFrame  $insert
-     * @return Generator<int, BusMessage>
+     * @return Generator<int, BusMessage|AtomicCommandBatch>
      */
     private function enterState(Actor $actor, ActorState $state, Closure $insert): Generator
     {
@@ -132,7 +132,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      * @param  Actor  $actor
      * @param  list<ActorState>  $children
      * @param  ActorFrame  $parent
-     * @return Generator<int, BusMessage>
+     * @return Generator<int, BusMessage|AtomicCommandBatch>
      */
     private function pushChildren(Actor $actor, array $children, ActorFrame $parent): Generator
     {
@@ -147,7 +147,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      * @param  Actor  $actor
      * @param  ActorState  $state
      * @param  Option<string>  $parentId
-     * @return Generator<int, BusMessage>
+     * @return Generator<int, BusMessage|AtomicCommandBatch>
      */
     private function pushFrom(Actor $actor, ActorState $state, Option $parentId): Generator
     {
@@ -164,7 +164,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      * Removes the finished states at the top of the stack, each with what it yields on leaving.
      *
      * @param  Actor  $actor
-     * @return Generator<int, BusMessage>
+     * @return Generator<int, BusMessage|AtomicCommandBatch>
      */
     private function removeFinishedStates(Actor $actor): Generator
     {

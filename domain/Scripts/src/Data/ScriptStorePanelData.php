@@ -10,41 +10,17 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The Store panel beside a script: the values the script keeps, and Clear store, which asks first.
+ * A Store panel, beside a script or an agent: the values kept, and Clear store, which asks first.
  */
 #[TypeScript]
 final class ScriptStorePanelData extends JournalData
 {
-    /**
-     * The panel's title.
-     */
-    #[Computed]
-    public string $title {
-        get => __('scripts.store_panel.title');
-    }
-
-    /**
-     * What the panel says while the script keeps no value.
-     */
-    #[Computed]
-    public string $emptyLine {
-        get => __('scripts.store_panel.empty_line');
-    }
-
     /**
      * What the button that clears the script's values says.
      */
     #[Computed]
     public string $clearLabel {
         get => __('scripts.store_panel.clear_label');
-    }
-
-    /**
-     * The question Clear store asks first.
-     */
-    #[Computed]
-    public string $clearQuestion {
-        get => __('scripts.store_panel.clear_question');
     }
 
     /**
@@ -64,10 +40,16 @@ final class ScriptStorePanelData extends JournalData
     }
 
     /**
-     * @param  list<ScriptStoreItemData>  $items  the values of this script first, then the shared ones it names
-     * @param  string  $clearHref  the address that clears the values of this script for every actor
+     * @param  string  $title
+     * @param  string  $emptyLine  what the panel says while nothing is kept
+     * @param  string  $clearQuestion  the question Clear store asks first
+     * @param  list<ScriptStoreItemData>  $items
+     * @param  string  $clearHref  the address that clears what the panel shows
      */
     public function __construct(
+        public readonly string $title,
+        public readonly string $emptyLine,
+        public readonly string $clearQuestion,
         #[DataCollectionOf(ScriptStoreItemData::class)]
         public readonly array $items,
         public readonly string $clearHref,

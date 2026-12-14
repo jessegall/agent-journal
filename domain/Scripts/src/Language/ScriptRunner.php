@@ -10,6 +10,8 @@ use App\Engine\Scripting\ScriptDelivery;
 use App\Engine\States\ContextLine;
 use App\Engine\States\StateResponse;
 use Domain\Scripts\Nodes\BlockNode;
+use Domain\Scripts\Runs\StoreClear;
+use Domain\Scripts\Runs\StoreWrite;
 use PhpOption\Option;
 
 /**
@@ -27,7 +29,7 @@ final readonly class ScriptRunner
      * @param  Option<ScriptRecipient>  $recipient  the type of actor the run is for; none in a test
      * @param  ScriptDelivery  $delivery  whether the actor reads the run's text in its reply, or later
      * @param  array<string, mixed>  $storeStarts  the first value of each store, by the name the script calls it
-     * @return iterable<int, ContextLine|StateResponse|Command>
+     * @return iterable<int, ContextLine|StateResponse|Command|StoreWrite|StoreClear>
      */
     public function run(
         array $blocks,
@@ -49,7 +51,7 @@ final readonly class ScriptRunner
      *
      * @param  BlockNode  $block
      * @param  ScriptEvaluation  $evaluation
-     * @return iterable<int, ContextLine|StateResponse|Command>
+     * @return iterable<int, ContextLine|StateResponse|Command|StoreWrite|StoreClear>
      */
     private function runBlock(BlockNode $block, ScriptEvaluation $evaluation): iterable
     {

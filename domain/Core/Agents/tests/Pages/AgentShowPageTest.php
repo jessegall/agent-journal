@@ -36,7 +36,8 @@ final class AgentShowPageTest extends EngineTestCase
         $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('selectedKey', $agent->id)
-            ->where('frame.slotComponent.path', 'components/reader/RecordReader')
+            ->where('frame.slotComponent.path', 'components/reader/AgentReader')
+            ->missing('panel.openKey')
             ->where('reader.meta', "Agent {$agent->number}")
             ->where('reader.title', 'Ada')
             ->where('reader.menu.groups.0.items.0.label', AgentFormFactory::RENAME)

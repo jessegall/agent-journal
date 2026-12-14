@@ -20,11 +20,6 @@ use Override;
  */
 final readonly class ScriptStorePanelDataResolver implements PageResolver
 {
-    /**
-     * How the panel writes when a value last changed.
-     */
-    private const string CHANGED_FORMAT = 'j M Y, H:i';
-
     public function __construct(private ScriptRequest $request, private ActorNameReader $names) {}
 
     /**
@@ -36,6 +31,9 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
         $script = $this->request->record();
 
         return ScriptStorePanelData::from([
+            'title' => __('scripts.store_panel.title'),
+            'emptyLine' => __('scripts.store_panel.empty_line'),
+            'clearQuestion' => __('scripts.store_panel.clear_question'),
             'items' => $this->itemsOf($script),
             'clearHref' => route('scripts.store.clear', ['script' => $script->id]),
         ]);
@@ -74,13 +72,7 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
     {
         $whose = $actorNames[$value->actor_id] ?? __('scripts.store_panel.whose_script');
 
-        return ScriptStoreItemData::from([
-            'key' => $value->id,
-            'name' => $value->name,
-            'whose' => $whose,
-            'value' => self::textOf($value),
-            'changed' => $value->asResource()->updatedAt->format(self::CHANGED_FORMAT),
-        ]);
+        return ScriptStoreItemData::ofValue($value, $whose);
     }
 
     /**
@@ -115,21 +107,16 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
      */
     private function sharedItemOf(Script $script, ScriptStoreValue $value, array $scriptNames): ScriptStoreItemData
     {
-        return ScriptStoreItemData::from([
-            'key' => $value->id,
-            'name' => $value->name,
-            'whose' => __('scripts.store_panel.whose_shared'),
-            'value' => self::textOf($value),
-            'changed' => $value->asResource()->updatedAt->format(self::CHANGED_FORMAT),
-            'sharedNote' => __('scripts.store_panel.shared_note', ['scripts' => implode(', ', $scriptNames)]),
-            'clearHref' => route('scripts.store.clear-shared', ['script' => $script->id, 'storeValue' => $value->id]),
-        ]);
+        $sharedNote = __('scripts.store_panel.shared_note', ['scripts' => implode(', ', $scriptNames)]);
+        $clearHref = route('scripts.store.clear-shared', ['script' => $script->id, 'storeValue' => $value->id]);
+
+        return ScriptStoreItemData::ofSharedValue($value, __('scripts.store_panel.whose_shared'), $sharedNote, $clearHref);
     }
 
     /**
      * The names of the scripts that declare the shared store.
      *
-     * @param  list<Script>  $scripts
+     * @param  array<int, Script>  $scripts
      * @param  string  $storeName
      * @return list<string>
      */
@@ -138,13 +125,5 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
         $using = array_filter($scripts, static fn (Script $found): bool => $found->hasSharedStore($storeName));
 
         return array_values(array_map(static fn (Script $found): string => $found->name, $using));
-    }
-
-    /**
-     * The value as the panel writes it.
-     */
-    private static function textOf(ScriptStoreValue $value): string
-    {
-        return (string) json_encode($value->value->value);
     }
 }

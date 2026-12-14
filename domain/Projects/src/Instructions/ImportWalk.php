@@ -17,7 +17,7 @@ final readonly class ImportWalk
      * @param  Actor  $actor
      * @param  InstructionFileFormat  $format
      * @param  string  $prefix
-     * @param  list<string>  $chain
+     * @param  non-empty-list<string>  $chain
      */
     public function __construct(
         public Actor $actor,

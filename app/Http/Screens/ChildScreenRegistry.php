@@ -39,6 +39,7 @@ final class ChildScreenRegistry
 
         $parent = $reflector->parent()->getOrThrow(ChildScreenRefused::withoutParent($page));
 
+        /** @var class-string<ChildScreen> $page */
         $this->assertKeyFree($parent->name(), $page);
 
         $this->children[$parent->name()][] = $reflector->name();

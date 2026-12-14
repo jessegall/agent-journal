@@ -17,8 +17,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
-use Spatie\LaravelData\Contracts\BaseData;
-use Spatie\LaravelData\Contracts\TransformableData;
 
 /**
  * A value a script keeps between its runs: for the script and an actor, or for the script alone, under its name.
@@ -27,10 +25,11 @@ use Spatie\LaravelData\Contracts\TransformableData;
  * @property string $script_id
  * @property string $actor_id
  * @property string $name
- * @property BaseData|TransformableData $value
+ * @property StoreValueData $value
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> keptForActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> of(string $scriptId, string $actorId, string $name)
@@ -51,6 +50,8 @@ final class ScriptStoreValue extends RootModel
 
     /**
      * {@inheritDoc}
+     *
+     * @column value \Domain\Scripts\Data\StoreValueData
      */
     #[Override]
     protected function casts(): array
@@ -124,6 +125,18 @@ final class ScriptStoreValue extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the values kept for the actor, by every script.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function keptForActor(Builder $query, string $actorId): void
+    {
+        $query->where('actor_id', $actorId);
+    }
 
     /**
      * Keeps the value of a store of the script, for the actor or, given empty, for the script alone, under the name.

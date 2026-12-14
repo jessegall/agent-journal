@@ -109,6 +109,10 @@ abstract class ConditionNode extends JournalData implements PropertyMorphableDat
 
         $predicate = self::registry()->conditionOf($words, ScriptPredicate::class);
 
-        return $predicate->map(static fn (): string => PredicateNode::class)->getOrElse(MissingConditionNode::class);
+        if ($predicate->isDefined()) {
+            return PredicateNode::class;
+        }
+
+        return MissingConditionNode::class;
     }
 }

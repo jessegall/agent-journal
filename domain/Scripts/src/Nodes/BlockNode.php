@@ -70,10 +70,8 @@ final class BlockNode extends JournalData
     {
         $statementUses = array_map(static fn (ScriptNode $statement): array => $statement->uses(), $this->children);
 
-        return [
-            ...$this->scope,
-            $this->trigger,
-            ...array_merge(...$statementUses),
-        ];
+        $childUses = array_merge(...$statementUses);
+
+        return array_values([...$this->scope, $this->trigger, ...$childUses]);
     }
 }

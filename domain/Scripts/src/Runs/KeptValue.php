@@ -24,8 +24,14 @@ final readonly class KeptValue
      */
     public function value(): mixed
     {
-        $saved = $this->storeValue->map(static fn (ScriptStoreValue $found): mixed => $found->value->value);
+        return $this->storeValue->map(self::valueOf(...))->getOrCall($this->store->startValue(...));
+    }
 
-        return $saved->getOrCall($this->store->startValue(...));
+    /**
+     * The value the saved store value keeps.
+     */
+    private static function valueOf(ScriptStoreValue $storeValue): mixed
+    {
+        return $storeValue->asResource()->value->value;
     }
 }

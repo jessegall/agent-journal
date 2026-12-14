@@ -31,7 +31,7 @@ use PhpOption\Some;
  * @property string $source
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property Option|null $compiled
+ * @property Option<CompiledScriptData> $compiled
  * @property-read Script $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -49,6 +49,8 @@ final class ScriptRevision extends ChildModel
 
     /**
      * {@inheritDoc}
+     *
+     * @column compiled \PhpOption\Option<\Domain\Scripts\Data\CompiledScriptData>
      */
     #[Override]
     protected function casts(): array

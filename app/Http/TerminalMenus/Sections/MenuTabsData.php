@@ -34,6 +34,11 @@ final class MenuTabsData extends JournalData implements MenuSection
 
     /**
      * The tabs, the one of the key open.
+     *
+     * @param  string  $key
+     * @param  list<ListPageItemData>  $tabItems
+     * @param  string  $openKey
+     * @return self
      */
     public static function of(string $key, array $tabItems, string $openKey): self
     {

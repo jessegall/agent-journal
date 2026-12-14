@@ -8,6 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Http\Data\PageComponentData;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\PanelMenu;
+use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
@@ -72,5 +73,37 @@ final class PagePanelData extends JournalData
         }
 
         return PanelMenu::ofPanel($this->key, $this->closeLabel, $this->closeHref);
+    }
+
+    /**
+     * The panel of a page whose child screens are its tabs, with the open one's key and component, none for the page
+     * alone, and the address that closes it.
+     *
+     * @param  string  $key
+     * @param  string  $label
+     * @param  list<ChildScreenTabData>  $tabs
+     * @param  Option<class-string>  $openPage  the child screen whose panel is open
+     * @param  string  $closeHref
+     * @return self
+     */
+    public static function ofChildScreens(
+        string $key,
+        string $label,
+        array $tabs,
+        Option $openPage,
+        string $closeHref,
+    ): self {
+        $openKey = $openPage->map(static fn (string $page): string => $page::key())->getOrCall(Optional::create(...));
+        $openComponent = $openPage->map(static fn (string $page): PageComponentData => $page::panelComponent());
+        $component = $openComponent->getOrCall(Optional::create(...));
+
+        return new self(
+            $key,
+            $label,
+            $tabs,
+            $openKey,
+            $component,
+            $closeHref,
+        );
     }
 }

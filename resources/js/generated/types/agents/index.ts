@@ -1,4 +1,4 @@
-import { DriverMarkData, AccountSignInData, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, AccountLoginResource, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, SetupStepLayoutData, SetupHeaderData, PageActionData, CreationFormData, Icon } from '../core';
+import { DriverMarkData, AccountSignInData, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, AccountLoginResource, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, SetupStepLayoutData, SetupHeaderData, PageActionData, CreationFormData, Icon, PagePanelData } from '../core';
 export type AccountProviderChoiceData = {
 readonly value: string,
 readonly mark: DriverMarkData,
@@ -110,6 +110,19 @@ readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
 };
+export type AgentPanelPageLayout = {
+reader?: RecordReaderData,
+panel?: PagePanelData,
+accountLogins: AccountLoginResource[],
+addAccount?: AddAccountDialogData,
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+selectedKey: string | null,
+};
 export type AgentReaderData = {
 readonly title: string,
 readonly meta?: string,
@@ -133,6 +146,20 @@ readonly model: string,
 };
 export type AgentShowPage = {
 reader?: RecordReaderData,
+panel?: PagePanelData,
+accountLogins: AccountLoginResource[],
+addAccount?: AddAccountDialogData,
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+selectedKey: string | null,
+};
+export type AgentShowPageLayout = {
+reader?: RecordReaderData,
+panel?: PagePanelData,
 accountLogins: AccountLoginResource[],
 addAccount?: AddAccountDialogData,
 results?: ListResultsData,

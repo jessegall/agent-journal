@@ -189,7 +189,9 @@ final class ScriptEvaluation implements ScriptRun
     #[Override]
     public function defineName(string $name, mixed $value): void
     {
-        $this->frames[array_key_last($this->frames)][$name] = $value;
+        $last = count($this->frames) - 1;
+
+        $this->frames[$last][$name] = $value;
     }
 
     /**

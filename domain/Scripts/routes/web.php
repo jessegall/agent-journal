@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use Domain\Scripts\Http\Controllers\ClearAgentStoreController;
 use Domain\Scripts\Http\Controllers\ClearScriptStoreController;
 use Domain\Scripts\Http\Controllers\ClearSharedStoreValueController;
 use Domain\Scripts\Http\Controllers\RepeatScriptTestRunController;
 use Domain\Scripts\Http\Controllers\UpdateScriptController;
+use Domain\Scripts\Http\Pages\AgentStorePage;
 use Domain\Scripts\Http\Pages\ScriptCompilationPage;
 use Domain\Scripts\Http\Pages\ScriptFlowPage;
 use Domain\Scripts\Http\Pages\ScriptsIndexPage;
@@ -22,6 +24,8 @@ Route::page(ScriptTestPage::ROUTE, ScriptTestPage::class)->name('scripts.test');
 Route::page(ScriptStorePage::ROUTE, ScriptStorePage::class)->name('scripts.store');
 Route::post('/scripts/{script}/store/clear', ClearScriptStoreController::class)->name('scripts.store.clear');
 Route::post('/scripts/{script}/store/{storeValue}/clear', ClearSharedStoreValueController::class)->name('scripts.store.clear-shared');
+Route::page(AgentStorePage::ROUTE, AgentStorePage::class)->name('agents.store');
+Route::post('/agents/{agent}/store/clear', ClearAgentStoreController::class)->name('agents.store.clear');
 // The text of a script is kept as it is typed, its last empty line included.
 Route::post('/scripts/{script}', UpdateScriptController::class)
     ->withoutMiddleware([TrimStrings::class, ConvertEmptyStringsToNull::class])

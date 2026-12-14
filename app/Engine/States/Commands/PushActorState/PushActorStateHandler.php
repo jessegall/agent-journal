@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\States\Commands\PushActorState;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\States\StateStackHandler;
@@ -18,7 +19,7 @@ final readonly class PushActorStateHandler extends StateStackHandler
      *
      * @param  PushActorStateCommand  $command
      * @param  Actor  $actor
-     * @return Generator<int, BusMessage>
+     * @return Generator<int, BusMessage|AtomicCommandBatch>
      */
     public function handle(PushActorStateCommand $command, Actor $actor): Generator
     {

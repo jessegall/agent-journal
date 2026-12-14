@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\States\Commands\ListenEvent;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Reflection\Reflector;
@@ -19,7 +20,7 @@ final readonly class ListenEventHandler extends StateStackHandler
      *
      * @param  ListenEventCommand  $command
      * @param  Actor  $actor
-     * @return Generator<int, BusMessage>
+     * @return Generator<int, BusMessage|AtomicCommandBatch>
      */
     public function handle(ListenEventCommand $command, Actor $actor): Generator
     {

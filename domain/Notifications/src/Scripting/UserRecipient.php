@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Engine\Scripting\Contracts\ScriptRecipient;
 use App\Engine\Scripting\Contracts\ScriptRun;
-use App\Engine\States\ContextLine;
 use App\Models\User;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Domain\Notifications\Data\CreateNotificationData;
@@ -41,7 +40,7 @@ final readonly class UserRecipient implements ScriptRecipient
      * A notification to the user with the text.
      */
     #[Override]
-    public function send(ScriptRun $run, string $text): ContextLine|Command
+    public function send(ScriptRun $run, string $text): Command
     {
         $data = CreateNotificationData::from([
             'title' => __('notifications.scripting.title'),

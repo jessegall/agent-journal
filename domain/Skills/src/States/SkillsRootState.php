@@ -153,6 +153,6 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
     {
         $unreadIds = array_values(array_diff($this->requiredSkillIds, $this->readSkillIds));
 
-        return Skill::query()->whereKey($unreadIds)->oldestNumberFirst()->get()->all();
+        return Skill::query()->whereKey($unreadIds)->oldestNumberFirst()->get()->values()->all();
     }
 }

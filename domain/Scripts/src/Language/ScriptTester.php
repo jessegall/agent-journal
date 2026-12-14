@@ -16,6 +16,8 @@ use Domain\Scripts\Data\ScriptTestCaseData;
 use Domain\Scripts\Data\ScriptTestResultData;
 use Domain\Scripts\Dtos\ActorPayload;
 use Domain\Scripts\Enums\ScriptTestOutcome;
+use Domain\Scripts\Runs\StoreClear;
+use Domain\Scripts\Runs\StoreWrite;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -126,6 +128,12 @@ final readonly class ScriptTester
         $results = $this->runner->run($blocks, $names, $objects, None::create(), ScriptDelivery::inReply(), []);
 
         foreach ($results as $line => $value) {
+            $isStoreChange = $value instanceof StoreWrite || $value instanceof StoreClear;
+
+            if ($isStoreChange) {
+                continue;
+            }
+
             $given[] = [
                 'line' => $line,
                 'value' => $value,

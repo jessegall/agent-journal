@@ -37,8 +37,8 @@ final readonly class ReplyToMessage implements ShouldQueue
         InboxTurnRunner $runner,
         AgentRunnerResolver $runners,
     ): void {
-        foreach ($runners->claimingRunnerOf($this->actorId) as $runner) {
-            $runner->deliver(InboxMessageNotice::of($this->actorId, $this->inboxId, $this->messageId));
+        foreach ($runners->claimingRunnerOf($this->actorId) as $claimingRunner) {
+            $claimingRunner->deliver(InboxMessageNotice::of($this->actorId, $this->inboxId, $this->messageId));
 
             return;
         }

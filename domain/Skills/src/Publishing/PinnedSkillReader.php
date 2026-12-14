@@ -23,7 +23,7 @@ final readonly class PinnedSkillReader
      */
     public function requiredSkillIdsOf(string $actorId): array
     {
-        $required = Skill::query()->required()->oldestNumberFirst()->get()->all();
+        $required = Skill::query()->required()->oldestNumberFirst()->get()->values()->all();
 
         if (! $this->files->hasVersionInUse($actorId)) {
             return array_map(self::idOf(...), $required);

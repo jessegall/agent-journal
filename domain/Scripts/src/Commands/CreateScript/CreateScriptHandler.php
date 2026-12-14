@@ -24,7 +24,7 @@ final readonly class CreateScriptHandler extends CommandHandler
      */
     public function handle(Actor $actor, CreateScriptData $data): Generator
     {
-        $savedScripts = Script::query()->newestFirst()->get()->all();
+        $savedScripts = Script::query()->newestFirst()->get()->values()->all();
         $script = Script::create($actor, $savedScripts, $data);
 
         yield new RaiseCompiledScriptsVersion();

@@ -33,6 +33,10 @@ final class MenuHeaderData extends JournalData implements MenuSection
 
     /**
      * The header with its title and the line under it, if any.
+     *
+     * @param  string  $title
+     * @param  Option<string>  $line
+     * @return self
      */
     public static function of(string $title, Option $line): self
     {

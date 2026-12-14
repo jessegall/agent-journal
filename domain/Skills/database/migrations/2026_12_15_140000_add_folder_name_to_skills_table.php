@@ -25,7 +25,7 @@ return new class extends Migration
 
         $skills = DB::table('skills')->orderBy('number')->get();
 
-        DB::table('skills')->upsert($this->withFolderNames($skills->all()), ['id'], ['folder_name']);
+        DB::table('skills')->upsert($this->withFolderNames($skills->values()->all()), ['id'], ['folder_name']);
 
         Schema::table('skills', function (Blueprint $table): void {
             $table->unique('folder_name');
@@ -35,7 +35,7 @@ return new class extends Migration
     /**
      * Each skill's columns with its folder name, the oldest first, with a number after a folder name already taken.
      *
-     * @param  list<object>  $skills
+     * @param  list<stdClass>  $skills
      * @return list<array<string, mixed>>
      */
     private function withFolderNames(array $skills): array
@@ -54,7 +54,11 @@ return new class extends Migration
             }
 
             $taken[] = $name;
-            $named[] = [...(array) $skill, 'folder_name' => $name];
+
+            $named[] = [
+                ...(array) $skill,
+                'folder_name' => $name,
+            ];
         }
 
         return $named;

@@ -4,8 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus;
 
-use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Data\MenuResponseData;
+use App\Http\TerminalMenus\Sections\MenuButtonData;
+use App\Http\TerminalMenus\Sections\MenuFieldData;
+use App\Http\TerminalMenus\Sections\MenuHeaderData;
+use App\Http\TerminalMenus\Sections\MenuKeysData;
+use App\Http\TerminalMenus\Sections\MenuListData;
+use App\Http\TerminalMenus\Sections\MenuNoticeData;
+use App\Http\TerminalMenus\Sections\MenuProgressData;
+use App\Http\TerminalMenus\Sections\MenuTabsData;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -27,7 +34,7 @@ abstract class TerminalMenu
     /**
      * The sections of the screen, top to bottom.
      *
-     * @return list<MenuSection>
+     * @return list<MenuButtonData|MenuFieldData|MenuHeaderData|MenuKeysData|MenuListData|MenuNoticeData|MenuProgressData|MenuTabsData>
      */
     abstract protected function sections(): array;
 

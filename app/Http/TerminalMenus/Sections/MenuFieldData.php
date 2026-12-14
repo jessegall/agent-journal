@@ -34,6 +34,10 @@ final class MenuFieldData extends JournalData implements MenuSection
 
     /**
      * The field with the error of its last value, if any.
+     *
+     * @param  CreationFieldData  $field
+     * @param  Option<string>  $error
+     * @return self
      */
     public static function of(CreationFieldData $field, Option $error): self
     {

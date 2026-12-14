@@ -32,7 +32,7 @@ final readonly class PublishedFileReader
      */
     public function actorIdsWithVersionInUse(): array
     {
-        return AgentPublication::query()->inUse()->pluck('actor_id')->all();
+        return AgentPublication::query()->inUse()->pluck('actor_id')->map(strval(...))->values()->all();
     }
 
     /**
