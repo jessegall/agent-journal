@@ -34,6 +34,7 @@ final readonly class CoreDomainWordValidator extends CodeValidator
         'project',
         'memory',
         'rule',
+        'skill',
     ];
 
     /**

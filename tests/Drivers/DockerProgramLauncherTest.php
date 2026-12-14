@@ -102,6 +102,8 @@ final class DockerProgramLauncherTest extends EngineTestCase
 
         $this->assertMatchesRegularExpression('#/journal/instructions/current/AGENTS\.md\s+/home/agent/\.claude/CLAUDE\.md#', $dockerfiles);
         $this->assertMatchesRegularExpression('#/journal/instructions/current/AGENTS\.md\s+/home/agent/\.codex/AGENTS\.md#', $dockerfiles);
+        $this->assertMatchesRegularExpression('#/journal/instructions/current/skills\s+/home/agent/\.claude/skills#', $dockerfiles);
+        $this->assertMatchesRegularExpression('#/journal/instructions/current/skills\s+/home/agent/\.agents/skills#', $dockerfiles);
     }
 
     public function test_a_start_without_published_instructions_mounts_none(): void
