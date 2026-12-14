@@ -1,0 +1,120 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Http\Controllers;
+
+use App\Http\Middleware\ActAsDriverRun;
+use App\Http\TerminalMenus\Data\MenuResponseData;
+use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Data\SwitchAgentAccountData;
+use Domain\Core\Agents\Data\UpdateAgentData;
+use Domain\Core\Agents\Models\Agent;
+use Domain\Terminals\Dtos\StartSelection;
+use Domain\Terminals\Exceptions\StartChoiceRefused;
+use Domain\Terminals\Http\Requests\ChooseSettingsMenuRequest;
+use Domain\Terminals\Menus\SettingsMenuReader;
+use Domain\Terminals\Menus\StartMenuReader;
+
+/**
+ * Takes a choice on a running conversation's settings: an item opens its list, and an option of a list is kept for the
+ * conversation's agent from its next start on. A screen made from what changed since is refused with 409, and an option
+ * that is not offered with 422.
+ */
+final readonly class ChooseSettingsMenuController
+{
+    public function __construct(
+        private SettingsMenuReader $settings,
+        private StartMenuReader $start,
+        private AgentsApi $agents,
+    ) {}
+
+    /**
+     * The item's list, or the settings with the option kept.
+     */
+    public function __invoke(ChooseSettingsMenuRequest $request): MenuResponseData
+    {
+        $isMadeFromCurrent = $this->isMadeFromCurrentOptions($request);
+
+        if (! $isMadeFromCurrent) {
+            throw StartChoiceRefused::changed();
+        }
+
+        $isSettings = $request->screen() === 'settings';
+
+        if ($isSettings) {
+            return $this->listOf($request);
+        }
+
+        return $this->keptOption($request);
+    }
+
+    /**
+     * Whether the screen was made from the accounts, models and efforts offered now.
+     */
+    private function isMadeFromCurrentOptions(ChooseSettingsMenuRequest $request): bool
+    {
+        $run = ActAsDriverRun::runOf($request);
+        $project = $this->settings->projectOf($run);
+        $selection = $request->selection();
+
+        return $this->start->revisionOf($project, $selection) === $request->revision();
+    }
+
+    /**
+     * The list of the item chosen on the settings.
+     */
+    private function listOf(ChooseSettingsMenuRequest $request): MenuResponseData
+    {
+        $run = ActAsDriverRun::runOf($request);
+        $project = $this->settings->projectOf($run);
+        $selection = $request->selection();
+        $item = $request->button();
+
+        return $this->start->choiceMenuOf($project, $selection, $item)->toMenuResponse();
+    }
+
+    /**
+     * Keeps the option chosen on a list for the agent, and answers the settings again.
+     */
+    private function keptOption(ChooseSettingsMenuRequest $request): MenuResponseData
+    {
+        $run = ActAsDriverRun::runOf($request);
+        $project = $this->settings->projectOf($run);
+        $selection = $request->selection();
+        $item = $request->item();
+        $option = $request->button();
+        $isOffered = $this->start->isOffered($project, $selection, $item, $option);
+
+        if (! $isOffered) {
+            throw StartChoiceRefused::notOffered($item);
+        }
+
+        $chosen = $this->start->chosen($project, $selection, $item, $option);
+        $agent = $this->settings->agentOfRun($run);
+
+        $this->keep($agent, $chosen);
+
+        return $this->settings->settingsMenuOf($run)->toMenuResponse();
+    }
+
+    /**
+     * Gives the agent the chosen account, model and effort: another account switches it, the same one only updates.
+     */
+    private function keep(Agent $agent, StartSelection $chosen): void
+    {
+        $isNewAccount = $chosen->account !== $agent->account_id && $chosen->account !== 'local';
+
+        if ($isNewAccount) {
+            $switch = SwitchAgentAccountData::from(['model' => $chosen->model, 'effort' => $chosen->effort]);
+
+            $this->agents->switchAccount($agent->id, $chosen->account, $switch);
+
+            return;
+        }
+
+        $update = UpdateAgentData::from(['model' => $chosen->model, 'effort' => $chosen->effort]);
+
+        $this->agents->update($agent->id, $update);
+    }
+}

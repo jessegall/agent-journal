@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Http\Requests;
+
+use Domain\Terminals\Http\Requests\Concerns\ParsesScreenChoice;
+use Illuminate\Foundation\Http\FormRequest;
+
+/**
+ * A choice made on a running conversation's settings or on one of their lists, sent with the run's token.
+ */
+final class ChooseSettingsMenuRequest extends FormRequest
+{
+    use ParsesScreenChoice;
+
+    /**
+     * The version, the screen, the button and the values are required; each choice is at most 200 characters.
+     *
+     * @return array<string, list<mixed>>
+     */
+    public function rules(): array
+    {
+        return self::choiceRules(['settings', 'start-choice']);
+    }
+}

@@ -44,4 +44,9 @@ return [
     'menus.choice.changed' => 'What you can choose from changed. The start screen shows it again.',
     'menus.choice.not_offered' => 'This is not offered here. Choose one from the list.',
     'menus.start.account_not_usable' => 'This account cannot run this program for you. Choose another on the start screen.',
+    'menus.settings.title' => 'Settings',
+    'menus.settings.working' => ':program is still working.',
+    'menus.settings.next_start' => 'A new account is used the next time you start.',
+    'menus.settings.switch_key' => 'F12',
+    'menus.settings.back_to' => 'back to :program',
 ];

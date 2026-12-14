@@ -13,6 +13,7 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
+use Illuminate\Support\Str;
 use PhpOption\None;
 
 /**
@@ -21,9 +22,10 @@ use PhpOption\None;
 trait StartsTerminalChats
 {
     /**
-     * The run of a new terminal chat with the agent Grace in a project, its program calling with the token.
+     * The run of a new terminal chat of a new owner with the agent Grace in a project, its program calling with the token;
+     * another start code starts another chat.
      */
-    private function startedChat(string $token = 'a-terminal-token'): DriverRunResource
+    private function startedChat(string $token = 'a-terminal-token', string $startCode = 'a1b2c3'): DriverRunResource
     {
         $this->actor();
 
@@ -39,9 +41,9 @@ trait StartsTerminalChats
             'effort' => 'low',
         ]);
 
-        $chatData = CreateTerminalChatData::from(['startCode' => 'a1b2c3']);
+        $chatData = CreateTerminalChatData::from(['startCode' => $startCode]);
         $tokenHash = DriverRun::hashOf($token);
-        $localAccountId = '01JAAAAAAAAAAAAAAAAAAAAAAA';
+        $localAccountId = (string) Str::ulid();
 
         return $this->dispatch(new StartTerminalSessionCommand(
             $project->id,

@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use App\Http\Middleware\ActAsDriverRun;
+use Domain\Terminals\Http\Controllers\ChooseSettingsMenuController;
 use Domain\Terminals\Http\Controllers\ChooseStartMenuController;
 use Domain\Terminals\Http\Controllers\EndTerminalChatController;
+use Domain\Terminals\Http\Controllers\ShowSettingsMenuController;
 use Domain\Terminals\Http\Controllers\ShowStartMenuController;
 use Domain\Terminals\Http\Controllers\ShowTerminalBundleController;
 use Domain\Terminals\Http\Controllers\ShowTerminalBundleDigestController;
@@ -46,6 +48,14 @@ Route::withoutMiddleware([
 ])->middleware(ActAsDriverRun::class)->group(function (): void {
     Route::post('/hooks/journal/terminal-wake', WakeTerminalProgramController::class)->name('terminals.wake');
     Route::post('/terminal/sessions/sign', SignTerminalChatController::class)->name('terminals.sign');
+
+    Route::get('/terminal/menus/v1/settings', ShowSettingsMenuController::class)
+        ->middleware([UndrawableScreenMiddleware::class, 'cache.headers:no_store'])
+        ->name('terminals.menus.settings');
+
+    Route::post('/terminal/menus/v1/settings', ChooseSettingsMenuController::class)
+        ->middleware(UndrawableScreenMiddleware::class)
+        ->name('terminals.menus.settings-choose');
 });
 
 // The launcher ends its own run when the program closes, also a run that already ended, so closing twice succeeds.

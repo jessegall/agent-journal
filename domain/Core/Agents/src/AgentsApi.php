@@ -11,9 +11,11 @@ use App\Engine\Drivers\Contracts\AgentNotice;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
+use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
+use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -107,6 +109,14 @@ final readonly class AgentsApi implements DomainApi
     public function update(string $agentId, UpdateAgentData $data): AgentResource
     {
         return $this->commands->dispatch(new UpdateAgentCommand($agentId, $data));
+    }
+
+    /**
+     * Lets the agent go on with another account, from its next turn on.
+     */
+    public function switchAccount(string $agentId, string $accountId, SwitchAgentAccountData $data): AgentResource
+    {
+        return $this->commands->dispatch(new SwitchAgentAccountCommand($agentId, $accountId, $data));
     }
 
     /**

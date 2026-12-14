@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Terminals\Dtos;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use Domain\Core\Agents\Models\Agent;
 
 /**
  * What a new chat in a folder starts with as the journal command last showed it: the program, the account, the model
@@ -18,6 +20,19 @@ final class StartSelection extends JournalDto
         public readonly string $model,
         public readonly string $effort,
     ) {}
+
+    /**
+     * What the agent runs on: the program of its account, its account, its model and its effort.
+     */
+    public static function ofAgent(Agent $agent, AccountProvider $provider): self
+    {
+        return self::from([
+            'program' => $provider->key(),
+            'account' => $agent->account_id,
+            'model' => $agent->model->key(),
+            'effort' => $agent->effort->key(),
+        ]);
+    }
 
     /**
      * Each choice by its name.

@@ -165,7 +165,7 @@ final readonly class StartMenuReader
      * @param  StartSelection  $resolved
      * @return array<string, string>
      */
-    private function valuesOf(Project $project, StartSelection $resolved): array
+    public function valuesOf(Project $project, StartSelection $resolved): array
     {
         return [
             ...$resolved->values(),
@@ -180,7 +180,7 @@ final readonly class StartMenuReader
      * @param  StartSelection  $resolved
      * @return list<ListPageItemData>
      */
-    private function choiceItemsOf(Project $project, StartSelection $resolved): array
+    public function choiceItemsOf(Project $project, StartSelection $resolved): array
     {
         $provider = $this->providers->of($resolved->program);
         $accounts = $this->accountOptionsOf($project, $provider);
