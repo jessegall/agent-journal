@@ -30,8 +30,6 @@ return [
     'language.validator.second_global_scope' => 'A script has one GLOBAL SCOPE. Use LOCAL SCOPE in a handler for another one.',
     'language.validator.trigger_outside_scope' => ':trigger never happens for the actors of :scope.',
     'language.grammar.parsers.statement.top_level' => ':words goes at the top of a script, outside every handler.',
-    'language.guide.comparison_line' => '- :words: :help',
-    'language.guide.trigger_line' => '- :name: :values',
     'language.script_name_resolver.problem_with.add_use' => ':name is not known here. Add USE :group.',
     'language.script_name_resolver.problem_with.two_groups' => ':name exists in two groups you use. Write its full name.',
     'language.script_name_resolver.problem_with.unknown' => 'No trigger is named :name.',
@@ -54,7 +52,6 @@ return [
     'language.grammar.parsers.operand.literal.refuse' => ':token is not a value or a field.',
     'language.grammar.parsers.operand.parse.refuse' => 'Expected a value or a field.',
     'language.grammar.parsers.statement.parse.refuse' => 'Expected a statement.',
-    'language.guide.text' => "A script holds USE lines and handlers. A handler starts with ON and a trigger, and ends with END:\n\nUSE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON PromptSubmitted\n  IF hook.prompt IS \"deploy\"\n    SEND \"Read the rollout checklist first.\"\n  ELSE\n    SEND \"Say what you are about to change.\"\n  END\nEND\n\nUSE names a group of triggers and makes them known by their last part. Without it a trigger is written out in full, such as Journal.Agents.Hooks.PromptSubmitted. GLOBAL SCOPE says whom the script runs for; without it, it runs for nobody.\n\nStatements, one to a line:\n:statements\n\nConditions compare a value with these:\n:comparisons\nAND, OR, NOT and parentheses join them, as deep as you like. A yes or no value alone is a condition. There is no null: IS EMPTY asks whether something is there.\n\nA hook handler reads the values of its trigger as hook, an event handler as event:\n:triggers\n\nA text stands in double quotes. A line that starts with # is a note.",
     'language.syntax_error' => 'Line :script_line: :reason',
     'language.grammar.parsers.syntax_reader.takes_new_name' => 'Write a name of one word here, without a dot.',
     'language.grammar.parsers.syntax_reader.takes_assigned_value' => 'Write = and a value here.',
@@ -72,6 +69,14 @@ return [
     'language.fix.add_it' => 'Add it',
     'language.fix.write_it' => 'Write it',
     'language.fix.format' => 'Format',
+    'language.guide.order' => "A script stands in this order: every USE together at the top, then at most one GLOBAL SCOPE, then the stores, then the blocks. A LOCAL SCOPE stands directly above its block. One blank line stands between two parts and between two blocks:\n\nUSE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON PromptSubmitted\n  IF hook.prompt IS \"deploy\"\n    SEND \"Read the rollout checklist first.\"\n  ELSE\n    SEND \"Say what you are about to change.\"\n  END\nEND\n\nUSE makes a group's names known by their last part; without it a name is written out in full. Without a scope a script runs for nobody. A text stands in double quotes, and a line that starts with # is a note.",
+    'language.guide.statements' => 'Statements, one to a line:',
+    'language.guide.comparisons' => 'Comparisons; AND, OR, NOT and parentheses join them:',
+    'language.guide.triggers' => 'Triggers, each with the values a block reads:',
+    'language.guide.commands' => 'Commands DISPATCH runs, each with the values it takes:',
+    'language.guide.scopes' => 'Scopes:',
+    'language.guide.fixed_sets' => 'Values of fixed sets, written by their full name:',
+    'language.guide.pages' => 'Pages REDIRECT opens:',
 
     // ----------[ Keywords ]----------
 

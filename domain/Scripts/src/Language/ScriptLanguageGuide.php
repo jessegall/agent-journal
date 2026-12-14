@@ -4,68 +4,104 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
-use App\Engine\Reflection\ReflectedProperty;
-use App\Engine\Reflection\Reflector;
-use App\Engine\Scripting\Contracts\ScriptCondition;
-use App\Engine\Scripting\Contracts\ScriptKeyword;
-use App\Engine\Scripting\RegisteredTrigger;
 use App\Engine\Scripting\ScriptRegistry;
+use Domain\Scripts\Data\ScriptNameData;
+use Domain\Scripts\Data\ScriptValueData;
+use Domain\Scripts\Data\ScriptVocabularyData;
+use Domain\Scripts\Data\ScriptWordData;
 use Illuminate\Container\Container;
 
 /**
- * The script language in one page, as an agent reads it before it writes a script.
+ * The script language in one page, as an agent reads it before it writes a script: the order of a script, then every
+ * word, comparison, trigger, command, scope, fixed set and page the enabled domains register, each with its help.
  */
 final readonly class ScriptLanguageGuide
 {
     /**
-     * The guide, with a line for each statement, comparison and trigger the enabled domains add.
+     * The guide, built whole from what is registered now.
      */
     public static function text(): string
     {
         $registry = Container::getInstance()->make(ScriptRegistry::class);
-        $statementLines = array_map(self::lineOf(...), $registry->keywords());
-        $statements = implode("\n", $statementLines);
-        $triggerLines = array_map(self::triggerLineOf(...), $registry->triggers());
-        $triggers = implode("\n", $triggerLines);
+        $language = ScriptVocabularyData::ofLanguage($registry);
 
-        $comparisonLines = array_map(self::comparisonLineOf(...), $registry->conditions());
-        $comparisons = implode("\n", $comparisonLines);
+        $parts = [
+            __('scripts.language.guide.order'),
+            self::listOf(__('scripts.language.guide.statements'), array_map(self::wordLineOf(...), $language->keywords)),
+            self::listOf(__('scripts.language.guide.comparisons'), array_map(self::wordLineOf(...), $language->comparisons)),
+            self::listOf(__('scripts.language.guide.triggers'), array_map(self::triggerLineOf(...), $language->triggers)),
+            self::listOf(__('scripts.language.guide.commands'), array_map(self::commandLineOf(...), $language->commands)),
+            self::listOf(__('scripts.language.guide.scopes'), self::plainLinesOf($language->scopes)),
+            self::listOf(__('scripts.language.guide.fixed_sets'), self::plainLinesOf($language->enums)),
+            self::listOf(__('scripts.language.guide.pages'), self::plainLinesOf($language->pages)),
+        ];
 
-        return __('scripts.language.guide.text', [
-            'statements' => $statements,
-            'comparisons' => $comparisons,
-            'triggers' => $triggers,
-        ]);
+        return implode("\n\n", array_filter($parts));
     }
 
     /**
-     * The guide's line about one trigger: its full name and the values a handler reads.
+     * A heading with its lines; nothing when there are none.
+     *
+     * @param  string  $heading
+     * @param  list<string>  $lines
+     * @return string
      */
-    private static function triggerLineOf(RegisteredTrigger $registered): string
+    private static function listOf(string $heading, array $lines): string
     {
-        $properties = Reflector::of($registered->trigger->values())->properties();
-        $valuesName = $registered->valuesName();
-        $values = array_map(static fn (ReflectedProperty $property): string => "{$valuesName}.{$property->name()}", $properties);
-        $valueList = implode(', ', $values);
+        if ($lines === []) {
+            return '';
+        }
 
-        return __('scripts.language.guide.trigger_line', ['name' => $registered->name(), 'values' => $valueList]);
+        return $heading."\n".implode("\n", $lines);
     }
 
     /**
-     * The guide's line about one statement.
+     * A word or a comparison with its help.
      */
-    private static function lineOf(ScriptKeyword $keyword): string
+    private static function wordLineOf(ScriptWordData $word): string
     {
-        return "- {$keyword->help()}";
+        return "- {$word->words}: {$word->help}";
     }
 
     /**
-     * The guide's line about one comparison or question: its words and what it asks.
+     * A trigger with the name a block reads its values by and each value with its type and help.
      */
-    private static function comparisonLineOf(ScriptCondition $condition): string
+    private static function triggerLineOf(ScriptNameData $trigger): string
     {
-        $words = implode(' ', $condition::words());
+        $values = array_map(
+            static fn (ScriptValueData $value): string => self::valueLineOf("{$trigger->valuesName}.{$value->name}", $value),
+            $trigger->values,
+        );
 
-        return __('scripts.language.guide.comparison_line', ['words' => $words, 'help' => $condition->help()]);
+        return "- {$trigger->name}\n".implode("\n", $values);
+    }
+
+    /**
+     * A command with each value it takes, its type and help.
+     */
+    private static function commandLineOf(ScriptNameData $command): string
+    {
+        $values = array_map(static fn (ScriptValueData $value): string => self::valueLineOf($value->name, $value), $command->values);
+
+        return "- {$command->name}\n".implode("\n", $values);
+    }
+
+    /**
+     * One value with its type and help, under its trigger or command.
+     */
+    private static function valueLineOf(string $name, ScriptValueData $value): string
+    {
+        return trim("    {$name} ({$value->type}): {$value->help}", ' :');
+    }
+
+    /**
+     * Each name on a line of its own.
+     *
+     * @param  list<string>  $names
+     * @return list<string>
+     */
+    private static function plainLinesOf(array $names): array
+    {
+        return array_map(static fn (string $name): string => "- {$name}", $names);
     }
 }
