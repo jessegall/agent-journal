@@ -1,0 +1,71 @@
+{
+    "key": "start",
+    "title": "Agent Journal",
+    "sections": [
+        {
+            "type": "header",
+            "title": "Agent Journal",
+            "line": "shop"
+        },
+        {
+            "type": "list",
+            "key": "settings",
+            "items": [
+                {
+                    "key": "program",
+                    "label": "Program",
+                    "line": "Claude Code",
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "key": "model",
+                    "label": "Model",
+                    "line": "sonnet",
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "key": "effort",
+                    "label": "Effort",
+                    "line": "medium",
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                }
+            ],
+            "pageSize": 0
+        },
+        {
+            "type": "button",
+            "key": "start",
+            "label": "Start",
+            "confirm": null
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "Enter",
+                    "label": "start"
+                },
+                {
+                    "key": "Esc",
+                    "label": "quit"
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null
+}

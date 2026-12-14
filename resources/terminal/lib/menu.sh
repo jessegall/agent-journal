@@ -80,6 +80,72 @@ menu_loop() {
     done
 }
 
+# Shows a screen the journal sent over the whole terminal and prints what was chosen as JSON.
+screen_run() (
+    local screen=$1 saved_mode scratch status=0
+    menu_has_terminal || return 1
+    saved_mode=$(stty -g < /dev/tty) || return 1
+    scratch=$(mktemp -d "${TMPDIR:-/tmp}/journal-screen.XXXXXXXX") || return 1
+    trap 'menu_restore "$saved_mode" "$scratch"' 0
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    trap 'exit 129' HUP
+    menu_enter || return 1
+    screen_loop "$screen" "$scratch" || status=$?
+    return "$status"
+)
+
+screen_loop() {
+    local screen=$1 scratch=$2 state key size drawn_size= dirty=yes colors theme result
+    colors=$(screen_colours)
+    theme=$(screen_theme)
+    state=$(jq -c --arg key init -f "$JOURNAL_BUNDLE/menu-state.jq" "$screen") || return 1
+    while :; do
+        size=$(stty size < /dev/tty) || return 1
+        if [ "$dirty" = yes ] || [ "$size" != "$drawn_size" ]; then
+            printf '%s\n' "$state" | jq -j --argjson height "${size% *}" --argjson width "${size#* }" \
+                --arg colors "$colors" --arg theme "$theme" -f "$JOURNAL_BUNDLE/screen-draw.jq" > /dev/tty || return 1
+            drawn_size=$size
+            dirty=no
+        fi
+
+        key=$(menu_read_key "$scratch") || return 1
+        case "$key" in
+            escape) return 1 ;;
+            interrupt) return 130 ;;
+            idle) continue ;;
+        esac
+
+        dirty=yes
+        state=$(printf '%s\n' "$state" | jq -c --arg key "$key" -f "$JOURNAL_BUNDLE/menu-state.jq") || return 1
+        result=$(printf '%s\n' "$state" | jq -c '.result // empty')
+        if [ -n "$result" ]; then
+            printf '%s\n' "$result"
+            return 0
+        fi
+    done
+}
+
+# No colour when NO_COLOR is set, even empty, or the terminal is dumb; 256 colours where the terminal says it has them.
+screen_colours() {
+    if [ "${NO_COLOR+x}" = x ] || [ "${TERM:-dumb}" = dumb ]; then
+        printf 'no\n'
+        return
+    fi
+    case "${COLORTERM:-}:${TERM:-}" in
+        *truecolor*|*24bit*|*256color*) printf '256\n' ;;
+        *) printf '16\n' ;;
+    esac
+}
+
+# A terminal that names its background colour light in COLORFGBG gets the light colours; any other the dark ones.
+screen_theme() {
+    case "${COLORFGBG:-}" in
+        *\;7|*\;15) printf 'light\n' ;;
+        *) printf 'dark\n' ;;
+    esac
+}
+
 menu_step() {
     jq -e -r --arg key "$1" -f "$JOURNAL_BUNDLE/menu-step.jq"
 }
