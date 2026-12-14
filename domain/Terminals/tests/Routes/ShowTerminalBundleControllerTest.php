@@ -52,7 +52,7 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
         }
     }
 
-    public function test_the_project_tools_offer_only_the_project_push(): void
+    public function test_the_project_tools_offer_sending_and_getting_files(): void
     {
         $key = $this->linkedFolderKey($this->actor());
         $digest = $this->app->make(TerminalBundle::class)->digest();
@@ -62,10 +62,10 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
         $menu = json_decode($files['menus/tools.json']->getContent(), true, flags: JSON_THROW_ON_ERROR);
         $tools = array_column($menu['components'][1]['items'], 'value');
 
-        $this->assertSame(['push'], $tools);
+        $this->assertSame(['send', 'get'], $tools);
         $this->assertFalse(isset($files['menus/clone.json'], $files['menus/worktree.json']));
         $this->assertFalse(isset($files['host/workspace-clone.sh']) || isset($files['host/workspace-worktree.sh']));
-        $this->assertTrue(isset($files['commands/journal-push.md']));
+        $this->assertTrue(isset($files['commands/journal-send.md']));
         $this->assertFalse(isset($files['commands/journal-clone.md']) || isset($files['commands/journal-worktree.md']));
     }
 

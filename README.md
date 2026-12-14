@@ -27,12 +27,13 @@ loads the skills its Journal profile was given and links the project's skills fo
 in a writable directory already on `PATH` and the link adds a Git exclude for the project's `.journal/` directory.
 Rerunning the folder link moves the project's older home-directory links into this layout.
 
-Choose **Project tools** in the `journal` menu, or run `journal tools`. **Project push** clones a public HTTPS repository into a Journal server volume. Enter the absolute volume path and
-an SSH host you can already access, or leave the SSH host blank if the volume is mounted locally. The command
-publishes the clone as `project/` inside that volume.
+Choose **Project tools** in the `journal` menu, or run `journal tools`. **Send my files** and **Get files** show what
+differs between this folder and the Journal server, in that direction. Choose the files on the project's page, or name
+them, then run the command it shows, such as `journal tools send TRANSFER`. A file that is replaced is kept in
+`.journal/<server>/kept` first.
 
-Claude Code adds `/journal-push` to each chat. In current Codex, use `$journal-push`. Older versions that support
-custom prompts can use `/prompts:journal-push`. Both clients use the same command as the menu.
+Claude Code adds `/journal-send` to each chat. In current Codex, use `$journal-send`. Older versions that support
+custom prompts can use `/prompts:journal-send`. Both clients use the same commands as the menu.
 
 ## Updating automatically
 
