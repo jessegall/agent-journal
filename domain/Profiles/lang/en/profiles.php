@@ -167,4 +167,20 @@ return [
     // ----------[ Instructions ]----------
 
     'instructions.placeholders.profile_name' => 'The name of the agent\'s profile',
+
+    // ----------[ Panel Of ]----------
+
+    'panel_of.label' => 'Profile panels',
+
+    // ----------[ Pages ]----------
+
+    'pages.scripts.label' => 'Scripts',
+
+    // ----------[ Scripts Panel ]----------
+
+    'scripts_panel.title' => 'Scripts of this profile',
+    'scripts_panel.empty_line' => 'No script belongs to this profile yet.',
+    'scripts_panel.name_label' => 'Name',
+    'scripts_panel.source_label' => 'Script',
+    'scripts_panel.create_label' => 'New script',
 ];

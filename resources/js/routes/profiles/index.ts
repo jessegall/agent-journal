@@ -98,6 +98,64 @@ show.head = (args: { profile: string | number } | [profile: string | number ] | 
 })
 
 /**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/profiles/{profile}/scripts'
+*/
+export const scripts = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: scripts.url(args, options),
+    method: 'get',
+})
+
+scripts.definition = {
+    methods: ["get","head"],
+    url: '/profiles/{profile}/scripts',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/profiles/{profile}/scripts'
+*/
+scripts.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { profile: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            profile: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        profile: args.profile,
+    }
+
+    return scripts.definition.url
+            .replace('{profile}', parsedArgs.profile.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/profiles/{profile}/scripts'
+*/
+scripts.get = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: scripts.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/profiles/{profile}/scripts'
+*/
+scripts.head = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: scripts.url(args, options),
+    method: 'head',
+})
+
+/**
 * @see \Domain\Profiles\Http\Controllers\CreateProfileController::__invoke
 * @route '/profiles'
 */
@@ -180,6 +238,7 @@ update.post = (args: { profile: string | number } | [profile: string | number ] 
 const profiles = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
+    scripts: Object.assign(scripts, scripts),
     store: Object.assign(store, store),
     update: Object.assign(update, update),
 }

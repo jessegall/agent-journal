@@ -16,6 +16,7 @@ use App\Engine\Publishing\Contracts\PublishedChangeProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Events\UserCreated;
+use App\Http\Screens\Contracts\ChildScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Notifications\NotificationsDomain;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
@@ -25,6 +26,7 @@ use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Events\ProfileAgentAdded;
 use Domain\Profiles\Events\ProfileUpdated;
+use Domain\Profiles\Http\Pages\ProfileScriptsPage;
 use Domain\Profiles\Instructions\ProfileBriefSource;
 use Domain\Profiles\Instructions\ProfileInstructionFilter;
 use Domain\Profiles\Instructions\ProfileNamePlaceholder;
@@ -44,7 +46,7 @@ use Override;
  * The Profiles domain: the settings an agent starts with: which program and model it runs on, and the brief it starts
  * from.
  */
-final readonly class ProfilesDomain implements Domain, InstructionFilterProvider, InstructionPlaceholderProvider, InstructionSourceProvider, PublishedChangeProvider, ScriptBindingProvider
+final readonly class ProfilesDomain implements ChildScreenProvider, Domain, InstructionFilterProvider, InstructionPlaceholderProvider, InstructionSourceProvider, PublishedChangeProvider, ScriptBindingProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -186,6 +188,14 @@ final readonly class ProfilesDomain implements Domain, InstructionFilterProvider
     {
         return [
             ProfileScriptBinding::class,
+        ];
+    }
+
+    #[Override]
+    public function childScreens(): array
+    {
+        return [
+            ProfileScriptsPage::class,
         ];
     }
 }

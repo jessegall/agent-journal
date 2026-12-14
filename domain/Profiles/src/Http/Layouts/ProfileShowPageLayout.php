@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Profiles\Http\Layouts;
+
+use App\Http\Attributes\RecordReader;
+use App\Http\Data\PageComponentData;
+use App\Http\Data\RecordReaderData;
+use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Screens\ChildScreenRegistry;
+use App\Http\Screens\Data\PagePanelData;
+use Domain\Profiles\Http\Requests\ProfileRequest;
+use Override;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+
+/**
+ * The page object of one profile beside the list, with the panels any domain adds to a profile as child screens; the
+ * profile alone opens none.
+ */
+abstract class ProfileShowPageLayout extends ProfilesPageLayout
+{
+    use HasRecordReader;
+
+    #[Hidden, FromContainer(ProfileRequest::class)]
+    public ProfileRequest $request;
+
+    #[Hidden, FromContainer(ChildScreenRegistry::class)]
+    public ChildScreenRegistry $childScreens;
+
+    #[RecordReader(ProfileRequest::class)]
+    public ClosureLazy|RecordReaderData $reader;
+
+    /**
+     * The panel beside the profile, with the child screens of a profile as its tabs.
+     */
+    #[Computed]
+    public ClosureLazy|PagePanelData $panel {
+        get => Lazy::closure($this->panelOf(...));
+    }
+
+    /**
+     * The panel the page has open; none for the profile alone.
+     *
+     * @return Option<class-string<ProfilePanelPageLayout>>
+     */
+    protected function openPanelPage(): Option
+    {
+        return None::create();
+    }
+
+    /**
+     * The profile's reader with its panel beside it.
+     *
+     * @return Option<PageComponentData>
+     */
+    #[Override]
+    final protected function slotComponent(): Option
+    {
+        return new Some(PageComponentData::ofPage(self::class, 'components/reader/ProfileReader'));
+    }
+
+    /**
+     * The panel beside the profile.
+     */
+    private function panelOf(): PagePanelData
+    {
+        $open = $this->openPanelPage();
+        $parameters = ['profile' => $this->request->recordId()];
+
+        $tabs = $this->childScreens->tabsOf(ProfilePanelPageLayout::class, $parameters);
+        $closeHref = route('profiles.show', $parameters);
+
+        return PagePanelData::ofChildScreens('profile', __('profiles.panel_of.label'), $tabs, $open, $closeHref);
+    }
+}

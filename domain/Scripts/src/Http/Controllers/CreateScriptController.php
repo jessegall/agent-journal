@@ -10,7 +10,7 @@ use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use PhpOption\None;
+use PhpOption\Option;
 
 /**
  * The Save of a new script: creates it and goes to its editor.
@@ -25,7 +25,8 @@ final readonly class CreateScriptController
     public function __invoke(Request $request): RedirectResponse
     {
         $data = CreateScriptData::from($request->only(['name', 'source']));
-        $script = $this->commands->dispatch(new CreateScriptCommand(None::create(), $data));
+        $binding = Option::fromValue($request->string('binding')->toString())->filter(static fn (string $text): bool => $text !== '');
+        $script = $this->commands->dispatch(new CreateScriptCommand($binding, $data));
         $address = route('scripts.show', $script->id);
 
         return $this->responder->redirectWithNotice($address, $script->actionNotice());

@@ -1,4 +1,4 @@
-import { ToolType, PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
+import { ToolType, PageActionData, CreationFormData, Icon, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ListPageItemData } from '../core';
 export type AgentProfileResource = {
 readonly id: string,
 readonly profileId: string,
@@ -40,6 +40,17 @@ readonly markLabel: string | null,
 readonly contextMenu: string | null,
 readonly actions: PageActionData[],
 };
+export type ProfilePanelPageLayout = {
+reader?: RecordReaderData,
+panel?: PagePanelData,
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+selectedKey: string | null,
+};
 export type ProfileReaderData = {
 readonly title: string,
 readonly meta?: string,
@@ -69,8 +80,43 @@ readonly brief: string,
 readonly access: ProfileAccessData,
 readonly requirements: ProfileRequirementData[],
 };
+export type ProfileScriptsPage = {
+scripts?: ProfileScriptsPanelData,
+reader?: RecordReaderData,
+panel?: PagePanelData,
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+selectedKey: string | null,
+};
+export type ProfileScriptsPanelData = {
+readonly title: string,
+readonly emptyLine: string,
+readonly scripts: ListPageItemData[],
+readonly canCreate: boolean,
+readonly createHref: string,
+readonly binding: string,
+readonly nameLabel: string,
+readonly sourceLabel: string,
+readonly createLabel: string,
+};
 export type ProfileShowPage = {
 reader?: RecordReaderData,
+panel?: PagePanelData,
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+selectedKey: string | null,
+};
+export type ProfileShowPageLayout = {
+reader?: RecordReaderData,
+panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,

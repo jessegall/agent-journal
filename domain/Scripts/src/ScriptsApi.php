@@ -6,6 +6,7 @@ namespace Domain\Scripts;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Records\RecordReference;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
@@ -45,6 +46,16 @@ final readonly class ScriptsApi implements DomainApi
     }
 
     // ----------[ Writes ]----------
+
+    /**
+     * The scripts that belong to the record, newest first.
+     *
+     * @return list<Script>
+     */
+    public function scriptsOf(RecordReference $record): array
+    {
+        return Script::query()->boundTo($record)->newestFirst()->get()->values()->all();
+    }
 
     /**
      * Creates a script.
