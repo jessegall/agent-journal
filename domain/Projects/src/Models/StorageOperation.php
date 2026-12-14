@@ -13,6 +13,7 @@ use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Events\StorageOperationUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Jobs\StorageJob;
 use Domain\Projects\Resources\StorageOperationResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -155,6 +156,17 @@ final class StorageOperation extends ChildModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The job that does the work, none for work another domain does.
+     *
+     * @param  Project  $project
+     * @return Option<StorageJob>
+     */
+    public function jobOf(Project $project): Option
+    {
+        return $this->type->jobFor($project->id, $this->id);
+    }
 
     /**
      * {@inheritDoc}

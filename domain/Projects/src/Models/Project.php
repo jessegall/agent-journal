@@ -654,7 +654,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
             $this->raise(new ProjectStorageDeleted($this->id, $this->number));
         }
 
-        if ($operation->type->is(StorageOperationType::Transfer)) {
+        if ($operation->type->isOneOf(StorageOperationType::Transfer, StorageOperationType::FirstTransfer)) {
             $this->endTransferOf($operation, $data->status);
         }
     }
@@ -1010,6 +1010,12 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
             return None::create();
         }
 
+        if ($this->firstReadySource()->isEmpty()) {
+            $type = StorageOperationType::FirstTransfer;
+
+            return new Some($this->startVolumeWork($installationId, $space, $neededBytes, $type, VolumePurpose::Move));
+        }
+
         return new Some($this->startCopyWork($installationId, $space, $neededBytes, StorageOperationType::Transfer));
     }
 
@@ -1033,18 +1039,19 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Makes the storage the project's current files; the files it used before stay, and agents that worked in them start
-     * in the new ones next time.
+     * Makes the storage the project's current files; the files it used before, when there were any, stay, and agents that
+     * worked in them start in the new ones next time.
      */
     private function useStorage(ProjectStorage $storage): void
     {
-        $current = $this->checkoutSource();
+        foreach ($this->firstReadySource() as $current) {
+            foreach ($this->getActiveCheckoutsOn($current->id) as $checkout) {
+                $checkout->end($this);
+            }
 
-        foreach ($this->getActiveCheckoutsOn($current->id) as $checkout) {
-            $checkout->end($this);
+            $current->makePrevious($this);
         }
 
-        $current->makePrevious($this);
         $storage->makeCurrent($this);
 
         $this->raise(new ProjectStorageSwitched($this->id, $this->number));

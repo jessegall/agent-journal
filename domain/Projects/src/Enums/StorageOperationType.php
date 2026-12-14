@@ -11,6 +11,7 @@ use Domain\Projects\Jobs\DeleteProjectVolume;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Jobs\PrepareProjectVolume;
 use Domain\Projects\Jobs\RestoreBackupIntoVolume;
+use Domain\Projects\Jobs\SendFirstProjectTransfer;
 use Domain\Projects\Jobs\SendProjectTransfer;
 use Domain\Projects\Jobs\StorageJob;
 use Domain\Projects\Jobs\UnlinkProjectFolder;
@@ -34,6 +35,7 @@ enum StorageOperationType: string
     case Delete = 'delete';
     case Copy = 'copy';
     case Transfer = 'transfer';
+    case FirstTransfer = 'first-transfer';
 
     /**
      * The job that does the work of the operation; none for one another domain does, such as filling a volume.
@@ -55,6 +57,7 @@ enum StorageOperationType: string
             self::Delete => new Some(new DeleteProjectVolume($projectId, $operationId)),
             self::Copy => new Some(new CopyFilesIntoVolume($projectId, $operationId)),
             self::Transfer => new Some(new SendProjectTransfer($projectId, $operationId)),
+            self::FirstTransfer => new Some(new SendFirstProjectTransfer($projectId, $operationId)),
         };
     }
 

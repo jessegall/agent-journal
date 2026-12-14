@@ -94,6 +94,26 @@ final readonly class TransferApplier
     }
 
     /**
+     * Whether the volume became a clone of the remote at the commit, or an empty repository when there is no remote.
+     *
+     * @param  string  $volume
+     * @param  Option<string>  $remote
+     * @param  Option<string>  $commit
+     * @return bool
+     */
+    public function cloneInto(string $volume, Option $remote, Option $commit): bool
+    {
+        return $this->containers->run(self::IMAGE, self::DOCKERFILE, [
+            'MODE' => 'clone',
+            'TARGET' => self::TARGET_FOLDER,
+            'REMOTE' => $remote->getOrElse(''),
+            'COMMIT' => $commit->getOrElse(''),
+        ], [
+            Mount::writable($volume, self::TARGET_FOLDER),
+        ], $this->isApplied(...));
+    }
+
+    /**
      * Where the packed files a machine gets wait, when there are any.
      */
     public function archiveOf(string $transferId): string

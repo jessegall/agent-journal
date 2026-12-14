@@ -2,6 +2,8 @@
 # machine gets from them.
 FROM alpine:3.21
 
+RUN apk add --no-cache git
+
 COPY transfer.sh /opt/file-transfer/transfer.sh
 RUN chmod 0755 /opt/file-transfer/transfer.sh
 

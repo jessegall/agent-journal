@@ -80,6 +80,22 @@ final class PreviewProjectTransferTest extends EngineTestCase
         $this->assertSame(['pipe'], $preview->unsupported);
     }
 
+    public function test_a_project_without_files_on_the_journal_previews_every_file_of_the_machine_as_new(): void
+    {
+        $this->actor();
+
+        $this->agentsDocker();
+
+        $project = $this->projectIn('');
+        $transfer = $this->transferOf($project, "head\tnone\nfile\ttracked\t100644\taaaa\t4\tREADME");
+
+        $this->app->call([new PreviewProjectTransfer($project->id, $transfer->id), 'handle']);
+
+        $preview = $project->fresh()->getTransfer($transfer->id)->preview->get();
+
+        $this->assertSame([['README', 'added', 'contents']], array_map(self::describe(...), $preview->sending));
+    }
+
     public function test_a_listing_that_does_not_end_fails_the_transfer(): void
     {
         $this->actor();

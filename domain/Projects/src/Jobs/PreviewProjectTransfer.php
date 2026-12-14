@@ -10,13 +10,16 @@ use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Data\UpdateProjectTransferData;
 use Domain\Projects\Dtos\ListedFolder;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Support\FileLister;
 use Domain\Projects\Support\TransferPreviewer;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
- * Lists the journal's files of the project and records what differs from the machine's, per direction; nothing moves.
+ * Lists the journal's files of the project, none when it has none yet, and records what differs from the machine's, per
+ * direction; nothing moves.
  */
 final class PreviewProjectTransfer implements BusMessage, ShouldQueue
 {
@@ -35,7 +38,11 @@ final class PreviewProjectTransfer implements BusMessage, ShouldQueue
         foreach (Project::findById($this->projectId) as $project) {
             $transfer = $project->getTransfer($this->transferId);
             $machineFiles = $transfer->machineFiles();
-            $serverFiles = $lister->listOf($project->checkoutSource(), $machineFiles->head);
+
+            $serverFiles = $project->firstReadySource()
+                ->map(static fn (ProjectStorage $source): Option => $lister->listOf($source, $machineFiles->head))
+                ->getOrElse(new Some(ListedFolder::empty()));
+
             $data = self::outcomeOf($machineFiles, $serverFiles);
 
             $commands->dispatch(new UpdateProjectTransferCommand($project->id, $transfer->id, $data));

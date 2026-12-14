@@ -63,6 +63,14 @@ final class ListedFolder extends JournalDto
     }
 
     /**
+     * A side that holds no files and no commit, such as a project with no files on the journal yet.
+     */
+    public static function empty(): self
+    {
+        return self::fromPrinted("head\t".self::NO_COMMIT);
+    }
+
+    /**
      * Each path with the mode and contents id of its file in this listing, or none for a file it does not hold, as lines
      * split by tabs.
      *

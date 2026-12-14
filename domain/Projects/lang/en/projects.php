@@ -89,6 +89,7 @@ return [
     'refused.transfer_list_changed' => 'Your files changed since you looked. Look again before you send.',
     'refused.transfer_nothing_chosen' => 'At least one file stays chosen. To move nothing, close the window.',
     'refused.transfer_not_ready' => 'This transfer cannot send files now. Look at your files again.',
+    'refused.transfer_remote_unreachable' => 'The journal could not get the project from its repository. Make the repository public over HTTPS, or send all files.',
     'refused.transfer_path_unknown' => ':path is not among the files to send. Look again and choose from the list.',
     'refused.transfer_server_changed' => 'The files on the journal changed since you looked. Look again before you send.',
     'refused.no_checkout' => 'This agent does not work in this project.',

@@ -6,12 +6,15 @@ namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\ApplyProjectTransfer\ApplyProjectTransferCommand;
 use Domain\Projects\Data\ApplyProjectTransferData;
 use Domain\Projects\Dtos\ListedFolder;
 use Domain\Projects\Enums\ProjectTransferStatus;
+use Domain\Projects\Enums\StorageOperationType;
+use Domain\Projects\Jobs\SendFirstProjectTransfer;
 use Domain\Projects\Jobs\SendProjectTransfer;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectTransfer;
@@ -69,6 +72,59 @@ final class SendProjectTransferTest extends EngineTestCase
         $this->assertSame($before->id, $stored->checkoutSource()->id);
     }
 
+    public function test_the_first_files_of_a_project_without_files_on_the_journal_make_its_volume(): void
+    {
+        $this->actor();
+
+        $this->agentsDocker();
+
+        $project = $this->projectIn('');
+        $transfer = $this->sendingTransferOf($project);
+        $operation = $project->fresh()->getOperation($transfer->operation_id->get());
+
+        $this->assertSame(StorageOperationType::FirstTransfer, $operation->type);
+        $this->assertTrue($operation->source_id->isEmpty());
+
+        $docker = $this->app->make(DockerService::class);
+
+        $this->assertInstanceOf(SeenDocker::class, $docker);
+
+        $docker->containerOutputs = [...array_fill(0, count($docker->startedContainers), ''), '', '', self::MACHINE_LIST];
+
+        $job = new SendFirstProjectTransfer($project->id, $operation->id);
+
+        $job->handle($this->app->make(CommandBus::class));
+
+        $stored = $project->fresh();
+        $clones = array_filter($docker->startedContainers, static fn (ContainerStart $start): bool => ($start->environment['MODE'] ?? '') === 'clone');
+
+        $this->assertSame(ProjectTransferStatus::Completed, $stored->getTransfer($transfer->id)->status);
+        $this->assertSame($operation->storage_id, $stored->checkoutSource()->id);
+        $this->assertCount(1, $clones);
+    }
+
+    public function test_the_clone_script_starts_an_empty_repository_without_a_remote(): void
+    {
+        $root = sys_get_temp_dir().'/clone-'.Str::random(8);
+
+        File::ensureDirectoryExists($root);
+
+        $environment = [
+            'MODE' => 'clone',
+            'TARGET' => $root,
+            'REMOTE' => '',
+            'COMMIT' => '',
+        ];
+
+        Process::env($environment)->run(['sh', base_path(self::APPLY_SCRIPT)])->throw();
+
+        $isRepository = File::isDirectory("{$root}/.git");
+
+        File::deleteDirectory($root);
+
+        $this->assertTrue($isRepository);
+    }
+
     public function test_the_apply_script_writes_the_chosen_files_deletes_the_missing_and_refuses_a_path_not_chosen(): void
     {
         $root = sys_get_temp_dir().'/apply-'.Str::random(8);
@@ -117,7 +173,7 @@ final class SendProjectTransferTest extends EngineTestCase
         $digest = ListedFolder::fromPrinted(self::MACHINE_LIST)->digest;
         $data = ApplyProjectTransferData::from(['machineListDigest' => $digest, 'paths' => ['README']]);
 
-        Bus::fake([SendProjectTransfer::class]);
+        Bus::fake([SendProjectTransfer::class, SendFirstProjectTransfer::class]);
 
         $this->dispatch(new ApplyProjectTransferCommand($project->id, $transfer->id, $data));
 

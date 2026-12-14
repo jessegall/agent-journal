@@ -7,7 +7,7 @@ namespace Domain\Projects\Enums;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Concerns\ComparesSelf;
 use Domain\Projects\Jobs\PackProjectTransfer;
-use Domain\Projects\Jobs\SendProjectTransfer;
+use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectTransfer;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -26,15 +26,15 @@ enum TransferDirection: string
      * The job that moves the chosen files of the transfer: sending writes them into a copy of the project's files,
      * getting packs them for the machine to download.
      *
-     * @param  string  $projectId
+     * @param  Project  $project
      * @param  ProjectTransfer  $transfer
      * @return Option<BusMessage>
      */
-    public function jobFor(string $projectId, ProjectTransfer $transfer): Option
+    public function jobFor(Project $project, ProjectTransfer $transfer): Option
     {
         return match ($this) {
-            self::Send => $transfer->operation_id->map(static fn (string $operationId): BusMessage => new SendProjectTransfer($projectId, $operationId)),
-            self::Get => new Some(new PackProjectTransfer($projectId, $transfer->id)),
+            self::Send => $transfer->operation_id->flatMap(static fn (string $operationId): Option => $project->getOperation($operationId)->jobOf($project)),
+            self::Get => new Some(new PackProjectTransfer($project->id, $transfer->id)),
         };
     }
 }

@@ -350,4 +350,12 @@ final class ProjectRefused extends DomainRefusal
     {
         return new self('project.transfer_nothing_chosen', __('projects.refused.transfer_nothing_chosen'));
     }
+
+    /**
+     * The refusal when the project's remote could not be cloned for its first files on the journal.
+     */
+    public static function transferRemoteUnreachable(): self
+    {
+        return new self('project.transfer_remote_unreachable', __('projects.refused.transfer_remote_unreachable'));
+    }
 }

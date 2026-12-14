@@ -22,7 +22,7 @@ use PhpOption\Option;
  * their Git history, checks the journal's files did not change since the preview, writes the chosen files and checks they
  * arrived as they are on the machine. The project uses the copy once it is done; the files before stay.
  */
-final class SendProjectTransfer extends CopyFilesIntoVolume
+class SendProjectTransfer extends CopyFilesIntoVolume
 {
     /**
      * {@inheritDoc}
@@ -64,7 +64,7 @@ final class SendProjectTransfer extends CopyFilesIntoVolume
      * @param  StorageOperation  $operation
      * @return Option<VolumeInspectionData>
      */
-    private function writeFiles(Project $project, StorageOperation $operation): Option
+    protected function writeFiles(Project $project, StorageOperation $operation): Option
     {
         $transfer = self::transferOf($project, $operation);
         $volume = self::volumeOf($project, $operation);
@@ -83,7 +83,7 @@ final class SendProjectTransfer extends CopyFilesIntoVolume
      * @param  StorageOperation  $operation
      * @return Option<VolumeInspectionData>
      */
-    private function compareWithMachine(Project $project, StorageOperation $operation): Option
+    protected function compareWithMachine(Project $project, StorageOperation $operation): Option
     {
         $listed = self::listedCopyOf($project, $operation);
 
@@ -105,7 +105,7 @@ final class SendProjectTransfer extends CopyFilesIntoVolume
     /**
      * The transfer the operation sends.
      */
-    private static function transferOf(Project $project, StorageOperation $operation): ProjectTransfer
+    protected static function transferOf(Project $project, StorageOperation $operation): ProjectTransfer
     {
         return $project->getTransfersOfOperation($operation->id)->firstOrFail();
     }
@@ -121,7 +121,7 @@ final class SendProjectTransfer extends CopyFilesIntoVolume
     /**
      * The class that writes a transfer's files into a volume.
      */
-    private static function applier(): TransferApplier
+    protected static function applier(): TransferApplier
     {
         return Container::getInstance()->make(TransferApplier::class);
     }
