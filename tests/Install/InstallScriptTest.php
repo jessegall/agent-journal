@@ -298,6 +298,77 @@ final class InstallScriptTest extends TestCase
         $this->assertSame($docker->home, $settings['JOURNAL_BRIDGE_FOLDER']);
     }
 
+    public function test_a_system_that_limits_user_namespaces_gets_the_profile_of_agents_docker(): void
+    {
+        $docker = $this->limitedDocker("#!/bin/sh\necho \"$*\" >> \"\$HOME/parsed\"\n");
+
+        $run = $this->install($docker, $this->limitedEnvironment($docker));
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringContainsString('-r', (string) file_get_contents($docker->home.'/parsed'));
+        $this->assertStringContainsString('userns', (string) file_get_contents($docker->home.'/apparmor/journal-agent-daemon'));
+        $this->assertSame('journal-agent-daemon', $this->settings($docker)['AGENT_DAEMON_APPARMOR']);
+    }
+
+    public function test_nothing_is_installed_when_the_system_refuses_the_profile(): void
+    {
+        $docker = $this->limitedDocker("#!/bin/sh\nexit 1\n");
+
+        $run = $this->install($docker, $this->limitedEnvironment($docker));
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertFileDoesNotExist($docker->home.'/apparmor/journal-agent-daemon');
+        $this->assertDirectoryDoesNotExist($this->folder($docker));
+    }
+
+    public function test_a_system_without_the_limit_names_no_profile(): void
+    {
+        $docker = $this->installedDocker();
+
+        $run = $this->install($docker, [
+            'APP_PORT' => (string) $this->freePort(),
+            'JOURNAL_NAMESPACE_LIMIT' => $docker->home.'/absent',
+        ]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertArrayNotHasKey('AGENT_DAEMON_APPARMOR', $this->settings($docker));
+    }
+
+    /**
+     * A world whose system lets only known programs make user namespaces, and whose parser of profiles is the script.
+     */
+    private function limitedDocker(string $parser): RecordedDocker
+    {
+        $this->docker = RecordedDocker::fromFiles([
+            $this->recording('apparmor-docker'),
+            $this->recording('installed'),
+        ]);
+
+        mkdir($this->docker->home.'/apparmor');
+
+        file_put_contents($this->docker->home.'/limit', "1\n");
+        file_put_contents($this->docker->home.'/bin/apparmor_parser', $parser);
+
+        chmod($this->docker->home.'/bin/apparmor_parser', 0755);
+
+        return $this->docker;
+    }
+
+    /**
+     * The environment that names the limit and the folder of profiles of that world.
+     *
+     * @param  RecordedDocker  $docker
+     * @return array<string, string>
+     */
+    private function limitedEnvironment(RecordedDocker $docker): array
+    {
+        return [
+            'APP_PORT' => (string) $this->freePort(),
+            'JOURNAL_NAMESPACE_LIMIT' => $docker->home.'/limit',
+            'JOURNAL_APPARMOR_FOLDER' => $docker->home.'/apparmor',
+        ];
+    }
+
     /**
      * Puts an installation where the new one goes, with a file that marks it.
      */
@@ -368,6 +439,7 @@ final class InstallScriptTest extends TestCase
 
         $repository->addProjectFiles([
             '.env.example',
+            '.docker/agent',
             'compose.yaml',
             'scripts/lib',
             'installer',

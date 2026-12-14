@@ -1,0 +1,12 @@
+[
+    {
+        "arguments": [
+            "info",
+            "--format",
+            "{{json .SecurityOptions}}"
+        ],
+        "output": "[\"name=apparmor,profile=default\",\"name=seccomp,profile=builtin\",\"name=cgroupns\"]\n",
+        "error": "",
+        "exit": 0
+    }
+]

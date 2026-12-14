@@ -37,10 +37,12 @@ main() {
     fi
     folder=$(absolute_folder "$folder")
     check_port "$port"
+    allow_agents_docker "$private/release" "$shown"
     offer_replacement "$folder"
     place_release "$private/release" "$folder"
     cd "$folder"
     write_environment "$folder" "$port"
+    name_agent_profile
     remember_release "$repository" "$branch"
     write_credentials_key
     if [ "$shown" = yes ]; then
@@ -104,6 +106,8 @@ load_libraries() {
     . "$1/installer/lib/install-existing.sh"
     # shellcheck disable=SC1091
     . "$1/installer/lib/install-docker.sh"
+    # shellcheck disable=SC1091
+    . "$1/installer/lib/agents-docker.sh"
     # shellcheck disable=SC1091
     . "$1/installer/lib/client.sh"
 }
