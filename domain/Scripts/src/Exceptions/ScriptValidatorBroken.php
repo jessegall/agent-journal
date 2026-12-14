@@ -20,14 +20,6 @@ final class ScriptValidatorBroken extends LogicException
     }
 
     /**
-     * A run of a revision that holds no compiled script, which every revision that runs has.
-     */
-    public static function withoutCompiled(): self
-    {
-        return new self('A script ran from a revision without its compiled script.');
-    }
-
-    /**
      * Fails when a saved script runs with a full name the validator let through but nothing stands for.
      */
     public static function withoutName(): self

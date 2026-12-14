@@ -23,10 +23,8 @@ use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Contracts\CommandRequestReceiver;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
-use Domain\Scripts\Commands\CreateScriptRunRecord\CreateScriptRunRecordCommand;
 use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
-use Domain\Scripts\Data\ScriptRunStepData;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Dtos\ActorPayload;
 use Domain\Scripts\Jobs\RunScriptDispatch;
@@ -36,7 +34,6 @@ use Domain\Scripts\Models\ScriptStoreValue;
 use Domain\Scripts\Runs\CachedBlock;
 use Domain\Scripts\Runs\CompiledScriptCache;
 use Domain\Scripts\Runs\KeptValue;
-use Domain\Scripts\Runs\ScriptRunStart;
 use Domain\Scripts\Runs\StoreClear;
 use Domain\Scripts\Runs\StoreWrite;
 use Generator;
@@ -195,7 +192,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
 
         $occurrenceKey = $event::class.':'.hash('sha256', serialize($event));
 
-        return $this->startRuns($event, $occurrenceKey);
+        return $this->runScripts($event::class, $event, ScriptDelivery::later($occurrenceKey));
     }
 
     // ----------[ Internals ]----------
@@ -265,52 +262,16 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
         $actor = $this->actors->actorOf($this->actorId);
 
         foreach ($this->typeOf($actor) as $type) {
-            foreach ($this->chosenBlocksOf($source, $actor, $type) as [$trigger, $cached]) {
-                yield from $this->runBlock($cached, $trigger, $occurrence, $actor, $type, $delivery);
-            }
-        }
-    }
+            foreach ($this->registry->triggersFor($source) as $trigger) {
+                $blocks = $this->compiledScripts->blocksOf($trigger->name());
 
-    /**
-     * Starts a run of each block of the saved scripts that waits for the event, for this actor when it is in the block's
-     * scope; each run takes its steps in a job of its own.
-     *
-     * @param  BusMessage  $event
-     * @param  string  $occurrenceKey
-     * @return iterable<int, CreateScriptRunRecordCommand>
-     */
-    private function startRuns(BusMessage $event, string $occurrenceKey): iterable
-    {
-        $actor = $this->actors->actorOf($this->actorId);
+                $chosen = array_filter(
+                    $blocks,
+                    fn (CachedBlock $cached): bool => $this->runsFor($cached, $trigger, $actor, $type),
+                );
 
-        foreach ($this->typeOf($actor) as $type) {
-            foreach ($this->chosenBlocksOf($event::class, $actor, $type) as [$trigger, $cached]) {
-                foreach ($trigger->trigger->valuesFor($event, $actor) as $values) {
-                    $start = new ScriptRunStart($cached, $trigger, $actor, $type, $occurrenceKey);
-
-                    yield $start->commandOf($values, []);
-                }
-            }
-        }
-    }
-
-    /**
-     * The blocks of the saved scripts that wait for the source and run for the actor, each with its trigger.
-     *
-     * @param  string|HookType  $source
-     * @param  Contracts\Actor  $actor
-     * @param  RegisteredScope  $type
-     * @return iterable<int, array{RegisteredTrigger, CachedBlock}>
-     */
-    private function chosenBlocksOf(string|HookType $source, Contracts\Actor $actor, RegisteredScope $type): iterable
-    {
-        foreach ($this->registry->triggersFor($source) as $trigger) {
-            foreach ($this->compiledScripts->blocksOf($trigger->name()) as $cached) {
-                if ($this->runsFor($cached, $trigger, $actor, $type)) {
-                    yield [
-                        $trigger,
-                        $cached,
-                    ];
+                foreach ($chosen as $cached) {
+                    yield from $this->runBlock($cached, $trigger, $occurrence, $actor, $type, $delivery);
                 }
             }
         }
@@ -343,11 +304,8 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
         $storeValues = array_map(static fn (KeptValue $value): mixed => $value->value(), $kept);
         $storeStarts = array_map(static fn (KeptValue $value): mixed => $value->store->startValue(), $kept);
         $written = [];
-        $start = new ScriptRunStart($cached, $trigger, $actor, $type, $delivery->occurrenceKey);
 
         foreach ($trigger->trigger->valuesFor($occurrence, $actor) as $values) {
-            $steps = [];
-
             $objects = [
                 ...$storeValues,
                 $trigger->valuesName() => $values,
@@ -359,10 +317,6 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
             $results = $this->runner->run($blocks, $names, $objects, $recipient, $scriptDelivery, $storeStarts);
 
             foreach ($results as $line => $given) {
-                $number = count($steps) + 1;
-
-                $steps[] = ScriptRunStepData::at($number, $line, $given);
-
                 if ($given instanceof StoreWrite) {
                     $written[$given->name] = $given;
 
@@ -380,10 +334,6 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
                 }
 
                 yield $line => self::toleratedOf($given);
-            }
-
-            if ($steps !== []) {
-                yield $start->commandOf($values, $steps);
             }
         }
 

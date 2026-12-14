@@ -18,15 +18,12 @@ use App\Http\Screens\Contracts\ChildScreenProvider;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
-use Domain\Scripts\Commands\CreateScriptRunRecord\CreateScriptRunRecordCommand;
 use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
 use Domain\Scripts\Commands\DeleteActorScriptStoreValues\DeleteActorScriptStoreValuesCommand;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand;
 use Domain\Scripts\Commands\DeleteScriptStoreValues\DeleteScriptStoreValuesCommand;
-use Domain\Scripts\Commands\FinishScriptRun\FinishScriptRunCommand;
 use Domain\Scripts\Commands\OpenScriptPage\OpenScriptPageCommand;
-use Domain\Scripts\Commands\RunScriptStep\RunScriptStepCommand;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
 use Domain\Scripts\Comparisons\AtLeastComparison;
@@ -110,9 +107,6 @@ final readonly class ScriptsDomain implements ChildScreenProvider, Domain, Sched
             DeleteScriptStoreValuesCommand::class,
             DeleteActorScriptStoreValuesCommand::class,
             OpenScriptPageCommand::class,
-            CreateScriptRunRecordCommand::class,
-            RunScriptStepCommand::class,
-            FinishScriptRunCommand::class,
         ];
     }
 
