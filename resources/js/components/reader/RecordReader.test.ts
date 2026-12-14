@@ -128,4 +128,57 @@ describe("RecordReader", () => {
         expect(document.body.textContent).toContain("Start note 7");
         view.unmount();
     });
+
+    it("shows the first three actions as buttons and leaves the rest and the delete to the menu", () => {
+        const actionOf = (label: string, isDangerous = false): PageMenuActionData => ({
+            type: "page",
+            page: {
+                label,
+                icon: null,
+                href: `/${label}`,
+                dialog: null,
+                options: [],
+                isDrafted: false,
+                optionsLabel: null,
+                only: [],
+                method: "get",
+                confirm: null,
+                isDownload: false,
+                isDangerous,
+                disabledReason: null,
+                key: null,
+            },
+        });
+        const itemOf = (action: PageMenuActionData) => ({
+            key: action.page.label,
+            label: action.page.label,
+            icon: null,
+            action,
+            items: [],
+            disabledReason: null,
+            dangerous: action.page.isDangerous,
+            shortcut: null,
+        });
+        const reader = {
+            title: "Atlas",
+            fields: [],
+            sections: [],
+            textBlocks: [],
+            contextMenu: "record/project:p1",
+            menu: {
+                key: "record",
+                subject: "project:p1",
+                forms: [],
+                groups: [
+                    { key: "primary", items: [itemOf(actionOf("Edit"))] },
+                    { key: "actions", items: ["Check", "Link", "Back up"].map((label) => itemOf(actionOf(label))) },
+                    { key: "delete", items: [itemOf(actionOf("Delete", true))] },
+                ],
+            },
+        };
+        const view = mount(hosted(RecordReader), { props: { reader } });
+
+        expect(view.findAll("[data-page-action]").map((button) => button.text())).toEqual(["Check", "Link"]);
+        expect(view.get("[data-page-primary]").text()).toBe("Edit");
+    });
 });

@@ -58,7 +58,7 @@ describe("FilePreview", () => {
             props: { preview: filePreview({ type: "pdf", contentHref: "/files/u1/content" }) },
         });
 
-        expect(view.get("[data-pdf-frame]").attributes("src")).toBe("/files/u1/content#page=1");
+        expect(view.get("[data-pdf-frame]").attributes("src")).toMatch(/^\/files\/u1\/content#page=1&/);
     });
 
     it("says why a file shows nothing and offers its download", () => {

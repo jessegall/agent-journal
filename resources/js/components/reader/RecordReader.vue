@@ -10,8 +10,8 @@ import { pageActionsOf } from "@shared/menuActions";
 import { provideActionScope } from "@/composables/usePageActions";
 
 /**
- * One record beside its list, as its page sends it: a line above the title, the title with its menu's actions, a
- * line under it, its state and fields, a body of text and titled sections of lines. An action opens its form as a
+ * One record beside its list, as its page sends it: a line above the title, the title with the first few actions of its
+ * menu, which holds them all, a line under it, its state and fields, a body of text and titled sections of lines. An action opens its form as a
  * dialog. What the page adds below them goes in its slot, which has no padding, and beside the actions in `actions`.
  */
 
@@ -27,17 +27,19 @@ const props = defineProps<{
     back?: { href: string; label: string };
 }>();
 
+const SHOWN_ACTION_COUNT = 3;
+
 // ----------[ Computed ]----------
 
-const menuActions = computed(() => pageActionsOf(props.reader.menu));
 const leadingAction = computed(() => leadingActionOf(props.reader.menu));
+const shownActions = computed(() => shownActionsOf(props.reader));
 
 const actions = computed(() => ({
     primary: leadingAction.value,
-    secondary: menuActions.value.filter((action) => action !== leadingAction.value),
+    secondary: shownActions.value.filter((action) => action !== leadingAction.value),
 }));
 
-const hasActions = computed(() => menuActions.value.length > 0);
+const hasActions = computed(() => shownActions.value.length > 0);
 
 const hasContent = computed(
     () =>
@@ -52,6 +54,14 @@ const hasContent = computed(
 provideActionScope({ forms: () => props.reader.menu?.forms ?? [] });
 
 // ----------[ Methods ]----------
+
+function shownActionsOf(reader: RecordReaderData): PageActionData[] {
+    const all = pageActionsOf(reader.menu);
+
+    if (!reader.contextMenu) return all;
+
+    return all.filter((action) => !action.isDangerous).slice(0, SHOWN_ACTION_COUNT);
+}
 
 function leadingActionOf(menu: MenuData | null): PageActionData | undefined {
     const first = menu?.groups.find((group) => group.key === "primary")?.items[0]?.action;
