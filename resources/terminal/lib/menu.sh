@@ -35,7 +35,7 @@ menu_enter() {
 }
 
 menu_restore() {
-    printf '\033[?25h\033[?1049l' > /dev/tty
+    printf '\033[?2004l\033[?25h\033[?1049l' > /dev/tty
     stty "$1" < /dev/tty
     rm -rf -- "$2"
 }
@@ -100,11 +100,14 @@ screen_loop() {
     colors=$(screen_colours)
     theme=$(screen_theme)
     state=$(jq -c --arg key init -f "$JOURNAL_BUNDLE/menu-state.jq" "$screen") || return 1
+    printf '\033[?2004h' > /dev/tty
     while :; do
         size=$(stty size < /dev/tty) || return 1
+        if [ "$size" != "$drawn_size" ]; then
+            : > "$scratch/drawn"
+        fi
         if [ "$dirty" = yes ] || [ "$size" != "$drawn_size" ]; then
-            printf '%s\n' "$state" | jq -j --argjson height "${size% *}" --argjson width "${size#* }" \
-                --arg colors "$colors" --arg theme "$theme" -f "$JOURNAL_BUNDLE/screen-draw.jq" > /dev/tty || return 1
+            draw_changed_rows "$state" "$size" "$colors" "$theme" "$scratch" || return 1
             drawn_size=$size
             dirty=no
         fi
@@ -124,6 +127,14 @@ screen_loop() {
             return 0
         fi
     done
+}
+
+# Each row of the screen is a line of the drawing; only the lines that differ from the last drawing are written.
+draw_changed_rows() {
+    printf '%s\n' "$1" | jq -r --argjson height "${2% *}" --argjson width "${2#* }" --arg colors "$3" --arg theme "$4" \
+        -f "$JOURNAL_BUNDLE/screen-draw.jq" > "$5/drawing" || return 1
+    awk 'FILENAME == ARGV[1] { drawn[FNR] = $0; next } $0 != drawn[FNR] { printf "%s", $0 }' "$5/drawn" "$5/drawing" > /dev/tty
+    mv "$5/drawing" "$5/drawn"
 }
 
 # No colour when NO_COLOR is set, even empty, or the terminal is dumb; 256 colours where the terminal says it has them.
@@ -207,8 +218,32 @@ menu_read_escape() {
         '[B'|'OB') printf 'down' ;;
         '[C'|'OC') printf 'right' ;;
         '[D'|'OD') printf 'back' ;;
+        '[2') menu_read_paste_start "$1" ;;
         *) printf 'escape' ;;
     esac
+}
+
+# A bracketed paste starts with ESC [200~ and ends with ESC [201~; what stands between arrives as one text.
+menu_read_paste_start() {
+    local rest
+    rest=$(dd bs=1 count=3 < /dev/tty 2>/dev/null)
+    [ "$rest" = '00~' ] || { printf 'idle'; return; }
+    menu_read_paste
+}
+
+menu_read_paste() {
+    local text= byte
+    while byte=$(dd bs=1 count=1 < /dev/tty 2>/dev/null && printf '.'); do
+        [ "$byte" != . ] || continue
+        text="$text${byte%.}"
+        case "$text" in
+            *"$(printf '\033')[201~")
+                printf 'paste:%s' "${text%"$(printf '\033')[201~"}"
+                return
+                ;;
+        esac
+    done
+    return 1
 }
 
 menu_value() {

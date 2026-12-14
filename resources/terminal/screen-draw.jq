@@ -1,6 +1,7 @@
 # Draws a screen the journal sends over the whole terminal: its sections in one column in the middle, no frame.
 # Arguments: $width and $height of the terminal, $colors ("256", "16" or "no") and $theme ("dark" or "light").
-# Input: {screen, focus}, the screen's JSON and the key of the row the cursor is on.
+# Input: the state menu-state.jq keeps: the screen's JSON, the key the cursor is on and the values typed into fields.
+# Output: one line for each row of the terminal, so the loop redraws only the rows that changed.
 
 def esc: "\u001b[";
 
@@ -88,44 +89,61 @@ def keys_row($section):
     | [.[0]] + [.[1:][] | [piece("   "; "verb")] + .] | add // []
     | row(.; []; false);
 
-def section_rows($section; $focus):
+# A field: its label, its value or its placeholder with the caret while typing, the line under it, and its error.
+def field_rows($section; $state):
+    $section.field as $field
+    | ($state.focus == $field.name) as $editing
+    | ($state.values[$field.name] // $field.value // "") as $value
+    | (if $colors == "no" then "_" else "▏" end) as $caret
+    | [row([piece($field.label; "text")]; []; $editing)]
+      + [row(
+            (if $value == "" and ($editing | not) then [piece($field.placeholder // ""; "muted")]
+             else [piece($value | .[-(column - 1):]; "text")] + (if $editing then [piece($caret; "accent")] else [] end) end);
+            []; false)]
+      + [row([piece((if $colors == "no" then "-" elif $editing or $section.error then "━" else "─" end) * column;
+            (if $section.error then "danger" elif $editing then "accent" else "line" end))]; []; false)]
+      + (if $section.error then [row([piece($section.error; "danger")]; []; false)] else [] end);
+
+def section_rows($section; $focus; $state):
     if $section.type == "header" then header_rows($section)
     elif $section.type == "list" then list_rows($section; $focus)
     elif $section.type == "button" then button_rows($section; $focus)
     elif $section.type == "notice" then notice_rows($section)
+    elif $section.type == "field" then field_rows($section; $state)
     else [] end;
 
 # The rows of the screen: one empty row between sections, two before the keys, which stand apart and centred.
-def screen_rows($screen; $focus):
-    [$screen.sections[] | select(.type != "keys") | section_rows(.; $focus) | select(length > 0)] as $groups
+def screen_rows($screen; $focus; $state):
+    [$screen.sections[] | select(.type != "keys") | section_rows(.; $focus; $state) | select(length > 0)] as $groups
     | ([$groups[0]] + [$groups[1:][] | [gap] + .] | add // [])
     + ([$screen.sections[] | select(.type == "keys") | [gap, gap, keys_row(.)]] | add // []);
 
-def draw_row($row; $y; $x; $cells; $centred):
+def draw_row($row; $x; $cells; $centred):
     (length_of($row.left)) as $used
     | (if $centred then (($cells - $used) / 2 | floor) else 0 end) as $indent
     | (if $row.cursor then
-        esc + "\($y);\($x - 3)H" + paint("text"; false; true) + (" " * ($cells + 6))
-        + esc + "\($y);\($x - 2)H" + paint("accent"; true; true) + (if $colors == "no" then ">" else "›" end)
+        esc + "\($x - 3)G" + paint("text"; false; true) + (" " * ($cells + 6))
+        + esc + "\($x - 2)G" + paint("accent"; true; true) + (if $colors == "no" then ">" else "›" end)
       else "" end)
-    + esc + "\($y);\($x + $indent)H"
+    + esc + "\($x + $indent)G"
     + ([$row.left[] | paint(.role; .bold; $row.cursor) + (.text | .[:$cells])] | add // "")
     + (if ($row.right | length) > 0 then
         (length_of($row.right)) as $size
-        | esc + "\($y);\($x + $cells - $size)H"
+        | esc + "\($x + $cells - $size)G"
           + ([$row.right[] | paint(.role; .bold; $row.cursor) + .text] | add // "")
       else "" end)
     + reset;
 
-.screen as $screen
+. as $state
+| .screen as $screen
 | (.focus // "") as $focus
-| screen_rows($screen; $focus) as $rows
+| screen_rows($screen; $focus; $state) as $rows
 | column as $cells
 | ((($width - $cells) / 2 | floor) + 1) as $x
 | (([($height - ($rows | length)) / 2 | floor, 0] | max) + 1) as $top
-| esc + "2J" + esc + "H",
-  ($rows | to_entries[]
-    | .value as $row
-    | ($top + .key) as $y
-    | select($y <= $height)
-    | draw_row($row; $y; $x; $cells; ($row.left | length) > 0 and ($row.left[0].role == "key")))
+| range(1; $height + 1) as $y
+| ($rows[$y - $top] // null) as $row
+| esc + "\($y);1H" + esc + "2K"
+  + (if $row != null and $y >= $top then
+        draw_row($row; $x; $cells; ($row.left | length) > 0 and ($row.left[0].role == "key"))
+     else "" end)
