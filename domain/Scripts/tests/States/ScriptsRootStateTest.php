@@ -25,11 +25,13 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Scripts\Broadcasts\ScriptPageOpened;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\ScriptsApi;
 use Domain\Scripts\States\ScriptsRootState;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use PhpOption\None;
 use PhpOption\Some;
 
@@ -47,6 +49,8 @@ final class ScriptsRootStateTest extends EngineTestCase
     private const string RUN_FOLDER = '/workspace/shop';
 
     private const string URGENT_SCRIPT = 'Urgent';
+
+    private const string REDIRECT_SCRIPT = "USE Journal.Inboxes.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.Me\n\nON MessageCreated\n  REDIRECT Chat event.inboxId\nEND\n";
 
     private const string URGENT_BODY = 'This is urgent';
 
@@ -200,10 +204,12 @@ final class ScriptsRootStateTest extends EngineTestCase
             $writer,
             $colleague,
         ]);
+
         $elsewhere = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Other']), [
             $colleague,
             $outsider,
         ]);
+
         $urgent = CreateMessageData::from(['body' => self::URGENT_BODY]);
 
         $this->asActor($colleague, fn () => $this->domain(InboxesApi::class)->createMessage($shared->id, $urgent));
@@ -228,6 +234,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             $starter,
             $member,
         ]);
+
         $first = CreateMessageData::from(['body' => self::SAMPLE_TASK]);
 
         $this->domain(InboxesApi::class)->createMessage($inbox->id, $first);
@@ -251,11 +258,63 @@ final class ScriptsRootStateTest extends EngineTestCase
             $user,
             $colleague,
         ]);
+
         $message = CreateMessageData::from(['body' => self::SAMPLE_TASK]);
 
         $this->asActor($colleague, fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, $message));
 
         $this->assertDatabaseCount('notifications', 0);
+    }
+
+    public function test_a_redirect_moves_the_page_the_user_has_open_to_the_chat_of_the_message(): void
+    {
+        Event::fake([ScriptPageOpened::class]);
+
+        $user = $this->actor();
+        $colleague = $this->newActor();
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
+            'name' => 'Go there',
+            'source' => self::REDIRECT_SCRIPT,
+        ]));
+
+        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), [
+            $user,
+            $colleague,
+        ]);
+        $message = CreateMessageData::from(['body' => self::SAMPLE_TASK]);
+
+        $this->asActor($colleague, fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, $message));
+
+        $address = route('chats.show', $inbox->id);
+
+        Event::assertDispatched(ScriptPageOpened::class, fn (ScriptPageOpened $opened): bool => $opened->userId === $user->getKey()
+            && $opened->address === $address);
+    }
+
+    public function test_a_redirect_to_a_chat_the_user_is_not_in_opens_nothing(): void
+    {
+        Event::fake([ScriptPageOpened::class]);
+
+        $this->actor();
+
+        $colleague = $this->newActor();
+        $outsider = $this->newActor();
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
+            'name' => 'Go there',
+            'source' => self::REDIRECT_SCRIPT,
+        ]));
+
+        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Other']), [
+            $colleague,
+            $outsider,
+        ]);
+        $message = CreateMessageData::from(['body' => self::SAMPLE_TASK]);
+
+        $this->asActor($colleague, fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, $message));
+
+        Event::assertNotDispatched(ScriptPageOpened::class);
     }
 
     public function test_a_user_gets_the_scripts_root_alone_while_an_agent_keeps_its_roots(): void

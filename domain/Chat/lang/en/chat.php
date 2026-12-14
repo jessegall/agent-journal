@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Scripting ]----------
+
+    'scripting.chat_page_input.inbox_id' => 'The id of the chat to open, such as event.inboxId.',
+
     // ----------[ Floating Card Menu ]----------
 
     'floating_card_menu.open_chat' => 'Open chat',

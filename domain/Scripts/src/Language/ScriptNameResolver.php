@@ -6,6 +6,7 @@ namespace Domain\Scripts\Language;
 
 use App\Engine\Scripting\Contracts\RegisteredName;
 use App\Engine\Scripting\RegisteredDispatch;
+use App\Engine\Scripting\RegisteredPage;
 use App\Engine\Scripting\RegisteredScope;
 use App\Engine\Scripting\RegisteredTrigger;
 use App\Engine\Scripting\ScriptNode;
@@ -35,9 +36,15 @@ final readonly class ScriptNameResolver
      * @param  list<RegisteredTrigger>  $triggers
      * @param  list<RegisteredScope>  $scopes
      * @param  list<RegisteredDispatch>  $commands
+     * @param  list<RegisteredPage>  $pages
      */
-    public function __construct(array $lines, private array $triggers, private array $scopes, private array $commands)
-    {
+    public function __construct(
+        array $lines,
+        private array $triggers,
+        private array $scopes,
+        private array $commands,
+        private array $pages,
+    ) {
         $uses = array_filter($lines, static fn (ScriptNode $line): bool => $line instanceof UseNode);
 
         $this->uses = array_values($uses);
@@ -48,7 +55,7 @@ final readonly class ScriptNameResolver
      */
     public static function ofRegistry(ScriptRegistry $registry): self
     {
-        return new self([], $registry->triggers(), $registry->scopes(), $registry->commands());
+        return new self([], $registry->triggers(), $registry->scopes(), $registry->commands(), $registry->pages());
     }
 
     /**
@@ -85,13 +92,32 @@ final readonly class ScriptNameResolver
     }
 
     /**
-     * The full name of the command the written name stands for; any other word as it is written.
+     * The page the written name stands for; none when the script does not name one.
+     *
+     * @param  string  $name
+     * @return Option<RegisteredPage>
+     */
+    public function pageOf(string $name): Option
+    {
+        return $this->onlyMatchOf($name, $this->pages);
+    }
+
+    /**
+     * The full name of the command or the page the written name stands for; any other word as it is written.
      */
     public function fullNameOf(string $name): string
     {
-        $fullName = $this->commandOf($name)->map(static fn (RegisteredDispatch $command): string => $command->name());
+        $registered = $this->commandOf($name)->orElse($this->pageOf($name));
 
-        return $fullName->getOrElse($name);
+        return $registered->map(static fn (RegisteredName $found): string => $found->name())->getOrElse($name);
+    }
+
+    /**
+     * Why no page stands for the written name, and what to write instead.
+     */
+    public function pageProblemWith(string $name): string
+    {
+        return $this->problemWith($name, $this->pages, 'scripts.language.script_name_resolver.problem_with.unknown_page');
     }
 
     /**
@@ -129,6 +155,7 @@ final readonly class ScriptNameResolver
             ...$this->triggers,
             ...$this->scopes,
             ...$this->commands,
+            ...$this->pages,
         ];
 
         $groups = array_map(static fn (RegisteredName $found): string => $found->group(), $registered);

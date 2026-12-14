@@ -23,6 +23,7 @@ use Domain\Scripts\Commands\DeleteActorScriptStoreValues\DeleteActorScriptStoreV
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand;
 use Domain\Scripts\Commands\DeleteScriptStoreValues\DeleteScriptStoreValuesCommand;
+use Domain\Scripts\Commands\OpenScriptPage\OpenScriptPageCommand;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
 use Domain\Scripts\Comparisons\AtLeastComparison;
@@ -54,6 +55,7 @@ use Domain\Scripts\Keywords\IfKeyword;
 use Domain\Scripts\Keywords\LocalScopeKeyword;
 use Domain\Scripts\Keywords\LocalStoreKeyword;
 use Domain\Scripts\Keywords\OnKeyword;
+use Domain\Scripts\Keywords\RedirectKeyword;
 use Domain\Scripts\Keywords\RequireKeyword;
 use Domain\Scripts\Keywords\SendKeyword;
 use Domain\Scripts\Keywords\SetKeyword;
@@ -103,6 +105,7 @@ final readonly class ScriptsDomain implements ChildScreenProvider, Domain, Sched
             DeleteScriptStoreValueCommand::class,
             DeleteScriptStoreValuesCommand::class,
             DeleteActorScriptStoreValuesCommand::class,
+            OpenScriptPageCommand::class,
         ];
     }
 
@@ -194,6 +197,7 @@ final readonly class ScriptsDomain implements ChildScreenProvider, Domain, Sched
             OnKeyword::class,
             IfKeyword::class,
             SendKeyword::class,
+            RedirectKeyword::class,
             DenyKeyword::class,
             StopKeyword::class,
             RequireKeyword::class,

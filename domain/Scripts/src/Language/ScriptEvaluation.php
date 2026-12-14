@@ -6,12 +6,15 @@ namespace Domain\Scripts\Language;
 
 use App\Engine\Bus\Command;
 use App\Engine\Reflection\Reflector;
+use App\Engine\Scripting\Contracts\ScriptPage;
 use App\Engine\Scripting\Contracts\ScriptRecipient;
 use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\RegisteredDispatch;
 use App\Engine\Scripting\ScriptDelivery;
 use App\Engine\States\ContextLine;
 use App\Engine\States\StateResponse;
+use Domain\Scripts\Commands\OpenScriptPage\OpenScriptPageCommand;
+use Domain\Scripts\Data\OpenScriptPageData;
 use Override;
 use PhpOption\Option;
 use Throwable;
@@ -128,6 +131,57 @@ final class ScriptEvaluation implements ScriptRun
                 'reason' => $failure->getMessage(),
             ]));
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function pageOf(string $name, mixed $value): array
+    {
+        $registered = $this->names->pageOf($name);
+
+        if ($registered->isEmpty()) {
+            return [
+                new ContextLine($this->names->pageProblemWith($name)),
+            ];
+        }
+
+        return $this->addressOf($registered->get()->page, $value)->map(self::openingsOf(...))->getOrElse([]);
+    }
+
+    /**
+     * The address of the page for the value, when the actor the run is for may see it.
+     *
+     * @param  ScriptPage  $page
+     * @param  mixed  $value
+     * @return Option<string>
+     */
+    private function addressOf(ScriptPage $page, mixed $value): Option
+    {
+        $valuesClass = $page->values();
+
+        $values = [
+            '' => $value,
+        ];
+
+        $input = $valuesClass::from(self::namedValues($valuesClass, $values));
+        $actorId = (string) $this->valueAt(['actor', 'id']);
+
+        return $page->addressFor($input, $actorId);
+    }
+
+    /**
+     * The command that opens the address on the page the actor has open, as the list the line gives.
+     *
+     * @param  string  $address
+     * @return list<Command>
+     */
+    private static function openingsOf(string $address): array
+    {
+        return [
+            new OpenScriptPageCommand(OpenScriptPageData::from(['address' => $address])),
+        ];
     }
 
     /**

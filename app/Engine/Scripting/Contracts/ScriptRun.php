@@ -77,4 +77,14 @@ interface ScriptRun
      * @return Command|ContextLine
      */
     public function commandOf(string $name, array $values): Command|ContextLine;
+
+    /**
+     * The command that opens the page the script names with its value for the actor; none when the actor may not see
+     * that page, or a line saying why it could not be built.
+     *
+     * @param  string  $name
+     * @param  mixed  $value
+     * @return list<Command|ContextLine>
+     */
+    public function pageOf(string $name, mixed $value): array;
 }

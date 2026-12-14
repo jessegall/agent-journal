@@ -41,6 +41,16 @@ interface ScriptValidation
     public function command(string $name, array $valueTypes, int $line): void;
 
     /**
+     * Adds a problem unless the page a script names is registered and takes the value, of the type it has when that is
+     * known.
+     *
+     * @param  string  $name
+     * @param  Option<ScriptType>  $valueType
+     * @param  int  $line
+     */
+    public function page(string $name, Option $valueType, int $line): void;
+
+    /**
      * Adds a problem when the handler being validated waits for an event, as only a hook can be refused or stopped.
      */
     public function refuseUnderEvent(int $line, string $words): void;

@@ -10,6 +10,7 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
+use App\Engine\Scripting\Contracts\ScriptPageProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use App\Engine\Sessions\Events\DriverRunStarted;
@@ -81,6 +82,7 @@ use Domain\Chat\Mcp\Tools\CloseDockItemTool;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Mcp\Tools\CreateDockItemTool;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
+use Domain\Chat\Scripting\ChatScriptPage;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentWaitEvent;
@@ -103,7 +105,7 @@ use Override;
 /**
  * The Chat domain: an inbox drawn as a chat, with the marks of what its actors are doing.
  */
-final readonly class ChatDomain implements ChildScreenProvider, ContextMenuProvider, Domain, InstructionSourceProvider, MenuAdditionProvider, RecordCardProvider, SharedPropsProvider
+final readonly class ChatDomain implements ChildScreenProvider, ContextMenuProvider, Domain, InstructionSourceProvider, MenuAdditionProvider, RecordCardProvider, ScriptPageProvider, SharedPropsProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -336,6 +338,14 @@ final readonly class ChatDomain implements ChildScreenProvider, ContextMenuProvi
     {
         return [
             FloatingDockItemsPropsData::from([]),
+        ];
+    }
+
+    #[Override]
+    public function scriptPages(): array
+    {
+        return [
+            ChatScriptPage::class,
         ];
     }
 }

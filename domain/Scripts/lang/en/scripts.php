@@ -7,6 +7,7 @@ return [
 
     'language.evaluation.command_of.failure' => 'The command :name could not be built: :reason',
     'language.script_name_resolver.problem_with.unknown_command' => 'No command is named :name.',
+    'language.script_name_resolver.problem_with.unknown_page' => 'No page is named :name.',
     'language.validator.command.unknown_value' => ':command takes no value :name.',
     'language.validator.command.missing_value' => ':command needs the value :name.',
     'language.validator.command.wrong_type' => ':name takes a :type.',
@@ -69,6 +70,7 @@ return [
     // ----------[ Keywords ]----------
 
     'keywords.dispatch_keyword.help' => 'DISPATCH CreateMessage(inboxId: event.inboxId, body: "text") runs a command a domain lets scripts run, as the actor; one value needs no name: DISPATCH ReadMessage event.messageId.',
+    'keywords.redirect_keyword.help' => 'REDIRECT Chat event.inboxId takes the page the user has open to that page, when they may see it.',
     'keywords.send_keyword.help' => 'SEND "text" gives the actor the text: an agent reads it in its work. {hook.command} in the text puts that value in.',
     'keywords.deny_keyword.help' => 'DENY "text" refuses what the hook was about to let happen, with your words. Only in a hook handler.',
     'keywords.stop_keyword.help' => 'STOP ends the turn of the agent. Only in a hook handler.',

@@ -113,7 +113,16 @@ final readonly class ScriptParser
             $cursor->skipLineBreaks();
         }
 
-        $names = new ScriptNameResolver($lines, $this->registry->triggers(), $this->registry->scopes(), $this->registry->commands());
+        $registry = $this->registry;
+
+        $names = new ScriptNameResolver(
+            $lines,
+            $registry->triggers(),
+            $registry->scopes(),
+            $registry->commands(),
+            $registry->pages(),
+        );
+
         $resolved = array_map(static fn (HandlerNode $handler): HandlerNode => $handler->withTrigger($names->triggerOf($handler->triggerName)), $handlers);
 
         return new ParsedScript($resolved, $names, $lines, $cursor->mistakes(), $source->text);

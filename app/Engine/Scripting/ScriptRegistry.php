@@ -11,6 +11,7 @@ use App\Engine\Scripting\Contracts\ScriptComparisonProvider;
 use App\Engine\Scripting\Contracts\ScriptCondition;
 use App\Engine\Scripting\Contracts\ScriptKeyword;
 use App\Engine\Scripting\Contracts\ScriptKeywordProvider;
+use App\Engine\Scripting\Contracts\ScriptPageProvider;
 use App\Engine\Scripting\Contracts\ScriptRecipient;
 use App\Engine\Scripting\Contracts\ScriptRecipientProvider;
 use App\Engine\Scripting\Contracts\ScriptScopeProvider;
@@ -116,6 +117,26 @@ final readonly class ScriptRegistry
     }
 
     /**
+     * Every page a script may open, with the group of its domain: Journal, the domain's name, then Pages.
+     *
+     * @return list<RegisteredPage>
+     */
+    public function pages(): array
+    {
+        $pages = [];
+
+        foreach ($this->domains->providing(ScriptPageProvider::class) as $domain) {
+            $group = 'Journal.'.self::nameOf($domain).'.Pages';
+
+            foreach ($this->loadedOf($domain->scriptPages()) as $page) {
+                $pages[] = new RegisteredPage($group, $page);
+            }
+        }
+
+        return $pages;
+    }
+
+    /**
      * Every type of actor a script can run for.
      *
      * @return list<ScriptRecipient>
@@ -163,7 +184,7 @@ final readonly class ScriptRegistry
 
     /**
      * Every word and full name a script can use: the keywords, the comparisons and questions, and the full names of the
-     * triggers, scopes and commands.
+     * triggers, scopes, commands and pages.
      *
      * @return list<string>
      */
@@ -317,7 +338,7 @@ final readonly class ScriptRegistry
     }
 
     /**
-     * The triggers, scopes and commands, each a registered name.
+     * The triggers, scopes, commands and pages, each a registered name.
      *
      * @return list<RegisteredName>
      */
@@ -327,6 +348,7 @@ final readonly class ScriptRegistry
             ...$this->triggers(),
             ...$this->scopes(),
             ...$this->commands(),
+            ...$this->pages(),
         ];
     }
 }

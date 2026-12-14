@@ -10,7 +10,6 @@ use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\Enums\ScriptType;
-use App\Engine\Scripting\RegisteredDispatch;
 use App\Engine\Scripting\RegisteredTrigger;
 use App\Engine\Scripting\StoreDeclaration;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
@@ -237,20 +236,42 @@ final class ScriptValidator implements ScriptValidation
             return;
         }
 
-        $this->validateCommandValues($name, $registered->get(), $valueTypes, $line);
+        $this->validateCommandValues($name, $registered->get()->command->values(), $valueTypes, $line);
     }
 
     /**
-     * Adds a problem for each value the command does not take or takes of another type, and each it needs and lacks.
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function page(string $name, Option $valueType, int $line): void
+    {
+        $registered = $this->names->pageOf($name);
+
+        if ($registered->isEmpty()) {
+            $this->refuse($line, $this->names->pageProblemWith($name));
+
+            return;
+        }
+
+        $valueTypes = [
+            '' => $valueType,
+        ];
+
+        $this->validateCommandValues($name, $registered->get()->page->values(), $valueTypes, $line);
+    }
+
+    /**
+     * Adds a problem for each value the command or page does not take or takes of another type, and each it needs and
+     * lacks.
      *
      * @param  string  $name
-     * @param  RegisteredDispatch  $registered
+     * @param  class-string  $valuesClass
      * @param  array<string, Option<ScriptType>>  $valueTypes
      * @param  int  $line
      */
-    private function validateCommandValues(string $name, RegisteredDispatch $registered, array $valueTypes, int $line): void
+    private function validateCommandValues(string $name, string $valuesClass, array $valueTypes, int $line): void
     {
-        $parameters = self::parametersOf($registered->command->values());
+        $parameters = self::parametersOf($valuesClass);
         $given = self::valueTypesByName($parameters, $valueTypes);
 
         foreach ($given as $valueName => $type) {
