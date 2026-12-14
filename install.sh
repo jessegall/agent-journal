@@ -4,7 +4,7 @@
 set -eu
 
 main() {
-    local repository branch private folder port answers commit
+    local repository branch private folder port answers commit shown=no
     umask 077
     branch=${JOURNAL_BRANCH:-version-6}
     repository=${JOURNAL_REPOSITORY:-https://github.com/jessegall/agent-journal}
@@ -24,6 +24,7 @@ main() {
     if can_show_menu; then
         answers=$(show_install_menu "$private/release" "$HOME/agent-journal" "$(find_free_port "${JOURNAL_FIRST_PORT:-54700}")") ||
             exit 1
+        shown=yes
         folder=$(menu_value "$answers" folder)
         port=$(menu_value "$answers" address | sed 's/.*://')
     else
@@ -38,9 +39,11 @@ main() {
     cd "$folder"
     write_environment "$folder" "$port"
     write_credentials_key
-    start_services
-    migrate_database
-    wait_for_install "http://127.0.0.1:$port"
+    if [ "$shown" = yes ]; then
+        install_with_progress "$private/release" "$port" || fail "Nothing more was done. The lines above say what went wrong."
+    else
+        run_install_steps "$port"
+    fi
     write_installed_commit "$commit"
     forget_install_place
     print_address "http://localhost:$port" "$folder"
@@ -153,19 +156,40 @@ place_release() {
     cp -R "$1/." "$2"
 }
 
+# Downloads, sets up the database and starts the journal, saying each step as it begins.
+run_install_steps() {
+    report_step downloading "Downloading; the first time takes a while"
+    start_services
+    report_step starting "Starting"
+    migrate_database
+    wait_for_install "http://127.0.0.1:$1"
+    report_step finished ""
+}
+
+# The journal starts in steps: what it downloads and builds once, its database until it is healthy, then the rest.
 start_services() {
-    echo "Building and starting the journal; the first build takes a while"
-    docker compose up -d --build || fail "The journal did not start: read why with docker compose logs."
+    docker compose pull --ignore-buildable || fail "The download did not finish: check your internet connection, then try again."
+    docker compose build || fail "The journal could not be built: read why with docker compose build."
+    report_step database "Setting up the database"
+    docker compose up -d --wait postgres || fail "The database did not start: read why with docker compose logs postgres."
+    docker compose up -d --no-build || fail "The journal did not start: read why with docker compose logs."
+}
+
+# A step that begins is said on its own line, or marked on the progress screen when one shows the steps.
+report_step() {
+    if [ -n "${INSTALL_PROGRESS_FILE:-}" ]; then
+        mark_install_step "$INSTALL_PROGRESS_FILE" "$1"
+    elif [ -n "$2" ]; then
+        echo "$2"
+    fi
 }
 
 # A fresh database gets its tables before the first page is asked for.
 migrate_database() {
-    echo "Preparing the database"
     docker compose exec -T app php artisan migrate --force || fail "The database could not be prepared: read why with docker compose logs app."
 }
 
 wait_for_install() {
-    echo "Waiting for the journal to answer"
     wait_for_up "$1" 600 || fail "The journal does not answer at $1 yet: read why with docker compose logs."
 }
 

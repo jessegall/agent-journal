@@ -33,12 +33,43 @@
     {
         "arguments": [
             "compose",
-            "up",
-            "-d",
-            "--build"
+            "pull",
+            "--ignore-buildable"
         ],
         "output": "",
-        "error": " Image journal-fake-app  Built\n Network journal-fake_default  Created\n Container journal-fake-postgres-1  Started\n Container journal-fake-app-1  Started\n Container journal-fake-web-1  Started\n",
+        "error": " Image journal-fake-app Skipped Image can be built\n Image alpine:latest Pulling \n Image alpine:latest Pulled ",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
+            "build"
+        ],
+        "output": "#1 [internal] load local bake definitions\n#1 reading from stdin 600B done\n#1 DONE 0.0s\n\n#2 [internal] load build definition from Dockerfile\n#2 transferring dockerfile: 82B done\n#2 DONE 0.0s\n\n#3 [internal] load metadata for docker.io/library/alpine:latest\n#3 DONE 0.0s\n\n#4 [internal] load .dockerignore\n#4 transferring context: 2B done\n#4 DONE 0.0s\n\n#5 [1/1] FROM docker.io/library/alpine:latest@sha256:0000000000000000000000000000000000000000000000000000000000000000\n#5 resolve docker.io/library/alpine:latest@sha256:0000000000000000000000000000000000000000000000000000000000000000 0.0s done\n#5 CACHED\n\n#6 exporting to image\n#6 exporting layers done\n#6 exporting manifest sha256:0000000000000000000000000000000000000000000000000000000000000000 done\n#6 exporting config sha256:0000000000000000000000000000000000000000000000000000000000000000 0.0s done\n#6 exporting attestation manifest sha256:0000000000000000000000000000000000000000000000000000000000000000 0.0s done\n#6 exporting manifest list sha256:0000000000000000000000000000000000000000000000000000000000000000\n#6 exporting manifest list sha256:0000000000000000000000000000000000000000000000000000000000000000 0.0s done\n#6 naming to docker.io/library/journal-fake-app:latest done\n#6 unpacking to docker.io/library/journal-fake-app:latest 0.0s done\n#6 DONE 0.2s\n\n#7 resolving provenance for metadata file\n#7 DONE 0.0s",
+        "error": " Image journal-fake-app Building \n Image journal-fake-app Built ",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
+            "up",
+            "-d",
+            "--wait",
+            "postgres"
+        ],
+        "output": "",
+        "error": " Network journal-fake_default Creating \n Network journal-fake_default Creating \n Network journal-fake_default Created \n Network journal-fake_default Created \n Container journal-fake-postgres-1 Creating \n Container journal-fake-postgres-1 Created \n Container journal-fake-postgres-1 Starting \n Container journal-fake-postgres-1 Started \n Container journal-fake-postgres-1 Waiting \n Container journal-fake-postgres-1 Healthy ",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
+            "up",
+            "-d",
+            "--no-build"
+        ],
+        "output": "",
+        "error": " Container journal-fake-postgres-1 Running \n Container journal-fake-app-1 Creating \n Container journal-fake-app-1 Created \n Container journal-fake-postgres-1 Waiting \n Container journal-fake-postgres-1 Healthy \n Container journal-fake-app-1 Starting \n Container journal-fake-app-1 Started ",
         "exit": 0,
         "serves": true
     },

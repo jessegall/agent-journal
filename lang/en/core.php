@@ -516,4 +516,10 @@ return [
     'terminal_menus.offline.install_requirements_menu.address' => 'Web address',
     'terminal_menus.offline.install_requirements_menu.escape' => 'Esc',
     'terminal_menus.offline.install_requirements_menu.quit' => 'quit',
+    'terminal_menus.offline.install_progress_menu.title' => 'Installing Agent Journal',
+    'terminal_menus.offline.install_progress_menu.line' => 'This takes a few minutes the first time',
+    'terminal_menus.offline.install_progress_menu.preparing' => 'Preparing',
+    'terminal_menus.offline.install_progress_menu.downloading' => 'Downloading',
+    'terminal_menus.offline.install_progress_menu.database' => 'Setting up the database',
+    'terminal_menus.offline.install_progress_menu.starting' => 'Starting',
 ];

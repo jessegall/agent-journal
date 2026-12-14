@@ -17,7 +17,7 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final class InstallScriptTest extends TestCase
 {
-    private const string SAMPLE_COMPOSE_UP_D = 'compose up -d --build';
+    private const string SAMPLE_COMPOSE_UP_D = 'compose up -d --no-build';
 
     private const string SAMPLE_COMPOSE_MIGRATE = 'compose exec -T app php artisan migrate --force';
 

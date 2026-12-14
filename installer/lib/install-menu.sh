@@ -15,6 +15,41 @@ install_menu_run() {
     jq -r '"folder=" + (.folder | tojson), "address=" + (.address | tojson)' "$saved"
 }
 
+# Runs the install steps beside the progress screen, which shows each step as it begins; the screen goes on by itself
+# when they end. What the steps printed is kept, and shown when one failed.
+install_with_progress() {
+    local release=$1 port=$2 progress log worker status=0
+    progress="$(dirname "$(install_place_file)")/install-progress.json"
+    log="$progress.log"
+    write_findings "$progress" "$(jq -n '{step_preparing: "Done", step_downloading: "Waiting", step_database: "Waiting", step_starting: "Waiting"}')"
+    run_marked_steps "$progress" "$port" > "$log" 2>&1 &
+    worker=$!
+    screen_run "$release/installer/menus/install-progress.json" "$progress" < /dev/tty > /dev/null 2> /dev/tty || :
+    wait "$worker" || status=$?
+    [ "$status" -eq 0 ] || tail -n 40 "$log" >&2
+    rm -f -- "$progress" "$log"
+    return "$status"
+}
+
+# The steps, with the screen told it may go on when they end, also when one failed.
+run_marked_steps() {
+    local status=0 INSTALL_PROGRESS_FILE=$1
+    # A failing step ends its own shell, so the screen is still told to go on.
+    (run_install_steps "$2") || status=$?
+    mark_install_step "$1" finished
+    return "$status"
+}
+
+# Marks the step that begins as running and the one before it as done; finished ends the screen.
+mark_install_step() {
+    local found
+    found=$(jq -c --arg step "$2" '
+        (to_entries | map(select(.value == "Running") | .key)) as $running
+        | reduce $running[] as $key (.; .[$key] = "Done")
+        | if $step == "finished" then . + {finished: "yes"} else .["step_" + $step] = "Running" end' "$1")
+    write_findings "$1" "$found"
+}
+
 quit_install() {
     printf 'Nothing was installed. What you typed is kept for the next time you run the line.\n' >&2
     exit 1

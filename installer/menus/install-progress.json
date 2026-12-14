@@ -1,0 +1,64 @@
+{
+    "key": "install-progress",
+    "title": "Installing Agent Journal",
+    "sections": [
+        {
+            "type": "header",
+            "title": "Installing Agent Journal",
+            "line": "This takes a few minutes the first time"
+        },
+        {
+            "type": "list",
+            "key": "steps",
+            "items": [
+                {
+                    "key": "preparing",
+                    "label": "Preparing",
+                    "line": "{state.step_preparing}",
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "key": "downloading",
+                    "label": "Downloading",
+                    "line": "{state.step_downloading}",
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "key": "database",
+                    "label": "Setting up the database",
+                    "line": "{state.step_database}",
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "key": "starting",
+                    "label": "Starting",
+                    "line": "{state.step_starting}",
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                }
+            ],
+            "pageSize": 0,
+            "isChoosable": false
+        }
+    ],
+    "refreshAddress": null
+}
