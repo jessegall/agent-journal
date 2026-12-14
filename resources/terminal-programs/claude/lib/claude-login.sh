@@ -4,7 +4,7 @@ write_claude_state() {
     local config=$1 account
     account="$HOME/.claude.json"
     if [ ! -r "$account" ]; then account=/dev/null; fi
-    jq -n --arg folder "$config" --arg linked "$JOURNAL_PROJECT_ROOT" --rawfile account "$account" \
+    jq -n --arg project "$JOURNAL_PROJECT_ROOT" --rawfile account "$account" \
         -f "$JOURNAL_BUNDLE/claude-state.jq" > "$config/.claude.json"
 }
 

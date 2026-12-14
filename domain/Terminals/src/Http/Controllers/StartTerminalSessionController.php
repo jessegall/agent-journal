@@ -49,6 +49,6 @@ final readonly class StartTerminalSessionController
             fn (): mixed => $this->commands->dispatch($command),
         );
 
-        return new JsonResponse(['session' => strtolower($run->id), 'skills' => (object) []]);
+        return new JsonResponse(['session' => strtolower($run->id)]);
     }
 }

@@ -1,10 +1,11 @@
 #!/bin/sh
-# Registers a terminal chat with the chosen server and starts it from its private home in .journal/<server>/<chat>.
+# Registers a terminal chat with the chosen server and starts it in the project, with its private home kept in the
+# user's own state folder, outside every checkout.
 set +x
 set -u
 
 . "$JOURNAL_BUNDLE/lib/menu.sh"
-. "$JOURNAL_BUNDLE/lib/skills.sh"
+. "$JOURNAL_BUNDLE/lib/connection-check.sh"
 . "$JOURNAL_BUNDLE/lib/project-tools-menu.sh"
 
 main() {
@@ -17,6 +18,8 @@ main() {
     fi
 
     key=$(cat "$JOURNAL_SERVER_FOLDER/key")
+    refuse_shared_connection
+    offer_old_logins_removal
     program=$(choose_program "$origin" "${1:-}") || exit $?
     [ "$#" -eq 0 ] || shift
     if [ "$program" = tools ]; then
@@ -39,7 +42,7 @@ main() {
     reply=$(register_chat "$origin" "$key" "$program" "$token" "$name" "$model" "$effort" "$start") || stop_unregistered
     session=$(printf '%s' "$reply" | jq -er '.session | select(type == "string" and test("^[0-9a-z]+$"))') ||
         stop_unregistered
-    config=$(write_chat_config "$origin" "$session" "$reply") || stop_unconfigured
+    config=$(write_chat_config "$origin" "$session") || stop_unconfigured
     run_program "$program" "$config" "$token" "$model" "$effort" "$@"
 }
 
@@ -152,15 +155,22 @@ stop_unregistered() {
 }
 
 write_chat_config() (
-    local origin=$1 session=$2 reply=$3 config
-    config="$JOURNAL_SERVER_FOLDER/$session"
+    local origin=$1 session=$2 homes config
+    homes=$(chat_homes_folder)
+    config="$homes/$session"
     umask 077
+    mkdir -p "$homes" && chmod 700 "$homes" || return 1
     mkdir "$config" || return 1
     # The archive keeps no file modes, so the segment wrapper the rewritten shell lines run is made runnable here.
     chmod 0755 "$JOURNAL_BUNDLE/bin/journal-segment" || return 1
-    prepare_program "$config" "$origin" "$reply" || return 1
+    prepare_program "$config" "$origin" || return 1
     printf '%s\n' "$config"
 )
+
+# Each chat's home lies in the user's own state folder, one folder per linked server, never in the project.
+chat_homes_folder() {
+    printf '%s/journal/%s\n' "${XDG_STATE_HOME:-$HOME/.local/state}" "${JOURNAL_SERVER_FOLDER##*/}"
+}
 
 stop_unconfigured() {
     printf 'journal: the chat configuration could not be written. No program was started.\n' >&2
@@ -201,7 +211,7 @@ run_program() {
         esac
     done
 
-    cd "$config" || stop_unconfigured
+    cd "$JOURNAL_PROJECT_ROOT" || stop_unconfigured
     launch_program "$config" "$model" "$effort" "$@"
 }
 

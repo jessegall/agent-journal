@@ -1,4 +1,3 @@
-project_root_markers = [".journal-chat"]
 cli_auth_credentials_store = "file"
 sandbox_mode = "workspace-write"
 
@@ -9,5 +8,5 @@ hooks = true
 url = __MCP_URL__
 bearer_token_env_var = "JOURNAL_TOKEN"
 
-[projects.__CHAT_HOME__]
+[projects.__PROJECT_ROOT__]
 trust_level = "trusted"

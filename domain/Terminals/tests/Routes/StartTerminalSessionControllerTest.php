@@ -45,7 +45,7 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
         $run = DriverRun::query()->withToken(self::TOKEN)->firstOrFail();
         $agent = $this->domain(AgentsApi::class)->forActor($this->domain(ActorsApi::class)->findOrFail($run->actor_id))->get();
 
-        $response->assertExactJson(['session' => strtolower($run->id), 'skills' => []]);
+        $response->assertExactJson(['session' => strtolower($run->id)]);
         $this->assertSame(['Grace', TerminalDriver::class, Model::Luna], [$agent->name, $agent->driver, $agent->model]);
 
         $this->withToken(self::TOKEN)->postJson('/agent/mcp/v1', self::LIST_TOOLS)->assertOk();

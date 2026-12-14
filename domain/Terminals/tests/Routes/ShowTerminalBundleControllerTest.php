@@ -100,12 +100,18 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
 
         File::copy(base_path('resources/host-scripts/journal-stub.sh'), "{$project}/.journal/journal");
         File::ensureDirectoryExists("{$home}/bin");
-        File::put("{$home}/bin/claude", "#!/bin/sh\nprintf '%s\\n' \"\$@\" \"config=\$CLAUDE_CONFIG_DIR\" \"token=\$JOURNAL_TOKEN\" > \"\$HOME/claude-ran\"\n");
+        File::put("{$home}/bin/claude", "#!/bin/sh\nprintf '%s\\n' \"\$@\" \"config=\$CLAUDE_CONFIG_DIR\" \"folder=\$PWD\" \"token=\$JOURNAL_TOKEN\" > \"\$HOME/claude-ran\"\n");
 
         chmod("{$home}/bin/claude", 0755);
 
         $path = "{$home}/bin:".getenv('PATH');
-        $result = Process::path($project)->env(['HOME' => $home, 'PATH' => $path])->run(['sh', '.journal/journal']);
+        $environment = [
+            'HOME' => $home,
+            'PATH' => $path,
+            'XDG_STATE_HOME' => "{$home}/state",
+        ];
+
+        $result = Process::path($project)->env($environment)->run(['sh', '.journal/journal']);
 
         $journal->stop();
 
@@ -129,7 +135,9 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
         $ran = explode("\n", trim(File::get("{$home}/claude-ran")));
 
         $this->assertContains('sonnet', $ran);
-        $this->assertContains("config={$server}/01kterminalchat", $ran);
+        $this->assertContains("config={$home}/state/journal/stand-in/01kterminalchat", $ran);
+        $this->assertContains("folder={$project}", $ran);
+        $this->assertDirectoryDoesNotExist("{$server}/01kterminalchat");
 
         $token = Str::of(implode("\n", $ran))->match('/^token=(.+)$/m')->toString();
 

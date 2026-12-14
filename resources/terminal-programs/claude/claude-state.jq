@@ -5,11 +5,7 @@ def saved_object:
     (try fromjson catch {}) | if type == "object" then . else {} end;
 
 ($account | saved_object | .oauthAccount) as $login
-| {hasCompletedOnboarding: true, projects: {($folder): trusted}}
-| if ($linked | type) == "string" and ($linked == $folder or ($folder | startswith($linked + "/"))) then
-      .projects[$linked] = trusted
-  else .
-  end
+| {hasCompletedOnboarding: true, projects: {($project): trusted}}
 | if ($login | type) == "object" then
       .oauthAccount = $login
   else .
