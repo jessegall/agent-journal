@@ -18,14 +18,14 @@ final readonly class SetScriptStoreValueHandler extends CommandHandler
     /**
      * Gives the store its new value, or its first.
      *
-     * @param  Script  $script
+     * @param  Option<Script>  $script
      * @param  Option<Actor>  $actor
      * @param  Option<ScriptStoreValue>  $storeValue
      * @param  SetScriptStoreValueData  $data
      * @return ScriptStoreValue
      */
     public function handle(
-        Script $script,
+        Option $script,
         Option $actor,
         Option $storeValue,
         SetScriptStoreValueData $data,

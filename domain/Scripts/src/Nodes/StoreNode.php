@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
+use App\Engine\Scripting\Enums\ScriptType;
 use App\Engine\Scripting\ScriptNode;
 use Domain\Scripts\Language\Grammar\Nodes\LiteralNode;
 use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
@@ -55,6 +56,29 @@ abstract class StoreNode extends ScriptNode
      * script alone.
      */
     abstract public function actorIdFor(Actor $actor): string;
+
+    /**
+     * The id of the script the store keeps its value for; empty for a store every script that names it shares.
+     */
+    abstract public function scriptIdFor(string $scriptId): string;
+
+    /**
+     * Whether every script that names the store shares its value.
+     */
+    public function isShared(): bool
+    {
+        return $this->scriptIdFor('script') === '';
+    }
+
+    /**
+     * The type of the store's first value, which every value it gets keeps.
+     *
+     * @return Option<ScriptType>
+     */
+    public function startType(): Option
+    {
+        return ScriptType::ofValue($this->startValue());
+    }
 
     /**
      * The name the script calls the store: its alias, or else its name.

@@ -9,6 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Events\ScriptCreated;
+use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Nodes\SendNode;
 use Illuminate\Validation\ValidationException;
@@ -49,6 +50,20 @@ final class CreateScriptTest extends EngineTestCase
 
         $this->assertSame('Journal.Agents.Hooks.PromptSubmitted', $compiled->blocks[0]->trigger);
         $this->assertInstanceOf(SendNode::class, $compiled->blocks[0]->children[0]);
+    }
+
+    public function test_a_shared_store_of_another_type_than_a_saved_script_gives_it_is_refused(): void
+    {
+        $this->actor();
+
+        $this->dispatch(new CreateScriptCommand(CreateScriptData::from(['name' => 'Counting', 'source' => self::sharedStoreScript('0')])));
+
+        $this->assertThrows(
+            fn () => $this->dispatch(new CreateScriptCommand(CreateScriptData::from(['name' => 'Labelling', 'source' => self::sharedStoreScript('"none"')]))),
+            ScriptRefused::class,
+        );
+
+        $this->assertDatabaseCount('scripts', 1);
     }
 
     public function test_a_script_that_does_not_read_is_refused_with_its_line(): void
@@ -95,5 +110,13 @@ final class CreateScriptTest extends EngineTestCase
         ]));
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
+    }
+
+    /**
+     * A script with the shared store reviews, starting at the value.
+     */
+    private static function sharedStoreScript(string $start): string
+    {
+        return "GLOBAL STORE reviews = {$start}\n\nON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n";
     }
 }

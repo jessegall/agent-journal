@@ -25,7 +25,9 @@ final readonly class UpdateScriptHandler extends CommandHandler
      */
     public function handle(Script $script, Actor $actor, UpdateScriptData $data): Generator
     {
-        $script->updateWith($actor, $data);
+        $savedScripts = Script::query()->newestFirst()->get()->all();
+
+        $script->updateWith($actor, $savedScripts, $data);
 
         yield new RaiseCompiledScriptsVersion();
 

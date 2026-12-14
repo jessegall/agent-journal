@@ -62,20 +62,20 @@ final class ScriptStoreValue extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * The first value of a store of the script, for the actor when the store keeps one for each actor.
+     * The first value of a store, for the script and for the actor when the store keeps one for each of them.
      *
-     * @param  Script  $script
+     * @param  Option<Script>  $script
      * @param  Option<Actor>  $actor
      * @param  SetScriptStoreValueData  $data
      * @return self
      */
-    public static function create(Script $script, Option $actor, SetScriptStoreValueData $data): self
+    public static function create(Option $script, Option $actor, SetScriptStoreValueData $data): self
     {
         $storeValue = new self();
 
         $storeValue->fillFromData($data);
 
-        $storeValue->script_id = $script->id;
+        $storeValue->script_id = $script->map(static fn (Script $found): string => $found->id)->getOrElse('');
         $storeValue->actor_id = $actor->map(static fn (Actor $found): string => $found->getKey())->getOrElse('');
 
         $storeValue->save();

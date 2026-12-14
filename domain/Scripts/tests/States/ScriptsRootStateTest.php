@@ -152,11 +152,13 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->assertNotSame(HookDecision::Deny, $firstStops[1]->decision);
         $this->assertSame(HookDecision::Deny, $firstStops[2]->decision);
+
         $this->assertDatabaseHas('script_store_values', [
             'actor_id' => $first->getKey(),
             'name' => 'stops',
             'value' => '{"value":3}',
         ]);
+
         $this->assertDatabaseHas('script_store_values', [
             'actor_id' => $second->getKey(),
             'name' => 'stops',
@@ -181,6 +183,28 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->assertStringContainsString('counted=2', $second->context);
         $this->assertDatabaseHas('script_store_values', ['actor_id' => '', 'name' => 'runs', 'value' => '{"value":2}']);
+    }
+
+    public function test_a_second_script_reads_the_count_of_a_shared_store_the_first_one_made(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $counting = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nGLOBAL STORE reviews = 0\n\nON PromptSubmitted\n  REQUIRE hook.prompt IS NOT EMPTY\n  IF hook.prompt CONTAINS \"review\"\n    SET reviews = reviews + 1\n  END\nEND\n";
+        $reading = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nGLOBAL STORE reviews = 0\n\nON SessionStarted\n  IF reviews > 1\n    SEND \"reviews={reviews}\"\n  END\nEND\n";
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Counting', 'source' => $counting]));
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Reading', 'source' => $reading]));
+
+        $prompt = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'a review please'], ToolType::Other, None::create());
+
+        $this->dispatch(new ListenHookCommand($agent->getKey(), $prompt));
+        $this->dispatch(new ListenHookCommand($agent->getKey(), $prompt));
+
+        $start = new HookCall('SessionStart', '', None::create(), [], ToolType::Other, None::create());
+
+        $this->assertStringContainsString('reviews=2', $this->dispatch(new ListenHookCommand($agent->getKey(), $start))->context);
+        $this->assertDatabaseHas('script_store_values', ['script_id' => '', 'actor_id' => '', 'name' => 'reviews']);
     }
 
     public function test_a_message_in_a_chat_the_agent_is_not_in_runs_nothing(): void

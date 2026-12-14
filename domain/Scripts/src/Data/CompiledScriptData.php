@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Scripting\Enums\ScriptType;
 use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Nodes\BlockNode;
 use Domain\Scripts\Nodes\StoreNode;
@@ -72,5 +73,40 @@ final class CompiledScriptData extends JournalData
         $blocks = array_filter($this->blocks, static fn (BlockNode $block): bool => $block->trigger === $trigger);
 
         return array_values($blocks);
+    }
+
+    /**
+     * The shared stores this script and the other give another type, by the name they are kept as.
+     *
+     * @param  CompiledScriptData  $saved
+     * @return list<string>
+     */
+    public function sharedStoreClashesWith(self $saved): array
+    {
+        $types = $this->sharedStoreTypes();
+        $savedTypes = $saved->sharedStoreTypes();
+        $both = array_intersect_key($types, $savedTypes);
+        $named = array_keys($both);
+        $clashing = array_filter($named, static fn (string $store): bool => $types[$store]->isNot($savedTypes[$store]));
+
+        return array_values($clashing);
+    }
+
+    /**
+     * The type of each shared store of the script, by the name it is kept as.
+     *
+     * @return array<string, ScriptType>
+     */
+    private function sharedStoreTypes(): array
+    {
+        $types = [];
+
+        foreach ($this->stores as $store) {
+            foreach ($store->startType()->filter(static fn (): bool => $store->isShared()) as $type) {
+                $types[$store->name] = $type;
+            }
+        }
+
+        return $types;
     }
 }

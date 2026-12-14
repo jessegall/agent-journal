@@ -30,4 +30,13 @@ final class LocalStoreNode extends StoreNode
     {
         return '';
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function scriptIdFor(string $scriptId): string
+    {
+        return $scriptId;
+    }
 }

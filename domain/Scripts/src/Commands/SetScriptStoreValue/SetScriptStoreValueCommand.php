@@ -18,14 +18,14 @@ use PhpOption\Option;
 final readonly class SetScriptStoreValueCommand extends ScriptCommand
 {
     /**
-     * @param  string  $scriptId
+     * @param  Option<string>  $scriptId  the script the value is for; none for a value every script shares
      * @param  Option<string>  $actorId  the actor the value is for; none for a value of the script alone
      * @param  Option<string>  $storeValueId  the value the store has; none before its first
      * @param  SetScriptStoreValueData  $data
      */
     public function __construct(
         #[Target(Script::class)]
-        public string $scriptId,
+        public Option $scriptId,
         #[Target(Actor::class)]
         public Option $actorId,
         #[Target(ScriptStoreValue::class)]

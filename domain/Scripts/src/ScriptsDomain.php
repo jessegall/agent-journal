@@ -43,6 +43,7 @@ use Domain\Scripts\Keywords\DenyKeyword;
 use Domain\Scripts\Keywords\DispatchKeyword;
 use Domain\Scripts\Keywords\ForEachKeyword;
 use Domain\Scripts\Keywords\GlobalScopeKeyword;
+use Domain\Scripts\Keywords\GlobalStoreKeyword;
 use Domain\Scripts\Keywords\IfKeyword;
 use Domain\Scripts\Keywords\LocalScopeKeyword;
 use Domain\Scripts\Keywords\LocalStoreKeyword;
@@ -190,6 +191,7 @@ final readonly class ScriptsDomain implements ChildScreenProvider, Domain, Sched
             ForEachKeyword::class,
             LocalStoreKeyword::class,
             ActorStoreKeyword::class,
+            GlobalStoreKeyword::class,
             SetKeyword::class,
         ];
     }

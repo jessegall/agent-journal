@@ -24,4 +24,15 @@ final class ScriptRefused extends DomainRefusal
 
         return new self('script.syntax', implode("\n", $messages), 'source');
     }
+
+    /**
+     * The refusal for a shared store the script gives another type than a saved script does.
+     */
+    public static function sharedStoreType(string $store, string $script): self
+    {
+        return new self('script.shared_store_type', __('scripts.refused.shared_store_type', [
+            'store' => $store,
+            'script' => $script,
+        ]), 'source');
+    }
 }

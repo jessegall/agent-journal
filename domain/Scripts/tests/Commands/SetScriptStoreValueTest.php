@@ -25,12 +25,16 @@ final class SetScriptStoreValueTest extends EngineTestCase
             'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
         ]));
 
-        $first = $this->dispatch(new SetScriptStoreValueCommand($script->id, new Some($actor->getKey()), None::create(), self::valueOf(1)));
+        $first = $this->dispatch(new SetScriptStoreValueCommand(new Some($script->id), new Some($actor->getKey()), None::create(), self::valueOf(1)));
 
-        $this->dispatch(new SetScriptStoreValueCommand($script->id, new Some($actor->getKey()), new Some($first->id), self::valueOf(2)));
+        $this->dispatch(new SetScriptStoreValueCommand(new Some($script->id), new Some($actor->getKey()), new Some($first->id), self::valueOf(2)));
 
         $this->assertDatabaseCount('script_store_values', 1);
-        $this->assertDatabaseHas('script_store_values', ['script_id' => $script->id, 'actor_id' => $actor->getKey(), 'value' => '{"value":2}']);
+        $this->assertDatabaseHas('script_store_values', [
+            'script_id' => $script->id,
+            'actor_id' => $actor->getKey(),
+            'value' => '{"value":2}',
+        ]);
     }
 
     public function test_a_store_of_the_script_alone_keeps_no_actor(): void
@@ -42,7 +46,7 @@ final class SetScriptStoreValueTest extends EngineTestCase
             'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
         ]));
 
-        $this->dispatch(new SetScriptStoreValueCommand($script->id, None::create(), None::create(), self::valueOf(1)));
+        $this->dispatch(new SetScriptStoreValueCommand(new Some($script->id), None::create(), None::create(), self::valueOf(1)));
 
         $this->assertDatabaseHas('script_store_values', ['script_id' => $script->id, 'actor_id' => '']);
     }

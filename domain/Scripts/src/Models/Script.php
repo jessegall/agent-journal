@@ -102,10 +102,18 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     // ----------[ Constructors ]----------
 
     /**
-     * Creates the script and its first revision, with the actor as its owner.
+     * Creates the script and its first revision, with the actor as its owner; refused when it gives a shared store
+     * another type than one of the saved scripts does.
+     *
+     * @param  Actor  $actor
+     * @param  list<self>  $savedScripts
+     * @param  CreateScriptData  $data
+     * @return self
      */
-    public static function create(Actor $actor, CreateScriptData $data): self
+    public static function create(Actor $actor, array $savedScripts, CreateScriptData $data): self
     {
+        self::assertSharedStoresMatch($data->source, $savedScripts, '');
+
         $script = new self();
 
         $script->fillFromData($data);
@@ -123,12 +131,21 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
 
     /**
      * Changes the script to the given values; a new source becomes its next revision and the text being edited.
+     * Refused when the new source gives a shared store another type than one of the saved scripts does.
+     *
+     * @param  Actor  $actor
+     * @param  list<self>  $savedScripts
+     * @param  UpdateScriptData  $data
      */
-    public function updateWith(Actor $actor, UpdateScriptData $data): void
+    public function updateWith(Actor $actor, array $savedScripts, UpdateScriptData $data): void
     {
         $this->fillFromData($data, $this->keepInWorkingCopy(...));
 
         $isSourceChanged = $this->isDirty('source');
+
+        if ($isSourceChanged) {
+            self::assertSharedStoresMatch($this->source, $savedScripts, $this->id);
+        }
 
         $this->save();
 
@@ -286,6 +303,29 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a source that gives a shared store another type than one of the other saved scripts does.
+     *
+     * @param  string  $source
+     * @param  list<self>  $savedScripts
+     * @param  string  $scriptId  the id of the script being saved, which is left out; empty for a new one
+     */
+    private static function assertSharedStoresMatch(string $source, array $savedScripts, string $scriptId): void
+    {
+        $compiled = CompiledScriptData::ofSource($source);
+        $restOfScripts = array_filter($savedScripts, static fn (self $saved): bool => $saved->id !== $scriptId);
+
+        foreach ($restOfScripts as $saved) {
+            $newest = $saved->firstNewestRevision();
+            $savedCompiled = $newest->flatMap(static fn (ScriptRevision $revision): Option => $revision->compiled);
+            $clashes = $savedCompiled->map($compiled->sharedStoreClashesWith(...))->getOrElse([]);
+
+            foreach ($clashes as $store) {
+                throw ScriptRefused::sharedStoreType($store, $saved->name);
+            }
+        }
+    }
 
     /**
      * Refuses a working copy that does not compile.

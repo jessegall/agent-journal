@@ -288,7 +288,8 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
 
         foreach ($cached->stores as $store) {
             $actorId = $store->actorIdFor($actor);
-            $query = ScriptStoreValue::query()->of($cached->scriptId, $actorId, $store->name);
+            $scriptId = $store->scriptIdFor($cached->scriptId);
+            $query = ScriptStoreValue::query()->of($scriptId, $actorId, $store->name);
             $storeValue = $query->lockForUpdate()->option();
 
             $kept[$store->nameInScript()] = new KeptValue($store, $storeValue);
@@ -324,7 +325,9 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
                 ],
             ]);
 
-            yield new SetScriptStoreValueCommand($cached->scriptId, $actorId, $storeValueId, $data);
+            $scriptId = Option::fromValue($store->scriptIdFor($cached->scriptId))->filter(static fn (string $id): bool => $id !== '');
+
+            yield new SetScriptStoreValueCommand($scriptId, $actorId, $storeValueId, $data);
         }
     }
 

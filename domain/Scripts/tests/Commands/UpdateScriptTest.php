@@ -10,6 +10,7 @@ use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Events\ScriptUpdated;
+use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\ScriptsApi;
@@ -79,6 +80,24 @@ final class UpdateScriptTest extends EngineTestCase
         $this->dispatch(new UpdateScriptCommand($script->id, $data));
 
         $this->assertDatabaseCount('script_revisions', 1);
+    }
+
+    public function test_a_source_that_gives_a_shared_store_another_type_is_refused(): void
+    {
+        $this->actor();
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
+            'name' => 'Counting',
+            'source' => "GLOBAL STORE reviews = 0\n\nON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
+        ]));
+
+        $labelling = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
+            'name' => 'Labelling',
+            'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
+        ]));
+        $changed = UpdateScriptData::from(['source' => "GLOBAL STORE reviews = \"none\"\n\nON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n"]);
+
+        $this->assertThrows(fn () => $this->dispatch(new UpdateScriptCommand($labelling->id, $changed)), ScriptRefused::class);
     }
 
     public function test_a_source_that_does_not_read_is_refused(): void

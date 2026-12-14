@@ -30,4 +30,13 @@ final class ActorStoreNode extends StoreNode
     {
         return $actor->getKey();
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function scriptIdFor(string $scriptId): string
+    {
+        return $scriptId;
+    }
 }
