@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -16,6 +17,8 @@ use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\SkillsApi;
 use Domain\Skills\States\SkillsRootState;
 use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 #[Tests(SkillsRootState::class)]
 final class SkillsRootStateTest extends EngineTestCase
@@ -32,6 +35,8 @@ final class SkillsRootStateTest extends EngineTestCase
             'body' => '# Messages',
             'isRequired' => true,
         ]));
+
+        $this->beginSession($agent);
 
         $allowed = [
             $this->tool($agent, ToolType::Write),
@@ -93,15 +98,74 @@ final class SkillsRootStateTest extends EngineTestCase
 
         $this->asActor($agent, fn () => $skills->read($skill->id));
 
-        $call = new HookCall('SessionStart', '', None::create(), ['source' => 'startup'], ToolType::Other, None::create());
-
-        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+        $response = $this->beginSession($agent);
 
         $named = "Skill {$skill->number} (Messages)";
 
         $this->assertStringContainsString($named, $response->context);
         $this->assertStringContainsString($skill->id, $response->context);
         $this->assertStringNotContainsString('Tasks', $response->context);
+    }
+
+    public function test_a_required_skill_read_in_one_session_holds_again_in_the_next_and_can_be_read_again(): void
+    {
+        $this->actor();
+
+        $agent = $this->agent();
+        $skills = $this->domain(SkillsApi::class);
+
+        $skill = $skills->create(CreateSkillData::from([
+            'name' => 'Messages',
+            'description' => 'Read before answering messages.',
+            'body' => '# Messages',
+            'isRequired' => true,
+        ]));
+
+        $this->beginSession($agent);
+
+        $this->asActor($agent, fn () => $skills->read($skill->id));
+
+        $readInFirst = $this->usesUntilHeld($agent);
+
+        $this->beginSession($agent);
+
+        $heldInSecond = $this->usesUntilHeld($agent);
+
+        $this->asActor($agent, fn () => $skills->read($skill->id));
+
+        $readInSecond = $this->usesUntilHeld($agent);
+
+        $this->assertTrue($readInFirst->isEmpty());
+        $this->assertSame(4, $heldInSecond->get());
+        $this->assertTrue($readInSecond->isEmpty());
+    }
+
+    /**
+     * Starts a new session of the agent and gives the journal's answer.
+     */
+    private function beginSession(Actor $agent): HookResponse
+    {
+        $call = new HookCall('SessionStart', '', None::create(), ['source' => 'startup'], ToolType::Other, None::create());
+
+        return $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+    }
+
+    /**
+     * The use of a writing tool at which the agent is held, counting from one; none when five uses pass.
+     *
+     * @return Option<int>
+     */
+    private function usesUntilHeld(Actor $agent): Option
+    {
+        foreach (range(1, 5) as $use) {
+            $isHeld = $this->tool($agent, ToolType::Write) === HookDecision::Deny;
+
+            if ($isHeld) {
+                return new Some($use);
+            }
+        }
+
+        return None::create();
     }
 
     /**

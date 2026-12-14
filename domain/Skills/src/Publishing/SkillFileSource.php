@@ -28,6 +28,8 @@ final readonly class SkillFileSource implements AgentFileSource
 
     private const string FOLDER = 'skills';
 
+    private const string FRONT_MATTER_MARK = "---\n";
+
     public function __construct(
         private ActorProgramReader $programs,
         private CheckoutFileReader $files,
@@ -46,10 +48,27 @@ final readonly class SkillFileSource implements AgentFileSource
                 continue;
             }
 
-            $path = PublicationPath::of(PublicationRoot::ProgramHome, self::FOLDER."/{$skill->folder_name}/".self::FILE_NAME);
-
-            yield AgentFile::of($path, self::textOf($skill), PublicationMode::Automatically);
+            yield AgentFile::of(self::pathOf($skill), self::textOf($skill), PublicationMode::Automatically);
         }
+    }
+
+    /**
+     * Where the skill's SKILL.md lies in the program's home folder.
+     */
+    public static function pathOf(Skill $skill): PublicationPath
+    {
+        return PublicationPath::of(PublicationRoot::ProgramHome, self::FOLDER."/{$skill->folder_name}/".self::FILE_NAME);
+    }
+
+    /**
+     * The body of a SKILL.md this source wrote: the text below its front matter.
+     */
+    public static function bodyIn(string $text): string
+    {
+        $sections = explode(self::FRONT_MATTER_MARK, $text, 3);
+        $below = $sections[2] ?? $text;
+
+        return substr($below, 1);
     }
 
     /**
@@ -84,6 +103,6 @@ final readonly class SkillFileSource implements AgentFileSource
     {
         $frontMatter = Yaml::dump(['name' => $skill->folder_name, 'description' => $skill->description]);
 
-        return "---\n{$frontMatter}---\n\n{$skill->body}";
+        return self::FRONT_MATTER_MARK.$frontMatter.self::FRONT_MATTER_MARK."\n{$skill->body}";
     }
 }

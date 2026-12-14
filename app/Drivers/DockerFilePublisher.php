@@ -10,6 +10,7 @@ use App\Engine\Publishing\Exceptions\PublicationRefused;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Override;
+use PhpOption\Option;
 
 /**
  * Installs a version of an agent's files in the shared publishing folder the agents' Docker mounts: writes the files into
@@ -60,6 +61,17 @@ final readonly class DockerFilePublisher implements FilePublisher
     public function folderOf(string $actorId): string
     {
         return "{$this->root}/{$actorId}";
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function read(string $actorId, string $digest, string $relative): Option
+    {
+        $path = $this->folderOf($actorId).'/'.self::versionFolderOf($digest)."/{$relative}";
+
+        return Option::fromValue($path)->filter($this->files->isFile(...))->map($this->files->get(...));
     }
 
     /**

@@ -16,6 +16,7 @@ use App\Engine\States\Enums\HookType;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Skills\Events\SkillRead;
 use Domain\Skills\Models\Skill;
+use Domain\Skills\Publishing\PinnedSkillReader;
 use Override;
 
 /**
@@ -26,6 +27,13 @@ use Override;
 final class SkillsRootState extends ActorState implements ToolUseCounter
 {
     public const string TOOL_USES_BEFORE_READING = 'skills.tool_uses_before_loading';
+
+    /**
+     * The ids of the required skills of the version the agent started this session with.
+     *
+     * @var list<string>
+     */
+    public array $requiredSkillIds = [];
 
     /**
      * The ids of the skills the agent read in this session.
@@ -39,7 +47,10 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
      */
     public int $toolUses = 0;
 
-    public function __construct(private readonly Settings $settings) {}
+    public function __construct(
+        private readonly Settings $settings,
+        private readonly PinnedSkillReader $pinnedSkills,
+    ) {}
 
     /**
      * The countdown that holds the agent's tools while a skill it must read is unread.
@@ -86,7 +97,8 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
     // ----------[ Hooks ]----------
 
     /**
-     * Forgets what the agent read and gives one context line per skill it must read.
+     * Takes the required skills of the version the session starts with, forgets what the agent read, and gives one
+     * context line per skill it must read.
      *
      * @param  HookCall  $call
      * @return iterable<ContextLine>
@@ -94,6 +106,7 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
     #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): iterable
     {
+        $this->requiredSkillIds = $this->pinnedSkills->requiredSkillIdsOf($this->actorId);
         $this->readSkillIds = [];
         $this->toolUses = 0;
 
@@ -132,20 +145,14 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
     // ----------[ Internals ]----------
 
     /**
-     * The skills that must be read and are not read yet in this session.
+     * The skills that must be read in this session and are not read yet.
      *
      * @return list<Skill>
      */
     private function unreadSkills(): array
     {
-        return Skill::query()->required()->oldestNumberFirst()->get()->reject($this->isRead(...))->values()->all();
-    }
+        $unreadIds = array_values(array_diff($this->requiredSkillIds, $this->readSkillIds));
 
-    /**
-     * Whether the agent read the skill in this session.
-     */
-    private function isRead(Skill $skill): bool
-    {
-        return in_array($skill->id, $this->readSkillIds, true);
+        return Skill::query()->whereKey($unreadIds)->oldestNumberFirst()->get()->all();
     }
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Publishing\Contracts;
 
+use PhpOption\Option;
+
 /**
  * Keeps the versions of an agent's files where its container finds them, and the one its next turn reads.
  */
@@ -28,4 +30,14 @@ interface FilePublisher
      * The folder a container of the agent mounts.
      */
     public function folderOf(string $actorId): string;
+
+    /**
+     * The text of one file of the written version of that digest; none when the version holds no such file.
+     *
+     * @param  string  $actorId
+     * @param  string  $digest
+     * @param  string  $relative
+     * @return Option<string>
+     */
+    public function read(string $actorId, string $digest, string $relative): Option;
 }

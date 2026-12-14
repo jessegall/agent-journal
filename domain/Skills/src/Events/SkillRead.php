@@ -9,7 +9,7 @@ use App\Enums\Icon;
 use Override;
 
 /**
- * An actor read a skill for the first time.
+ * An actor read a skill.
  */
 final readonly class SkillRead implements ActorActivity, SkillEvent
 {
