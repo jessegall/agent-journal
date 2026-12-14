@@ -10,9 +10,13 @@ const sent: unknown[] = [];
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: {} }),
     router: {
-        post: (url: string, data: unknown) => {
+        post: (url: string, data: unknown, options?: { onSuccess?: (page: unknown) => void }) => {
             posts.push(url);
             sent.push(data);
+
+            if (url.endsWith("/scripts/compile")) {
+                options?.onSuccess?.({ flash: { scriptCompilation: { problems: [], flows: [] } } });
+            }
         },
         get: () => undefined,
         reload: () => undefined,
@@ -68,7 +72,19 @@ async function editor(problems: { line: number; message: string }[] = [], opened
         attrs: { test: opened.test ?? null },
         props: {
             reader: { title: "Review", fields: [], sections: [], contextMenu: null, menu: null },
-            vocabulary: { keywords: ["ON", "SEND", "END"], hooks: ["PromptSubmitted"] },
+            vocabulary: {
+                keywords: [
+                    { words: "ON", help: "Starts a handler." },
+                    { words: "SEND", help: "Sends a line." },
+                    { words: "END", help: "Ends a handler." },
+                ],
+                comparisons: [],
+                triggers: [{ name: "PromptSubmitted", key: "PromptSubmitted", valuesName: "hook", values: [] }],
+                commands: [],
+                scopes: [],
+                pages: [],
+                enums: [],
+            },
             script: { id: "s1", actorId: "a1", name: "Review", source },
             compilation: { problems, flows: problems.length === 0 ? [flow] : [] },
             panel: {
@@ -99,19 +115,22 @@ afterEach(() => {
     localStorage.clear();
 });
 
-it("edits the working copy, shows the check, and saves the text that is seen", async () => {
+it("edits the script, shows the check, and saves the text that is seen", async () => {
     const view = await editor();
 
     expect(view.get("[data-script-editor] .cm-content").text()).toContain("PromptSubmitted");
     expect(view.get("[data-script-status]").text()).toBe("Saved");
     expect(view.find("[data-script-no-problems]").exists()).toBe(true);
 
-    await view.setProps({ script: { id: "s1", actorId: "a1", name: "Review", source: `${source}\n` } });
+    const typed = EditorView.findFromDOM(view.get(".cm-editor").element as HTMLElement);
+    typed?.dispatch({ changes: { from: source.length, insert: "\n" } });
+    await flushPromises();
+
     expect(view.get("[data-script-status]").text()).toBe("Not saved yet");
     await view.get("[data-script-save]").trigger("click");
 
     expect(posts.at(-1)).toBe("/scripts/s1");
-    expect(sent.at(-1)).toEqual({ source: `${source}\n` });
+    expect(sent.at(-1)).toEqual({ source: `${source}\n`, baseSource: source });
     view.unmount();
 });
 
@@ -222,7 +241,7 @@ it("takes over what someone else wrote, says which line changed, and puts the ol
     await view.get("[data-script-undo]").trigger("click");
     expect(view.get("[data-script-editor] .cm-content").text()).toContain("Read the diff.");
     expect(view.find("[data-script-taken]").exists()).toBe(false);
-    expect(posts.at(-1)).toContain("/scripts/s1");
+    expect(view.get("[data-script-status]").text()).toBe("Not saved yet");
     view.unmount();
 });
 

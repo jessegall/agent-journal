@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Tests\Support;
 
 use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\CodexAccountProvider;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use Domain\Core\Actors\ActorsApi;
@@ -37,6 +38,16 @@ trait SeedsAccounts
         $this->dispatch(new CreateAccountCommand($accountId, $data));
 
         return $accountId;
+    }
+
+    /**
+     * The actor of a new agent on a Codex account of its own.
+     */
+    protected function agentActor(): Actor
+    {
+        $agent = $this->agentOn($this->codexAccount('Agent'));
+
+        return $this->domain(ActorsApi::class)->findOrFail($agent->actorId);
     }
 
     /**

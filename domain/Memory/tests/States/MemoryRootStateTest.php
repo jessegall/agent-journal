@@ -13,7 +13,7 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\WeighMemoriesData;
@@ -26,6 +26,8 @@ use PhpOption\None;
 #[Tests(MemoryRootState::class)]
 final class MemoryRootStateTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     private const string SAMPLE_55_FULL = '55% full';
 
     public function test_a_session_start_shows_the_heaviest_memories_first_and_stops_at_the_limit(): void
@@ -164,9 +166,7 @@ final class MemoryRootStateTest extends EngineTestCase
     {
         $this->actor();
 
-        $created = $this->domain(ActorsApi::class)->create();
-
-        return $this->domain(ActorsApi::class)->findOrFail($created->id);
+        return $this->agentActor();
     }
 
     /**

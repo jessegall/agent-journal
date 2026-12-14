@@ -9,7 +9,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Data\UpdateRuleData;
 use Domain\Rules\Enums\RuleStatus;
@@ -20,6 +20,8 @@ use PhpOption\None;
 #[Tests(RulesRootState::class)]
 final class RulesRootStateTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     public function test_a_starting_session_gets_every_rule_that_holds_oldest_first(): void
     {
         $user = $this->actor();
@@ -33,10 +35,10 @@ final class RulesRootStateTest extends EngineTestCase
         $rules->update($first->id, UpdateRuleData::from(['status' => RuleStatus::Active]));
         $rules->update($second->id, UpdateRuleData::from(['status' => RuleStatus::Active]));
 
-        $agent = $this->domain(ActorsApi::class)->create();
+        $agent = $this->agentActor();
         $call = new HookCall('SessionStart', '', None::create(), ['source' => 'compact'], ToolType::Other, None::create());
 
-        $response = $this->dispatch(new ListenHookCommand($agent->id, $call));
+        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
         $expected = "Rule {$first->number}: Run the judge before a commit.\nRule {$second->number}: Name things plainly.";
 

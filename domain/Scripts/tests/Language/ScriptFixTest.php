@@ -25,7 +25,7 @@ final class ScriptFixTest extends EngineTestCase
     public function test_a_store_written_twice_is_fixed_by_writing_as_behind_the_second(): void
     {
         $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nLOCAL STORE reviews = 0\nLOCAL STORE reviews = 0\n\nON StopRequested\n  STOP\nEND\n";
-        $fix = $this->fixOf($source);
+        $fix = $this->writingFixOf($source);
 
         $this->assertStringEndsWith('local_reviews', $fix->text);
         $this->assertSame([6, 0], [$fix->line, $fix->column]);
@@ -47,5 +47,17 @@ final class ScriptFixTest extends EngineTestCase
         $fixed = array_values(array_filter($problems, static fn ($problem): bool => $problem->fix !== null));
 
         return $fixed[0]->fix;
+    }
+
+    /**
+     * The fix that writes words at the end of a line.
+     */
+    private function writingFixOf(string $source): ScriptFixData
+    {
+        $label = ScriptFix::writeAtLineEnd(1, '')->label;
+        $problems = ScriptCompilationData::ofSource($source)->problems;
+        $problem = array_find($problems, static fn ($problem): bool => $problem->fix?->label === $label);
+
+        return $problem->fix;
     }
 }

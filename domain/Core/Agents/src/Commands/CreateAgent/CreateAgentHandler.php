@@ -9,6 +9,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Models\Agent;
@@ -32,6 +33,7 @@ final readonly class CreateAgentHandler extends CommandHandler
         $agent = Agent::create($participant, $account, $data);
 
         yield $this->actors->updateActorCommand($agent->actor_id, $agent->actorData());
+        yield new PushRootStatesCommand($agent->actor_id);
 
         return $agent;
     }

@@ -12,6 +12,7 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
@@ -22,6 +23,8 @@ use PhpOption\None;
 #[Tests(TasksRootState::class)]
 final class TasksRootStateTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     public function test_a_stop_with_a_task_started_is_refused_once_and_then_passes(): void
     {
         $agent = $this->agentWithStartedTask();
@@ -37,9 +40,9 @@ final class TasksRootStateTest extends EngineTestCase
     {
         $this->actor();
 
-        $agent = $this->domain(ActorsApi::class)->create();
+        $agent = $this->agentActor();
 
-        $response = $this->dispatch(new ListenHookCommand($agent->id, $this->stopCall(false)));
+        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $this->stopCall(false)));
 
         $this->assertNotSame(HookDecision::Deny, $response->decision);
     }
@@ -51,8 +54,8 @@ final class TasksRootStateTest extends EngineTestCase
     {
         $this->actor();
 
-        $agent = $this->domain(ActorsApi::class)->create();
-        $actor = $this->domain(ActorsApi::class)->findOrFail($agent->id);
+        $agent = $this->agentActor();
+        $actor = $this->domain(ActorsApi::class)->findOrFail($agent->getKey());
         $tasks = $this->domain(TasksApi::class);
 
         $task = $this->asActor($actor, fn () => $tasks->create(CreateTaskData::from([

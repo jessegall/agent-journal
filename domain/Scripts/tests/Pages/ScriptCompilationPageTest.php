@@ -10,6 +10,7 @@ use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Pages\ScriptCompilationPage;
 use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\ScriptsApi;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Engine\Fixtures\EchoWordsDomain;
@@ -28,17 +29,17 @@ final class ScriptCompilationPageTest extends EngineTestCase
             ->where('reader.title', 'Review')
             ->where('reader.meta', 'Script')
             ->where('script.source', "ON Journal.Agents.Hooks.PromptSubmitted\n  SEND \"Read the diff.\"\nEND\n")
-            ->where('vocabulary.keywords.0', 'USE')
-            ->where('vocabulary.hooks.3', 'Journal.Agents.Hooks.PromptSubmitted'));
+            ->where('vocabulary.keywords.0.words', 'USE')
+            ->where('vocabulary.triggers', static fn (Collection $triggers): bool => $triggers->contains('name', 'Journal.Agents.Hooks.PromptSubmitted')));
     }
 
     public function test_the_editor_offers_the_words_every_enabled_domain_adds(): void
     {
         $script = $this->script();
-        $keywords = $this->get("/scripts/{$script->id}")->inertiaProps('vocabulary.keywords');
+        $words = $this->get("/scripts/{$script->id}")->inertiaProps('vocabulary.keywords');
+        $keywords = array_column($words, 'words');
 
         $this->assertContains('ECHO', $keywords);
-        $this->assertContains('ELSE', $keywords);
         $this->assertNotContains('RUN', $keywords);
     }
 

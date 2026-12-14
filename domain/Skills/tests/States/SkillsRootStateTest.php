@@ -12,7 +12,7 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\SkillsApi;
 use Domain\Skills\States\SkillsRootState;
@@ -23,6 +23,8 @@ use PhpOption\Some;
 #[Tests(SkillsRootState::class)]
 final class SkillsRootStateTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     public function test_an_unread_required_skill_holds_writing_tools_after_three_uses_until_it_is_read(): void
     {
         $user = $this->actor();
@@ -173,9 +175,7 @@ final class SkillsRootStateTest extends EngineTestCase
      */
     private function agent(): Actor
     {
-        $created = $this->domain(ActorsApi::class)->create();
-
-        return $this->domain(ActorsApi::class)->findOrFail($created->id);
+        return $this->agentActor();
     }
 
     /**

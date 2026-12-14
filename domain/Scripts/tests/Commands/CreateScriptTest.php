@@ -130,7 +130,7 @@ final class CreateScriptTest extends EngineTestCase
         return "GLOBAL STORE reviews = {$start}\n\nON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n";
     }
 
-    public function test_a_script_of_a_profile_stays_out_of_the_list_and_runs_for_nobody(): void
+    public function test_a_script_of_a_profile_stays_out_of_the_list_and_keeps_its_record(): void
     {
         $this->actor();
 
@@ -147,7 +147,9 @@ final class CreateScriptTest extends EngineTestCase
             'binding_id' => '01ARZ3NDEKTSV4RRFFQ69G5FAV',
         ]);
 
-        $this->assertSame([], $this->domain(CompiledScriptCache::class)->blocksOf('Journal.Agents.Hooks.StopRequested'));
+        $blocks = $this->domain(CompiledScriptCache::class)->blocksOf('Journal.Agents.Hooks.StopRequested');
+
+        $this->assertSame(['profile:01ARZ3NDEKTSV4RRFFQ69G5FAV'], array_column($blocks, 'binding'));
 
         $this->get(route('scripts.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 0)

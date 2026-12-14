@@ -19,7 +19,6 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -43,8 +42,10 @@ use Domain\Tasks\TasksApi;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Queue;
 use PhpOption\None;
 use PhpOption\Some;
+use Tests\Support\TimeLimits\TimeLimit;
 
 #[Tests(ScriptsRootState::class)]
 final class ScriptsRootStateTest extends EngineTestCase
@@ -481,8 +482,11 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->assertDatabaseMissing('notifications', ['recipient' => $user->getKey(), 'text' => self::QUESTION_TITLE]);
     }
 
+    #[TimeLimit(seconds: 10, reason: 'Two agents and their scripts write twenty messages before the chain stops.')]
     public function test_two_scripts_in_a_loop_stop_after_ten_and_the_writer_is_notified_once(): void
     {
+        Queue::fake([ReplyToMessage::class]);
+
         $writer = $this->actor();
         $first = $this->agentActor();
         $second = $this->agentActor();
@@ -766,16 +770,6 @@ final class ScriptsRootStateTest extends EngineTestCase
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
         $this->assertSame(self::SAMPLE_READ_THE_DIFF, $response->context);
-    }
-
-    /**
-     * The actor of a new agent, which scripts in the agent scope run for.
-     */
-    private function agentActor(): Actor
-    {
-        $agent = $this->agentOn($this->codexAccount('Scripts'));
-
-        return $this->domain(ActorsApi::class)->findOrFail($agent->actorId);
     }
 
     /**

@@ -37,7 +37,8 @@ final class ReadScriptToolTest extends EngineTestCase
 
         $script = $this->script();
         $echoHelp = new EchoKeyword()->help();
-        $echoLine = json_encode("- {$echoHelp}");
+        $echoWords = EchoKeyword::words();
+        $echoLine = json_encode("- {$echoWords}: {$echoHelp}");
 
         JournalServer::tool(ReadScriptTool::class, ['script' => $script->id])->assertSee(trim((string) $echoLine, '"'));
     }

@@ -305,11 +305,13 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
         }
 
         $text = __('scripts.chain.notice', ['limit' => ScriptChain::LIMIT]);
-        $scripts = Script::query()->findMany($this->chain->scriptIds());
-        $writerIds = array_unique($scripts->pluck('actor_id')->all());
+        $chainScripts = Script::query()->findMany($this->chain->scriptIds());
+        $scriptsByWriter = $chainScripts->groupBy('actor_id');
 
-        foreach ($writerIds as $writerId) {
-            yield from $this->noticeTo($writerId, $text);
+        foreach ($scriptsByWriter as $writerId => $scripts) {
+            $names = $scripts->pluck('name')->implode(', ');
+
+            yield from $this->noticeTo((string) $writerId, $names, $text);
         }
     }
 
@@ -317,26 +319,26 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
      * The text sent to the actor the way a script sends it to an actor of its type.
      *
      * @param  string  $actorId
+     * @param  string  $scriptNames
      * @param  string  $text
      * @return iterable<mixed>
      */
-    private function noticeTo(string $actorId, string $text): iterable
+    private function noticeTo(string $actorId, string $scriptNames, string $text): iterable
     {
         $writer = $this->actors->actorOf($actorId);
-
-        $objects = [
-            'actor' => [
-                'id' => $actorId,
-            ],
-        ];
-
         $names = ScriptNameResolver::ofRegistry($this->registry);
-        $scriptDelivery = ScriptDelivery::later('chain:'.$actorId);
+        $scriptDelivery = ScriptDelivery::later('chain:'.$actorId)->forScript($scriptNames);
 
-        foreach ($this->typeOf($writer)->flatMap(fn (RegisteredScope $type): Option => $this->registry->recipientOf($type->key())) as $recipient) {
-            $run = new ScriptEvaluation($objects, new Some($recipient), $names, $scriptDelivery, []);
+        foreach ($this->typeOf($writer) as $type) {
+            $objects = [
+                'actor' => ActorPayload::ofActor($writer, $type),
+            ];
 
-            yield self::toleratedOf($recipient->send($run, $text));
+            foreach ($this->registry->recipientOf($type->key()) as $recipient) {
+                $run = new ScriptEvaluation($objects, new Some($recipient), $names, $scriptDelivery, []);
+
+                yield self::toleratedOf($recipient->send($run, $text));
+            }
         }
     }
 
@@ -359,7 +361,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
         RegisteredScope $type,
         ScriptDelivery $delivery,
     ): iterable {
-        $payload = ActorPayload::from(['id' => $actor->getKey(), 'name' => $actor->name(), 'type' => $type->name()]);
+        $payload = ActorPayload::ofActor($actor, $type);
 
         $recipient = $this->registry->recipientOf($type->key());
         $names = ScriptNameResolver::ofRegistry($this->registry);

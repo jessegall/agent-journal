@@ -16,18 +16,22 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\MessagesState;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
+use Illuminate\Support\Facades\Queue;
 use Override;
 use PhpOption\None;
 
 #[Tests(MessagesState::class)]
 final class MessagesStateTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     private const string TEXT = 'Use the blue one.';
 
     private Actor $agent;
@@ -39,10 +43,11 @@ final class MessagesStateTest extends EngineTestCase
     {
         parent::setUp();
 
-        $actors = $this->domain(ActorsApi::class);
+        Queue::fake([ReplyToMessage::class]);
+
         $user = $this->actor();
 
-        $this->agent = $actors->findOrFail($actors->create()->id);
+        $this->agent = $this->agentActor();
 
         $inbox = $this->inboxes()->create(CreateInboxData::from(['label' => 'Talk']), [$user, $this->agent]);
 

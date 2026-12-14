@@ -13,7 +13,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Controllers\Hooks\HookController;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
@@ -25,6 +25,8 @@ use PhpOption\None;
 #[Tests(HookController::class)]
 final class HookControllerTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     private const string SAMPLE_ECHO_HELLO = 'echo hello';
 
     private const string TOKEN = 'a-token-of-forty-characters-for-the-test';
@@ -72,8 +74,7 @@ final class HookControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $actors = $this->domain(ActorsApi::class);
-        $agent = $actors->findOrFail($actors->create()->id);
+        $agent = $this->agentActor();
         $tasks = $this->domain(TasksApi::class);
 
         $task = $this->asActor($agent, fn () => $tasks->create(CreateTaskData::from([

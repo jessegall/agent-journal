@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Support;
 
-use App\Engine\Actors\Contracts\Actor;
-use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
@@ -15,6 +14,8 @@ use Domain\Profiles\Resources\ProfileResource;
  */
 trait SeedsProfiles
 {
+    use SeedsAccounts;
+
     /**
      * A saved profile, with the given values in place of its usual ones.
      *
@@ -32,15 +33,5 @@ trait SeedsProfiles
         ]);
 
         return $this->domain(ProfilesApi::class)->create($data);
-    }
-
-    /**
-     * An actor of an agent.
-     */
-    protected function agentActor(): Actor
-    {
-        $actors = $this->domain(ActorsApi::class);
-
-        return $actors->findOrFail($actors->create()->id);
     }
 }
