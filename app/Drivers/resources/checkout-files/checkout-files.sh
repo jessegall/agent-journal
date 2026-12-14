@@ -1,6 +1,7 @@
 #!/bin/sh
-# Reads FILE of the folder at CHECKOUT (MODE read), lists the files named NAME in its FOLDERS (MODE list), or replaces
-# FILE with INCOMING while it still hashes to SEEN_HASH (MODE replace), never leaving the folder. Prints the outcome first.
+# Reads FILE of the folder at CHECKOUT (MODE read; with IMPORTED yes a private file is refused), lists the files named NAME
+# in its FOLDERS (MODE list), or replaces FILE with INCOMING while it still hashes to SEEN_HASH (MODE replace), never
+# leaving the folder. Prints the outcome first.
 set -eu
 
 main() {
@@ -37,6 +38,10 @@ read_file() {
     path=$(readlink -f "$1/$2") || { echo missing; return 0; }
     is_inside "$1" "$path" || { echo outside; return 0; }
     [ -f "$path" ] || { echo missing; return 0; }
+    if [ "${IMPORTED:-}" = yes ] && is_private "$1" "$path"; then
+        echo private
+        return 0
+    fi
     [ "$(stat -c %s "$path")" -le "$BYTES_LIMIT" ] || { echo too_large; return 0; }
     echo file
     cat "$path"
@@ -60,6 +65,14 @@ find_named() {
     find "$folder" -mindepth 1 -maxdepth 2 -name "$NAME" -type f | while read -r path; do
         printf '%s\n' "${path#"$1"/}"
     done
+}
+
+# Whether the file, by its real path, is one no import may read: CLAUDE.local.md, the .journal folder or a file Git ignores.
+is_private() {
+    case "$2" in
+        */CLAUDE.local.md | "$1"/.journal/*) return 0 ;;
+    esac
+    git -C "$1" -c safe.directory='*' check-ignore -q -- "${2#"$1"/}" 2> /dev/null
 }
 
 # Whether the path is the root or lies under it.

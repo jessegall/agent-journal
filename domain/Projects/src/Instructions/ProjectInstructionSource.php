@@ -19,7 +19,11 @@ use Override;
  */
 final readonly class ProjectInstructionSource implements InstructionSource
 {
-    public function __construct(private ActorProgramReader $programs, private CheckoutFileReader $files) {}
+    public function __construct(
+        private ActorProgramReader $programs,
+        private CheckoutFileReader $files,
+        private ImportExpander $imports,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -50,7 +54,7 @@ final readonly class ProjectInstructionSource implements InstructionSource
                 $pieces[] = Instruction::from([
                     'key' => $path,
                     'section' => InstructionSection::Project,
-                    'text' => $text,
+                    'text' => $this->imports->expand($actor, $format, $path, $text),
                 ]);
             }
 

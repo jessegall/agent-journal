@@ -25,6 +25,17 @@ interface CheckoutFileReader
     public function read(Actor $actor, string $path): Option;
 
     /**
+     * One file another instruction file imports, read as read() does but refused when it is private by its real path.
+     *
+     * @param  Actor  $actor
+     * @param  string  $path
+     * @return Option<string>
+     *
+     * @throws CheckoutFileRefused when the file is private, too large or its path leads out of the folder
+     */
+    public function readImported(Actor $actor, string $path): Option;
+
+    /**
      * The paths of the files of that name in the named folders of the actor's folder and one level below them; none
      * for an actor without a folder on the server.
      *

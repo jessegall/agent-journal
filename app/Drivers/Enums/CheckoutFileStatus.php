@@ -19,4 +19,5 @@ enum CheckoutFileStatus: string
     case Outside = 'outside';
     case Written = 'written';
     case Changed = 'changed';
+    case Private = 'private';
 }

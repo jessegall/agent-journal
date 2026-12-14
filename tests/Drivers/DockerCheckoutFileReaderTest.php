@@ -78,7 +78,11 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
 
         $docker->output = "file\n.claude/skills/deploy/SKILL.md\n.agents/skills/review/SKILL.md\n";
 
-        $folders = ['.claude/skills', '.agents/skills'];
+        $folders = [
+            '.claude/skills',
+            '.agents/skills',
+        ];
+
         $paths = $store->list($actor, $folders, 'SKILL.md');
 
         $this->assertSame(['.claude/skills/deploy/SKILL.md', '.agents/skills/review/SKILL.md'], $paths);
@@ -106,9 +110,11 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
 
         File::ensureDirectoryExists("{$folder}/.claude/skills/deploy");
         File::ensureDirectoryExists("{$folder}/.claude/skills/review");
+
         File::put("{$folder}/AGENTS.md", self::INSTRUCTIONS);
         File::put("{$folder}/.claude/skills/deploy/SKILL.md", 'a');
         File::put("{$folder}/.claude/skills/review/SKILL.md", 'b');
+
         symlink('/etc/hostname', "{$folder}/CLAUDE.md");
 
         $printedFile = implode("\n", ['file', self::INSTRUCTIONS]);
@@ -116,12 +122,56 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
         $this->assertSame($printedFile, $this->readerPrints($folder, ['MODE' => 'read', 'FILE' => 'AGENTS.md']));
         $this->assertSame("missing\n", $this->readerPrints($folder, ['MODE' => 'read', 'FILE' => 'GEMINI.md']));
         $this->assertSame("outside\n", $this->readerPrints($folder, ['MODE' => 'read', 'FILE' => 'CLAUDE.md']));
-        $this->assertSame("too_large\n", $this->readerPrints($folder, ['MODE' => 'read', 'FILE' => 'AGENTS.md', 'BYTES_LIMIT' => '4']));
-        $this->assertSame("too_many\n", $this->readerPrints($folder, ['MODE' => 'list', 'FOLDERS' => '.claude/skills', 'NAME' => 'SKILL.md', 'FILES_LIMIT' => '1']));
 
-        $listed = $this->readerPrints($folder, ['MODE' => 'list', 'FOLDERS' => '.claude/skills ../outside', 'NAME' => 'SKILL.md']);
+        $this->assertSame("too_large\n", $this->readerPrints($folder, [
+            'MODE' => 'read',
+            'FILE' => 'AGENTS.md',
+            'BYTES_LIMIT' => '4',
+        ]));
 
-        $this->assertSame(['file', '.claude/skills/deploy/SKILL.md', '.claude/skills/review/SKILL.md'], $this->sortedLinesOf($listed));
+        $this->assertSame("too_many\n", $this->readerPrints($folder, [
+            'MODE' => 'list',
+            'FOLDERS' => '.claude/skills',
+            'NAME' => 'SKILL.md',
+            'FILES_LIMIT' => '1',
+        ]));
+
+        $listed = $this->readerPrints($folder, [
+            'MODE' => 'list',
+            'FOLDERS' => '.claude/skills ../outside',
+            'NAME' => 'SKILL.md',
+        ]);
+
+        $this->assertSame([
+            'file',
+            '.claude/skills/deploy/SKILL.md',
+            '.claude/skills/review/SKILL.md',
+        ], $this->sortedLinesOf($listed));
+    }
+
+    public function test_an_import_of_a_private_file_is_refused_also_through_a_link_or_when_git_ignores_it(): void
+    {
+        $folder = sys_get_temp_dir().'/checkout-'.Str::random(8);
+
+        File::ensureDirectoryExists($folder);
+
+        File::put("{$folder}/CLAUDE.local.md", 'mine');
+        File::put("{$folder}/notes.md", 'n');
+        File::put("{$folder}/.gitignore", "notes.md\n");
+
+        symlink("{$folder}/CLAUDE.local.md", "{$folder}/guide.md");
+
+        Process::path($folder)->run(['git', 'init', '-q'])->throw();
+
+        $privateLink = $this->readerPrints($folder, ['MODE' => 'read', 'FILE' => 'guide.md', 'IMPORTED' => 'yes']);
+        $ignored = $this->readerPrints($folder, ['MODE' => 'read', 'FILE' => 'notes.md', 'IMPORTED' => 'yes']);
+        $notImported = $this->readerPrints($folder, ['MODE' => 'read', 'FILE' => 'notes.md']);
+
+        File::deleteDirectory($folder);
+
+        $this->assertSame("private\n", $privateLink);
+        $this->assertSame("private\n", $ignored);
+        $this->assertSame(implode("\n", ['file', 'n']), $notImported);
     }
 
     /**
@@ -133,6 +183,7 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
     private function readerPrints(string $folder, array $values): string
     {
         $script = base_path('app/Drivers/resources/checkout-files/checkout-files.sh');
+
         $environment = [
             'CHECKOUT' => $folder,
             'BYTES_LIMIT' => '1000',

@@ -34,6 +34,14 @@ final class CheckoutFileRefused extends DomainRefusal
     }
 
     /**
+     * Refuses an import of a file no import may read: CLAUDE.local.md, the .journal folder or a file Git ignores.
+     */
+    public static function private(string $path): self
+    {
+        return new self('checkout_file.private', __('core.engine.projects.checkout_file_refused.private', ['path' => $path]));
+    }
+
+    /**
      * Refuses to overwrite a file that changed since the caller read it.
      */
     public static function changed(string $path): self

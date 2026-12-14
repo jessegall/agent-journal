@@ -34,6 +34,7 @@ return [
     'engine.projects.checkout_file_refused.changed' => ':path changed since you opened it, so nothing was saved. Reopen it to see the latest version.',
     'engine.projects.checkout_file_refused.no_folder' => 'This agent has no folder on the server, so nothing was written.',
     'engine.projects.checkout_file_refused.outside' => ':path is outside the agent\'s folder.',
+    'engine.projects.checkout_file_refused.private' => ':path is private, so no instruction file may import it.',
     'engine.projects.checkout_file_refused.too_large' => ':path is larger than :limit and cannot be shown.',
     'engine.projects.checkout_file_refused.too_many' => 'The agent\'s folder holds more than :limit files named :name, so none can be shown.',
     'engine.records.link_refused.already_linked' => ':source and :target are linked already.',
@@ -440,6 +441,11 @@ return [
 
     // ----------[ Instructions ]----------
 
+    'instructions.import_refused' => 'The instructions import :chain, which may not be read: :reason The agent does not start until that line is changed.',
+    'instructions.import_reason.cycle' => 'it imports itself.',
+    'instructions.import_reason.missing' => 'that file does not exist.',
+    'instructions.import_reason.outside' => 'it lies outside the project folder.',
+    'instructions.import_reason.private' => 'it is a private file.',
     'instructions.unknown_placeholder' => 'No placeholder :key exists. Use one of these: :known.',
     'instructions.preview.access' => 'Shown as :name sees it. Anything its profile does not allow is left out.',
     'instructions.preview.no_agent' => 'There is no agent yet. Create one to see what it reads.',

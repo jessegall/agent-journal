@@ -41,6 +41,23 @@ final readonly class DockerCheckoutFileReader implements CheckoutFileReader
      * {@inheritDoc}
      */
     #[Override]
+    public function readImported(Actor $actor, string $path): Option
+    {
+        foreach ($this->folders->readableFolderOf($actor) as $folder) {
+            return $this->run($folder, [
+                'MODE' => 'read',
+                'FILE' => $path,
+                'IMPORTED' => 'yes',
+            ])->fileAt($path, self::BYTES_LIMIT);
+        }
+
+        return None::create();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function list(Actor $actor, array $folders, string $fileName): array
     {
         foreach ($this->folders->readableFolderOf($actor) as $folder) {
