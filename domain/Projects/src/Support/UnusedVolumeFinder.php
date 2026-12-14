@@ -4,18 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
+use App\Engine\Actors\ActorNameReader;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dtos\VolumeInspection;
 use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Settings\InstallationId;
+use Domain\Core\Agents\AgentsApi;
 use Domain\Projects\Data\UnusedVolumeData;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
-use Illuminate\Support\Collection;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -27,7 +28,12 @@ use PhpOption\Some;
  */
 final readonly class UnusedVolumeFinder
 {
-    public function __construct(private DockerService $docker, private InstallationId $installation) {}
+    public function __construct(
+        private DockerService $docker,
+        private InstallationId $installation,
+        private AgentsApi $agents,
+        private ActorNameReader $actorNames,
+    ) {}
 
     /**
      * Every unused volume, with why it is unused.
@@ -36,15 +42,39 @@ final readonly class UnusedVolumeFinder
      */
     public function find(): array
     {
+        $volumes = $this->docker->volumes($this->installation->value());
+        $scratchVolumes = $this->scratchVolumesByName();
+
+        $unused = $this->filesOfDeletedAgents($volumes, $scratchVolumes);
+
+        array_push($unused, ...$this->unusedProjectVolumes($volumes, $scratchVolumes));
+
+        return $unused;
+    }
+
+    /**
+     * The volumes no project uses, without the own folders of agents and the one that measures the disk.
+     *
+     * @param  list<VolumeInspection>  $volumes
+     * @param  array<string, ScratchVolume>  $scratchVolumes
+     * @return list<UnusedVolumeData>
+     */
+    private function unusedProjectVolumes(array $volumes, array $scratchVolumes): array
+    {
         $storages = $this->storagesByLocation();
         $unused = [];
 
-        foreach ($this->projectVolumes() as $volume) {
+        foreach ($volumes as $volume) {
+            $isForProject = ! isset($scratchVolumes[$volume->name])
+                && $volume->purpose()->isNot(VolumePurpose::DiskProbe);
+
+            if (! $isForProject) {
+                continue;
+            }
+
             $storage = Option::fromValue($storages[$volume->name] ?? null);
 
-            foreach (self::unusedOf($volume, $storage) as $data) {
-                $unused[] = $data;
-            }
+            array_push($unused, ...self::unusedOf($volume, $storage));
         }
 
         return $unused;
@@ -69,27 +99,47 @@ final readonly class UnusedVolumeFinder
     }
 
     /**
-     * Every volume of the installation, without those agents keep their own files in and the one that measures the disk.
+     * The own folders of the agents that are deleted, each with the name the agent had.
      *
-     * @return list<VolumeInspection>
+     * @param  list<VolumeInspection>  $volumes
+     * @param  array<string, ScratchVolume>  $scratchVolumes
+     * @return list<UnusedVolumeData>
      */
-    private function projectVolumes(): array
+    private function filesOfDeletedAgents(array $volumes, array $scratchVolumes): array
     {
-        $scratchNames = ScratchVolume::query()->get()->map($this->scratchNameOf(...))->all();
-        $volumes = new Collection($this->docker->volumes($this->installation->value()));
+        $agentIds = $this->agents->actorIds();
+        $files = [];
 
-        return $volumes->reject(static fn (VolumeInspection $volume): bool => in_array($volume->name, $scratchNames, true))
-            ->reject(static fn (VolumeInspection $volume): bool => $volume->purpose()->is(VolumePurpose::DiskProbe))
-            ->values()
-            ->all();
+        foreach ($volumes as $volume) {
+            foreach (Option::fromArraysValue($scratchVolumes, $volume->name) as $scratch) {
+                $isAgentThere = in_array($scratch->actor_id, $agentIds, true);
+
+                if (! $isAgentThere) {
+                    $name = $this->actorNames->nameOf($scratch->actor_id);
+
+                    $files[] = UnusedVolumeData::ofDeletedAgent($volume, $scratch->id, $name);
+                }
+            }
+        }
+
+        return $files;
     }
 
     /**
-     * The name of the scratch volume in Docker.
+     * The own folder of every agent, by the name of its volume in Docker.
+     *
+     * @return array<string, ScratchVolume>
      */
-    private function scratchNameOf(ScratchVolume $scratch): string
+    private function scratchVolumesByName(): array
     {
-        return $scratch->reservation($this->installation->value())->name();
+        $installationId = $this->installation->value();
+        $volumes = [];
+
+        foreach (ScratchVolume::query()->get() as $scratch) {
+            $volumes[$scratch->reservation($installationId)->name()] = $scratch;
+        }
+
+        return $volumes;
     }
 
     /**

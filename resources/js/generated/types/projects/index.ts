@@ -393,6 +393,7 @@ readonly unsupported: string[],
 };
 export type UnusedFilesFilter = '' | 'lost' | 'remakeable' | 'unrecognised';
 export type UnusedFilesPage = {
+deletions?: DeletionsData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
@@ -408,6 +409,8 @@ readonly fault: VolumeFault,
 readonly madeAt: string,
 readonly projectId?: string,
 readonly inspection?: VolumeInspectionData,
+readonly scratchVolumeId?: string,
+readonly agentName?: string,
 };
 export type UnusedVolumeListItemData = {
 readonly key: string,
@@ -452,7 +455,7 @@ readonly progress: number,
 readonly outcome: string,
 readonly volume: VolumeInspectionData | null,
 };
-export type VolumeFault = 'not-recorded' | 'other-labels' | 'not-current' | 'left-after-work';
+export type VolumeFault = 'not-recorded' | 'other-labels' | 'not-current' | 'left-after-work' | 'agent-deleted';
 export type WriteProjectInstructionsData = {
 readonly path: string,
 readonly seenHash: string,

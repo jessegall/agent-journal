@@ -24,7 +24,25 @@ final class UnusedVolumeData extends JournalData
         #[Ulid]
         public readonly string|Optional $projectId = new Optional(),
         public readonly VolumeInspectionData|Optional $inspection = new Optional(),
+        #[Ulid]
+        public readonly string|Optional $scratchVolumeId = new Optional(),
+        public readonly string|Optional $agentName = new Optional(),
     ) {}
+
+    /**
+     * The own folder of an agent that is deleted, with the name the agent had.
+     */
+    public static function ofDeletedAgent(VolumeInspection $volume, string $scratchVolumeId, string $agentName): self
+    {
+        return self::from([
+            'name' => $volume->name,
+            'fault' => VolumeFault::AgentDeleted,
+            'madeAt' => $volume->createdAt,
+            'inspection' => VolumeInspectionData::fromVolumeInspection($volume),
+            'scratchVolumeId' => $scratchVolumeId,
+            'agentName' => $agentName,
+        ]);
+    }
 
     /**
      * The unused volume as Docker gave it, why it is unused, and the project whose copy it is.

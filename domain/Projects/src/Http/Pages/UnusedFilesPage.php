@@ -7,15 +7,20 @@ namespace Domain\Projects\Http\Pages;
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Attributes\DataResolver;
+use App\Http\Data\DeletionsData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Screens\Attributes\Route;
+use App\Http\Support\AgentFilesDialog;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
 use Domain\Projects\Http\Filters\UnusedFilesFilter;
+use Domain\Projects\Http\Resolvers\DeletedAgentFilesResolver;
 use Domain\Projects\Models\ProjectLeftover;
 use Domain\Projects\Models\UnusedVolume;
+use Inertia\OptionalProp;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
@@ -23,7 +28,7 @@ use PhpOption\Some;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The volumes the last inspection could not recognise for sure. Nothing here deletes one.
+ * The volumes no project uses, as the last inspection found them. Only the files of a deleted agent can be deleted here.
  *
  * @extends ListPageLayout<UnusedVolume>
  */
@@ -31,6 +36,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[Route('/projects/unused-files', 'projects.unused-files')]
 final class UnusedFilesPage extends ListPageLayout
 {
+    /**
+     * What would be lost with the files of each deleted agent, read only when a Delete opens.
+     */
+    #[DataResolver(DeletedAgentFilesResolver::class)]
+    public OptionalProp|DeletionsData $deletions;
+
     /**
      * {@inheritDoc}
      */
@@ -46,7 +57,7 @@ final class UnusedFilesPage extends ListPageLayout
     #[Override]
     protected function query(): ListQuery
     {
-        return new ListQuery(UnusedVolume::query()->byName());
+        return new ListQuery(UnusedVolume::query()->notDeleted()->byName());
     }
 
     /**
@@ -95,6 +106,23 @@ final class UnusedFilesPage extends ListPageLayout
             'title' => __('projects.pages.unused_files.empty_notice.title'),
             'text' => __('projects.pages.unused_files.empty_notice.text'),
         ]);
+    }
+
+    /**
+     * A dialog for the files of each deleted agent.
+     */
+    #[Override]
+    protected function dialogs(): array
+    {
+        $dialogs = [];
+
+        foreach (UnusedVolume::query()->notDeleted()->get() as $volume) {
+            foreach ($volume->scratch_volume_id as $scratchVolumeId) {
+                $dialogs[] = AgentFilesDialog::of($scratchVolumeId);
+            }
+        }
+
+        return $dialogs;
     }
 
     /**

@@ -8,7 +8,7 @@ use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Publishing\Models\AgentPublication;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
-use Domain\Core\Agents\Http\AgentFilesDialog;
+use App\Http\Support\AgentFilesDialog;
 use Domain\Core\Agents\Models\Agent;
 use PhpOption\Option;
 
@@ -35,8 +35,8 @@ final class AgentReaderData extends RecordReaderData
             ->withFieldWhenSet(__('agents.reader.files_waiting'), $waiting)
             ->withFieldWhenSet(__('agents.reader.delivery'), $failure);
 
-        if (ScratchVolume::query()->ofActorId($agent->actor_id)->exists()) {
-            return $reader->withSection(__('agents.reader.files'), [self::scratchFolderLine()]);
+        foreach (ScratchVolume::query()->ofActorId($agent->actor_id)->option() as $scratch) {
+            return $reader->withSection(__('agents.reader.files'), [self::scratchFolderLineOf($scratch)]);
         }
 
         return $reader;
@@ -45,11 +45,13 @@ final class AgentReaderData extends RecordReaderData
     /**
      * The agent's own folder, with the Delete that first shows what is in it.
      */
-    private static function scratchFolderLine(): ReaderLineData
+    private static function scratchFolderLineOf(ScratchVolume $scratch): ReaderLineData
     {
         $name = __('agents.reader.own_folder');
 
-        return ReaderLineData::withAction($name, __('agents.reader.own_folder_note'), AgentFilesDialog::openAction());
+        $action = AgentFilesDialog::openActionOf($scratch->id);
+
+        return ReaderLineData::withAction($name, __('agents.reader.own_folder_note'), $action);
     }
 
     /**

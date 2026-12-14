@@ -83,6 +83,7 @@ use PhpOption\Some;
  * @property-read Collection<int, ProjectStorage> $folderStorages
  * @property-read int|null $folder_storages_count
  * @property-read ProjectBackup|null $lastBackup
+ * @property-read StorageOperation|null $lastOperation
  * @property-read ProjectLink|null $link
  * @property-read Collection<int, StorageOperation> $operations
  * @property-read int|null $operations_count
@@ -100,6 +101,8 @@ use PhpOption\Some;
  * @property-read int|null $volume_storages_count
  * @property-read Collection<int, ProjectCheckout> $workingCheckouts
  * @property-read int|null $working_checkouts_count
+ * @property-read Collection<int, ProjectBackup> $writtenBackups
+ * @property-read int|null $written_backups_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> linkedByKeyDigest(string $digest)

@@ -627,4 +627,14 @@ return [
     'terminal_menus.offline.install_review_menu.keep' => 'Keep it',
     'terminal_menus.offline.install_review_menu.delete' => 'Delete it and replace the journal',
     'terminal_menus.offline.install_requirements_menu.space' => 'Free space',
+
+    // ----------[ Agent Files Dialog ]----------
+
+    'agent_files_dialog.delete' => 'Delete files',
+    'agent_files_dialog.title' => 'Delete this agent\'s files?',
+    'agent_files_dialog.line' => 'Everything listed below will be lost. If anything changes before you confirm, nothing is deleted.',
+    'agent_files_dialog.in_use' => 'This agent is still working. Delete its files once it has stopped.',
+    'agent_files_dialog.files' => 'Files',
+    'agent_files_dialog.empty' => 'This folder is empty.',
+    'agent_files_dialog.deleted' => 'Files deleted.',
 ];

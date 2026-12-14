@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Jobs;
 
+use App\Engine\Actors\ActorNameReader;
 use App\Engine\Docker\Dtos\VolumeInspection;
-use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Projects\ScratchVolumeResolver;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\AgentsApi;
+use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Projects\Dtos\CreateProjectStorage;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Enums\VolumeFault;
@@ -23,6 +26,7 @@ use Illuminate\Support\Collection;
 #[Tests(InspectInstallationStorage::class)]
 final class InspectInstallationStorageTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsStorage;
 
     private const string EVERY_HALF_HOUR = '*/30 * * * *';
@@ -108,18 +112,28 @@ final class InspectInstallationStorageTest extends EngineTestCase
         $this->assertArrayNotHasKey('journal-disk-probe', $faults);
     }
 
-    public function test_the_folder_an_agent_keeps_its_files_in_is_not_unused_while_the_journal_knows_it(): void
+    public function test_the_folder_an_agent_keeps_its_files_in_is_unused_once_the_agent_is_deleted(): void
     {
+        $this->actor();
+
         $docker = $this->agentsDocker();
-        $name = $this->app->make(ScratchVolumeResolver::class)->volumeOf($this->actor()->getKey());
+        $actor = $this->agentActor();
+        $name = $this->app->make(ScratchVolumeResolver::class)->volumeOf($actor->getKey());
+        $agent = $this->domain(AgentsApi::class)->forActor($actor)->get();
 
         $this->inspection();
         $this->assertDatabaseCount('unused_volumes', 0);
 
-        ScratchVolume::query()->delete();
+        $this->dispatch(new DeleteAgentCommand($agent->id));
 
         $this->inspection();
-        $this->assertDatabaseHas('unused_volumes', ['name' => $name, 'fault' => VolumeFault::NotRecorded->value]);
+
+        $volume = UnusedVolume::query()->sole();
+        $agentName = $this->app->make(ActorNameReader::class)->nameOf($actor->getKey());
+
+        $this->assertSame($name, $volume->name);
+        $this->assertSame(VolumeFault::AgentDeleted, $volume->fault);
+        $this->assertSame(__('projects.unknown_volume.agent_label', ['name' => $agentName]), $volume->label());
         $this->assertCount(1, $docker->volumes);
     }
 

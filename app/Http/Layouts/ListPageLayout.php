@@ -39,6 +39,7 @@ use App\Http\Pages\Contracts\DialogDraftEvent;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\PageObject;
 use BackedEnum;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -101,15 +102,16 @@ abstract class ListPageLayout extends PageObject
      */
     #[Computed]
     public LiveProp|ClosureLazy|ListResultsData $results {
-        get => $this->currentResults();
+        get => $this->withEvents($this->readResults(...));
     }
 
     /**
-     * What the page shows around its items: its title, its notices and the components it names.
+     * What the page shows around its items: its title, its notices and the components it names; read again with the items,
+     * as a new one may open a dialog of its own.
      */
     #[Computed]
-    public ClosureLazy|ListFrameData $frame {
-        get => Lazy::closure($this->buildFrame(...));
+    public LiveProp|ClosureLazy|ListFrameData $frame {
+        get => $this->withEvents($this->buildFrame(...));
     }
 
     /**
@@ -678,17 +680,18 @@ abstract class ListPageLayout extends PageObject
     }
 
     /**
-     * The list's items, read again after each of their events; read with the page alone when they have none.
+     * What the read gives, read again after each event that changes the list's items; read with the page alone when the list
+     * has no such events.
      */
-    private function currentResults(): LiveProp|ClosureLazy
+    private function withEvents(Closure $read): LiveProp|ClosureLazy
     {
         $events = $this->resultEvents();
 
         if ($events === []) {
-            return Lazy::closure($this->readResults(...));
+            return Lazy::closure($read);
         }
 
-        return DataResolver::liveReadOf($this->readResults(...), $events);
+        return DataResolver::liveReadOf($read, $events);
     }
 
     /**

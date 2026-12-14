@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Projects\Dtos\FolderEntry;
+use Illuminate\Support\Number;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -20,6 +22,14 @@ final class ReaderLineData extends JournalData
         public readonly string|Optional $note,
         public readonly PageActionData|Optional $action = new Optional(),
     ) {}
+
+    /**
+     * A file or folder with its size.
+     */
+    public static function ofFolderEntry(FolderEntry $entry): self
+    {
+        return self::from(['text' => $entry->name, 'note' => Number::fileSize($entry->bytes)]);
+    }
 
     /**
      * A line with its note and an action on it.

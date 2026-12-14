@@ -116,6 +116,7 @@ return [
 
     // ----------[ Volume Fault ]----------
 
+    'volume_fault.label.agent_deleted' => 'This agent is deleted. Review its files before deleting.',
     'volume_fault.label.not_current' => 'Contains unsaved work. Review it on the project page before deleting.',
     'volume_fault.label.left_after_work' => 'Leftover from finished work. Removed automatically after the waiting period.',
     'volume_fault.label.not_recorded' => 'No project uses it',
@@ -414,6 +415,7 @@ return [
 
     // ----------[ Unknown Volume ]----------
 
+    'unknown_volume.agent_label' => 'Files of :name',
     'unknown_volume.label' => ':project: :files',
     'unknown_volume.line' => ':fault · made on :made_on',
 

@@ -13,7 +13,7 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\Data\PagePanelData;
-use Domain\Core\Agents\Http\AgentFilesDialog;
+use App\Http\Support\AgentFilesDialog;
 use Domain\Core\Agents\Http\Requests\AgentRequest;
 use Domain\Core\Agents\Http\Resolvers\AgentFilesDeletionResolver;
 use Inertia\LiveProp;

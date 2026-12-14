@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Tests\Pages;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Projects\ScratchVolumeResolver;
 use App\Engine\Publishing\AgentFileInstaller;
 use App\Engine\Testing\Attributes\Tests;
@@ -70,15 +71,17 @@ final class AgentShowPageTest extends EngineTestCase
 
         $this->app->make(ScratchVolumeResolver::class)->volumeOf($participant->getKey());
 
+        $dialog = 'agents.files.'.ScratchVolume::query()->sole()->id;
+
         $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.0.title', __('agents.reader.files'))
-            ->where('reader.sections.0.lines.0.action.dialog', 'agents.files')
-            ->where('frame.dialogs.1.name', 'agents.files')
+            ->where('reader.sections.0.lines.0.action.dialog', $dialog)
+            ->where('frame.dialogs.1.name', $dialog)
             ->missing('deletions')
             ->reloadOnly('deletions', fn (AssertableInertia $reload) => $reload
                 ->where('deletions.deletions.0.sections.0.lines.0.text', 'notes.txt')
                 ->where('deletions.deletions.0.sections.0.lines.0.note', '2 KB')
-                ->where('deletions.deletions.0.line', __('agents.files_dialog.line'))));
+                ->where('deletions.deletions.0.line', __('core.agent_files_dialog.line'))));
     }
 
     public function test_the_agent_shows_the_version_of_its_instructions_and_skills_in_use(): void

@@ -7,6 +7,8 @@ namespace Domain\Projects\Models;
 use App\Casts\OptionCast;
 use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Domains\RootModel;
+use App\Engine\Projects\Events\ScratchVolumeEvent;
+use App\Engine\Projects\Models\ScratchVolume;
 use App\Http\Data\ListPageItemData;
 use App\Http\Pages\Contracts\ListedRecord;
 use Carbon\CarbonInterface;
@@ -19,6 +21,7 @@ use Domain\Projects\Resources\UnusedVolumeResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
@@ -35,11 +38,15 @@ use PhpOption\Option;
  * @property Carbon|null $updated_at
  * @property Option<string> $project_id
  * @property Option<VolumeInspectionData> $inspection
+ * @property Option<string> $scratch_volume_id
+ * @property Option<string> $agent_name
+ * @property-read ProjectStorage|null $storage
  *
  * @method static \App\Engine\Domains\ModelQuery<static> byName()
  * @method static \App\Engine\Domains\ModelQuery<static> named(string $name)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> notDeleted()
  * @method static \App\Engine\Domains\ModelQuery<static> notNamed(list<string> $names)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> seenBefore(\Carbon\CarbonInterface $time)
@@ -64,6 +71,8 @@ final class UnusedVolume extends RootModel implements ListedRecord
             'fault' => VolumeFault::class,
             'inspection' => OptionCast::class.':'.VolumeInspectionData::class,
             'project_id' => OptionCast::class,
+            'scratch_volume_id' => OptionCast::class,
+            'agent_name' => OptionCast::class,
         ];
     }
 
@@ -86,10 +95,15 @@ final class UnusedVolume extends RootModel implements ListedRecord
     // ----------[ Getters ]----------
 
     /**
-     * What the volume holds, in words: the project with what the files are; its own name when it is no project's.
+     * What the volume holds, in words: the project with what the files are, or the agent whose files they are; its own name
+     * when it is neither's.
      */
     public function label(): string
     {
+        foreach ($this->agent_name as $agentName) {
+            return __('projects.unknown_volume.agent_label', ['name' => $agentName]);
+        }
+
         return $this->findStorage()->map(self::labelOf(...))->getOrElse($this->name);
     }
 
@@ -123,6 +137,16 @@ final class UnusedVolume extends RootModel implements ListedRecord
         return $this->hasOne(ProjectStorage::class, 'location', 'name');
     }
 
+    /**
+     * The record of the own folder of the deleted agent whose files the volume holds.
+     *
+     * @return BelongsTo<ScratchVolume, $this>
+     */
+    public function scratchVolume(): BelongsTo
+    {
+        return $this->belongsTo(ScratchVolume::class);
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -143,6 +167,7 @@ final class UnusedVolume extends RootModel implements ListedRecord
     {
         return [
             VolumeEvent::class,
+            ScratchVolumeEvent::class,
         ];
     }
 
@@ -157,6 +182,17 @@ final class UnusedVolume extends RootModel implements ListedRecord
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the volumes that are still there: not those of an agent whose files were deleted since the last inspection.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function notDeleted(Builder $query): void
+    {
+        $query->where(static fn (Builder $kept): Builder => $kept->whereNull('scratch_volume_id')->orHas('scratchVolume'));
+    }
 
     /**
      * Keeps the volume of that name.

@@ -37,7 +37,7 @@ enum UnusedFilesFilter: string implements ListFilter
     {
         match ($this) {
             self::All => null,
-            self::Lost => $query->scopes(['withFaults' => [[VolumeFault::NotCurrent]]]),
+            self::Lost => $query->scopes(['withFaults' => [[VolumeFault::NotCurrent, VolumeFault::AgentDeleted]]]),
             self::Remakeable => $query->scopes(['withFaults' => [[VolumeFault::LeftAfterWork]]]),
             self::Unrecognised => $query->scopes(['withFaults' => [[
                 VolumeFault::NotRecorded,

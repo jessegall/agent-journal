@@ -6,6 +6,7 @@ namespace Domain\Projects\Data;
 
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
+use App\Http\Support\AgentFilesDialog;
 use Domain\Projects\Models\UnusedVolume;
 
 /**
@@ -26,6 +27,12 @@ final class UnusedVolumeListItemData extends ListPageItemData
         $href = $volume->project_id->map(static fn (string $projectId): string => route('projects.show', $projectId))
             ->getOrElse(route('projects.unused-files'));
 
-        return self::of($volume->id, $volume->label(), Icon::File, $href)->withLine($line);
+        $actions = [];
+
+        foreach ($volume->scratch_volume_id as $scratchVolumeId) {
+            $actions[] = AgentFilesDialog::openActionOf($scratchVolumeId);
+        }
+
+        return self::of($volume->id, $volume->label(), Icon::File, $href)->withLine($line)->withActions($actions);
     }
 }
