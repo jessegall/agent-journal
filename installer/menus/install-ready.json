@@ -1,0 +1,33 @@
+{
+    "key": "install-ready",
+    "title": "Your journal is ready",
+    "sections": [
+        {
+            "type": "header",
+            "title": "Your journal is ready",
+            "line": "Agent Journal"
+        },
+        {
+            "type": "text",
+            "lines": [
+                "Open it in your browser to create your account.",
+                "{state.setup_address}",
+                "{state.installed_in}"
+            ]
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "O",
+                    "label": "open in browser"
+                },
+                {
+                    "key": "Enter",
+                    "label": "close"
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null
+}

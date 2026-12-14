@@ -43,12 +43,16 @@ main() {
     write_environment "$folder" "$port"
     write_credentials_key
     if [ "$shown" = yes ]; then
-        install_with_progress "$private/release" "$port" || fail "Nothing more was done. The lines above say what went wrong."
+        install_until_done "$private/release" || fail "Nothing more was done. Run the install line again to go on."
     else
         run_install_steps "$port"
     fi
     write_installed_commit "$commit"
     forget_install_place
+    port=$(read_setting APP_PORT)
+    if [ "$shown" = yes ]; then
+        show_ready "$private/release" "http://localhost:$port" "$folder"
+    fi
     print_address "http://localhost:$port" "$folder"
 }
 

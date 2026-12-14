@@ -16,20 +16,112 @@ install_menu_run() {
     jq -r '"folder=" + (.folder | tojson), "address=" + (.address | tojson)' "$saved"
 }
 
+# Runs the install steps beside the progress screen until they succeed: a step that stops shows what failed, and Try
+# again runs the steps once more with the keys, the database and the data kept. Ends with 1 when the user quits.
+install_until_done() {
+    local release=$1 failed
+    failed=$(install_with_progress "$release")
+    while [ -n "$failed" ]; do
+        offer_try_again "$release" "$failed" || return 1
+        keep_port_free
+        failed=$(install_with_progress "$release")
+    done
+}
+
 # Runs the install steps beside the progress screen, which shows each step as it begins; the screen goes on by itself
-# when they end. What the steps printed is kept, and shown when one failed.
+# when they end. Prints the step that stopped, and keeps what the steps printed for its details; prints nothing when
+# every step finished.
 install_with_progress() {
-    local release=$1 port=$2 progress log worker status=0
-    progress="$(dirname "$(install_place_file)")/install-progress.json"
-    log="$progress.log"
+    local release=$1 progress worker status=0
+    progress=$(install_progress_file)
     write_findings "$progress" "$(jq -n '{step_preparing: "Done", step_downloading: "Waiting", step_database: "Waiting", step_starting: "Waiting"}')"
-    run_marked_steps "$progress" "$port" > "$log" 2>&1 &
+    run_marked_steps "$progress" "$(read_setting APP_PORT)" > "$progress.log" 2>&1 &
     worker=$!
     screen_run "$release/installer/menus/install-progress.json" "$progress" < /dev/tty > /dev/null 2> /dev/tty || :
     wait "$worker" || status=$?
-    [ "$status" -eq 0 ] || tail -n 40 "$log" >&2
-    rm -f -- "$progress" "$log"
-    return "$status"
+    [ "$status" -eq 0 ] || failed_step "$progress"
+    rm -f -- "$progress"
+    [ "$status" -ne 0 ] || rm -f -- "$progress.log"
+}
+
+install_progress_file() {
+    printf '%s/install-progress.json\n' "$(dirname "$(install_place_file)")"
+}
+
+# The step that was running when the steps stopped.
+failed_step() {
+    jq -r 'to_entries | map(select(.key | startswith("step_"))) | map(select(.value == "Stopped")) | (first.key // "step_starting") | ltrimstr("step_")' "$1"
+}
+
+# Says what stopped and what to do; D shows the last lines the steps printed. Ends with 1 when the user quits.
+offer_try_again() {
+    local release=$1 values answer
+    values="$(install_progress_file).failure"
+    failure_values "$2" > "$values" || return 1
+    while :; do
+        answer=$(screen_run "$release/installer/menus/install-failure.json" "$values" < /dev/tty 2> /dev/tty) || return 1
+        case "$(printf '%s\n' "$answer" | jq -r '.key // ""')" in
+            D | d) show_failure_details ;;
+            *)
+                rm -f -- "$values"
+                return 0
+                ;;
+        esac
+    done
+}
+
+failure_values() {
+    case "$1" in
+        downloading) jq -n '{failed_title: "Downloading stopped", failed_text: "We could not reach the download server.",
+            failed_hint: "Check your internet connection, then try again."}' ;;
+        database) jq -n '{failed_title: "Setting up the database stopped", failed_text: "The database did not start.",
+            failed_hint: "Check that Docker is running, then try again."}' ;;
+        *) jq -n '{failed_title: "Starting stopped", failed_text: "The journal did not start or does not answer yet.",
+            failed_hint: "Check that Docker is running, then try again."}' ;;
+    esac
+}
+
+# The last 40 lines the steps printed, without the codes a program uses to colour or move the cursor.
+show_failure_details() {
+    printf '\n' > /dev/tty
+    tail -n 40 "$(install_progress_file).log" | tr -cd '\11\12\40-\176' > /dev/tty
+    printf '\nPress Enter to go back.' > /dev/tty
+    read -r _ < /dev/tty
+}
+
+# The containers stop, keeping their data; a port another program took in the meantime is swapped for a free one.
+keep_port_free() {
+    local port
+    docker compose stop > /dev/null 2>&1 || :
+    port=$(read_setting APP_PORT)
+    is_port_taken "$port" || return 0
+    port=$(find_free_port "$port")
+    set_setting APP_PORT "$port"
+    set_setting APP_URL "http://localhost:$port"
+}
+
+# The last screen says where the journal answers; O opens its setup page with the system's own opener.
+show_ready() {
+    local release=$1 values answer
+    values="$(install_progress_file).ready"
+    jq -n --arg address "$2/setup" --arg folder "Installed in $3" '{setup_address: $address, installed_in: $folder}' > "$values"
+    while answer=$(screen_run "$release/installer/menus/install-ready.json" "$values" < /dev/tty 2> /dev/tty); do
+        case "$(printf '%s\n' "$answer" | jq -r '.key // ""')" in
+            O | o) open_address "$2/setup" ;;
+            *) break ;;
+        esac
+    done
+    rm -f -- "$values"
+}
+
+open_address() {
+    if [ "$(uname -s)" = Darwin ]; then
+        open "$1"
+    elif command -v wslview > /dev/null 2>&1; then
+        wslview "$1"
+    elif command -v xdg-open > /dev/null 2>&1; then
+        xdg-open "$1"
+    fi > /dev/null 2>&1 || :
 }
 
 # The steps, with the screen told it may go on when they end, also when one failed.
@@ -37,17 +129,24 @@ run_marked_steps() {
     local status=0 INSTALL_PROGRESS_FILE=$1
     # A failing step ends its own shell, so the screen is still told to go on.
     (run_install_steps "$2") || status=$?
-    mark_install_step "$1" finished
+    if [ "$status" -eq 0 ]; then
+        mark_install_step "$1" finished
+    else
+        mark_install_step "$1" stopped
+    fi
     return "$status"
 }
 
-# Marks the step that begins as running and the one before it as done; finished ends the screen.
+# Marks the step that begins as running and the one before it as done; finished ends the screen, and stopped ends it
+# with the running step marked as the one that stopped.
 mark_install_step() {
     local found
     found=$(jq -c --arg step "$2" '
         (to_entries | map(select(.value == "Running") | .key)) as $running
-        | reduce $running[] as $key (.; .[$key] = "Done")
-        | if $step == "finished" then . + {finished: "yes"} else .["step_" + $step] = "Running" end' "$1")
+        | if $step == "stopped" then reduce $running[] as $key (.; .[$key] = "Stopped") + {finished: "yes"}
+          else reduce $running[] as $key (.; .[$key] = "Done")
+            | if $step == "finished" then . + {finished: "yes"} else .["step_" + $step] = "Running" end
+          end' "$1")
     write_findings "$1" "$found"
 }
 

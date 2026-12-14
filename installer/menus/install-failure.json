@@ -1,0 +1,56 @@
+{
+    "key": "install-failure",
+    "title": "{state.failed_title}",
+    "sections": [
+        {
+            "type": "header",
+            "title": "{state.failed_title}",
+            "line": "Installing Agent Journal"
+        },
+        {
+            "type": "text",
+            "lines": [
+                "{state.failed_text}",
+                "{state.failed_hint}",
+                "Everything done so far is kept."
+            ]
+        },
+        {
+            "type": "list",
+            "key": "failure",
+            "items": [
+                {
+                    "key": "retry",
+                    "label": "Try again",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                }
+            ],
+            "pageSize": 0,
+            "isChoosable": true
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "Enter",
+                    "label": "try again"
+                },
+                {
+                    "key": "D",
+                    "label": "show details"
+                },
+                {
+                    "key": "Esc",
+                    "label": "quit"
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null
+}
