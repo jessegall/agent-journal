@@ -24,12 +24,14 @@ final class MenuListData extends JournalData implements MenuSection
      * @param  string  $key
      * @param  list<ListPageItemData>  $items
      * @param  int  $pageSize  the items of one page; 0 for a list that is not paged
+     * @param  bool  $isChoosable  whether the cursor can stand on its rows; false for rows that only report
      */
     public function __construct(
         public readonly string $key,
         #[DataCollectionOf(ListPageItemData::class)]
         public readonly array $items,
         public readonly int $pageSize,
+        public readonly bool $isChoosable = true,
     ) {}
 
     /**
@@ -43,5 +45,17 @@ final class MenuListData extends JournalData implements MenuSection
     public static function of(string $key, array $items, int $pageSize): self
     {
         return new self($key, $items, $pageSize);
+    }
+
+    /**
+     * Rows that only report what they found, which the cursor passes by.
+     *
+     * @param  string  $key
+     * @param  list<ListPageItemData>  $items
+     * @return self
+     */
+    public static function reporting(string $key, array $items): self
+    {
+        return new self($key, $items, 0, false);
     }
 }

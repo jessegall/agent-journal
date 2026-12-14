@@ -9,7 +9,7 @@ def is_choice($field): $field.type == "choice" or $field.type == "choices";
 # <name>=<value>, the tabs by their key, list rows and buttons.
 def focusable($screen):
     [$screen.sections[]
-        | if .type == "list" then .items[].key
+        | if .type == "list" and .isChoosable != false then .items[].key
           elif .type == "button" then .key
           elif .type == "tabs" then .key
           elif .type == "field" and is_choice(.field) then .field as $field | $field.options[] | "\($field.name)=\(.value)"

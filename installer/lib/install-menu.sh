@@ -1,18 +1,86 @@
 # Asks where the journal goes through the screens written ahead of time, and keeps the place, so running the line again
 # goes on at the screen where it stopped with what was typed. Sourced by install.sh after the terminal's menu library.
 
-# Prints the folder and the address chosen, as name=value lines; ends with 1 when the user quit, keeping what was typed.
+# Welcomes the user, looks at what this machine has, and asks where the journal goes. Prints the folder and the
+# address chosen, as name=value lines; ends with 1 when the user quit, keeping what was typed.
 install_menu_run() {
     local release=$1 folder=$2 address=$3 saved answer status=0
+    screen_run "$release/installer/menus/install.json" < /dev/tty > /dev/null 2> /dev/tty || quit_install
+    inspect_machine "$release" "${address##*:}" || quit_install
     saved=$(install_place_file)
     write_install_place "$release" "$saved" "$folder" "$address" null
     answer=$(screen_run "$release/installer/menus/install-location.json" "$saved" < /dev/tty 2> /dev/tty) || status=$?
     write_install_place "$release" "$saved" "$folder" "$address" "${answer:-null}"
-    if [ "$status" -ne 0 ]; then
-        printf 'Nothing was installed. What you typed is kept for the next time you run the line.\n' >&2
-        return 1
-    fi
+    [ "$status" -eq 0 ] || quit_install
     jq -r '"folder=" + (.folder | tojson), "address=" + (.address | tojson)' "$saved"
+}
+
+quit_install() {
+    printf 'Nothing was installed. What you typed is kept for the next time you run the line.\n' >&2
+    exit 1
+}
+
+# Looking at the requirements runs beside the screen and writes what it finds; the screen shows each as it comes, and
+# goes on by itself once all are found. While Docker does not answer, it keeps asking.
+inspect_machine() {
+    local release=$1 port=$2 results inspector status=0
+    results="$(dirname "$(install_place_file)")/install-requirements.json"
+    write_findings "$results" '{}'
+    inspect_requirements "$results" "$port" &
+    inspector=$!
+    screen_run "$release/installer/menus/install-requirements.json" "$results" < /dev/tty > /dev/null 2> /dev/tty || status=$?
+    kill "$inspector" 2> /dev/null
+    rm -f -- "$results"
+    return "$status"
+}
+
+inspect_requirements() {
+    local results=$1 port=$2 found
+    found=$(jq -n --arg system "$(system_name)" --arg waiting "Waiting" '{
+        found_system: $system, found_docker: $waiting, found_docker_running: $waiting,
+        found_compose: $waiting, found_address: $waiting}')
+    write_findings "$results" "$found"
+    until command -v docker > /dev/null 2>&1; do
+        found=$(with_finding "$found" docker "Not installed")
+        write_findings "$results" "$found"
+        sleep 2
+    done
+    found=$(with_finding "$found" docker "Installed")
+    write_findings "$results" "$found"
+    until docker info --format '{{.ServerVersion}}' > /dev/null 2>&1; do
+        found=$(with_finding "$found" docker_running "Waiting for Docker")
+        write_findings "$results" "$found"
+        sleep 2
+    done
+    found=$(with_finding "$found" docker_running "Yes")
+    found=$(with_finding "$found" compose "$(docker compose version --short 2> /dev/null || printf 'Not installed')")
+    found=$(with_finding "$found" address "$(address_state "$port")")
+    write_findings "$results" "$found"
+    sleep 1
+    write_findings "$results" "$(printf '%s\n' "$found" | jq -c '. + {finished: "yes"}')"
+}
+
+# The operating system and processor, and whether Linux runs inside Windows.
+system_name() {
+    local name
+    name="$(uname -s), $(uname -m)"
+    if grep -qi microsoft /proc/version 2> /dev/null; then
+        name="$name, Windows Subsystem for Linux"
+    fi
+    printf '%s\n' "$name"
+}
+
+with_finding() {
+    printf '%s\n' "$1" | jq -c --arg name "found_$2" --arg value "$3" '.[$name] = $value'
+}
+
+address_state() {
+    if is_port_taken "$1"; then printf 'In use\n'; else printf 'Free\n'; fi
+}
+
+# What was found is written whole: beside the file, then moved over it.
+write_findings() {
+    printf '%s\n' "$2" > "$1.new" && mv "$1.new" "$1"
 }
 
 # The installer's place lies in the user's own state folder, outside every installation.

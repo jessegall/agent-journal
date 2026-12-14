@@ -18,6 +18,7 @@ use App\Http\TerminalMenus\Sections\MenuListData;
 use App\Http\TerminalMenus\Sections\MenuNoticeData;
 use App\Http\TerminalMenus\Sections\MenuProgressData;
 use App\Http\TerminalMenus\Sections\MenuTabsData;
+use App\Http\TerminalMenus\Sections\MenuTextData;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -38,6 +39,29 @@ final class Menu
     public static function header(string $title, string $line = ''): MenuHeaderData
     {
         return MenuHeaderData::of($title, Option::fromValue($line, ''));
+    }
+
+    /**
+     * Lines of plain text, each on a row of its own.
+     *
+     * @param  list<string>  $lines
+     * @return MenuTextData
+     */
+    public static function text(array $lines): MenuTextData
+    {
+        return MenuTextData::of($lines);
+    }
+
+    /**
+     * Rows that only report what was found, such as the checks of an installation; the cursor passes them by.
+     *
+     * @param  string  $key
+     * @param  list<ListPageItemData>  $items
+     * @return MenuListData
+     */
+    public static function report(string $key, array $items): MenuListData
+    {
+        return MenuListData::reporting($key, $items);
     }
 
     /**

@@ -27,6 +27,7 @@ main() {
         folder=$(menu_value "$answers" folder)
         port=$(menu_value "$answers" address | sed 's/.*://')
     else
+        require_docker
         folder=${JOURNAL_FOLDER:-$HOME/agent-journal}
         port=${APP_PORT:-$(choose_port)}
     fi
@@ -52,6 +53,10 @@ require_tools() {
         command -v "$tool" >/dev/null 2>&1 || fail "$tool is needed to install the journal: install it first."
     done
     [ -r /dev/urandom ] || fail "This machine gives no random bytes in /dev/urandom."
+}
+
+# Without a user at the screen Docker is checked here; with one, the check screen shows each check as it runs.
+require_docker() {
     command -v docker >/dev/null 2>&1 || fail "Docker is needed: install Docker Desktop or Docker Engine first."
     docker info --format '{{.ServerVersion}}' >/dev/null 2>&1 || fail "Docker does not answer: start Docker, then run this again."
     docker compose version --short >/dev/null 2>&1 || fail "Docker Compose is needed: install the compose plugin first."

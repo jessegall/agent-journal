@@ -86,9 +86,6 @@ menu_loop() {
 screen_run() (
     local screen=$1 values=${2:-} saved_mode scratch status=0
     menu_has_terminal || return 2
-    if [ -n "$values" ]; then
-        screen=$(screen_filled "$screen" "$values") || return 1
-    fi
     if [ "${JOURNAL_PLAIN:-}" = yes ] || [ "${TERM:-dumb}" = dumb ]; then
         screen_ask_plainly "$screen"
         return $?
@@ -100,15 +97,22 @@ screen_run() (
     trap 'exit 143' TERM
     trap 'exit 129' HUP
     menu_enter || return 1
-    screen_loop "$screen" "$scratch" || status=$?
+    screen_loop "$screen" "$scratch" "$values" || status=$?
     return "$status"
 )
 
 screen_loop() {
-    local screen=$1 scratch=$2 state key size drawn_size= dirty=yes colors theme result tick=0 turning
+    local screen=$1 scratch=$2 values=$3 state key size drawn_size= dirty=yes colors theme result tick=0 turning
+    local filled= seen=
     colors=$(screen_colours)
     theme=$(screen_theme)
-    state=$(jq -c --arg key init -f "$JOURNAL_BUNDLE/menu-state.jq" "$screen") || return 1
+    if [ -n "$values" ]; then
+        seen=$(cat "$values")
+        filled=$(screen_filled "$screen" "$values" "$scratch") || return 1
+        state=$(jq -c --arg key init -f "$JOURNAL_BUNDLE/menu-state.jq" "$filled") || return 1
+    else
+        state=$(jq -c --arg key init -f "$JOURNAL_BUNDLE/menu-state.jq" "$screen") || return 1
+    fi
     turning=$(printf '%s\n' "$state" | jq -r 'any(.screen.sections[]; .type == "progress" and .total == null)')
     printf '\033[?2004h' > /dev/tty
     while :; do
@@ -133,6 +137,17 @@ screen_loop() {
                 # A spinner turns a frame each tenth of a second the keyboard is quiet.
                 tick=$((tick + 1))
                 [ "$turning" = true ] && dirty=yes
+                # Values another process writes, such as the checks of an installer, show as they change.
+                if [ -n "$values" ] && [ "$(cat "$values")" != "$seen" ]; then
+                    seen=$(cat "$values")
+                    if [ "$(jq -r '.finished // ""' "$values")" = yes ]; then
+                        printf '%s\n' '{"action":"finished"}'
+                        return 0
+                    fi
+                    filled=$(screen_filled "$screen" "$values" "$scratch") || return 1
+                    state=$(printf '%s\n' "$state" | jq -c --slurpfile screen "$filled" '.screen = $screen[0]') || return 1
+                    dirty=yes
+                fi
                 continue
                 ;;
         esac
@@ -147,12 +162,10 @@ screen_loop() {
     done
 }
 
-# A copy of the screen with its marks filled, beside the screen so it is removed with the scratch files of the caller.
+# A copy of the screen with its marks filled, among the loop's scratch files so it goes with them.
 screen_filled() {
-    local filled
-    filled=$(mktemp "${TMPDIR:-/tmp}/journal-screen-filled.XXXXXXXX") || return 1
-    jq --argjson state "$(cat "$2")" -f "$JOURNAL_BUNDLE/screen-fill.jq" "$1" > "$filled" || return 1
-    printf '%s\n' "$filled"
+    jq --argjson state "$(cat "$2")" -f "$JOURNAL_BUNDLE/screen-fill.jq" "$1" > "$3/filled.json" || return 1
+    printf '%s\n' "$3/filled.json"
 }
 
 # The screen as plain lines: its title, its notices, and its choices numbered; the number typed picks one.

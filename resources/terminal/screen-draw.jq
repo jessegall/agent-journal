@@ -189,6 +189,7 @@ def section_rows($section; $focus; $state):
     elif $section.type == "list" then list_rows($section; $focus; $state.room)
     elif $section.type == "button" then button_rows($section; $focus)
     elif $section.type == "notice" then notice_rows($section)
+    elif $section.type == "text" then [$section.lines[] | row([piece(.; "text")]; []; false)]
     elif $section.type == "field" and ($section.field.type == "choice" or $section.field.type == "choices") then choice_rows($section; $state)
     elif $section.type == "field" then field_rows($section; $state)
     elif $section.type == "tabs" then tab_rows($section; $state)

@@ -13,6 +13,7 @@ use App\Http\TerminalMenus\Sections\MenuListData;
 use App\Http\TerminalMenus\Sections\MenuNoticeData;
 use App\Http\TerminalMenus\Sections\MenuProgressData;
 use App\Http\TerminalMenus\Sections\MenuTabsData;
+use App\Http\TerminalMenus\Sections\MenuTextData;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -34,7 +35,7 @@ abstract class TerminalMenu
     /**
      * The sections of the screen, top to bottom.
      *
-     * @return list<MenuButtonData|MenuFieldData|MenuHeaderData|MenuKeysData|MenuListData|MenuNoticeData|MenuProgressData|MenuTabsData>
+     * @return list<MenuButtonData|MenuFieldData|MenuHeaderData|MenuKeysData|MenuListData|MenuNoticeData|MenuProgressData|MenuTabsData|MenuTextData>
      */
     abstract protected function sections(): array;
 

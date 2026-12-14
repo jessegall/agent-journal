@@ -8,6 +8,8 @@ use App\Engine\Reflection\Reflector;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Exceptions\MenuNotPregenerated;
 use App\Http\TerminalMenus\Offline\InstallLocationMenu;
+use App\Http\TerminalMenus\Offline\InstallMenu;
+use App\Http\TerminalMenus\Offline\InstallRequirementsMenu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
@@ -26,6 +28,8 @@ final class TerminalMenuWriter extends Command
      * @var list<class-string<TerminalMenu>>
      */
     private const array MENUS = [
+        InstallMenu::class,
+        InstallRequirementsMenu::class,
         InstallLocationMenu::class,
     ];
 

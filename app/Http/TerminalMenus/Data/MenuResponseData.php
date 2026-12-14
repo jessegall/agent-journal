@@ -14,6 +14,7 @@ use App\Http\TerminalMenus\Sections\MenuListData;
 use App\Http\TerminalMenus\Sections\MenuNoticeData;
 use App\Http\TerminalMenus\Sections\MenuProgressData;
 use App\Http\TerminalMenus\Sections\MenuTabsData;
+use App\Http\TerminalMenus\Sections\MenuTextData;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
@@ -25,7 +26,7 @@ final class MenuResponseData extends JournalData
     /**
      * @param  string  $key
      * @param  string  $title
-     * @param  list<MenuButtonData|MenuFieldData|MenuHeaderData|MenuKeysData|MenuListData|MenuNoticeData|MenuProgressData|MenuTabsData>  $sections
+     * @param  list<MenuButtonData|MenuFieldData|MenuHeaderData|MenuKeysData|MenuListData|MenuNoticeData|MenuProgressData|MenuTabsData|MenuTextData>  $sections
      * @param  Option<string>  $refreshAddress
      */
     public function __construct(
@@ -41,7 +42,7 @@ final class MenuResponseData extends JournalData
      *
      * @param  string  $key
      * @param  string  $title
-     * @param  list<MenuButtonData|MenuFieldData|MenuHeaderData|MenuKeysData|MenuListData|MenuNoticeData|MenuProgressData|MenuTabsData>  $sections
+     * @param  list<MenuButtonData|MenuFieldData|MenuHeaderData|MenuKeysData|MenuListData|MenuNoticeData|MenuProgressData|MenuTabsData|MenuTextData>  $sections
      * @param  Option<string>  $refreshAddress
      * @return self
      */

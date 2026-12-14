@@ -10,5 +10,6 @@ def choices:
           else empty end];
 
 (.sections[] | select(.type == "header") | .title, (.line // empty) | clean),
+(.sections[] | select(.type == "text") | .lines[] | clean),
 (.sections[] | select(.type == "notice") | "[!] " + (.notice.title | clean)),
 (choices | to_entries[] | "\(.key + 1). \(.value.label | clean)")

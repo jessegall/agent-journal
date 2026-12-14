@@ -1,0 +1,32 @@
+{
+    "key": "install",
+    "title": "Install Agent Journal",
+    "sections": [
+        {
+            "type": "header",
+            "title": "Install Agent Journal",
+            "line": null
+        },
+        {
+            "type": "text",
+            "lines": [
+                "Your journal runs on this computer.",
+                "You open it in your browser when it is ready."
+            ]
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "Enter",
+                    "label": "start"
+                },
+                {
+                    "key": "Esc",
+                    "label": "quit"
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null
+}
