@@ -105,6 +105,7 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
         chmod("{$home}/bin/claude", 0755);
 
         $path = "{$home}/bin:".getenv('PATH');
+
         $environment = [
             'HOME' => $home,
             'PATH' => $path,

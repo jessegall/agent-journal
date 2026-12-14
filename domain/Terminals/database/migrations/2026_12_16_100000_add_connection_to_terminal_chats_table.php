@@ -18,6 +18,7 @@ return new class extends Migration
     {
         Schema::table('terminal_chats', function (Blueprint $table): void {
             $table->boolean('is_connected')->default(true);
+
             $table->timestampTz('connected_until')->useCurrent();
         });
     }

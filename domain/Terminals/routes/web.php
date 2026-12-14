@@ -27,7 +27,10 @@ Route::withoutMiddleware(['auth', PreventRequestForgery::class])->middleware('th
 });
 
 // The waiter beside a program in a terminal asks, with the run's token, whether work waits for the program's agent.
-Route::withoutMiddleware(['auth', PreventRequestForgery::class])->middleware(ActAsDriverRun::class)->group(function (): void {
+Route::withoutMiddleware([
+    'auth',
+    PreventRequestForgery::class,
+])->middleware(ActAsDriverRun::class)->group(function (): void {
     Route::post('/hooks/journal/terminal-wake', WakeTerminalProgramController::class)->name('terminals.wake');
     Route::post('/terminal/sessions/sign', SignTerminalChatController::class)->name('terminals.sign');
 });

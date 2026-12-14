@@ -27,6 +27,7 @@ final class EndTerminalChatControllerTest extends EngineTestCase
 
         $this->assertTrue(DriverRun::query()->findOrFail($run->id)->is_ended);
         $this->assertFalse(TerminalChat::query()->ofRun($run->id)->firstOrFail()->is_connected);
+
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertUnauthorized();
     }
 
