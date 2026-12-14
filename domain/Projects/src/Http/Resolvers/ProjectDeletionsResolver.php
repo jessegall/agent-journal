@@ -181,7 +181,7 @@ final readonly class ProjectDeletionsResolver implements PageResolver
     }
 
     /**
-     * One section per volume of the project that holds something only it has, titled with where it is.
+     * One section per volume of the project that holds something only it has, titled with what it is.
      *
      * @param  Project  $project
      * @param  array<string, StorageContentsData>  $contents
@@ -195,8 +195,8 @@ final readonly class ProjectDeletionsResolver implements PageResolver
             $lines = array_map(self::labelledLineOf(...), $volume->entries);
 
             if ($lines !== []) {
-                $location = $project->getStorage($storageId)->location;
-                $title = __('projects.project_delete_dialog.volume', ['location' => $location]);
+                $label = $project->getStorage($storageId)->label();
+                $title = __('projects.project_delete_dialog.volume', ['files' => $label]);
 
                 $sections[] = ReaderSectionData::from(['title' => $title, 'lines' => $lines]);
             }

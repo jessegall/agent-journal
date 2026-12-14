@@ -186,7 +186,7 @@ return [
 
     'actions.move' => 'Move to server storage',
     'actions.moving' => 'Copying files. You can switch to the copy once it is ready.',
-    'actions.use_files' => 'Use these files',
+    'actions.use_files' => 'Use “:files”',
     'actions.use_files_question' => 'Use these files from now on? Agents will start in them. The current files are kept until you delete them.',
     'actions.files_used' => 'Now using these files.',
     'actions.back_up' => 'Back up',
@@ -276,7 +276,7 @@ return [
     'project_delete_dialog.line' => 'This deletes the project. The agents below stop working in it and everything listed below is lost. Backups are kept. If anything changes before you confirm, nothing is deleted.',
     'project_delete_dialog.agents' => 'Agents in this project',
     'project_delete_dialog.no_agent' => 'No agents in this project.',
-    'project_delete_dialog.volume' => 'Only in :location',
+    'project_delete_dialog.volume' => 'Only in “:files”',
     'project_delete_dialog.backups' => '{0} No backup.|{1} 1 backup is kept.|[2,*] :count backups are kept.',
 
     // ----------[ Storage Status ]----------
@@ -300,9 +300,8 @@ return [
     'reader.backup_writing' => 'Creating backup…',
     'reader.backup_testing' => 'Verifying backup…',
     'reader.files' => 'Files',
-    'reader.storage_note' => ':machine · :status · :space',
+    'reader.in_use' => 'In use',
     'reader.space' => ':free of :total free',
-    'reader.space_unknown' => 'free space unknown',
     'reader.reported_machine' => 'Computer',
     'reader.reported_folder' => 'Folder',
     'reader.reported_journal' => 'Journal',
@@ -415,6 +414,7 @@ return [
 
     // ----------[ Unknown Volume ]----------
 
+    'unknown_volume.label' => ':project: :files',
     'unknown_volume.line' => ':fault · made on :made_on',
 
     // ----------[ Access ]----------
@@ -455,4 +455,13 @@ return [
     // ----------[ Project Connection ]----------
 
     'project_connection.no_copy' => 'No copy yet',
+
+    // ----------[ Storage ]----------
+
+    'storage.label.current' => 'Project files',
+    'storage.label.copy' => 'Separate copy',
+    'storage.label.copy_on_branch' => 'Separate copy :branch',
+    'storage.label.earlier' => 'Earlier files, from :time',
+    'storage.label.moved' => 'Files copied :time',
+    'storage.label.restored' => 'Files restored :time',
 ];

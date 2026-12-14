@@ -218,7 +218,7 @@ final class ProjectStorage extends ChildModel
      */
     public function isSwitchable(): bool
     {
-        return $this->purpose->isOneOf(VolumePurpose::Move, VolumePurpose::Restore)
+        return $this->purpose->isOneOf(VolumePurpose::Move, VolumePurpose::Restore, VolumePurpose::Previous)
             && $this->status->is(ProjectStorageStatus::Ready);
     }
 
@@ -350,6 +350,24 @@ final class ProjectStorage extends ChildModel
     // ----------[ Getters ]----------
 
     /**
+     * What the files are, in words: a connected folder by its path, and a volume by how it came to be.
+     */
+    public function label(): string
+    {
+        if ($this->type->is(StorageType::Folder)) {
+            return $this->location;
+        }
+
+        return match ($this->purpose) {
+            VolumePurpose::SeparateCopy => $this->copyLabel(),
+            VolumePurpose::Restore => __('projects.storage.label.restored', ['time' => $this->age()]),
+            VolumePurpose::Move => __('projects.storage.label.moved', ['time' => $this->age()]),
+            VolumePurpose::Previous => __('projects.storage.label.earlier', ['time' => $this->age()]),
+            default => __('projects.storage.label.current'),
+        };
+    }
+
+    /**
      * The reservation of the volume this storage holds files in.
      */
     public function reservation(string $installationId): VolumeReservation
@@ -380,7 +398,7 @@ final class ProjectStorage extends ChildModel
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses to switch the project to a storage that is not a ready moved or restored volume.
+     * Refuses to switch the project to files that are not ready, that it uses already or that are an agent's own copy.
      */
     public function assertSwitchable(): void
     {
@@ -422,6 +440,28 @@ final class ProjectStorage extends ChildModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The label of an agent's own copy, with its branch when it has one.
+     */
+    private function copyLabel(): string
+    {
+        foreach ($this->root->getActiveCheckoutsOn($this->id) as $checkout) {
+            if ($checkout->branch !== '') {
+                return __('projects.storage.label.copy_on_branch', ['branch' => $checkout->branch]);
+            }
+        }
+
+        return __('projects.storage.label.copy');
+    }
+
+    /**
+     * How long ago the files came here, in words.
+     */
+    private function age(): string
+    {
+        return (string) $this->created_at?->ago();
+    }
 
     /**
      * Saves the change of the storage and raises the event for it.

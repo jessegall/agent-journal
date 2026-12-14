@@ -16,7 +16,9 @@ use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageOperation;
 use Illuminate\Support\Number;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * A project as the reader beside its list shows it, built from the model.
@@ -88,7 +90,13 @@ final class ProjectReaderData extends RecordReaderData
         }
 
         $link = $project->findLink();
-        $lines = $storages->map(static fn (ProjectStorage $storage): ReaderLineData => self::lineOf($storage, $link))->values()->all();
+        $usedId = $project->firstReadySource()->map(self::idOf(...))->getOrElse('');
+
+        $lines = [];
+
+        foreach ($storages as $storage) {
+            $lines[] = self::lineOf($storage, $link, $usedId);
+        }
 
         $backupLines = [
             ...$project->findLastOperation()->filter(self::hasFailed(...))->map(self::failedWorkLineOf(...)),
@@ -170,23 +178,26 @@ final class ProjectReaderData extends RecordReaderData
     }
 
     /**
-     * Where the storage is and on which machine, with what the last inspection found of it and of its disk, and
-     * Reconnect when it went missing, changed or was refused.
+     * What the files are and on which machine, whether the project uses them now or what the last inspection found, and
+     * Reconnect when they went missing, changed or were refused.
      *
      * @param  ProjectStorage  $storage
      * @param  Option<ProjectLink>  $link
+     * @param  string  $usedId  the id of the storage the project uses now
      * @return ReaderLineData
      */
-    private static function lineOf(ProjectStorage $storage, Option $link): ReaderLineData
+    private static function lineOf(ProjectStorage $storage, Option $link, string $usedId): ReaderLineData
     {
-        $note = __('projects.reader.storage_note', [
-            'status' => $storage->status->label(),
-            'space' => self::spaceOf($storage),
-            'machine' => self::machineNameOf($storage, $link),
-        ]);
+        $facts = [
+            self::machineNameOf($storage, $link),
+            self::stateOf($storage, $usedId),
+            ...self::spaceOf($storage),
+        ];
+
+        $note = implode(' · ', $facts);
 
         $values = [
-            'text' => $storage->location,
+            'text' => $storage->label(),
             'note' => trim("{$note} {$storage->note}"),
         ];
 
@@ -273,20 +284,45 @@ final class ProjectReaderData extends RecordReaderData
     }
 
     /**
-     * The free space of the storage's disk in plain units, or that it is not known.
+     * The free space of the storage's disk; none while it is not measured.
+     *
+     * @param  ProjectStorage  $storage
+     * @return Option<string>
      */
-    private static function spaceOf(ProjectStorage $storage): string
+    private static function spaceOf(ProjectStorage $storage): Option
     {
         $isMeasured = $storage->free_bytes->isDefined() && $storage->total_bytes->isDefined();
 
         if (! $isMeasured) {
-            return __('projects.reader.space_unknown');
+            return None::create();
         }
 
-        return __('projects.reader.space', [
+        $space = __('projects.reader.space', [
             'free' => Number::fileSize($storage->free_bytes->get()),
             'total' => Number::fileSize($storage->total_bytes->get()),
         ]);
+
+        return new Some($space);
+    }
+
+    /**
+     * Whether the project uses the files now, or else what the last inspection found.
+     */
+    private static function stateOf(ProjectStorage $storage, string $usedId): string
+    {
+        if ($storage->id === $usedId) {
+            return __('projects.reader.in_use');
+        }
+
+        return $storage->status->label();
+    }
+
+    /**
+     * The storage's id.
+     */
+    private static function idOf(ProjectStorage $storage): string
+    {
+        return $storage->id;
     }
 
     /**

@@ -174,7 +174,7 @@ final class ProjectActionsData extends RecordActionsData
      */
     private static function switchActionOf(Project $project, ProjectStorage $storage): PageActionData
     {
-        $label = __('projects.actions.use_files', ['location' => $storage->location]);
+        $label = __('projects.actions.use_files', ['files' => basename($storage->label())]);
 
         $values = [
             'storage' => $storage->id,

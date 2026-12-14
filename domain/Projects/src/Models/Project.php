@@ -320,13 +320,19 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Writes a new folder of the project down, not yet inspected.
+     * Writes a new folder of the project down, not yet inspected. A project that has its files keeps using them until
+     * someone chooses the folder.
      */
     public function connectFolder(string $folder): ProjectStorage
     {
         $this->assertFolderNotConnected($folder);
 
+        $hasFiles = $this->hasReadySources();
         $storage = $this->createStorage(CreateProjectStorage::of(StorageType::Folder, $folder));
+
+        if ($hasFiles) {
+            $storage->makePrevious($this);
+        }
 
         $this->raise(new ProjectStorageUpdated($this->id, $this->number));
 
@@ -898,6 +904,18 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     // ----------[ Internals ]----------
 
     /**
+     * Whether the link says something: it was reported or linked, or its code still runs while the project waits for files.
+     */
+    private function isLinkUnderWay(ProjectLink $link): bool
+    {
+        if ($link->status->isNot(ProjectLinkStatus::Waiting)) {
+            return true;
+        }
+
+        return $link->isWaitingOnCode() && ! $this->hasReadySources();
+    }
+
+    /**
      * Whether the operation makes a backup.
      */
     private static function isBackup(StorageOperation $operation): bool
@@ -1066,13 +1084,14 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Where the project's link stands; none while the project has no link.
+     * Where the project's link stands; none while the project has no link, or only a code that ran out or that its ready
+     * files make needless.
      *
      * @return Option<ProjectLinkStatus>
      */
     public function linkStatus(): Option
     {
-        return $this->findLink()->map(self::statusOf(...));
+        return $this->findLink()->filter($this->isLinkUnderWay(...))->map(self::statusOf(...));
     }
 
     /**

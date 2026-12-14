@@ -14,6 +14,7 @@ use Domain\Core\Actors\Data\UpdateActorData;
 use Domain\Projects\Commands\ConfirmProjectCheckout\ConfirmProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
+use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
@@ -27,6 +28,7 @@ use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Data\DeleteProjectData;
+use Domain\Projects\Data\RequestFolderAccessData;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dtos\ProjectConnection;
@@ -175,7 +177,7 @@ final class ProjectShowPageTest extends EngineTestCase
         $docker->output = 'new 12 notes.txt';
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.sections.0.lines', fn (Collection $lines): bool => $lines->contains(static fn (array $line): bool => $line['text'] === $copy->location
+            ->where('reader.sections.0.lines', fn (Collection $lines): bool => $lines->contains(static fn (array $line): bool => $line['text'] === $copy->label()
                 && $line['action']['dialog'] === "projects.delete.{$copy->id}"))
             ->where('frame.dialogs', fn (Collection $dialogs): bool => $dialogs->contains('name', "projects.delete.{$copy->id}"))
             ->missing('deletions')
@@ -273,7 +275,7 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $stored = Project::query()->findOrFail($project->id);
         $restored = $stored->getStorage($stored->getOperation($operation->id)->storage_id);
-        $useLabel = __('projects.actions.use_files', ['location' => $restored->location]);
+        $useLabel = __('projects.actions.use_files', ['files' => $restored->label()]);
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->flatten()->containsStrict(__('projects.actions.move'))
@@ -286,6 +288,59 @@ final class ProjectShowPageTest extends EngineTestCase
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->flatten()->doesntContainStrict(__('projects.actions.move'))
                 && $groups->flatten()->containsStrict(__('projects.actions.back_up'))));
+    }
+
+    public function test_a_folder_connected_beside_files_in_use_is_used_once_it_is_chosen(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $used = Project::query()->findOrFail($project->id)->getFolderStorage();
+
+        $this->dispatch(new RequestFolderAccessCommand($project->id, RequestFolderAccessData::from(['folder' => '/projects/borealis'])));
+
+        $folder = Project::query()->findOrFail($project->id)->allStorages()->firstWhere('location', '/projects/borealis');
+
+        $this->recordReady($folder);
+
+        $inUse = __('projects.reader.in_use');
+        $useLabel = __('projects.actions.use_files', ['files' => 'borealis']);
+
+        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->flatten()->containsStrict($useLabel))
+            ->where('reader.sections.0.lines', fn (Collection $lines): bool => $lines->contains(static fn (array $line): bool => $line['text'] === $used->location
+                && str_contains($line['note'], $inUse))));
+
+        $this->dispatch(new SwitchProjectStorageCommand($project->id, $folder->id));
+
+        $this->assertSame($folder->id, Project::query()->findOrFail($project->id)->checkoutSource()->id);
+
+        $usePrevious = __('projects.actions.use_files', ['files' => basename($used->location)]);
+
+        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->flatten()->containsStrict($usePrevious)));
+    }
+
+    public function test_a_link_whose_code_ran_out_or_whose_project_has_its_files_shows_no_state(): void
+    {
+        $this->actor();
+
+        $empty = $this->domain(ProjectsApi::class)->create(CreateProjectData::from(['name' => 'Empty', 'folder' => '']));
+
+        $this->dispatch(new CreateProjectLinkCommand($empty->id));
+
+        $this->get("/projects/{$empty->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.state.label', ProjectLinkStatus::Waiting->label()));
+
+        $this->travel(2)->days();
+
+        $this->get("/projects/{$empty->id}")->assertInertia(fn (AssertableInertia $page) => $page->missing('reader.state'));
+
+        $ready = $this->readyProject();
+
+        $this->dispatch(new CreateProjectLinkCommand($ready->id));
+
+        $this->get("/projects/{$ready->id}")->assertInertia(fn (AssertableInertia $page) => $page->missing('reader.state'));
     }
 
     public function test_a_backup_being_made_shows_how_far_it_came(): void

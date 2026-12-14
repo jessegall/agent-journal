@@ -26,6 +26,6 @@ final class UnusedVolumeListItemData extends ListPageItemData
         $href = $volume->project_id->map(static fn (string $projectId): string => route('projects.show', $projectId))
             ->getOrElse(route('projects.unused-files'));
 
-        return self::of($volume->id, $volume->name, Icon::File, $href)->withLine($line);
+        return self::of($volume->id, $volume->label(), Icon::File, $href)->withLine($line);
     }
 }

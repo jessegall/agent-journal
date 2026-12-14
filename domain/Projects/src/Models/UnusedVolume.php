@@ -14,10 +14,12 @@ use Domain\Projects\Data\UnusedVolumeData;
 use Domain\Projects\Data\UnusedVolumeListItemData;
 use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Events\VolumeEvent;
+use Domain\Projects\Models\Concerns\Api\UnusedVolumeRelationApi;
 use Domain\Projects\Resources\UnusedVolumeResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
@@ -48,6 +50,8 @@ use PhpOption\Option;
 #[Table('unused_volumes')]
 final class UnusedVolume extends RootModel implements ListedRecord
 {
+    use UnusedVolumeRelationApi;
+
     /**
      * @column inspection \PhpOption\Option<\App\Engine\Docker\Data\VolumeInspectionData>
      *
@@ -82,6 +86,14 @@ final class UnusedVolume extends RootModel implements ListedRecord
     // ----------[ Getters ]----------
 
     /**
+     * What the volume holds, in words: the project with what the files are; its own name when it is no project's.
+     */
+    public function label(): string
+    {
+        return $this->findStorage()->map(self::labelOf(...))->getOrElse($this->name);
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -97,6 +109,28 @@ final class UnusedVolume extends RootModel implements ListedRecord
     public function toListItem(): ListPageItemData
     {
         return UnusedVolumeListItemData::from($this);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The files of a project the volume holds.
+     *
+     * @return HasOne<ProjectStorage, $this>
+     */
+    public function storage(): HasOne
+    {
+        return $this->hasOne(ProjectStorage::class, 'location', 'name');
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * The project's name with what its files are.
+     */
+    private static function labelOf(ProjectStorage $storage): string
+    {
+        return __('projects.unknown_volume.label', ['project' => $storage->root->name, 'files' => $storage->label()]);
     }
 
     // ----------[ Queries ]----------
