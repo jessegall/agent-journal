@@ -285,6 +285,7 @@ return [
     // ----------[ Missing ]----------
 
     'missing.notice' => 'Your script :name no longer runs: the journal does not have :words.',
+    'chain.notice' => 'Scripts that answer each other ran :limit deep, so the journal stopped them. Change one so they do not answer each other.',
 
     // ----------[ Refused ]----------
 

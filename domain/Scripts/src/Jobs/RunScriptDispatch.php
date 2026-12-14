@@ -8,6 +8,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use Domain\Scripts\Runs\ScriptChain;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Log;
@@ -24,10 +25,10 @@ final readonly class RunScriptDispatch implements BusMessage, ShouldQueue
     /**
      * Dispatches the command, and logs why the journal refused it or could not find what it names.
      */
-    public function handle(CommandBus $commands): void
+    public function handle(CommandBus $commands, ScriptChain $chain): void
     {
         try {
-            $commands->dispatch($this->command);
+            $chain->deeper(fn (): mixed => $commands->dispatch($this->command));
         } catch (DomainRefusal|ValidationException|ModelNotFoundException $refusal) {
             Log::info('A command a script dispatched was refused', [
                 'command' => $this->command::class,

@@ -35,6 +35,7 @@ use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\QuestionsApi;
 use Domain\Scripts\Broadcasts\ScriptPageOpened;
 use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\Runs\ScriptChain;
 use Domain\Scripts\ScriptsApi;
 use Domain\Scripts\States\ScriptsRootState;
 use Domain\Tasks\Data\CreateTaskData;
@@ -478,6 +479,27 @@ final class ScriptsRootStateTest extends EngineTestCase
         ])));
 
         $this->assertDatabaseMissing('notifications', ['recipient' => $user->getKey(), 'text' => self::QUESTION_TITLE]);
+    }
+
+    public function test_two_scripts_that_answer_each_other_stop_after_ten_and_the_writer_is_told_once(): void
+    {
+        $writer = $this->actor();
+        $first = $this->agentActor();
+        $second = $this->agentActor();
+        $source = "USE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON MessageCreated\n  REQUIRE event.authorId IS NOT actor.id\n  DISPATCH Journal.Inboxes.Commands.CreateMessage(inboxId: event.inboxId, body: \"ping\")\nEND\n";
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Ping', 'source' => $source]));
+
+        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Echo']), [
+            $writer,
+            $first,
+            $second,
+        ]);
+
+        $this->domain(InboxesApi::class)->createMessage($inbox->id, CreateMessageData::from(['body' => 'start']));
+
+        $this->assertDatabaseCount('messages', 1 + ScriptChain::LIMIT * 2);
+        $this->assertDatabaseHas('notifications', ['recipient' => $writer->getKey()]);
     }
 
     public function test_a_user_gets_the_scripts_root_alone_while_an_agent_keeps_its_roots(): void

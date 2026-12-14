@@ -28,17 +28,21 @@ use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Dtos\ActorPayload;
 use Domain\Scripts\Jobs\RunScriptDispatch;
+use Domain\Scripts\Language\ScriptEvaluation;
 use Domain\Scripts\Language\ScriptNameResolver;
 use Domain\Scripts\Language\ScriptRunner;
+use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptStoreValue;
 use Domain\Scripts\Runs\CachedBlock;
 use Domain\Scripts\Runs\CompiledScriptCache;
 use Domain\Scripts\Runs\KeptValue;
+use Domain\Scripts\Runs\ScriptChain;
 use Domain\Scripts\Runs\StoreClear;
 use Domain\Scripts\Runs\StoreWrite;
 use Generator;
 use Override;
 use PhpOption\Option;
+use PhpOption\Some;
 use Throwable;
 
 /**
@@ -60,6 +64,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
         private readonly ActorResolver $actors,
         private readonly ScriptRegistry $registry,
         private readonly CompiledScriptCache $compiledScripts,
+        private readonly ScriptChain $chain,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -259,6 +264,12 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
      */
     private function runScripts(string|HookType $source, object $occurrence, ScriptDelivery $delivery): iterable
     {
+        if ($this->chain->isAtLimit()) {
+            yield from $this->chainNotices();
+
+            return;
+        }
+
         $actor = $this->actors->actorOf($this->actorId);
 
         foreach ($this->typeOf($actor) as $type) {
@@ -271,9 +282,55 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
                 );
 
                 foreach ($chosen as $cached) {
+                    $this->chain->enter($cached->scriptId);
+
                     yield from $this->runBlock($cached, $trigger, $occurrence, $actor, $type, $delivery);
                 }
             }
+        }
+    }
+
+    /**
+     * One notice to each writer of a script in a chain that went as deep as a chain may go; none when they were told.
+     *
+     * @return iterable<mixed>
+     */
+    private function chainNotices(): iterable
+    {
+        if (! $this->chain->tellOnce()) {
+            return;
+        }
+
+        $text = __('scripts.chain.notice', ['limit' => ScriptChain::LIMIT]);
+        $scripts = Script::query()->findMany($this->chain->scriptIds());
+        $writerIds = array_unique($scripts->pluck('actor_id')->all());
+
+        foreach ($writerIds as $writerId) {
+            yield from $this->noticeTo($writerId, $text);
+        }
+    }
+
+    /**
+     * The text sent to the actor the way a script sends it to an actor of its type.
+     *
+     * @return iterable<mixed>
+     */
+    private function noticeTo(string $actorId, string $text): iterable
+    {
+        $writer = $this->actors->actorOf($actorId);
+        $objects = [
+            'actor' => [
+                'id' => $actorId,
+            ],
+        ];
+
+        $names = ScriptNameResolver::ofRegistry($this->registry);
+        $delivery = ScriptDelivery::later('chain:'.$actorId);
+
+        foreach ($this->typeOf($writer)->flatMap(fn (RegisteredScope $type): Option => $this->registry->recipientOf($type->key())) as $recipient) {
+            $run = new ScriptEvaluation($objects, new Some($recipient), $names, $delivery, []);
+
+            yield self::toleratedOf($recipient->send($run, $text));
         }
     }
 
