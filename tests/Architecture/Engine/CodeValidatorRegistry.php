@@ -24,6 +24,7 @@ use Tests\Architecture\Validators\Architecture\RawNavigationScan;
 use Tests\Architecture\Validators\Architecture\RawReflectionScan;
 use Tests\Architecture\Validators\Architecture\RawSqlScan;
 use Tests\Architecture\Validators\Architecture\RequestServiceScan;
+use Tests\Architecture\Validators\Architecture\SharedCodeValidator;
 use Tests\Architecture\Validators\Architecture\SilentMutationScan;
 use Tests\Architecture\Validators\Architecture\StackWriteScan;
 use Tests\Architecture\Validators\Architecture\StateBehaviourScan;
@@ -516,6 +517,7 @@ final class CodeValidatorRegistry
         StateSectionValidator::class,
         RecordDataValidator::class,
         GeneratedCodeValidator::class,
+        SharedCodeValidator::class,
         BuildableValueValidator::class,
         SectionDividerValidator::class,
         DriverKeyValidator::class,

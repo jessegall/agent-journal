@@ -19,6 +19,13 @@ Check these questions in order and stop at the first yes.
    first user.
 4. Otherwise, build the new construct general from the start, so the next feature reuses it.
 
+## What is nearly the same is written once
+
+- Two classes or two methods that differ only in names and values are one: a base class or a trait for classes that fill in
+  the same steps, a method of the class that owns the subject for the same work, with what differs given to it
+  (`SharedCodeValidator`). It lists each group with all its names. Methods that list what is a class's own, such as a
+  tool's `schema()` or a model's `create()`, stay apart.
+
 ## What never happens
 
 - A check of which feature, page, domain or profile is calling, or a flag that switches a construct into a mode for one
