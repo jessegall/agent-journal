@@ -7,6 +7,7 @@ namespace Domain\Scripts\Language;
 use App\Engine\Bus\Command;
 use App\Engine\Scripting\RegisteredScope;
 use App\Engine\Scripting\RegisteredTrigger;
+use App\Engine\Scripting\ScriptDelivery;
 use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\States\ContextLine;
 use App\Engine\States\StateResponse;
@@ -120,7 +121,9 @@ final readonly class ScriptTester
 
         $given = [];
 
-        foreach ($this->runner->run($handlers, $script->names, $objects, None::create()) as $line => $value) {
+        $results = $this->runner->run($handlers, $script->names, $objects, None::create(), ScriptDelivery::inReply());
+
+        foreach ($results as $line => $value) {
             $given[] = [
                 'line' => $line,
                 'value' => $value,

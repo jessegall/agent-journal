@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Scripting\Contracts;
 
 use App\Engine\Bus\Command;
+use App\Engine\Scripting\ScriptDelivery;
 use App\Engine\States\ContextLine;
 
 /**
@@ -24,6 +25,11 @@ interface ScriptRun
      * The text as a line the actor reads.
      */
     public function lineOf(string $text): ContextLine;
+
+    /**
+     * Whether the actor reads the run's text in the reply of its hook, or later.
+     */
+    public function delivery(): ScriptDelivery;
 
     /**
      * What gives the actor the run is for the text a script sends: a line it reads, or a command that delivers it.

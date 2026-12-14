@@ -84,6 +84,7 @@ final class AgentsRootState extends ActorState
         $this->isStopRequested = false;
 
         yield from $this->publishedTextLines();
+        yield from $this->heldNoticeLines();
 
         foreach ($this->inbox->id()->flatMap($this->missedIn(...)) as $text) {
             yield new ContextLine($text);

@@ -6,6 +6,7 @@ namespace Domain\Scripts\Language;
 
 use App\Engine\Bus\Command;
 use App\Engine\Scripting\Contracts\ScriptRecipient;
+use App\Engine\Scripting\ScriptDelivery;
 use App\Engine\States\ContextLine;
 use App\Engine\States\StateResponse;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
@@ -24,11 +25,17 @@ final readonly class ScriptRunner
      * @param  ScriptNameResolver  $names
      * @param  array<string, mixed>  $objects
      * @param  Option<ScriptRecipient>  $recipient  the type of actor the run is for; none in a test
+     * @param  ScriptDelivery  $delivery  whether the actor reads the run's text in its reply, or later
      * @return iterable<int, ContextLine|StateResponse|Command>
      */
-    public function run(array $handlers, ScriptNameResolver $names, array $objects, Option $recipient): iterable
-    {
-        $evaluation = new ScriptEvaluation($objects, $recipient, $names);
+    public function run(
+        array $handlers,
+        ScriptNameResolver $names,
+        array $objects,
+        Option $recipient,
+        ScriptDelivery $delivery,
+    ): iterable {
+        $evaluation = new ScriptEvaluation($objects, $recipient, $names, $delivery);
 
         foreach ($handlers as $handler) {
             yield from $this->runHandler($handler, $evaluation);

@@ -13,6 +13,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Actors\Models\Actor;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -20,6 +21,7 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\ScriptsApi;
 use Domain\Scripts\States\ScriptsRootState;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use PhpOption\None;
 
@@ -62,11 +64,18 @@ final class ScriptsRootStateTest extends EngineTestCase
             $this->domain(ScriptsApi::class)->create($data);
         }
 
+        $given = '';
+
         foreach (HookType::cases() as $hookType) {
             $call = new HookCall($hookType->value, 'Bash', None::create(), [], ToolType::Other, None::create());
             $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
-            $given = $response->context.$response->reason->getOrElse('');
+            $given .= $response->context.$response->reason->getOrElse('');
+        }
 
+        $nextTool = new HookCall(HookType::ToolRequested->value, 'Bash', None::create(), [], ToolType::Other, None::create());
+        $given .= $this->dispatch(new ListenHookCommand($agent->getKey(), $nextTool))->context;
+
+        foreach (HookType::cases() as $hookType) {
             $this->assertStringContainsString($hookType->name, $given, $hookType->name);
         }
     }
@@ -91,6 +100,34 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->assertDatabaseHas('messages', ['body' => self::SAMPLE_SEEN, 'actor_id' => $reader->getKey()]);
         $this->assertDatabaseMissing('messages', ['body' => self::SAMPLE_SEEN, 'actor_id' => $writer->getKey()]);
+    }
+
+    public function test_a_send_on_a_message_reaches_the_agent_once_at_its_next_tool_call(): void
+    {
+        Bus::fake([ReplyToMessage::class]);
+
+        $user = $this->actor();
+        $reader = $this->agentActor();
+        $source = "USE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON MessageCreated\n  REQUIRE event.authorId IS NOT actor.id\n  SEND \"".self::SAMPLE_SEEN."\"\nEND\n";
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
+            'name' => 'Tell of each message',
+            'source' => $source,
+        ]));
+
+        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Handover']), [
+            $user,
+            $reader,
+        ]);
+
+        $this->domain(InboxesApi::class)->createMessage($inbox->id, CreateMessageData::from(['body' => self::SAMPLE_TASK]));
+
+        $toolCall = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
+        $firstContext = $this->dispatch(new ListenHookCommand($reader->getKey(), $toolCall))->context;
+        $nextContext = $this->dispatch(new ListenHookCommand($reader->getKey(), $toolCall))->context;
+
+        $this->assertSame(1, substr_count($firstContext, self::SAMPLE_SEEN));
+        $this->assertStringNotContainsString(self::SAMPLE_SEEN, $nextContext);
     }
 
     public function test_a_message_in_a_chat_the_agent_is_not_in_runs_nothing(): void

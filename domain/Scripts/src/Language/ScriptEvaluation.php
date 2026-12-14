@@ -9,6 +9,7 @@ use App\Engine\Reflection\Reflector;
 use App\Engine\Scripting\Contracts\ScriptRecipient;
 use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\RegisteredDispatch;
+use App\Engine\Scripting\ScriptDelivery;
 use App\Engine\States\ContextLine;
 use App\Engine\States\StateResponse;
 use Override;
@@ -26,8 +27,14 @@ final readonly class ScriptEvaluation implements ScriptRun
      * @param  array<string, mixed>  $objects
      * @param  Option<ScriptRecipient>  $recipient  the type of actor the run is for; none in a test
      * @param  ScriptNameResolver  $names  the names the script knows, its commands among them
+     * @param  ScriptDelivery  $scriptDelivery  whether the actor reads the run's text in its reply, or later
      */
-    public function __construct(private array $objects, public Option $recipient, public ScriptNameResolver $names) {}
+    public function __construct(
+        private array $objects,
+        public Option $recipient,
+        public ScriptNameResolver $names,
+        public ScriptDelivery $scriptDelivery,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -60,6 +67,15 @@ final readonly class ScriptEvaluation implements ScriptRun
         }
 
         return null;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function delivery(): ScriptDelivery
+    {
+        return $this->scriptDelivery;
     }
 
     /**

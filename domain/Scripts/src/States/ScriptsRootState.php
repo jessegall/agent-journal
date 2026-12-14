@@ -11,6 +11,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Scripting\Contracts\ScriptRecipient;
 use App\Engine\Scripting\RegisteredScope;
+use App\Engine\Scripting\ScriptDelivery;
 use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
@@ -126,7 +127,9 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     #[Hook(HookType::SessionEnded)]
     public function onSessionEnded(HookCall $call): iterable
     {
-        return $this->runHook(HookType::SessionEnded, $call);
+        $occurrenceKey = HookType::SessionEnded->value.':'.hash('sha256', serialize($call));
+
+        return $this->runScripts(HookType::SessionEnded, $call, ScriptDelivery::later($occurrenceKey));
     }
 
     // ----------[ Events ]----------
@@ -140,7 +143,9 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     #[Override]
     public function onEvent(BusMessage $event): iterable
     {
-        return $this->runScripts($event::class, $event);
+        $occurrenceKey = $event::class.':'.hash('sha256', serialize($event));
+
+        return $this->runScripts($event::class, $event, ScriptDelivery::later($occurrenceKey));
     }
 
     // ----------[ Internals ]----------
@@ -178,7 +183,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
      */
     private function runHook(HookType $hookType, HookCall $call): iterable
     {
-        return $this->runScripts($hookType, $call);
+        return $this->runScripts($hookType, $call, ScriptDelivery::inReply());
     }
 
     /**
@@ -187,9 +192,10 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
      *
      * @param  string|HookType  $source
      * @param  object  $occurrence
+     * @param  ScriptDelivery  $delivery
      * @return iterable<mixed>
      */
-    private function runScripts(string|HookType $source, object $occurrence): iterable
+    private function runScripts(string|HookType $source, object $occurrence, ScriptDelivery $delivery): iterable
     {
         foreach (Script::query()->newestFirst()->get()->values()->all() as $script) {
             $parsed = ScriptParser::parse($script->source);
@@ -197,7 +203,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
             $isRunnable = $handlers !== [] && ScriptValidator::problemsOf($parsed) === [];
 
             if ($isRunnable) {
-                yield from $this->runForActor($script, $parsed, $handlers, $occurrence);
+                yield from $this->runForActor($script, $parsed, $handlers, $occurrence, $delivery);
             }
         }
     }
@@ -209,10 +215,16 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
      * @param  ParsedScript  $parsed
      * @param  list<HandlerNode>  $handlers
      * @param  object  $occurrence
+     * @param  ScriptDelivery  $delivery
      * @return iterable<mixed>
      */
-    private function runForActor(Script $script, ParsedScript $parsed, array $handlers, object $occurrence): iterable
-    {
+    private function runForActor(
+        Script $script,
+        ParsedScript $parsed,
+        array $handlers,
+        object $occurrence,
+        ScriptDelivery $delivery,
+    ): iterable {
         $actor = $this->actors->actorOf($this->actorId);
         $type = $this->typeOf($actor);
         $chosen = array_values(array_filter($handlers, fn (HandlerNode $handler): bool => $this->runsFor($parsed, $handler, $actor, $script, $type)));
@@ -235,7 +247,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
                         'actor' => $payload,
                     ];
 
-                    $given = $this->runner->run($chosen, $parsed->names, $objects, $recipient);
+                    $given = $this->runner->run($chosen, $parsed->names, $objects, $recipient, $delivery);
 
                     yield from $this->toleratedCommands($given);
                 }
