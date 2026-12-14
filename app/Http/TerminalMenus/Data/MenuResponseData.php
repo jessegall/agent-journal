@@ -19,7 +19,8 @@ use PhpOption\Option;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
 /**
- * A terminal screen as the shell gets it: its key, its title, its sections top to bottom, and where it is read again.
+ * A terminal screen as the shell gets it: its key, its title, its sections top to bottom, where it is read again, and the
+ * values it was made with, which the shell sends back with a choice.
  */
 final class MenuResponseData extends JournalData
 {
@@ -28,6 +29,7 @@ final class MenuResponseData extends JournalData
      * @param  string  $title
      * @param  list<MenuButtonData|MenuFieldData|MenuHeaderData|MenuKeysData|MenuListData|MenuNoticeData|MenuProgressData|MenuTabsData|MenuTextData>  $sections
      * @param  Option<string>  $refreshAddress
+     * @param  array<string, string>  $values
      */
     public function __construct(
         public readonly string $key,
@@ -35,19 +37,21 @@ final class MenuResponseData extends JournalData
         public readonly array $sections,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $refreshAddress,
+        public readonly array $values,
     ) {}
 
     /**
-     * The screen of the key with its title, its sections and where it is read again.
+     * The screen of the key with its title, its sections, where it is read again and the values it was made with.
      *
      * @param  string  $key
      * @param  string  $title
      * @param  list<MenuButtonData|MenuFieldData|MenuHeaderData|MenuKeysData|MenuListData|MenuNoticeData|MenuProgressData|MenuTabsData|MenuTextData>  $sections
      * @param  Option<string>  $refreshAddress
+     * @param  array<string, string>  $values
      * @return self
      */
-    public static function of(string $key, string $title, array $sections, Option $refreshAddress): self
+    public static function of(string $key, string $title, array $sections, Option $refreshAddress, array $values): self
     {
-        return new self($key, $title, $sections, $refreshAddress);
+        return new self($key, $title, $sections, $refreshAddress, $values);
     }
 }

@@ -50,10 +50,23 @@ abstract class TerminalMenu
     }
 
     /**
+     * The values the screen was made with, which the terminal sends back with a choice; none for most screens.
+     *
+     * @return array<string, string>
+     */
+    protected function values(): array
+    {
+        return [];
+    }
+
+    /**
      * The screen as the terminal gets it.
      */
     final public function toMenuResponse(): MenuResponseData
     {
-        return MenuResponseData::of(static::key(), $this->title(), $this->sections(), $this->refreshAddress());
+        $sections = $this->sections();
+        $refreshAddress = $this->refreshAddress();
+
+        return MenuResponseData::of(static::key(), $this->title(), $sections, $refreshAddress, $this->values());
     }
 }

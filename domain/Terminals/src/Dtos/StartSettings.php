@@ -6,11 +6,13 @@ namespace Domain\Terminals\Dtos;
 
 use App\Engine\Data\JournalDto;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Data\MenuKeyData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
- * What the first screen in a connected folder shows: the journal, the project, what a new chat starts with, and its keys.
+ * What the first screen in a connected folder shows: the journal, the project, what a new chat starts with, a notice for
+ * a choice that is gone, its keys, and the chosen values it sends back with a choice.
  */
 final class StartSettings extends JournalDto
 {
@@ -19,6 +21,8 @@ final class StartSettings extends JournalDto
      * @param  string  $projectName
      * @param  list<ListPageItemData>  $choiceItems
      * @param  list<MenuKeyData>  $keys
+     * @param  list<PageNoticeData>  $notices
+     * @param  array<string, string>  $values
      */
     public function __construct(
         public readonly string $journalName,
@@ -27,5 +31,8 @@ final class StartSettings extends JournalDto
         public readonly array $choiceItems,
         #[DataCollectionOf(MenuKeyData::class)]
         public readonly array $keys,
+        #[DataCollectionOf(PageNoticeData::class)]
+        public readonly array $notices,
+        public readonly array $values,
     ) {}
 }

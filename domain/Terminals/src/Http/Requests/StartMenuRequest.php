@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Http\Requests;
+
+use App\Http\Requests\Concerns\ParsesOptionalInput;
+use Domain\Terminals\Dtos\StartSelection;
+
+/**
+ * The start screen asked for again with what it showed: the program, the account, the model and the effort, each left
+ * out for a first screen.
+ */
+final class StartMenuRequest extends TerminalRequest
+{
+    use ParsesOptionalInput;
+
+    /**
+     * What the request names, each empty when it names none.
+     */
+    public function selection(): StartSelection
+    {
+        return StartSelection::from([
+            'program' => $this->optionalString('program')->getOrElse(''),
+            'account' => $this->optionalString('account')->getOrElse(''),
+            'model' => $this->optionalString('model')->getOrElse(''),
+            'effort' => $this->optionalString('effort')->getOrElse(''),
+        ]);
+    }
+}

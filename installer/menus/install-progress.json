@@ -60,5 +60,6 @@
             "isChoosable": false
         }
     ],
-    "refreshAddress": null
+    "refreshAddress": null,
+    "values": []
 }

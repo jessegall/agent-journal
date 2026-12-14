@@ -38,7 +38,15 @@ final class StartMenu extends TerminalMenu
     #[Override]
     protected function refreshAddress(): Option
     {
-        return new Some(self::ADDRESS);
+        $query = http_build_query($this->settings->values);
+
+        return new Some(self::ADDRESS.'?'.$query);
+    }
+
+    #[Override]
+    protected function values(): array
+    {
+        return $this->settings->values;
     }
 
     #[Override]
@@ -46,6 +54,7 @@ final class StartMenu extends TerminalMenu
     {
         return [
             Menu::header($this->settings->journalName, $this->settings->projectName),
+            ...Menu::notices($this->settings->notices),
             Menu::list('settings', $this->settings->choiceItems),
             Menu::button('start', __('terminals.menus.start.start')),
             Menu::keys($this->settings->keys),

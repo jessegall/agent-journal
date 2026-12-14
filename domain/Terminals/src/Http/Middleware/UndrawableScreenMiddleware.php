@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Refuses with 406 a screen that holds a section the journal command did not list among those it draws, so the command
- * asks to be updated instead of drawing half a screen; a command that lists none gets every screen.
+ * asks to be updated instead of drawing half a screen; a command that lists none gets every screen, and an action passes.
  */
 final readonly class UndrawableScreenMiddleware
 {
@@ -85,15 +85,20 @@ final readonly class UndrawableScreenMiddleware
     }
 
     /**
-     * The type of every section of the screen.
+     * The type of every section of the screen; none for an answer that is an action, not a screen.
      *
      * @param  JsonResponse  $response
      * @return list<string>
      */
     private static function usedSectionsOf(JsonResponse $response): array
     {
-        $screen = $response->getData(true);
+        $body = $response->getData(true);
+        $isScreen = array_key_exists('sections', $body);
 
-        return array_column($screen['sections'], 'type');
+        if (! $isScreen) {
+            return [];
+        }
+
+        return array_column($body['sections'], 'type');
     }
 }
