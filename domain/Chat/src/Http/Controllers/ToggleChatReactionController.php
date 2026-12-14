@@ -9,7 +9,6 @@ use App\Engine\Domains\ChronologicalPosition;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Entries\ChatEntryCursor;
 use Domain\Chat\Http\Requests\ToggleChatReactionRequest;
-use Domain\Core\Inboxes\Commands\ToggleMessageReaction\ToggleMessageReactionCommand;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Http\RedirectResponse;
@@ -34,7 +33,7 @@ final readonly class ToggleChatReactionController
         $data = MessageReactionData::from(['reaction' => $request->reaction()]);
 
         $this->commands->dispatch(
-            new ToggleMessageReactionCommand($request->inboxId(), $request->messageId(), $data),
+            $this->inboxes->toggleMessageReactionCommand($request->inboxId(), $request->messageId(), $data),
         );
 
         $message = $this->inboxes->messageOf($request->inboxId(), $request->messageId());

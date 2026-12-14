@@ -16,8 +16,10 @@ use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\ReadInbox\ReadInboxCommand;
+use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
+use Domain\Core\Inboxes\Commands\ToggleMessageReaction\ToggleMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
 use Domain\Core\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
@@ -420,5 +422,75 @@ final readonly class InboxesApi implements DomainApi
     public function createUpload(string $inboxId, CreateUploadData $data): UploadResource
     {
         return $this->commands->dispatch(new CreateUploadCommand($inboxId, $data));
+    }
+
+    /**
+     * The CreateMessageCommand for a caller to yield in its own batch.
+     *
+     * @param  string  $inboxId
+     * @param  CreateMessageData  $data
+     * @param  Option<string>  $repliesToMessageId  the message it answers; none for a message that answers none
+     * @param  list<string>  $uploadIds  the files stored before it, which it carries
+     * @return CreateMessageCommand
+     */
+    public function createMessageCommand(
+        string $inboxId,
+        CreateMessageData $data,
+        Option $repliesToMessageId,
+        array $uploadIds = [],
+    ): CreateMessageCommand {
+        return new CreateMessageCommand($inboxId, $data, $repliesToMessageId, $uploadIds);
+    }
+
+    /**
+     * The CreateInboxCommand for a caller to yield in its own batch.
+     *
+     * @param  CreateInboxData  $data
+     * @param  list<string>  $memberIds  the ids of the actors in the inbox from the start
+     * @return CreateInboxCommand
+     */
+    public function createInboxCommand(CreateInboxData $data, array $memberIds = []): CreateInboxCommand
+    {
+        return new CreateInboxCommand($data, $memberIds);
+    }
+
+    /**
+     * The CreateUploadCommand for a caller to yield in its own batch.
+     *
+     * @param  string  $inboxId
+     * @param  CreateUploadData  $data
+     * @return CreateUploadCommand
+     */
+    public function createUploadCommand(string $inboxId, CreateUploadData $data): CreateUploadCommand
+    {
+        return new CreateUploadCommand($inboxId, $data);
+    }
+
+    /**
+     * The ToggleMessageReactionCommand for a caller to yield in its own batch.
+     *
+     * @param  string  $inboxId
+     * @param  string  $messageId
+     * @param  MessageReactionData  $data
+     * @return ToggleMessageReactionCommand
+     */
+    public function toggleMessageReactionCommand(
+        string $inboxId,
+        string $messageId,
+        MessageReactionData $data,
+    ): ToggleMessageReactionCommand {
+        return new ToggleMessageReactionCommand($inboxId, $messageId, $data);
+    }
+
+    /**
+     * The ReadMessageCommand for a caller to yield in its own batch.
+     *
+     * @param  string  $inboxId
+     * @param  string  $messageId
+     * @return ReadMessageCommand
+     */
+    public function readMessageCommand(string $inboxId, string $messageId): ReadMessageCommand
+    {
+        return new ReadMessageCommand($inboxId, $messageId);
     }
 }

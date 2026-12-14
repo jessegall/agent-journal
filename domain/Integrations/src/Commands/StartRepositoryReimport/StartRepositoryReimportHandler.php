@@ -13,16 +13,19 @@ use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\GithubClient;
-use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
-use Domain\Projects\Commands\CreateStorageOperation\CreateStorageOperationCommand;
 use Domain\Projects\Data\CreateStorageOperationData;
 use Domain\Projects\Enums\StorageOperationType;
+use Domain\Projects\ProjectsApi;
 use Generator;
 
 #[Handles(StartRepositoryReimportCommand::class)]
 final readonly class StartRepositoryReimportHandler extends CommandHandler
 {
-    public function __construct(private GithubClient $github, private SecretStorage $secrets) {}
+    public function __construct(
+        private GithubClient $github,
+        private SecretStorage $secrets,
+        private ProjectsApi $projects,
+    ) {}
 
     /**
      * Makes, in one transaction, a new volume of the failed import's project, the work of filling it and the import of the
@@ -46,7 +49,7 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
             'commit' => $preview->commit,
         ]);
 
-        $fill = yield $this->atomic(self::stepsOf($import->project_id->get()));
+        $fill = yield $this->atomic($this->stepsOf($import->project_id->get()));
 
         $again = RepositoryImport::create($account, $actor, $fill, $values);
 
@@ -61,9 +64,13 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
      * @param  string  $projectId
      * @return Generator<int, BusMessage, mixed, void>
      */
-    private static function stepsOf(string $projectId): Generator
+    private function stepsOf(string $projectId): Generator
     {
-        yield new CreateProjectStorageCommand($projectId);
-        yield new CreateStorageOperationCommand($projectId, CreateStorageOperationData::from(['type' => StorageOperationType::Fill]));
+        yield $this->projects->createProjectStorageCommand($projectId);
+
+        yield $this->projects->createStorageOperationCommand(
+            $projectId,
+            CreateStorageOperationData::from(['type' => StorageOperationType::Fill]),
+        );
     }
 }

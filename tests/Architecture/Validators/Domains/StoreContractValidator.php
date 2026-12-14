@@ -22,9 +22,8 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Tools\Domains\StoreInterfaceWriter;
 
 /**
- * A store of the engine is named Store and implements ResourceStore, and the API of a domain is named Api and implements
- * DomainApi. Each method of either reads records through a query or dispatches a command. Each fault is
- * "line<TAB>fault".
+ * An engine store is a Store implementing ResourceStore, a domain's API an Api implementing DomainApi, and each method
+ * of either reads through a query, dispatches a command or builds one for a caller's batch. Each fault is "line<TAB>fault".
  *
  * @extends CodeValidator<string>
  */
@@ -163,7 +162,8 @@ final readonly class StoreContractValidator extends CodeValidator
     }
 
     /**
-     * Whether the node is a query's read, a model's static read, a list query or a dispatch.
+     * Whether the node is a query's read, a model's static read, a list query, a dispatch, or the domain's own command
+     * built for a caller to yield in its batch.
      */
     private static function isQueryOrDispatch(Node $node): bool
     {
@@ -177,7 +177,9 @@ final readonly class StoreContractValidator extends CodeValidator
             return in_array($node->name->toString(), self::STATIC_READS, true);
         }
 
-        return $node instanceof New_ && $node->class instanceof Name && $node->class->getLast() === 'ListQuery';
+        $isNew = $node instanceof New_ && $node->class instanceof Name;
+
+        return $isNew && ($node->class->getLast() === 'ListQuery' || str_ends_with($node->class->getLast(), 'Command'));
     }
 
     // ----------[ Tests ]----------

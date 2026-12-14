@@ -8,7 +8,9 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\CloseDockItems\CloseDockItemsCommand;
+use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
+use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Chat\Models\DockItem;
 use PhpOption\Option;
@@ -41,5 +43,25 @@ final readonly class ChatApi implements DomainApi
     public function closeDock(RecordReference $record): void
     {
         $this->commands->dispatch(new CloseDockItemsCommand($record->toText()));
+    }
+
+    /**
+     * The CreateChatCommand for a caller to yield in its own batch.
+     *
+     * @param  string  $accountId
+     * @param  CreateChatData  $data
+     * @param  Option<string>  $projectId  the project the agent works in; none for a chat without one
+     * @param  Option<string>  $profileId  the profile the agent works by; none for an agent without one
+     * @param  Option<RecordReference>  $subject  the record the chat is about, which its agent is told; none for any other chat
+     * @return CreateChatCommand
+     */
+    public function createChatCommand(
+        string $accountId,
+        CreateChatData $data,
+        Option $projectId,
+        Option $profileId,
+        Option $subject,
+    ): CreateChatCommand {
+        return new CreateChatCommand($accountId, $data, $projectId, $profileId, $subject);
     }
 }

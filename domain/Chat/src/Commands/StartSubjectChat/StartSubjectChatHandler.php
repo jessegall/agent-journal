@@ -11,7 +11,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
 use Domain\Core\Inboxes\Resources\InboxResource;
-use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
+use Domain\Profiles\ProfilesApi;
 use Generator;
 use PhpOption\None;
 use PhpOption\Some;
@@ -19,6 +19,8 @@ use PhpOption\Some;
 #[Handles(StartSubjectChatCommand::class)]
 final readonly class StartSubjectChatHandler extends CommandHandler
 {
+    public function __construct(private ProfilesApi $profiles) {}
+
     /**
      * Starts the chat and writes its first message, and gives back the inbox.
      *
@@ -27,7 +29,7 @@ final readonly class StartSubjectChatHandler extends CommandHandler
      */
     public function handle(StartSubjectChatCommand $command): Generator
     {
-        return yield $this->atomic(self::stepsOf($command));
+        return yield $this->atomic($this->stepsOf($command));
     }
 
     /**
@@ -36,9 +38,9 @@ final readonly class StartSubjectChatHandler extends CommandHandler
      * @param  StartSubjectChatCommand  $command
      * @return Generator<int, BusMessage, mixed, InboxResource>
      */
-    private static function stepsOf(StartSubjectChatCommand $command): Generator
+    private function stepsOf(StartSubjectChatCommand $command): Generator
     {
-        $profile = yield new CreateHiddenProfileCommand($command->profileKey, $command->profile);
+        $profile = yield $this->profiles->createHiddenProfileCommand($command->profileKey, $command->profile);
 
         $profileId = new Some($profile->id);
         $subject = new Some($command->subject);

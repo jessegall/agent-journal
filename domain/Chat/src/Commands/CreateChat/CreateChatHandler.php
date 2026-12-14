@@ -13,18 +13,25 @@ use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Events\ChatStartedInProject;
-use Domain\Core\Actors\Commands\CreateActor\CreateActorCommand;
-use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
-use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
-use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
+use Domain\Profiles\ProfilesApi;
 use Generator;
 
 #[Handles(CreateChatCommand::class)]
 final readonly class CreateChatHandler extends CommandHandler
 {
+    public function __construct(
+        private AgentsApi $agents,
+        private ProfilesApi $profiles,
+        private InboxesApi $inboxes,
+        private ActorsApi $actors,
+    ) {}
+
     private const string INBOX_TYPE = 'inbox';
 
     /**
@@ -36,7 +43,7 @@ final readonly class CreateChatHandler extends CommandHandler
      */
     public function handle(CreateChatCommand $command, Account $account): Generator
     {
-        return yield $this->atomic(self::stepsOf($command, $account));
+        return yield $this->atomic($this->stepsOf($command, $account));
     }
 
     /**
@@ -47,23 +54,23 @@ final readonly class CreateChatHandler extends CommandHandler
      * @param  Account  $account
      * @return Generator<int, BusMessage, mixed, InboxResource>
      */
-    private static function stepsOf(CreateChatCommand $command, Account $account): Generator
+    private function stepsOf(CreateChatCommand $command, Account $account): Generator
     {
         $actorId = $command->authenticatedActorId;
 
-        $participant = yield new CreateActorCommand();
+        $participant = yield $this->actors->createActorCommand();
 
         $agentData = self::agentDataOf($command->data, $account);
 
-        yield new CreateAgentCommand($participant->id, $command->accountId, $agentData);
+        yield $this->agents->createAgentCommand($participant->id, $command->accountId, $agentData);
 
         foreach ($command->profileId as $profileId) {
-            yield new AddProfileAgentCommand($profileId, $participant->id);
+            yield $this->profiles->addProfileAgentCommand($profileId, $participant->id);
         }
 
         $inboxData = CreateInboxData::from(['label' => $command->data->label]);
 
-        $inbox = yield new CreateInboxCommand($inboxData, [$actorId, $participant->id]);
+        $inbox = yield $this->inboxes->createInboxCommand($inboxData, [$actorId, $participant->id]);
 
         foreach ($command->projectId as $projectId) {
             yield new ChatStartedInProject($inbox->id, $participant->id, $projectId, $command->data->folderMode);

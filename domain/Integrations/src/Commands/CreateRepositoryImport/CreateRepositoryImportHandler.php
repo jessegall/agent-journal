@@ -14,18 +14,20 @@ use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\GithubClient;
-use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
-use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
-use Domain\Projects\Commands\CreateStorageOperation\CreateStorageOperationCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateStorageOperationData;
 use Domain\Projects\Enums\StorageOperationType;
+use Domain\Projects\ProjectsApi;
 use Generator;
 
 #[Handles(CreateRepositoryImportCommand::class)]
 final readonly class CreateRepositoryImportHandler extends CommandHandler
 {
-    public function __construct(private GithubClient $github, private SecretStorage $secrets) {}
+    public function __construct(
+        private GithubClient $github,
+        private SecretStorage $secrets,
+        private ProjectsApi $projects,
+    ) {}
 
     /**
      * Makes, in one transaction, the project with its volume and the import of the commit the preview showed, or of the tip
@@ -38,16 +40,23 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
      * @param  CreateRepositoryImportData  $data
      * @return Generator<int, mixed, mixed, RepositoryImport>
      */
-    public function handle(CreateRepositoryImportCommand $command, IntegrationAccount $account, Actor $actor, CreateRepositoryImportData $data): Generator
-    {
+    public function handle(
+        CreateRepositoryImportCommand $command,
+        IntegrationAccount $account,
+        Actor $actor,
+        CreateRepositoryImportData $data,
+    ): Generator {
         $values = $this->confirmedValuesOf($account, $data);
-        $confirmed = RepositoryImport::query()->confirmedAs($command->accountId, $values->repository, $values->commit)->option();
+
+        $confirmed = RepositoryImport::query()
+            ->confirmedAs($command->accountId, $values->repository, $values->commit)
+            ->option();
 
         foreach ($confirmed as $import) {
             return $import;
         }
 
-        $fill = yield $this->atomic(self::stepsOf($values));
+        $fill = yield $this->atomic($this->stepsOf($values));
 
         $import = RepositoryImport::create($account, $actor, $fill, $values);
 
@@ -59,8 +68,10 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
     /**
      * The repository with the branch and commit the import clones: the commit given, or the tip of the default branch now.
      */
-    private function confirmedValuesOf(IntegrationAccount $account, CreateRepositoryImportData $data): CreateRepositoryImportData
-    {
+    private function confirmedValuesOf(
+        IntegrationAccount $account,
+        CreateRepositoryImportData $data,
+    ): CreateRepositoryImportData {
         $token = $this->secrets->open($account->secretReference(), $account->secretOwner());
         $preview = $this->github->previewOf($token, $data->repository);
         $commit = $data->commit === '' ? $preview->commit : $data->commit;
@@ -78,13 +89,17 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
      * @param  CreateRepositoryImportData  $data
      * @return Generator<int, BusMessage, mixed, void>
      */
-    private static function stepsOf(CreateRepositoryImportData $data): Generator
+    private function stepsOf(CreateRepositoryImportData $data): Generator
     {
         $projectData = CreateProjectData::from(['name' => basename($data->repository), 'folder' => '']);
 
-        $project = yield new CreateProjectCommand($projectData);
+        $project = yield $this->projects->createProjectCommand($projectData);
 
-        yield new CreateProjectStorageCommand($project->id);
-        yield new CreateStorageOperationCommand($project->id, CreateStorageOperationData::from(['type' => StorageOperationType::Fill]));
+        yield $this->projects->createProjectStorageCommand($project->id);
+
+        yield $this->projects->createStorageOperationCommand(
+            $project->id,
+            CreateStorageOperationData::from(['type' => StorageOperationType::Fill]),
+        );
     }
 }

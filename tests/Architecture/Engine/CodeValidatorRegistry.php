@@ -121,6 +121,7 @@ use Tests\Architecture\Validators\Domains\DomainListValidator;
 use Tests\Architecture\Validators\Domains\DomainRequirementValidator;
 use Tests\Architecture\Validators\Domains\EventGroupValidator;
 use Tests\Architecture\Validators\Domains\ForeignCommandValidator;
+use Tests\Architecture\Validators\Domains\ForeignMessageValidator;
 use Tests\Architecture\Validators\Domains\HandlerCommandFirstValidator;
 use Tests\Architecture\Validators\Domains\HandlerReturnsRecordValidator;
 use Tests\Architecture\Validators\Domains\InboxOwnershipScan;
@@ -456,6 +457,7 @@ final class CodeValidatorRegistry
         CoreDomainRequirementValidator::class,
         OptionalCoreDomainValidator::class,
         DomainCycleValidator::class,
+        ForeignMessageValidator::class,
         CommandHandlerPairValidator::class,
         DomainEventListenerValidator::class,
         ToolCommandValidator::class,

@@ -8,13 +8,18 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
+use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
+use Domain\Projects\Commands\CreateStorageOperation\CreateStorageOperationCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
+use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Data\CreateStorageOperationData;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateProjectLinkData;
+use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Resources\ProjectResource;
@@ -125,5 +130,57 @@ final readonly class ProjectsApi implements DomainApi
     public function delete(string $projectId): void
     {
         $this->commands->dispatch(new DeleteProjectCommand($projectId, DeleteProjectData::from([])));
+    }
+
+    /**
+     * The CreateProjectCommand for a caller to yield in its own batch.
+     *
+     * @param  CreateProjectData  $data
+     * @return CreateProjectCommand
+     */
+    public function createProjectCommand(CreateProjectData $data): CreateProjectCommand
+    {
+        return new CreateProjectCommand($data);
+    }
+
+    /**
+     * The CreateProjectStorageCommand for a caller to yield in its own batch.
+     *
+     * @param  string  $projectId
+     * @return CreateProjectStorageCommand
+     */
+    public function createProjectStorageCommand(string $projectId): CreateProjectStorageCommand
+    {
+        return new CreateProjectStorageCommand($projectId);
+    }
+
+    /**
+     * The CreateStorageOperationCommand for a caller to yield in its own batch.
+     *
+     * @param  string  $projectId
+     * @param  CreateStorageOperationData  $data
+     * @return CreateStorageOperationCommand
+     */
+    public function createStorageOperationCommand(
+        string $projectId,
+        CreateStorageOperationData $data,
+    ): CreateStorageOperationCommand {
+        return new CreateStorageOperationCommand($projectId, $data);
+    }
+
+    /**
+     * The UpdateStorageOperationCommand for a caller to yield in its own batch.
+     *
+     * @param  string  $projectId
+     * @param  string  $operationId
+     * @param  UpdateStorageOperationData  $data
+     * @return UpdateStorageOperationCommand
+     */
+    public function updateStorageOperationCommand(
+        string $projectId,
+        string $operationId,
+        UpdateStorageOperationData $data,
+    ): UpdateStorageOperationCommand {
+        return new UpdateStorageOperationCommand($projectId, $operationId, $data);
     }
 }

@@ -13,8 +13,8 @@ use App\Engine\Sessions\SessionRunner;
 use App\Engine\Sessions\SessionSettings;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
-use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\InboxesApi;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -30,6 +30,7 @@ final readonly class InboxTurnRunner
         private UploadMountResolver $uploads,
         private WorkingFolderReader $folders,
         private CommandBus $commands,
+        private InboxesApi $inboxes,
     ) {}
 
     /**
@@ -110,6 +111,6 @@ final readonly class InboxTurnRunner
     {
         $data = CreateMessageData::from(['body' => $text]);
 
-        $this->commands->dispatch(new CreateMessageCommand($inboxId, $data, $repliedMessageId));
+        $this->commands->dispatch($this->inboxes->createMessageCommand($inboxId, $data, $repliedMessageId));
     }
 }

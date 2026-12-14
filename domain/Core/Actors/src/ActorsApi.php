@@ -58,4 +58,26 @@ final readonly class ActorsApi implements DomainApi
     {
         return $this->commands->dispatch(new UpdateActorCommand($actorId, $data));
     }
+
+    /**
+     * The UpdateActorCommand for a caller to yield in its own batch.
+     *
+     * @param  string  $namedActorId
+     * @param  UpdateActorData  $data
+     * @return UpdateActorCommand
+     */
+    public function updateActorCommand(string $namedActorId, UpdateActorData $data): UpdateActorCommand
+    {
+        return new UpdateActorCommand($namedActorId, $data);
+    }
+
+    /**
+     * The CreateActorCommand for a caller to yield in its own batch.
+     *
+     * @return CreateActorCommand
+     */
+    public function createActorCommand(): CreateActorCommand
+    {
+        return new CreateActorCommand();
+    }
 }

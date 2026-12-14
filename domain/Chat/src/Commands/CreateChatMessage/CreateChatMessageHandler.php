@@ -8,16 +8,17 @@ use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
-use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
-use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\CreateUploadData;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Generator;
 
 #[Handles(CreateChatMessageCommand::class)]
 final readonly class CreateChatMessageHandler extends CommandHandler
 {
+    public function __construct(private InboxesApi $inboxes) {}
+
     /**
      * Stores the message's files and writes the message in one transaction, and gives back the message.
      *
@@ -26,7 +27,7 @@ final readonly class CreateChatMessageHandler extends CommandHandler
      */
     public function handle(CreateChatMessageCommand $command): Generator
     {
-        return yield $this->atomic(self::stepsOf($command));
+        return yield $this->atomic($this->stepsOf($command));
     }
 
     /**
@@ -35,14 +36,14 @@ final readonly class CreateChatMessageHandler extends CommandHandler
      * @param  CreateChatMessageCommand  $command
      * @return Generator<int, BusMessage, mixed, void>
      */
-    private static function stepsOf(CreateChatMessageCommand $command): Generator
+    private function stepsOf(CreateChatMessageCommand $command): Generator
     {
         $uploadIds = [];
 
         foreach ($command->data->files as $file) {
             $data = CreateUploadData::from(['file' => $file]);
 
-            $upload = yield new CreateUploadCommand($command->inboxId, $data);
+            $upload = yield $this->inboxes->createUploadCommand($command->inboxId, $data);
 
             $uploadIds[] = $upload->id;
         }
@@ -51,6 +52,6 @@ final readonly class CreateChatMessageHandler extends CommandHandler
 
         $repliesToMessageId = $command->repliesToMessageId;
 
-        yield new CreateMessageCommand($command->inboxId, $data, $repliesToMessageId, $uploadIds);
+        yield $this->inboxes->createMessageCommand($command->inboxId, $data, $repliesToMessageId, $uploadIds);
     }
 }

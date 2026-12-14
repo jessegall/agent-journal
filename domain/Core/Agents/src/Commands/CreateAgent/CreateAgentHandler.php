@@ -9,7 +9,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Drivers\Accounts\Models\Account;
-use Domain\Core\Actors\Commands\UpdateActor\UpdateActorCommand;
+use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Models\Agent;
 use Generator;
@@ -17,6 +17,8 @@ use Generator;
 #[Handles(CreateAgentCommand::class)]
 final readonly class CreateAgentHandler extends CommandHandler
 {
+    public function __construct(private ActorsApi $actors) {}
+
     /**
      * Creates the agent for the actor with the next number, and gives the actor its name.
      *
@@ -29,7 +31,7 @@ final readonly class CreateAgentHandler extends CommandHandler
     {
         $agent = Agent::create($participant, $account, $data);
 
-        yield new UpdateActorCommand($agent->actor_id, $agent->actorData());
+        yield $this->actors->updateActorCommand($agent->actor_id, $agent->actorData());
 
         return $agent;
     }

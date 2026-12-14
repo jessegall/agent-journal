@@ -20,8 +20,10 @@
   with the other moves into the domain that owns the subject, as Projects docks its own cards in the chat through
   `ChatApi` (`DomainCycleValidator`).
 - A domain dispatches only its own commands and raises only its own events, and an engine part only its own. It reaches
-  another domain only through that domain's API, whose methods dispatch that domain's own commands; it learns what happened
-  in another domain only by listening to that domain's events.
+  another domain only through that domain's API, whose methods dispatch that domain's own commands or, for a write inside
+  the caller's own transaction, build one for the caller to yield in its batch (`ActorsApi::createActorCommand(...)`); it
+  never builds another domain's command or event itself (`ForeignMessageValidator`, `php tools/refactor api-commands
+  --apply`). It learns what happened in another domain only by listening to that domain's events.
   3. Whole: it owns its subject end to end in its own folder (models, migrations, commands, events, pages, tools, texts, frontend and tests), and nothing of that subject lives outside it.
 - An expansion pack is always a domain. Core is the machinery only: a subject many domains require, such as the inboxes and their messages, is still a domain, which those domains require in `dependencies()`.
 - A domain may use any class of a domain it requires, and a state may listen to any event of one and answer it with its commands. There is no export list: what a domain may use is decided by its `dependencies()`.

@@ -10,13 +10,15 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
 use Domain\Chat\Commands\RecordChatMarkReply\RecordChatMarkReplyCommand;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
+use Domain\Core\Inboxes\InboxesApi;
 use Generator;
 use PhpOption\None;
 
 #[Handles(CreateQuestionAnswerMessageCommand::class)]
 final readonly class CreateQuestionAnswerMessageHandler extends CommandHandler
 {
+    public function __construct(private InboxesApi $inboxes) {}
+
     /**
      * Writes the answer and records it on the mark in one transaction; a mark that holds an answer is left alone.
      *
@@ -30,7 +32,7 @@ final readonly class CreateQuestionAnswerMessageHandler extends CommandHandler
             return $mark;
         }
 
-        return yield $this->atomic(self::stepsOf($command, $mark));
+        return yield $this->atomic($this->stepsOf($command, $mark));
     }
 
     /**
@@ -40,9 +42,9 @@ final readonly class CreateQuestionAnswerMessageHandler extends CommandHandler
      * @param  ChatMark  $mark
      * @return Generator<int, BusMessage, mixed, void>
      */
-    private static function stepsOf(CreateQuestionAnswerMessageCommand $command, ChatMark $mark): Generator
+    private function stepsOf(CreateQuestionAnswerMessageCommand $command, ChatMark $mark): Generator
     {
-        $message = yield new CreateMessageCommand($mark->inbox_id, $command->data, None::create());
+        $message = yield $this->inboxes->createMessageCommand($mark->inbox_id, $command->data, None::create());
 
         yield new RecordChatMarkReplyCommand($command->markId, $message->id);
     }

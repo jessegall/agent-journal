@@ -14,16 +14,17 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Resources\DriverRunResource;
-use Domain\Core\Actors\Commands\CreateActor\CreateActorCommand;
-use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Actors\ActorsApi;
+use Domain\Core\Agents\AgentsApi;
 use Domain\Projects\Models\Project;
 use Generator;
-use PhpOption\None;
 use PhpOption\Option;
 
 #[Handles(StartTerminalSessionCommand::class)]
 final readonly class StartTerminalSessionHandler extends CommandHandler
 {
+    public function __construct(private AgentsApi $agents, private ActorsApi $actors) {}
+
     private const string PROJECT_SUBJECT_PREFIX = 'project:';
 
     /**
@@ -37,7 +38,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
     {
         $local = Account::query()->localOf($command->authenticatedActorId, $command->provider)->option();
 
-        return yield $this->atomic(self::stepsOf($command, $project, $local));
+        return yield $this->atomic($this->stepsOf($command, $project, $local));
     }
 
     /**
@@ -49,7 +50,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
      * @param  Option<Account>  $local
      * @return Generator<int, BusMessage, mixed, void>
      */
-    private static function stepsOf(StartTerminalSessionCommand $command, Project $project, Option $local): Generator
+    private function stepsOf(StartTerminalSessionCommand $command, Project $project, Option $local): Generator
     {
         if ($local->isEmpty()) {
             $data = CreateLocalAccountData::from(['provider' => $command->provider]);
@@ -59,8 +60,8 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
 
         $accountId = $local->map(self::idOf(...))->getOrElse($command->localAccountId);
 
-        $participant = yield new CreateActorCommand();
-        yield new CreateAgentCommand($participant->id, $accountId, $command->data);
+        $participant = yield $this->actors->createActorCommand();
+        yield $this->agents->createAgentCommand($participant->id, $accountId, $command->data);
 
         $subject = self::PROJECT_SUBJECT_PREFIX.$command->projectId;
         $workingFolder = $project->folderLocation();

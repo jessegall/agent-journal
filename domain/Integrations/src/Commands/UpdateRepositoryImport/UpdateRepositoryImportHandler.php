@@ -12,12 +12,15 @@ use Domain\Integrations\Models\RepositoryImport;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Enums\StorageOperationStatus;
+use Domain\Projects\ProjectsApi;
 use Generator;
 use PhpOption\None;
 
 #[Handles(UpdateRepositoryImportCommand::class)]
 final readonly class UpdateRepositoryImportHandler extends CommandHandler
 {
+    public function __construct(private ProjectsApi $projects) {}
+
     /**
      * The import with its new status; the work that fills its project's volume ends with it, so a good clone's files are
      * ready.
@@ -30,8 +33,10 @@ final readonly class UpdateRepositoryImportHandler extends CommandHandler
     {
         $import->updateWith($data);
 
+        $fillEnd = self::fillEndOf($data);
+
         foreach ($import->fill_operation_id as $operationId) {
-            yield new UpdateStorageOperationCommand($import->project_id->get(), $operationId, self::fillEndOf($data));
+            yield $this->projects->updateStorageOperationCommand($import->project_id->get(), $operationId, $fillEnd);
         }
 
         return $import;

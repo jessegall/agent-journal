@@ -15,7 +15,6 @@ use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
 use Illuminate\Database\Eloquent\Collection;
-use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -113,5 +112,21 @@ final readonly class AgentsApi implements DomainApi
     public function delete(string $agentId): void
     {
         $this->commands->dispatch(new DeleteAgentCommand($agentId));
+    }
+
+    /**
+     * The CreateAgentCommand for a caller to yield in its own batch.
+     *
+     * @param  string  $participantId
+     * @param  string  $accountId
+     * @param  CreateAgentData  $data
+     * @return CreateAgentCommand
+     */
+    public function createAgentCommand(
+        string $participantId,
+        string $accountId,
+        CreateAgentData $data,
+    ): CreateAgentCommand {
+        return new CreateAgentCommand($participantId, $accountId, $data);
     }
 }

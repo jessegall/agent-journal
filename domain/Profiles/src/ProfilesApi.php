@@ -6,6 +6,8 @@ namespace Domain\Profiles;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
+use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
@@ -99,5 +101,29 @@ final readonly class ProfilesApi implements DomainApi
     public function delete(string $profileId): void
     {
         $this->commands->dispatch(new DeleteProfileCommand($profileId));
+    }
+
+    /**
+     * The AddProfileAgentCommand for a caller to yield in its own batch.
+     *
+     * @param  string  $profileId
+     * @param  string  $actorId
+     * @return AddProfileAgentCommand
+     */
+    public function addProfileAgentCommand(string $profileId, string $actorId): AddProfileAgentCommand
+    {
+        return new AddProfileAgentCommand($profileId, $actorId);
+    }
+
+    /**
+     * The CreateHiddenProfileCommand for a caller to yield in its own batch.
+     *
+     * @param  string  $key
+     * @param  CreateProfileData  $data
+     * @return CreateHiddenProfileCommand
+     */
+    public function createHiddenProfileCommand(string $key, CreateProfileData $data): CreateHiddenProfileCommand
+    {
+        return new CreateHiddenProfileCommand($key, $data);
     }
 }
