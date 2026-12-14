@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Runs;
 
+use App\Engine\Scripting\ScriptRegistry;
 use Domain\Scripts\Data\CompiledScriptData;
+use Domain\Scripts\Dtos\ScriptVocabulary;
 use Domain\Scripts\Models\Script;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Contracts\Cache\Repository;
@@ -13,8 +15,9 @@ use PhpOption\Option;
 use PhpOption\Some;
 
 /**
- * The newest version of every saved script, compiled, kept in the memory of one process. It holds only versions, which
- * never change, and loads again only when the shared number of changes to scripts went up.
+ * The newest version of every saved script whose words the journal holds, compiled, kept in the memory of one process.
+ * It holds only versions, which never change, and loads again only when the shared number of changes to scripts went
+ * up.
  */
 #[Singleton]
 final class CompiledScriptCache
@@ -38,7 +41,7 @@ final class CompiledScriptCache
      */
     private array $scripts = [];
 
-    public function __construct(private readonly Repository $cache)
+    public function __construct(private readonly Repository $cache, private readonly ScriptRegistry $registry)
     {
         $this->loadedVersion = None::create();
     }
@@ -72,12 +75,17 @@ final class CompiledScriptCache
         }
 
         $scripts = [];
+        $vocabulary = ScriptVocabulary::of($this->registry);
 
         foreach (Script::query()->newestFirst()->get() as $script) {
             foreach (array_slice($script->newestRevisionIds(), 0, 1) as $revisionId) {
                 $cached = $this->heldOrLoaded($script, $revisionId);
 
-                foreach ($cached as $found) {
+                $runnable = $cached->filter(
+                    static fn (CachedScript $found): bool => $vocabulary->isComplete($found->compiled->uses),
+                );
+
+                foreach ($runnable as $found) {
                     $scripts[$revisionId] = $found;
                 }
             }

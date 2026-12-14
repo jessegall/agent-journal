@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Scripting;
 
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Scripting\Contracts\RegisteredName;
 use App\Engine\Scripting\Contracts\ScriptCommandProvider;
 use App\Engine\Scripting\Contracts\ScriptComparisonProvider;
 use App\Engine\Scripting\Contracts\ScriptCondition;
@@ -161,6 +162,25 @@ final readonly class ScriptRegistry
     }
 
     /**
+     * Every word and full name a script can use: the keywords, the comparisons and questions, and the full names of the
+     * triggers, scopes and commands.
+     *
+     * @return list<string>
+     */
+    public function names(): array
+    {
+        $keywords = array_map(static fn (ScriptKeyword $keyword): string => $keyword::words(), $this->keywords());
+        $conditions = array_map(static fn (ScriptCondition $condition): string => implode(' ', $condition::words()), $this->conditions());
+        $registered = array_map(static fn (RegisteredName $name): string => $name->name(), $this->registeredNames());
+
+        return [
+            ...$keywords,
+            ...$conditions,
+            ...$registered,
+        ];
+    }
+
+    /**
      * The triggers that wait for the source: a type of hook, or the class of an event or a command.
      *
      * @param  string|HookType  $source
@@ -294,5 +314,19 @@ final readonly class ScriptRegistry
         }
 
         return $classes;
+    }
+
+    /**
+     * The triggers, scopes and commands, each a registered name.
+     *
+     * @return list<RegisteredName>
+     */
+    private function registeredNames(): array
+    {
+        return [
+            ...$this->triggers(),
+            ...$this->scopes(),
+            ...$this->commands(),
+        ];
     }
 }

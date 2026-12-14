@@ -83,19 +83,20 @@ abstract class ScriptNode extends JournalData implements PropertyMorphableData
     }
 
     /**
-     * The class of the stored statement whose registered words its values name.
+     * The class of the stored statement whose registered words its values name; a stand-in when no domain that is on
+     * registers them now.
      *
      * @param  array<string, mixed>  $properties
-     * @return class-string<ScriptNode>|null
+     * @return class-string<ScriptNode>
      */
     #[Override]
-    public static function morph(array $properties): string|null
+    public static function morph(array $properties): string
     {
         $registry = Container::getInstance()->make(ScriptRegistry::class);
         $words = (string) $properties[self::MORPHED_BY];
 
         $nodeClass = $registry->keywordOf($words)->map(static fn (ScriptKeyword $keyword): string => $keyword->node());
 
-        return $nodeClass->getOrElse(null);
+        return $nodeClass->getOrElse(MissingStatementNode::class);
     }
 }

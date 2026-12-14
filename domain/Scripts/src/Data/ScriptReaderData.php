@@ -17,6 +17,14 @@ final class ScriptReaderData extends RecordReaderData
      */
     public static function fromScript(Script $script): RecordReaderData
     {
-        return self::titled($script->name)->withMeta(__('scripts.reader_meta'));
+        $reader = self::titled($script->name)->withMeta(__('scripts.reader_meta'));
+
+        if ($script->missing === []) {
+            return $reader;
+        }
+
+        $sentence = __('scripts.reader_missing', ['words' => implode(', ', $script->missing)]);
+
+        return $reader->withSubtitle($sentence);
     }
 }

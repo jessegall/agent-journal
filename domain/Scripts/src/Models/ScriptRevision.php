@@ -10,6 +10,9 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\NumberAllocator;
 use Domain\Scripts\Data\CompiledScriptData;
+use Domain\Scripts\Events\ScriptCompiled;
+use Domain\Scripts\Language\Grammar\ScriptParser;
+use Domain\Scripts\Language\ScriptValidator;
 use Domain\Scripts\Resources\ScriptRevisionResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -73,6 +76,24 @@ final class ScriptRevision extends ChildModel
         $revision->save();
 
         return $revision;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Compiles the revision's text again when it reads with what the journal holds now; else it keeps what it had.
+     */
+    public function compileAgain(): void
+    {
+        $isReadable = ScriptValidator::problemsOf(ScriptParser::parse($this->source)) === [];
+
+        if ($isReadable) {
+            $this->compiled = new Some(CompiledScriptData::ofSource($this->source));
+
+            $this->save();
+
+            $this->raise(new ScriptCompiled($this->script_id));
+        }
     }
 
     // ----------[ Getters ]----------

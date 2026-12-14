@@ -74,10 +74,10 @@ abstract class ConditionNode extends JournalData implements PropertyMorphableDat
      * The class of the stored condition whose word its values name.
      *
      * @param  array<string, mixed>  $properties
-     * @return class-string<ConditionNode>|null
+     * @return class-string<ConditionNode>
      */
     #[Override]
-    public static function morph(array $properties): string|null
+    public static function morph(array $properties): string
     {
         $word = (string) $properties[self::MORPHED_BY];
 
@@ -93,13 +93,13 @@ abstract class ConditionNode extends JournalData implements PropertyMorphableDat
     }
 
     /**
-     * The class of a stored comparison or question of these registered words; none when no domain that is on gives
-     * them.
+     * The class of a stored comparison or question of these registered words; a stand-in when no domain that is on
+     * gives them.
      *
      * @param  string  $words
-     * @return class-string<ConditionNode>|null
+     * @return class-string<ConditionNode>
      */
-    private static function registeredConditionClassOf(string $words): string|null
+    private static function registeredConditionClassOf(string $words): string
     {
         if (self::registry()->conditionOf($words, ScriptComparison::class)->isDefined()) {
             return ComparisonNode::class;
@@ -107,6 +107,6 @@ abstract class ConditionNode extends JournalData implements PropertyMorphableDat
 
         $predicate = self::registry()->conditionOf($words, ScriptPredicate::class);
 
-        return $predicate->map(static fn (): string => PredicateNode::class)->getOrElse(null);
+        return $predicate->map(static fn (): string => PredicateNode::class)->getOrElse(MissingConditionNode::class);
     }
 }

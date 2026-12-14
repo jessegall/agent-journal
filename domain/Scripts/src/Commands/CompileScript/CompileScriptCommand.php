@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Commands\CompileScript;
+
+use App\Engine\Bus\Attributes\Target;
+use Domain\Scripts\Commands\ScriptCommand;
+use Domain\Scripts\Models\Script;
+use PhpOption\Option;
+
+/**
+ * Compiles a script again with the words the journal holds now, and notifies its writer once when it stops running.
+ */
+final readonly class CompileScriptCommand extends ScriptCommand
+{
+    /**
+     * @param  string  $scriptId
+     * @param  Option<string>  $writerType  the key of the type of actor that wrote the script; none for a type no
+     *                                      domain adds
+     */
+    public function __construct(
+        #[Target(Script::class)]
+        public string $scriptId,
+        public Option $writerType,
+    ) {}
+}

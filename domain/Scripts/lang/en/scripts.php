@@ -207,6 +207,10 @@ return [
 
     'reader_meta' => 'Script',
 
+    // ----------[ Reader Missing ]----------
+
+    'reader_missing' => 'Does not run: the journal does not have :words.',
+
     // ----------[ Resource ]----------
 
     'resource.action_notice' => ':name saved.',
@@ -245,4 +249,8 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Scripts',
+
+    // ----------[ Missing ]----------
+
+    'missing.notice' => 'Your script :name no longer runs: the journal does not have :words.',
 ];

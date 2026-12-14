@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Scripting\Contracts\ScriptRecipientProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
@@ -19,12 +20,13 @@ use Domain\Notifications\Mcp\Tools\CreateNotificationTool;
 use Domain\Notifications\Mcp\Tools\DeleteNotificationTool;
 use Domain\Notifications\Mcp\Tools\UpdateNotificationTool;
 use Domain\Notifications\Models\Notification;
+use Domain\Notifications\Scripting\UserRecipient;
 use Override;
 
 /**
  * The Notifications domain: a notice for one actor: what happened, in a title and a line, until they have read it.
  */
-final readonly class NotificationsDomain implements Domain, SharedPropsProvider
+final readonly class NotificationsDomain implements Domain, ScriptRecipientProvider, SharedPropsProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -115,6 +117,14 @@ final readonly class NotificationsDomain implements Domain, SharedPropsProvider
     {
         return [
             NotificationBellPropsData::from([]),
+        ];
+    }
+
+    #[Override]
+    public function scriptRecipients(): array
+    {
+        return [
+            UserRecipient::class,
         ];
     }
 }

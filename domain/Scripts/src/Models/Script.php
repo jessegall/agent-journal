@@ -20,6 +20,8 @@ use Domain\Scripts\Data\ScriptActionsData;
 use Domain\Scripts\Data\ScriptListItemData;
 use Domain\Scripts\Data\ScriptReaderData;
 use Domain\Scripts\Data\UpdateScriptData;
+use Domain\Scripts\Dtos\ScriptVocabulary;
+use Domain\Scripts\Events\ScriptCompiled;
 use Domain\Scripts\Events\ScriptCreated;
 use Domain\Scripts\Events\ScriptDeleted;
 use Domain\Scripts\Events\ScriptUpdated;
@@ -48,6 +50,7 @@ use PhpOption\Some;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Option<string> $working_copy
+ * @property array<array-key, mixed> $missing
  * @property-read Collection<int, ScriptRevision> $newestRevisions
  * @property-read int|null $newest_revisions_count
  * @property-read Collection<int, ScriptTestRun> $newestTestRuns
@@ -74,13 +77,23 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     protected const string WORDS_COLUMN = 'name';
 
     /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'missing' => '[]',
+    ];
+
+    /**
      * {@inheritDoc}
+     *
+     * @column missing list<string>
      */
     #[Override]
     protected function casts(): array
     {
         return [
             'working_copy' => OptionCast::class,
+            'missing' => 'array',
         ];
     }
 
@@ -145,6 +158,30 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         if ($property === 'source') {
             $this->working_copy = new Some($value);
         }
+    }
+
+    /**
+     * Compiles the newest version again when its text reads now, and keeps the words it uses that the journal does not
+     * hold; gives whether the script stopped running because of them.
+     */
+    public function compileAgain(ScriptVocabulary $vocabulary): bool
+    {
+        $wasRunning = $this->missing === [];
+        $revision = $this->firstNewestRevision()->get();
+
+        $revision->compileAgain();
+
+        $missing = $revision->compiled->map(
+            static fn (CompiledScriptData $compiled): array => $vocabulary->missingOf($compiled->uses),
+        );
+
+        $this->missing = $missing->getOrElse($this->missing);
+
+        $this->save();
+
+        $this->raise(new ScriptCompiled($this->id));
+
+        return $wasRunning && $this->missing !== [];
     }
 
     // ----------[ Getters ]----------

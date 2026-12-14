@@ -1,0 +1,127 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Tests\Commands;
+
+use App\Engine\Domains\DomainRegistry;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
+use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\Jobs\CompileScriptsAgain;
+use Domain\Scripts\Models\Script;
+use Domain\Scripts\Runs\CompiledScriptCache;
+use Domain\Scripts\ScriptsApi;
+use Illuminate\Contracts\Config\Repository;
+use Override;
+use PhpOption\Some;
+use Tests\Engine\Fixtures\EchoKeyword;
+use Tests\Engine\Fixtures\EchoWordsDomain;
+
+#[Tests(CompileScriptCommand::class)]
+final class CompileScriptTest extends EngineTestCase
+{
+    private const string TRIGGER = 'Journal.Agents.Hooks.StopRequested';
+
+    public function test_a_script_whose_word_is_gone_keeps_what_it_misses_and_its_writer_is_notified_once(): void
+    {
+        $writer = $this->actor();
+        $scriptId = $this->createEchoScript();
+
+        $this->switchEchoWordsOff();
+
+        $this->dispatch(new CompileScriptCommand($scriptId, new Some('User')));
+        $this->dispatch(new CompileScriptCommand($scriptId, new Some('User')));
+
+        $this->assertSame([EchoKeyword::words()], Script::query()->findOrFail($scriptId)->missing);
+        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseHas('notifications', ['recipient' => $writer->getKey()]);
+    }
+
+    public function test_the_job_leaves_a_script_whose_words_did_not_change(): void
+    {
+        $this->actor();
+
+        $scriptId = $this->createEchoScript();
+
+        $this->switchEchoWordsOff();
+
+        $this->app->call([new CompileScriptsAgain(), 'handle']);
+        $this->app->call([new CompileScriptsAgain(), 'handle']);
+
+        $this->assertSame([EchoKeyword::words()], Script::query()->findOrFail($scriptId)->missing);
+        $this->assertDatabaseCount('notifications', 1);
+    }
+
+    public function test_a_script_runs_again_once_its_word_is_back(): void
+    {
+        $this->actor();
+
+        $scriptId = $this->createEchoScript();
+
+        $this->switchEchoWordsOff();
+
+        $this->app->call([new CompileScriptsAgain(), 'handle']);
+
+        $this->assertSame([], $this->domain(CompiledScriptCache::class)->blocksOf(self::TRIGGER));
+
+        $this->switchEchoWordsOn();
+
+        $this->app->call([new CompileScriptsAgain(), 'handle']);
+
+        $this->assertSame([], Script::query()->findOrFail($scriptId)->missing);
+        $this->assertCount(1, $this->domain(CompiledScriptCache::class)->blocksOf(self::TRIGGER));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function extraDomains(): array
+    {
+        return [
+            EchoWordsDomain::class,
+        ];
+    }
+
+    /**
+     * Saves a script whose agents read an ECHO when they stop, and gives its id.
+     */
+    private function createEchoScript(): string
+    {
+        $data = CreateScriptData::from([
+            'name' => 'Echo',
+            'source' => "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.StopRequested\n  ECHO \"stopped\"\nEND\n",
+        ]);
+
+        return $this->domain(ScriptsApi::class)->create($data)->id;
+    }
+
+    /**
+     * Switches the test domain that gives ECHO off, as a journal whose domain was switched off starts again.
+     */
+    private function switchEchoWordsOff(): void
+    {
+        $config = $this->domain(Repository::class);
+        $domains = array_diff($config->get('journal.domains'), [EchoWordsDomain::class]);
+
+        $config->set('journal.domains', array_values($domains));
+
+        $this->app->forgetInstance(DomainRegistry::class);
+        $this->app->forgetInstance(CompiledScriptCache::class);
+    }
+
+    /**
+     * Switches the test domain that gives ECHO on again.
+     */
+    private function switchEchoWordsOn(): void
+    {
+        $config = $this->domain(Repository::class);
+
+        $config->set('journal.domains', [...$config->get('journal.domains'), EchoWordsDomain::class]);
+
+        $this->app->forgetInstance(DomainRegistry::class);
+        $this->app->forgetInstance(CompiledScriptCache::class);
+    }
+}

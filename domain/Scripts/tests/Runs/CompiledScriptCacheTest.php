@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Runs;
 
+use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Data\CreateScriptData;
@@ -46,7 +47,7 @@ final class CompiledScriptCacheTest extends EngineTestCase
     {
         $this->actor();
 
-        $secondProcess = new CompiledScriptCache($this->domain(Repository::class));
+        $secondProcess = new CompiledScriptCache($this->domain(Repository::class), $this->domain(ScriptRegistry::class));
 
         $this->assertSame([], $secondProcess->blocksOf(self::TRIGGER));
 
@@ -93,10 +94,7 @@ final class CompiledScriptCacheTest extends EngineTestCase
      */
     private function createScript(string $name, string $text): string
     {
-        $data = CreateScriptData::from([
-            'name' => $name,
-            'source' => self::sourceOf($text),
-        ]);
+        $data = CreateScriptData::from(['name' => $name, 'source' => self::sourceOf($text)]);
 
         return $this->domain(ScriptsApi::class)->create($data)->id;
     }
