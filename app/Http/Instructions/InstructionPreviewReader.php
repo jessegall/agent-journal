@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Instructions;
 
+use App\Engine\Actors\ActorNameReader;
 use App\Engine\Actors\ActorProgramReader;
+use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -12,13 +14,13 @@ use App\Engine\Instructions\Dtos\Instruction;
 use App\Engine\Instructions\InstructionComposer;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\InstructionPreviewData;
-use App\Http\Data\InstructionPreviewPieceData;
 use App\Http\Pages\Contracts\InstructionPreviewAddition;
 use App\Http\Pages\Contracts\InstructionPreviewAdditionProvider;
+use App\Http\Requests\InstructionPreviewRequest;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Number;
+use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The preview of exactly what an agent reads, from the same composer its turns read; it changes and saves nothing.
@@ -32,32 +34,76 @@ final readonly class InstructionPreviewReader
         private ActorProgramReader $programs,
         private DomainRegistry $domains,
         private Container $container,
+        private InstructionPreviewRequest $request,
+        private ActorNameReader $names,
+        private ActorResolver $actors,
     ) {}
+
+    /**
+     * What the agent the reload names reads, or the first of them, among the agents to choose from; none without agents.
+     *
+     * @param  list<string>  $actorIds
+     * @return Option<InstructionPreviewData>
+     */
+    public function previewAmong(array $actorIds): Option
+    {
+        $chosenId = $this->chosenAmong($actorIds);
+
+        return $chosenId->map(fn (string $id): InstructionPreviewData => $this->previewOf($id, $actorIds));
+    }
+
+    /**
+     * The agent the reload names when it is one of the agents, or else the first of them.
+     *
+     * @param  list<string>  $actorIds
+     * @return Option<string>
+     */
+    private function chosenAmong(array $actorIds): Option
+    {
+        $namedId = $this->request->agentId()->filter(static fn (string $id): bool => in_array($id, $actorIds, true));
+        $firstId = Option::fromArraysValue($actorIds, 0);
+
+        return $namedId->orElse($firstId);
+    }
 
     /**
      * What the agent reads, shown with its access, among the agents to choose from.
      *
-     * @param  Actor  $agent
-     * @param  string  $agentName
-     * @param  list<CreationOptionData>  $agents
+     * @param  string  $agentId
+     * @param  list<string>  $actorIds
      * @return InstructionPreviewData
      */
-    public function previewOf(Actor $agent, string $agentName, array $agents): InstructionPreviewData
+    private function previewOf(string $agentId, array $actorIds): InstructionPreviewData
     {
+        $agent = $this->actors->actorOf($agentId);
+        $names = $this->names->namesOf($actorIds);
         $pieces = $this->composer->readingOrderFor($agent);
-        $sizes = array_map(static fn (Instruction $piece): int => strlen($piece->text), $pieces);
-        $bytes = array_sum($sizes);
 
-        $preview = InstructionPreviewData::from([
-            'agents' => $agents,
-            'agentId' => new Some($agent->getKey()),
-            'access' => __('core.instructions.preview.access', ['name' => $agentName]),
-            'pieces' => InstructionPreviewPieceData::collect($pieces),
-            'size' => Number::fileSize($bytes),
-            'tooLongNote' => $this->tooLongNoteOf($agent, $pieces, $bytes),
-        ]);
+        $access = __('core.instructions.preview.access', ['name' => $names[$agentId] ?? $agentId]);
+        $agents = self::choicesOf($actorIds, $names);
+        $tooLongNote = $this->tooLongNoteOf($agent, $pieces);
+
+        $preview = InstructionPreviewData::ofPieces($access, $pieces)->withAgent($agentId, $agents, $tooLongNote);
 
         return $this->withAdditionsTo($preview, $agent);
+    }
+
+    /**
+     * Every agent to choose from, by its name.
+     *
+     * @param  list<string>  $actorIds
+     * @param  array<string, string>  $names
+     * @return list<CreationOptionData>
+     */
+    private static function choicesOf(array $actorIds, array $names): array
+    {
+        $choices = [];
+
+        foreach ($actorIds as $actorId) {
+            $choices[] = CreationOptionData::from(['value' => $actorId, 'label' => $names[$actorId] ?? $actorId]);
+        }
+
+        return $choices;
     }
 
     /**
@@ -89,11 +135,11 @@ final readonly class InstructionPreviewReader
      *
      * @param  Actor  $agent
      * @param  list<Instruction>  $pieces
-     * @param  int  $bytes
      * @return Option<string>
      */
-    private function tooLongNoteOf(Actor $agent, array $pieces, int $bytes): Option
+    private function tooLongNoteOf(Actor $agent, array $pieces): Option
     {
+        $bytes = Instruction::bytesOf($pieces);
         $limit = $this->programs->providerOf($agent)->flatMap(self::byteLimitOf(...));
         $overLimit = $limit->filter(static fn (int $maxBytes): bool => $bytes > $maxBytes);
 

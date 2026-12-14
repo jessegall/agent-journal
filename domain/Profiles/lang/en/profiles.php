@@ -182,4 +182,8 @@ return [
     'scripts_panel.name_label' => 'Name',
     'scripts_panel.source_label' => 'Script',
     'scripts_panel.create_label' => 'New script',
+
+    // ----------[ Preview ]----------
+
+    'preview.template' => 'No agent uses this profile yet. Lines about the agent, its project and what it may use are left out.',
 ];

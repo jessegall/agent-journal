@@ -6,9 +6,11 @@ namespace App\Http\Data;
 
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
+use App\Engine\Instructions\Dtos\Instruction;
 use Illuminate\Support\Number;
 use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -20,6 +22,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class InstructionPreviewData extends JournalData
 {
+    /**
+     * The name a page's action opens the preview by.
+     */
+    public const string DIALOG = 'instructions.preview';
+
     private const string DIALOG_COMPONENT = 'components/instructions/InstructionPreviewDialog';
 
     /**
@@ -47,6 +54,14 @@ final class InstructionPreviewData extends JournalData
         public readonly array $forms = [],
         public readonly array $notes = [],
     ) {}
+
+    /**
+     * The action that opens the preview.
+     */
+    public static function openAction(): PageActionData
+    {
+        return PageActionData::dialog(__('core.instructions.preview.open'), self::DIALOG);
+    }
 
     /**
      * The same preview with an action on the piece of the key and the form it opens.
@@ -79,11 +94,45 @@ final class InstructionPreviewData extends JournalData
     }
 
     /**
-     * The dialog that shows the preview with a choice of the agent, under the name a page's action opens it by.
+     * The dialog that shows the preview with a choice of the agent.
      */
-    public static function pageDialog(string $name): PageDialogData
+    public static function pageDialog(): PageDialogData
     {
-        return PageDialogData::ofCoreComponent($name, self::DIALOG_COMPONENT);
+        return PageDialogData::ofCoreComponent(self::DIALOG, self::DIALOG_COMPONENT);
+    }
+
+    /**
+     * The preview of the pieces with how long they are together, and what it says above them.
+     *
+     * @param  string  $access
+     * @param  list<Instruction>  $pieces
+     * @return self
+     */
+    public static function ofPieces(string $access, array $pieces): self
+    {
+        $bytes = Instruction::bytesOf($pieces);
+
+        return self::from([
+            'agents' => [],
+            'agentId' => None::create(),
+            'access' => $access,
+            'pieces' => InstructionPreviewPieceData::collect($pieces),
+            'size' => Number::fileSize($bytes),
+            'tooLongNote' => None::create(),
+        ]);
+    }
+
+    /**
+     * The same preview as what the agent reads, among the agents to choose from.
+     *
+     * @param  string  $agentId
+     * @param  list<CreationOptionData>  $agents
+     * @param  Option<string>  $tooLongNote
+     * @return self
+     */
+    public function withAgent(string $agentId, array $agents, Option $tooLongNote): self
+    {
+        return clone ($this, ['agentId' => new Some($agentId), 'agents' => $agents, 'tooLongNote' => $tooLongNote]);
     }
 
     /**
@@ -91,13 +140,6 @@ final class InstructionPreviewData extends JournalData
      */
     public static function withoutAgent(): self
     {
-        return new self(
-            [],
-            None::create(),
-            __('core.instructions.preview.no_agent'),
-            [],
-            Number::fileSize(0),
-            None::create(),
-        );
+        return self::ofPieces(__('core.instructions.preview.no_agent'), []);
     }
 }

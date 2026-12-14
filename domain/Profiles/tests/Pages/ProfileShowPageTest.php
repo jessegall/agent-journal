@@ -16,7 +16,9 @@ use App\Engine\Testing\EngineTestCase;
 use App\Http\Support\SafeMarkdown;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
+use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Http\Pages\ProfileShowPage;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
@@ -83,6 +85,36 @@ final class ProfileShowPageTest extends EngineTestCase
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.menu.forms.0.fields', fn (Collection $fields): bool => $fields->contains($isSwitches)));
+    }
+
+    public function test_the_preview_shows_what_the_first_agent_would_read_without_the_pieces_left_out(): void
+    {
+        $profile = $this->profile();
+
+        $this->dispatch(new UpdateProfileCommand($profile->id, UpdateProfileData::from(['excludedInstructions' => ['shell']])));
+
+        $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->missing('preview')
+            ->reloadOnly('preview', fn (AssertableInertia $reload) => $reload
+                ->where('preview.agents', [])
+                ->where('preview.access', __('profiles.preview.template'))
+                ->where('preview.pieces', fn (Collection $pieces): bool => $pieces->pluck('key')->contains('access')
+                    && $pieces->pluck('key')->doesntContain('shell')
+                    && $pieces->last()['text'] === 'Write the code the task asks for.'
+                    && $pieces->pluck('text')->doesntContain(static fn (string $text): bool => str_contains($text, '{{ agent.name }}')))));
+    }
+
+    public function test_the_preview_shows_what_an_agent_of_the_profile_reads(): void
+    {
+        $profile = $this->profile();
+        $agent = $this->agentActor()->getKey();
+
+        $this->domain(ProfilesApi::class)->addAgent($profile->id, $agent);
+
+        $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->reloadOnly('preview', fn (AssertableInertia $reload) => $reload
+                ->has('preview.agents', 1)
+                ->where('preview.agentId', $agent)));
     }
 
     public function test_publish_reaches_only_the_agents_of_the_profile_and_is_gone_while_they_are_offline(): void

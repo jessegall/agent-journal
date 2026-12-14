@@ -75,6 +75,20 @@ final class Instruction extends JournalDto
     }
 
     /**
+     * How long the pieces are together.
+     *
+     * @param  list<self>  $pieces
+     * @return int
+     */
+    public static function bytesOf(array $pieces): int
+    {
+        $texts = array_map(static fn (self $piece): string => $piece->text, $pieces);
+        $whole = implode('', $texts);
+
+        return strlen($whole);
+    }
+
+    /**
      * The same piece with another text, such as with its placeholders filled.
      */
     public function withText(string $text): self

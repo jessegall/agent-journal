@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Data;
 
+use App\Http\Data\InstructionPreviewData;
 use App\Http\Data\RecordActionsData;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Http\ProfileForm;
@@ -15,13 +16,13 @@ use Domain\Profiles\Models\Profile;
 final class ProfileActionsData extends RecordActionsData
 {
     /**
-     * Editing the profile, then deleting it.
+     * Editing the profile, reading what its agents read, then deleting it.
      */
     public static function fromProfile(Profile $profile): self
     {
         $edit = ProfileForm::forEdit($profile);
 
-        return self::of([])
+        return self::of([InstructionPreviewData::openAction()])
             ->withPrimaryForm(__('profiles.form.edit_label'), $edit)
             ->withDelete(DeleteProfileCommand::class, $profile->id, __('profiles.actions.delete_question'), __('profiles.actions.deleted'));
     }

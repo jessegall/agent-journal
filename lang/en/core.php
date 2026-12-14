@@ -477,6 +477,7 @@ return [
     'instructions.unknown_placeholder' => 'No placeholder :key exists. Use one of these: :known.',
     'instructions.preview.access' => 'Shown as :name sees it. Anything its profile does not allow is left out.',
     'instructions.preview.no_agent' => 'There is no agent yet. Create one to see what it reads.',
+    'instructions.preview.open' => 'Preview',
     'instructions.preview.too_long' => 'This is longer than the agent reads (:limit). Shorten one of these: :pieces.',
     'instructions.section.brief' => 'The agent\'s brief',
     'instructions.section.domain' => 'Journal feature',

@@ -39,11 +39,6 @@ abstract class InstructionsPageLayout extends ListPageLayout
     public OptionalProp|PublicationReviewData $review;
 
     /**
-     * The name the Preview action opens its dialog by.
-     */
-    private const string PREVIEW_DIALOG = 'instructions.preview';
-
-    /**
      * Exactly what an agent reads, read only when Preview opens or another agent is chosen.
      */
     #[DataResolver(InstructionPreviewResolver::class)]
@@ -76,7 +71,7 @@ abstract class InstructionsPageLayout extends ListPageLayout
     {
         $primary = PageActionData::dialog(__('instructions.actions.label'), InstructionFormFactory::CREATE_DIALOG);
         $upload = PageActionData::dialog(__('instructions.actions.upload'), InstructionFormFactory::UPLOAD_DIALOG);
-        $preview = PageActionData::dialog(__('instructions.actions.preview'), self::PREVIEW_DIALOG);
+        $preview = InstructionPreviewData::openAction();
 
         return PageActionSetData::withOptions($primary, [$upload, $preview]);
     }
@@ -85,7 +80,7 @@ abstract class InstructionsPageLayout extends ListPageLayout
     final protected function dialogs(): array
     {
         return [
-            InstructionPreviewData::pageDialog(self::PREVIEW_DIALOG),
+            InstructionPreviewData::pageDialog(),
             $this->reviewDialog(),
         ];
     }

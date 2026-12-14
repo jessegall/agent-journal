@@ -57,12 +57,14 @@ function readPreview(chosen: string | null): void {
     <Dialog open size="lg" :title="TITLE" @close="emit('close')">
         <div class="space-y-3 px-5 py-4">
             <template v-if="preview">
-                <Select
-                    v-model="agentId"
-                    :options="preview.agents"
-                    :placeholder="AGENT"
-                    @update:model-value="readPreview"
-                />
+                <template v-if="preview.agents.length > 0">
+                    <Select
+                        v-model="agentId"
+                        :options="preview.agents"
+                        :placeholder="AGENT"
+                        @update:model-value="readPreview"
+                    />
+                </template>
                 <InstructionPreview :preview="preview" />
             </template>
             <template v-else>

@@ -89,6 +89,24 @@ final readonly class InstructionComposer
     }
 
     /**
+     * The pieces a new agent would get before any filter, in their order, without the lines that name an agent, its project
+     * or what it may use.
+     *
+     * @param  Actor  $reader
+     * @return list<Instruction>
+     */
+    public function templatePieces(Actor $reader): array
+    {
+        $pieces = [];
+
+        foreach ($this->sortedPiecesFor($reader, self::isSwitchable(...)) as $piece) {
+            $pieces[] = $piece->withText($this->filler->withoutPlaceholders($piece->text));
+        }
+
+        return $pieces;
+    }
+
+    /**
      * What each piece the actor gets that a filter may leave out is called, by its key: the journal's, the domains' and the
      * users', in the order of their names.
      *

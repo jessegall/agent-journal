@@ -44,6 +44,22 @@ final readonly class PlaceholderFiller
     }
 
     /**
+     * The text without the lines that hold a placeholder; code is left alone.
+     */
+    public function withoutPlaceholders(string $text): string
+    {
+        $kept = [];
+
+        foreach (self::linesOf($text) as [$line, $isCode]) {
+            if (self::placeholdersIn($line, $isCode) === []) {
+                $kept[] = $line;
+            }
+        }
+
+        return implode("\n", $kept);
+    }
+
+    /**
      * Refuses a text with a placeholder outside the known keys; code is left alone.
      *
      * @param  string  $text

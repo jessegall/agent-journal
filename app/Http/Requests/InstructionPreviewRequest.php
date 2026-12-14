@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Instructions\Http\Requests;
+namespace App\Http\Requests;
 
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Illuminate\Foundation\Http\FormRequest;

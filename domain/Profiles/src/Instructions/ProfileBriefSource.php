@@ -10,6 +10,9 @@ use App\Engine\Instructions\Dtos\Instruction;
 use App\Engine\Instructions\Enums\InstructionSection;
 use Domain\Profiles\Models\Profile;
 use Override;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The brief of the profile an agent is on, the last of the journal's text; none for an agent on no profile or with an
@@ -23,7 +26,7 @@ final readonly class ProfileBriefSource implements InstructionSource
     #[Override]
     public function instructionsFor(Actor $actor): array
     {
-        $briefs = Profile::query()->ofAgent($actor->getKey())->option()->filter(self::hasBrief(...))->map(self::pieceOf(...));
+        $briefs = Profile::query()->ofAgent($actor->getKey())->option()->flatMap(self::briefOf(...));
 
         foreach ($briefs as $brief) {
             return [
@@ -35,23 +38,26 @@ final readonly class ProfileBriefSource implements InstructionSource
     }
 
     /**
-     * Whether the profile has a brief.
+     * The profile's brief as a piece of instructions; none while it is empty.
+     *
+     * @param  Profile  $profile
+     * @return Option<Instruction>
      */
-    private static function hasBrief(Profile $profile): bool
+    public static function briefOf(Profile $profile): Option
     {
-        return trim($profile->brief) !== '';
-    }
+        $isEmpty = trim($profile->brief) === '';
 
-    /**
-     * The profile's brief as a piece of instructions.
-     */
-    private static function pieceOf(Profile $profile): Instruction
-    {
-        return Instruction::from([
+        if ($isEmpty) {
+            return None::create();
+        }
+
+        $brief = Instruction::from([
             'key' => 'profile',
             'section' => InstructionSection::Brief,
             'text' => $profile->brief,
             'authorId' => $profile->text_actor_id,
         ]);
+
+        return new Some($brief);
     }
 }

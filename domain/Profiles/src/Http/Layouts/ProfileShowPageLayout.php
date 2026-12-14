@@ -6,6 +6,7 @@ namespace Domain\Profiles\Http\Layouts;
 
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
+use App\Http\Data\InstructionPreviewData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PublicationReviewData;
 use App\Http\Data\RecordReaderData;
@@ -14,6 +15,7 @@ use App\Http\Pages\Concerns\HasPublicationReview;
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Profiles\Http\Requests\ProfileRequest;
+use Domain\Profiles\Http\Resolvers\ProfilePreviewResolver;
 use Domain\Profiles\Http\Resolvers\ProfileReviewResolver;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
@@ -52,6 +54,12 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
     public OptionalProp|PublicationReviewData $review;
 
     /**
+     * What an agent of the profile reads, read only when Preview opens or another agent is chosen.
+     */
+    #[DataResolver(ProfilePreviewResolver::class)]
+    public OptionalProp|InstructionPreviewData $preview;
+
+    /**
      * The panel beside the profile, with the child screens of a profile as its tabs.
      */
     #[Computed]
@@ -88,6 +96,7 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
     final protected function dialogs(): array
     {
         return [
+            InstructionPreviewData::pageDialog(),
             $this->reviewDialog(),
         ];
     }

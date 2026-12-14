@@ -1,4 +1,4 @@
-import { ToolType, PageActionData, CreationFormData, Icon, RecordReaderData, PublicationReviewData, PagePanelData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ListPageItemData } from '../core';
+import { ToolType, PageActionData, CreationFormData, Icon, RecordReaderData, PublicationReviewData, InstructionPreviewData, PagePanelData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ListPageItemData } from '../core';
 export type AgentProfileResource = {
 readonly id: string,
 readonly profileId: string,
@@ -43,6 +43,7 @@ readonly actions: PageActionData[],
 export type ProfilePanelPageLayout = {
 reader?: RecordReaderData,
 review?: PublicationReviewData,
+preview?: InstructionPreviewData,
 panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -86,6 +87,7 @@ export type ProfileScriptsPage = {
 scripts?: ProfileScriptsPanelData,
 reader?: RecordReaderData,
 review?: PublicationReviewData,
+preview?: InstructionPreviewData,
 panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -110,6 +112,7 @@ readonly createLabel: string,
 export type ProfileShowPage = {
 reader?: RecordReaderData,
 review?: PublicationReviewData,
+preview?: InstructionPreviewData,
 panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -123,6 +126,7 @@ selectedKey: string | null,
 export type ProfileShowPageLayout = {
 reader?: RecordReaderData,
 review?: PublicationReviewData,
+preview?: InstructionPreviewData,
 panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
