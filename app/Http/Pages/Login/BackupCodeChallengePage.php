@@ -6,6 +6,7 @@ namespace App\Http\Pages\Login;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Screens\Attributes\Route;
 use Override;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -16,6 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The sign-in step of a user with two-step sign-in on who has no phone at hand: one of the saved backup codes.
  */
 #[TypeScript]
+#[Route('/login/backup-code', 'login.backup-code', ['guest'])]
 final class BackupCodeChallengePage extends SetupStepPageLayout
 {
     #[Computed]

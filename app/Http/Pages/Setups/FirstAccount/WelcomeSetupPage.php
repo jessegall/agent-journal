@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups\FirstAccount;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Middleware\RedirectWhenSetUp;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Screens\Attributes\Route;
 use Override;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -16,6 +18,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The greeting of a journal without an account, which starts the first account's setup.
  */
 #[TypeScript]
+#[Route('/setup', 'setup', ['guest', RedirectWhenSetUp::class])]
 final class WelcomeSetupPage extends SetupStepPageLayout
 {
     /**

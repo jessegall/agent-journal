@@ -10,11 +10,14 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
+use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Commands\DeleteRule\DeleteRuleCommand;
 use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
+use Domain\Rules\Http\Pages\RuleShowPage;
+use Domain\Rules\Http\Pages\RulesIndexPage;
 use Domain\Rules\Mcp\Tools\CreateRuleTool;
 use Domain\Rules\Mcp\Tools\DeleteRuleTool;
 use Domain\Rules\Mcp\Tools\UpdateRuleTool;
@@ -25,7 +28,7 @@ use Override;
 /**
  * The Rules domain: a standing instruction for the whole project.
  */
-final readonly class RulesDomain implements Domain
+final readonly class RulesDomain implements Domain, ScreenProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -79,8 +82,15 @@ final readonly class RulesDomain implements Domain
     #[Override]
     public function routes(): array
     {
+        return [];
+    }
+
+    #[Override]
+    public function screens(): array
+    {
         return [
-            dirname(__DIR__).'/routes/web.php',
+            RulesIndexPage::class,
+            RuleShowPage::class,
         ];
     }
 

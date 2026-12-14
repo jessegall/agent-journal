@@ -6,6 +6,7 @@ namespace Domain\Integrations\Http\Pages\Setups;
 
 use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\GithubRepositoryData;
 use Domain\Integrations\Http\Resolvers\GithubRepositoriesResolver;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
@@ -23,6 +24,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * name, each showing what it would clone.
  */
 #[TypeScript]
+#[Route('/setup/github/repositories', 'setup.connect.github.repositories')]
 final class GithubRepositoriesSetupPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(SetupGithubAccountResolver::class)]

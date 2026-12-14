@@ -10,9 +10,12 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
+use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
 use Domain\Reminders\Commands\DeleteReminder\DeleteReminderCommand;
 use Domain\Reminders\Commands\UpdateReminder\UpdateReminderCommand;
+use Domain\Reminders\Http\Pages\ReminderShowPage;
+use Domain\Reminders\Http\Pages\RemindersIndexPage;
 use Domain\Reminders\Mcp\Tools\CreateReminderTool;
 use Domain\Reminders\Mcp\Tools\DeleteReminderTool;
 use Domain\Reminders\Mcp\Tools\UpdateReminderTool;
@@ -22,7 +25,7 @@ use Override;
 /**
  * The Reminders domain: something to do at a time: a title and when it is due.
  */
-final readonly class RemindersDomain implements Domain
+final readonly class RemindersDomain implements Domain, ScreenProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -71,8 +74,15 @@ final readonly class RemindersDomain implements Domain
     #[Override]
     public function routes(): array
     {
+        return [];
+    }
+
+    #[Override]
+    public function screens(): array
+    {
         return [
-            dirname(__DIR__).'/routes/web.php',
+            RemindersIndexPage::class,
+            ReminderShowPage::class,
         ];
     }
 

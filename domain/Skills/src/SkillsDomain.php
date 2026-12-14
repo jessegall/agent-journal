@@ -15,6 +15,7 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
+use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
@@ -24,6 +25,8 @@ use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
 use Domain\Skills\Events\SkillCreated;
 use Domain\Skills\Events\SkillDeleted;
 use Domain\Skills\Events\SkillUpdated;
+use Domain\Skills\Http\Pages\SkillShowPage;
+use Domain\Skills\Http\Pages\SkillsIndexPage;
 use Domain\Skills\Instructions\SkillsInstructionSource;
 use Domain\Skills\Mcp\Tools\CreateSkillTool;
 use Domain\Skills\Mcp\Tools\DeleteSkillTool;
@@ -37,7 +40,7 @@ use Override;
 /**
  * The Skills domain: instructions an agent reads before a kind of work: a name, when to read it, and its Markdown body.
  */
-final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, InstructionSourceProvider, PublishedChangeProvider
+final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, InstructionSourceProvider, PublishedChangeProvider, ScreenProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -93,8 +96,15 @@ final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, In
     #[Override]
     public function routes(): array
     {
+        return [];
+    }
+
+    #[Override]
+    public function screens(): array
+    {
         return [
-            dirname(__DIR__).'/routes/web.php',
+            SkillsIndexPage::class,
+            SkillShowPage::class,
         ];
     }
 

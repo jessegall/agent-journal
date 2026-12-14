@@ -16,8 +16,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ScriptFlowPage extends ScriptPanelPageLayout
 {
-    public const string ROUTE = '/scripts/{script}/flow';
-
     #[Override]
     public static function key(): string
     {

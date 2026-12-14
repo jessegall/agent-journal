@@ -6,6 +6,7 @@ namespace Domain\Integrations\Http\Pages\Setups;
 
 use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Events\IntegrationAccountEvent;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
 use Inertia\LiveProp;
@@ -22,6 +23,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * then moving on by itself.
  */
 #[TypeScript]
+#[Route('/setup/github/command', 'setup.connect.github.command')]
 final class GithubCommandSetupPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(SetupGithubAccountResolver::class)]

@@ -8,6 +8,8 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
+use App\Http\Screens\Attributes\Route;
+use App\Http\Screens\Contracts\SharedTab;
 use Domain\Chat\Data\ScriptChatStartData;
 use Domain\Chat\Http\Resolvers\ScriptChatStartDataResolver;
 use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
@@ -21,7 +23,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[RequiresOptionalDomain(ScriptsDomain::class)]
-final class ScriptChatStartPage extends ScriptPanelPageLayout
+#[Route('/scripts/{script}/chat/start', 'scripts.chat.start')]
+final class ScriptChatStartPage extends ScriptPanelPageLayout implements SharedTab
 {
     public const string ROUTE = '/scripts/{script}/chat/start';
 

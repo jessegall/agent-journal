@@ -12,6 +12,7 @@ use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Pages\Contracts\RecordCardProvider;
+use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
@@ -19,6 +20,8 @@ use Domain\Plans\Commands\DeletePhase\DeletePhaseCommand;
 use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
 use Domain\Plans\Commands\RemovePlanTask\RemovePlanTaskCommand;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
+use Domain\Plans\Http\Pages\PlanShowPage;
+use Domain\Plans\Http\Pages\PlansIndexPage;
 use Domain\Plans\Http\PlanCard;
 use Domain\Plans\Listeners\RemoveTaskFromPlan;
 use Domain\Plans\Mcp\Tools\AddPhaseTaskTool;
@@ -37,7 +40,7 @@ use Override;
 /**
  * The Plans domain: goals with phases holding tasks in order.
  */
-final readonly class PlansDomain implements Domain, RecordCardProvider, ScriptTriggerProvider
+final readonly class PlansDomain implements Domain, RecordCardProvider, ScreenProvider, ScriptTriggerProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -102,8 +105,15 @@ final readonly class PlansDomain implements Domain, RecordCardProvider, ScriptTr
     #[Override]
     public function routes(): array
     {
+        return [];
+    }
+
+    #[Override]
+    public function screens(): array
+    {
         return [
-            dirname(__DIR__).'/routes/web.php',
+            PlansIndexPage::class,
+            PlanShowPage::class,
         ];
     }
 

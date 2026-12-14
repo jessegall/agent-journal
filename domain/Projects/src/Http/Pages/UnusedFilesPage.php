@@ -11,6 +11,7 @@ use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
+use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
 use Domain\Projects\Http\Filters\UnusedFilesFilter;
 use Domain\Projects\Models\ProjectLeftover;
@@ -27,6 +28,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * @extends ListPageLayout<UnusedVolume>
  */
 #[TypeScript]
+#[Route('/projects/unused-files', 'projects.unused-files')]
 final class UnusedFilesPage extends ListPageLayout
 {
     /**

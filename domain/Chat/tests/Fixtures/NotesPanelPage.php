@@ -20,8 +20,6 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
  */
 final class NotesPanelPage extends ChatPanelPageLayout
 {
-    public const string ROUTE = '/chats/{inbox}/notes';
-
     /**
      * What the panel lists.
      *

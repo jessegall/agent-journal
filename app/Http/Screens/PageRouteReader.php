@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Screens;
+
+use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Http\Screens\Attributes\ParentPage;
+use App\Http\Screens\Attributes\Route;
+use App\Http\Screens\Contracts\ChildScreen;
+use App\Http\Screens\Exceptions\ScreenRefused;
+
+/**
+ * Reads the route a page opens at: the one it declares, or for a child screen its parent page's address with its key.
+ */
+final readonly class PageRouteReader
+{
+    public function __construct(private ReflectorFactory $reflectors) {}
+
+    /**
+     * The page's route.
+     *
+     * @param  class-string  $page
+     * @return Route
+     *
+     * @throws ScreenRefused when the page neither declares a route nor stands beside a page that does
+     */
+    public function routeOf(string $page): Route
+    {
+        return $this->reflectors->make($page)
+            ->findAttribute(Route::class)
+            ->getOrCall(fn (): Route => $this->childRouteOf($page));
+    }
+
+    /**
+     * The route of a child screen, behind the address of the page it opens beside.
+     *
+     * @param  class-string  $page
+     * @return Route
+     */
+    private function childRouteOf(string $page): Route
+    {
+        $reflector = $this->reflectors->make($page);
+
+        if (! $reflector->implements(ChildScreen::class)) {
+            throw ScreenRefused::withoutRoute($page);
+        }
+
+        foreach ($reflector->classAndParents() as $layout) {
+            foreach ($layout->findAttribute(ParentPage::class) as $parent) {
+                $route = $this->routeOf($parent->page);
+
+                return new Route("{$route->path}/{$page::key()}", $page::route(), $route->middleware);
+            }
+        }
+
+        throw ScreenRefused::withoutRoute($page);
+    }
+}

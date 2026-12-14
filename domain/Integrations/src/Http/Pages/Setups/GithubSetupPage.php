@@ -6,7 +6,9 @@ namespace Domain\Integrations\Http\Pages\Setups;
 
 use App\Enums\Icon;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Middleware\RecordSetupStep;
 use App\Http\Pages\Setups\Data\SetupOptionData;
+use App\Http\Screens\Attributes\Route;
 use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
@@ -17,6 +19,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * a personal access token.
  */
 #[TypeScript]
+#[Route('/setup/github', 'setup.connect.github', [RecordSetupStep::class])]
 final class GithubSetupPage extends SetupStepPageLayout
 {
     /**

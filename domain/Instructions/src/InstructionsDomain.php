@@ -12,6 +12,7 @@ use App\Engine\Instructions\Contracts\InstructionSourceProvider;
 use App\Engine\Publishing\Contracts\PublishedChangeProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
+use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
@@ -20,6 +21,8 @@ use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionComm
 use Domain\Instructions\Events\UserInstructionCreated;
 use Domain\Instructions\Events\UserInstructionDeleted;
 use Domain\Instructions\Events\UserInstructionUpdated;
+use Domain\Instructions\Http\Pages\InstructionShowPage;
+use Domain\Instructions\Http\Pages\InstructionsIndexPage;
 use Domain\Instructions\Instructions\UserInstructionSource;
 use Domain\Instructions\Mcp\Tools\CreateUserInstructionTool;
 use Domain\Instructions\Mcp\Tools\DeleteUserInstructionTool;
@@ -30,7 +33,7 @@ use Override;
 /**
  * Registers the Instructions domain: the pieces of instructions a user writes for every agent.
  */
-final readonly class InstructionsDomain implements Domain, InstructionSourceProvider, PublishedChangeProvider
+final readonly class InstructionsDomain implements Domain, InstructionSourceProvider, PublishedChangeProvider, ScreenProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -86,6 +89,15 @@ final readonly class InstructionsDomain implements Domain, InstructionSourceProv
     {
         return [
             dirname(__DIR__).'/routes/web.php',
+        ];
+    }
+
+    #[Override]
+    public function screens(): array
+    {
+        return [
+            InstructionsIndexPage::class,
+            InstructionShowPage::class,
         ];
     }
 

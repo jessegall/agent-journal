@@ -21,8 +21,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class UserStorePage extends SettingsPanelPageLayout
 {
-    public const string ROUTE = '/settings/store';
-
     /**
      * @var LiveProp|ScriptStorePanelData
      */

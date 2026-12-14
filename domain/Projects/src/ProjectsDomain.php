@@ -27,6 +27,7 @@ use App\Http\Pages\Contracts\ProjectChoiceSourceProvider;
 use App\Http\Pages\Contracts\ReaderAdditionProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
+use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Agents\AgentsDomain;
@@ -72,6 +73,15 @@ use Domain\Projects\Events\ProjectCheckoutCreated;
 use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Events\ProjectDeleted;
 use Domain\Projects\Http\Menus\ProjectCheckoutMenuAddition;
+use Domain\Projects\Http\Pages\DeletedProjectsPage;
+use Domain\Projects\Http\Pages\ProjectShowPage;
+use Domain\Projects\Http\Pages\ProjectsIndexPage;
+use Domain\Projects\Http\Pages\Setups\ConnectProjectSetupPage;
+use Domain\Projects\Http\Pages\Setups\FolderSetupPage;
+use Domain\Projects\Http\Pages\Setups\LocalProjectSetupPage;
+use Domain\Projects\Http\Pages\Setups\ProjectsConnectedSetupPage;
+use Domain\Projects\Http\Pages\Setups\ReadySetupPage;
+use Domain\Projects\Http\Pages\UnusedFilesPage;
 use Domain\Projects\Http\ProjectAgentsReaderAddition;
 use Domain\Projects\Http\ProjectCard;
 use Domain\Projects\Http\ProjectCheckoutCard;
@@ -105,7 +115,7 @@ use Override;
 /**
  * The Projects domain: a codebase the journal works in: its name and the folder it lives in on the host.
  */
-final readonly class ProjectsDomain implements Domain, InstructionPlaceholderProvider, InstructionPreviewAdditionProvider, InstructionSourceProvider, MenuAdditionProvider, ProjectChoiceSourceProvider, ReaderAdditionProvider, RecordCardProvider, RunningWorkSourceProvider, ScheduledJobProvider, SetupOptionProvider, WorkingFolderSourceProvider
+final readonly class ProjectsDomain implements Domain, InstructionPlaceholderProvider, InstructionPreviewAdditionProvider, InstructionSourceProvider, MenuAdditionProvider, ProjectChoiceSourceProvider, ReaderAdditionProvider, RecordCardProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider, WorkingFolderSourceProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -223,6 +233,22 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
     {
         return [
             dirname(__DIR__).'/routes/web.php',
+        ];
+    }
+
+    #[Override]
+    public function screens(): array
+    {
+        return [
+            ConnectProjectSetupPage::class,
+            FolderSetupPage::class,
+            LocalProjectSetupPage::class,
+            ProjectsConnectedSetupPage::class,
+            ReadySetupPage::class,
+            ProjectsIndexPage::class,
+            UnusedFilesPage::class,
+            DeletedProjectsPage::class,
+            ProjectShowPage::class,
         ];
     }
 

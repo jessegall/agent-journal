@@ -6,6 +6,7 @@ namespace Domain\Integrations\Http\Pages\Setups;
 
 use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Events\RepositoryImportEvent;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
@@ -20,6 +21,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The setup's step that waits while the chosen repository is copied, and moves on once it is a project.
  */
 #[TypeScript]
+#[Route('/setup/github/connecting', 'setup.connect.github.connecting')]
 final class GithubConnectingSetupPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(SetupGithubAccountResolver::class)]

@@ -1,167 +1,34 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../wayfinder'
-import nameC96a91 from './name'
-import email85aaee from './email'
-import security176da1 from './security'
-import scan195c99 from './scan'
-import accountsDb024e from './accounts'
+import connect9bcf81 from './connect'
 /**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/accounts'
+* @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
+* @route '/setup'
 */
-export const accounts = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: accounts.url(options),
-    method: 'get',
+export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: store.url(options),
+    method: 'post',
 })
 
-accounts.definition = {
-    methods: ["get","head"],
-    url: '/setup/accounts',
-} satisfies RouteDefinition<["get","head"]>
+store.definition = {
+    methods: ["post"],
+    url: '/setup',
+} satisfies RouteDefinition<["post"]>
 
 /**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/accounts'
+* @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
+* @route '/setup'
 */
-accounts.url = (options?: RouteQueryOptions) => {
-    return accounts.definition.url + queryParams(options)
+store.url = (options?: RouteQueryOptions) => {
+    return store.definition.url + queryParams(options)
 }
 
 /**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/accounts'
+* @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
+* @route '/setup'
 */
-accounts.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: accounts.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/accounts'
-*/
-accounts.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: accounts.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/connect'
-*/
-export const connect = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: connect.url(options),
-    method: 'get',
-})
-
-connect.definition = {
-    methods: ["get","head"],
-    url: '/setup/connect',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/connect'
-*/
-connect.url = (options?: RouteQueryOptions) => {
-    return connect.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/connect'
-*/
-connect.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: connect.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/connect'
-*/
-connect.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: connect.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/connected'
-*/
-export const connected = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: connected.url(options),
-    method: 'get',
-})
-
-connected.definition = {
-    methods: ["get","head"],
-    url: '/setup/connected',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/connected'
-*/
-connected.url = (options?: RouteQueryOptions) => {
-    return connected.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/connected'
-*/
-connected.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: connected.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/connected'
-*/
-connected.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: connected.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/ready'
-*/
-export const ready = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: ready.url(options),
-    method: 'get',
-})
-
-ready.definition = {
-    methods: ["get","head"],
-    url: '/setup/ready',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/ready'
-*/
-ready.url = (options?: RouteQueryOptions) => {
-    return ready.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/ready'
-*/
-ready.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: ready.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/setup/ready'
-*/
-ready.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: ready.url(options),
-    method: 'head',
+store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: store.url(options),
+    method: 'post',
 })
 
 /**
@@ -282,37 +149,6 @@ password.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 password.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: password.url(options),
     method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
-* @route '/setup'
-*/
-export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: store.url(options),
-    method: 'post',
-})
-
-store.definition = {
-    methods: ["post"],
-    url: '/setup',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
-* @route '/setup'
-*/
-store.url = (options?: RouteQueryOptions) => {
-    return store.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\Setup\CreateFirstUserController::__invoke
-* @route '/setup'
-*/
-store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: store.url(options),
-    method: 'post',
 })
 
 /**
@@ -475,16 +311,178 @@ done.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/accounts'
+*/
+export const accounts = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: accounts.url(options),
+    method: 'get',
+})
+
+accounts.definition = {
+    methods: ["get","head"],
+    url: '/setup/accounts',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/accounts'
+*/
+accounts.url = (options?: RouteQueryOptions) => {
+    return accounts.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/accounts'
+*/
+accounts.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: accounts.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/accounts'
+*/
+accounts.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: accounts.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/connect'
+*/
+export const connect = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: connect.url(options),
+    method: 'get',
+})
+
+connect.definition = {
+    methods: ["get","head"],
+    url: '/setup/connect',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/connect'
+*/
+connect.url = (options?: RouteQueryOptions) => {
+    return connect.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/connect'
+*/
+connect.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: connect.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/connect'
+*/
+connect.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: connect.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/connected'
+*/
+export const connected = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: connected.url(options),
+    method: 'get',
+})
+
+connected.definition = {
+    methods: ["get","head"],
+    url: '/setup/connected',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/connected'
+*/
+connected.url = (options?: RouteQueryOptions) => {
+    return connected.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/connected'
+*/
+connected.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: connected.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/connected'
+*/
+connected.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: connected.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/ready'
+*/
+export const ready = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: ready.url(options),
+    method: 'get',
+})
+
+ready.definition = {
+    methods: ["get","head"],
+    url: '/setup/ready',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/ready'
+*/
+ready.url = (options?: RouteQueryOptions) => {
+    return ready.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/ready'
+*/
+ready.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: ready.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/setup/ready'
+*/
+ready.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: ready.url(options),
+    method: 'head',
+})
+
 const setup = {
-    name: Object.assign(name, nameC96a91),
-    email: Object.assign(email, email85aaee),
+    name: Object.assign(name, name),
+    email: Object.assign(email, email),
     password: Object.assign(password, password),
-    store: Object.assign(store, store),
-    security: Object.assign(security, security176da1),
-    scan: Object.assign(scan, scan195c99),
+    security: Object.assign(security, security),
+    scan: Object.assign(scan, scan),
     codes: Object.assign(codes, codes),
     done: Object.assign(done, done),
-    accounts: Object.assign(accounts, accountsDb024e),
+    accounts: Object.assign(accounts, accounts),
+    connect: Object.assign(connect, connect9bcf81),
+    connected: Object.assign(connected, connected),
+    ready: Object.assign(ready, ready),
 }
 
 export default setup

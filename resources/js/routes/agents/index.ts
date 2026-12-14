@@ -1,5 +1,4 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
-import storeE72b01 from './store'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/agents'
@@ -157,9 +156,9 @@ store.head = (args: { agent: string | number } | [agent: string | number ] | str
 })
 
 const agents = {
+    store: Object.assign(store, store),
     index: Object.assign(index, index),
     show: Object.assign(show, show),
-    store: Object.assign(store, storeE72b01),
 }
 
 export default agents

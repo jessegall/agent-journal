@@ -13,12 +13,16 @@ use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Pages\Contracts\RecordCardProvider;
+use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Http\Pages\ActorTasksPage;
+use Domain\Tasks\Http\Pages\TaskShowPage;
+use Domain\Tasks\Http\Pages\TasksIndexPage;
 use Domain\Tasks\Http\TaskCard;
 use Domain\Tasks\Mcp\Tools\CreateTaskLogTool;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;
@@ -33,7 +37,7 @@ use Override;
 /**
  * The Tasks domain: units of work and their logs.
  */
-final readonly class TasksDomain implements Domain, RecordCardProvider, ScriptEnumProvider, ScriptTriggerProvider
+final readonly class TasksDomain implements Domain, RecordCardProvider, ScreenProvider, ScriptEnumProvider, ScriptTriggerProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -89,8 +93,16 @@ final readonly class TasksDomain implements Domain, RecordCardProvider, ScriptEn
     #[Override]
     public function routes(): array
     {
+        return [];
+    }
+
+    #[Override]
+    public function screens(): array
+    {
         return [
-            dirname(__DIR__).'/routes/web.php',
+            TasksIndexPage::class,
+            TaskShowPage::class,
+            ActorTasksPage::class,
         ];
     }
 

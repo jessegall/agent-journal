@@ -27,7 +27,7 @@ use App\Http\AppContext\Contracts\SharedPropsProvider;
 use App\Http\Menus\Contracts\ContextMenuProvider;
 use App\Http\Menus\Contracts\MenuAdditionProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
-use App\Http\Screens\Contracts\ChildScreenProvider;
+use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
 use Domain\Chat\Commands\CloseDockItems\CloseDockItemsCommand;
 use Domain\Chat\Commands\CloseUnpinnedDockItems\CloseUnpinnedDockItemsCommand;
@@ -54,9 +54,15 @@ use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Chat\Http\Menus\TerminalCommandMenu;
 use Domain\Chat\Http\Pages\ChatActivityPage;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
+use Domain\Chat\Http\Pages\ChatNewPage;
+use Domain\Chat\Http\Pages\ChatShowPage;
+use Domain\Chat\Http\Pages\ChatsIndexPage;
 use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
+use Domain\Chat\Http\Pages\FileShowPage;
+use Domain\Chat\Http\Pages\FilesIndexPage;
 use Domain\Chat\Http\Pages\ScriptChatPage;
+use Domain\Chat\Http\Pages\ScriptChatStartPage;
 use Domain\Chat\Instructions\ChatInstructionSource;
 use Domain\Chat\Listeners\ClearAgentActivity;
 use Domain\Chat\Listeners\CloseAnsweredQuestion;
@@ -107,7 +113,7 @@ use Override;
 /**
  * The Chat domain: an inbox drawn as a chat, with the marks of what its actors are doing.
  */
-final readonly class ChatDomain implements ChildScreenProvider, ContextMenuProvider, Domain, InstructionSourceProvider, MenuAdditionProvider, RecordCardProvider, ScriptPageProvider, ScriptTriggerProvider, SharedPropsProvider
+final readonly class ChatDomain implements ContextMenuProvider, Domain, InstructionSourceProvider, MenuAdditionProvider, RecordCardProvider, ScreenProvider, ScriptPageProvider, ScriptTriggerProvider, SharedPropsProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -316,13 +322,19 @@ final readonly class ChatDomain implements ChildScreenProvider, ContextMenuProvi
     }
 
     #[Override]
-    public function childScreens(): array
+    public function screens(): array
     {
         return [
+            ChatsIndexPage::class,
+            FilesIndexPage::class,
+            FileShowPage::class,
+            ChatNewPage::class,
+            ChatShowPage::class,
             ChatActivityPage::class,
             ChatSubagentsPage::class,
             ChatTerminalPage::class,
             ChatFileEditsPage::class,
+            ScriptChatStartPage::class,
             ScriptChatPage::class,
         ];
     }

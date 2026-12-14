@@ -12,11 +12,14 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Menus\Contracts\MenuAdditionProvider;
 use App\Http\Pages\Contracts\ReaderAdditionProvider;
+use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
 use Domain\Comments\Http\CommentsReaderAddition;
 use Domain\Comments\Http\Menus\CommentMenuAddition;
+use Domain\Comments\Http\Pages\CommentShowPage;
+use Domain\Comments\Http\Pages\CommentsIndexPage;
 use Domain\Comments\Mcp\Tools\CreateCommentTool;
 use Domain\Comments\Mcp\Tools\DeleteCommentTool;
 use Domain\Comments\Mcp\Tools\UpdateCommentTool;
@@ -26,7 +29,7 @@ use Override;
 /**
  * The Comments domain: a remark written on a record of any domain, such as a task or a document.
  */
-final readonly class CommentsDomain implements Domain, MenuAdditionProvider, ReaderAdditionProvider
+final readonly class CommentsDomain implements Domain, MenuAdditionProvider, ReaderAdditionProvider, ScreenProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -75,8 +78,15 @@ final readonly class CommentsDomain implements Domain, MenuAdditionProvider, Rea
     #[Override]
     public function routes(): array
     {
+        return [];
+    }
+
+    #[Override]
+    public function screens(): array
+    {
         return [
-            dirname(__DIR__).'/routes/web.php',
+            CommentsIndexPage::class,
+            CommentShowPage::class,
         ];
     }
 

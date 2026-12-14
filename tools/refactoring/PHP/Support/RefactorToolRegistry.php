@@ -58,6 +58,7 @@ use Tools\Refactoring\PHP\Tools\Domains\DomainCommandRegistrar;
 use Tools\Refactoring\PHP\Tools\Domains\DriverClassWriter;
 use Tools\Refactoring\PHP\Tools\Domains\HandlerCommandFirst;
 use Tools\Refactoring\PHP\Tools\Domains\HookAttributeWriter;
+use Tools\Refactoring\PHP\Tools\Domains\PageRouteMover;
 use Tools\Refactoring\PHP\Tools\Domains\RequiredCoreDomainWriter;
 use Tools\Refactoring\PHP\Tools\Domains\StateAttributeWriter;
 use Tools\Refactoring\PHP\Tools\Domains\StateSectionSorter;
@@ -192,6 +193,7 @@ final class RefactorToolRegistry
         'domain-commands' => DomainCommandRegistrar::class,
         'driver-classes' => DriverClassWriter::class,
         'hook-attributes' => HookAttributeWriter::class,
+        'page-routes' => PageRouteMover::class,
         'handler-command-first' => HandlerCommandFirst::class,
         'command-id-reads' => CommandIdReadWriter::class,
         'tool-data' => ToolDataWriter::class,

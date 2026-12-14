@@ -99,9 +99,9 @@ show.head = (args: { notification: string | number } | [notification: string | n
 })
 
 const notifications = {
+    unread: Object.assign(unread, unread),
     index: Object.assign(index, index),
     show: Object.assign(show, show),
-    unread: Object.assign(unread, unread),
 }
 
 export default notifications

@@ -7,6 +7,7 @@ namespace Domain\Notifications\Http\Pages;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Screens\Attributes\Route;
 use Domain\Notifications\Http\Layouts\NotificationsPageLayout;
 use Domain\Notifications\Http\Requests\NotificationRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -18,6 +19,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One notification beside the list. Opening it changes nothing.
  */
 #[TypeScript]
+#[Route('/notifications/{notification}', 'notifications.show')]
 final class NotificationShowPage extends NotificationsPageLayout
 {
     use HasRecordReader;

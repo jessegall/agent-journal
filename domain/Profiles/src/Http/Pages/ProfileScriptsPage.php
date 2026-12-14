@@ -8,6 +8,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
+use App\Http\Screens\Attributes\Route;
 use Domain\Profiles\Data\ProfileScriptsPanelData;
 use Domain\Profiles\Http\Layouts\ProfilePanelPageLayout;
 use Domain\Profiles\Http\Resolvers\ProfileScriptsPanelDataResolver;
@@ -21,6 +22,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[RequiresOptionalDomain(ScriptsDomain::class)]
+#[Route('/profiles/{profile}/scripts', 'profiles.scripts')]
 final class ProfileScriptsPage extends ProfilePanelPageLayout
 {
     public const string ROUTE = '/profiles/{profile}/scripts';

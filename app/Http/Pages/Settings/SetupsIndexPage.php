@@ -15,6 +15,7 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Menus\SetupMenu;
+use App\Http\Screens\Attributes\Route;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Override;
@@ -31,6 +32,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * @extends ListPageLayout<SetupRun>
  */
 #[TypeScript]
+#[Route('/settings/setups', 'settings.setups', ['auth'])]
 final class SetupsIndexPage extends ListPageLayout
 {
     #[Hidden, FromContainer(CurrentActor::class)]

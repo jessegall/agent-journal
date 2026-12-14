@@ -9,12 +9,14 @@ use App\Http\Attributes\RecordReader;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Screens\Attributes\ParentPage;
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\Contracts\ChildScreen;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Scripts\Data\ScriptCompilationData;
 use Domain\Scripts\Data\ScriptVocabularyData;
 use Domain\Scripts\Events\ScriptEvent;
+use Domain\Scripts\Http\Pages\ScriptCompilationPage;
 use Domain\Scripts\Http\Requests\ScriptRequest;
 use Domain\Scripts\Http\Resolvers\ScriptCompilationDataResolver;
 use Domain\Scripts\Http\Resolvers\ScriptResourceResolver;
@@ -34,6 +36,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  * The page object of a script in its editor with one panel open beside it. Each panel is a child page of its own, which
  * any domain may add.
  */
+#[ParentPage(ScriptCompilationPage::class)]
 abstract class ScriptPanelPageLayout extends ScriptsPageLayout implements ChildScreen
 {
     use HasRecordReader;

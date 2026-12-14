@@ -6,23 +6,27 @@ namespace App\Http;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Reflection\Reflector;
 use App\Http\Controllers\RenderPageController;
 use App\Http\Live\RecordChangeBroadcaster;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\RecordCards\RecordCardRegistry;
 use App\Http\Screens\ChildScreenRegistry;
-use App\Http\Screens\Contracts\ChildScreenProvider;
+use App\Http\Screens\Contracts\ChildScreen;
+use App\Http\Screens\Contracts\ScreenProvider;
+use App\Http\Screens\Contracts\SharedTab;
+use App\Http\Screens\CoreScreenProvider;
+use App\Http\Screens\PageRouteRegistrar;
 use App\Http\TerminalMenus\Console\TerminalFileWriter;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\View\Factory;
-use Illuminate\Routing\Route;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 use Override;
 
 /**
- * The app's HTTP machinery: `Route::page()` routes an address to the page object that draws it, every domain
+ * The app's HTTP machinery: every listed page gets the route it declares, every domain
  * event is broadcast to the live props of the open pages, and the domains' child pages and cards are registered.
  */
 final class HttpServiceProvider extends ServiceProvider
@@ -40,7 +44,7 @@ final class HttpServiceProvider extends ServiceProvider
     }
 
     /**
-     * Adds the page route to the router, and broadcasts every domain event's change of its groups.
+     * Registers the screens and their routes, behind those of the controllers, and broadcasts every domain event's change of its groups.
      */
     public function boot(
         Router $router,
@@ -48,25 +52,22 @@ final class HttpServiceProvider extends ServiceProvider
         DomainRegistry $domains,
         ChildScreenRegistry $childScreens,
         RecordCardRegistry $cards,
+        PageRouteRegistrar $pages,
         Factory $views,
     ): void {
         $views->addNamespace('wayfinder', resource_path('views/vendor/wayfinder'));
 
         $events->listen(BusMessage::class, RecordChangeBroadcaster::class);
 
-        $this->registerChildScreens($domains, $childScreens);
+        $this->registerScreens($domains, $childScreens);
         $this->registerCards($domains, $cards);
 
-        $router->macro('page', function (string $uri, string $page): Route {
-            /**
-             * @var Router $this
-             */
-            $route = $this->get($uri, RenderPageController::class);
+        $this->app->booted(function () use ($router, $domains, $pages): void {
+            $pages->register(new CoreScreenProvider()->screens(), ['web']);
+            $pages->register($domains->classesOf(ScreenProvider::class, self::screensOf(...)), ['web', 'auth']);
 
-            return $route->defaults(RenderPageController::PAGE, $page);
+            $router->setRoutes($this->loadedRoutesOf($router, $domains));
         });
-
-        $this->app->booted(fn () => $router->setRoutes($this->loadedRoutesOf($router, $domains)));
     }
 
     /**
@@ -80,26 +81,31 @@ final class HttpServiceProvider extends ServiceProvider
     }
 
     /**
-     * Adds the child screens every enabled domain registers to the page each of them extends.
+     * Adds the child screens among the screens of every enabled domain to the page each of them extends.
      */
-    private function registerChildScreens(DomainRegistry $domains, ChildScreenRegistry $childScreens): void
+    private function registerScreens(DomainRegistry $domains, ChildScreenRegistry $childScreens): void
     {
-        $screens = $domains->classesOf(ChildScreenProvider::class, self::childScreensOf(...));
+        $screens = $domains->classesOf(ScreenProvider::class, self::screensOf(...));
 
         foreach ($screens as $screen) {
-            $childScreens->add($screen);
+            $reflector = Reflector::of($screen);
+            $hasTab = $reflector->implements(ChildScreen::class) && ! $reflector->implements(SharedTab::class);
+
+            if ($hasTab) {
+                $childScreens->add($screen);
+            }
         }
     }
 
     /**
-     * The domain's child screens.
+     * The domain's screens.
      *
-     * @param  ChildScreenProvider  $domain
+     * @param  ScreenProvider  $domain
      * @return list<class-string>
      */
-    private static function childScreensOf(ChildScreenProvider $domain): array
+    private static function screensOf(ScreenProvider $domain): array
     {
-        return $domain->childScreens();
+        return $domain->screens();
     }
 
     /**

@@ -30,8 +30,3 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 })
 
-const code = {
-    store: Object.assign(store, store),
-}
-
-export default code

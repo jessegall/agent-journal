@@ -19,6 +19,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use App\Http\Screens\ChildScreenRegistry;
+use App\Http\Screens\PageRouteRegistrar;
 use App\Mcp\ToolLabelReader;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\ChatStopData;
@@ -390,10 +391,7 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $this->domain(ChildScreenRegistry::class)->add(NotesPanelPage::class);
 
-        Route::middleware([
-            'web',
-            'auth',
-        ])->group(fn () => Route::page(NotesPanelPage::ROUTE, NotesPanelPage::class)->name(NotesPanelPage::route()));
+        $this->domain(PageRouteRegistrar::class)->register([NotesPanelPage::class], ['web', 'auth']);
 
         Route::getRoutes()->refreshNameLookups();
 

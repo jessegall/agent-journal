@@ -7,6 +7,7 @@ namespace Domain\Instructions\Http\Pages;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Instructions\InstructionComposer;
 use App\Http\Data\RecordReaderData;
+use App\Http\Screens\Attributes\Route;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Instructions\Data\ShippedInstructionsReaderData;
@@ -25,6 +26,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * it.
  */
 #[TypeScript]
+#[Route('/instructions', 'instructions.index')]
 final class InstructionsIndexPage extends InstructionsPageLayout
 {
     #[Hidden, FromContainer(InstructionComposer::class)]

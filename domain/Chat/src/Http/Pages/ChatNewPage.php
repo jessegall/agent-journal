@@ -10,6 +10,7 @@ use App\Engine\Projects\Enums\FolderMode;
 use App\Http\Data\CreationOptionData;
 use App\Http\Pages\PageObject;
 use App\Http\ProjectChoices\ProjectChoiceReader;
+use App\Http\Screens\Attributes\Route;
 use Domain\Chat\Data\NewChatFormData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
@@ -26,6 +27,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * its agent runs on.
  */
 #[TypeScript]
+#[Route('/chats/new', 'chats.new')]
 final class ChatNewPage extends PageObject
 {
     #[Hidden, FromContainer(ProfilesApi::class)]

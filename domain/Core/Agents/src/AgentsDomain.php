@@ -19,6 +19,7 @@ use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
 use App\Http\Menus\Contracts\ContextMenuProvider;
+use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
@@ -28,6 +29,11 @@ use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
+use Domain\Core\Agents\Http\Pages\AccountShowPage;
+use Domain\Core\Agents\Http\Pages\AccountsIndexPage;
+use Domain\Core\Agents\Http\Pages\AgentShowPage;
+use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
+use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
@@ -55,7 +61,7 @@ use Override;
 /**
  * The Agents domain: the named, numbered profiles of actors.
  */
-final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextMenuProvider, Domain, InstructionPlaceholderProvider, ScriptRecipientProvider, ScriptTriggerProvider
+final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextMenuProvider, Domain, InstructionPlaceholderProvider, ScreenProvider, ScriptRecipientProvider, ScriptTriggerProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -124,8 +130,18 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
     #[Override]
     public function routes(): array
     {
+        return [];
+    }
+
+    #[Override]
+    public function screens(): array
+    {
         return [
-            dirname(__DIR__).'/routes/web.php',
+            AgentsIndexPage::class,
+            AgentShowPage::class,
+            AccountsIndexPage::class,
+            AccountShowPage::class,
+            AccountsSetupPage::class,
         ];
     }
 

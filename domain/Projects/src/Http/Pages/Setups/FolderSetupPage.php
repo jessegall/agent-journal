@@ -12,7 +12,9 @@ use App\Http\Data\FolderMatchesData;
 use App\Http\Layouts\Resolvers\FolderListingResolver;
 use App\Http\Layouts\Resolvers\FolderMatchesResolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Middleware\RecordSetupStep;
 use App\Http\Pages\Setups\Data\SetupOptionData;
+use App\Http\Screens\Attributes\Route;
 use Inertia\OptionalProp;
 use Override;
 use PhpOption\Option;
@@ -26,6 +28,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * is on, or by running one command in the folder.
  */
 #[TypeScript]
+#[Route('/setup/folder', 'setup.connect.folder', [RecordSetupStep::class])]
 final class FolderSetupPage extends SetupStepPageLayout
 {
     /**

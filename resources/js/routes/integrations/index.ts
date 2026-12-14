@@ -1,6 +1,95 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 import imports from './imports'
 /**
+* @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
+* @route '/integrations/github/{code}.sh'
+*/
+export const script = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: script.url(args, options),
+    method: 'get',
+})
+
+script.definition = {
+    methods: ["get","head"],
+    url: '/integrations/github/{code}.sh',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
+* @route '/integrations/github/{code}.sh'
+*/
+script.url = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { code: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            code: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        code: args.code,
+    }
+
+    return script.definition.url
+            .replace('{code}', parsedArgs.code.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
+* @route '/integrations/github/{code}.sh'
+*/
+script.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: script.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
+* @route '/integrations/github/{code}.sh'
+*/
+script.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: script.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController::__invoke
+* @route '/integrations/github/connect'
+*/
+export const connect = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: connect.url(options),
+    method: 'post',
+})
+
+connect.definition = {
+    methods: ["post"],
+    url: '/integrations/github/connect',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController::__invoke
+* @route '/integrations/github/connect'
+*/
+connect.url = (options?: RouteQueryOptions) => {
+    return connect.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController::__invoke
+* @route '/integrations/github/connect'
+*/
+connect.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: connect.url(options),
+    method: 'post',
+})
+
+/**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/integrations'
 */
@@ -98,101 +187,12 @@ show.head = (args: { integration: string | number } | [integration: string | num
     method: 'head',
 })
 
-/**
-* @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
-* @route '/integrations/github/{code}.sh'
-*/
-export const script = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: script.url(args, options),
-    method: 'get',
-})
-
-script.definition = {
-    methods: ["get","head"],
-    url: '/integrations/github/{code}.sh',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
-* @route '/integrations/github/{code}.sh'
-*/
-script.url = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { code: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            code: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        code: args.code,
-    }
-
-    return script.definition.url
-            .replace('{code}', parsedArgs.code.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
-* @route '/integrations/github/{code}.sh'
-*/
-script.get = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: script.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \Domain\Integrations\Http\Controllers\ShowConnectScriptController::__invoke
-* @route '/integrations/github/{code}.sh'
-*/
-script.head = (args: { code: string | number } | [code: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: script.url(args, options),
-    method: 'head',
-})
-
-/**
-* @see \Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController::__invoke
-* @route '/integrations/github/connect'
-*/
-export const connect = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: connect.url(options),
-    method: 'post',
-})
-
-connect.definition = {
-    methods: ["post"],
-    url: '/integrations/github/connect',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController::__invoke
-* @route '/integrations/github/connect'
-*/
-connect.url = (options?: RouteQueryOptions) => {
-    return connect.definition.url + queryParams(options)
-}
-
-/**
-* @see \Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController::__invoke
-* @route '/integrations/github/connect'
-*/
-connect.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: connect.url(options),
-    method: 'post',
-})
-
 const integrations = {
-    index: Object.assign(index, index),
-    show: Object.assign(show, show),
     script: Object.assign(script, script),
     imports: Object.assign(imports, imports),
     connect: Object.assign(connect, connect),
+    index: Object.assign(index, index),
+    show: Object.assign(show, show),
 }
 
 export default integrations

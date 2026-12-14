@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http\Pages;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Http\Layouts\IntegrationsPageLayout;
 use Domain\Integrations\Http\Requests\IntegrationRequest;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -19,6 +20,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * changes nothing.
  */
 #[TypeScript]
+#[Route('/integrations/{integration}', 'integrations.show')]
 final class IntegrationShowPage extends IntegrationsPageLayout
 {
     use HasRecordReader;

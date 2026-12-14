@@ -7,6 +7,7 @@ namespace Domain\Projects\Http\Pages\Setups;
 use App\Engine\Setups\SetupRegistry;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Screens\Attributes\Route;
 use Override;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -17,6 +18,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The setup's last step: the journal is ready, and more projects can be added from Projects.
  */
 #[TypeScript]
+#[Route('/setup/ready', 'setup.ready')]
 final class ReadySetupPage extends SetupStepPageLayout
 {
     /**

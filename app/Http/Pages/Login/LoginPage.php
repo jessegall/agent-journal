@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Pages\Login;
 
 use App\Http\Attributes\DataResolver;
+use App\Http\Middleware\SendToSetupWithoutUser;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Setups\Data\SetupHeaderData;
 use App\Http\Pages\Setups\Data\SetupStepLayoutData;
+use App\Http\Screens\Attributes\Route;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
@@ -17,6 +19,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The sign-in page in the setup frame: the form's starting values, the frame's configuration and every text it shows.
  */
 #[TypeScript]
+#[Route('/login', 'login', ['guest', SendToSetupWithoutUser::class])]
 final class LoginPage extends PageObject
 {
     #[DataResolver(LoginFormDataResolver::class)]

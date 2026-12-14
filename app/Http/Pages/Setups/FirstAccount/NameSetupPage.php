@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups\FirstAccount;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Middleware\RedirectWhenSetUp;
 use App\Http\Pages\Setups\Data\FirstAccountDraftData;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Screens\Attributes\Route;
 use Override;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -17,6 +19,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The first account's first stage: the first and last name of the user setting up the journal.
  */
 #[TypeScript]
+#[Route('/setup/name', 'setup.name', ['guest', RedirectWhenSetUp::class])]
 final class NameSetupPage extends SetupStepPageLayout
 {
     #[Computed]

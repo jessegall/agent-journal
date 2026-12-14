@@ -23,8 +23,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ChatActivityPage extends ChatPanelPageLayout
 {
-    public const string ROUTE = '/chats/{inbox}/activity';
-
     /**
      * The tools the chat's agents used, the newest first.
      *

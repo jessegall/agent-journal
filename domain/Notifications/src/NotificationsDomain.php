@@ -12,10 +12,13 @@ use App\Engine\Scripting\Contracts\ScriptRecipientProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
+use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationCommand;
 use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
 use Domain\Notifications\Http\Data\NotificationBellPropsData;
+use Domain\Notifications\Http\Pages\NotificationShowPage;
+use Domain\Notifications\Http\Pages\NotificationsIndexPage;
 use Domain\Notifications\Mcp\Tools\CreateNotificationTool;
 use Domain\Notifications\Mcp\Tools\DeleteNotificationTool;
 use Domain\Notifications\Mcp\Tools\UpdateNotificationTool;
@@ -26,7 +29,7 @@ use Override;
 /**
  * The Notifications domain: a notice for one actor: what happened, in a title and a line, until they have read it.
  */
-final readonly class NotificationsDomain implements Domain, ScriptRecipientProvider, SharedPropsProvider
+final readonly class NotificationsDomain implements Domain, ScreenProvider, ScriptRecipientProvider, SharedPropsProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -77,6 +80,15 @@ final readonly class NotificationsDomain implements Domain, ScriptRecipientProvi
     {
         return [
             dirname(__DIR__).'/routes/web.php',
+        ];
+    }
+
+    #[Override]
+    public function screens(): array
+    {
+        return [
+            NotificationsIndexPage::class,
+            NotificationShowPage::class,
         ];
     }
 

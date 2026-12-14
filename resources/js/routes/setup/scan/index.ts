@@ -30,8 +30,3 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 })
 
-const scan = {
-    store: Object.assign(store, store),
-}
-
-export default scan

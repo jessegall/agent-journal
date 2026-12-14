@@ -1,5 +1,36 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
+* @see \Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController::__invoke
+* @route '/setup/github/repositories'
+*/
+export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: store.url(options),
+    method: 'post',
+})
+
+store.definition = {
+    methods: ["post"],
+    url: '/setup/github/repositories',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController::__invoke
+* @route '/setup/github/repositories'
+*/
+store.url = (options?: RouteQueryOptions) => {
+    return store.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController::__invoke
+* @route '/setup/github/repositories'
+*/
+store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: store.url(options),
+    method: 'post',
+})
+
+/**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/setup/github/repositories/preview'
 */
@@ -39,34 +70,8 @@ preview.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
-/**
-* @see \Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController::__invoke
-* @route '/setup/github/repositories'
-*/
-export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: store.url(options),
-    method: 'post',
-})
-
-store.definition = {
-    methods: ["post"],
-    url: '/setup/github/repositories',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController::__invoke
-* @route '/setup/github/repositories'
-*/
-store.url = (options?: RouteQueryOptions) => {
-    return store.definition.url + queryParams(options)
+const repositories = {
+    preview: Object.assign(preview, preview),
 }
 
-/**
-* @see \Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController::__invoke
-* @route '/setup/github/repositories'
-*/
-store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: store.url(options),
-    method: 'post',
-})
-
+export default repositories

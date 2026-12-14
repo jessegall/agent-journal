@@ -12,6 +12,7 @@ use App\Engine\Scripting\Contracts\ScriptCommandProvider;
 use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
+use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
@@ -30,6 +31,8 @@ use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
 use Domain\Core\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
+use Domain\Core\Inboxes\Http\Pages\InboxesIndexPage;
+use Domain\Core\Inboxes\Http\Pages\InboxShowPage;
 use Domain\Core\Inboxes\Mcp\Tools\AddInboxMemberTool;
 use Domain\Core\Inboxes\Mcp\Tools\AddMessageReactionTool;
 use Domain\Core\Inboxes\Mcp\Tools\CreateInboxTool;
@@ -54,7 +57,7 @@ use Override;
 /**
  * The Inboxes domain: inboxes, their members and their messages.
  */
-final readonly class InboxesDomain implements Domain, ScriptCommandProvider, ScriptTriggerProvider
+final readonly class InboxesDomain implements Domain, ScreenProvider, ScriptCommandProvider, ScriptTriggerProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -131,8 +134,15 @@ final readonly class InboxesDomain implements Domain, ScriptCommandProvider, Scr
     #[Override]
     public function routes(): array
     {
+        return [];
+    }
+
+    #[Override]
+    public function screens(): array
+    {
         return [
-            dirname(__DIR__).'/routes/web.php',
+            InboxesIndexPage::class,
+            InboxShowPage::class,
         ];
     }
 

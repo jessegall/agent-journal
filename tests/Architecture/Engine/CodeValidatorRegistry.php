@@ -232,6 +232,7 @@ use Tests\Architecture\Validators\Pages\PageDataResolverNameScan;
 use Tests\Architecture\Validators\Pages\PageLayoutBaseValidator;
 use Tests\Architecture\Validators\Pages\PageLayoutNameValidator;
 use Tests\Architecture\Validators\Pages\PageReadScan;
+use Tests\Architecture\Validators\Pages\PageRouteValidator;
 use Tests\Architecture\Validators\Pages\PageSelectionValidator;
 use Tests\Architecture\Validators\Pages\PageTextValidator;
 use Tests\Architecture\Validators\Pages\RulesMethodScan;
@@ -462,6 +463,7 @@ final class CodeValidatorRegistry
         DomainApiValidator::class,
         CoreDomainRequirementValidator::class,
         OptionalCoreDomainValidator::class,
+        PageRouteValidator::class,
         DomainCycleValidator::class,
         ForeignMessageValidator::class,
         HandlerAssertValidator::class,

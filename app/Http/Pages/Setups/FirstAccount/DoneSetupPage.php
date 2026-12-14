@@ -9,6 +9,7 @@ use App\Engine\Setups\Dtos\Setup;
 use App\Engine\Setups\SetupRegistry;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Screens\Attributes\Route;
 use App\Models\User;
 use Override;
 use PhpOption\Option;
@@ -22,6 +23,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The first account's last step: the account exists, and the user goes on to connect a project.
  */
 #[TypeScript]
+#[Route('/setup/done', 'setup.done', ['auth'])]
 final class DoneSetupPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(CurrentActor::class)]

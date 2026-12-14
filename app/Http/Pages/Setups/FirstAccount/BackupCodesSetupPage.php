@@ -7,6 +7,7 @@ namespace App\Http\Pages\Setups\FirstAccount;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Screens\Attributes\Route;
 use App\Models\User;
 use Override;
 use PhpOption\Option;
@@ -22,6 +23,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The first account's sixth stage: the backup codes, each a way to sign in once without the phone.
  */
 #[TypeScript]
+#[Route('/setup/codes', 'setup.codes', ['auth'])]
 final class BackupCodesSetupPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(CurrentActor::class)]

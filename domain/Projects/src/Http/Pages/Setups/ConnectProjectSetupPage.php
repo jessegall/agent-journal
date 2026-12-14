@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Pages\Setups;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Middleware\RecordSetupStep;
+use App\Http\Screens\Attributes\Route;
 use App\Http\Support\SetupOptionReader;
 use Domain\Projects\Models\Project;
 use Override;
@@ -16,6 +18,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The project setup's first stage: where the project is, with one card for each way a domain offers to connect one.
  */
 #[TypeScript]
+#[Route('/setup/connect', 'setup.connect', [RecordSetupStep::class])]
 final class ConnectProjectSetupPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(SetupOptionReader::class)]

@@ -6,6 +6,7 @@ namespace Domain\Scripts\Http\Pages;
 
 use App\Enums\Icon;
 use App\Http\Data\PageComponentData;
+use App\Http\Screens\Attributes\Route;
 use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
 use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,10 +16,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * script alone opens.
  */
 #[TypeScript]
+#[Route('/scripts/{script}', 'scripts.show')]
 final class ScriptCompilationPage extends ScriptPanelPageLayout
 {
-    public const string ROUTE = '/scripts/{script}';
-
     #[Override]
     public static function key(): string
     {

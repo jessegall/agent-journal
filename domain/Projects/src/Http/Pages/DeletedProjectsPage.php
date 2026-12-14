@@ -10,6 +10,7 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
+use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Commands\RestoreProjectLeftover\RestoreProjectLeftoverCommand;
 use Domain\Projects\Data\LeftoverBackupData;
 use Domain\Projects\Models\ProjectLeftover;
@@ -23,6 +24,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * @extends ListPageLayout<ProjectLeftover>
  */
 #[TypeScript]
+#[Route('/projects/deleted', 'projects.deleted')]
 final class DeletedProjectsPage extends ListPageLayout
 {
     /**

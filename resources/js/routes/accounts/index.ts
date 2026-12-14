@@ -99,9 +99,9 @@ show.head = (args: { account: string | number } | [account: string | number ] | 
 })
 
 const accounts = {
+    logins: Object.assign(logins, logins),
     index: Object.assign(index, index),
     show: Object.assign(show, show),
-    logins: Object.assign(logins, logins),
 }
 
 export default accounts

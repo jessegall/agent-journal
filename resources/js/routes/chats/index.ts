@@ -2,6 +2,135 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 import messages from './messages'
 import uploads from './uploads'
 /**
+* @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
+* @route '/chats'
+*/
+export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: store.url(options),
+    method: 'post',
+})
+
+store.definition = {
+    methods: ["post"],
+    url: '/chats',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
+* @route '/chats'
+*/
+store.url = (options?: RouteQueryOptions) => {
+    return store.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
+* @route '/chats'
+*/
+store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: store.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\ReadChatController::__invoke
+* @route '/chats/{inbox}/read'
+*/
+export const read = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: read.url(args, options),
+    method: 'post',
+})
+
+read.definition = {
+    methods: ["post"],
+    url: '/chats/{inbox}/read',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\ReadChatController::__invoke
+* @route '/chats/{inbox}/read'
+*/
+read.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return read.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\ReadChatController::__invoke
+* @route '/chats/{inbox}/read'
+*/
+read.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: read.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\CloseChatTabController::__invoke
+* @route '/chats/{inbox}/close'
+*/
+export const close = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: close.url(args, options),
+    method: 'post',
+})
+
+close.definition = {
+    methods: ["post"],
+    url: '/chats/{inbox}/close',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\CloseChatTabController::__invoke
+* @route '/chats/{inbox}/close'
+*/
+close.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return close.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\CloseChatTabController::__invoke
+* @route '/chats/{inbox}/close'
+*/
+close.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: close.url(args, options),
+    method: 'post',
+})
+
+/**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/chats'
 */
@@ -79,37 +208,6 @@ newMethod.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 newMethod.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: newMethod.url(options),
     method: 'head',
-})
-
-/**
-* @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
-* @route '/chats'
-*/
-export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: store.url(options),
-    method: 'post',
-})
-
-store.definition = {
-    methods: ["post"],
-    url: '/chats',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
-* @route '/chats'
-*/
-store.url = (options?: RouteQueryOptions) => {
-    return store.definition.url + queryParams(options)
-}
-
-/**
-* @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
-* @route '/chats'
-*/
-store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: store.url(options),
-    method: 'post',
 })
 
 /**
@@ -402,117 +500,19 @@ fileEdits.head = (args: { inbox: string | number } | [inbox: string | number ] |
     method: 'head',
 })
 
-/**
-* @see \Domain\Chat\Http\Controllers\ReadChatController::__invoke
-* @route '/chats/{inbox}/read'
-*/
-export const read = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: read.url(args, options),
-    method: 'post',
-})
-
-read.definition = {
-    methods: ["post"],
-    url: '/chats/{inbox}/read',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Chat\Http\Controllers\ReadChatController::__invoke
-* @route '/chats/{inbox}/read'
-*/
-read.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { inbox: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            inbox: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        inbox: args.inbox,
-    }
-
-    return read.definition.url
-            .replace('{inbox}', parsedArgs.inbox.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \Domain\Chat\Http\Controllers\ReadChatController::__invoke
-* @route '/chats/{inbox}/read'
-*/
-read.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: read.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Chat\Http\Controllers\CloseChatTabController::__invoke
-* @route '/chats/{inbox}/close'
-*/
-export const close = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: close.url(args, options),
-    method: 'post',
-})
-
-close.definition = {
-    methods: ["post"],
-    url: '/chats/{inbox}/close',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Chat\Http\Controllers\CloseChatTabController::__invoke
-* @route '/chats/{inbox}/close'
-*/
-close.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { inbox: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            inbox: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        inbox: args.inbox,
-    }
-
-    return close.definition.url
-            .replace('{inbox}', parsedArgs.inbox.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \Domain\Chat\Http\Controllers\CloseChatTabController::__invoke
-* @route '/chats/{inbox}/close'
-*/
-close.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: close.url(args, options),
-    method: 'post',
-})
-
 const chats = {
+    store: Object.assign(store, store),
+    messages: Object.assign(messages, messages),
+    read: Object.assign(read, read),
+    close: Object.assign(close, close),
+    uploads: Object.assign(uploads, uploads),
     index: Object.assign(index, index),
     new: Object.assign(newMethod, newMethod),
-    store: Object.assign(store, store),
     show: Object.assign(show, show),
     activity: Object.assign(activity, activity),
     subagents: Object.assign(subagents, subagents),
     terminal: Object.assign(terminal, terminal),
     fileEdits: Object.assign(fileEdits, fileEdits),
-    messages: Object.assign(messages, messages),
-    read: Object.assign(read, read),
-    close: Object.assign(close, close),
-    uploads: Object.assign(uploads, uploads),
 }
 
 export default chats

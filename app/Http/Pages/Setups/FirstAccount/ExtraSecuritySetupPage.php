@@ -6,6 +6,7 @@ namespace App\Http\Pages\Setups\FirstAccount;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Screens\Attributes\Route;
 use Override;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -16,6 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The first account's fourth stage: the offer of two-step sign-in, which the user may turn on now or later.
  */
 #[TypeScript]
+#[Route('/setup/security', 'setup.security', ['auth'])]
 final class ExtraSecuritySetupPage extends SetupStepPageLayout
 {
     #[Computed]

@@ -48,8 +48,3 @@ clear.post = (args: { agent: string | number } | [agent: string | number ] | str
     method: 'post',
 })
 
-const store = {
-    clear: Object.assign(clear, clear),
-}
-
-export default store

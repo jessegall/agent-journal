@@ -142,14 +142,21 @@ shown record has its own route and its own class, and only a list's search words
 values.
 
 - A page that holds child screens is an abstract layout, and each child is a final class that extends it and implements
-  `App\Http\Screens\Contracts\ChildScreen`: `ROUTE`, `key()`, `label()`, `icon()`, `route()` (the route's name) and
+  `App\Http\Screens\Contracts\ChildScreen`: `key()` (also its part of the address), `label()`, `icon()`, `route()` (the route's name) and
   `position()`. A chat with a panel is `ChatPanelPageLayout`; `ChatActivityPage` is its Activity panel at
   `/chats/{inbox}/activity`, and `ChatShowPage` is the chat alone.
-- A domain that adds child screens implements `ChildScreenProvider` and lists them in `childScreens()`, a plain list
-  (`[ChatActivityPage::class]`); a domain with none leaves the contract out. It
-  names each child's route in its own routes file. The page a child extends is the page it shows in, so nothing else
-  names the parent. Any domain may add a child to another domain's page that way; the parent never names its children,
-  and reads them from `ChildScreenRegistry::childrenOf()`, by their position.
+- A domain with pages implements `ScreenProvider` and lists every page and child screen it has in `screens()`, a plain
+  list (`[ChatShowPage::class, ChatActivityPage::class]`); the journal's own pages stand in `CoreScreenProvider`. The engine
+  gives each listed page its route, behind the routes of the controllers; a routes file names controllers only
+  (`PageRouteValidator`, `php tools/refactor page-routes --apply`). Of two pages whose addresses both fit, the first
+  listed opens.
+- A page carries its own address: `#[Route('/tasks/{task}', 'tasks.show')]` on its class, with its middleware as a list
+  in third place when it has any. A domain's pages are always behind a sign-in; a page of the journal itself names `auth`.
+- A child screen carries no `#[Route]`: its address is that of its parent page and its own `key()`. The layout it extends
+  names that page with `#[ParentPage(ChatShowPage::class)]`, so nothing else names the parent. Only a child whose own
+  page opens at another address than its tab does, such as a script's chat, declares one. A child that opens under a
+  sibling's tab implements `SharedTab`. Any domain may add a child to another domain's page that way; the parent never
+  names its children, and reads them from `ChildScreenRegistry::childrenOf()`, by their position.
 - Child pages that show beside a page are drawn by the one shared `PagePanelLayout`: the page, a splitter, and the panel
   with a tab per child screen, the place for the open page's view options (`PanelViewMenu`) and a close. The server sends it
   as `PagePanelData`, with the tabs from `ChildScreenRegistry::tabsOf()`; each child screen brings its `icon()`. No page or

@@ -1,5 +1,4 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../wayfinder'
-import code414516 from './code'
 /**
 * @see \App\Http\Controllers\SignIn\SignInController::__invoke
 * @route '/login'
@@ -112,7 +111,7 @@ backupCode.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 })
 
 const login = {
-    code: Object.assign(code, code414516),
+    code: Object.assign(code, code),
     backupCode: Object.assign(backupCode, backupCode),
 }
 

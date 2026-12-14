@@ -11,10 +11,13 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Pages\Contracts\RecordCardProvider;
+use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Http\DocumentCard;
+use Domain\Documents\Http\Pages\DocumentShowPage;
+use Domain\Documents\Http\Pages\DocumentsIndexPage;
 use Domain\Documents\Mcp\Tools\CreateDocumentTool;
 use Domain\Documents\Mcp\Tools\DeleteDocumentTool;
 use Domain\Documents\Mcp\Tools\UpdateDocumentTool;
@@ -24,7 +27,7 @@ use Override;
 /**
  * The Documents domain: lasting knowledge about the project, revised and referred to later.
  */
-final readonly class DocumentsDomain implements Domain, RecordCardProvider
+final readonly class DocumentsDomain implements Domain, RecordCardProvider, ScreenProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -73,8 +76,15 @@ final readonly class DocumentsDomain implements Domain, RecordCardProvider
     #[Override]
     public function routes(): array
     {
+        return [];
+    }
+
+    #[Override]
+    public function screens(): array
+    {
         return [
-            dirname(__DIR__).'/routes/web.php',
+            DocumentsIndexPage::class,
+            DocumentShowPage::class,
         ];
     }
 

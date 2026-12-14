@@ -21,8 +21,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ScriptStorePage extends ScriptPanelPageLayout
 {
-    public const string ROUTE = '/scripts/{script}/store';
-
     /**
      * @var LiveProp|ScriptStorePanelData
      */

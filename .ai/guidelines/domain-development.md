@@ -183,8 +183,8 @@ code. Read it before writing or changing a domain.
 
 - Each domain has one `<Name>Domain` class implementing `App\Engine\Domains\Contracts\Domain`, which only registers the
   domain: the domains it stands on (`dependencies()`, a `DependencyDeclaration` object with the `required` and the `optional` ones), its API (`api()`), its commands (`commands()`; the bus finds each one's handler beside
-  it, `CommandHandlerPairValidator`), MCP tools, listeners, migrations, routes, record types, search provider, settings,
-  states, the screens it adds to another page (`childScreens()`, through `ChildScreenProvider`) and its `navigation()` (a `Navigation` of
+  it, `CommandHandlerPairValidator`), MCP tools, listeners, migrations, the routes of its controllers, record types, search
+  provider, settings, states, its pages and the screens it adds to another page (`screens()`, through `ScreenProvider`) and its `navigation()` (a `Navigation` of
   `NavigationItem`s and `NavigationGroup`s).
   Nothing is discovered.
 - Each domain has exactly one API, `<Name>Api` (`TasksApi`), also when it is still empty. Its domain class declares it

@@ -23,8 +23,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ChatSubagentsPage extends ChatPanelPageLayout
 {
-    public const string ROUTE = '/chats/{inbox}/subagents';
-
     /**
      * The subagents the chat's agents started, the newest first.
      *

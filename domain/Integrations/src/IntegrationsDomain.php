@@ -15,6 +15,7 @@ use App\Enums\Icon;
 use App\Http\Menus\Contracts\MenuAdditionProvider;
 use App\Http\Pages\Contracts\ReaderAdditionProvider;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
+use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
@@ -24,6 +25,14 @@ use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimport
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Http\Menus\RecloneMenuAddition;
+use Domain\Integrations\Http\Pages\IntegrationShowPage;
+use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
+use Domain\Integrations\Http\Pages\Setups\GithubCommandSetupPage;
+use Domain\Integrations\Http\Pages\Setups\GithubConnectingSetupPage;
+use Domain\Integrations\Http\Pages\Setups\GithubRepositoriesSetupPage;
+use Domain\Integrations\Http\Pages\Setups\GithubRepositoryPreviewSetupPage;
+use Domain\Integrations\Http\Pages\Setups\GithubSetupPage;
+use Domain\Integrations\Http\Pages\Setups\GithubTokenSetupPage;
 use Domain\Integrations\Http\RepositoryImportReaderAddition;
 use Domain\Integrations\Http\Setups\GithubSetupOption;
 use Domain\Integrations\Jobs\ResumeCloneWork;
@@ -38,7 +47,7 @@ use Override;
  * The Integrations domain: an actor's accounts with outside services, GitHub first, and the repositories cloned into
  * projects through them.
  */
-final readonly class IntegrationsDomain implements Domain, MenuAdditionProvider, ReaderAdditionProvider, ScheduledJobProvider, SetupOptionProvider
+final readonly class IntegrationsDomain implements Domain, MenuAdditionProvider, ReaderAdditionProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -98,6 +107,21 @@ final readonly class IntegrationsDomain implements Domain, MenuAdditionProvider,
     {
         return [
             dirname(__DIR__).'/routes/web.php',
+        ];
+    }
+
+    #[Override]
+    public function screens(): array
+    {
+        return [
+            IntegrationsIndexPage::class,
+            IntegrationShowPage::class,
+            GithubSetupPage::class,
+            GithubCommandSetupPage::class,
+            GithubTokenSetupPage::class,
+            GithubRepositoriesSetupPage::class,
+            GithubRepositoryPreviewSetupPage::class,
+            GithubConnectingSetupPage::class,
         ];
     }
 

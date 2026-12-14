@@ -23,8 +23,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ChatFileEditsPage extends ChatPanelPageLayout
 {
-    public const string ROUTE = '/chats/{inbox}/file-edits';
-
     /**
      * The files the chat's agents changed, the newest first.
      *
@@ -37,7 +35,7 @@ final class ChatFileEditsPage extends ChatPanelPageLayout
     #[Override]
     public static function key(): string
     {
-        return 'edits';
+        return 'file-edits';
     }
 
     #[Override]

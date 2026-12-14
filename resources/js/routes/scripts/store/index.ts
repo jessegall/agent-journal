@@ -96,9 +96,3 @@ clearShared.post = (args: { script: string | number, storeValue: string | number
     method: 'post',
 })
 
-const store = {
-    clear: Object.assign(clear, clear),
-    clearShared: Object.assign(clearShared, clearShared),
-}
-
-export default store

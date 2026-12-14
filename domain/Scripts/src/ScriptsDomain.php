@@ -14,7 +14,7 @@ use App\Engine\Scripting\Contracts\ScriptComparisonProvider;
 use App\Engine\Scripting\Contracts\ScriptKeywordProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
-use App\Http\Screens\Contracts\ChildScreenProvider;
+use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
@@ -41,6 +41,8 @@ use Domain\Scripts\Comparisons\SuffixComparison;
 use Domain\Scripts\Http\Pages\AgentStorePage;
 use Domain\Scripts\Http\Pages\ScriptCompilationPage;
 use Domain\Scripts\Http\Pages\ScriptFlowPage;
+use Domain\Scripts\Http\Pages\ScriptNewPage;
+use Domain\Scripts\Http\Pages\ScriptsIndexPage;
 use Domain\Scripts\Http\Pages\ScriptStorePage;
 use Domain\Scripts\Http\Pages\ScriptTestPage;
 use Domain\Scripts\Http\Pages\ScriptVersionsPage;
@@ -76,7 +78,7 @@ use Override;
 /**
  * The Scripts domain: scripts in the script language, run for every agent's hooks and events.
  */
-final readonly class ScriptsDomain implements ChildScreenProvider, Domain, ScheduledJobProvider, ScriptComparisonProvider, ScriptKeywordProvider
+final readonly class ScriptsDomain implements Domain, ScheduledJobProvider, ScreenProvider, ScriptComparisonProvider, ScriptKeywordProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -178,9 +180,11 @@ final readonly class ScriptsDomain implements ChildScreenProvider, Domain, Sched
     }
 
     #[Override]
-    public function childScreens(): array
+    public function screens(): array
     {
         return [
+            ScriptsIndexPage::class,
+            ScriptNewPage::class,
             ScriptCompilationPage::class,
             ScriptFlowPage::class,
             ScriptTestPage::class,

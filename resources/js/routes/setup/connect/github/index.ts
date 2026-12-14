@@ -1,4 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../wayfinder'
+import repositories3afc40 from './repositories'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/setup/github/command'
@@ -159,3 +160,11 @@ connecting.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
+const github = {
+    command: Object.assign(command, command),
+    token: Object.assign(token, token),
+    repositories: Object.assign(repositories, repositories3afc40),
+    connecting: Object.assign(connecting, connecting),
+}
+
+export default github

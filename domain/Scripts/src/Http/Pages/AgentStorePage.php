@@ -21,8 +21,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AgentStorePage extends AgentPanelPageLayout
 {
-    public const string ROUTE = '/agents/{agent}/store';
-
     /**
      * @var LiveProp|ScriptStorePanelData
      */

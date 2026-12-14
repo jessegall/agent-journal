@@ -9,7 +9,9 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
 use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Middleware\RecordSetupStep;
 use App\Http\Pages\Setups\Data\SetupStepLayoutData;
+use App\Http\Screens\Attributes\Route;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Http\Resolvers\AccountLoginsResolver;
 use Domain\Core\Agents\Http\Resolvers\AddAccountDialogDataResolver;
@@ -26,6 +28,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The setup's accounts step: sign in to a program so agents can run on the server, and see the accounts connected.
  */
 #[TypeScript]
+#[Route('/setup/accounts', 'setup.accounts', [RecordSetupStep::class])]
 final class AccountsSetupPage extends SetupStepPageLayout
 {
     #[Computed]

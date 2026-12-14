@@ -7,6 +7,7 @@ namespace App\Http\Pages\Setups\FirstAccount;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Screens\Attributes\Route;
 use App\Models\User;
 use Laravel\Fortify\Fortify;
 use Override;
@@ -24,6 +25,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * for the six-digit code that turns two-step sign-in on.
  */
 #[TypeScript]
+#[Route('/setup/scan', 'setup.scan', ['auth'])]
 final class ScanSetupPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(CurrentActor::class)]

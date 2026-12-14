@@ -1,85 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/store'
-*/
-export const store = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: store.url(options),
-    method: 'get',
-})
-
-store.definition = {
-    methods: ["get","head"],
-    url: '/settings/store',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/store'
-*/
-store.url = (options?: RouteQueryOptions) => {
-    return store.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/store'
-*/
-store.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: store.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/store'
-*/
-store.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: store.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/setups'
-*/
-export const setups = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: setups.url(options),
-    method: 'get',
-})
-
-setups.definition = {
-    methods: ["get","head"],
-    url: '/settings/setups',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/setups'
-*/
-setups.url = (options?: RouteQueryOptions) => {
-    return setups.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/setups'
-*/
-setups.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: setups.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/settings/setups'
-*/
-setups.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: setups.url(options),
-    method: 'head',
-})
-
-/**
 * @see \App\Http\Controllers\Settings\UpdateSettingController::__invoke
 * @route '/settings/{setting}'
 */
@@ -177,10 +97,89 @@ reset.post = (args: { setting: string | number } | [setting: string | number ] |
     method: 'post',
 })
 
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/setups'
+*/
+export const setups = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: setups.url(options),
+    method: 'get',
+})
+
+setups.definition = {
+    methods: ["get","head"],
+    url: '/settings/setups',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/setups'
+*/
+setups.url = (options?: RouteQueryOptions) => {
+    return setups.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/setups'
+*/
+setups.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: setups.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/setups'
+*/
+setups.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: setups.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/store'
+*/
+export const store = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: store.url(options),
+    method: 'get',
+})
+
+store.definition = {
+    methods: ["get","head"],
+    url: '/settings/store',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/store'
+*/
+store.url = (options?: RouteQueryOptions) => {
+    return store.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/store'
+*/
+store.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: store.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/store'
+*/
+store.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: store.url(options),
+    method: 'head',
+})
+
 const settings = {
     setups: Object.assign(setups, setups),
-    update: Object.assign(update, update),
-    reset: Object.assign(reset, reset),
+    store: Object.assign(store, store),
 }
 
 export default settings

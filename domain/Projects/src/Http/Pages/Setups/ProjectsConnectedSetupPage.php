@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Pages\Setups;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Middleware\RecordSetupStep;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Models\Project;
 use Override;
 use PhpOption\Option;
@@ -19,6 +21,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The project setup's third stage: the projects connected so far, with the way to another one or on.
  */
 #[TypeScript]
+#[Route('/setup/connected', 'setup.connected', [RecordSetupStep::class])]
 final class ProjectsConnectedSetupPage extends SetupStepPageLayout
 {
     #[Computed]

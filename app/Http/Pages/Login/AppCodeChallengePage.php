@@ -6,6 +6,7 @@ namespace App\Http\Pages\Login;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Screens\Attributes\Route;
 use Override;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -16,6 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The sign-in step of a user with two-step sign-in on: the code the authenticator app shows.
  */
 #[TypeScript]
+#[Route('/login/code', 'login.code', ['guest'])]
 final class AppCodeChallengePage extends SetupStepPageLayout
 {
     #[Computed]

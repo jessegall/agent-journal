@@ -6,6 +6,8 @@ namespace Domain\Projects\Http\Pages\Setups;
 
 use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Middleware\RecordSetupStep;
+use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Data\SetupProjectData;
 use Domain\Projects\Events\ProjectEvent;
 use Domain\Projects\Models\Project;
@@ -22,6 +24,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * moves on by itself.
  */
 #[TypeScript]
+#[Route('/setup/local', 'setup.connect.local', [RecordSetupStep::class])]
 final class LocalProjectSetupPage extends SetupStepPageLayout
 {
     /**

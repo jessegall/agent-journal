@@ -6,6 +6,7 @@ namespace Domain\Integrations\Http\Pages\Setups;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\RepositoryPreviewData;
 use Domain\Integrations\Http\Resolvers\RepositoryPreviewResolver;
 use Override;
@@ -22,6 +23,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The setup's step that shows the branch and commit of the chosen repository before it is cloned.
  */
 #[TypeScript]
+#[Route('/setup/github/repositories/preview', 'setup.connect.github.repositories.preview')]
 final class GithubRepositoryPreviewSetupPage extends SetupStepPageLayout
 {
     private const int SHORT_COMMIT_LENGTH = 7;

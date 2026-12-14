@@ -23,8 +23,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ChatTerminalPage extends ChatPanelPageLayout
 {
-    public const string ROUTE = '/chats/{inbox}/terminal';
-
     /**
      * The commands the chat's agents ran and the files they read, the newest last.
      *

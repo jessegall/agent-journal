@@ -11,6 +11,7 @@ use App\Http\Data\ReaderSectionData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Data\ScrollListData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Screens\Attributes\Route;
 use Domain\Core\Inboxes\Http\Layouts\InboxesPageLayout;
 use Domain\Core\Inboxes\Http\Requests\InboxRequest;
 use Domain\Core\Inboxes\Http\Resolvers\InboxMembersDataResolver;
@@ -27,6 +28,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One inbox beside the list: the inbox and its messages, newest first. Opening it changes nothing.
  */
 #[TypeScript]
+#[Route('/inboxes/{inbox}', 'inboxes.show')]
 final class InboxShowPage extends InboxesPageLayout
 {
     use HasRecordReader;

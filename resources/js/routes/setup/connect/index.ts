@@ -1,4 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../wayfinder'
+import githubF226c8 from './github'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/setup/folder'
@@ -119,3 +120,10 @@ github.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 })
 
+const connect = {
+    folder: Object.assign(folder, folder),
+    local: Object.assign(local, local),
+    github: Object.assign(github, githubF226c8),
+}
+
+export default connect

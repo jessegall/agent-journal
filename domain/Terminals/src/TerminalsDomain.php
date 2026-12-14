@@ -14,7 +14,7 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Http\Pages\Contracts\ReaderAdditionProvider;
-use App\Http\Screens\Contracts\ChildScreenProvider;
+use App\Http\Screens\Contracts\ScreenProvider;
 use App\Http\TerminalMenus\Contracts\PregeneratedFileProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -43,7 +43,7 @@ use Override;
  * The Terminals domain: Claude or Codex started on the user's own machine, in a linked folder, as an agent of the
  * journal.
  */
-final readonly class TerminalsDomain implements AgentRunnerProvider, ChildScreenProvider, Domain, PregeneratedFileProvider, ReaderAdditionProvider, ScheduledJobProvider
+final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, PregeneratedFileProvider, ReaderAdditionProvider, ScheduledJobProvider, ScreenProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -176,7 +176,7 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, ChildScreen
     }
 
     #[Override]
-    public function childScreens(): array
+    public function screens(): array
     {
         return [
             ConnectionMenu::class,

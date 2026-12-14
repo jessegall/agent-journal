@@ -8,6 +8,7 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Data\ProjectChangesData;
 use Domain\Projects\Data\ProjectDeletionsData;
 use Domain\Projects\Data\ProjectTransfersData;
@@ -33,6 +34,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One project beside the list. Opening it changes nothing.
  */
 #[TypeScript]
+#[Route('/projects/{project}', 'projects.show')]
 final class ProjectShowPage extends ProjectsPageLayout
 {
     use HasRecordReader;

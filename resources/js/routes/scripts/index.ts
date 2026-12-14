@@ -1,6 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 import chatB2e4da from './chat'
-import storeE72b01 from './store'
 import testRuns from './test-runs'
 /**
 * @see \Domain\Chat\Http\Controllers\OpenScriptChatController::__invoke
@@ -58,6 +57,166 @@ chat.get = (args: { script: string | number } | [script: string | number ] | str
 chat.head = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: chat.url(args, options),
     method: 'head',
+})
+
+/**
+* @see \Domain\Scripts\Http\Controllers\CreateScriptController::__invoke
+* @route '/scripts'
+*/
+export const create = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: create.url(options),
+    method: 'post',
+})
+
+create.definition = {
+    methods: ["post"],
+    url: '/scripts',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Scripts\Http\Controllers\CreateScriptController::__invoke
+* @route '/scripts'
+*/
+create.url = (options?: RouteQueryOptions) => {
+    return create.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Scripts\Http\Controllers\CreateScriptController::__invoke
+* @route '/scripts'
+*/
+create.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: create.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Scripts\Http\Controllers\ScriptCompilationController::__invoke
+* @route '/scripts/compile'
+*/
+export const compile = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: compile.url(options),
+    method: 'post',
+})
+
+compile.definition = {
+    methods: ["post"],
+    url: '/scripts/compile',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Scripts\Http\Controllers\ScriptCompilationController::__invoke
+* @route '/scripts/compile'
+*/
+compile.url = (options?: RouteQueryOptions) => {
+    return compile.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Scripts\Http\Controllers\ScriptCompilationController::__invoke
+* @route '/scripts/compile'
+*/
+compile.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: compile.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Scripts\Http\Controllers\FormatScriptController::__invoke
+* @route '/scripts/{script}/format'
+*/
+export const format = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: format.url(args, options),
+    method: 'post',
+})
+
+format.definition = {
+    methods: ["post"],
+    url: '/scripts/{script}/format',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Scripts\Http\Controllers\FormatScriptController::__invoke
+* @route '/scripts/{script}/format'
+*/
+format.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { script: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            script: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        script: args.script,
+    }
+
+    return format.definition.url
+            .replace('{script}', parsedArgs.script.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Scripts\Http\Controllers\FormatScriptController::__invoke
+* @route '/scripts/{script}/format'
+*/
+format.post = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: format.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
+* @route '/scripts/{script}'
+*/
+export const update = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: update.url(args, options),
+    method: 'post',
+})
+
+update.definition = {
+    methods: ["post"],
+    url: '/scripts/{script}',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
+* @route '/scripts/{script}'
+*/
+update.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { script: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            script: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        script: args.script,
+    }
+
+    return update.definition.url
+            .replace('{script}', parsedArgs.script.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
+* @route '/scripts/{script}'
+*/
+update.post = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: update.url(args, options),
+    method: 'post',
 })
 
 /**
@@ -138,68 +297,6 @@ newMethod.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 newMethod.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: newMethod.url(options),
     method: 'head',
-})
-
-/**
-* @see \Domain\Scripts\Http\Controllers\CreateScriptController::__invoke
-* @route '/scripts'
-*/
-export const create = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: create.url(options),
-    method: 'post',
-})
-
-create.definition = {
-    methods: ["post"],
-    url: '/scripts',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Scripts\Http\Controllers\CreateScriptController::__invoke
-* @route '/scripts'
-*/
-create.url = (options?: RouteQueryOptions) => {
-    return create.definition.url + queryParams(options)
-}
-
-/**
-* @see \Domain\Scripts\Http\Controllers\CreateScriptController::__invoke
-* @route '/scripts'
-*/
-create.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: create.url(options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Scripts\Http\Controllers\ScriptCompilationController::__invoke
-* @route '/scripts/compile'
-*/
-export const compile = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: compile.url(options),
-    method: 'post',
-})
-
-compile.definition = {
-    methods: ["post"],
-    url: '/scripts/compile',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Scripts\Http\Controllers\ScriptCompilationController::__invoke
-* @route '/scripts/compile'
-*/
-compile.url = (options?: RouteQueryOptions) => {
-    return compile.definition.url + queryParams(options)
-}
-
-/**
-* @see \Domain\Scripts\Http\Controllers\ScriptCompilationController::__invoke
-* @route '/scripts/compile'
-*/
-compile.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: compile.url(options),
-    method: 'post',
 })
 
 /**
@@ -492,118 +589,20 @@ versions.head = (args: { script: string | number } | [script: string | number ] 
     method: 'head',
 })
 
-/**
-* @see \Domain\Scripts\Http\Controllers\FormatScriptController::__invoke
-* @route '/scripts/{script}/format'
-*/
-export const format = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: format.url(args, options),
-    method: 'post',
-})
-
-format.definition = {
-    methods: ["post"],
-    url: '/scripts/{script}/format',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Scripts\Http\Controllers\FormatScriptController::__invoke
-* @route '/scripts/{script}/format'
-*/
-format.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { script: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            script: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        script: args.script,
-    }
-
-    return format.definition.url
-            .replace('{script}', parsedArgs.script.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \Domain\Scripts\Http\Controllers\FormatScriptController::__invoke
-* @route '/scripts/{script}/format'
-*/
-format.post = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: format.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @route '/scripts/{script}'
-*/
-export const update = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: update.url(args, options),
-    method: 'post',
-})
-
-update.definition = {
-    methods: ["post"],
-    url: '/scripts/{script}',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @route '/scripts/{script}'
-*/
-update.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { script: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            script: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        script: args.script,
-    }
-
-    return update.definition.url
-            .replace('{script}', parsedArgs.script.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
-* @route '/scripts/{script}'
-*/
-update.post = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: update.url(args, options),
-    method: 'post',
-})
-
 const scripts = {
     chat: Object.assign(chat, chatB2e4da),
-    index: Object.assign(index, index),
-    new: Object.assign(newMethod, newMethod),
     create: Object.assign(create, create),
     compile: Object.assign(compile, compile),
+    format: Object.assign(format, format),
+    store: Object.assign(store, store),
+    update: Object.assign(update, update),
+    testRuns: Object.assign(testRuns, testRuns),
+    index: Object.assign(index, index),
+    new: Object.assign(newMethod, newMethod),
     show: Object.assign(show, show),
     flow: Object.assign(flow, flow),
     test: Object.assign(test, test),
-    store: Object.assign(store, storeE72b01),
     versions: Object.assign(versions, versions),
-    format: Object.assign(format, format),
-    update: Object.assign(update, update),
-    testRuns: Object.assign(testRuns, testRuns),
 }
 
 export default scripts

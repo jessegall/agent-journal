@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups\FirstAccount;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Middleware\RedirectWhenSetUp;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Screens\Attributes\Route;
 use Override;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -16,6 +18,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The first account's third stage: the password, which creates the account and signs the user in.
  */
 #[TypeScript]
+#[Route('/setup/password', 'setup.password', ['guest', RedirectWhenSetUp::class])]
 final class PasswordSetupPage extends SetupStepPageLayout
 {
     #[Computed]

@@ -6,6 +6,7 @@ namespace Domain\Scripts\Http\Pages;
 
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
+use App\Http\Screens\Attributes\Route;
 use Domain\Scripts\Data\ScriptVocabularyData;
 use Domain\Scripts\Http\Layouts\ScriptsPageLayout;
 use Domain\Scripts\Http\Resolvers\ScriptVocabularyDataResolver;
@@ -19,6 +20,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A new script in the editor, not yet saved: its name and its text, kept in the browser until Save creates it.
  */
 #[TypeScript]
+#[Route('/scripts/new', 'scripts.new')]
 final class ScriptNewPage extends ScriptsPageLayout
 {
     #[DataResolver(ScriptVocabularyDataResolver::class)]

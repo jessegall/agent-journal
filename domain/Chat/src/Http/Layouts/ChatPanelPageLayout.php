@@ -6,7 +6,9 @@ namespace Domain\Chat\Http\Layouts;
 
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
+use App\Http\Screens\Attributes\ParentPage;
 use App\Http\Screens\Contracts\ChildScreen;
+use Domain\Chat\Http\Pages\ChatShowPage;
 use Override;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -15,6 +17,7 @@ use PhpOption\Some;
  * A chat with one panel open beside it. Any domain adds a panel by registering its page, which extends this one, in its
  * domain class's child pages; the page sends what the panel shows as its own items.
  */
+#[ParentPage(ChatShowPage::class)]
 abstract class ChatPanelPageLayout extends ChatPageLayout implements ChildScreen
 {
     /**
