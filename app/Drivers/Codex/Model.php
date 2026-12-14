@@ -21,5 +21,5 @@ enum Model: string implements DriverModel
     case Sol = 'gpt-6.2-sol';
     case Luna = 'gpt-6-luna';
     case Terra = 'gpt-6.1-terra';
-    case Astra = 'gpt-6.2-astra';
+    case Astra = 'gpt-6.3-astra';
 }
