@@ -23,6 +23,7 @@ use Domain\Questions\Data\QuestionActionsData;
 use Domain\Questions\Data\QuestionListItemData;
 use Domain\Questions\Data\QuestionReaderData;
 use Domain\Questions\Data\UpdateQuestionData;
+use Domain\Questions\Dtos\QuestionOrigin;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionCreated;
@@ -89,9 +90,9 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     // ----------[ Constructors ]----------
 
     /**
-     * A new question with the next question number.
+     * A new question with the next question number, from the origin given.
      */
-    public static function create(Actor $actor, CreateQuestionData $data): self
+    public static function create(Actor $actor, QuestionOrigin $origin, CreateQuestionData $data): self
     {
         $question = new self();
 
@@ -102,7 +103,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
 
         $question->save();
 
-        $question->raise(new QuestionCreated($question->id, $question->number));
+        $question->raise(new QuestionCreated($question->id, $question->number, $origin->runSubject));
 
         return $question;
     }

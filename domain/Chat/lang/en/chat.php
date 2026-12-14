@@ -6,6 +6,9 @@ return [
     // ----------[ Scripting ]----------
 
     'scripting.chat_page_input.inbox_id' => 'The id of the chat to open, such as event.inboxId.',
+    'scripting.question_created_payload.inbox_id' => 'The id of the chat the question was asked in; empty outside a chat.',
+    'scripting.question_created_payload.number' => 'The number of the question.',
+    'scripting.question_created_payload.title' => 'The title of the question.',
 
     // ----------[ Floating Card Menu ]----------
 

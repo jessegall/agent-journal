@@ -28,6 +28,7 @@ use App\Engine\Reflection\CachedReflectorFactory;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Reflection\ReflectorCache;
+use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\Sessions\AbandonedTurnCleaner;
 use App\Engine\Sessions\DriverRunHookLog;
 use App\Engine\Sessions\Events\DriverRunStarted;
@@ -225,11 +226,12 @@ final class EngineServiceProvider extends ServiceProvider
     }
 
     /**
-     * Binds the registry of enabled domains and the hook log their runs write to.
+     * Binds the registry of enabled domains, the script registry read from them and the hook log their runs write to.
      */
     private function registerDomains(): void
     {
         $this->app->singleton(DomainRegistry::class);
+        $this->app->singleton(ScriptRegistry::class);
 
         $this->app->when(DomainRegistry::class)->needs('$classes')->giveConfig('journal.domains', []);
         $this->app->when(DomainRegistry::class)->needs('$coreFolder')->give(base_path('domain/Core'));

@@ -11,6 +11,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
 use App\Engine\Scripting\Contracts\ScriptPageProvider;
+use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use App\Engine\Sessions\Events\DriverRunStarted;
@@ -83,6 +84,7 @@ use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Chat\Mcp\Tools\CreateDockItemTool;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
 use Domain\Chat\Scripting\ChatScriptPage;
+use Domain\Chat\Scripting\QuestionCreatedTrigger;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentWaitEvent;
@@ -105,7 +107,7 @@ use Override;
 /**
  * The Chat domain: an inbox drawn as a chat, with the marks of what its actors are doing.
  */
-final readonly class ChatDomain implements ChildScreenProvider, ContextMenuProvider, Domain, InstructionSourceProvider, MenuAdditionProvider, RecordCardProvider, ScriptPageProvider, SharedPropsProvider
+final readonly class ChatDomain implements ChildScreenProvider, ContextMenuProvider, Domain, InstructionSourceProvider, MenuAdditionProvider, RecordCardProvider, ScriptPageProvider, ScriptTriggerProvider, SharedPropsProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -346,6 +348,14 @@ final readonly class ChatDomain implements ChildScreenProvider, ContextMenuProvi
     {
         return [
             ChatScriptPage::class,
+        ];
+    }
+
+    #[Override]
+    public function scriptTriggers(): array
+    {
+        return [
+            QuestionCreatedTrigger::class,
         ];
     }
 }

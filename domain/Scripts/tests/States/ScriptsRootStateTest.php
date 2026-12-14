@@ -21,6 +21,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Actors\Models\Actor;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -30,6 +31,8 @@ use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\PlansApi;
+use Domain\Questions\Data\CreateQuestionData;
+use Domain\Questions\QuestionsApi;
 use Domain\Scripts\Broadcasts\ScriptPageOpened;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\ScriptsApi;
@@ -60,6 +63,10 @@ final class ScriptsRootStateTest extends EngineTestCase
     private const string UNFINISHED = 'There is still a TODO in your message.';
 
     private const string TIDY_UP = 'Tidy up your worktree.';
+
+    private const string QUESTION_TITLE = 'Which database?';
+
+    private const string QUESTION_SCRIPT = "USE Journal.Chat.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.User\n\nON QuestionCreated\n  REQUIRE event.inboxId IS NOT EMPTY\n  SEND \"{event.title}\"\n  REDIRECT Chat event.inboxId\nEND\n";
 
     private const string AUTHOR_LINE = 'Task {event.number} is yours: {event.title}.';
 
@@ -421,10 +428,56 @@ final class ScriptsRootStateTest extends EngineTestCase
             (string) $task->number,
             $task->title,
         ], self::AUTHOR_LINE);
+
         $open = str_replace('{event.title}', $task->title, self::OPEN_LINE);
 
         $this->assertStringContainsString($authorLine, $agentContext);
         $this->assertDatabaseHas('notifications', ['recipient' => $user->getKey(), 'text' => $open]);
+    }
+
+    public function test_a_question_in_a_chat_gives_its_title_and_moves_the_page_to_that_chat(): void
+    {
+        Event::fake([ScriptPageOpened::class]);
+
+        $user = $this->actor();
+        $agent = $this->agentActor();
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
+            'name' => 'Questions',
+            'source' => self::QUESTION_SCRIPT,
+        ]));
+
+        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), [$user, $agent]);
+
+        $this->workInRun($agent, InboxSubject::of($inbox->id));
+
+        $this->asActor($agent, fn () => $this->domain(QuestionsApi::class)->create(CreateQuestionData::from([
+            'title' => self::QUESTION_TITLE,
+            'context' => 'Pick one',
+        ])));
+
+        $address = route('chats.show', $inbox->id);
+
+        $this->assertDatabaseHas('notifications', ['recipient' => $user->getKey(), 'text' => self::QUESTION_TITLE]);
+        Event::assertDispatched(ScriptPageOpened::class, fn (ScriptPageOpened $opened): bool => $opened->address === $address);
+    }
+
+    public function test_a_question_outside_a_chat_starts_nothing(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
+            'name' => 'Questions',
+            'source' => self::QUESTION_SCRIPT,
+        ]));
+
+        $this->asActor($agent, fn () => $this->domain(QuestionsApi::class)->create(CreateQuestionData::from([
+            'title' => self::QUESTION_TITLE,
+            'context' => 'Pick one',
+        ])));
+
+        $this->assertDatabaseMissing('notifications', ['recipient' => $user->getKey(), 'text' => self::QUESTION_TITLE]);
     }
 
     public function test_a_user_gets_the_scripts_root_alone_while_an_agent_keeps_its_roots(): void

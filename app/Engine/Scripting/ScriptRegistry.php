@@ -24,11 +24,17 @@ use Illuminate\Support\Str;
 use PhpOption\Option;
 
 /**
- * Every word, comparison, trigger, scope and type of actor of the script language the enabled domains add.
+ * Every word, comparison, trigger, scope and type of actor of the script language the enabled domains add. The triggers
+ * are read once, as every command asks for them.
  */
-final readonly class ScriptRegistry
+final class ScriptRegistry
 {
-    public function __construct(private DomainRegistry $domains, private Container $container) {}
+    /**
+     * @var list<RegisteredTrigger>|null
+     */
+    private array|null $triggers = null;
+
+    public function __construct(private readonly DomainRegistry $domains, private readonly Container $container) {}
 
     /**
      * The keyword of the words; none when no domain adds them.
@@ -63,18 +69,7 @@ final readonly class ScriptRegistry
      */
     public function triggers(): array
     {
-        $triggers = [];
-
-        foreach ($this->domains->providing(ScriptTriggerProvider::class) as $domain) {
-            $triggers = [
-                ...$triggers,
-                ...$this->triggersOf($domain),
-            ];
-        }
-
-        self::assertDistinctNames($triggers);
-
-        return $triggers;
+        return $this->triggers ??= $this->triggersOfDomains();
     }
 
     /**
@@ -314,6 +309,27 @@ final readonly class ScriptRegistry
     private static function nameOf(object $domain): string
     {
         return Str::beforeLast(class_basename($domain), 'Domain');
+    }
+
+    /**
+     * Every trigger the enabled domains add, read from each domain; two with one full name are refused.
+     *
+     * @return list<RegisteredTrigger>
+     */
+    private function triggersOfDomains(): array
+    {
+        $triggers = [];
+
+        foreach ($this->domains->providing(ScriptTriggerProvider::class) as $domain) {
+            $triggers = [
+                ...$triggers,
+                ...$this->triggersOf($domain),
+            ];
+        }
+
+        self::assertDistinctNames($triggers);
+
+        return $triggers;
     }
 
     /**

@@ -10,7 +10,7 @@ use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
-use Domain\Core\Agents\CurrentInbox;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Questions\Events\QuestionCreated;
 use Domain\Questions\Models\Question;
@@ -24,7 +24,6 @@ use PhpOption\None;
 final readonly class MarkCreatedQuestion
 {
     public function __construct(
-        private CurrentInbox $inbox,
         private CommandBus $commands,
         private InboxesApi $inboxes,
     ) {}
@@ -34,7 +33,9 @@ final readonly class MarkCreatedQuestion
      */
     public function handle(QuestionCreated $created): void
     {
-        foreach ($this->inbox->id()->filter($this->inboxes->exists(...)) as $inboxId) {
+        $inboxId = $created->runSubject->flatMap(InboxSubject::inboxIdOf(...));
+
+        foreach ($inboxId->filter($this->inboxes->exists(...)) as $inboxId) {
             $record = RecordReference::to(Question::class, $created->questionId);
             $data = CreateChatMarkData::from(['type' => ChatMarkType::Record, 'subject' => $record->toText()]);
 
