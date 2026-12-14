@@ -27,17 +27,12 @@ loads the skills its Journal profile was given and links the project's skills fo
 in a writable directory already on `PATH` and the link adds a Git exclude for the project's `.journal/` directory.
 Rerunning the folder link moves the project's older home-directory links into this layout.
 
-Choose **Project tools** in the `journal` menu, or run `journal tools`. **Workspace worktree** creates a checkout of
-committed HEAD in `.journal/worktrees/<environment>/<agent>`. Worktrees are shared by the project's linked
-servers. **Workspace clone** creates a new folder in the linked project and checks out the requested revision.
-
-**Project push** clones a public HTTPS repository into a Journal server volume. Enter the absolute volume path and
+Choose **Project tools** in the `journal` menu, or run `journal tools`. **Project push** clones a public HTTPS repository into a Journal server volume. Enter the absolute volume path and
 an SSH host you can already access, or leave the SSH host blank if the volume is mounted locally. The command
 publishes the clone as `project/` inside that volume.
 
-Claude Code adds `/journal-push`, `/journal-clone` and `/journal-worktree` to each chat. In current Codex, use
-`$journal-push`, `$journal-clone` or `$journal-worktree`. Older versions that support custom prompts can use
-`/prompts:journal-worktree` and its counterparts. Both clients use the same commands as the menu.
+Claude Code adds `/journal-push` to each chat. In current Codex, use `$journal-push`. Older versions that support
+custom prompts can use `/prompts:journal-push`. Both clients use the same command as the menu.
 
 ## Updating automatically
 

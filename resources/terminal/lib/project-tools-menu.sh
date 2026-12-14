@@ -14,8 +14,6 @@ project_tools_menu() {
     action=$(menu_value "$selected" tool) || return 1
     case "$action" in
         push) set -- repository volume host ;;
-        clone) set -- repository revision branch folder ;;
-        worktree) set -- environment agent ;;
         *) return 1 ;;
     esac
 

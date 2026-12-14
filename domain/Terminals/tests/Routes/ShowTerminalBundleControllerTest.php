@@ -52,6 +52,23 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
         }
     }
 
+    public function test_the_project_tools_offer_only_the_project_push(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+        $digest = $this->app->make(TerminalBundle::class)->digest();
+
+        $response = $this->withToken($key)->get("/terminal/bundle/{$digest}")->assertOk();
+        $files = new PharData($response->baseResponse->getFile()->getPathname());
+        $menu = json_decode($files['menus/tools.json']->getContent(), true, flags: JSON_THROW_ON_ERROR);
+        $tools = array_column($menu['components'][1]['items'], 'value');
+
+        $this->assertSame(['push'], $tools);
+        $this->assertFalse(isset($files['menus/clone.json'], $files['menus/worktree.json']));
+        $this->assertFalse(isset($files['host/workspace-clone.sh']) || isset($files['host/workspace-worktree.sh']));
+        $this->assertTrue(isset($files['commands/journal-push.md']));
+        $this->assertFalse(isset($files['commands/journal-clone.md']) || isset($files['commands/journal-worktree.md']));
+    }
+
     public function test_an_old_digest_is_not_found(): void
     {
         $key = $this->linkedFolderKey($this->actor());

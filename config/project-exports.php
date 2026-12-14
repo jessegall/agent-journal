@@ -37,10 +37,4 @@ return [
     // Where the agent daemon sees each export: this folder, then the export's id.
     'daemon_root' => '/srv/journal/project-exports',
 
-    // The short-lived container that prepares one exported folder and answers a receipt.
-    'manager_dockerfile' => base_path('.docker/project-manager/Dockerfile'),
-
-    // How long a preparation may take before it is left pending, to be read back.
-    'manager_seconds' => 60,
-
 ];
