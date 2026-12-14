@@ -302,4 +302,44 @@ final class ProjectRefused extends DomainRefusal
     {
         return new self('project.not_linked', __('projects.refused.not_linked'));
     }
+
+    /**
+     * The refusal to send the files of a transfer whose preview is not ready, or whose files were sent already.
+     */
+    public static function transferNotReady(): self
+    {
+        return new self('project.transfer_not_ready', __('projects.refused.transfer_not_ready'));
+    }
+
+    /**
+     * The refusal of files chosen from another file list than the one the preview was made of.
+     */
+    public static function transferListChanged(): self
+    {
+        return new self('project.transfer_list_changed', __('projects.refused.transfer_list_changed'));
+    }
+
+    /**
+     * The refusal of a chosen file the preview does not send.
+     */
+    public static function transferPathUnknown(string $path): self
+    {
+        return new self('project.transfer_path_unknown', __('projects.refused.transfer_path_unknown', ['path' => $path]));
+    }
+
+    /**
+     * The refusal to send files once the journal's own files changed since the preview.
+     */
+    public static function transferServerChanged(): self
+    {
+        return new self('project.transfer_server_changed', __('projects.refused.transfer_server_changed'));
+    }
+
+    /**
+     * The refusal when the sent files did not arrive as they were on the machine.
+     */
+    public static function transferFilesDiffer(string $path): self
+    {
+        return new self('project.transfer_files_differ', __('projects.refused.transfer_files_differ', ['path' => $path]));
+    }
 }

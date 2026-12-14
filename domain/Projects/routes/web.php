@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Middleware\RecordSetupStep;
+use Domain\Projects\Http\Controllers\ApplyProjectTransferController;
 use Domain\Projects\Http\Controllers\ConnectFolderSetupController;
 use Domain\Projects\Http\Controllers\CreateProjectLinkController;
 use Domain\Projects\Http\Controllers\CreateProjectTransferController;
@@ -67,3 +68,9 @@ Route::get('/projects/transfers/{transfer}', ShowProjectTransferController::clas
     ->withoutMiddleware(['auth'])
     ->middleware('throttle:120,1')
     ->name('projects.transfers.show');
+
+Route::post('/projects/transfers/{transfer}/files', ApplyProjectTransferController::class)
+    ->where('transfer', '[0-9A-Za-z]{26}')
+    ->withoutMiddleware(['auth', PreventRequestForgery::class])
+    ->middleware('throttle:20,1')
+    ->name('projects.transfers.files');

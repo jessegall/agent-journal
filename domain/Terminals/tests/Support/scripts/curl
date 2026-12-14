@@ -1,12 +1,14 @@
 #!/bin/sh
-# Stands in for curl in a test of the project tools: records each argument in CALLS and answers a new transfer with its
-# id, keeping the list it was sent in LIST, and a read of the transfer with a preview of one change.
+# Stands in for curl in a test of the project tools: records each argument in CALLS, answers a new transfer with its id
+# (keeping the list it was sent in LIST), sent files with sending, and a read of the transfer with a preview of one
+# change until files were sent, then with completed.
 set -eu
 
 main() {
     record_arguments "$@"
     case "$*" in
-        *projects/transfers/*) printf 'status=previewed\nsend\tchanged\t4\ttracked\tcontents\tREADME\n' ;;
+        */files*) touch "$CALLS.sent"; printf 'status=sending\n' ;;
+        *projects/transfers/*) answer_read ;;
         *) cat > "$LIST"; printf 'transfer=01JTRANSFERAAAAAAAAAAAAAAA\n' ;;
     esac
 }
@@ -16,6 +18,14 @@ record_arguments() {
     for argument do
         printf '%s\n' "$argument" >> "$CALLS"
     done
+}
+
+answer_read() {
+    if [ -f "$CALLS.sent" ]; then
+        printf 'status=completed\n'
+    else
+        printf 'status=previewed\nsend\tchanged\t4\ttracked\tcontents\tREADME\n'
+    fi
 }
 
 main "$@"

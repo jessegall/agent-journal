@@ -29,6 +29,7 @@ use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Projects\Commands\ApplyProjectTransfer\ApplyProjectTransferCommand;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
 use Domain\Projects\Commands\CancelProjectLink\CancelProjectLinkCommand;
 use Domain\Projects\Commands\CleanProjectLeftover\CleanProjectLeftoverCommand;
@@ -154,6 +155,7 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
             WriteProjectInstructionsCommand::class,
             CreateProjectBackupCommand::class,
             CreateProjectTransferCommand::class,
+            ApplyProjectTransferCommand::class,
             ConfirmProjectBackupCommand::class,
             UpdateProjectBackupCommand::class,
             UpdateProjectTransferCommand::class,

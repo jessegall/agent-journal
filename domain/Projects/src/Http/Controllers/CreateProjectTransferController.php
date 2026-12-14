@@ -7,7 +7,7 @@ namespace Domain\Projects\Http\Controllers;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Projects\Commands\CreateProjectTransfer\CreateProjectTransferCommand;
 use Domain\Projects\Data\CreateProjectTransferData;
-use Domain\Projects\Http\Requests\LinkedFolderRequest;
+use Domain\Projects\Http\Requests\CreateProjectTransferRequest;
 use Illuminate\Http\Response;
 
 /**
@@ -20,7 +20,7 @@ final readonly class CreateProjectTransferController
     /**
      * The new transfer, one value a line.
      */
-    public function __invoke(LinkedFolderRequest $request): Response
+    public function __invoke(CreateProjectTransferRequest $request): Response
     {
         $project = $request->project();
 

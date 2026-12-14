@@ -35,6 +35,22 @@ final class ListedFile extends JournalDto
     }
 
     /**
+     * Whether two lists hold the same file at the path, or neither holds one.
+     *
+     * @param  string  $path
+     * @param  array<string, self>  $first
+     * @param  array<string, self>  $second
+     * @return bool
+     */
+    public static function isSameAt(string $path, array $first, array $second): bool
+    {
+        $firstIdentity = array_key_exists($path, $first) ? $first[$path]->identity() : '';
+        $secondIdentity = array_key_exists($path, $second) ? $second[$path]->identity() : '';
+
+        return $firstIdentity === $secondIdentity;
+    }
+
+    /**
      * Whether the other file differs only in its mode, such as a script made executable.
      */
     public function differsOnlyInModeFrom(self $other): bool

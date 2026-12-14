@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Support;
+
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dtos\Container;
+use App\Engine\Docker\Dtos\Mount;
+use App\Engine\Docker\ShortLivedContainerRunner;
+use Illuminate\Container\Attributes\Config;
+use Illuminate\Filesystem\Filesystem;
+use Illuminate\Http\UploadedFile;
+use PhpOption\Option;
+
+/**
+ * Writes the files a transfer sent into a volume through the agents' Docker, from the archive the machine uploaded.
+ */
+final readonly class TransferApplier
+{
+    private const string IMAGE = 'journal-file-transfer';
+
+    private const string DOCKERFILE = 'domain/Projects/resources/file-transfer/Dockerfile';
+
+    private const string TARGET_FOLDER = '/target';
+
+    private const string STAGED_FOLDER = '/staged';
+
+    private const int SECONDS_LIMIT = 600;
+
+    public function __construct(
+        private DockerService $docker,
+        private ShortLivedContainerRunner $containers,
+        private Filesystem $files,
+        #[Config('journal.uploads.root')]
+        private string $uploadsFolder,
+    ) {}
+
+    /**
+     * Keeps what the machine sent for a transfer where the agents' Docker reads it: the chosen paths one a line, and the
+     * archive of those the machine still has.
+     *
+     * @param  string  $transferId
+     * @param  list<string>  $paths
+     * @param  Option<UploadedFile>  $archive
+     * @return void
+     */
+    public function stage(string $transferId, array $paths, Option $archive): void
+    {
+        $folder = $this->stagedFolder();
+        $pathLines = implode("\n", $paths)."\n";
+
+        $this->files->ensureDirectoryExists($folder);
+
+        $this->files->put("{$folder}/{$transferId}.paths", $pathLines);
+
+        foreach ($archive as $uploaded) {
+            $uploaded->move($folder, "{$transferId}.tar");
+        }
+    }
+
+    /**
+     * Whether the transfer's files were written into the volume: each chosen path from the archive, or deleted when the
+     * archive does not hold it.
+     */
+    public function apply(string $transferId, string $volume): bool
+    {
+        return $this->containers->run(self::IMAGE, self::DOCKERFILE, [
+            'TARGET' => self::TARGET_FOLDER,
+            'ARCHIVE' => self::STAGED_FOLDER."/{$transferId}.tar",
+            'PATHS' => self::STAGED_FOLDER."/{$transferId}.paths",
+        ], [
+            Mount::writable($volume, self::TARGET_FOLDER),
+            Mount::readOnly($this->stagedFolder(), self::STAGED_FOLDER),
+        ], $this->isApplied(...));
+    }
+
+    /**
+     * Where the machine's upload of a transfer is kept until it is written.
+     */
+    private function stagedFolder(): string
+    {
+        return "{$this->uploadsFolder}/transfers";
+    }
+
+    /**
+     * Whether the container ended without a fault in time.
+     */
+    private function isApplied(Container $container): bool
+    {
+        return $this->docker->waitForExit($container->id, self::SECONDS_LIMIT) === 0;
+    }
+}

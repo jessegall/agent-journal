@@ -73,10 +73,48 @@ final class TerminalBundleTest extends EngineTestCase
             'contents',
             'README',
         ]), $result->output());
+
         $this->assertStringContainsString('http://journal.test/projects/transfers/01JTRANSFERAAAAAAAAAAAAAAA', $calls);
         $this->assertStringNotContainsString($key, $calls);
         $this->assertStringContainsString(implode("\t", ['head', 'none']), $list);
         $this->assertStringContainsString('README', $list);
+    }
+
+    public function test_the_send_tool_sends_the_previewed_changes_with_the_lists_digest_and_waits_until_they_arrive(): void
+    {
+        $root = sys_get_temp_dir().'/tools-'.Facades\File::name((string) tempnam(sys_get_temp_dir(), 'tools'));
+
+        Facades\File::ensureDirectoryExists("{$root}/server");
+        Facades\File::ensureDirectoryExists("{$root}/project");
+        Facades\File::ensureDirectoryExists("{$root}/bundle/host");
+
+        Facades\File::put("{$root}/server/origin", "http://journal.test\n");
+        Facades\File::put("{$root}/server/key", str_repeat('a', 64)."\n");
+        Facades\File::put("{$root}/project/README", "b\n");
+
+        Facades\File::copy(base_path('domain/Projects/resources/file-list/list.sh'), "{$root}/bundle/host/file-list.sh");
+
+        $environment = [
+            'PATH' => base_path('domain/Terminals/tests/Support/scripts').':'.getenv('PATH'),
+            'CALLS' => "{$root}/calls",
+            'LIST' => "{$root}/list",
+            'JOURNAL_SERVER_FOLDER' => "{$root}/server",
+            'JOURNAL_PROJECT_ROOT' => "{$root}/project",
+            'JOURNAL_BUNDLE' => "{$root}/bundle",
+        ];
+
+        $script = base_path('resources/terminal/project-tools.sh');
+        $listed = Facades\Process::env(['FOLDER' => "{$root}/project"])->run(['sh', "{$root}/bundle/host/file-list.sh"])->throw()->output();
+        $result = Facades\Process::env($environment)->run(['sh', $script, 'send', '01JTRANSFERAAAAAAAAAAAAAAA'])->throw();
+        $calls = Facades\File::get("{$root}/calls");
+
+        Facades\File::deleteDirectory($root);
+
+        $digest = hash('sha256', trim($listed));
+
+        $this->assertStringContainsString("digest={$digest}", $calls);
+        $this->assertStringContainsString('http://journal.test/projects/transfers/01JTRANSFERAAAAAAAAAAAAAAA/files', $calls);
+        $this->assertStringContainsString('Sent.', $result->output());
     }
 
     /**

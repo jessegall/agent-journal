@@ -1,0 +1,159 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Tests\Jobs;
+
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Projects\Commands\ApplyProjectTransfer\ApplyProjectTransferCommand;
+use Domain\Projects\Data\ApplyProjectTransferData;
+use Domain\Projects\Dtos\ListedFolder;
+use Domain\Projects\Enums\ProjectTransferStatus;
+use Domain\Projects\Jobs\SendProjectTransfer;
+use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectTransfer;
+use Domain\Projects\Tests\Support\SeedsTransfers;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
+use Tests\Drivers\SeenDocker;
+
+#[Tests(SendProjectTransfer::class)]
+final class SendProjectTransferTest extends EngineTestCase
+{
+    use SeedsTransfers;
+
+    private const string MACHINE_LIST = "head\tnone\nfile\ttracked\t100644\taaaa\t4\tREADME";
+
+    private const string SERVER_LIST = "head\tnone\nfile\ttracked\t100644\tbbbb\t2\tREADME";
+
+    private const string APPLY_SCRIPT = 'domain/Projects/resources/file-transfer/apply.sh';
+
+    public function test_the_chosen_files_arrive_in_a_copy_that_the_project_then_uses(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $before = $project->checkoutSource();
+        $transfer = $this->sendingTransferOf($project);
+
+        $this->runSend($project, $transfer, [
+            '',
+            '',
+            self::SERVER_LIST,
+            '',
+            self::MACHINE_LIST,
+        ]);
+
+        $stored = $project->fresh();
+        $sent = $stored->getTransfer($transfer->id);
+        $operation = $stored->getOperation($sent->operation_id->get());
+        $copy = $stored->getStorage($operation->storage_id);
+
+        $this->assertSame(ProjectTransferStatus::Completed, $sent->status, $operation->outcome);
+        $this->assertSame($copy->id, $stored->checkoutSource()->id);
+        $this->assertTrue($stored->hasStorage($before->id));
+    }
+
+    public function test_journal_files_that_changed_since_the_preview_keep_the_current_files(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $before = $project->checkoutSource();
+        $transfer = $this->sendingTransferOf($project);
+
+        $this->runSend($project, $transfer, [
+            '',
+            '',
+            "head\tnone\nfile\ttracked\t100644\tcccc\t2\tREADME",
+        ]);
+
+        $stored = $project->fresh();
+
+        $this->assertSame(ProjectTransferStatus::Failed, $stored->getTransfer($transfer->id)->status);
+        $this->assertSame($before->id, $stored->checkoutSource()->id);
+    }
+
+    public function test_the_apply_script_writes_the_chosen_files_deletes_the_missing_and_refuses_a_path_not_chosen(): void
+    {
+        $root = sys_get_temp_dir().'/apply-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$root}/machine");
+        File::ensureDirectoryExists("{$root}/target");
+
+        File::put("{$root}/machine/README", "new\n");
+        File::put("{$root}/target/README", "old\n");
+        File::put("{$root}/target/gone.txt", "x\n");
+        File::put("{$root}/target/kept.txt", "k\n");
+        File::put("{$root}/paths", "README\ngone.txt\n");
+
+        Process::path("{$root}/machine")->run(['tar', '-cf', "{$root}/files.tar", 'README'])->throw();
+
+        $environment = [
+            'TARGET' => "{$root}/target",
+            'ARCHIVE' => "{$root}/files.tar",
+            'PATHS' => "{$root}/paths",
+        ];
+
+        Process::env($environment)->run(['sh', base_path(self::APPLY_SCRIPT)])->throw();
+
+        $written = File::get("{$root}/target/README");
+        $isDeleted = ! File::exists("{$root}/target/gone.txt");
+        $kept = File::get("{$root}/target/kept.txt");
+
+        File::put("{$root}/paths", "gone.txt\n");
+
+        $refused = Process::env($environment)->run(['sh', base_path(self::APPLY_SCRIPT)]);
+
+        File::deleteDirectory($root);
+
+        $this->assertSame("new\n", $written);
+        $this->assertTrue($isDeleted);
+        $this->assertSame("k\n", $kept);
+        $this->assertFalse($refused->successful());
+    }
+
+    /**
+     * A transfer whose README the owner chose to send, its job not run yet.
+     */
+    private function sendingTransferOf(Project $project): ProjectTransfer
+    {
+        $transfer = $this->previewedTransferOf($project, self::MACHINE_LIST, self::SERVER_LIST);
+        $digest = ListedFolder::fromPrinted(self::MACHINE_LIST)->digest;
+        $data = ApplyProjectTransferData::from(['machineListDigest' => $digest, 'paths' => ['README']]);
+
+        Bus::fake([SendProjectTransfer::class]);
+
+        $this->dispatch(new ApplyProjectTransferCommand($project->id, $transfer->id, $data));
+
+        return $project->fresh()->getTransfer($transfer->id);
+    }
+
+    /**
+     * Runs the send with each container of the agents' Docker printing the next output.
+     *
+     * @param  Project  $project
+     * @param  ProjectTransfer  $transfer
+     * @param  list<string>  $outputs
+     * @return void
+     */
+    private function runSend(Project $project, ProjectTransfer $transfer, array $outputs): void
+    {
+        $docker = $this->app->make(DockerService::class);
+
+        $this->assertInstanceOf(SeenDocker::class, $docker);
+
+        $startedOutputs = array_fill(0, count($docker->startedContainers), '');
+
+        $docker->containerOutputs = [...$startedOutputs, ...$outputs];
+
+        $job = new SendProjectTransfer($project->id, $transfer->operation_id->get());
+
+        $job->handle($this->app->make(CommandBus::class));
+    }
+}

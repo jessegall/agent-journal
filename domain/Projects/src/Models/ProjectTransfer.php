@@ -6,20 +6,27 @@ namespace Domain\Projects\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
+use Domain\Projects\Data\ApplyProjectTransferData;
 use Domain\Projects\Data\CreateProjectTransferData;
 use Domain\Projects\Data\TransferPreviewData;
 use Domain\Projects\Data\UpdateProjectTransferData;
+use Domain\Projects\Dtos\ListedFile;
 use Domain\Projects\Dtos\ListedFolder;
 use Domain\Projects\Enums\ProjectTransferStatus;
 use Domain\Projects\Enums\TransferDirection;
+use Domain\Projects\Events\ProjectTransferCompleted;
+use Domain\Projects\Events\ProjectTransferConfirmed;
 use Domain\Projects\Events\ProjectTransferCreated;
+use Domain\Projects\Events\ProjectTransferFailed;
 use Domain\Projects\Events\ProjectTransferUpdated;
+use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Resources\ProjectTransferResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Files moving between the project's linked machine and the journal: which way, the machine's file list and its
@@ -38,6 +45,8 @@ use PhpOption\Option;
  * @property Option<TransferPreviewData> $preview
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property array<array-key, mixed> $chosen_paths
+ * @property Option<string> $operation_id
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -61,6 +70,7 @@ final class ProjectTransfer extends ChildModel
 
     /**
      * @column preview \PhpOption\Option<\Domain\Projects\Data\TransferPreviewData>
+     * @column chosen_paths list<string>
      *
      * @return array<string, string>
      */
@@ -74,6 +84,8 @@ final class ProjectTransfer extends ChildModel
             'base' => OptionCast::class,
             'includes_history' => 'boolean',
             'preview' => OptionCast::class.':'.TransferPreviewData::class,
+            'chosen_paths' => 'array',
+            'operation_id' => OptionCast::class,
         ];
     }
 
@@ -112,6 +124,59 @@ final class ProjectTransfer extends ChildModel
         $this->raise(new ProjectTransferUpdated($project->id, $project->number, $this->id));
     }
 
+    /**
+     * Takes the files the owner chose and the storage work that sends them; refused when the transfer is not ready to
+     * send, the machine's list changed since the preview, or a chosen path is not in the preview.
+     */
+    public function apply(Project $project, StorageOperation $operation, ApplyProjectTransferData $data): void
+    {
+        $this->assertPreviewed();
+        $this->assertSameList($data->machineListDigest);
+        $this->assertSendable($data->paths);
+
+        $this->chosen_paths = $data->paths;
+        $this->operation_id = new Some($operation->id);
+        $this->status = ProjectTransferStatus::Sending;
+
+        $this->save();
+
+        $this->raise(new ProjectTransferConfirmed($project->id, $project->number, $this->id));
+    }
+
+    /**
+     * Marks the chosen files as arrived.
+     */
+    public function complete(Project $project): void
+    {
+        $this->status = ProjectTransferStatus::Completed;
+
+        $this->save();
+
+        $this->raise(new ProjectTransferCompleted($project->id, $project->number, $this->id));
+    }
+
+    /**
+     * Marks the send as failed; the project keeps the files it used.
+     */
+    public function fail(Project $project): void
+    {
+        $this->status = ProjectTransferStatus::Failed;
+
+        $this->save();
+
+        $this->raise(new ProjectTransferFailed($project->id, $project->number, $this->id));
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the chosen files were already handed to storage work.
+     */
+    public function isApplied(): bool
+    {
+        return $this->operation_id->isDefined();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -140,5 +205,83 @@ final class ProjectTransfer extends ChildModel
     public function root(): BelongsTo
     {
         return $this->belongsTo(Project::class, 'project_id');
+    }
+
+    /**
+     * The paths the preview would send.
+     *
+     * @param  TransferPreviewData  $preview
+     * @return list<string>
+     */
+    private static function sendingPathsIn(TransferPreviewData $preview): array
+    {
+        return $preview->sendingPaths();
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a copy of the journal's files that differs from the files the preview was made of.
+     */
+    public function assertPreviewedAs(ListedFolder $listed): void
+    {
+        $isUnchanged = $this->server_list_digest->getOrElse('') === $listed->digest;
+
+        if (! $isUnchanged) {
+            throw ProjectRefused::transferServerChanged();
+        }
+    }
+
+    /**
+     * Refuses a result in which a chosen file differs from the machine's: a sent file with other contents or mode, or a
+     * deleted file that is still there.
+     */
+    public function assertArrivedIn(ListedFolder $result): void
+    {
+        $machineFiles = $this->machineFiles()->files;
+
+        foreach ($this->chosen_paths as $path) {
+            if (! ListedFile::isSameAt($path, $machineFiles, $result->files)) {
+                throw ProjectRefused::transferFilesDiffer($path);
+            }
+        }
+    }
+
+    /**
+     * Refuses a transfer whose preview is not ready, or whose files were sent already.
+     */
+    private function assertPreviewed(): void
+    {
+        if ($this->status->isNot(ProjectTransferStatus::Previewed)) {
+            throw ProjectRefused::transferNotReady();
+        }
+    }
+
+    /**
+     * Refuses files chosen from a list other than the one the preview was made of.
+     */
+    private function assertSameList(string $machineListDigest): void
+    {
+        $isSameList = $machineListDigest === $this->machine_list_digest;
+
+        if (! $isSameList) {
+            throw ProjectRefused::transferListChanged();
+        }
+    }
+
+    /**
+     * Refuses a chosen path the preview does not send.
+     *
+     * @param  list<string>  $paths
+     * @return void
+     */
+    private function assertSendable(array $paths): void
+    {
+        $sendable = $this->preview->map(self::sendingPathsIn(...))->getOrElse([]);
+        $unknown = array_diff($paths, $sendable);
+
+        if ($unknown !== []) {
+            throw ProjectRefused::transferPathUnknown(reset($unknown));
+        }
     }
 }

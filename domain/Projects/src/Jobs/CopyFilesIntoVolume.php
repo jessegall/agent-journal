@@ -24,7 +24,7 @@ use PhpOption\Some;
  * the volume is used only once they are equal. The source is the operation's own folder when it is moved into a volume of
  * its own, or the storage the operation copies from; it is never changed or deleted.
  */
-final class CopyFilesIntoVolume extends StorageJob
+class CopyFilesIntoVolume extends StorageJob
 {
     /**
      * {@inheritDoc}
@@ -46,7 +46,7 @@ final class CopyFilesIntoVolume extends StorageJob
      * @param  StorageOperation  $operation
      * @return Option<VolumeInspectionData>
      */
-    private function makeVolume(Project $project, StorageOperation $operation): Option
+    protected function makeVolume(Project $project, StorageOperation $operation): Option
     {
         $reservation = $project->getStorage($operation->storage_id)->reservation(self::installationId());
 
@@ -62,7 +62,7 @@ final class CopyFilesIntoVolume extends StorageJob
      * @param  StorageOperation  $operation
      * @return Option<VolumeInspectionData>
      */
-    private function copyFiles(Project $project, StorageOperation $operation): Option
+    protected function copyFiles(Project $project, StorageOperation $operation): Option
     {
         $volume = self::volumeOf($project, $operation);
 
@@ -80,7 +80,7 @@ final class CopyFilesIntoVolume extends StorageJob
      * @param  StorageOperation  $operation
      * @return Option<VolumeInspectionData>
      */
-    private function compareFiles(Project $project, StorageOperation $operation): Option
+    protected function compareFiles(Project $project, StorageOperation $operation): Option
     {
         $volume = self::volumeOf($project, $operation);
 
@@ -88,6 +88,17 @@ final class CopyFilesIntoVolume extends StorageJob
             throw ProjectRefused::copyDiffers();
         }
 
+        return self::inspectionOf($volume);
+    }
+
+    /**
+     * The facts Docker gives of the volume the work made.
+     *
+     * @param  string  $volume
+     * @return Option<VolumeInspectionData>
+     */
+    protected static function inspectionOf(string $volume): Option
+    {
         $inspection = self::docker()->inspectVolume($volume)->getOrThrow(VolumeRefused::gone($volume));
 
         return new Some(VolumeInspectionData::from($inspection));
@@ -96,7 +107,7 @@ final class CopyFilesIntoVolume extends StorageJob
     /**
      * The name of the volume the operation copies the files into.
      */
-    private static function volumeOf(Project $project, StorageOperation $operation): string
+    protected static function volumeOf(Project $project, StorageOperation $operation): string
     {
         return $project->getStorage($operation->storage_id)->volumeName(self::installationId());
     }
@@ -114,7 +125,7 @@ final class CopyFilesIntoVolume extends StorageJob
     /**
      * The Docker that runs the agents.
      */
-    private static function docker(): DockerService
+    protected static function docker(): DockerService
     {
         return Container::getInstance()->make(DockerService::class);
     }
@@ -130,7 +141,7 @@ final class CopyFilesIntoVolume extends StorageJob
     /**
      * The class that gives where the agents' Docker finds a storage.
      */
-    private static function folderSources(): FolderSourceResolver
+    protected static function folderSources(): FolderSourceResolver
     {
         return Container::getInstance()->make(FolderSourceResolver::class);
     }
@@ -138,7 +149,7 @@ final class CopyFilesIntoVolume extends StorageJob
     /**
      * The id of this installation.
      */
-    private static function installationId(): string
+    protected static function installationId(): string
     {
         return Container::getInstance()->make(InstallationId::class)->value();
     }

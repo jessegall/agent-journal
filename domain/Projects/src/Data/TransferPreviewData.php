@@ -6,6 +6,7 @@ namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Present;
 
 /**
  * What differs between the linked machine and the journal, per direction, and the files neither side can send.
@@ -18,12 +19,25 @@ final class TransferPreviewData extends JournalData
      * @param  list<string>  $unsupported
      */
     public function __construct(
+        #[Present]
         #[DataCollectionOf(TransferChangeData::class)]
         public readonly array $sending,
+        #[Present]
         #[DataCollectionOf(TransferChangeData::class)]
         public readonly array $getting,
+        #[Present]
         public readonly array $unsupported,
     ) {}
+
+    /**
+     * The paths a send would change.
+     *
+     * @return list<string>
+     */
+    public function sendingPaths(): array
+    {
+        return array_map(static fn (TransferChangeData $change): string => $change->path, $this->sending);
+    }
 
     /**
      * Each change as a line with its direction, type, size, tracking and path, split by tabs, then each file neither side

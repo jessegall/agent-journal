@@ -20,6 +20,7 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Projects\Data\ApplyProjectTransferData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateStorageOperationData;
 use Domain\Projects\Data\DeleteProjectData;
@@ -58,7 +59,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * A codebase the journal works in: its name and the folder it lives in on the host. The root of the Projects domain.
@@ -475,21 +478,36 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     ): StorageOperation {
         StorageLock::assertNoneHeld($heldLocks);
 
-        $source = $this->checkoutSource();
+        return $this->startCopyWork($installationId, $space, $neededBytes, StorageOperationType::Copy);
+    }
 
-        $operation = $this->startVolumeWork(
-            $installationId,
-            $space,
-            $neededBytes,
-            StorageOperationType::Copy,
-            VolumePurpose::Move,
-        );
+    /**
+     * Starts sending the chosen files of the transfer into a copy of the project's current files, which the project uses
+     * once they arrived; the same files chosen again change nothing.
+     *
+     * @param  ProjectTransfer  $transfer
+     * @param  string  $installationId
+     * @param  DiskSpace  $space
+     * @param  int  $neededBytes
+     * @param  ApplyProjectTransferData  $data
+     * @return Option<StorageOperation>
+     */
+    public function startTransfer(
+        ProjectTransfer $transfer,
+        string $installationId,
+        DiskSpace $space,
+        int $neededBytes,
+        ApplyProjectTransferData $data,
+    ): Option {
+        if ($transfer->isApplied()) {
+            return None::create();
+        }
 
-        $operation->copyFrom($this, $source);
+        $operation = $this->startCopyWork($installationId, $space, $neededBytes, StorageOperationType::Transfer);
 
-        $this->raise(new StorageOperationCreated($this->id, $this->number));
+        $transfer->apply($this, $operation, $data);
 
-        return $operation;
+        return new Some($operation);
     }
 
     /**
@@ -506,16 +524,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
 
         StorageLock::assertNoneHeld($heldLocks);
 
-        $current = $this->checkoutSource();
-
-        foreach ($this->getActiveCheckoutsOn($current->id) as $checkout) {
-            $checkout->end($this);
-        }
-
-        $current->makePrevious($this);
-        $storage->makeCurrent($this);
-
-        $this->raise(new ProjectStorageSwitched($this->id, $this->number));
+        $this->useStorage($storage);
 
         return $storage;
     }
@@ -642,6 +651,26 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
 
         if ($isDeleted) {
             $this->raise(new ProjectStorageDeleted($this->id, $this->number));
+        }
+
+        if ($operation->type->is(StorageOperationType::Transfer)) {
+            $this->endTransferOf($operation, $data->status);
+        }
+    }
+
+    /**
+     * Uses the files a transfer sent once its work is done, and marks the transfer as arrived or failed.
+     */
+    private function endTransferOf(StorageOperation $operation, StorageOperationStatus $status): void
+    {
+        foreach ($this->getTransfersOfOperation($operation->id) as $transfer) {
+            if ($status->is(StorageOperationStatus::Done)) {
+                $this->useStorage($this->getStorage($operation->storage_id));
+
+                $transfer->complete($this);
+            } elseif ($status->is(StorageOperationStatus::Failed)) {
+                $transfer->fail($this);
+            }
         }
     }
 
@@ -962,6 +991,43 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
+     * Starts work that copies the project's current files into a new volume.
+     */
+    private function startCopyWork(
+        string $installationId,
+        DiskSpace $space,
+        int $neededBytes,
+        StorageOperationType $type,
+    ): StorageOperation {
+        $source = $this->checkoutSource();
+        $operation = $this->startVolumeWork($installationId, $space, $neededBytes, $type, VolumePurpose::Move);
+
+        $operation->copyFrom($this, $source);
+
+        $this->raise(new StorageOperationCreated($this->id, $this->number));
+
+        return $operation;
+    }
+
+    /**
+     * Makes the storage the project's current files; the files it used before stay, and agents that worked in them start
+     * in the new ones next time.
+     */
+    private function useStorage(ProjectStorage $storage): void
+    {
+        $current = $this->checkoutSource();
+
+        foreach ($this->getActiveCheckoutsOn($current->id) as $checkout) {
+            $checkout->end($this);
+        }
+
+        $current->makePrevious($this);
+        $storage->makeCurrent($this);
+
+        $this->raise(new ProjectStorageSwitched($this->id, $this->number));
+    }
+
+    /**
      * Points the project to another folder; the one it has already changes nothing.
      */
     private function moveFolder(string $folder): void
@@ -1196,6 +1262,17 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     public function transfers(): HasMany
     {
         return $this->hasMany(ProjectTransfer::class, 'project_id')->oldest();
+    }
+
+    /**
+     * The transfers whose chosen files the storage work sends.
+     *
+     * @param  string  $operationId
+     * @return HasMany<ProjectTransfer, $this>
+     */
+    public function transfersOfOperation(string $operationId): HasMany
+    {
+        return $this->hasMany(ProjectTransfer::class, 'project_id')->where('operation_id', $operationId);
     }
 
     /**
