@@ -29,7 +29,7 @@ final readonly class CreateIntegrationAccountHandler extends CommandHandler
             $code = $account->oneTimeCode()->getOrElse('');
             $update = UpdateIntegrationAccountData::from(['code' => $code, 'token' => $token]);
 
-            $account->updateWith($update, $sealed->identity, $sealed->reference);
+            $account->updateWith($update, $sealed);
         }
 
         return $account;

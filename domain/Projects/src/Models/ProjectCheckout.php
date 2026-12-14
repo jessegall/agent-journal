@@ -118,11 +118,11 @@ final class ProjectCheckout extends RootModel
      */
     public function confirm(
         Project $project,
-        string $operationId,
+        StorageOperation $operation,
         string $generationId,
         ConfirmProjectCheckoutData $data,
     ): void {
-        $this->assertResultOf($operationId, $generationId);
+        $this->assertResultOf($operation->id, $generationId);
 
         if ($this->status->is(ProjectCheckoutStatus::Ready)) {
             return;

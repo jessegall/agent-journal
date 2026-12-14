@@ -18,7 +18,9 @@ final readonly class ConfirmProjectCheckoutHandler extends CommandHandler
      */
     public function handle(ConfirmProjectCheckoutCommand $command, Project $project, ProjectCheckout $checkout, ConfirmProjectCheckoutData $data): ProjectCheckout
     {
-        $checkout->confirm($project, $command->operationId, $command->generationId, $data);
+        $operation = $project->getOperation($command->operationId);
+
+        $checkout->confirm($project, $operation, $command->generationId, $data);
 
         return $checkout;
     }

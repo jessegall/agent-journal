@@ -19,7 +19,9 @@ final readonly class CancelFolderAccessHandler extends CommandHandler
      */
     public function handle(CancelFolderAccessCommand $command, Project $project): Project
     {
-        $project->cancelFolderAccess($command->storageId);
+        $storage = $project->getStorage($command->storageId);
+
+        $project->cancelFolderAccess($storage);
 
         $this->requests->cancel($command->storageId);
 

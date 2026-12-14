@@ -18,7 +18,9 @@ final readonly class UpdateStorageOperationHandler extends CommandHandler
      */
     public function handle(UpdateStorageOperationCommand $command, Project $project, UpdateStorageOperationData $data): Project
     {
-        $project->updateOperation($command->operationId, $data);
+        $operation = $project->getOperation($command->operationId);
+
+        $project->updateOperation($operation, $data);
 
         if ($data->status->is(StorageOperationStatus::Failed)) {
             foreach ($project->getCheckoutsOfOperation($command->operationId) as $checkout) {

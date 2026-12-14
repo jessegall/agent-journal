@@ -22,6 +22,7 @@ use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateStorageOperationData;
+use Domain\Projects\Data\DeleteProjectStorageData;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectListItemData;
 use Domain\Projects\Data\ProjectReaderData;
@@ -299,10 +300,8 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      * Writes down the work that moves the folder into a volume of its own, keeping the room it needs; refused while work goes
      * on in the folder or an agent writes in it.
      */
-    public function moveStorageIntoVolume(string $storageId, DiskSpace $space, int $neededBytes): StorageOperation
+    public function moveStorageIntoVolume(ProjectStorage $storage, DiskSpace $space, int $neededBytes): StorageOperation
     {
-        $storage = $this->getStorage($storageId);
-
         $this->assertIdle($storage);
 
         self::assertCapacityFor($space, $neededBytes);
@@ -401,17 +400,15 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      * contents it holds now. Asked again while it goes on, the same work.
      */
     public function startDeletionOf(
-        string $storageId,
+        ProjectStorage $storage,
         StorageContentsData $contents,
-        string $agreedDigest,
+        DeleteProjectStorageData $data,
     ): StorageOperation {
-        $contents->assertAgreed($agreedDigest);
+        $contents->assertAgreed($data->agreedDigest);
 
-        foreach ($this->firstRunningOperationsOn($storageId) as $running) {
+        foreach ($this->firstRunningOperationsOn($storage->id) as $running) {
             return $running;
         }
-
-        $storage = $this->getStorage($storageId);
 
         $storage->startDeletion($this);
 
@@ -482,29 +479,28 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      * Makes the moved or restored volume the project's current files; the files it used before stay, and agents that
      * worked in them start in the new ones next time. Refused while an agent writes in the current files.
      *
-     * @param  string  $storageId
+     * @param  ProjectStorage  $storage
      * @param  array<int, StorageLock>  $heldLocks  the locks on the current files, a folder around them or one inside them
      * @return ProjectStorage
      */
-    public function switchStorage(string $storageId, array $heldLocks): ProjectStorage
+    public function switchStorage(ProjectStorage $storage, array $heldLocks): ProjectStorage
     {
+        $storage->assertSwitchable();
+
         StorageLock::assertNoneHeld($heldLocks);
 
-        $this->getStorage($storageId)->assertSwitchable();
-
         $current = $this->assertCheckoutSource();
-        $target = $this->getStorage($storageId);
 
         foreach ($this->getActiveCheckoutsOn($current->id) as $checkout) {
             $checkout->end($this);
         }
 
         $current->makePrevious($this);
-        $target->makeCurrent($this);
+        $storage->makeCurrent($this);
 
         $this->raise(new ProjectStorageSwitched($this->id, $this->number));
 
-        return $target;
+        return $storage;
     }
 
     /**
@@ -523,10 +519,9 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      * Starts ending the journal's access to a folder; asked again, it gives the work already running. The folder and its
      * files stay where they are.
      */
-    public function unlinkStorage(string $storageId): StorageOperation
+    public function unlinkStorage(ProjectStorage $storage): StorageOperation
     {
-        $storage = $this->getStorage($storageId);
-        $running = $this->runningOperationOn($storageId);
+        $running = $this->runningOperationOn($storage->id);
 
         if ($running !== null) {
             return $running;
@@ -578,10 +573,8 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * Forgets a folder that still waits for access; a folder that was given stays.
      */
-    public function cancelFolderAccess(string $storageId): void
+    public function cancelFolderAccess(ProjectStorage $storage): void
     {
-        $storage = $this->getStorage($storageId);
-
         $storage->assertAwaitsAccess();
 
         $storage->delete();
@@ -592,10 +585,8 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * Keeps how far the work came, and the volume it made once it ends with one.
      */
-    public function updateOperation(string $operationId, UpdateStorageOperationData $data): void
+    public function updateOperation(StorageOperation $operation, UpdateStorageOperationData $data): void
     {
-        $operation = $this->getOperation($operationId);
-
         $operation->updateWith($this, $data);
 
         foreach ($data->volume as $volume) {

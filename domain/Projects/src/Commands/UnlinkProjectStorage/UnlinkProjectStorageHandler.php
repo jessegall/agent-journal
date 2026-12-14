@@ -22,7 +22,8 @@ final readonly class UnlinkProjectStorageHandler extends CommandHandler
      */
     public function handle(UnlinkProjectStorageCommand $command, Project $project): Generator
     {
-        $operation = $project->unlinkStorage($command->storageId);
+        $storage = $project->getStorage($command->storageId);
+        $operation = $project->unlinkStorage($storage);
 
         yield from $operation->type->jobFor($command->projectId, $operation->id);
 

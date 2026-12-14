@@ -25,7 +25,8 @@ final readonly class MoveProjectStorageHandler extends CommandHandler
      */
     public function handle(MoveProjectStorageCommand $command, Project $project): Generator
     {
-        $operation = $project->moveStorageIntoVolume($command->storageId, $this->disk->space(), $this->neededBytes);
+        $storage = $project->getStorage($command->storageId);
+        $operation = $project->moveStorageIntoVolume($storage, $this->disk->space(), $this->neededBytes);
 
         yield from $operation->type->jobFor($command->projectId, $operation->id);
 

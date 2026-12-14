@@ -34,7 +34,8 @@ final readonly class DeleteProjectStorageHandler extends CommandHandler
         $storage->assertDeletable();
 
         $contents = $this->git->contentsOf($this->folderSources->sourceOf($storage));
-        $operation = $project->startDeletionOf($command->storageId, $contents, $data->agreedDigest);
+        $storage = $project->getStorage($command->storageId);
+        $operation = $project->startDeletionOf($storage, $contents, $data);
 
         yield new DeleteProjectVolume($command->projectId, $operation->id);
 

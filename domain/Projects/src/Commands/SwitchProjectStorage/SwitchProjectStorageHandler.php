@@ -21,6 +21,8 @@ final readonly class SwitchProjectStorageHandler extends CommandHandler
         $current = $project->assertCheckoutSource();
         $heldLocks = StorageLock::query()->heldNear($current->location, $current->identity)->get()->all();
 
-        return $project->switchStorage($command->storageId, $heldLocks);
+        $storage = $project->getStorage($command->storageId);
+
+        return $project->switchStorage($storage, $heldLocks);
     }
 }

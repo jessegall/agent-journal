@@ -51,7 +51,9 @@ code. Read it before writing or changing a domain.
   whether a login lies in its folder, is a model method of its own the handler calls first, never a switch passed in.
 - The same holds for every method that changes a model (`updateWith`, a verb of its own): it takes the records it works on
   and the change's Data where one exists, never their ids and never loose values. `Project::moveStorageIntoVolume`
-  takes the `ProjectStorage`, not its id (`ModelMutationArgumentValidator`).
+  takes the `ProjectStorage`, not its id (`ModelMutationArgumentValidator`). The handler finds a child through its root
+  (`$project->getStorage($command->storageId)`); an id of another domain's record, which the model keeps as a link, stays
+  an id.
 - The Data knows what a value must look like, and the model only takes it. A value is cleaned by a cast on its property
   (`#[Trimmed]`) and checked by validation attributes on it (`#[Max(120)]`). The command bus checks the Data of every
   command before its handler runs, wherever that Data was made, and checks one object once.

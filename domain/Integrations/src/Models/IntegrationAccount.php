@@ -24,7 +24,7 @@ use Domain\Integrations\Data\IntegrationAccountActionsData;
 use Domain\Integrations\Data\IntegrationAccountListItemData;
 use Domain\Integrations\Data\IntegrationAccountReaderData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
-use Domain\Integrations\Dtos\GithubIdentity;
+use Domain\Integrations\Dtos\SealedGithubToken;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Events\IntegrationAccountCreated;
@@ -139,17 +139,14 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     /**
      * Connects the account with the identity of its token and the reference of the sealed token, and spends its code.
      */
-    public function updateWith(
-        UpdateIntegrationAccountData $data,
-        GithubIdentity $identity,
-        string $secretReference,
-    ): void {
+    public function updateWith(UpdateIntegrationAccountData $data, SealedGithubToken $sealed): void
+    {
         $this->assertAcceptsCode($data->code);
 
         $this->status = IntegrationAccountStatus::Connected;
-        $this->login = new Some($identity->login);
-        $this->remote_id = new Some($identity->remoteId);
-        $this->secret_ref = new Some($secretReference);
+        $this->login = new Some($sealed->identity->login);
+        $this->remote_id = new Some($sealed->identity->remoteId);
+        $this->secret_ref = new Some($sealed->reference);
         $this->code_digest = None::create();
 
         $this->save();

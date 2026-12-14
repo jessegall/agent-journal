@@ -194,6 +194,7 @@ use Tests\Architecture\Validators\Models\ModelConstructorValidator;
 use Tests\Architecture\Validators\Models\ModelCreateDefaultValidator;
 use Tests\Architecture\Validators\Models\ModelCreateThenReadScan;
 use Tests\Architecture\Validators\Models\ModelFieldScan;
+use Tests\Architecture\Validators\Models\ModelMutationArgumentValidator;
 use Tests\Architecture\Validators\Models\ModelReadValidator;
 use Tests\Architecture\Validators\Models\ModelResourceScan;
 use Tests\Architecture\Validators\Models\ModelSectionValidator;
@@ -372,6 +373,7 @@ final class CodeValidatorRegistry
         QueueOnlyCommandValidator::class,
         ModelCreateDefaultValidator::class,
         ModelConstructorArgumentValidator::class,
+        ModelMutationArgumentValidator::class,
         HandWrittenLinkTypeValidator::class,
         NamedIfScan::class,
         NegatedFilterScan::class,
