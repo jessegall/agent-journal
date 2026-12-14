@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Scripts\Language;
 
 use Domain\Scripts\Language\Lexing\SourcePositionData;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 use RuntimeException;
 
 /**
@@ -12,11 +15,15 @@ use RuntimeException;
  */
 final class ScriptSyntaxError extends RuntimeException
 {
+    /**
+     * @param  Option<ScriptFix>  $fix  the edit that puts it right; none when the writer must choose
+     */
     private function __construct(
         public readonly int $scriptLine,
         public readonly int $column,
         public readonly int $length,
         public readonly string $reason,
+        public readonly Option $fix,
     ) {
         parent::__construct(__('scripts.language.syntax_error', ['script_line' => $scriptLine, 'reason' => $reason]));
     }
@@ -26,7 +33,7 @@ final class ScriptSyntaxError extends RuntimeException
      */
     public static function at(int $line, string $reason): self
     {
-        return new self($line, 1, 0, $reason);
+        return new self($line, 1, 0, $reason, None::create());
     }
 
     /**
@@ -34,6 +41,14 @@ final class ScriptSyntaxError extends RuntimeException
      */
     public static function atPosition(SourcePositionData $position, string $reason): self
     {
-        return new self($position->line, $position->column, $position->length, $reason);
+        return new self($position->line, $position->column, $position->length, $reason, None::create());
+    }
+
+    /**
+     * The same mistake with the edit that puts it right.
+     */
+    public function withFix(ScriptFix $fix): self
+    {
+        return new self($this->scriptLine, $this->column, $this->length, $this->reason, new Some($fix));
     }
 }

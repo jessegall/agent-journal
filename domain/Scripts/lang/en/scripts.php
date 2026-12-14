@@ -69,6 +69,9 @@ return [
     'language.validator.name_of_store' => ':name is a store of this script. Give the :words another name.',
     'language.validator.name_taken' => ':name is a name of a block this one stands in. Give the :words another name.',
     'language.validator.set_of_var' => ':name is a VAR and never changes. Use a STORE for a value that does.',
+    'language.fix.add_it' => 'Add it',
+    'language.fix.write_it' => 'Write it',
+    'language.fix.format' => 'Format',
 
     // ----------[ Keywords ]----------
 
@@ -215,6 +218,9 @@ return [
     'mcp.tools.update.name.description' => 'A short name for the script.',
     'mcp.tools.update.source.description' => 'The new text of the script: ON a trigger, its statements, END. It is saved as a new version the user can look at and turn back; a text with mistakes is refused with each one and its line.',
     'mcp.tools.update.script.description' => 'The id of the script.',
+    'mcp.tools.create_test_run.trigger.description' => 'The full name of the trigger the case starts, such as Journal.Agents.Hooks.StopRequested or Journal.Tasks.Events.TaskCreated.',
+    'mcp.tools.create_test_run.actor_type.description' => 'The type of actor the case happens for, such as Agent or User; an agent when left out.',
+    'mcp.tools.create_test_run.values.description' => 'The values the trigger brings, by the names a script reads them with, such as closingWords for StopRequested. A value of the wrong type is refused.',
 
     // ----------[ Navigation ]----------
 
@@ -281,6 +287,9 @@ return [
     // ----------[ Missing ]----------
 
     'missing.notice' => 'Your script :name no longer runs: the journal does not have :words.',
+
+    // ----------[ Chain ]----------
+
     'chain.notice' => 'Scripts that answer each other ran :limit deep, so the journal stopped them. Change one so they do not answer each other.',
 
     // ----------[ Refused ]----------
@@ -316,7 +325,4 @@ return [
     'user_store_panel.title' => 'What scripts keep for you',
     'user_store_panel.empty_line' => 'No script keeps a value for you yet.',
     'user_store_panel.clear_question' => 'Clear what scripts keep for you? Their stores start at their first value again for you only.',
-    'mcp.tools.create_test_run.trigger.description' => 'The full name of the trigger the case starts, such as Journal.Agents.Hooks.StopRequested or Journal.Tasks.Events.TaskCreated.',
-    'mcp.tools.create_test_run.actor_type.description' => 'The type of actor the case happens for, such as Agent or User; an agent when left out.',
-    'mcp.tools.create_test_run.values.description' => 'The values the trigger brings, by the names a script reads them with, such as closingWords for StopRequested. A value of the wrong type is refused.',
 ];

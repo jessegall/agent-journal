@@ -560,7 +560,10 @@ final class ScriptValidator implements ScriptValidation
         }
 
         if ($handler->trigger->isEmpty()) {
-            $this->refuse($handler->line, $script->names->triggerProblemWith($handler->triggerName));
+            $problem = ScriptSyntaxError::at($handler->line, $script->names->triggerProblemWith($handler->triggerName));
+            $fixed = $script->names->triggerGroupOf($handler->triggerName)->map(ScriptFix::addUse(...));
+
+            $this->problems[] = $fixed->map($problem->withFix(...))->getOrElse($problem);
 
             return;
         }
@@ -830,7 +833,9 @@ final class ScriptValidator implements ScriptValidation
     public function defineStore(StoreDeclaration $store): void
     {
         foreach ($this->storeProblemOf($store) as $reason) {
-            $this->refuse($store->line, $reason);
+            $fix = ScriptFix::writeAtLineEnd($store->line, ' AS '.self::aliasOf($store));
+
+            $this->problems[] = ScriptSyntaxError::at($store->line, $reason)->withFix($fix);
 
             return;
         }
@@ -927,6 +932,16 @@ final class ScriptValidator implements ScriptValidation
         }
 
         $this->refuse($line, __('scripts.language.validator.unknown_store', ['name' => $name]));
+    }
+
+    /**
+     * A name the store can be kept as beside one that is there already, such as local_reviews.
+     */
+    private static function aliasOf(StoreDeclaration $store): string
+    {
+        $firstWord = explode(' ', $store->words)[0];
+
+        return strtolower($firstWord).'_'.$store->keptName;
     }
 
     /**

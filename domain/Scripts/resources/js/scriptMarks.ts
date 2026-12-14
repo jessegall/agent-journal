@@ -8,7 +8,7 @@ import {
     type DecorationSet,
 } from "@codemirror/view";
 import { RangeSet } from "@codemirror/state";
-import type { ScriptProblemData } from "@generated/types/scripts";
+import type { ScriptFixData, ScriptProblemData } from "@generated/types/scripts";
 
 /** The problems of the last check, each shown at its line. */
 export const showProblems = StateEffect.define<ScriptProblemData[]>();
@@ -16,21 +16,49 @@ export const showProblems = StateEffect.define<ScriptProblemData[]>();
 /** The lines, first and last, that someone else just changed; none once the viewer types. */
 export const showChangedLines = StateEffect.define<{ from: number; to: number } | null>();
 
+/**
+ * The edit a fix makes, as a change of the text: column 0 writes at the end of the line.
+ */
+export function changeOf(state: EditorState, fix: ScriptFixData): { from: number; to: number; insert: string } {
+    const line = state.doc.line(Math.min(Math.max(fix.line, 1), state.doc.lines));
+    const from = fix.column === 0 ? line.to : Math.min(line.from + fix.column - 1, state.doc.length);
+    const to = Math.min(from + fix.length, state.doc.length);
+
+    return { from, to, insert: fix.text };
+}
+
 class ProblemMessage extends WidgetType {
-    constructor(private readonly message: string) {
+    constructor(
+        private readonly message: string,
+        private readonly fix: ScriptFixData | null,
+    ) {
         super();
     }
 
     eq(other: ProblemMessage): boolean {
-        return other.message === this.message;
+        return other.message === this.message && other.fix?.text === this.fix?.text;
     }
 
-    toDOM(): HTMLElement {
+    toDOM(view: EditorView): HTMLElement {
         const line = document.createElement("div");
         const message = document.createElement("p");
         line.className = "cm-script-problem-message";
         message.textContent = this.message;
         line.append(message);
+
+        if (this.fix !== null) {
+            const fix = this.fix;
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "cm-script-problem-fix";
+            button.textContent = fix.label;
+            button.dataset.scriptFix = "";
+            button.addEventListener("mousedown", (event) => {
+                event.preventDefault();
+                view.dispatch({ changes: changeOf(view.state, fix) });
+            });
+            line.append(button);
+        }
 
         return line;
     }
@@ -50,6 +78,18 @@ const problems = StateField.define<ScriptProblemData[]>({
     update: (shown, transaction) =>
         transaction.effects.reduce((latest, effect) => (effect.is(showProblems) ? effect.value : latest), shown),
 });
+
+/** Whether the text is still the one the problems were found in, so their fixes still fit it. */
+const isTextChecked = StateField.define<boolean>({
+    create: () => false,
+    update(checked, transaction) {
+        if (transaction.effects.some((effect) => effect.is(showProblems))) return true;
+
+        return transaction.docChanged ? false : checked;
+    },
+});
+
+const problemWords = Decoration.mark({ class: "cm-script-problem-words" });
 
 const changedLines = StateField.define<{ from: number; to: number } | null>({
     create: () => null,
@@ -85,10 +125,21 @@ function decorationsOf(state: EditorState): DecorationSet {
         }
     }
 
+    for (const found of state.field(problems)) {
+        if (found.length === 0 || found.line < 1 || found.line > state.doc.lines) continue;
+
+        const line = state.doc.line(found.line);
+        const from = Math.min(line.from + found.column - 1, line.to);
+        const to = Math.min(from + found.length, line.to);
+
+        if (to > from) marks.push(problemWords.range(from, to));
+    }
+
     const problem = state.field(problems).find((candidate) => candidate.line === cursorLine);
 
     if (problem !== undefined) {
-        const widget = new ProblemMessage(problem.message);
+        const fix = state.field(isTextChecked) ? (problem.fix ?? null) : null;
+        const widget = new ProblemMessage(problem.message, fix);
         marks.push(Decoration.widget({ widget, block: true, side: 1 }).range(state.doc.line(cursorLine).to));
     }
 
@@ -112,6 +163,7 @@ function gutterMarksOf(state: EditorState): RangeSet<GutterMarker> {
  */
 export const scriptMarks: Extension = [
     problems,
+    isTextChecked,
     changedLines,
     EditorView.decorations.compute([problems, changedLines, "doc", "selection"], decorationsOf),
     gutterLineClass.compute([problems, changedLines, "doc"], gutterMarksOf),

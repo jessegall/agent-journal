@@ -235,6 +235,21 @@ final readonly class ScriptNameResolver
     }
 
     /**
+     * The group a USE must name for the trigger's last part to stand for a registered trigger; none when no USE would.
+     *
+     * @return Option<string>
+     */
+    public function triggerGroupOf(string $name): Option
+    {
+        $isInTwoGroups = count($this->matchesOf($name, $this->triggers)) > 1;
+        $elsewhere = array_find($this->triggers, static fn (RegisteredName $found): bool => $found->key() === $name);
+
+        return Option::fromValue($elsewhere)
+            ->filter(static fn (): bool => ! $isInTwoGroups)
+            ->map(static fn (RegisteredName $found): string => $found->group());
+    }
+
+    /**
      * Why none of the list stands for the written name: two groups share it, a USE is missing, or nothing has it.
      *
      * @param  string  $name

@@ -18,5 +18,6 @@ final class ScriptProblemData extends JournalData
         public readonly int $column,
         public readonly int $length,
         public readonly string $message,
+        public readonly ScriptFixData|null $fix = null,
     ) {}
 }

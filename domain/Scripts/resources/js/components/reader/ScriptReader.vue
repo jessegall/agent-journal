@@ -501,6 +501,19 @@ function writeExample(): void {
 .script-source :deep(.cm-script-problem-line) {
     position: relative;
 }
+.script-source :deep(.cm-script-problem-words) {
+    text-decoration: underline wavy var(--danger);
+    text-underline-offset: 3px;
+}
+.script-source :deep(.cm-script-problem-fix) {
+    margin: 4px 0 0 10px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--bg-2);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 12px;
+}
 .script-source :deep(.cm-lineNumbers .cm-gutterElement) {
     padding-left: 16px;
 }

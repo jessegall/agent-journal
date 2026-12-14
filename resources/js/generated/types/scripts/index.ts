@@ -218,6 +218,13 @@ folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
+export type ScriptFixData = {
+readonly label: string,
+readonly line: number,
+readonly column: number,
+readonly length: number,
+readonly text: string,
+};
 export type ScriptFlowData = {
 readonly trigger: string,
 readonly line: number,
@@ -282,6 +289,7 @@ readonly line: number,
 readonly column: number,
 readonly length: number,
 readonly message: string,
+readonly fix: ScriptFixData | null,
 };
 export type ScriptReaderData = {
 readonly title: string,
