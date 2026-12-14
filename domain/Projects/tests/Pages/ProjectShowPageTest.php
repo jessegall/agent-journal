@@ -25,6 +25,7 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\StorageContentsData;
+use Domain\Projects\Dtos\ProjectConnection;
 use Domain\Projects\Enums\BackupDisk;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Http\Pages\ProjectShowPage;
@@ -174,6 +175,24 @@ final class ProjectShowPageTest extends EngineTestCase
                 ->where('deletions.deletions.0.deleteAction.href', fn (string $href): bool => str_contains($href, $digest))
                 ->where('deletions.deletions.1.recordId', $project->id)
                 ->where('deletions.deletions.1.title', __('projects.actions.delete_question'))));
+    }
+
+    public function test_a_linked_project_shows_the_line_that_opens_the_journal_in_its_folder_to_copy(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+
+        $this->linkProject($project);
+
+        $openField = [
+            'label' => __('projects.reader_open_line'),
+            'value' => ProjectConnection::OPEN_LINE,
+            'isCopyable' => true,
+        ];
+
+        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.fields', fn (Collection $fields): bool => $fields->contains($openField)));
     }
 
     public function test_a_linked_project_offers_sending_and_getting_files_whose_dialog_reads_the_newest_transfers(): void

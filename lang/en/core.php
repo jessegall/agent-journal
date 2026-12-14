@@ -222,6 +222,8 @@ return [
     'frontend.list.pager.pages' => 'Pages',
     'frontend.list.pager.previous' => 'Previous',
     'frontend.menu.context.menus_and_lists' => 'Menus and lists',
+    'frontend.display.copyable_text.copied' => 'Copied',
+    'frontend.display.copyable_text.copy' => 'Copy',
     'frontend.reader.code_preview.copied' => 'Copied',
     'frontend.reader.code_preview.copy' => 'Copy',
     'frontend.reader.code_preview.language_lines' => ':language · :count lines',

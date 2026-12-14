@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Tests\Routes;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Projects\Models\Project;
+use Domain\Terminals\Http\Controllers\ShowProjectFilesMenuController;
+use Domain\Terminals\Tests\Concerns\LinksFolders;
+
+#[Tests(ShowProjectFilesMenuController::class)]
+final class ShowProjectFilesMenuControllerTest extends EngineTestCase
+{
+    use LinksFolders;
+
+    private const string FILES = '/terminal/menus/v1/project-files';
+
+    public function test_the_tab_shows_the_folder_the_copy_in_the_journal_and_the_projects_page(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+        $project = Project::query()->firstOrFail();
+
+        $screen = $this->withToken($key)->getJson(self::FILES)->assertOk();
+        $connection = array_column($screen->json('sections.2.items'), 'line', 'key');
+
+        $this->assertSame('project-files', $screen->json('sections.1.openKey'));
+        $this->assertSame('/Users/someone/journal', $connection['folder']);
+        $this->assertSame(__('projects.project_connection.no_copy'), $connection['copy']);
+        $this->assertSame(route('projects.show', $project->id), $screen->json('sections.3.items.0.href'));
+    }
+
+    public function test_a_key_no_folder_holds_is_refused(): void
+    {
+        $this->withExceptionHandling();
+
+        $this->withToken(str_repeat('0', 64))->getJson(self::FILES)->assertUnauthorized();
+    }
+}

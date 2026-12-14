@@ -8,6 +8,7 @@ import RichText from "@components/text/RichText.vue";
 import TextBlocks from "@components/reader/TextBlocks.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import TitledSection from "@components/display/TitledSection.vue";
+import ReaderField from "@components/reader/ReaderField.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
 import type { RecordReaderData } from "@/generated/types/core";
 
@@ -41,7 +42,7 @@ const bodyCase = computed(() => {
                     <FactItem term="State"><StateBadge v-bind="reader.state" /></FactItem>
                 </template>
                 <template v-for="field in reader.fields" :key="field.label">
-                    <FactItem :term="field.label">{{ field.value }}</FactItem>
+                    <ReaderField :field="field" />
                 </template>
             </FactList>
         </template>

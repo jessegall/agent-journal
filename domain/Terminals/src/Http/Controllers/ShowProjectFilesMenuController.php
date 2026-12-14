@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Http\Controllers;
+
+use App\Http\TerminalMenus\Data\MenuResponseData;
+use Domain\Projects\Dtos\ProjectConnection;
+use Domain\Terminals\Http\Requests\TerminalRequest;
+use Domain\Terminals\Menus\ProjectFilesMenu;
+use Domain\Terminals\Menus\StartMenuTabReader;
+
+/**
+ * Answers the Files tab of the start screen.
+ */
+final readonly class ShowProjectFilesMenuController
+{
+    public function __construct(private StartMenuTabReader $tabs) {}
+
+    /**
+     * The Files tab of the project the folder is linked to.
+     */
+    public function __invoke(TerminalRequest $request): MenuResponseData
+    {
+        $project = $request->project();
+        $frame = $this->tabs->frameOf($project);
+        $connection = ProjectConnection::from($project);
+
+        return new ProjectFilesMenu($frame, $connection)->toMenuResponse();
+    }
+}

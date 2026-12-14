@@ -111,6 +111,86 @@ chats.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 })
 
 /**
+* @see \Domain\Terminals\Http\Controllers\ShowConnectionMenuController::__invoke
+* @route '/terminal/menus/v1/connection'
+*/
+export const connection = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: connection.url(options),
+    method: 'get',
+})
+
+connection.definition = {
+    methods: ["get","head"],
+    url: '/terminal/menus/v1/connection',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Terminals\Http\Controllers\ShowConnectionMenuController::__invoke
+* @route '/terminal/menus/v1/connection'
+*/
+connection.url = (options?: RouteQueryOptions) => {
+    return connection.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Terminals\Http\Controllers\ShowConnectionMenuController::__invoke
+* @route '/terminal/menus/v1/connection'
+*/
+connection.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: connection.url(options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Terminals\Http\Controllers\ShowConnectionMenuController::__invoke
+* @route '/terminal/menus/v1/connection'
+*/
+connection.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: connection.url(options),
+    method: 'head',
+})
+
+/**
+* @see \Domain\Terminals\Http\Controllers\ShowProjectFilesMenuController::__invoke
+* @route '/terminal/menus/v1/project-files'
+*/
+export const projectFiles = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: projectFiles.url(options),
+    method: 'get',
+})
+
+projectFiles.definition = {
+    methods: ["get","head"],
+    url: '/terminal/menus/v1/project-files',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Terminals\Http\Controllers\ShowProjectFilesMenuController::__invoke
+* @route '/terminal/menus/v1/project-files'
+*/
+projectFiles.url = (options?: RouteQueryOptions) => {
+    return projectFiles.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Terminals\Http\Controllers\ShowProjectFilesMenuController::__invoke
+* @route '/terminal/menus/v1/project-files'
+*/
+projectFiles.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: projectFiles.url(options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Terminals\Http\Controllers\ShowProjectFilesMenuController::__invoke
+* @route '/terminal/menus/v1/project-files'
+*/
+projectFiles.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: projectFiles.url(options),
+    method: 'head',
+})
+
+/**
 * @see \Domain\Terminals\Http\Controllers\ShowSettingsMenuController::__invoke
 * @route '/terminal/menus/v1/settings'
 */
@@ -185,6 +265,8 @@ const menus = {
     choose: Object.assign(choose, choose),
     start: Object.assign(start, start),
     chats: Object.assign(chats, chats),
+    connection: Object.assign(connection, connection),
+    projectFiles: Object.assign(projectFiles, projectFiles),
     settings: Object.assign(settings, settings),
     settingsChoose: Object.assign(settingsChoose, settingsChoose),
 }

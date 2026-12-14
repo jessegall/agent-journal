@@ -396,6 +396,10 @@ return [
 
     'reader_linked_folder' => 'Linked folder',
 
+    // ----------[ Reader Open Line ]----------
+
+    'reader_open_line' => 'Open in that folder',
+
     // ----------[ Resource ]----------
 
     'resource.created_notice' => 'Project :number created.',
@@ -434,4 +438,8 @@ return [
     // ----------[ Operation ]----------
 
     'operation.waiting_for_server' => 'Waiting for the server to release the folder.',
+
+    // ----------[ Project Connection ]----------
+
+    'project_connection.no_copy' => 'No copy yet',
 ];

@@ -111,6 +111,16 @@ class RecordReaderData extends JournalData implements Contextual
     }
 
     /**
+     * The reader with one more labelled value that a button copies.
+     */
+    public function withCopyableField(string $label, string $value): static
+    {
+        $field = ReaderFieldData::from(['label' => $label, 'value' => $value, 'isCopyable' => true]);
+
+        return $this->withAppended('fields', $field);
+    }
+
+    /**
      * The reader with one more labelled value when the record has it.
      *
      * @param  string  $label

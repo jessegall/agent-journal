@@ -29,6 +29,8 @@ export const texts = {
     "core.frontend.dialog.root.close_a_dialog_menu": "Close a dialog, menu or list and return to where you were",
     "core.frontend.dialog.sheet.close": "Close",
     "core.frontend.display.agent_state.waiting_on_you": "Waiting on you",
+    "core.frontend.display.copyable_text.copied": "Copied",
+    "core.frontend.display.copyable_text.copy": "Copy",
     "core.frontend.echo.the_channel_sign_in": "Live updates could not connect (error :status).",
     "core.frontend.feedback.step_bars.step_of": "Step :step of :count",
     "core.frontend.form.choice_field.search": "Search :value",

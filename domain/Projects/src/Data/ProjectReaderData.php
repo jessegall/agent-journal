@@ -6,6 +6,7 @@ namespace Domain\Projects\Data;
 
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
+use Domain\Projects\Dtos\ProjectConnection;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Http\StorageDeleteDialog;
 use Domain\Projects\Jobs\BackUpProjectStorage;
@@ -38,6 +39,8 @@ final class ProjectReaderData extends RecordReaderData
             ->withFieldWhenSet(__('projects.reader_link_line'), $line)
             ->withFieldWhenSet(__('projects.reader_linked_folder'), $linkedFolder);
 
+        $reader = self::withOpenLineOf($project, $reader);
+
         $reader = self::withFoldersOf($project, $reader);
 
         foreach ($project->linkStatus() as $status) {
@@ -45,6 +48,18 @@ final class ProjectReaderData extends RecordReaderData
         }
 
         return $reader;
+    }
+
+    /**
+     * The reader with the line that opens the journal in the linked folder, once the project is linked.
+     */
+    private static function withOpenLineOf(Project $project, RecordReaderData $reader): RecordReaderData
+    {
+        if (! $project->isLinked()) {
+            return $reader;
+        }
+
+        return $reader->withCopyableField(__('projects.reader_open_line'), ProjectConnection::OPEN_LINE);
     }
 
     /**

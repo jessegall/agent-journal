@@ -32,7 +32,7 @@ final class ShowStartMenuControllerTest extends EngineTestCase
         $this->assertSame('Journal', $response->json('sections.0.line'));
         $this->assertSame(['header', 'list', 'button', 'keys'], array_column($response->json('sections'), 'type'));
         $this->assertSame(
-            ['program', 'account', 'model', 'effort', 'folder', 'connection'],
+            ['program', 'account', 'model', 'effort', 'folder', 'connection', 'project-files'],
             array_column($response->json('sections.1.items'), 'key'),
         );
         $this->assertSame('/terminal/menus/v1/connection', $response->json('sections.1.items.5.href'));

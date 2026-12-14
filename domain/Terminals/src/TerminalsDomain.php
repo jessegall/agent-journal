@@ -32,6 +32,7 @@ use Domain\Terminals\Http\Additions\ContinuationReaderAddition;
 use Domain\Terminals\Jobs\EndQuietTerminalRun;
 use Domain\Terminals\Listeners\DisconnectChatOfEndedRun;
 use Domain\Terminals\Menus\ConnectionMenu;
+use Domain\Terminals\Menus\ProjectFilesMenu;
 use Domain\Terminals\Runners\TerminalAgentRunner;
 use Override;
 
@@ -171,6 +172,7 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, ChildScreen
     {
         return [
             ConnectionMenu::class,
+            ProjectFilesMenu::class,
         ];
     }
 }

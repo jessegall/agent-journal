@@ -62,6 +62,11 @@ return [
     'menus.connection.signed_in' => 'Signed in',
     'menus.connection.machine_sign_in' => 'Uses the sign-in of this machine',
     'menus.connection.connect_another' => 'Connect another project in your browser:',
+    'menus.project_files.label' => 'Files',
+    'menus.project_files.title' => 'Project files',
+    'menus.project_files.folder' => 'Your folder',
+    'menus.project_files.copy' => 'Copy in the journal',
+    'menus.project_files.page' => 'Open the project in your browser',
 
     // ----------[ Continuation ]----------
 

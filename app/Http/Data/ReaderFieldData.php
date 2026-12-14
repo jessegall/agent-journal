@@ -8,7 +8,8 @@ use App\Engine\Data\JournalData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One labelled value of a record a reader shows, such as a record's status.
+ * One labelled value of a record a reader shows, such as a record's status; a copyable one, such as a line to run, is
+ * drawn with a copy button beside it.
  */
 #[TypeScript]
 final class ReaderFieldData extends JournalData
@@ -16,5 +17,6 @@ final class ReaderFieldData extends JournalData
     public function __construct(
         public readonly string $label,
         public readonly string $value,
+        public readonly bool $isCopyable = false,
     ) {}
 }

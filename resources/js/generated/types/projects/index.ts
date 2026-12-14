@@ -116,6 +116,7 @@ readonly disk: string,
 readonly isRestoreTested: boolean,
 readonly madeAt: string,
 };
+export type LinkedClient = 'served' | 'installed';
 export type ListedFile = {
 readonly mode: string,
 readonly blob: string,
@@ -199,6 +200,12 @@ readonly startCommit: string,
 readonly branch: string,
 };
 export type ProjectCheckoutStatus = 'preparing' | 'ready' | 'failed' | 'ended';
+export type ProjectConnectionData = {
+readonly name: string,
+readonly folder: string,
+readonly copyState: string,
+readonly page: string,
+};
 export type ProjectDeletionsData = {
 readonly deletions: DeletionData[],
 };

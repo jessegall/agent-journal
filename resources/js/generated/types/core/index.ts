@@ -515,7 +515,7 @@ readonly input: string,
 readonly output: string,
 readonly printed: string | null,
 };
-export type HookType = 'SessionStart' | 'UserPromptSubmit' | 'PreToolUse' | 'PostToolUse' | 'Stop' | 'SessionEnd';
+export type HookType = 'SessionStart' | 'UserPromptSubmit' | 'PreToolUse' | 'PostToolUse' | 'Stop' | 'SessionEnd' | 'Wake';
 export type HostConfigData = {
 readonly Init: boolean,
 readonly ExtraHosts: string[],
@@ -767,6 +767,7 @@ type: string,
 readonly key: string,
 readonly items: ListPageItemData[],
 readonly pageSize: number,
+readonly isChoosable: boolean,
 };
 export type MenuNoticeData = {
 type: string,
@@ -796,8 +797,9 @@ readonly actor: undefined,
 export type MenuResponseData = {
 readonly key: string,
 readonly title: string,
-readonly sections: (MenuButtonData| MenuFieldData| MenuHeaderData| MenuKeysData| MenuListData| MenuNoticeData| MenuProgressData| MenuTabsData)[],
+readonly sections: (MenuButtonData| MenuFieldData| MenuHeaderData| MenuKeysData| MenuListData| MenuNoticeData| MenuProgressData| MenuTabsData| MenuTextData)[],
 readonly refreshAddress: string | null,
+readonly values: Record<string, string>,
 };
 export type MenuRole = 'text' | 'muted' | 'accent' | 'cursor_line' | 'disabled' | 'good' | 'warning' | 'danger' | 'line';
 export type MenuTabsData = {
@@ -805,6 +807,10 @@ type: string,
 readonly key: string,
 readonly tabItems: ListPageItemData[],
 readonly openKey: string,
+};
+export type MenuTextData = {
+type: string,
+readonly lines: string[],
 };
 export type MissingStatementNode = {
 readonly words: string,
@@ -1005,6 +1011,7 @@ readonly bytes: number,
 export type ReaderFieldData = {
 readonly label: string,
 readonly value: string,
+readonly isCopyable: boolean,
 };
 export type ReaderLineData = {
 readonly text: string,
