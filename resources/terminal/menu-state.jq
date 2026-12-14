@@ -56,9 +56,14 @@ def is_field($state): $state.values | has($state.focus);
 def typed($state; $text):
     $state + {values: ($state.values + {($state.focus): ($state.values[$state.focus] + ($text | gsub("[\u0000-\u001f\u007f]"; "")))})};
 
-# The cursor starts on the screen's first button, or on its first row when it has none.
+# The cursor starts on the row the screen names as its focus, or else on its first button, on its first row below the
+# tabs when it has none, or on the tabs.
 def first_focus($screen):
-    ([$screen.sections[] | select(.type == "button") | .key] | first) // (focusable($screen) | first) // "";
+    ([focusable($screen)[] | select(. == $screen.focus)] | first)
+        // ([$screen.sections[] | select(.type == "button") | .key] | first)
+        // ([$screen.sections[] | select(.type == "tabs") | .key] as $tabs | focusable($screen) - $tabs | first)
+        // (focusable($screen) | first)
+        // "";
 
 def moved($state; $step):
     $state.focusable as $keys

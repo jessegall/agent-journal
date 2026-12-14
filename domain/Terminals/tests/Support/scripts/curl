@@ -2,7 +2,8 @@
 # Stands in for curl in a test of the project tools: records each argument in CALLS and answers as the journal would. A
 # new transfer gets its id (the list it was sent kept in LIST); chosen files are taken; a read of the transfer gives a
 # preview of one change of DIRECTION until files were chosen, then completed for a send or ready with README expected as
-# EXPECTED for a get; a download writes the archive ARCHIVE_FIXTURE; done answers completed.
+# EXPECTED for a get; a download writes the archive ARCHIVE_FIXTURE; done answers completed. NAMED is the path the
+# journal names in place of README.
 set -eu
 
 main() {
@@ -40,9 +41,9 @@ output_of() {
 
 answer_read() {
     if [ ! -f "$CALLS.sent" ]; then
-        printf 'status=previewed\n%s\tchanged\t4\ttracked\tcontents\tREADME\nchosen\tREADME\n' "${DIRECTION:-send}"
+        printf 'status=previewed\n%s\tchanged\t4\ttracked\tcontents\t%s\nchosen\t%s\n' "${DIRECTION:-send}" "${NAMED:-README}" "${NAMED:-README}"
     elif [ "${DIRECTION:-send}" = get ]; then
-        printf 'status=ready\nexpect\tREADME\t%s\n' "$EXPECTED"
+        printf 'status=ready\nexpect\t%s\t%s\n' "${NAMED:-README}" "$EXPECTED"
     else
         printf 'status=completed\n'
     fi

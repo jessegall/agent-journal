@@ -45,7 +45,8 @@ extract_archive() {
     tar -xf "$ARCHIVE" --no-same-owner
 }
 
-# The chosen paths that exist, packed with their modes and links as they are; none leaves no archive.
+# The chosen paths that exist, packed with their modes and links as they are into the empty archive the journal made,
+# the one file there this user may write; none leaves it empty.
 pack_files() {
     local existing path
     existing=$(mktemp)
@@ -55,8 +56,9 @@ pack_files() {
             printf '%s\n' "$path"
         fi
     done < "$PATHS" > "$existing"
-    rm -f "$ARCHIVE"
-    [ -s "$existing" ] && tar -cf "$ARCHIVE" -T "$existing"
+    if [ -s "$existing" ]; then
+        tar -cf "$ARCHIVE" -T "$existing"
+    fi
     rm -f "$existing"
 }
 

@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Http\Controllers;
+
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Http\TerminalMenus\Data\MenuResponseData;
+use Domain\Projects\Data\TransferChoiceData;
+use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectTransfer;
+use Domain\Projects\ProjectsApi;
+use Domain\Terminals\Http\Requests\TransferMenuRequest;
+use Domain\Terminals\Menus\TransferMenuReader;
+
+/**
+ * Turns around what a row of a transfer's screen stands for: a file that moves or is left out, or the Git history.
+ */
+final readonly class ChooseTransferMenuController
+{
+    public function __construct(
+        private CurrentActor $current,
+        private ProjectsApi $projects,
+        private TransferMenuReader $reader,
+    ) {}
+
+    /**
+     * The transfer's screen with the row turned around.
+     */
+    public function __invoke(TransferMenuRequest $request): MenuResponseData
+    {
+        $project = $request->project();
+        $transfer = $request->transfer();
+        $isHistory = $request->button() === TransferMenuReader::HISTORY;
+        $includesHistory = $request->includesHistory() !== $isHistory;
+
+        foreach ($this->reader->choiceOf($transfer, $request->button()) as $choice) {
+            $this->current->actingAs($request->ownerId(), fn () => $this->turnAround($project, $transfer, $choice));
+        }
+
+        return $this->reader->transferMenuOf($project, $request->transfer(), $includesHistory)->toMenuResponse();
+    }
+
+    /**
+     * Leaves a chosen file out of the transfer, and chooses one that was left out.
+     */
+    private function turnAround(Project $project, ProjectTransfer $transfer, TransferChoiceData $choice): void
+    {
+        $this->projects->chooseTransferFile($project->id, $transfer->id, $choice->path, ! $choice->isChosen);
+    }
+}

@@ -6,6 +6,7 @@ namespace Domain\Projects;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
@@ -14,6 +15,7 @@ use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
+use Domain\Projects\Data\ChooseProjectTransferData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateStorageOperationData;
 use Domain\Projects\Data\DeleteProjectData;
@@ -92,6 +94,16 @@ final readonly class ProjectsApi implements DomainApi
     }
 
     // ----------[ Writes ]----------
+
+    /**
+     * Chooses a file of a transfer, or leaves it out.
+     */
+    public function chooseTransferFile(string $projectId, string $transferId, string $path, bool $isChosen): void
+    {
+        $data = ChooseProjectTransferData::from(['path' => $path, 'isChosen' => $isChosen]);
+
+        $this->commands->dispatch(new ChooseProjectTransferCommand($projectId, $transferId, $data));
+    }
 
     /**
      * Creates a project for the actor and gives back its resource.

@@ -7,7 +7,9 @@ RUN apk add --no-cache git
 COPY transfer.sh /opt/file-transfer/transfer.sh
 RUN chmod 0755 /opt/file-transfer/transfer.sh
 
-# The agents' own user, so the files belong to the agents as every other file of the copy does.
+# The agents' own user, so the files belong to the agents as every other file of the copy does. A new volume takes the
+# owner of the folder it is mounted on, so that user can write the first files into it.
+RUN mkdir /target && chown 10001:10001 /target
 USER 10001:10001
 
 ENTRYPOINT ["/opt/file-transfer/transfer.sh"]

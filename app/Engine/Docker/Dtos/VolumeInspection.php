@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Docker\Dtos;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Docker\Dtos\Concerns\DropsUnreportedValues;
 use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\Enums\VolumePurpose;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -14,6 +15,8 @@ use Spatie\LaravelData\Attributes\MapInputName;
  */
 final class VolumeInspection extends JournalDto
 {
+    use DropsUnreportedValues;
+
     /**
      * @param  string  $name
      * @param  string  $createdAt

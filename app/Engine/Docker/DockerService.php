@@ -20,6 +20,7 @@ use App\Engine\Docker\Dtos\VolumeReservation;
 use App\Engine\Docker\Exceptions\ExecStreamFailed;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\MountsRefused;
+use App\Engine\Docker\Exceptions\VolumeRefused;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Sleep;
 use Override;
@@ -156,7 +157,11 @@ final readonly class DockerService implements Contracts\DockerService
     #[Override]
     public function ensureVolume(VolumeReservation $reservation): VolumeInspection
     {
-        $volume = $this->client->createVolume($reservation->name(), $reservation->labels());
+        $name = $reservation->name();
+
+        $this->client->createVolume($name, $reservation->labels());
+
+        $volume = $this->client->findVolume($name)->getOrThrow(VolumeRefused::notMadeBy($name));
 
         $reservation->assertMade($volume);
 

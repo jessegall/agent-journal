@@ -7,8 +7,8 @@ fail() {
     exit 2
 }
 
-# Sends the folder's file list, not its files, and prints what differs in both directions once the journal has looked.
-preview_transfer() {
+# Sends the folder's file list, not its files, and prints the transfer the journal compares them in.
+start_transfer() {
     local direction=$1 origin header list answer transfer
     case "$direction" in send|get) ;; *) fail 'Choose send or get.' ;; esac
     origin=$(cat "$JOURNAL_SERVER_FOLDER/origin")
@@ -16,8 +16,18 @@ preview_transfer() {
     list=$(env FOLDER="$JOURNAL_PROJECT_ROOT" sh "$JOURNAL_BUNDLE/host/file-list.sh") || fail 'The files of this folder could not be listed.'
     answer=$(printf '%s\n' "$list" | curl -fsS -H "@$header" --data-urlencode "direction=$direction" \
         --data-urlencode 'list@-' "$origin/projects/transfers") || fail 'The journal did not take the file list.'
+    rm -f "$header"
     transfer=$(printf '%s\n' "$answer" | sed -n 's/^transfer=//p')
-    [ -n "$transfer" ] || fail 'The journal did not start the transfer.'
+    case "$transfer" in '' | *[!0-9A-Za-z]*) fail 'The journal did not start the transfer.' ;; esac
+    printf '%s\n' "$transfer"
+}
+
+# Starts a transfer and prints what differs in both directions once the journal has looked.
+preview_transfer() {
+    local origin header transfer
+    transfer=$(start_transfer "$1")
+    origin=$(cat "$JOURNAL_SERVER_FOLDER/origin")
+    header=$(key_header)
     print_preview "$origin" "$header" "$transfer"
 }
 
@@ -68,6 +78,7 @@ send_files() {
     [ -s "$paths" ] || fail 'Nothing to send.'
     list=$(env FOLDER="$JOURNAL_PROJECT_ROOT" sh "$JOURNAL_BUNDLE/host/file-list.sh") || fail 'The files of this folder could not be listed.'
     digest=$(printf '%s' "$list" | sha256_of)
+    refuse_unlisted_paths "$paths" "$list"
     pack_files "$paths" "$archive"
     answer=$(post_files "$origin" "$header" "$transfer" "$digest" "$paths" "$archive" "$copy" "$history") || fail 'The journal did not take the files. Look again and send.'
     rm -f "$paths" "$archive" "$history"
@@ -85,6 +96,37 @@ choose_paths() {
     printf '%s\n' "$preview" | awk -F '\t' '$1 == "chosen" {print $2}'
 }
 
+# The journal names the files to send, so each one that exists here must stand in this folder's own list: nothing outside
+# the folder, and no private file, ever leaves it.
+refuse_unlisted_paths() {
+    local paths=$1 list=$2 listed path
+    listed=$(mktemp)
+    printf '%s\n' "$list" | awk -F '\t' '$1 == "file" {print $6}' > "$listed"
+    while IFS= read -r path; do
+        refuse_unsafe_path "$path"
+        { [ -e "$JOURNAL_PROJECT_ROOT/$path" ] || [ -L "$JOURNAL_PROJECT_ROOT/$path" ]; } || continue
+        grep -qxF -- "$path" "$listed" || fail "The journal asked for a file that is not offered: $path"
+    done < "$paths"
+    rm -f "$listed"
+}
+
+# A path from the journal stays inside the folder, also through a linked folder, and away from Git's and the journal's own
+# files.
+refuse_unsafe_path() {
+    local folder=$1
+    case "/$1/" in
+        //* | */../* | */./* | */.[gG][iI][tT]/* | */.[jJ][oO][uU][rR][nN][aA][lL]/*) refuse_path "$1" ;;
+    esac
+    while [ "$folder" != "${folder%/*}" ]; do
+        folder=${folder%/*}
+        [ ! -L "$JOURNAL_PROJECT_ROOT/$folder" ] || refuse_path "$1"
+    done
+}
+
+refuse_path() {
+    fail "The journal named a path outside this folder's files: $1"
+}
+
 sha256_of() {
     if command -v sha256sum > /dev/null 2>&1; then
         sha256sum | cut -c1-64
@@ -93,13 +135,14 @@ sha256_of() {
     fi
 }
 
-# An archive of the chosen files the machine still has; a deleted one is sent by its name alone.
+# An archive of the chosen files the machine still has; a deleted one is sent by its name alone. A Mac's tar leaves its
+# own ._ files out only with COPYFILE_DISABLE.
 pack_files() {
     local paths=$1 archive=$2 existing
     existing=$(mktemp)
     (cd "$JOURNAL_PROJECT_ROOT" && while IFS= read -r path; do [ -e "$path" ] || [ -L "$path" ] && printf '%s\n' "$path"; done) < "$paths" > "$existing"
     if [ -s "$existing" ]; then
-        tar -cf "$archive" -C "$JOURNAL_PROJECT_ROOT" -T "$existing"
+        env COPYFILE_DISABLE=1 tar -cf "$archive" -C "$JOURNAL_PROJECT_ROOT" -T "$existing"
     else
         rm -f "$archive"
     fi
@@ -205,6 +248,7 @@ place_files() {
     touch "$keep/log"
     printf '%s\n' "$answer" | awk -F '\t' '$1 == "expect"' | while IFS='	' read -r kind path expected; do
         grep -qxF -- "$path" "$keep/log" && continue
+        refuse_unsafe_path "$path"
         current=$(identity_of "$path")
         if [ "$current" != "$expected" ]; then
             printf 'Left alone, changed here since you looked: %s\n' "$path"
@@ -249,6 +293,10 @@ main() {
             [ "$#" -ge 2 ] || fail 'Usage: journal tools send TRANSFER [--copy] [--history] [PATH...].'
             shift
             send_files "$@"
+            ;;
+        start)
+            [ "$#" -eq 2 ] || fail 'Usage: journal tools start send|get.'
+            start_transfer "$2"
             ;;
         preview)
             [ "$#" -eq 2 ] || fail 'Usage: journal tools preview send|get.'

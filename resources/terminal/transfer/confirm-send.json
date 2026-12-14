@@ -1,0 +1,39 @@
+{
+    "key": "confirm-send",
+    "title": "Send your files?",
+    "sections": [
+        {
+            "type": "header",
+            "title": "Send your files?",
+            "line": ""
+        },
+        {
+            "type": "text",
+            "lines": [
+                "{state.folder}",
+                "They replace the files your journal has."
+            ]
+        },
+        {
+            "type": "button",
+            "key": "yes",
+            "label": "{state.question}",
+            "confirm": null
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "Enter",
+                    "label": "yes"
+                },
+                {
+                    "key": "Esc",
+                    "label": "no"
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null,
+    "values": []
+}

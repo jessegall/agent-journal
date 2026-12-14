@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Http\Controllers\ChooseSettingsMenuController;
 use Domain\Terminals\Http\Controllers\ChooseStartMenuController;
+use Domain\Terminals\Http\Controllers\ChooseTransferMenuController;
 use Domain\Terminals\Http\Controllers\EndTerminalChatController;
 use Domain\Terminals\Http\Controllers\ReconnectTerminalChatController;
 use Domain\Terminals\Http\Controllers\RequestTerminalChatContinuationController;
@@ -16,6 +17,7 @@ use Domain\Terminals\Http\Controllers\ShowStartMenuController;
 use Domain\Terminals\Http\Controllers\ShowTerminalBundleController;
 use Domain\Terminals\Http\Controllers\ShowTerminalBundleDigestController;
 use Domain\Terminals\Http\Controllers\ShowTerminalChatsMenuController;
+use Domain\Terminals\Http\Controllers\ShowTransferMenuController;
 use Domain\Terminals\Http\Controllers\SignTerminalChatController;
 use Domain\Terminals\Http\Controllers\StartTerminalSessionController;
 use Domain\Terminals\Http\Controllers\WakeTerminalProgramController;
@@ -66,6 +68,14 @@ Route::withoutMiddleware(['auth', PreventRequestForgery::class])->group(function
     Route::get('/terminal/menus/v1/project-files', ShowProjectFilesMenuController::class)
         ->middleware(StartMenuTab::MIDDLEWARE)
         ->name(ProjectFilesMenu::ROUTE);
+
+    Route::get('/terminal/menus/v1/transfers/{transfer}', ShowTransferMenuController::class)
+        ->middleware(StartMenuTab::MIDDLEWARE)
+        ->name('terminals.menus.transfer');
+
+    Route::post('/terminal/menus/v1/transfers/{transfer}', ChooseTransferMenuController::class)
+        ->middleware(StartMenuTab::MIDDLEWARE)
+        ->name('terminals.menus.transfer-choose');
 
     Route::get('/terminal/menus/v1/profiles', ShowProfileMenuController::class)
         ->middleware(StartMenuTab::MIDDLEWARE)

@@ -214,17 +214,16 @@ final readonly class DockerClient
     }
 
     /**
-     * Makes the volume with the labels, or gives the one of that name Docker holds already, whatever its labels.
+     * Makes the volume with the labels, or keeps the one of that name Docker holds already, whatever its labels. Docker's
+     * answer leaves out the labels of a volume that was there, so the volume is read with findVolume.
      *
      * @param  string  $name
      * @param  array<string, string>  $labels
-     * @return VolumeInspection
+     * @return void
      */
-    public function createVolume(string $name, array $labels): VolumeInspection
+    public function createVolume(string $name, array $labels): void
     {
-        $made = $this->endpoint()->post('volumes/create', ['Name' => $name, 'Labels' => $labels])->throw()->json();
-
-        return VolumeInspection::from($made);
+        $this->endpoint()->post('volumes/create', ['Name' => $name, 'Labels' => $labels])->throw();
     }
 
     /**

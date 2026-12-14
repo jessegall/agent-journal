@@ -27,6 +27,7 @@ lib/screen-requests.sh	resources/terminal/lib/screen-requests.sh
 lib/switch-key.sh	resources/terminal/lib/switch-key.sh
 lib/terminal-display.sh	resources/terminal/lib/terminal-display.sh
 lib/terminal-tmux.sh	resources/terminal/lib/terminal-tmux.sh
+lib/transfer-files.sh	resources/terminal/lib/transfer-files.sh
 menu-state.jq	resources/terminal/menu-state.jq
 offline/folder-not-connected.json	resources/terminal/offline/folder-not-connected.json
 offline/journal-offline.json	resources/terminal/offline/journal-offline.json
@@ -43,4 +44,8 @@ screen-plain-answer.jq	resources/terminal/screen-plain-answer.jq
 screen-plain.jq	resources/terminal/screen-plain.jq
 settings-screen.sh	resources/terminal/settings-screen.sh
 switch-key.sh	resources/terminal/switch-key.sh
+transfer/comparing.json	resources/terminal/transfer/comparing.json
+transfer/confirm-get.json	resources/terminal/transfer/confirm-get.json
+transfer/confirm-send.json	resources/terminal/transfer/confirm-send.json
+transfer/moving.json	resources/terminal/transfer/moving.json
 wait-for-work.sh	resources/terminal/wait-for-work.sh

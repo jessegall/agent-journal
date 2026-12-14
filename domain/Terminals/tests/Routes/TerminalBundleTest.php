@@ -9,6 +9,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\TerminalBundle;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 #[Tests(TerminalBundle::class)]
 final class TerminalBundleTest extends EngineTestCase
@@ -77,6 +78,39 @@ final class TerminalBundleTest extends EngineTestCase
         $this->assertStringContainsString('http://journal.test/projects/transfers/01JTRANSFERAAAAAAAAAAAAAAA', $calls);
         $this->assertStringNotContainsString($key, $calls);
         $this->assertStringContainsString(implode("\t", ['head', 'none']), $list);
+        $this->assertStringContainsString('README', $list);
+    }
+
+    public function test_the_start_tool_sends_the_folders_file_list_and_prints_only_the_transfer(): void
+    {
+        $root = sys_get_temp_dir().'/tools-'.Facades\File::name((string) tempnam(sys_get_temp_dir(), 'tools'));
+
+        Facades\File::ensureDirectoryExists("{$root}/server");
+        Facades\File::ensureDirectoryExists("{$root}/project");
+        Facades\File::ensureDirectoryExists("{$root}/bundle/host");
+
+        Facades\File::put("{$root}/server/origin", "http://journal.test\n");
+        Facades\File::put("{$root}/server/key", str_repeat('a', 64)."\n");
+        Facades\File::put("{$root}/project/README", "mine\n");
+
+        Facades\File::copy(base_path('domain/Projects/resources/file-list/list.sh'), "{$root}/bundle/host/file-list.sh");
+
+        $environment = [
+            'PATH' => base_path('domain/Terminals/tests/Support/scripts').':'.getenv('PATH'),
+            'CALLS' => "{$root}/calls",
+            'LIST' => "{$root}/list",
+            'JOURNAL_SERVER_FOLDER' => "{$root}/server",
+            'JOURNAL_PROJECT_ROOT' => "{$root}/project",
+            'JOURNAL_BUNDLE' => "{$root}/bundle",
+        ];
+
+        $script = base_path('resources/terminal/project-tools.sh');
+        $result = Facades\Process::env($environment)->run(['sh', $script, 'start', 'get'])->throw();
+        $list = Facades\File::get("{$root}/list");
+
+        Facades\File::deleteDirectory($root);
+
+        $this->assertSame("01JTRANSFERAAAAAAAAAAAAAAA\n", $result->output());
         $this->assertStringContainsString('README', $list);
     }
 
@@ -179,6 +213,74 @@ final class TerminalBundleTest extends EngineTestCase
         $this->assertSame("journal\n", $placed);
         $this->assertSame("mine\n", $kept);
         $this->assertStringContainsString('http://journal.test/projects/transfers/01JTRANSFERAAAAAAAAAAAAAAA/done', $calls);
+    }
+
+    #[DataProvider('refusedPaths')]
+    public function test_a_path_the_journal_names_outside_the_folders_files_is_neither_sent_nor_got(string $direction, string $path): void
+    {
+        $root = sys_get_temp_dir().'/tools-'.Facades\File::name((string) tempnam(sys_get_temp_dir(), 'tools'));
+
+        Facades\File::ensureDirectoryExists("{$root}/server");
+        Facades\File::ensureDirectoryExists("{$root}/project/.git");
+        Facades\File::ensureDirectoryExists("{$root}/outside");
+        Facades\File::ensureDirectoryExists("{$root}/bundle/host");
+
+        Facades\File::put("{$root}/server/origin", "http://journal.test\n");
+        Facades\File::put("{$root}/server/key", str_repeat('a', 64)."\n");
+        Facades\File::put("{$root}/project/README", "mine\n");
+        Facades\File::put("{$root}/project/.git/config", "mine\n");
+        Facades\File::put("{$root}/outside/secret", "mine\n");
+
+        Facades\File::link("{$root}/outside", "{$root}/project/linked");
+        Facades\File::copy(base_path('domain/Projects/resources/file-list/list.sh'), "{$root}/bundle/host/file-list.sh");
+
+        Facades\Process::path("{$root}/outside")->run(['tar', '-cf', "{$root}/files.tar", 'secret'])->throw();
+
+        $environment = [
+            'PATH' => base_path('domain/Terminals/tests/Support/scripts').':'.getenv('PATH'),
+            'CALLS' => "{$root}/calls",
+            'LIST' => "{$root}/list",
+            'DIRECTION' => $direction,
+            'NAMED' => $path,
+            'EXPECTED' => 'none',
+            'ARCHIVE_FIXTURE' => "{$root}/files.tar",
+            'JOURNAL_SERVER_FOLDER' => "{$root}/server",
+            'JOURNAL_PROJECT_ROOT' => "{$root}/project",
+            'JOURNAL_BUNDLE' => "{$root}/bundle",
+        ];
+
+        $script = base_path('resources/terminal/project-tools.sh');
+        $result = Facades\Process::env($environment)->run(['sh', $script, $direction, '01JTRANSFERAAAAAAAAAAAAAAA']);
+
+        $calls = Facades\File::get("{$root}/calls");
+        $secret = Facades\File::get("{$root}/outside/secret");
+        $config = Facades\File::get("{$root}/project/.git/config");
+
+        Facades\File::deleteDirectory($root);
+
+        $this->assertTrue($result->failed());
+        $this->assertStringContainsString($path, $result->errorOutput());
+        $this->assertStringNotContainsString('files=@', $calls);
+        $this->assertStringNotContainsString('/done', $calls);
+        $this->assertSame(["mine\n", "mine\n"], [$secret, $config]);
+    }
+
+    /**
+     * Each direction with a path that leaves the folder or reaches Git's own files.
+     *
+     * @return iterable<string, list<string>>
+     */
+    public static function refusedPaths(): iterable
+    {
+        foreach (['send', 'get'] as $direction) {
+            yield "{$direction} above the folder" => [$direction, '../outside/secret'];
+
+            yield "{$direction} through a linked folder" => [$direction, 'linked/secret'];
+
+            yield "{$direction} in Git" => [$direction, '.git/config'];
+
+            yield "{$direction} in Git in capitals" => [$direction, '.GIT/config'];
+        }
     }
 
     /**

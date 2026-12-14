@@ -107,7 +107,11 @@ final class ProjectFilesMenu extends StartMenuTab
                 $folder->withLine($this->connection->folder),
                 $copy->withLine($this->connection->copyState),
             ]),
-            Menu::list('files', [$page]),
+            Menu::list('files', [
+                ListPageItemData::of('send', __('terminals.menus.project_files.send'), Icon::Terminal, ''),
+                ListPageItemData::of('get', __('terminals.menus.project_files.get'), Icon::Terminal, ''),
+                $page,
+            ]),
         ];
     }
 }

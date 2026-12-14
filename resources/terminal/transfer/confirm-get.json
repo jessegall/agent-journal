@@ -1,0 +1,39 @@
+{
+    "key": "confirm-get",
+    "title": "Get the files?",
+    "sections": [
+        {
+            "type": "header",
+            "title": "Get the files?",
+            "line": ""
+        },
+        {
+            "type": "text",
+            "lines": [
+                "{state.folder}",
+                "They replace the files in this folder. The ones they replace are kept outside it."
+            ]
+        },
+        {
+            "type": "button",
+            "key": "yes",
+            "label": "{state.question}",
+            "confirm": null
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "Enter",
+                    "label": "yes"
+                },
+                {
+                    "key": "Esc",
+                    "label": "no"
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null,
+    "values": []
+}

@@ -24,11 +24,13 @@ final class ShowProjectFilesMenuControllerTest extends EngineTestCase
 
         $screen = $this->withToken($key)->getJson(self::FILES)->assertOk();
         $connection = array_column($screen->json('sections.2.items'), 'line', 'key');
+        $addresses = array_column($screen->json('sections.3.items'), 'href', 'key');
 
         $this->assertSame('project-files', $screen->json('sections.1.openKey'));
         $this->assertSame('/Users/someone/journal', $connection['folder']);
         $this->assertSame(__('projects.project_connection.no_copy'), $connection['copy']);
-        $this->assertSame(route('projects.show', $project->id), $screen->json('sections.3.items.0.href'));
+        $this->assertSame(['send', 'get', 'page'], array_keys($addresses));
+        $this->assertSame(route('projects.show', $project->id), $addresses['page']);
     }
 
     public function test_a_key_no_folder_holds_is_refused(): void

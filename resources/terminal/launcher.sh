@@ -8,6 +8,7 @@ set -u
 . "$JOURNAL_BUNDLE/lib/connection-check.sh"
 . "$JOURNAL_BUNDLE/lib/screen-requests.sh"
 . "$JOURNAL_BUNDLE/lib/switch-key.sh"
+. "$JOURNAL_BUNDLE/lib/transfer-files.sh"
 
 # The addresses of the start screen, the folder's conversations and its files.
 START_SCREEN=/terminal/menus/v1/start
@@ -152,23 +153,33 @@ item_address() {
 }
 
 # Shows the screen at an address of the journal, and each screen or tab chosen from it, until Esc goes back or a choice
-# leads to the start screen, which then replaces the one open; a page of the journal opens in the browser instead.
+# leads to the start screen, which then replaces the one open; a page of the journal opens in the browser instead, and a
+# row that only tells something leaves the screen as it is.
 show_tabs() {
-    local origin=$1 key=$2 start=$3 address=$4 folder answer
+    local origin=$1 key=$2 start=$3 address=$4 shown= focus= folder answer chosen
     folder=$(mktemp -d) || return 0
     while :; do
         case "$address" in
-            "$origin"/*) ask_to_open "$address" ;;
-            /*) fetch_screen "$origin" "$key" "$address" "$folder/screen.json" 20 || break ;;
-            *) tell_not_built_yet ;;
+            "$origin"/*) ask_to_open "$address"; address=$shown ;;
+            *) fetch_screen "$origin" "$key" "$address" "$folder/screen.json" 20 || break; shown=$address ;;
         esac
         [ -f "$folder/screen.json" ] || break
         if [ "$(jq -r '.key' "$folder/screen.json")" = start ]; then
             [ -z "$start" ] || replace_start_screen "$folder/screen.json" "$start"
             break
         fi
-        answer=$(screen_run "$folder/screen.json" < /dev/tty 2> /dev/tty) || break
-        address=$(item_address "$folder/screen.json" "$answer")
+        jq --arg focus "$focus" '. + {focus: $focus}' "$folder/screen.json" > "$folder/focused.json" || break
+        focus=
+        answer=$(screen_run "$folder/focused.json" < /dev/tty 2> /dev/tty) || break
+        case "$(printf '%s\n' "$answer" | jq -r '.action + ":" + (.key // "")')" in
+            choose:send) move_files "$origin" "$key" send; focus=send ;;
+            choose:get) move_files "$origin" "$key" get; focus=get ;;
+            tab:*)
+                address=$(item_address "$folder/screen.json" "$answer")
+                focus=$(jq -r 'first(.sections[] | select(.type == "tabs") | .key)' "$folder/screen.json")
+                ;;
+            *) chosen=$(item_address "$folder/screen.json" "$answer"); address=${chosen:-$address} ;;
+        esac
     done
     rm -rf -- "$folder"
 }
@@ -391,12 +402,6 @@ stop_for_screen() {
 stop_screen() {
     printf 'journal: %s.\n' "$1" >&2
     exit 1
-}
-
-# A choice the journal offers that this version of the command does not do yet.
-tell_not_built_yet() {
-    printf 'journal: this version of the journal command cannot do that yet. Press Enter to go back.' > /dev/tty
-    read -r _ < /dev/tty
 }
 
 journal_answers() {

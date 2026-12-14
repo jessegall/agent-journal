@@ -1,0 +1,29 @@
+{
+    "key": "comparing",
+    "title": "Comparing your files",
+    "sections": [
+        {
+            "type": "header",
+            "title": "Comparing your files",
+            "line": ""
+        },
+        {
+            "type": "progress",
+            "key": "comparing",
+            "label": "Reading this folder",
+            "done": 0,
+            "total": null
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "Esc",
+                    "label": "back"
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null,
+    "values": []
+}

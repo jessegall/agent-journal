@@ -6,7 +6,6 @@ namespace Domain\Projects\Http\Controllers;
 
 use Domain\Projects\Http\Requests\LinkedFolderRequest;
 use Domain\Projects\Support\TransferApplier;
-use Illuminate\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -17,7 +16,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class ShowProjectTransferFilesController
 {
-    public function __construct(private TransferApplier $applier, private Filesystem $files) {}
+    public function __construct(private TransferApplier $applier) {}
 
     /**
      * The archive of the chosen files.
@@ -32,13 +31,13 @@ final readonly class ShowProjectTransferFilesController
             throw new NotFoundHttpException();
         }
 
-        $archive = $this->applier->archiveOf($transfer);
-
-        if (! $this->files->exists($archive)) {
+        if (! $this->applier->hasPacked($transfer)) {
             return new Response('', 204);
         }
 
-        return new BinaryFileResponse($archive, 200, [
+        $file = $this->applier->archiveOf($transfer);
+
+        return new BinaryFileResponse($file, 200, [
             'Content-Type' => 'application/x-tar',
             'Cache-Control' => 'no-store',
         ]);

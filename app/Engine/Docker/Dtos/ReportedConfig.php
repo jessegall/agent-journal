@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Docker\Dtos;
 
 use App\Engine\Data\JournalDto;
-use Override;
+use App\Engine\Docker\Dtos\Concerns\DropsUnreportedValues;
 use Spatie\LaravelData\Attributes\MapInputName;
 
 /**
@@ -13,6 +13,8 @@ use Spatie\LaravelData\Attributes\MapInputName;
  */
 final class ReportedConfig extends JournalDto
 {
+    use DropsUnreportedValues;
+
     /**
      * @param  string  $image
      * @param  list<string>  $command
@@ -29,25 +31,4 @@ final class ReportedConfig extends JournalDto
         #[MapInputName('Labels')]
         public readonly array $labels = [],
     ) {}
-
-    /**
-     * Leaves out what Docker reports as null, such as the command of a container that runs only its image's entrypoint, so
-     * the value takes its empty default.
-     *
-     * @param  array<string, mixed>  $properties
-     * @return array<string, mixed>
-     */
-    #[Override]
-    public static function prepareForPipeline(array $properties): array
-    {
-        return array_filter($properties, self::isReported(...));
-    }
-
-    /**
-     * Whether Docker reported a value.
-     */
-    private static function isReported(mixed $value): bool
-    {
-        return $value !== null;
-    }
 }

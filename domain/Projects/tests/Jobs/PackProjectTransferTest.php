@@ -60,6 +60,7 @@ final class PackProjectTransferTest extends EngineTestCase
 
         $packs = array_values(array_filter($docker->startedContainers, self::isPack(...)));
         $stagedPaths = File::get("{$uploads}/transfers/{$transfer->id}.paths");
+        $archiveMode = File::chmod("{$uploads}/transfers/{$transfer->id}.tar");
 
         File::deleteDirectory($uploads);
 
@@ -67,6 +68,7 @@ final class PackProjectTransferTest extends EngineTestCase
         $this->assertSame($project->checkoutSource()->location, $packs[0]->mounts[0]->source);
         $this->assertTrue($packs[0]->mounts[0]->isReadOnly);
         $this->assertSame("README\n", $stagedPaths);
+        $this->assertSame('0666', $archiveMode);
     }
 
     public function test_the_pack_script_packs_only_the_chosen_files_the_folder_holds(): void

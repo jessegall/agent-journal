@@ -1,0 +1,29 @@
+{
+    "key": "moving",
+    "title": "Moving your files",
+    "sections": [
+        {
+            "type": "header",
+            "title": "Moving your files",
+            "line": "This can take a minute."
+        },
+        {
+            "type": "progress",
+            "key": "moving",
+            "label": "Moving your files",
+            "done": 0,
+            "total": null
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "Esc",
+                    "label": "go on in the background"
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null,
+    "values": []
+}

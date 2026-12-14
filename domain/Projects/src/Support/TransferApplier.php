@@ -29,6 +29,8 @@ final readonly class TransferApplier
 
     private const int SECONDS_LIMIT = 600;
 
+    private const int WRITABLE_BY_AGENTS = 0666;
+
     public function __construct(
         private DockerService $docker,
         private ShortLivedContainerRunner $containers,
@@ -94,6 +96,10 @@ final readonly class TransferApplier
      */
     public function pack(string $transferId, string $source): bool
     {
+        $this->files->put($this->archiveOf($transferId), '');
+
+        $this->files->chmod($this->archiveOf($transferId), self::WRITABLE_BY_AGENTS);
+
         return $this->containers->run(self::IMAGE, self::DOCKERFILE, [
             'MODE' => 'pack',
             'SOURCE' => self::TARGET_FOLDER,
@@ -139,6 +145,16 @@ final readonly class TransferApplier
             Mount::writable($volume, self::TARGET_FOLDER),
             Mount::readOnly($this->stagedFolder(), self::STAGED_FOLDER),
         ], $this->isApplied(...));
+    }
+
+    /**
+     * Whether files were packed for the machine; none when every chosen one was deleted.
+     */
+    public function hasPacked(string $transferId): bool
+    {
+        $archive = $this->archiveOf($transferId);
+
+        return $this->files->exists($archive) && $this->files->size($archive) > 0;
     }
 
     /**

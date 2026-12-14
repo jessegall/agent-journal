@@ -37,6 +37,11 @@ screen_run() (
     return "$status"
 )
 
+# Answers that the work a screen shows is done, when the values say so.
+tell_finished() {
+    jq -ce 'select(.finished == "yes") | {action: "finished"}' "$1"
+}
+
 screen_loop() {
     local screen=$1 scratch=$2 values=$3 state key size drawn_size= dirty=yes colors theme result tick=0 turning
     local filled= seen=
@@ -44,6 +49,7 @@ screen_loop() {
     theme=$(screen_theme)
     if [ -n "$values" ]; then
         seen=$(cat "$values")
+        tell_finished "$values" && return 0
         filled=$(screen_filled "$screen" "$values" "$scratch") || return 1
         state=$(jq -c --arg key init -f "$JOURNAL_BUNDLE/menu-state.jq" "$filled") || return 1
     else
@@ -76,10 +82,7 @@ screen_loop() {
                 # Values another process writes, such as the checks of an installer, show as they change.
                 if [ -n "$values" ] && [ "$(cat "$values")" != "$seen" ]; then
                     seen=$(cat "$values")
-                    if [ "$(jq -r '.finished // ""' "$values")" = yes ]; then
-                        printf '%s\n' '{"action":"finished"}'
-                        return 0
-                    fi
+                    tell_finished "$values" && return 0
                     filled=$(screen_filled "$screen" "$values" "$scratch") || return 1
                     state=$(printf '%s\n' "$state" | jq -c --arg key reload --argjson screen "$(cat "$filled")" \
                         -f "$JOURNAL_BUNDLE/menu-state.jq") || return 1
