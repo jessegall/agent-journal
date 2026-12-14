@@ -5,35 +5,44 @@ declare(strict_types=1);
 namespace App\Engine\Publishing;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\DriverStartOptions;
-use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
 use App\Engine\Publishing\Contracts\FilePublisher;
-use App\Engine\Publishing\Data\CreatePublicationVersionData;
-use App\Engine\Publishing\Data\PublishedFileData;
-use App\Engine\Publishing\Dtos\PublicationRequest;
+use App\Engine\Publishing\Models\AgentPublication;
 
 /**
- * Makes sure a container agent's turn starts on the current version of its files: gathers them, keeps the version and
- * installs it, and gives the start the folder its container mounts.
+ * Starts a container agent's turn on the version of its files in use: an agent that has none yet gets the files of now,
+ * and one that has one keeps it until its files are published again.
  */
 final readonly class AgentPublicationRunner
 {
     public function __construct(
-        private AgentFileGatherer $gatherer,
-        private CommandBus $commands,
+        private AgentFileInstaller $installer,
         private FilePublisher $publisher,
     ) {}
 
     /**
-     * The start with the agent's installed files.
+     * The start with the folder of the agent's files in use.
      */
     public function publishedStartOf(Actor $agent, DriverStartOptions $start): DriverStartOptions
     {
-        $files = $this->gatherer->filesFor(PublicationRequest::of($agent));
-        $data = CreatePublicationVersionData::from(['files' => PublishedFileData::collect($files)]);
-        $version = $this->commands->dispatch(new CreatePublicationVersionCommand($agent->getKey(), $data));
+        $publication = AgentPublication::query()->ofActor($agent->getKey())->option();
 
-        return $start->withInstructions($this->publisher->install($agent->getKey(), $version, $files));
+        $inUse = $publication->filter(static fn (AgentPublication $found): bool => $found->hasVersionInUse());
+
+        foreach ($inUse as $found) {
+            return $start->withInstructions($this->publisher->folderOf($agent->getKey()));
+        }
+
+        $requestNumber = $publication->map(self::requestNumberOf(...))->getOrElse(0);
+
+        return $start->withInstructions($this->installer->install($agent, $requestNumber));
+    }
+
+    /**
+     * The number of the delivery asked for last.
+     */
+    private static function requestNumberOf(AgentPublication $publication): int
+    {
+        return $publication->requested_number;
     }
 }

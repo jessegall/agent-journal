@@ -7,7 +7,6 @@ namespace App\Drivers;
 use App\Engine\Publishing\Contracts\AgentFile;
 use App\Engine\Publishing\Contracts\FilePublisher;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
-use App\Engine\Publishing\Resources\PublicationVersionResource;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Override;
@@ -30,24 +29,51 @@ final readonly class DockerFilePublisher implements FilePublisher
      * {@inheritDoc}
      */
     #[Override]
-    public function install(string $actorId, PublicationVersionResource $version, array $files): string
+    public function write(string $actorId, string $digest, array $files): void
     {
-        $actorFolder = "{$this->root}/{$actorId}";
-        $versionFolder = "versions/{$version->number}";
+        $versionFolder = $this->folderOf($actorId).'/'.self::versionFolderOf($digest);
 
         foreach ($files as $file) {
-            $this->write("{$actorFolder}/{$versionFolder}", $file);
+            $this->writeFile($versionFolder, $file);
         }
+    }
 
-        $this->pointAt($actorFolder, $versionFolder);
+    /**
+     * Points the actor's current link at the version in one rename, so a turn reads all of one version or of the other.
+     */
+    #[Override]
+    public function select(string $actorId, string $digest): void
+    {
+        $actorFolder = $this->folderOf($actorId);
+        $next = "{$actorFolder}/".self::CURRENT_LINK.'.next';
 
-        return $actorFolder;
+        $this->files->delete($next);
+
+        $this->files->link(self::versionFolderOf($digest), $next);
+        $this->files->move($next, "{$actorFolder}/".self::CURRENT_LINK);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function folderOf(string $actorId): string
+    {
+        return "{$this->root}/{$actorId}";
+    }
+
+    /**
+     * The folder of the version of that digest, relative to the actor's folder.
+     */
+    private static function versionFolderOf(string $digest): string
+    {
+        return "versions/{$digest}";
     }
 
     /**
      * Writes the file into the version's folder unless it holds it already, readable by the agents' user, and checks it.
      */
-    private function write(string $versionFolder, AgentFile $file): void
+    private function writeFile(string $versionFolder, AgentFile $file): void
     {
         $path = "{$versionFolder}/{$file->destination()->relative}";
         $contents = $file->contents();
@@ -66,18 +92,5 @@ final readonly class DockerFilePublisher implements FilePublisher
         if (! $isIntact) {
             throw PublicationRefused::path($file->destination()->relative);
         }
-    }
-
-    /**
-     * Points the actor's current link at the version in one rename, so a turn reads all of one version or of the other.
-     */
-    private function pointAt(string $actorFolder, string $versionFolder): void
-    {
-        $next = "{$actorFolder}/".self::CURRENT_LINK.'.next';
-
-        $this->files->delete($next);
-
-        $this->files->link($versionFolder, $next);
-        $this->files->move($next, "{$actorFolder}/".self::CURRENT_LINK);
     }
 }

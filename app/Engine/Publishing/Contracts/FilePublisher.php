@@ -4,21 +4,28 @@ declare(strict_types=1);
 
 namespace App\Engine\Publishing\Contracts;
 
-use App\Engine\Publishing\Resources\PublicationVersionResource;
-
 /**
- * Puts a complete version where the agent's next turn finds it.
+ * Keeps the versions of an agent's files where its container finds them, and the one its next turn reads.
  */
 interface FilePublisher
 {
     /**
-     * Writes the version's files beside the agent's earlier versions, checks every one, and only then makes it the version
-     * the agent's next turn reads; gives the folder a container mounts for it.
+     * Writes the files of a version beside the agent's earlier versions and checks every one.
      *
      * @param  string  $actorId
-     * @param  PublicationVersionResource  $version
+     * @param  string  $digest
      * @param  list<AgentFile>  $files
-     * @return string
+     * @return void
      */
-    public function install(string $actorId, PublicationVersionResource $version, array $files): string;
+    public function write(string $actorId, string $digest, array $files): void;
+
+    /**
+     * Makes the written version of that digest the one the agent's next turn reads.
+     */
+    public function select(string $actorId, string $digest): void;
+
+    /**
+     * The folder a container of the agent mounts.
+     */
+    public function folderOf(string $actorId): string;
 }

@@ -4,10 +4,16 @@ declare(strict_types=1);
 
 namespace App\Engine\Publishing\Models;
 
+use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
+use App\Engine\Publishing\Data\UpdateAgentPublicationData;
+use App\Engine\Publishing\Dtos\PublicationDelivery;
+use App\Engine\Publishing\Events\PublicationDeliveryFailed;
+use App\Engine\Publishing\Events\PublicationDeliveryRequested;
 use App\Engine\Publishing\Events\PublicationVersionCreated;
+use App\Engine\Publishing\Events\PublicationVersionSelected;
 use App\Engine\Publishing\Models\Concerns\Api\AgentPublicationRelationApi;
 use App\Engine\Publishing\Resources\AgentPublicationResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -17,6 +23,9 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The files the journal gives one agent, as a list of versions, the newest last.
@@ -40,6 +49,25 @@ final class AgentPublication extends RootModel
 {
     use AgentPublicationRelationApi;
 
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'requested_number' => 0,
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'delivery_failure' => OptionCast::class,
+            'selected_digest' => OptionCast::class,
+        ];
+    }
+
     // ----------[ Constructors ]----------
 
     /**
@@ -59,27 +87,83 @@ final class AgentPublication extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * The version that holds exactly these files: the newest when it does, else the next one.
+     * The version that holds exactly these files, the newest when it does, else the next one, put in use when it is made
+     * for the delivery asked for last.
      */
-    public function createVersion(CreatePublicationVersionData $data): PublicationVersion
+    public function createVersion(PublicationDelivery $delivery, CreatePublicationVersionData $data): PublicationVersion
     {
         $digest = $data->digest();
         $newest = $this->firstNewestVersion();
-
         $unchanged = $newest->filter(static fn (PublicationVersion $version): bool => $version->digest === $digest);
+        $version = $unchanged->getOrCall(fn (): PublicationVersion => $this->createNewVersion($data));
 
-        foreach ($unchanged as $same) {
-            return $same;
+        $isOlderDelivery = $delivery->requestNumber !== $this->requested_number;
+
+        if ($isOlderDelivery) {
+            return $version;
         }
 
-        $version = $this->createNewestVersion($data);
+        $this->selected_digest = new Some($version->digest);
+        $this->delivery_failure = None::create();
 
-        $this->raise(new PublicationVersionCreated($this->actor_id, $version->number));
+        $this->save();
+
+        $this->raise(new PublicationVersionSelected($this->actor_id, $version->number));
 
         return $version;
     }
 
+    /**
+     * Asks for the next delivery of the agent's files; a delivery asked for before can no longer put its version in use.
+     */
+    public function requestDelivery(): void
+    {
+        $this->requested_number++;
+
+        $this->save();
+
+        $this->raise(new PublicationDeliveryRequested($this->actor_id, $this->requested_number));
+    }
+
+    /**
+     * Records why the delivery failed, when it is the one asked for last; the version in use stays.
+     */
+    public function updateWith(UpdateAgentPublicationData $data): void
+    {
+        $isOlderDelivery = $data->requestNumber !== $this->requested_number;
+
+        if ($isOlderDelivery) {
+            return;
+        }
+
+        $this->delivery_failure = new Some($data->deliveryFailure);
+
+        $this->save();
+
+        $this->raise(new PublicationDeliveryFailed($this->actor_id, $data->requestNumber));
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the agent has a version of its files in use.
+     */
+    public function hasVersionInUse(): bool
+    {
+        return $this->selected_digest->isDefined();
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * The digest of the version in use; none before the first delivery.
+     *
+     * @return Option<string>
+     */
+    public function selectedDigest(): Option
+    {
+        return $this->selected_digest;
+    }
 
     /**
      * {@inheritDoc}
@@ -102,6 +186,20 @@ final class AgentPublication extends RootModel
         return $this->hasMany(PublicationVersion::class, 'publication_id')->orderByDesc('number');
     }
 
+    // ----------[ Internals ]----------
+
+    /**
+     * The next version, holding the files.
+     */
+    private function createNewVersion(CreatePublicationVersionData $data): PublicationVersion
+    {
+        $version = $this->createNewestVersion($data);
+
+        $this->raise(new PublicationVersionCreated($this->actor_id, $version->number));
+
+        return $version;
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -115,5 +213,18 @@ final class AgentPublication extends RootModel
     protected function ofActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
+    }
+
+    /**
+     * Limits the publications to those of the actors.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     * @return void
+     */
+    #[Scope]
+    protected function ofActors(Builder $query, array $actorIds): void
+    {
+        $query->whereIn('actor_id', $actorIds);
     }
 }

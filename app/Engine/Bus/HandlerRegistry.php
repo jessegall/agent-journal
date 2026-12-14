@@ -19,6 +19,8 @@ use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLog
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
 use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
+use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
+use App\Engine\Publishing\Commands\UpdateAgentPublication\UpdateAgentPublicationCommand;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
 use App\Engine\Reflection\Reflector;
@@ -76,6 +78,8 @@ final class HandlerRegistry
         CreateDriverRunCommand::class,
         EndDriverRunCommand::class,
         CreatePublicationVersionCommand::class,
+        PublishAgentFilesCommand::class,
+        UpdateAgentPublicationCommand::class,
         StopDriverRunCommand::class,
         RecordHookCallCommand::class,
         RecordHookRefusalCommand::class,

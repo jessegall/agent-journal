@@ -10,14 +10,15 @@ use App\Engine\Bus\Command;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 
 /**
- * Keeps the version of an agent's files that holds exactly the files given: the newest when nothing changed, else the
- * next one; the agent's publication is made the first time it needs one.
+ * Keeps the version of an agent's files that holds exactly the files given, the newest when nothing changed, else the
+ * next one, and puts it in use when it is the delivery asked for last; the publication is made the first time.
  */
 final readonly class CreatePublicationVersionCommand extends Command
 {
     public function __construct(
         #[Target(Actor::class)]
         public string $actorId,
+        public int $requestNumber,
         public CreatePublicationVersionData $data,
     ) {}
 }

@@ -127,6 +127,7 @@ return [
 
     // ----------[ Controllers ]----------
 
+    'controllers.publishing.published' => 'Publishing to the agents. Each reads the new files from its next turn.',
     'controllers.settings.reset' => 'Setting reset to its default.',
     'controllers.settings.update.saved' => 'Setting saved.',
     'controllers.setup.confirm_two_step.wrong_code' => 'That code didn\'t work. Try the newest one from the app.',

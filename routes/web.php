@@ -9,6 +9,7 @@ use App\Http\Controllers\Hooks\FileChangesController;
 use App\Http\Controllers\Hooks\HookController;
 use App\Http\Controllers\Hooks\ShellLineController;
 use App\Http\Controllers\Hooks\ShellSegmentController;
+use App\Http\Controllers\Publishing\PublishAgentFilesController;
 use App\Http\Controllers\RunReaderActionController;
 use App\Http\Controllers\Settings\ResetSettingController;
 use App\Http\Controllers\Settings\UpdateSettingController;
@@ -60,6 +61,7 @@ Route::page('/settings/setups', SetupsIndexPage::class)->middleware('auth')->nam
 Route::post('/actions/{command}/{target?}', RunReaderActionController::class)->middleware('auth')->name('actions.run');
 Route::post('/settings/{setting}', UpdateSettingController::class)->middleware('auth')->name('settings.update');
 Route::post('/settings/{setting}/reset', ResetSettingController::class)->middleware('auth')->name('settings.reset');
+Route::post('/publications', PublishAgentFilesController::class)->middleware('auth')->name('publications.store');
 Route::page('/setup', WelcomeSetupPage::class)->middleware(['guest', RedirectWhenSetUp::class])->name('setup');
 Route::page('/setup/name', NameSetupPage::class)->middleware(['guest', RedirectWhenSetUp::class])->name('setup.name');
 
