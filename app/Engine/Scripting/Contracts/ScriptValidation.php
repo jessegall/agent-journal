@@ -57,6 +57,12 @@ interface ScriptValidation
     public function refuseUnderEvent(int $line, string $words): void;
 
     /**
+     * Adds a problem when the handler being validated runs before a command, as nothing may change before the command
+     * is allowed.
+     */
+    public function refuseBeforeCommand(int $line, string $words): void;
+
+    /**
      * Adds a problem at the line.
      */
     public function refuse(int $line, string $reason): void;

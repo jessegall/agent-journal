@@ -45,6 +45,7 @@ use Domain\Core\Inboxes\Mcp\Tools\UpdateMessageTool;
 use Domain\Core\Inboxes\Mcp\Tools\UpdateUploadTool;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Scripting\CreateMessageDispatch;
+use Domain\Core\Inboxes\Scripting\CreateMessageRequestedTrigger;
 use Domain\Core\Inboxes\Scripting\MessageCreatedTrigger;
 use Domain\Core\Inboxes\Scripting\MessageReadTrigger;
 use Domain\Core\Inboxes\Scripting\ReadMessageDispatch;
@@ -182,6 +183,7 @@ final readonly class InboxesDomain implements Domain, ScriptCommandProvider, Scr
         return [
             MessageCreatedTrigger::class,
             MessageReadTrigger::class,
+            CreateMessageRequestedTrigger::class,
         ];
     }
 }

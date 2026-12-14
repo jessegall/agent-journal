@@ -13,6 +13,7 @@ return [
     'language.validator.command.missing_value' => ':command needs the value :name.',
     'language.validator.command.wrong_type' => ':name takes a :type.',
     'language.grammar.parsers.syntax_reader.takes_value' => 'Expected one value: a quoted text, a number or a field.',
+    'language.validator.refuse_before_command' => ':words cannot stand here: nothing may change before the command is allowed.',
     'language.validator.refuse_under_event' => ':words works only in a hook handler. An event has already happened and cannot be refused.',
     'language.script_layout_validator.global_scope_place' => 'Put GLOBAL SCOPE below the USE lines and above the handlers.',
     'language.script_layout_validator.local_scope' => 'Put LOCAL SCOPE directly above its handler.',
@@ -305,4 +306,8 @@ return [
     'agent_store_panel.empty_line' => 'No script keeps a value for this agent yet.',
     'agent_store_panel.clear_question' => 'Clear what scripts keep for :agent? Their stores start at their first value again for this agent only.',
     'agent_store_panel.deleted_script' => 'A deleted script',
+
+    // ----------[ States ]----------
+
+    'states.scripts_root_state.broken_guard' => 'A script that checks this failed, so it was not done: :reason',
 ];

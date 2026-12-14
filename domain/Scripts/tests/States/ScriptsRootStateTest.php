@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Tests\States;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Bus\Exceptions\CommandRefusedByState;
 use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\HookDecision;
@@ -49,6 +50,10 @@ final class ScriptsRootStateTest extends EngineTestCase
     private const string RUN_FOLDER = '/workspace/shop';
 
     private const string URGENT_SCRIPT = 'Urgent';
+
+    private const string UNFINISHED = 'There is still a TODO in your message.';
+
+    private const string TODO_BODY = 'Fix the TODO first';
 
     private const string REDIRECT_SCRIPT = "USE Journal.Inboxes.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.Me\n\nON MessageCreated\n  IF actor.type IS \"Journal.Actors.Scope.User\"\n    REDIRECT Chat event.inboxId\n  END\nEND\n";
 
@@ -317,6 +322,41 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->asActor($colleague, fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, $message));
 
         Event::assertNotDispatched(ScriptPageOpened::class);
+    }
+
+    public function test_a_message_of_the_writer_with_todo_is_refused_and_the_rest_are_sent(): void
+    {
+        $writer = $this->actor();
+        $colleague = $this->newActor();
+        $source = "USE Journal.Inboxes.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Me\n\nON CreateMessageRequested\n  IF hook.body CONTAINS \"TODO\"\n    DENY \"".self::UNFINISHED."\"\n  END\nEND\n";
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
+            'name' => 'Finished messages',
+            'source' => $source,
+        ]));
+
+        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), [
+            $writer,
+            $colleague,
+        ]);
+        $unfinished = CreateMessageData::from(['body' => self::TODO_BODY]);
+        $finished = CreateMessageData::from(['body' => self::SAMPLE_TASK]);
+
+        $refusal = null;
+
+        try {
+            $this->domain(InboxesApi::class)->createMessage($inbox->id, $unfinished);
+        } catch (CommandRefusedByState $refused) {
+            $refusal = $refused;
+        }
+
+        $this->domain(InboxesApi::class)->createMessage($inbox->id, $finished);
+        $this->asActor($colleague, fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, $unfinished));
+
+        $this->assertSame(self::UNFINISHED, $refusal?->getMessage());
+        $this->assertDatabaseMissing('messages', ['body' => self::TODO_BODY, 'actor_id' => $writer->getKey()]);
+        $this->assertDatabaseHas('messages', ['body' => self::SAMPLE_TASK, 'actor_id' => $writer->getKey()]);
+        $this->assertDatabaseHas('messages', ['body' => self::TODO_BODY, 'actor_id' => $colleague->getKey()]);
     }
 
     public function test_a_user_gets_the_scripts_root_alone_while_an_agent_keeps_its_roots(): void

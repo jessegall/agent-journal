@@ -50,6 +50,8 @@ final class SetNode extends ScriptNode
     {
         $this->value->validateWith($validation);
 
+        $validation->refuseBeforeCommand($this->line, SetKeyword::words());
+
         $validation->setStore($this->name, $this->value->typeIn($validation), $this->line);
     }
 }

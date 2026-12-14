@@ -11,6 +11,7 @@ use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\HandlerRegistry;
 use App\Engine\Bus\MessageCollector;
 use App\Engine\Bus\Middleware\BindAuthenticatedActorMiddleware;
+use App\Engine\Bus\Middleware\RefuseByStackMiddleware;
 use App\Engine\Bus\Middleware\ResolveBindingsMiddleware;
 use App\Engine\Bus\Middleware\ValidateDataMiddleware;
 use App\Engine\Data\Validation\DataValidator;
@@ -62,6 +63,7 @@ final class EngineServiceProvider extends ServiceProvider
      */
     private const array MIDDLEWARE = [
         BindAuthenticatedActorMiddleware::class,
+        RefuseByStackMiddleware::class,
         ValidateDataMiddleware::class,
         ResolveBindingsMiddleware::class,
     ];

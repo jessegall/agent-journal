@@ -51,6 +51,8 @@ final class ClearNode extends ScriptNode
     #[Override]
     public function validateWith(ScriptValidation $validation): void
     {
+        $validation->refuseBeforeCommand($this->line, ClearKeyword::words());
+
         $validation->clearStore($this->store, $this->name, $this->line);
     }
 }

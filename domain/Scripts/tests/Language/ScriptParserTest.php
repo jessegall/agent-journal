@@ -366,6 +366,13 @@ final class ScriptParserTest extends EngineTestCase
         $this->assertSame(8, $this->refusedLineOf($throughOr));
     }
 
+    public function test_a_block_before_a_command_changes_nothing(): void
+    {
+        $source = "USE Journal.Inboxes.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.User\n\nLOCAL STORE tries = 0\n\nON CreateMessageRequested\n  SET tries = tries + 1\nEND\n";
+
+        $this->assertSame(8, $this->refusedLineOf($source));
+    }
+
     private function refusedLineOf(string $source): int
     {
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));

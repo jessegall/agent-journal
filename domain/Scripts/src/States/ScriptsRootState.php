@@ -20,6 +20,7 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Contracts\AnyEventReceiver;
+use App\Engine\States\Contracts\CommandRequestReceiver;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand;
@@ -38,13 +39,14 @@ use Domain\Scripts\Runs\StoreWrite;
 use Generator;
 use Override;
 use PhpOption\Option;
+use Throwable;
 
 /**
  * The root state of every agent: it runs every saved script's handlers for the agent's hooks and the journal's
  * events.
  */
 #[State(Contracts\Actor::class, 'scripts.root', isRoot: true)]
-final class ScriptsRootState extends ActorState implements AnyEventReceiver
+final class ScriptsRootState extends ActorState implements AnyEventReceiver, CommandRequestReceiver
 {
     /**
      * The texts a script sent at a stop this turn, each sent once.
@@ -151,6 +153,29 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     }
 
     // ----------[ Events ]----------
+
+    /**
+     * Runs the scripts that wait for the command before it runs; a DENY refuses it, and so does a block that fails, as
+     * a guard that breaks must not let the command through.
+     *
+     * @param  Command  $command
+     * @return iterable<mixed>
+     */
+    #[Override]
+    public function onCommandRequested(Command $command): iterable
+    {
+        if (! $this->isWaitedFor($command::class)) {
+            return;
+        }
+
+        try {
+            yield from $this->runScripts($command::class, $command, ScriptDelivery::inReply());
+        } catch (Throwable $failure) {
+            report($failure);
+
+            yield StateResponse::deny(__('scripts.states.scripts_root_state.broken_guard', ['reason' => $failure->getMessage()]));
+        }
+    }
 
     /**
      * Runs the scripts that handle the event.

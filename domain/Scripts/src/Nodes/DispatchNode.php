@@ -72,6 +72,8 @@ final class DispatchNode extends ScriptNode
     #[Override]
     public function validateWith(ScriptValidation $validation): void
     {
+        $validation->refuseBeforeCommand($this->line, DispatchKeyword::words());
+
         $valueTypes = [];
 
         foreach ($this->arguments as $argument) {

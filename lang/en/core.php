@@ -9,6 +9,7 @@ return [
     'engine.scripting.enums.script_type.number' => 'number',
     'engine.scripting.enums.script_type.text' => 'text',
     'engine.scripting.enums.script_type.yes_no' => 'yes or no',
+    'engine.bus.refused_by_state' => 'A script refused this before it ran.',
     'engine.bus.actor_type_refused' => ':command can only be run by an actor of the type :type.',
     'engine.bus.command_value_missing.named' => ':short_name needs a value for :name. Send it and try again.',
     'engine.drivers.accounts.jobs.watch_login.no_login' => 'The sign-in was not completed.',

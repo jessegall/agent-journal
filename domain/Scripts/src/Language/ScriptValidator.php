@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use App\Engine\Bus\Command;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\ReflectedProperty;
@@ -14,8 +15,8 @@ use App\Engine\Scripting\RegisteredScope;
 use App\Engine\Scripting\RegisteredTrigger;
 use App\Engine\Scripting\ScriptNode;
 use App\Engine\Scripting\StoreDeclaration;
-use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Domain\Scripts\Exceptions\ScriptValidatorBroken;
+use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
@@ -70,6 +71,11 @@ final class ScriptValidator implements ScriptValidation
      * The name the values of the handler being validated have in it: hook or event.
      */
     private string $valuesName = '';
+
+    /**
+     * Whether the handler being validated runs before a command, which it may refuse.
+     */
+    private bool $isBeforeCommand = false;
 
     /**
      * The names of the values of the handler being validated.
@@ -411,6 +417,31 @@ final class ScriptValidator implements ScriptValidation
      * {@inheritDoc}
      */
     #[Override]
+    public function refuseBeforeCommand(int $line, string $words): void
+    {
+        if ($this->isBeforeCommand) {
+            $this->refuse($line, __('scripts.language.validator.refuse_before_command', ['words' => $words]));
+        }
+    }
+
+    /**
+     * The class a trigger waits for, or the name of its type of hook.
+     */
+    private static function sourceNameOf(RegisteredTrigger $trigger): string
+    {
+        $source = $trigger->trigger->source();
+
+        if (is_string($source)) {
+            return $source;
+        }
+
+        return $source->name;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function refuseUnderEvent(int $line, string $words): void
     {
         $isUnderEvent = $this->valuesName === self::EVENT_VALUES;
@@ -477,6 +508,7 @@ final class ScriptValidator implements ScriptValidation
         ];
 
         $this->valuesName = $trigger->valuesName();
+        $this->isBeforeCommand = Reflector::isStrictSubtype(self::sourceNameOf($trigger), Command::class);
         $this->valueNames = self::valueNamesOf($trigger);
         $this->valueTypes = self::valueTypesOf($trigger);
 

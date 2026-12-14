@@ -26,6 +26,7 @@ abstract readonly class StateStackHandler extends CommandHandler
         protected StateTypeRegistry $types,
         protected StateBuilder $builder,
         protected StackWalk $walk,
+        protected KnownFrameReader $knownFrames,
     ) {}
 
     /**
@@ -38,7 +39,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     protected function walkStack(Actor $actor, string|HookType $handler, object $input): Generator
     {
-        $frames = $this->knownFramesOf($actor);
+        $frames = $this->knownFrames->framesOf($actor);
         $states = array_map($this->stateOf(...), $frames);
         $result = $this->walk->requestStates($states, $handler, $input);
         $reached = array_slice($frames, 0, $result->reachedFrames, true);
@@ -79,7 +80,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     protected function pushMissingRootStates(Actor $actor): Generator
     {
-        $held = array_map(static fn (ActorFrame $frame): string => $frame->type, $this->knownFramesOf($actor));
+        $held = array_map(static fn (ActorFrame $frame): string => $frame->type, $this->knownFrames->framesOf($actor));
 
         foreach (array_reverse($this->types->rootsOf($actor)) as $class) {
             $root = $this->builder->build($class, [], $actor->getKey());
@@ -98,9 +99,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     protected function stateOf(ActorFrame $frame): ActorState
     {
-        $class = $this->types->classOf($frame->type);
-
-        return $this->builder->build($class, $frame->data, $frame->actor_id);
+        return $this->knownFrames->stateOf($frame);
     }
 
     /**
@@ -168,7 +167,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     private function removeFinishedStates(Actor $actor): Generator
     {
-        foreach ($this->knownFramesOf($actor) as $frame) {
+        foreach ($this->knownFrames->framesOf($actor) as $frame) {
             $state = $this->stateOf($frame);
 
             if (! $state->isFinished()) {
@@ -181,31 +180,5 @@ abstract readonly class StateStackHandler extends CommandHandler
 
             yield from $left->messages;
         }
-    }
-
-    /**
-     * The frames of the actor's stack, top first. A frame whose state no running domain registers is passed over, with every frame
-     * that came from it, and stays saved until its domain is back.
-     *
-     * @param  Actor  $actor
-     * @return list<ActorFrame>
-     */
-    private function knownFramesOf(Actor $actor): array
-    {
-        $known = [];
-        $passedOver = [];
-
-        foreach (ActorFrame::query()->ofActor($actor->getKey())->topFirst()->get()->reverse() as $frame) {
-            $isFromPassedOver = $frame->parent_id->filter(static fn (string $id): bool => in_array($id, $passedOver, true))->isDefined();
-            $isPassedOver = $isFromPassedOver || ! $this->types->knows($frame->type);
-
-            if ($isPassedOver) {
-                $passedOver[] = $frame->id;
-            } else {
-                $known[] = $frame;
-            }
-        }
-
-        return array_reverse($known);
     }
 }

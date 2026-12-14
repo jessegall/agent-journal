@@ -5,6 +5,8 @@ declare(strict_types=1);
 return [
     // ----------[ Scripting ]----------
 
+    'scripting.create_message_requested_payload.body' => 'The text of the message about to be sent.',
+    'scripting.create_message_requested_payload.inbox_id' => 'The id of the chat the message goes to.',
     'scripting.create_message_input.inbox_id' => 'The chat to write in.',
     'scripting.create_message_input.body' => 'The text of the message.',
     'scripting.read_message_input.message_id' => 'The message to mark read.',
