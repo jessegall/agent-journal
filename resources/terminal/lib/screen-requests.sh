@@ -18,7 +18,7 @@ fetch_screen() {
     esac
     status=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --max-time "$deadline" \
         --max-filesize 65536 --header 'Accept: application/json' --header "Journal-Screen-Sections: $DRAWN_SECTIONS" \
-        --header "Journal-Switch-Key: ${JOURNAL_SWITCH_KEY:-F12}" \
+        --header "Journal-Switch-Key: ${JOURNAL_SWITCH_KEY:-F12}" --header "Journal-Time-Zone: $(time_zone)" \
         --dump-header "$file.headers" --output "$file.raw" --write-out '%{http_code} %{content_type}' "$origin$path") ||
         status='000 none'
     case "$status" in
@@ -36,6 +36,16 @@ fetch_screen() {
     jq --argjson sections "$(printf '%s' "$DRAWN_SECTIONS" | jq -R 'split(",")')" -f "$JOURNAL_BUNDLE/screen-check.jq" \
         "$file.raw" > "$file" 2> /dev/null || return 1
     rm -f -- "$file.raw" "$file.headers"
+}
+
+# This machine's time zone by its name, such as Europe/Amsterdam, or else its difference with UTC, such as +0200.
+time_zone() {
+    local name=${TZ:-}
+    [ -n "$name" ] || name=$(readlink /etc/localtime 2> /dev/null | sed -n 's|.*/zoneinfo/||p')
+    case "$name" in
+        '' | *[!A-Za-z0-9_/+-]*) date +%z ;;
+        *) printf '%s\n' "$name" ;;
+    esac
 }
 
 # The seconds a Retry-After header asks for, kept between 2 and 30.
@@ -58,7 +68,7 @@ post_choice() {
     status=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --max-time 20 \
         --max-filesize 65536 --header 'Accept: application/json' --header 'Content-Type: application/json' \
         --header "Journal-Screen-Sections: $DRAWN_SECTIONS" \
-        --header "Journal-Switch-Key: ${JOURNAL_SWITCH_KEY:-F12}" --data "$body" --output "$file.raw" \
+        --header "Journal-Switch-Key: ${JOURNAL_SWITCH_KEY:-F12}" --header "Journal-Time-Zone: $(time_zone)" --data "$body" --output "$file.raw" \
         --write-out '%{http_code}' "$origin$address") || status=000
     case "$status" in
         200 | 201) ;;

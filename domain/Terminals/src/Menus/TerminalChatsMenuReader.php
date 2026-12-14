@@ -19,9 +19,9 @@ final readonly class TerminalChatsMenuReader
     public function __construct(private SettingsMenuReader $settings, private AccountProviderRegistry $providers) {}
 
     /**
-     * The screen of the owner's conversations in the project, newest first.
+     * The screen of the owner's conversations in the project, newest first, with their times in the zone.
      */
-    public function chatsMenuOf(Project $project): TerminalChatsMenu
+    public function chatsMenuOf(Project $project, string $timeZone): TerminalChatsMenu
     {
         $chats = TerminalChat::query()
             ->ofProject($project->id)
@@ -30,7 +30,7 @@ final readonly class TerminalChatsMenuReader
             ->get()
             ->all();
 
-        $chatItems = array_map($this->itemOf(...), $chats);
+        $chatItems = array_map(fn (TerminalChat $chat): ListPageItemData => $this->itemOf($chat, $timeZone), $chats);
         $items = array_values($chatItems);
 
         return new TerminalChatsMenu($project->name, $items);
@@ -63,10 +63,10 @@ final readonly class TerminalChatsMenuReader
     /**
      * One conversation: its agent's name and when it was last used, or that another terminal has it open.
      */
-    private function itemOf(TerminalChat $chat): ListPageItemData
+    private function itemOf(TerminalChat $chat, string $timeZone): ListPageItemData
     {
         $name = $this->settings->agentOfChat($chat)->name;
-        $line = self::lineOf($chat);
+        $line = self::lineOf($chat, $timeZone);
 
         return ListPageItemData::of($chat->id, $name, Icon::Terminal, '')->withLine($line);
     }
@@ -74,21 +74,22 @@ final readonly class TerminalChatsMenuReader
     /**
      * That another terminal has the conversation open, or else when it was last used.
      */
-    private static function lineOf(TerminalChat $chat): string
+    private static function lineOf(TerminalChat $chat, string $timeZone): string
     {
         if ($chat->is_connected) {
             return __('terminals.menus.chats.open_elsewhere');
         }
 
-        return self::timeOf($chat->updated_at);
+        $usedAt = $chat->updated_at ?? now();
+
+        return self::timeOf($usedAt->setTimezone($timeZone));
     }
 
     /**
      * When a conversation was last used, such as Yesterday, 16:42 or Monday, 09:14.
      */
-    private static function timeOf(Carbon|null $time = null): string
+    private static function timeOf(Carbon $usedAt): string
     {
-        $usedAt = $time ?? now();
         $clock = $usedAt->format('H:i');
 
         return match (true) {

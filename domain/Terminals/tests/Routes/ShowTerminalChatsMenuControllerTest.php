@@ -38,6 +38,20 @@ final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
         $this->assertSame(__('terminals.menus.chats.open_elsewhere'), $items[0]['line']);
     }
 
+    public function test_the_time_of_a_conversation_is_that_of_the_terminals_machine(): void
+    {
+        $this->travelTo('2026-12-14 23:30:00');
+
+        $key = $this->linkedFolderKey($this->actor());
+
+        $this->startChat($key, 'first-token', 'Grace', 'a1b2c3');
+        $this->withToken('first-token')->post(route('terminals.end'))->assertNoContent();
+
+        $this->assertSame(__('terminals.menus.chats.today', ['time' => '00:30']), $this->lineIn($key, 'Europe/Amsterdam'));
+        $this->assertSame(__('terminals.menus.chats.today', ['time' => '18:30']), $this->lineIn($key, '-0500'));
+        $this->assertSame(__('terminals.menus.chats.today', ['time' => '23:30']), $this->lineIn($key, 'Mars/Olympus'));
+    }
+
     public function test_a_key_no_folder_holds_is_refused(): void
     {
         $this->withExceptionHandling();
@@ -60,5 +74,15 @@ final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
         ];
 
         $this->withToken($key)->postJson('/terminal/sessions', $chat)->assertOk();
+    }
+
+    /**
+     * When the folder's newest conversation was last used, as a terminal in the time zone reads it.
+     */
+    private function lineIn(string $key, string $timeZone): string
+    {
+        $screen = $this->withToken($key)->getJson(self::CHATS_ADDRESS, ['Journal-Time-Zone' => $timeZone])->assertOk();
+
+        return $screen->json('sections.1.items.0.line');
     }
 }
