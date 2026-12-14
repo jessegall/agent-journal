@@ -118,6 +118,14 @@ final readonly class KeywordSyntax
     }
 
     /**
+     * The syntax that reads AS and another name for what the line names, when it stands there.
+     */
+    public function withAlias(string $name): self
+    {
+        return $this->with(SyntaxPieceType::Alias, $name);
+    }
+
+    /**
      * The syntax that reads IN and the list after it.
      */
     public function withList(string $name): self

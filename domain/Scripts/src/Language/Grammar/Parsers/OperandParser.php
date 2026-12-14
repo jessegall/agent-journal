@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Domain\Scripts\Language\Grammar\Parsers;
 
 use App\Engine\Scripting\ScriptRegistry;
+use Domain\Scripts\Language\Grammar\Nodes\DifferenceNode;
 use Domain\Scripts\Language\Grammar\Nodes\FieldNode;
 use Domain\Scripts\Language\Grammar\Nodes\ListNode;
 use Domain\Scripts\Language\Grammar\Nodes\LiteralNode;
 use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
+use Domain\Scripts\Language\Grammar\Nodes\SumNode;
 use Domain\Scripts\Language\Grammar\ParseCursor;
 use Domain\Scripts\Language\Lexing\ScriptToken;
 use Domain\Scripts\Language\Lexing\ScriptTokenType;
@@ -30,6 +32,34 @@ final readonly class OperandParser
      * Parses the operand at the cursor.
      */
     public function parse(ParseCursor $cursor): OperandNode
+    {
+        $operand = $this->single($cursor);
+
+        while ($cursor->isAt('+') || $cursor->isAt('-')) {
+            $operand = $this->arithmetic($cursor, $operand);
+        }
+
+        return $operand;
+    }
+
+    /**
+     * The operand added to or taken from the one before it.
+     */
+    private function arithmetic(ParseCursor $cursor, OperandNode $left): OperandNode
+    {
+        if ($cursor->accept('+')) {
+            return SumNode::of($left, $this->single($cursor));
+        }
+
+        $cursor->next();
+
+        return DifferenceNode::of($left, $this->single($cursor));
+    }
+
+    /**
+     * One operand: a list, a field or a value written out.
+     */
+    private function single(ParseCursor $cursor): OperandNode
     {
         if ($cursor->isAt('(')) {
             return $this->list($cursor);
@@ -57,7 +87,7 @@ final readonly class OperandParser
         $cursor->expect('(', __('scripts.language.grammar.parsers.operand.parse.refuse'));
 
         while (! $cursor->isAt(')')) {
-            $values[] = $this->parse($cursor);
+            $values[] = $this->single($cursor);
 
             if (! $cursor->accept(',')) {
                 break;

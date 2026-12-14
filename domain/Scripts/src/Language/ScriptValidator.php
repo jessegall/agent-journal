@@ -81,6 +81,13 @@ final class ScriptValidator implements ScriptValidation
         [],
     ];
 
+    /**
+     * The stores of the script, with the type of their first value, by the name the script calls them.
+     *
+     * @var array<string, Option<ScriptType>>
+     */
+    private array $stores = [];
+
     private function __construct() {}
 
     /**
@@ -381,6 +388,10 @@ final class ScriptValidator implements ScriptValidation
             $this->refuse($scope->line, __('scripts.language.validator.second_global_scope'));
         }
 
+        foreach ($script->lines as $line) {
+            $line->validateWith($this);
+        }
+
         foreach ($script->handlers as $handler) {
             $this->validateHandler($handler, $script);
         }
@@ -516,5 +527,52 @@ final class ScriptValidator implements ScriptValidation
         $frame = array_find($frames, static fn (array $found): bool => array_key_exists($path[0], $found));
 
         return Option::fromValue($frame)->flatMap(static fn (array $found): Option => $found[$path[0]]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function defineStore(string $name, Option $type): void
+    {
+        $this->stores[$name] = $type;
+
+        $this->frames[0][$name] = $type;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function setStore(string $name, Option $type, int $line): void
+    {
+        if (! array_key_exists($name, $this->stores)) {
+            $this->refuse($line, __('scripts.language.validator.unknown_store', ['name' => $name]));
+
+            return;
+        }
+
+        foreach ($this->stores[$name] as $storeType) {
+            $this->validateStoreType($name, $storeType, $type, $line);
+        }
+    }
+
+    /**
+     * Adds a problem when the value has a type other than the store's.
+     *
+     * @param  string  $name
+     * @param  ScriptType  $storeType
+     * @param  Option<ScriptType>  $type
+     * @param  int  $line
+     */
+    private function validateStoreType(string $name, ScriptType $storeType, Option $type, int $line): void
+    {
+        $isWrongType = $type->filter(static fn (ScriptType $given): bool => $given->isNot($storeType))->isDefined();
+
+        $reason = __('scripts.language.validator.store_type', ['name' => $name, 'type' => $storeType->label()]);
+
+        if ($isWrongType) {
+            $this->refuse($line, $reason);
+        }
     }
 }

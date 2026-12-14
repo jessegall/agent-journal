@@ -67,4 +67,23 @@ interface ScriptValidation
      * @return void
      */
     public function defineName(string $name, Option $type): void;
+
+    /**
+     * Gives the script a store of the name, of the type its first value has, which every block reads.
+     *
+     * @param  string  $name
+     * @param  Option<ScriptType>  $type
+     * @return void
+     */
+    public function defineStore(string $name, Option $type): void;
+
+    /**
+     * Adds a problem unless the script has a store of the name that takes a value of the type.
+     *
+     * @param  string  $name
+     * @param  Option<ScriptType>  $type
+     * @param  int  $line
+     * @return void
+     */
+    public function setStore(string $name, Option $type, int $line): void;
 }

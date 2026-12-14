@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\States;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\States\Enums\HookType;
@@ -33,7 +34,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      * @param  Actor  $actor
      * @param  string|HookType  $handler
      * @param  object  $input
-     * @return Generator<int, BusMessage, mixed, WalkResult>
+     * @return Generator<int, BusMessage|AtomicCommandBatch, mixed, WalkResult>
      */
     protected function walkStack(Actor $actor, string|HookType $handler, object $input): Generator
     {

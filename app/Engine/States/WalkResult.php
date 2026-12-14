@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\States;
 
+use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookResponse;
@@ -47,7 +48,9 @@ final class WalkResult
     public Option $shellCommand;
 
     /**
-     * @var list<BusMessage>
+     * The messages the states sent, and the batches of commands they run in the walk's own transaction.
+     *
+     * @var list<BusMessage|AtomicCommandBatch>
      */
     public array $messages = [];
 
@@ -75,7 +78,7 @@ final class WalkResult
             $yielded instanceof ContextLine => $this->context[] = $yielded->text,
             $yielded instanceof ShellLineRewrite => $this->shellCommand = new Some($yielded->command),
             $yielded instanceof ActorState => $this->children[$this->reachedFrames][] = $yielded,
-            $yielded instanceof BusMessage => $this->messages[] = $yielded,
+            $yielded instanceof BusMessage, $yielded instanceof AtomicCommandBatch => $this->messages[] = $yielded,
             default => throw StateRefused::strangeYield($receiver::class, get_debug_type($yielded)),
         };
     }

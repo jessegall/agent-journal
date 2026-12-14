@@ -6,6 +6,7 @@ namespace Domain\Scripts\States;
 
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts;
+use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Drivers\HookCall;
@@ -22,12 +23,18 @@ use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Actors\Models\Actor;
+use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
+use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Dtos\ActorPayload;
 use Domain\Scripts\Jobs\RunScriptDispatch;
 use Domain\Scripts\Language\ScriptNameResolver;
 use Domain\Scripts\Language\ScriptRunner;
+use Domain\Scripts\Models\ScriptStoreValue;
 use Domain\Scripts\Runs\CachedBlock;
 use Domain\Scripts\Runs\CompiledScriptCache;
+use Domain\Scripts\Runs\KeptValue;
+use Domain\Scripts\Runs\StoreWrite;
+use Generator;
 use Override;
 use PhpOption\Option;
 
@@ -238,16 +245,86 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
 
         $recipient = $this->registry->recipientOf($type->key());
         $names = ScriptNameResolver::ofRegistry($this->registry);
+        $kept = $this->keptValuesOf($cached, $actor);
+        $storeValues = array_map(static fn (KeptValue $value): mixed => $value->value(), $kept);
+        $written = [];
 
         foreach ($trigger->trigger->valuesFor($occurrence, $actor) as $values) {
             $objects = [
+                ...$storeValues,
                 $trigger->valuesName() => $values,
                 'actor' => $payload,
             ];
 
-            $given = $this->runner->run([$cached->block], $names, $objects, $recipient, $delivery);
+            foreach ($this->runner->run([$cached->block], $names, $objects, $recipient, $delivery) as $line => $given) {
+                if ($given instanceof StoreWrite) {
+                    $written[$given->name] = $given->value;
 
-            yield from $this->toleratedCommands($given);
+                    $storeValues[$given->name] = $given->value;
+
+                    continue;
+                }
+
+                yield $line => self::toleratedOf($given);
+            }
+        }
+
+        if ($written !== []) {
+            yield new AtomicCommandBatch($this->storeCommandsOf($cached, $actor, $kept, $written));
+        }
+    }
+
+    /**
+     * The stores of the block's script with the values they keep for the actor, by the name the script calls them, each
+     * read with a lock until the run's writes commit, so two runs at once both count.
+     *
+     * @param  CachedBlock  $cached
+     * @param  Contracts\Actor  $actor
+     * @return array<string, KeptValue>
+     */
+    private function keptValuesOf(CachedBlock $cached, Contracts\Actor $actor): array
+    {
+        $kept = [];
+
+        foreach ($cached->stores as $store) {
+            $actorId = $store->actorIdFor($actor);
+            $query = ScriptStoreValue::query()->of($cached->scriptId, $actorId, $store->name);
+            $storeValue = $query->lockForUpdate()->option();
+
+            $kept[$store->nameInScript()] = new KeptValue($store, $storeValue);
+        }
+
+        return $kept;
+    }
+
+    /**
+     * The commands that keep the values the run gave its stores.
+     *
+     * @param  CachedBlock  $cached
+     * @param  Contracts\Actor  $actor
+     * @param  array<string, KeptValue>  $kept
+     * @param  array<string, mixed>  $written
+     * @return Generator<int, SetScriptStoreValueCommand>
+     */
+    private function storeCommandsOf(
+        CachedBlock $cached,
+        Contracts\Actor $actor,
+        array $kept,
+        array $written,
+    ): Generator {
+        foreach ($written as $name => $value) {
+            $store = $kept[$name]->store;
+            $actorId = Option::fromValue($store->actorIdFor($actor))->filter(static fn (string $id): bool => $id !== '');
+            $storeValueId = $kept[$name]->storeValue->map(static fn (ScriptStoreValue $found): string => $found->id);
+
+            $data = SetScriptStoreValueData::from([
+                'name' => $store->name,
+                'value' => [
+                    'value' => $value,
+                ],
+            ]);
+
+            yield new SetScriptStoreValueCommand($cached->scriptId, $actorId, $storeValueId, $data);
         }
     }
 
@@ -271,20 +348,6 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
         $isInScope = $holdingScope->isDefined();
 
         return $isInScope && in_array($type->key(), $trigger->trigger->recipients(), true);
-    }
-
-    /**
-     * What a script gives, each command it runs handed to a job, so a command the journal refuses never breaks the hook
-     * or the event the script ran on.
-     *
-     * @param  iterable<mixed>  $given
-     * @return iterable<mixed>
-     */
-    private function toleratedCommands(iterable $given): iterable
-    {
-        foreach ($given as $line => $value) {
-            yield $line => self::toleratedOf($value);
-        }
     }
 
     /**

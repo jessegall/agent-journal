@@ -110,6 +110,13 @@ final class ScriptParserTest extends EngineTestCase
         $this->assertSame(2, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  FOR EACH word IN \"a\"\n    SEND word\n  END\nEND"));
     }
 
+    public function test_set_takes_only_a_store_of_the_script_and_a_value_of_its_type(): void
+    {
+        $this->assertSame(4, $this->refusedLineOf("ACTOR STORE stops = 0\n\nON Journal.Agents.Hooks.StopRequested\n  SET stops = \"many\"\nEND"));
+        $this->assertSame(2, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  SET stops = 1\nEND"));
+        $this->assertSame(4, $this->refusedLineOf("LOCAL STORE label = \"a\"\n\nON Journal.Agents.Hooks.StopRequested\n  SET label = label + 1\nEND"));
+    }
+
     public function test_the_validator_gives_every_problem_with_its_line(): void
     {
         $source = "ON Journal.Agents.Hooks.StopRequested\n  IF task.id\n  END\n  DISPATCH No.Command()\n  IF hook.nothing\n  END\nEND\n\nON No.Such.Trigger\nEND";

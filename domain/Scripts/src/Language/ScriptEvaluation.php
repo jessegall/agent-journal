@@ -216,4 +216,13 @@ final class ScriptEvaluation implements ScriptRun
 
         return $frame ?? $this->objects;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function setStore(string $name, mixed $value): void
+    {
+        $this->frames[0][$name] = $value;
+    }
 }

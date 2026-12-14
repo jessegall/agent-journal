@@ -21,6 +21,7 @@ enum SyntaxPieceType: string
     case NewName = 'new_name';
     case AssignedValue = 'assigned_value';
     case List = 'list';
+    case Alias = 'alias';
 
     /**
      * Whether the piece stands after the statements of a block, as ELSE does, rather than on the word's own line.

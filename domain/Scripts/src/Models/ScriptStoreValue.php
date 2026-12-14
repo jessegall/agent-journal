@@ -1,0 +1,127 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Models;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\RootModel;
+use Domain\Scripts\Data\SetScriptStoreValueData;
+use Domain\Scripts\Data\StoreValueData;
+use Domain\Scripts\Events\ScriptStoreValueSet;
+use Domain\Scripts\Resources\ScriptStoreValueResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Override;
+use PhpOption\Option;
+use Spatie\LaravelData\Contracts\BaseData;
+use Spatie\LaravelData\Contracts\TransformableData;
+
+/**
+ * A value a script keeps between its runs: for the script and an actor, or for the script alone, under its name.
+ *
+ * @property string $id
+ * @property string $script_id
+ * @property string $actor_id
+ * @property string $name
+ * @property BaseData|TransformableData $value
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> of(string $scriptId, string $actorId, string $name)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
+ */
+#[Table('script_store_values')]
+final class ScriptStoreValue extends RootModel
+{
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'script_id' => '',
+        'actor_id' => '',
+    ];
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'value' => StoreValueData::class,
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * The first value of a store of the script, for the actor when the store keeps one for each actor.
+     *
+     * @param  Script  $script
+     * @param  Option<Actor>  $actor
+     * @param  SetScriptStoreValueData  $data
+     * @return self
+     */
+    public static function create(Script $script, Option $actor, SetScriptStoreValueData $data): self
+    {
+        $storeValue = new self();
+
+        $storeValue->fillFromData($data);
+
+        $storeValue->script_id = $script->id;
+        $storeValue->actor_id = $actor->map(static fn (Actor $found): string => $found->getKey())->getOrElse('');
+
+        $storeValue->save();
+
+        $storeValue->raise(new ScriptStoreValueSet($storeValue->script_id, $storeValue->id));
+
+        return $storeValue;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Gives the store its new value.
+     */
+    public function updateWith(SetScriptStoreValueData $data): void
+    {
+        $this->fillFromData($data);
+
+        $this->save();
+        $this->raise(new ScriptStoreValueSet($this->script_id, $this->id));
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): ScriptStoreValueResource
+    {
+        return ScriptStoreValueResource::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the value of a store of the script, for the actor or, given empty, for the script alone, under the name.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $scriptId
+     * @param  string  $actorId
+     * @param  string  $name
+     */
+    #[Scope]
+    protected function of(Builder $query, string $scriptId, string $actorId, string $name): void
+    {
+        $query->where('script_id', $scriptId)->where('actor_id', $actorId)->where('name', $name);
+    }
+}

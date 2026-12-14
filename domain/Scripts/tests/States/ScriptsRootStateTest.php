@@ -130,6 +130,59 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->assertStringNotContainsString(self::SAMPLE_SEEN, $nextContext);
     }
 
+    public function test_the_third_stop_of_an_agent_requests_a_handover_while_another_agent_counts_apart(): void
+    {
+        $this->actor();
+
+        $first = $this->agentActor();
+        $second = $this->agentActor();
+        $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nACTOR STORE stops = 0\n\nON StopRequested\n  SET stops = stops + 1\n  IF stops IS 3\n    SEND \"".self::SAMPLE_SEEN."\"\n  END\nEND\n";
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Third stop', 'source' => $source]));
+
+        $stop = new HookCall('Stop', '', None::create(), [], ToolType::Other, None::create());
+
+        $firstStops = [
+            $this->dispatch(new ListenHookCommand($first->getKey(), $stop)),
+            $this->dispatch(new ListenHookCommand($first->getKey(), $stop)),
+            $this->dispatch(new ListenHookCommand($first->getKey(), $stop)),
+        ];
+
+        $this->dispatch(new ListenHookCommand($second->getKey(), $stop));
+
+        $this->assertNotSame(HookDecision::Deny, $firstStops[1]->decision);
+        $this->assertSame(HookDecision::Deny, $firstStops[2]->decision);
+        $this->assertDatabaseHas('script_store_values', [
+            'actor_id' => $first->getKey(),
+            'name' => 'stops',
+            'value' => '{"value":3}',
+        ]);
+        $this->assertDatabaseHas('script_store_values', [
+            'actor_id' => $second->getKey(),
+            'name' => 'stops',
+            'value' => '{"value":1}',
+        ]);
+    }
+
+    public function test_a_local_store_counts_every_run_of_the_script_and_a_later_line_reads_what_set_wrote(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nLOCAL STORE runs AS counted = 0\n\nON ToolRequested\n  SET counted = counted + 1\n  SEND \"counted={counted}\"\nEND\n";
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Count', 'source' => $source]));
+
+        $tool = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
+
+        $this->dispatch(new ListenHookCommand($agent->getKey(), $tool));
+
+        $second = $this->dispatch(new ListenHookCommand($agent->getKey(), $tool));
+
+        $this->assertStringContainsString('counted=2', $second->context);
+        $this->assertDatabaseHas('script_store_values', ['actor_id' => '', 'name' => 'runs', 'value' => '{"value":2}']);
+    }
+
     public function test_a_message_in_a_chat_the_agent_is_not_in_runs_nothing(): void
     {
         $user = $this->actor();

@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Commands\SetScriptStoreValue;
+
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CommandHandler;
+use Domain\Core\Actors\Models\Actor;
+use Domain\Scripts\Data\SetScriptStoreValueData;
+use Domain\Scripts\Models\Script;
+use Domain\Scripts\Models\ScriptStoreValue;
+use PhpOption\Option;
+
+#[Handles(SetScriptStoreValueCommand::class)]
+final readonly class SetScriptStoreValueHandler extends CommandHandler
+{
+    /**
+     * Gives the store its new value, or its first.
+     *
+     * @param  Script  $script
+     * @param  Option<Actor>  $actor
+     * @param  Option<ScriptStoreValue>  $storeValue
+     * @param  SetScriptStoreValueData  $data
+     * @return ScriptStoreValue
+     */
+    public function handle(
+        Script $script,
+        Option $actor,
+        Option $storeValue,
+        SetScriptStoreValueData $data,
+    ): ScriptStoreValue {
+        foreach ($storeValue as $found) {
+            $found->updateWith($data);
+
+            return $found;
+        }
+
+        return ScriptStoreValue::create($script, $actor, $data);
+    }
+}

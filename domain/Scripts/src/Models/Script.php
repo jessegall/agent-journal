@@ -50,13 +50,15 @@ use PhpOption\Some;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Option<string> $working_copy
- * @property array<array-key, mixed> $missing
+ * @property list<string> $missing
  * @property-read Collection<int, ScriptRevision> $newestRevisions
  * @property-read int|null $newest_revisions_count
  * @property-read Collection<int, ScriptTestRun> $newestTestRuns
  * @property-read int|null $newest_test_runs_count
  * @property-read Collection<int, ScriptRevision> $revisions
  * @property-read int|null $revisions_count
+ * @property-read Collection<int, ScriptStoreValue> $storeValues
+ * @property-read int|null $store_values_count
  * @property-read Collection<int, ScriptTestRun> $testRuns
  * @property-read int|null $test_runs_count
  *
@@ -241,6 +243,16 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     public function revisions(): HasMany
     {
         return $this->hasMany(ScriptRevision::class);
+    }
+
+    /**
+     * The values the script keeps between its runs.
+     *
+     * @return HasMany<ScriptStoreValue, $this>
+     */
+    public function storeValues(): HasMany
+    {
+        return $this->hasMany(ScriptStoreValue::class, 'script_id');
     }
 
     /**

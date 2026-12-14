@@ -20,6 +20,7 @@ use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
+use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
 use Domain\Scripts\Comparisons\AtLeastComparison;
 use Domain\Scripts\Comparisons\AtMostComparison;
@@ -37,15 +38,18 @@ use Domain\Scripts\Http\Pages\ScriptCompilationPage;
 use Domain\Scripts\Http\Pages\ScriptFlowPage;
 use Domain\Scripts\Http\Pages\ScriptTestPage;
 use Domain\Scripts\Jobs\CompileScriptsAgain;
+use Domain\Scripts\Keywords\ActorStoreKeyword;
 use Domain\Scripts\Keywords\DenyKeyword;
 use Domain\Scripts\Keywords\DispatchKeyword;
 use Domain\Scripts\Keywords\ForEachKeyword;
 use Domain\Scripts\Keywords\GlobalScopeKeyword;
 use Domain\Scripts\Keywords\IfKeyword;
 use Domain\Scripts\Keywords\LocalScopeKeyword;
+use Domain\Scripts\Keywords\LocalStoreKeyword;
 use Domain\Scripts\Keywords\OnKeyword;
 use Domain\Scripts\Keywords\RequireKeyword;
 use Domain\Scripts\Keywords\SendKeyword;
+use Domain\Scripts\Keywords\SetKeyword;
 use Domain\Scripts\Keywords\StopKeyword;
 use Domain\Scripts\Keywords\UseKeyword;
 use Domain\Scripts\Keywords\VarKeyword;
@@ -88,6 +92,7 @@ final readonly class ScriptsDomain implements ChildScreenProvider, Domain, Sched
             CreateScriptTestRunCommand::class,
             DeleteScriptCommand::class,
             CompileScriptCommand::class,
+            SetScriptStoreValueCommand::class,
         ];
     }
 
@@ -183,6 +188,9 @@ final readonly class ScriptsDomain implements ChildScreenProvider, Domain, Sched
             DispatchKeyword::class,
             VarKeyword::class,
             ForEachKeyword::class,
+            LocalStoreKeyword::class,
+            ActorStoreKeyword::class,
+            SetKeyword::class,
         ];
     }
 

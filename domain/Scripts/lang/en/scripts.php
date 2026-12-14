@@ -55,6 +55,9 @@ return [
     'language.grammar.parsers.syntax_reader.takes_new_name' => 'Write a name of one word here, without a dot.',
     'language.grammar.parsers.syntax_reader.takes_assigned_value' => 'Write = and a value here.',
     'language.grammar.parsers.syntax_reader.takes_list' => 'Write IN and a list here.',
+    'language.validator.unknown_store' => 'The script has no store :name. Add a LOCAL STORE or an ACTOR STORE for it.',
+    'language.validator.store_type' => 'The store :name keeps a :type.',
+    'language.grammar.nodes.arithmetic.takes_numbers' => '+ and - work on numbers, not a :type.',
 
     // ----------[ Keywords ]----------
 
@@ -70,11 +73,15 @@ return [
     'keywords.if_keyword.help' => 'IF condition, ELSE, END runs the statements below it when the condition holds, and those after ELSE when it does not. They nest four deep.',
     'keywords.var_keyword.help' => 'VAR total = hook.count gives a name a value that never changes, until the end of the block it stands in.',
     'keywords.for_each_keyword.help' => 'FOR EACH file IN hook.files, END runs the statements below it once for each item of the list, under that name; at most 100 rounds.',
+    'keywords.local_store_keyword.help' => 'LOCAL STORE checked = 0 keeps a value for this script between its runs; AS gives it another name in the script.',
+    'keywords.actor_store_keyword.help' => 'ACTOR STORE stops = 0 keeps a value for this script, one for each actor it runs for; AS gives it another name in the script.',
+    'keywords.set_keyword.help' => 'SET stops = stops + 1 gives a store a new value, which the lines after it read.',
 
     // ----------[ Nodes ]----------
 
     'nodes.stop_node.reason' => 'A script ended the turn.',
     'nodes.for_each_node.takes_list' => 'FOR EACH walks a list, not a :type.',
+    'nodes.store_node.takes_value' => 'A store starts at a number, a text, or true or false.',
 
     // ----------[ Comparisons ]----------
 

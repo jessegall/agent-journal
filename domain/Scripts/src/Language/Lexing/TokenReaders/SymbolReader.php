@@ -21,6 +21,7 @@ final readonly class SymbolReader implements TokenReader
         '>',
         '<',
         '=',
+        '+',
         '(',
         ')',
         ',',

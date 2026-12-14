@@ -35,6 +35,8 @@ abstract class ConditionNode extends JournalData implements PropertyMorphableDat
         FieldNode::WORD => FieldNode::class,
         LiteralNode::WORD => LiteralNode::class,
         ListNode::WORD => ListNode::class,
+        SumNode::WORD => SumNode::class,
+        DifferenceNode::WORD => DifferenceNode::class,
     ];
 
     /**

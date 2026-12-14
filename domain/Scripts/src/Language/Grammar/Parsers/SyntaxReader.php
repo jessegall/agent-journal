@@ -12,6 +12,9 @@ use Domain\Scripts\Language\Grammar\Nodes\LiteralNode;
 use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
 use Domain\Scripts\Language\Grammar\ParseCursor;
 use Domain\Scripts\Language\Lexing\ScriptTokenType;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Reads the pieces that follow a word of the script language into the values of its node, each under its name.
@@ -82,6 +85,9 @@ final readonly class SyntaxReader
             ],
             SyntaxPieceType::AssignedValue => [
                 $piece->name => $this->valueAfter($cursor, '=', self::ASSIGNED_VALUE_REASON),
+            ],
+            SyntaxPieceType::Alias => [
+                $piece->name => $this->alias($cursor),
             ],
             SyntaxPieceType::List => [
                 $piece->name => $this->valueAfter($cursor, 'IN', self::LIST_REASON),
@@ -266,5 +272,20 @@ final readonly class SyntaxReader
         $cursor->expect($word, __($reasonKey));
 
         return $this->value($cursor);
+    }
+
+    /**
+     * The name after AS; none when the line has no AS.
+     *
+     * @param  ParseCursor  $cursor
+     * @return Option<string>
+     */
+    private function alias(ParseCursor $cursor): Option
+    {
+        if (! $cursor->accept('AS')) {
+            return None::create();
+        }
+
+        return new Some($this->newName($cursor));
     }
 }

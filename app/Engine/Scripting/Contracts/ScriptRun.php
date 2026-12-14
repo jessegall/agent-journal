@@ -37,6 +37,11 @@ interface ScriptRun
     public function defineName(string $name, mixed $value): void;
 
     /**
+     * Gives a store a new value, which the lines after it read.
+     */
+    public function setStore(string $name, mixed $value): void;
+
+    /**
      * The items of a list value, in their order; none for a value that is no list.
      *
      * @param  mixed  $list

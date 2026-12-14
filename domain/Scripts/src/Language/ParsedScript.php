@@ -10,6 +10,7 @@ use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Domain\Scripts\Nodes\BlockNode;
 use Domain\Scripts\Nodes\GlobalScopeNode;
 use Domain\Scripts\Nodes\LocalScopeNode;
+use Domain\Scripts\Nodes\StoreNode;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -100,6 +101,18 @@ final readonly class ParsedScript
     public function scopeOf(HandlerNode $handler): Option
     {
         return $this->scopeNameOf($handler)->flatMap($this->names->scopeOf(...));
+    }
+
+    /**
+     * The stores the script declares, in their order.
+     *
+     * @return list<StoreNode>
+     */
+    public function stores(): array
+    {
+        $stores = array_filter($this->lines, static fn (ScriptNode $line): bool => $line instanceof StoreNode);
+
+        return array_values($stores);
     }
 
     /**

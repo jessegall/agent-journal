@@ -113,6 +113,7 @@ final class CompiledScriptCache
         $compiled = $script->getNewestRevision($revisionId)->compiled;
 
         return $compiled->map(static fn (CompiledScriptData $found): CachedScript => new CachedScript(
+            $script->id,
             $revisionId,
             $script->actor_id,
             $found,

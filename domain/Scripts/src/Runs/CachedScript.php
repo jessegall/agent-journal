@@ -13,6 +13,7 @@ use Domain\Scripts\Nodes\BlockNode;
 final readonly class CachedScript
 {
     public function __construct(
+        public string $scriptId,
         public string $revisionId,
         public string $ownerId,
         public CompiledScriptData $compiled,
@@ -34,6 +35,6 @@ final readonly class CachedScript
      */
     private function cachedOf(BlockNode $block): CachedBlock
     {
-        return new CachedBlock($this->ownerId, $block);
+        return new CachedBlock($this->scriptId, $this->ownerId, $this->compiled->stores, $block);
     }
 }

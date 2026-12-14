@@ -17,7 +17,7 @@ final readonly class WordReader implements TokenReader
     /**
      * The characters a word ends at.
      */
-    private const string BOUNDARIES = ScriptCursor::BLANKS.ScriptCursor::NEWLINE.'()=!<>,:"';
+    private const string BOUNDARIES = ScriptCursor::BLANKS.ScriptCursor::NEWLINE.'()=+!<>,:"';
 
     private const string NAME = '~^[A-Za-z_]\w*(\.\w+)*$~D';
 
