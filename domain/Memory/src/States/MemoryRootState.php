@@ -12,7 +12,7 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
-use Domain\Core\Actors\Models\Actor;
+use Domain\Core\Agents\Scripting\AgentRecipient;
 use Domain\Memory\Commands\FadeMemories\FadeMemoriesCommand;
 use Domain\Memory\Events\MemoriesWeighed;
 use Domain\Memory\Events\MemoryCreated;
@@ -22,7 +22,7 @@ use Domain\Memory\Models\Memory;
  * The root state of every agent: it shows the agent its heaviest memories when a session starts, and holds the agent
  * once at a stop when it worked a long time without making or weighing a memory.
  */
-#[State(Actor::class, 'memory.root', isRoot: true)]
+#[State(AgentRecipient::class, 'memory.root', isRoot: true)]
 final class MemoryRootState extends ActorState
 {
     public const string SESSION_START_MEMORY_LIMIT = 'memory.injected_limit';

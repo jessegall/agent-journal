@@ -10,14 +10,14 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
-use Domain\Core\Actors\Models\Actor;
+use Domain\Core\Agents\Scripting\AgentRecipient;
 use Domain\Rules\Models\Rule;
 
 /**
  * Gives every agent the rules that hold, as lines of its context, whenever a session starts, which is also right after
  * its context was compacted.
  */
-#[State(Actor::class, 'rules.root', isRoot: true)]
+#[State(AgentRecipient::class, 'rules.root', isRoot: true)]
 final class RulesRootState extends ActorState
 {
     /**

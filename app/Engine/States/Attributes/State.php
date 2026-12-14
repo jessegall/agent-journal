@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\States\Attributes;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorType;
 use Attribute;
 
 /**
@@ -15,7 +16,7 @@ use Attribute;
 final readonly class State
 {
     /**
-     * @param  class-string<Actor>  $actorType
+     * @param  class-string<Actor>|class-string<ActorType>  $actorType  the actors the state is for: a class of actor, or a type of actor
      * @param  string  $name
      * @param  bool  $isRoot
      */

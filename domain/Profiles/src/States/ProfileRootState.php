@@ -15,7 +15,7 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
-use Domain\Core\Actors\Models\Actor;
+use Domain\Core\Agents\Scripting\AgentRecipient;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\NotificationsApi;
@@ -28,7 +28,7 @@ use PhpOption\Option;
  * Holds an agent to its profile: refuses the tools it does not allow, and a stop before its requirements passed. The profile
  * counts as it is at each call.
  */
-#[State(Actor::class, 'profiles.root', isRoot: true)]
+#[State(AgentRecipient::class, 'profiles.root', isRoot: true)]
 final class ProfileRootState extends ActorState
 {
     /**

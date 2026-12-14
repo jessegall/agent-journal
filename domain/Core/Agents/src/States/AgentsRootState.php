@@ -16,18 +16,18 @@ use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateBuilder;
 use App\Engine\States\StateResponse;
-use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\CurrentInbox;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Messages\TakeoverTextWriter;
+use Domain\Core\Agents\Scripting\AgentRecipient;
 use Override;
 use PhpOption\Option;
 
 /**
  * The state every actor starts with for its turns: it ends the actor's turn at its next tool call once asked to.
  */
-#[State(Actor::class, 'agents.root', isRoot: true)]
+#[State(AgentRecipient::class, 'agents.root', isRoot: true)]
 final class AgentsRootState extends ActorState
 {
     /**

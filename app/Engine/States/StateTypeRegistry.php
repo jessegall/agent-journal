@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\States;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorType;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Reflection\DeclaredType;
@@ -12,6 +13,7 @@ use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\Reflector;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Exceptions\StateRefused;
+use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -191,11 +193,15 @@ final readonly class StateTypeRegistry
      * Whether the actor is of the type: an instance of it, or, for an actor known only by its id, a record of it.
      *
      * @param  Actor  $actor
-     * @param  class-string<Actor>  $type
+     * @param  class-string<Actor>|class-string<ActorType>  $type  a class of actor, or a type of actor that says whom it includes
      * @return bool
      */
     private static function isOfType(Actor $actor, string $type): bool
     {
+        if (Reflector::isStrictSubtype($type, ActorType::class)) {
+            return Container::getInstance()->make($type)->includes($actor);
+        }
+
         if (Reflector::of($type)->isInstance($actor)) {
             return true;
         }

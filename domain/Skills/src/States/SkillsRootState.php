@@ -13,7 +13,7 @@ use App\Engine\States\Behaviours\ToolUseCountdown;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Contracts\ToolUseCounter;
 use App\Engine\States\Enums\HookType;
-use Domain\Core\Actors\Models\Actor;
+use Domain\Core\Agents\Scripting\AgentRecipient;
 use Domain\Skills\Events\SkillRead;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Publishing\PinnedSkillReader;
@@ -23,7 +23,7 @@ use Override;
  * Names the skills an agent must read when a session starts, and holds its tools that may change something, after a
  * few more uses, until it has read each of them in that session.
  */
-#[State(Actor::class, 'skills.root', isRoot: true)]
+#[State(AgentRecipient::class, 'skills.root', isRoot: true)]
 final class SkillsRootState extends ActorState implements ToolUseCounter
 {
     public const string TOOL_USES_BEFORE_READING = 'skills.tool_uses_before_loading';
