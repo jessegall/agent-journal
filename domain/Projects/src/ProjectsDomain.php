@@ -16,6 +16,7 @@ use App\Engine\Instructions\Contracts\InstructionSourceProvider;
 use App\Engine\Projects\Contracts\WorkingFolderSourceProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Sessions\Events\DriverRunEnded;
+use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
@@ -88,6 +89,7 @@ use Domain\Projects\Listeners\CreateCheckoutOfNewAgent;
 use Domain\Projects\Listeners\DeleteStorageLockOfIdleActor;
 use Domain\Projects\Listeners\DockProject;
 use Domain\Projects\Listeners\DockProjectCheckout;
+use Domain\Projects\Listeners\LockFolderOfTerminal;
 use Domain\Projects\Mcp\Tools\CreateProjectBackupTool;
 use Domain\Projects\Mcp\Tools\CreateProjectCheckoutTool;
 use Domain\Projects\Mcp\Tools\CreateProjectTool;
@@ -197,6 +199,9 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
             ],
             ProjectDeleted::class => [
                 CloseProjectDock::class,
+            ],
+            DriverRunStarted::class => [
+                LockFolderOfTerminal::class,
             ],
             DriverRunEnded::class => [
                 DeleteStorageLockOfIdleActor::class,

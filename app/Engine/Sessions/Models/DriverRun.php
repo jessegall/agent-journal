@@ -27,6 +27,7 @@ use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunRelationApi;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Sessions\Resources\DriverRunResource;
+use App\Engine\States\Enums\HookType;
 use Carbon\CarbonInterface;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -124,7 +125,7 @@ final class DriverRun extends RootModel
 
         $run->save();
 
-        $run->raise(new DriverRunStarted($run->id, $run->actor_id, $run->subject));
+        $run->raise(new DriverRunStarted($run->id, $run->actor_id, $run->subject, $run->type));
 
         return $run;
     }
@@ -150,7 +151,8 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Records one hook call of the run, after the ones it has, and raises the event for it.
+     * Records one hook call of the run, after the ones it has, and raises the event for it; a terminal's program that
+     * ends its session ends the run, as nothing else does.
      */
     public function listen(HookCall $call): DriverRunHookCall
     {
@@ -170,6 +172,12 @@ final class DriverRun extends RootModel
             $call->responseText(),
             $this->working_folder,
         ));
+
+        $isTerminalEnd = $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::SessionEnded);
+
+        if ($isTerminalEnd) {
+            $this->end();
+        }
 
         return $hookCall;
     }
