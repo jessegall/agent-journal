@@ -10,6 +10,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
 use App\Engine\Publishing\Contracts\AgentFileSourceProvider;
+use App\Engine\Publishing\Contracts\PublishedChangeProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
@@ -19,6 +20,9 @@ use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
 use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
+use Domain\Skills\Events\SkillCreated;
+use Domain\Skills\Events\SkillDeleted;
+use Domain\Skills\Events\SkillUpdated;
 use Domain\Skills\Instructions\SkillsInstructionSource;
 use Domain\Skills\Mcp\Tools\CreateSkillTool;
 use Domain\Skills\Mcp\Tools\DeleteSkillTool;
@@ -32,7 +36,7 @@ use Override;
 /**
  * The Skills domain: instructions an agent reads before a kind of work: a name, when to read it, and its Markdown body.
  */
-final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, InstructionSourceProvider
+final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, InstructionSourceProvider, PublishedChangeProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -152,6 +156,16 @@ final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, In
     {
         return [
             SkillsInstructionSource::class,
+        ];
+    }
+
+    #[Override]
+    public function publishedChangeEvents(): array
+    {
+        return [
+            SkillCreated::class,
+            SkillUpdated::class,
+            SkillDeleted::class,
         ];
     }
 }

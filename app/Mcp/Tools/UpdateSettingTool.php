@@ -6,6 +6,7 @@ namespace App\Mcp\Tools;
 
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Mcp\CommandTool;
+use App\Mcp\Tools\Concerns\RefusesUserSettings;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
@@ -13,6 +14,8 @@ use Override;
 #[Description('core.mcp.tools.update_setting.description.gives_a_setting')]
 final class UpdateSettingTool extends CommandTool
 {
+    use RefusesUserSettings;
+
     protected string $name = 'settings_update';
 
     protected string $command = UpdateSettingCommand::class;

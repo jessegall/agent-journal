@@ -9,6 +9,7 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
+use App\Engine\Publishing\Contracts\PublishedChangeProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use Domain\Core\Actors\ActorsDomain;
@@ -16,6 +17,9 @@ use Domain\Core\Agents\AgentsDomain;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Commands\DeleteUserInstruction\DeleteUserInstructionCommand;
 use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionCommand;
+use Domain\Instructions\Events\UserInstructionCreated;
+use Domain\Instructions\Events\UserInstructionDeleted;
+use Domain\Instructions\Events\UserInstructionUpdated;
 use Domain\Instructions\Instructions\UserInstructionSource;
 use Domain\Instructions\Mcp\Tools\CreateUserInstructionTool;
 use Domain\Instructions\Mcp\Tools\DeleteUserInstructionTool;
@@ -26,7 +30,7 @@ use Override;
 /**
  * Registers the Instructions domain: the pieces of instructions a user writes for every agent.
  */
-final readonly class InstructionsDomain implements Domain, InstructionSourceProvider
+final readonly class InstructionsDomain implements Domain, InstructionSourceProvider, PublishedChangeProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -128,6 +132,16 @@ final readonly class InstructionsDomain implements Domain, InstructionSourceProv
     {
         return [
             UserInstructionSource::class,
+        ];
+    }
+
+    #[Override]
+    public function publishedChangeEvents(): array
+    {
+        return [
+            UserInstructionCreated::class,
+            UserInstructionUpdated::class,
+            UserInstructionDeleted::class,
         ];
     }
 }

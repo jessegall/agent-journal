@@ -20,6 +20,14 @@ final class SettingRefused extends DomainRefusal
     }
 
     /**
+     * Refuses an agent a setting only a user may change.
+     */
+    public static function forUsers(string $key): self
+    {
+        return new self('setting.for_users', __('core.engine.settings.refused.for_users', ['key' => $key]));
+    }
+
+    /**
      * Refuses a value of the wrong type for the setting.
      */
     public static function wrongType(string $key, string $type): self

@@ -64,6 +64,25 @@ final readonly class Settings
     }
 
     /**
+     * The value of a setting that is a switch, its default when none is stored.
+     *
+     * @param  string  $key
+     * @return bool
+     *
+     * @throws SettingRefused when the setting is no switch
+     */
+    public function switchOf(string $key): bool
+    {
+        $value = $this->valueOf($key);
+
+        if (! is_bool($value)) {
+            throw SettingRefused::wrongType($key, 'switch');
+        }
+
+        return $value;
+    }
+
+    /**
      * Every declared setting with its value.
      *
      * @return list<SettingData>

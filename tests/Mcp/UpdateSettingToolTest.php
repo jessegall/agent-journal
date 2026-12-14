@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Mcp;
+
+use App\Engine\Publishing\Listeners\PublishChange;
+use App\Engine\Settings\Exceptions\SettingRefused;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use App\Mcp\JournalServer;
+use App\Mcp\Tools\UpdateSettingTool;
+
+#[Tests(UpdateSettingTool::class)]
+final class UpdateSettingToolTest extends EngineTestCase
+{
+    public function test_an_agent_cannot_turn_on_a_setting_only_a_user_changes(): void
+    {
+        $this->actor();
+
+        $refusal = SettingRefused::forUsers(PublishChange::AUTOMATIC);
+
+        JournalServer::tool(UpdateSettingTool::class, ['key' => PublishChange::AUTOMATIC, 'value' => 'true'])
+            ->assertHasErrors([$refusal->getMessage()]);
+    }
+}

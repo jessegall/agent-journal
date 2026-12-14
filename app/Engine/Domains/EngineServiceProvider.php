@@ -20,6 +20,8 @@ use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Events\AgentContainerStopped;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Presence\Listeners\RecordRunStartSign;
+use App\Engine\Publishing\Contracts\PublishedChangeProvider;
+use App\Engine\Publishing\Listeners\PublishChange;
 use App\Engine\Queue\RecordWorkerHeartbeat;
 use App\Engine\Reflection\CachedReflectorFactory;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
@@ -151,7 +153,21 @@ final class EngineServiceProvider extends ServiceProvider
 
         $this->app->make(StateEventListener::class)->registerOn($events);
 
+        $this->listenForPublishedChanges($events);
+
         $this->callAfterResolving(Schedule::class, $this->scheduleEngineJobs(...));
+    }
+
+    /**
+     * Publishes changed files after each event a domain names as one that changes what agents get.
+     */
+    private function listenForPublishedChanges(Dispatcher $events): void
+    {
+        foreach ($this->app->make(DomainRegistry::class)->providing(PublishedChangeProvider::class) as $domain) {
+            foreach ($domain->publishedChangeEvents() as $event) {
+                $events->listen($event, RequestContainerListener::for(PublishChange::class));
+            }
+        }
     }
 
     /**

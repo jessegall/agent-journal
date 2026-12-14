@@ -6,6 +6,7 @@ namespace App\Mcp\Tools;
 
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Mcp\CommandTool;
+use App\Mcp\Tools\Concerns\RefusesUserSettings;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
@@ -13,6 +14,8 @@ use Override;
 #[Description('core.mcp.tools.reset_setting.description')]
 final class ResetSettingTool extends CommandTool
 {
+    use RefusesUserSettings;
+
     protected string $name = 'settings_reset';
 
     protected string $command = ResetSettingCommand::class;

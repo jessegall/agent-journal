@@ -16,5 +16,6 @@ final readonly class SettingDeclaration
         public string $label,
         public SettingType $type,
         public string|int|bool $default,
+        public bool $isForUsers = false,
     ) {}
 }
