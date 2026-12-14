@@ -8,6 +8,8 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\Http\Controllers\ShowStartMenuController;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
+use Illuminate\Contracts\Process\ProcessResult;
+use Illuminate\Support\Facades\Process;
 
 #[Tests(ShowStartMenuController::class)]
 final class ShowStartMenuControllerTest extends EngineTestCase
@@ -17,6 +19,8 @@ final class ShowStartMenuControllerTest extends EngineTestCase
     private const int SCREENS_PER_MINUTE = 120;
 
     private const int UNKNOWN_KEYS_PER_MINUTE = 10;
+
+    private const string DRAWN_SECTIONS = 'header,text,list,button,notice,field,tabs,progress,keys';
 
     public function test_a_linked_folder_gets_its_projects_start_screen_which_no_cache_keeps(): void
     {
@@ -79,5 +83,47 @@ final class ShowStartMenuControllerTest extends EngineTestCase
             ->assertStatus(406);
 
         $this->assertSame(['button'], $response->json('missing'));
+    }
+
+    public function test_the_journal_command_draws_the_start_screen_it_is_sent(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $screen = $this->withToken($key)->getJson('/terminal/menus/v1/start')->assertOk()->getContent();
+
+        $result = $this->checkedScreen((string) $screen);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertSame('start', json_decode($result->output(), true, flags: JSON_THROW_ON_ERROR)['key']);
+    }
+
+    public function test_the_journal_command_refuses_a_screen_that_uses_one_key_twice(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $screen = $this->withToken($key)->getJson('/terminal/menus/v1/start')->assertOk()->json();
+
+        $screen['sections'][] = $screen['sections'][2];
+
+        $result = $this->checkedScreen(json_encode($screen, JSON_THROW_ON_ERROR));
+
+        $this->assertFalse($result->successful());
+    }
+
+    /**
+     * The screen as the journal command's check gives it back, with the sections the command draws.
+     */
+    private function checkedScreen(string $screen): ProcessResult
+    {
+        $sections = json_encode(explode(',', self::DRAWN_SECTIONS), JSON_THROW_ON_ERROR);
+
+        return Process::input($screen)->run([
+            'jq',
+            '--argjson',
+            'sections',
+            $sections,
+            '-f',
+            base_path('resources/terminal/screen-check.jq'),
+        ]);
     }
 }

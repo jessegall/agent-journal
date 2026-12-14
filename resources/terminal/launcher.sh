@@ -8,6 +8,9 @@ set -u
 . "$JOURNAL_BUNDLE/lib/connection-check.sh"
 . "$JOURNAL_BUNDLE/lib/project-tools-menu.sh"
 
+# The section types this command draws, which it names to the journal with each screen it asks for.
+DRAWN_SECTIONS=header,text,list,button,notice,field,tabs,progress,keys
+
 main() {
     local origin key program token reply session config name model effort fixed_model fixed_effort values start
     origin=$(cat "$JOURNAL_SERVER_FOLDER/origin")
@@ -20,6 +23,7 @@ main() {
     key=$(cat "$JOURNAL_SERVER_FOLDER/key")
     tell_old_link
     wait_for_journal "$origin"
+    show_start_screen "$origin" "$key"
     refuse_shared_connection
     offer_old_logins_removal
     program=$(choose_program "$origin" "${1:-}") || exit $?
@@ -73,6 +77,74 @@ wait_for_journal() {
         exit 1
     done
     rm -f -- "$values"
+}
+
+# The start screen the journal sends for this folder, checked before it is drawn; Start goes on to the chat's choices,
+# and a choice this version cannot do yet says so. Without a user at the terminal nothing is shown.
+show_start_screen() {
+    local origin=$1 key=$2 screen answer
+    menu_has_terminal || return 0
+    require_safe_origin "$origin"
+    screen=$(mktemp) || exit 1
+    fetch_screen "$origin" "$key" /terminal/menus/v1/start "$screen"
+    while answer=$(screen_run "$screen" < /dev/tty 2> /dev/tty); do
+        case "$(printf '%s\n' "$answer" | jq -r '.key // ""')" in
+            start)
+                rm -f -- "$screen"
+                return 0
+                ;;
+            *) tell_not_built_yet ;;
+        esac
+    done
+    rm -f -- "$screen"
+    exit 1
+}
+
+# The key goes only to the confirmed journal, over HTTPS or to this machine itself.
+require_safe_origin() {
+    case "$1" in
+        https://* | http://127.0.0.1 | http://127.0.0.1:* | http://localhost | http://localhost:* | 'http://[::1]' | 'http://[::1]:'*) ;;
+        *)
+            printf 'journal: %s is not an HTTPS address, so the folder key is not sent there.\n' "$1" >&2
+            exit 1
+            ;;
+    esac
+}
+
+# Reads a screen of the journal into the file: at most 64 KiB of JSON, checked by screen-check.jq, its texts cleaned.
+fetch_screen() {
+    local origin=$1 key=$2 path=$3 file=$4 status
+    case "$path" in
+        /[!/]*) ;;
+        *) stop_screen "the journal named an address this command does not follow" ;;
+    esac
+    case "$path" in
+        */./* | */../* | */. | */..) stop_screen "the journal named an address this command does not follow" ;;
+    esac
+    status=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --max-time 20 \
+        --max-filesize 65536 --header 'Accept: application/json' --header "Journal-Screen-Sections: $DRAWN_SECTIONS" \
+        --output "$file.raw" --write-out '%{http_code} %{content_type}' "$origin$path") || status='000 none'
+    case "$status" in
+        '200 application/json'*) ;;
+        406*) stop_screen "the journal sends a screen this version cannot draw; update the journal command by linking the folder again" ;;
+        404*) stop_screen "this version asks for a screen the journal does not have; update the journal" ;;
+        *) stop_screen "the journal did not send its screen" ;;
+    esac
+    [ "$(wc -c < "$file.raw")" -le 65536 ] || stop_screen "the journal's screen is larger than 64 KiB"
+    jq --argjson sections "$(printf '%s' "$DRAWN_SECTIONS" | jq -R 'split(",")')" -f "$JOURNAL_BUNDLE/screen-check.jq" \
+        "$file.raw" > "$file" 2> /dev/null || stop_screen "the journal's screen could not be read"
+    rm -f -- "$file.raw"
+}
+
+stop_screen() {
+    printf 'journal: %s.\n' "$1" >&2
+    exit 1
+}
+
+# A choice the journal offers that this version of the command does not do yet.
+tell_not_built_yet() {
+    printf 'journal: this version of the journal command cannot do that yet. Press Enter to go back.' > /dev/tty
+    read -r _ < /dev/tty
 }
 
 journal_answers() {
