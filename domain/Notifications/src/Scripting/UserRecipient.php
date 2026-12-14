@@ -43,7 +43,7 @@ final readonly class UserRecipient implements ScriptRecipient
     public function send(ScriptRun $run, string $text): Command
     {
         $data = CreateNotificationData::from([
-            'title' => __('notifications.scripting.title'),
+            'title' => $run->delivery()->scriptName,
             'text' => $text,
             'recipient' => (string) $run->valueAt(['actor', 'id']),
         ]);

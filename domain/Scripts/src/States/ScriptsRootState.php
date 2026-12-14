@@ -287,7 +287,8 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
                 'actor' => $payload,
             ];
 
-            $results = $this->runner->run([$cached->block], $names, $objects, $recipient, $delivery, $storeStarts);
+            $scriptDelivery = $delivery->forScript($cached->scriptName);
+            $results = $this->runner->run([$cached->block], $names, $objects, $recipient, $scriptDelivery, $storeStarts);
 
             foreach ($results as $line => $given) {
                 if ($given instanceof StoreWrite) {

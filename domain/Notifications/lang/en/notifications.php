@@ -82,8 +82,4 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Notifications',
-
-    // ----------[ Scripting ]----------
-
-    'scripting.title' => 'From a script',
 ];

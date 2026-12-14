@@ -15,6 +15,9 @@ use Domain\Core\Actors\Commands\CreateActor\CreateActorCommand;
 use Domain\Core\Actors\Commands\UpdateActor\UpdateActorCommand;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Actors\Scripting\AgentScope;
+use Domain\Core\Actors\Scripting\AnyScope;
+use Domain\Core\Actors\Scripting\MeScope;
+use Domain\Core\Actors\Scripting\UserScope;
 use Override;
 
 /**
@@ -112,6 +115,9 @@ final readonly class ActorsDomain implements ActorNameSourceProvider, Domain, Sc
     {
         return [
             AgentScope::class,
+            UserScope::class,
+            MeScope::class,
+            AnyScope::class,
         ];
     }
 }

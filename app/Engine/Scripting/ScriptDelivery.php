@@ -7,13 +7,15 @@ namespace App\Engine\Scripting;
 use App\Engine\Data\JournalDto;
 
 /**
- * Whether the actor reads a script's text in the reply of the hook it runs on, or later, with the key of what it ran on.
+ * Whether the actor reads a script's text in the reply of the hook it runs on, or later, with the key of what it ran on
+ * and the name of the script that sends it.
  */
 final class ScriptDelivery extends JournalDto
 {
     private function __construct(
         public readonly bool $isReadInReply,
         public readonly string $occurrenceKey,
+        public readonly string $scriptName = '',
     ) {}
 
     /**
@@ -31,5 +33,13 @@ final class ScriptDelivery extends JournalDto
     public static function later(string $occurrenceKey): self
     {
         return new self(false, $occurrenceKey);
+    }
+
+    /**
+     * The same delivery for the text of the named script.
+     */
+    public function forScript(string $scriptName): self
+    {
+        return new self($this->isReadInReply, $this->occurrenceKey, $scriptName);
     }
 }

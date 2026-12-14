@@ -46,6 +46,12 @@ final class ScriptsRootStateTest extends EngineTestCase
 
     private const string RUN_FOLDER = '/workspace/shop';
 
+    private const string URGENT_SCRIPT = 'Urgent';
+
+    private const string URGENT_BODY = 'This is urgent';
+
+    private const string HOW_IT_WORKS = 'Tasks go in the plan, questions go here.';
+
     private const string LOOK_AGAIN = 'Read {file} once more before you stop.';
 
     public function test_a_saved_script_returns_an_agent_s_hook(): void
@@ -176,6 +182,80 @@ final class ScriptsRootStateTest extends EngineTestCase
             'name' => 'stops',
             'value' => '{"value":1}',
         ]);
+    }
+
+    public function test_an_urgent_message_gives_the_writer_of_a_me_script_one_notice_and_nobody_else(): void
+    {
+        $writer = $this->actor();
+        $colleague = $this->newActor();
+        $outsider = $this->newActor();
+        $source = "USE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.Me\n\nON MessageCreated\n  IF event.body CONTAINS \"urgent\"\n    SEND \"Urgent: {event.body}\"\n  END\nEND\n";
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
+            'name' => self::URGENT_SCRIPT,
+            'source' => $source,
+        ]));
+
+        $shared = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), [
+            $writer,
+            $colleague,
+        ]);
+        $elsewhere = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Other']), [
+            $colleague,
+            $outsider,
+        ]);
+        $urgent = CreateMessageData::from(['body' => self::URGENT_BODY]);
+
+        $this->asActor($colleague, fn () => $this->domain(InboxesApi::class)->createMessage($shared->id, $urgent));
+        $this->asActor($colleague, fn () => $this->domain(InboxesApi::class)->createMessage($elsewhere->id, $urgent));
+
+        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseHas('notifications', ['recipient' => $writer->getKey(), 'title' => self::URGENT_SCRIPT]);
+    }
+
+    public function test_the_first_message_of_a_new_chat_is_followed_by_its_line_from_the_user_who_wrote_it(): void
+    {
+        $starter = $this->actor();
+        $member = $this->newActor();
+        $source = "USE Journal.Inboxes.Commands\nUSE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.User\n\nON MessageCreated\n  REQUIRE event.number IS 1\n  REQUIRE event.authorId IS actor.id\n  DISPATCH CreateMessage(inboxId: event.inboxId, body: \"".self::HOW_IT_WORKS."\")\nEND\n";
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
+            'name' => 'How it works',
+            'source' => $source,
+        ]));
+
+        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'New']), [
+            $starter,
+            $member,
+        ]);
+        $first = CreateMessageData::from(['body' => self::SAMPLE_TASK]);
+
+        $this->domain(InboxesApi::class)->createMessage($inbox->id, $first);
+
+        $this->assertDatabaseHas('messages', ['body' => self::HOW_IT_WORKS, 'actor_id' => $starter->getKey()]);
+        $this->assertDatabaseMissing('messages', ['body' => self::HOW_IT_WORKS, 'actor_id' => $member->getKey()]);
+    }
+
+    public function test_a_script_for_agents_never_sends_a_user_a_notice(): void
+    {
+        $user = $this->actor();
+        $colleague = $this->newActor();
+        $source = "USE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON MessageCreated\n  SEND \"Seen\"\nEND\n";
+
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
+            'name' => 'Agents only',
+            'source' => $source,
+        ]));
+
+        $inbox = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Team']), [
+            $user,
+            $colleague,
+        ]);
+        $message = CreateMessageData::from(['body' => self::SAMPLE_TASK]);
+
+        $this->asActor($colleague, fn () => $this->domain(InboxesApi::class)->createMessage($inbox->id, $message));
+
+        $this->assertDatabaseCount('notifications', 0);
     }
 
     public function test_a_user_gets_the_scripts_root_alone_while_an_agent_keeps_its_roots(): void

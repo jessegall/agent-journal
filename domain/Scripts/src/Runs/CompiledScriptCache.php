@@ -114,6 +114,7 @@ final class CompiledScriptCache
 
         return $compiled->map(static fn (CompiledScriptData $found): CachedScript => new CachedScript(
             $script->id,
+            $script->name,
             $revisionId,
             $script->actor_id,
             $found,
