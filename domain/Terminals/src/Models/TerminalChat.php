@@ -33,6 +33,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofAgent(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withStartCode(string $startCode)
  *
@@ -84,6 +85,19 @@ final class TerminalChat extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the chats to the one of the agent.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     * @return void
+     */
+    #[Scope]
+    protected function ofAgent(Builder $query, string $actorId): void
+    {
+        $query->where('agent_actor_id', $actorId);
+    }
 
     /**
      * Limits the chats to the one of the start code.

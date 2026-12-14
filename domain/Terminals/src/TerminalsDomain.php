@@ -7,6 +7,7 @@ namespace Domain\Terminals;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
+use App\Engine\Drivers\Contracts\AgentRunnerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
 use Domain\Core\Actors\ActorsDomain;
@@ -14,13 +15,14 @@ use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Projects\ProjectsDomain;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
+use Domain\Terminals\Runners\TerminalAgentRunner;
 use Override;
 
 /**
  * The Terminals domain: Claude or Codex started on the user's own machine, in a linked folder, as an agent of the
  * journal.
  */
-final readonly class TerminalsDomain implements Domain
+final readonly class TerminalsDomain implements AgentRunnerProvider, Domain
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -109,5 +111,13 @@ final readonly class TerminalsDomain implements Domain
     public function pages(): array
     {
         return [];
+    }
+
+    #[Override]
+    public function agentRunners(): array
+    {
+        return [
+            TerminalAgentRunner::class,
+        ];
     }
 }

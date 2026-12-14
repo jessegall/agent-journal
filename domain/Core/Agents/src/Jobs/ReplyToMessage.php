@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Actors\ActorResolver;
+use App\Engine\Drivers\AgentRunnerResolver;
 use App\Engine\Sessions\TurnQueue;
+use Domain\Core\Agents\Dtos\InboxMessageNotice;
 use Domain\Core\Agents\InboxTurnRunner;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Inboxes\InboxesApi;
@@ -25,7 +27,7 @@ final readonly class ReplyToMessage implements ShouldQueue
 
     /**
      * Runs the agent's turn once it has no other; nothing when the agent read the message in an earlier turn, whose
-     * reply covered it.
+     * reply covered it. An agent that runs in a place of its own gets the message there instead.
      */
     public function handle(
         InboxesApi $inboxes,
@@ -33,7 +35,14 @@ final readonly class ReplyToMessage implements ShouldQueue
         TurnQueue $turns,
         MessageTextWriter $writer,
         InboxTurnRunner $runner,
+        AgentRunnerResolver $runners,
     ): void {
+        foreach ($runners->claimingRunnerOf($this->actorId) as $runner) {
+            $runner->deliver(InboxMessageNotice::of($this->actorId, $this->inboxId, $this->messageId));
+
+            return;
+        }
+
         $turns->run($this->actorId, $this, fn () => $this->reply($inboxes, $actors, $writer, $runner));
     }
 

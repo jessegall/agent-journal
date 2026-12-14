@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Drivers\AgentRunnerResolver;
 use App\Engine\Sessions\TurnQueue;
+use Domain\Core\Agents\Dtos\FinishedWaitNotice;
 use Domain\Core\Agents\InboxTurnRunner;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
@@ -21,10 +23,17 @@ final readonly class ReplyToFinishedWait implements BusMessage, ShouldQueue
     public function __construct(public string $actorId, public string $inboxId, public string $notice) {}
 
     /**
-     * Runs the agent's turn on the notice and writes its reply in the inbox.
+     * Runs the agent's turn on the notice and writes its reply in the inbox; an agent that runs in a place of its own
+     * gets the notice there instead.
      */
-    public function handle(InboxTurnRunner $runner, TurnQueue $turns): void
+    public function handle(InboxTurnRunner $runner, TurnQueue $turns, AgentRunnerResolver $runners): void
     {
+        foreach ($runners->claimingRunnerOf($this->actorId) as $runner) {
+            $runner->deliver(FinishedWaitNotice::of($this->actorId, $this->inboxId, $this->notice));
+
+            return;
+        }
+
         $turns->run($this->actorId, $this, fn () => $this->reply($runner));
     }
 

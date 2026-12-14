@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Drivers\Contracts;
+
+/**
+ * A place an agent runs other than the journal's containers, such as a terminal on the user's machine: it claims its
+ * agents, and work for them is handed to it instead of starting a turn.
+ */
+interface AgentRunner
+{
+    /**
+     * Whether the agent runs here.
+     */
+    public function claims(string $actorId): bool;
+
+    /**
+     * Hands the agent work that waits for it, which it takes up in its own place.
+     */
+    public function deliver(AgentNotice $notice): void;
+}
