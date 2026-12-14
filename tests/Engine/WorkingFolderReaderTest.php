@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\ConfirmProjectCheckout\ConfirmProjectCheckoutCommand;
+use Domain\Projects\Commands\ConfirmProjectLink\ConfirmProjectLinkCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Data\ConfirmProjectCheckoutData;
@@ -21,13 +23,17 @@ use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\ProjectsApi;
+use Domain\Projects\Support\ConnectionFolderResolver;
 use Domain\Projects\Support\ProjectFolderSource;
+use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use PhpOption\None;
 
 #[EngineTest(WorkingFolderReader::class)]
 final class WorkingFolderReaderTest extends EngineTestCase
 {
+    use SeedsLinks;
     use SeedsStorage;
 
     public function test_an_actor_without_a_project_works_in_its_scratch_folder(): void
@@ -51,6 +57,26 @@ final class WorkingFolderReaderTest extends EngineTestCase
 
         $this->assertSame(ProjectFolderSource::FOLDER, $folder->path);
         $this->assertSame(ProjectFolderSource::FOLDER, $folder->mounts[0]->target);
+        $this->assertCount(1, $folder->mounts);
+    }
+
+    public function test_a_linked_project_folder_hides_the_journals_address_and_key_from_the_actor(): void
+    {
+        $actor = $this->actor();
+        $checkout = $this->checkoutOf(FolderMode::ProjectFolder);
+
+        $this->linkProject($checkout->project);
+
+        $data = ConfirmProjectCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
+
+        $this->dispatch(new ConfirmProjectCheckoutCommand($checkout->project_id, $checkout->id, $checkout->operation_id, $checkout->generation, $data));
+
+        $folder = $this->app->make(WorkingFolderReader::class)->folderOf($actor);
+        $targets = array_map(self::targetOf(...), $folder->mounts);
+        $connectionFolder = ProjectFolderSource::FOLDER.'/.journal/'.ConnectionFolderResolver::nameOf(url('/'));
+
+        $this->assertContains($connectionFolder, $targets);
+        $this->assertNotContains(ProjectFolderSource::FOLDER.'/.journal', $targets);
     }
 
     public function test_a_folder_still_being_prepared_is_refused(): void
@@ -116,5 +142,24 @@ final class WorkingFolderReaderTest extends EngineTestCase
         $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
 
         return ProjectCheckout::query()->findOrFail($created->id);
+    }
+
+    /**
+     * Links the project to a folder on a machine, as the link script does.
+     */
+    private function linkProject(Project $project): void
+    {
+        $this->domain(ProjectsApi::class)->createLink($project->id);
+
+        $this->sendReport($project, $this->linkOf($project)->oneTimeCode()->get());
+        $this->dispatch(new ConfirmProjectLinkCommand($project->id));
+    }
+
+    /**
+     * Where a mount is seen in the container.
+     */
+    private static function targetOf(Mount $mount): string
+    {
+        return $mount->target;
     }
 }

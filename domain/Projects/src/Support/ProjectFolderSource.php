@@ -22,6 +22,7 @@ use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectStorage;
+use Illuminate\Contracts\Routing\UrlGenerator;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
@@ -40,6 +41,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
         private FolderSourceResolver $folderSources,
         private CommandBus $commands,
         private DockerService $docker,
+        private UrlGenerator $urls,
     ) {}
 
     /**
@@ -96,7 +98,34 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
             'isReadOnly' => false,
         ]);
 
-        return WorkingFolder::from(['path' => self::FOLDER, 'mounts' => [$mount]]);
+        $mounts = [
+            $mount,
+            ...$this->connectionMasksOf($checkout),
+        ];
+
+        return WorkingFolder::from(['path' => self::FOLDER, 'mounts' => $mounts]);
+    }
+
+    /**
+     * Hides the journal's address and key, which the link left under .journal in a linked project folder, from the
+     * actor; the project's own .journal files stay visible.
+     *
+     * @param  ProjectCheckout  $checkout
+     * @return list<Mount>
+     */
+    private function connectionMasksOf(ProjectCheckout $checkout): array
+    {
+        $isLinkedFolder = $checkout->isInProjectFolder() && $checkout->project->isLinked();
+
+        if (! $isLinkedFolder) {
+            return [];
+        }
+
+        $name = ConnectionFolderResolver::nameOf($this->urls->to('/'));
+
+        return [
+            Mount::mask(self::FOLDER.'/.journal/'.$name),
+        ];
     }
 
     /**
