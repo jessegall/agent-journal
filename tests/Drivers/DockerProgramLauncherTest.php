@@ -8,6 +8,7 @@ use App\Drivers\AgentContainer;
 use App\Drivers\DockerProgramLauncher;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dtos\ContainerStart;
+use App\Engine\Docker\Dtos\DockerImage;
 use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Docker\Enums\MountType;
 use App\Engine\Drivers\Exceptions\ProgramStartRefused;
@@ -78,7 +79,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $this->assertContains($chatFiles, $docker->startedContainers[0]->mounts);
     }
 
-    public function test_the_published_instructions_are_mounted_read_only_at_each_programs_home_file(): void
+    public function test_the_published_instructions_folder_is_mounted_where_each_image_links_its_program(): void
     {
         $docker = $this->dockerMock();
         $launcher = $this->app->make(DockerProgramLauncher::class);
@@ -87,13 +88,19 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $codex = new ProgramStartOptions('01JACTORBBBBBBBBBBBBBBBBBB', 'codex', ['exec'], '/projects/atlas', None::create());
 
         $launcher->start($claude->withInstructions('/srv/journal/instructions/01jactor'));
+        $launcher->start($claude->withInstructions('/srv/journal/instructions/01jactor'));
         $launcher->start($codex->withInstructions('/srv/journal/instructions/01jactorb'));
 
         $claudeMounts = array_map(self::describe(...), $docker->startedContainers[0]->mounts);
         $codexMounts = array_map(self::describe(...), $docker->startedContainers[1]->mounts);
 
-        $this->assertContains('/srv/journal/instructions/01jactor/AGENTS.md:/home/agent/.claude/CLAUDE.md:ro', $claudeMounts);
-        $this->assertContains('/srv/journal/instructions/01jactorb/AGENTS.md:/home/agent/.codex/AGENTS.md:ro', $codexMounts);
+        $this->assertCount(2, $docker->startedContainers);
+        $this->assertContains('/srv/journal/instructions/01jactor:'.Mount::INSTRUCTIONS_FOLDER.':ro', $claudeMounts);
+        $this->assertContains('/srv/journal/instructions/01jactorb:'.Mount::INSTRUCTIONS_FOLDER.':ro', $codexMounts);
+        $dockerfiles = implode("\n", array_map(self::dockerfileOf(...), $docker->builtImages));
+
+        $this->assertMatchesRegularExpression('#/journal/instructions/AGENTS\.md\s+/home/agent/\.claude/CLAUDE\.md#', $dockerfiles);
+        $this->assertMatchesRegularExpression('#/journal/instructions/AGENTS\.md\s+/home/agent/\.codex/AGENTS\.md#', $dockerfiles);
     }
 
     public function test_a_start_without_published_instructions_mounts_none(): void
@@ -104,7 +111,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
 
         $targets = array_map(static fn (Mount $mount): string => $mount->target, $docker->startedContainers[0]->mounts);
 
-        $this->assertNotContains('/home/agent/.claude/CLAUDE.md', $targets);
+        $this->assertNotContains(Mount::INSTRUCTIONS_FOLDER, $targets);
     }
 
     public function test_a_turn_in_another_folder_replaces_the_agent_container(): void
@@ -282,5 +289,13 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $access = $mount->isReadOnly ? 'ro' : 'rw';
 
         return "{$mount->source}:{$mount->target}:{$access}";
+    }
+
+    /**
+     * The Dockerfile an image was built from.
+     */
+    private static function dockerfileOf(DockerImage $image): string
+    {
+        return (string) file_get_contents($image->dockerfile());
     }
 }

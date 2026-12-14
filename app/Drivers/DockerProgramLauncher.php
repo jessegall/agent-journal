@@ -63,11 +63,6 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     private const int STOP_GRACE_SECONDS = 5;
 
     /**
-     * The file of a published instructions folder that holds the whole text.
-     */
-    private const string PUBLISHED_FILE = 'AGENTS.md';
-
-    /**
      * The same, with the program in a pseudo-terminal of its own session, so it runs as it does for a user.
      */
     private const array TERMINAL_COMMAND = [
@@ -399,21 +394,18 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     }
 
     /**
-     * The journal's published instructions, mounted read-only at the file of the program's home folder it reads them from;
-     * none when the start brings none.
+     * The journal's published instructions folder, mounted read-only where every image links its program's home
+     * instructions file, so a new version is seen in place; none when the start brings none.
      *
      * @param  ProgramStartOptions  $start
      * @return list<Mount>
      */
     private function instructionMountsOf(ProgramStartOptions $start): array
     {
-        $provider = $this->providers->of($start->program);
         $mounts = [];
 
         foreach ($start->instructionsFolder as $folder) {
-            $source = "{$folder}/".self::PUBLISHED_FILE;
-
-            $mounts[] = Mount::readOnly($source, $provider->instructionFilePathInContainer());
+            $mounts[] = Mount::readOnly($folder, Mount::INSTRUCTIONS_FOLDER);
         }
 
         return $mounts;

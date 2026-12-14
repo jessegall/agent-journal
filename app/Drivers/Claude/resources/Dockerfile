@@ -8,6 +8,9 @@ COPY managed-settings.json managed-mcp.json /etc/claude-code/
 COPY context-usage.jq /etc/journal/
 # Its own folder, where it keeps its native sessions and the account's login is mounted, belongs to the agent.
 RUN install -d -o agent -g agent /home/agent/.claude
+# The journal's published instructions, when a start brings them, are mounted at /journal/instructions; Claude reads
+# them as its personal instructions, and finds no file there when a start brings none.
+RUN ln -s /journal/instructions/AGENTS.md /home/agent/.claude/CLAUDE.md
 COPY --chown=agent:agent claude.json /home/agent/.claude.json
 # The provider marks its working folder trusted through this script before the program starts.
 COPY trust-folder.sh /usr/local/bin/journal-trust-folder

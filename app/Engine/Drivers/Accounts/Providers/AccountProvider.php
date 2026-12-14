@@ -192,12 +192,6 @@ abstract readonly class AccountProvider implements Castable
     abstract public function loginFilePathInContainer(): string;
 
     /**
-     * Where the program reads the journal's instructions inside its container: a file of its own home folder, never one
-     * the project's folder holds.
-     */
-    abstract public function instructionFilePathInContainer(): string;
-
-    /**
      * The names of the provider's models, the default first.
      *
      * @return list<string>
