@@ -1,0 +1,66 @@
+{
+    "key": "install-permission",
+    "title": "Your password is needed",
+    "sections": [
+        {
+            "type": "header",
+            "title": "Your password is needed",
+            "line": "Installing Docker"
+        },
+        {
+            "type": "text",
+            "lines": [
+                "{state.permission_step}",
+                "You type it when it is asked for. The installer never keeps it."
+            ]
+        },
+        {
+            "type": "list",
+            "key": "permission",
+            "items": [
+                {
+                    "key": "back",
+                    "label": "Back",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "key": "continue",
+                    "label": "Continue",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                }
+            ],
+            "pageSize": 0,
+            "isChoosable": true
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "↑ ↓",
+                    "label": "move"
+                },
+                {
+                    "key": "Enter",
+                    "label": "choose"
+                },
+                {
+                    "key": "Esc",
+                    "label": "back"
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null
+}

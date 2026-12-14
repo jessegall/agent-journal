@@ -90,6 +90,8 @@ load_libraries() {
     done
     # shellcheck disable=SC1091
     . "$1/installer/lib/install-menu.sh"
+    # shellcheck disable=SC1091
+    . "$1/installer/lib/install-docker.sh"
 }
 
 # The menu shows when a person sits at a terminal and names neither folder nor port; a headless install names them.

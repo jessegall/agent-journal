@@ -7,10 +7,15 @@ namespace App\Http\TerminalMenus\Console;
 use App\Engine\Reflection\Reflector;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Exceptions\MenuNotPregenerated;
+use App\Http\TerminalMenus\Offline\InstallDockerMenu;
+use App\Http\TerminalMenus\Offline\InstallGuideMenu;
 use App\Http\TerminalMenus\Offline\InstallLocationMenu;
 use App\Http\TerminalMenus\Offline\InstallMenu;
+use App\Http\TerminalMenus\Offline\InstallPermissionMenu;
 use App\Http\TerminalMenus\Offline\InstallProgressMenu;
 use App\Http\TerminalMenus\Offline\InstallRequirementsMenu;
+use App\Http\TerminalMenus\Offline\StartDockerMenu;
+use App\Http\TerminalMenus\Offline\WaitForDockerMenu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
@@ -33,6 +38,11 @@ final class TerminalMenuWriter extends Command
         InstallRequirementsMenu::class,
         InstallLocationMenu::class,
         InstallProgressMenu::class,
+        InstallDockerMenu::class,
+        InstallPermissionMenu::class,
+        InstallGuideMenu::class,
+        StartDockerMenu::class,
+        WaitForDockerMenu::class,
     ];
 
     /**

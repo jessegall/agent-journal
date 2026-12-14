@@ -6,6 +6,7 @@
 install_menu_run() {
     local release=$1 folder=$2 address=$3 saved answer status=0
     screen_run "$release/installer/menus/install.json" < /dev/tty > /dev/null 2> /dev/tty || quit_install
+    offer_docker "$release" || quit_install
     inspect_machine "$release" "${address##*:}" || quit_install
     saved=$(install_place_file)
     write_install_place "$release" "$saved" "$folder" "$address" null

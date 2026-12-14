@@ -57,6 +57,18 @@ def column:
     elif $width >= 60 then [46 + (($width - 60) * 6 / 19 | floor), 52] | min
     else [$width - 8, 10] | max end;
 
+# A line of text as the rows of the column it fills: broken between words, and a word longer than the column, such
+# as a web address, broken where the column ends.
+def wrapped:
+    if length <= column then [.]
+    else reduce (split(" ")[] | select(length > 0)) as $word ([""];
+            if (.[-1] | length) == 0 then .[-1] = $word
+            elif (.[-1] | length) + 1 + ($word | length) <= column then .[-1] += " " + $word
+            else . + [$word] end)
+        | map(if length > column then [range(0; length; column) as $at | .[$at:$at + column]] else [.] end)
+        | add
+    end;
+
 # A piece of a row: its text, its role and whether it is bold.
 def piece($text; $role): {text: ($text | clean), role: $role, bold: false};
 def strong($text; $role): {text: ($text | clean), role: $role, bold: true};
@@ -189,7 +201,7 @@ def section_rows($section; $focus; $state):
     elif $section.type == "list" then list_rows($section; $focus; $state.room)
     elif $section.type == "button" then button_rows($section; $focus)
     elif $section.type == "notice" then notice_rows($section)
-    elif $section.type == "text" then [$section.lines[] | row([piece(.; "text")]; []; false)]
+    elif $section.type == "text" then [$section.lines[] | wrapped[] | row([piece(.; "text")]; []; false)]
     elif $section.type == "field" and ($section.field.type == "choice" or $section.field.type == "choices") then choice_rows($section; $state)
     elif $section.type == "field" then field_rows($section; $state)
     elif $section.type == "tabs" then tab_rows($section; $state)

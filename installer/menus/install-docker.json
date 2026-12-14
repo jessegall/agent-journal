@@ -1,0 +1,66 @@
+{
+    "key": "install-docker",
+    "title": "Install Docker?",
+    "sections": [
+        {
+            "type": "header",
+            "title": "Install Docker?",
+            "line": "Installing Agent Journal"
+        },
+        {
+            "type": "text",
+            "lines": [
+                "Agent Journal needs Docker to run.",
+                "We ask you before every step."
+            ]
+        },
+        {
+            "type": "list",
+            "key": "docker",
+            "items": [
+                {
+                    "key": "install",
+                    "label": "Yes, install it for me",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "key": "guide",
+                    "label": "No, I will install it myself",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                }
+            ],
+            "pageSize": 0,
+            "isChoosable": true
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "↑ ↓",
+                    "label": "move"
+                },
+                {
+                    "key": "Enter",
+                    "label": "choose"
+                },
+                {
+                    "key": "Esc",
+                    "label": "back"
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null
+}

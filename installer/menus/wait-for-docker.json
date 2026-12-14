@@ -1,0 +1,34 @@
+{
+    "key": "wait-for-docker",
+    "title": "Waiting for Docker",
+    "sections": [
+        {
+            "type": "header",
+            "title": "{state.wait_title}",
+            "line": "Installing Agent Journal"
+        },
+        {
+            "type": "text",
+            "lines": [
+                "{state.wait_text}"
+            ]
+        },
+        {
+            "type": "progress",
+            "key": "docker",
+            "label": "{state.wait_doing}",
+            "done": 0,
+            "total": null
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "Esc",
+                    "label": "quit"
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null
+}
