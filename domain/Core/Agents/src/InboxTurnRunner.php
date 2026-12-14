@@ -11,6 +11,7 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\SessionRunner;
 use App\Engine\Sessions\SessionSettings;
+use Closure;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Uploads\UploadMountResolver;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -58,25 +59,29 @@ final readonly class InboxTurnRunner
     }
 
     /**
-     * Runs the turn on the prompt. A turn that ends without a reply, such as one that failed, writes nothing.
+     * Runs the turn on the prompt, which holds these messages, oldest first: the agent has read exactly those once its
+     * program takes the prompt, and its reply is to the newest of them. A turn that ends without a reply, such as one that
+     * failed, writes nothing.
      *
      * @param  string  $actorId
      * @param  string  $inboxId
      * @param  SessionSettings  $settings
      * @param  string  $prompt
-     * @param  Option<string>  $repliedMessageId  the message the reply is to; none for a message on its own
+     * @param  list<string>  $messageIds  none for a turn about something else, whose reply is a message on its own
      */
     public function run(
         string $actorId,
         string $inboxId,
         SessionSettings $settings,
         string $prompt,
-        Option $repliedMessageId,
+        array $messageIds,
     ): void {
         $actor = $this->actors->actorOf($actorId);
+        $newestId = Option::fromValue(array_last($messageIds));
+        $reply = $this->sessions->request($actor, $settings, $prompt, $this->readingOf($inboxId, $messageIds));
 
-        foreach ($this->sessions->request($actor, $settings, $prompt) as $text) {
-            $this->reply($inboxId, $text, $repliedMessageId);
+        foreach ($reply as $text) {
+            $this->reply($inboxId, $text, $newestId);
         }
     }
 
@@ -98,6 +103,20 @@ final readonly class InboxTurnRunner
         $this->sessions->assertStartable($actor, $settings);
 
         return $settings;
+    }
+
+    /**
+     * The work that records the agent as the reader of the messages, done once its program took them.
+     *
+     * @param  string  $inboxId
+     * @param  list<string>  $messageIds
+     * @return Closure(): void
+     */
+    private function readingOf(string $inboxId, array $messageIds): Closure
+    {
+        return function () use ($inboxId, $messageIds): void {
+            $this->inboxes->readMessages($inboxId, $messageIds);
+        };
     }
 
     /**

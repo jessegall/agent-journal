@@ -12,7 +12,6 @@ use Domain\Core\Agents\InboxTurnRunner;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
 use Illuminate\Queue\Attributes\Tries;
-use PhpOption\None;
 
 /**
  * Starts a new turn for an agent whose awaited command ended, in the inbox it worked in when it began to wait.
@@ -42,10 +41,8 @@ final readonly class ReplyToFinishedWait implements BusMessage, ShouldQueue
      */
     private function reply(InboxTurnRunner $runner): void
     {
-        $repliedMessageId = None::create();
-
         foreach ($runner->settingsOf($this->actorId, $this->inboxId) as $settings) {
-            $runner->run($this->actorId, $this->inboxId, $settings, $this->notice, $repliedMessageId);
+            $runner->run($this->actorId, $this->inboxId, $settings, $this->notice, []);
         }
     }
 }

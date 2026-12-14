@@ -26,6 +26,7 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
+use App\Engine\Testing\WorkingLauncher;
 use Closure;
 use Override;
 use PhpOption\None;
@@ -36,6 +37,8 @@ use RuntimeException;
 final class SessionRunnerTest extends EngineTestCase
 {
     private const string REFUSED_STOP_TEXT = 'It has stopped.';
+
+    private bool $isTaken = false;
 
     public function test_a_turn_whose_program_fails_to_start_ends_its_run(): void
     {
@@ -50,7 +53,7 @@ final class SessionRunnerTest extends EngineTestCase
         $this->recordEvents();
 
         try {
-            $this->app->make(SessionRunner::class)->request($actor, $settings, 'Hello');
+            $this->app->make(SessionRunner::class)->request($actor, $settings, 'Hello', $this->whenTaken(...));
         } catch (RuntimeException $thrown) {
             $caught = $thrown;
         }
@@ -71,10 +74,11 @@ final class SessionRunnerTest extends EngineTestCase
 
         $settings = new SessionSettings(StreamJsonDriver::class, $this->accountId(), Model::Haiku, Effort::Low, WorkingFolderReader::SCRATCH_FOLDER, 'inbox:chat');
 
-        $reply = $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple');
+        $reply = $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple', $this->whenTaken(...));
 
         $texts = explode("\n\n", $reply->get());
 
+        $this->assertTrue($this->isTaken);
         $this->assertSame([self::REFUSED_STOP_TEXT, 'apple'], $texts);
     }
 
@@ -87,10 +91,19 @@ final class SessionRunnerTest extends EngineTestCase
 
         $settings = new SessionSettings(StreamJsonDriver::class, $this->accountId(), Model::Haiku, Effort::Low, WorkingFolderReader::SCRATCH_FOLDER, 'inbox:chat');
 
-        $reply = $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple');
+        $reply = $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple', $this->whenTaken(...));
 
+        $this->assertFalse($this->isTaken);
         $this->assertTrue($reply->isEmpty());
         $this->assertDatabaseCount('agent_sessions', 0);
+    }
+
+    /**
+     * Keeps that the program took the prompt.
+     */
+    private function whenTaken(): void
+    {
+        $this->isTaken = true;
     }
 
     /**
@@ -110,35 +123,7 @@ final class SessionRunnerTest extends EngineTestCase
      */
     private function launcherAfter(RecordedProgram $recording, Closure $work): ProgramLauncher
     {
-        return new readonly class($recording, $work) implements ProgramLauncher
-        {
-            public function __construct(private RecordedProgram $recording, private Closure $work) {}
-
-            #[Override]
-            public function start(ProgramStartOptions $start): ProgramConnection
-            {
-                ($this->work)();
-
-                return $this->recording->start($start);
-            }
-
-            #[Override]
-            public function startTerminal(ProgramStartOptions $start): TerminalConnection
-            {
-                return $this->recording->startTerminal($start);
-            }
-
-            #[Override]
-            public function agentContainerStartedAt(string $actorId): Option
-            {
-                return None::create();
-            }
-
-            #[Override]
-            public function stopAgentContainer(string $actorId): void {}
-
-            public function assertStartable(ProgramStartOptions $start): void {}
-        };
+        return new WorkingLauncher($recording, $work);
     }
 
     /**

@@ -196,13 +196,24 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
      */
     public function read(Actor $actor): void
     {
-        $this->assertMember($actor);
-
-        foreach ($this->getUnreadMessages($actor) as $message) {
-            $message->read($actor);
-        }
+        $this->readMessages($actor, $this->getUnreadMessages($actor));
 
         $this->firstMembershipsOf($actor)->get()->show();
+    }
+
+    /**
+     * Records the actor as a reader of the messages.
+     *
+     * @param  Actor  $actor
+     * @param  Collection<int, Message>  $messages
+     */
+    public function readMessages(Actor $actor, Collection $messages): void
+    {
+        $this->assertMember($actor);
+
+        foreach ($messages as $message) {
+            $message->read($actor);
+        }
     }
 
     // ----------[ Predicates ]----------
@@ -375,6 +386,18 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     public function unreadMessages(Actor $actor): HasMany
     {
         return $this->messages()->unreadBy($actor)->oldestFirst();
+    }
+
+    /**
+     * The messages that wait for the actor: written by another actor since it joined, and not read by it, oldest first.
+     *
+     * @param  Actor  $actor
+     * @param  Carbon  $joinedAt
+     * @return HasMany<Message, $this>
+     */
+    public function waitingMessages(Actor $actor, Carbon $joinedAt): HasMany
+    {
+        return $this->unreadMessages($actor)->writtenFrom($joinedAt);
     }
 
     /**

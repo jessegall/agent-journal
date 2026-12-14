@@ -23,6 +23,7 @@ use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\ReadInbox\ReadInboxCommand;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
+use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
@@ -88,6 +89,7 @@ final readonly class InboxesDomain implements Domain, ScreenProvider, ScriptComm
             CreateMessageCommand::class,
             ReadInboxCommand::class,
             ReadMessageCommand::class,
+            ReadMessagesCommand::class,
             AddMessageReactionCommand::class,
             RemoveMessageReactionCommand::class,
             ToggleMessageReactionCommand::class,

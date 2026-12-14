@@ -18,6 +18,7 @@ use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
+use Closure;
 use Illuminate\Support\Str;
 use PhpOption\None;
 use PhpOption\Option;
@@ -54,17 +55,19 @@ final readonly class SessionRunner
 
     /**
      * Sends the agent the prompt and returns its reply, if it gave one, resuming its session on the driver when it has one.
+     * The given work is done once the program runs and takes the prompt, so never for a turn that did not start.
      *
      * @param  Actor  $agent
      * @param  SessionSettings  $settings
      * @param  string  $prompt
+     * @param  Closure(): void  $whenTaken
      * @return Option<string>
      */
-    public function request(Actor $agent, SessionSettings $settings, string $prompt): Option
+    public function request(Actor $agent, SessionSettings $settings, string $prompt, Closure $whenTaken): Option
     {
         $start = $this->publications->publishedStartOf($agent, $this->driverStartFor($agent, $settings));
         $collector = new TurnCollector();
-        $sessionId = $this->runTurn($agent, $start, $settings, $prompt, $collector);
+        $sessionId = $this->runTurn($agent, $start, $settings, $prompt, $whenTaken, $collector);
 
         foreach ($sessionId as $usedId) {
             $this->recordSession($agent, $settings, $usedId);
@@ -119,6 +122,7 @@ final readonly class SessionRunner
      * @param  DriverStartOptions  $start
      * @param  SessionSettings  $settings
      * @param  string  $prompt
+     * @param  Closure(): void  $whenTaken
      * @param  TurnCollector  $collector
      * @return Option<string>
      */
@@ -127,20 +131,23 @@ final readonly class SessionRunner
         DriverStartOptions $start,
         SessionSettings $settings,
         string $prompt,
+        Closure $whenTaken,
         TurnCollector $collector,
     ): Option {
         $token = Str::random(self::TOKEN_LENGTH);
         $driverRun = $this->openDriverRun($agent, $settings, $token);
         $tokenedStart = $start->withEnvironment([DriverStartOptions::TOKEN_VARIABLE => $token]);
 
-        try {
-            $sessionId = $this->runProgram($tokenedStart, $settings->driver, $driverRun->id, $prompt, $collector);
+        $runId = $driverRun->id;
 
-            $collector->refusedStopTexts = $this->textsOfRefusedStops($driverRun->id);
+        try {
+            $sessionId = $this->runProgram($tokenedStart, $settings->driver, $runId, $prompt, $whenTaken, $collector);
+
+            $collector->refusedStopTexts = $this->textsOfRefusedStops($runId);
 
             return $sessionId;
         } finally {
-            $this->commands->dispatch(new EndDriverRunCommand($driverRun->id));
+            $this->commands->dispatch(new EndDriverRunCommand($runId));
         }
     }
 
@@ -165,6 +172,7 @@ final readonly class SessionRunner
      * @param  class-string<Driver>  $driver
      * @param  string  $runId
      * @param  string  $prompt
+     * @param  Closure(): void  $whenTaken
      * @param  TurnCollector  $collector
      * @return Option<string>
      */
@@ -173,6 +181,7 @@ final readonly class SessionRunner
         string $driver,
         string $runId,
         string $prompt,
+        Closure $whenTaken,
         TurnCollector $collector,
     ): Option {
         $run = $this->drivers->driverFor($driver)->start($start, $collector);
@@ -182,6 +191,8 @@ final readonly class SessionRunner
 
             return None::create();
         }
+
+        $whenTaken();
 
         $run->send($prompt);
 

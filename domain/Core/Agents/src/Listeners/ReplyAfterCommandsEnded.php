@@ -57,7 +57,7 @@ final readonly class ReplyAfterCommandsEnded
             return;
         }
 
-        $waitingIds = $this->inboxes->unreadMessageIdsOf($inbox->id, $actor);
+        $waitingIds = $this->inboxes->waitingMessageIdsOf($inbox->id, $actor);
 
         foreach (array_slice($waitingIds, -1) as $newestId) {
             $this->jobs->dispatch(new ReplyToMessage($actor->getKey(), $inbox->id, $newestId));

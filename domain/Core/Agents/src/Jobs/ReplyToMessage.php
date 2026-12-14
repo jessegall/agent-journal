@@ -15,7 +15,6 @@ use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
 use Illuminate\Queue\Attributes\Tries;
-use PhpOption\Some;
 
 /**
  * An agent's turn on the messages that wait for it in an inbox, with its reply to the newest of them.
@@ -47,8 +46,8 @@ final readonly class ReplyToMessage implements ShouldQueue
     }
 
     /**
-     * Runs the turn on the waiting messages, which the agent has then all read, so nothing holds its tools for them. A
-     * turn its folder refuses leaves them unread for the next.
+     * Runs one turn on all messages that wait, which the agent has read once its program takes them. The message of this job
+     * only tells whether a turn covered it already. A turn its folder refuses leaves them unread for the next.
      */
     private function reply(
         InboxesApi $inboxes,
@@ -57,24 +56,21 @@ final readonly class ReplyToMessage implements ShouldQueue
         InboxTurnRunner $runner,
     ): void {
         $actor = $actors->actorOf($this->actorId);
-        $waitingIds = $inboxes->unreadMessageIdsOf($this->inboxId, $actor);
+        $waitingIds = $inboxes->waitingMessageIdsOf($this->inboxId, $actor);
 
         if (! in_array($this->messageId, $waitingIds, true)) {
             return;
         }
 
         foreach ($runner->settingsOf($this->actorId, $this->inboxId) as $settings) {
-            $inboxes->read($this->inboxId);
-
             $prompt = $this->promptOf($waitingIds, $inboxes, $writer);
-            $newestId = $waitingIds[array_key_last($waitingIds)];
 
-            $runner->run($this->actorId, $this->inboxId, $settings, $prompt, new Some($newestId));
+            $runner->run($this->actorId, $this->inboxId, $settings, $prompt, $waitingIds);
         }
     }
 
     /**
-     * What the agent is asked: the message and the waiting ones after it, oldest first.
+     * What the agent is asked: every message that waits for it, oldest first.
      *
      * @param  list<string>  $waitingIds
      * @param  InboxesApi  $inboxes
@@ -83,18 +79,9 @@ final readonly class ReplyToMessage implements ShouldQueue
      */
     private function promptOf(array $waitingIds, InboxesApi $inboxes, MessageTextWriter $writer): string
     {
-        $ids = array_filter($waitingIds, $this->belongsToTurn(...));
-        $messages = array_map(fn (string $id): Message => $inboxes->messageOf($this->inboxId, $id), $ids);
+        $messages = array_map(fn (string $id): Message => $inboxes->messageOf($this->inboxId, $id), $waitingIds);
         $texts = array_map($writer->textOf(...), $messages);
 
         return implode("\n\n", $texts);
-    }
-
-    /**
-     * Whether the turn is about the waiting message: its own, or one written after it.
-     */
-    private function belongsToTurn(string $messageId): bool
-    {
-        return $messageId >= $this->messageId;
     }
 }

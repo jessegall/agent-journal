@@ -17,6 +17,7 @@ use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\ReadInbox\ReadInboxCommand;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
+use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\ToggleMessageReaction\ToggleMessageReactionCommand;
@@ -203,6 +204,22 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
+     * The ids of the messages that wait for the member: written by another actor since it joined the inbox, and not read
+     * by it, oldest first.
+     *
+     * @param  string  $inboxId
+     * @param  Actor  $actor
+     * @return list<string>
+     */
+    public function waitingMessageIdsOf(string $inboxId, Actor $actor): array
+    {
+        $inbox = $this->findOrFail($inboxId);
+        $joinedAt = $inbox->firstMembershipsOf($actor)->get()->created_at;
+
+        return $inbox->waitingMessageIds($actor, $joinedAt);
+    }
+
+    /**
      * The ids of the inbox's messages another actor wrote that the actor has not read, oldest first.
      *
      * @param  string  $inboxId
@@ -358,6 +375,18 @@ final readonly class InboxesApi implements DomainApi
         $repliesToMessageId = new Some($repliedMessageId);
 
         return $this->commands->dispatch(new CreateMessageCommand($inboxId, $data, $repliesToMessageId));
+    }
+
+    /**
+     * Records the acting actor as a reader of these messages of the inbox, and of no other.
+     *
+     * @param  string  $inboxId
+     * @param  list<string>  $messageIds
+     * @return InboxResource
+     */
+    public function readMessages(string $inboxId, array $messageIds): InboxResource
+    {
+        return $this->commands->dispatch(new ReadMessagesCommand($inboxId, $messageIds));
     }
 
     /**

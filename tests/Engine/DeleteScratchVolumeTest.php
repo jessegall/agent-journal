@@ -75,6 +75,7 @@ final class DeleteScratchVolumeTest extends EngineTestCase
         $docker = $this->dockerWith(self::CONTENTS);
 
         $this->scratchVolumeOf($this->actor()->getKey());
+
         $this->deleteFolder();
 
         $docker->output = self::CHANGED_CONTENTS;
@@ -90,6 +91,7 @@ final class DeleteScratchVolumeTest extends EngineTestCase
         $folder = sys_get_temp_dir().'/scratch-'.Str::random(8);
 
         File::ensureDirectoryExists("{$folder}/reports/old");
+
         File::put("{$folder}/reports/old/a.txt", 'four');
         File::put("{$folder}/".self::NOTES, 'sixsix');
 
@@ -139,6 +141,7 @@ final class DeleteScratchVolumeTest extends EngineTestCase
     private function dockerWith(string $snapshot): SeenDocker
     {
         $docker = new SeenDocker();
+
         $docker->output = $snapshot;
 
         $this->app->instance(DockerService::class, $docker);

@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Listeners;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
+use App\Engine\Testing\WorkingLauncher;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -82,41 +84,76 @@ final class ReplyToNewMessageTest extends EngineTestCase
         $this->assertSame([], $launcher->starts);
     }
 
-    public function test_one_turn_replies_to_every_message_that_waits(): void
+    public function test_one_turn_replies_to_every_message_that_waits_whichever_job_runs_first(): void
     {
-        Queue::fake();
-
         $launcher = $this->programForTwoMessages();
 
         $this->app->instance(ProgramLauncher::class, $launcher);
+
+        [$agent, $inboxId, $messageIds] = $this->agentWithTwoMessages();
+
+        foreach (array_reverse($messageIds) as $messageId) {
+            $this->app->call([new ReplyToMessage($agent->getKey(), $inboxId, $messageId), 'handle']);
+        }
+
+        $this->assertCount(1, $launcher->starts);
+        $this->assertSame([], $this->domain(InboxesApi::class)->unreadMessageIdsOf($inboxId, $agent));
+        $this->assertDatabaseHas('messages', ['actor_id' => $agent->getKey(), 'replies_to_message_id' => $messageIds[1]]);
+    }
+
+    public function test_a_message_that_comes_in_while_the_program_starts_keeps_waiting(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+
+        [$agent, $inboxId, $messageIds] = $this->agentWithTwoMessages();
+
+        $user = $this->current()->actor();
+        $write = fn () => $inboxes->createMessage($inboxId, CreateMessageData::from(['body' => 'Wait']));
+        $later = fn () => $this->asActor($user, $write);
+
+        $this->app->instance(ProgramLauncher::class, new WorkingLauncher($this->programForTwoMessages(), $later));
+
+        $this->app->call([new ReplyToMessage($agent->getKey(), $inboxId, $messageIds[0]), 'handle']);
+
+        $waitingIds = $inboxes->unreadMessageIdsOf($inboxId, $agent);
+
+        $this->assertCount(1, $waitingIds);
+        $this->assertNotContains($waitingIds[0], $messageIds);
+    }
+
+    /**
+     * An agent in an inbox with two messages of a user that wait for it, the jobs that answer them held back.
+     *
+     * @return array{Actor, string, list<string>}
+     */
+    private function agentWithTwoMessages(): array
+    {
+        Queue::fake();
 
         $user = $this->actor();
         $actors = $this->domain(ActorsApi::class);
         $agent = $actors->findOrFail($actors->create()->id);
 
-        $data = CreateAgentData::from([
+        $this->domain(AgentsApi::class)->create($agent, $this->accountId(), CreateAgentData::from([
             'name' => 'Ada',
             'driver' => StreamJsonDriver::class,
             'model' => 'haiku',
             'effort' => 'low',
-        ]);
-
-        $this->domain(AgentsApi::class)->create($agent, $this->accountId(), $data);
+        ]));
 
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agent]);
         $first = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
         $second = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => self::QUESTION]));
 
-        foreach ([
-            $first,
-            $second,
-        ] as $message) {
-            $this->app->call([new ReplyToMessage($agent->getKey(), $inbox->id, $message->id), 'handle']);
-        }
-
-        $this->assertCount(1, $launcher->starts);
-        $this->assertDatabaseHas('messages', ['actor_id' => $agent->getKey(), 'replies_to_message_id' => $second->id]);
+        return [
+            $agent,
+            $inbox->id,
+            [
+                $first->id,
+                $second->id,
+            ],
+        ];
     }
 
     public function test_an_agent_replying_a_reply_gets_the_replied_message_as_a_quote(): void
@@ -139,6 +176,8 @@ final class ReplyToNewMessageTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user]);
         $replied = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Which fruit?']));
+
+        $this->travel(1)->seconds();
 
         $inboxes->addMember($inbox->id, $agentActor);
 

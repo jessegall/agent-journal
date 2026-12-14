@@ -69,6 +69,7 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> unreadBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> unreadByOthersThan(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenByOthersThan(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> writtenFrom(\Carbon\CarbonInterface $from)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenSince(\PhpOption\Option<\Carbon\CarbonInterface> $since)
  *
  * @mixin \Eloquent
@@ -373,6 +374,19 @@ final class Message extends ChildModel
         foreach ($since as $time) {
             $query->where($this->qualifyColumn('created_at'), '>', $time);
         }
+    }
+
+    /**
+     * Keeps the messages written at the time or later; the time of a row is kept to the second, so a message written in
+     * the second its reader joined counts.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $from
+     */
+    #[Scope]
+    protected function writtenFrom(Builder $query, CarbonInterface $from): void
+    {
+        $query->where($this->qualifyColumn('created_at'), '>=', $from);
     }
 
     /**
