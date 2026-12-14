@@ -44,11 +44,6 @@ final class UpdateScriptRequest extends RecordRequest
                 'string',
                 'max:20000',
             ],
-            'workingCopy' => [
-                'sometimes',
-                'string',
-                'max:20000',
-            ],
         ];
     }
 
@@ -70,14 +65,6 @@ final class UpdateScriptRequest extends RecordRequest
     public function baseSource(): Option
     {
         return $this->optionalString('baseSource');
-    }
-
-    /**
-     * Whether the request only keeps the text as it is typed.
-     */
-    public function isOnlyWorkingCopy(): bool
-    {
-        return array_keys($this->update()->toArray()) === ['workingCopy'];
     }
 
     /**

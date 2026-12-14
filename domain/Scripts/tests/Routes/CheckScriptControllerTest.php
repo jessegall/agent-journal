@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Tests\Routes;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\Http\Controllers\CheckScriptController;
+use Domain\Scripts\ScriptsApi;
+
+#[Tests(CheckScriptController::class)]
+final class CheckScriptControllerTest extends EngineTestCase
+{
+    public function test_a_typed_text_with_a_mistake_comes_back_with_its_line_and_nothing_is_saved(): void
+    {
+        $this->actor();
+
+        $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
+            'name' => 'Check',
+            'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
+        ]));
+
+        $this->from("/scripts/{$script->id}")
+            ->post("/scripts/{$script->id}/check", ['text' => "ON Journal.Agents.Hooks.PromptSubmitted\n  NOTHING\nEND\n"])
+            ->assertInertiaFlash('scriptCompilation.problems.0.line', 2);
+
+        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => $script->source]);
+    }
+}

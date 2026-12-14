@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Scripts\Data\CreateScriptTestRunData;
+use Domain\Scripts\Dtos\TestedSource;
 use Domain\Scripts\Language\ScriptTester;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptTestRun;
@@ -22,8 +23,9 @@ final readonly class CreateScriptTestRunHandler extends CommandHandler
      */
     public function handle(Script $script, Actor $actor, CreateScriptTestRunData $data): ScriptTestRun
     {
-        $results = $this->tester->resultsOf($script->compiledWorkingCopy(), $data->cases);
+        $source = new TestedSource($data->text, $script->source);
+        $results = $this->tester->resultsOf($source->compiled(), $data->cases);
 
-        return $script->createTestRun($actor, $results);
+        return $script->createTestRun($actor, $source, $results);
     }
 }

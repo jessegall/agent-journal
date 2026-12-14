@@ -79,19 +79,6 @@ final class ScriptCompilationPageTest extends EngineTestCase
             ->missing('test'));
     }
 
-    public function test_a_working_copy_with_a_mistake_shows_it_and_the_flow_of_what_reads(): void
-    {
-        $script = $this->script();
-
-        $this->post("/scripts/{$script->id}", ['workingCopy' => "ON Journal.Agents.Hooks.PromptSubmitted\n  NOTHING\nEND\n"]);
-
-        $this->get("/scripts/{$script->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('compilation.problems', 1)
-            ->where('compilation.problems.0.line', 2)
-            ->has('compilation.flows', 1)
-            ->etc());
-    }
-
     public function test_an_unknown_script_is_not_found(): void
     {
         $this->actor();

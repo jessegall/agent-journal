@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Tests\Routes;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\Http\Controllers\FormatScriptController;
+use Domain\Scripts\Language\ScriptFormatter;
+use Domain\Scripts\ScriptsApi;
+
+#[Tests(FormatScriptController::class)]
+final class FormatScriptControllerTest extends EngineTestCase
+{
+    public function test_the_typed_text_comes_back_in_its_order_and_nothing_is_saved(): void
+    {
+        $this->actor();
+
+        $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
+            'name' => 'Format',
+            'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
+        ]));
+
+        $typed = "ON StopRequested\n  STOP\nEND\nUSE Journal.Agents.Hooks\n";
+
+        $this->from("/scripts/{$script->id}")
+            ->post("/scripts/{$script->id}/format", ['text' => $typed])
+            ->assertInertiaFlash('scriptText', ScriptFormatter::format($typed));
+
+        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => $script->source]);
+    }
+}

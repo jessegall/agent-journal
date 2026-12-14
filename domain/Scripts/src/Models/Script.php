@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
@@ -27,9 +26,7 @@ use Domain\Scripts\Events\ScriptCreated;
 use Domain\Scripts\Events\ScriptDeleted;
 use Domain\Scripts\Events\ScriptUpdated;
 use Domain\Scripts\Exceptions\ScriptRefused;
-use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ScriptFormatter;
-use Domain\Scripts\Language\ScriptValidator;
 use Domain\Scripts\Models\Concerns\Api\ScriptRelationApi;
 use Domain\Scripts\Nodes\StoreNode;
 use Domain\Scripts\Resources\ScriptResource;
@@ -41,7 +38,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * A saved script: its name and its source, which reads as the script language. The root of the Scripts domain.
@@ -52,7 +48,6 @@ use PhpOption\Some;
  * @property string $source
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property Option<string> $working_copy
  * @property list<string> $missing
  * @property-read Collection<int, ScriptRevision> $newestRevisions
  * @property-read int|null $newest_revisions_count
@@ -97,7 +92,6 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     protected function casts(): array
     {
         return [
-            'working_copy' => OptionCast::class,
             'missing' => 'array',
         ];
     }
@@ -146,7 +140,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
             throw ScriptRefused::changedSince();
         }
 
-        $this->fillFromData($data, $this->keepInWorkingCopy(...));
+        $this->fillFromData($data, $this->formatted(...));
 
         $isSourceChanged = $this->isDirty('source');
 
@@ -177,16 +171,12 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     /**
-     * Takes a newly saved source as the working copy too.
+     * A value of the change as the script keeps it: its text in the order of a script.
      */
-    private function keepInWorkingCopy(mixed $value, string $property): mixed
+    private function formatted(mixed $value, string $property): mixed
     {
         if ($property === 'source') {
-            $formatted = ScriptFormatter::format($value);
-
-            $this->working_copy = new Some($formatted);
-
-            return $formatted;
+            return ScriptFormatter::format($value);
         }
 
         return $value;
@@ -217,24 +207,6 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     // ----------[ Getters ]----------
-
-    /**
-     * The text being edited: the working copy kept as it is typed, or the source before anything was typed.
-     */
-    public function workingCopy(): string
-    {
-        return $this->working_copy->getOrElse($this->source);
-    }
-
-    /**
-     * The working copy compiled; refused while it does not compile.
-     */
-    public function compiledWorkingCopy(): CompiledScriptData
-    {
-        $this->assertWorkingCopyReadable();
-
-        return CompiledScriptData::ofSource($this->workingCopy());
-    }
 
     /**
      * {@inheritDoc}
@@ -361,18 +333,6 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
             foreach ($clashes as $store) {
                 throw ScriptRefused::sharedStoreType($store, $saved->name);
             }
-        }
-    }
-
-    /**
-     * Refuses a working copy that does not compile.
-     */
-    private function assertWorkingCopyReadable(): void
-    {
-        $problems = ScriptValidator::problemsOf(ScriptParser::parse($this->workingCopy()));
-
-        if ($problems !== []) {
-            throw ScriptRefused::syntax($problems);
         }
     }
 

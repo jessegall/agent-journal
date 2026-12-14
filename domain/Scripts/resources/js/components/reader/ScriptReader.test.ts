@@ -69,7 +69,7 @@ async function editor(problems: { line: number; message: string }[] = [], opened
         props: {
             reader: { title: "Review", fields: [], sections: [], contextMenu: null, menu: null },
             vocabulary: { keywords: ["ON", "SEND", "END"], hooks: ["PromptSubmitted"] },
-            script: { id: "s1", actorId: "a1", name: "Review", source, workingCopy: null },
+            script: { id: "s1", actorId: "a1", name: "Review", source },
             compilation: { problems, flows: problems.length === 0 ? [flow] : [] },
             panel: {
                 key: "script",
@@ -106,7 +106,7 @@ it("edits the working copy, shows the check, and saves the text that is seen", a
     expect(view.get("[data-script-status]").text()).toBe("Saved");
     expect(view.find("[data-script-no-problems]").exists()).toBe(true);
 
-    await view.setProps({ script: { id: "s1", actorId: "a1", name: "Review", source, workingCopy: `${source}\n` } });
+    await view.setProps({ script: { id: "s1", actorId: "a1", name: "Review", source: `${source}\n` } });
     expect(view.get("[data-script-status]").text()).toBe("Not saved yet");
     await view.get("[data-script-save]").trigger("click");
 
@@ -195,7 +195,7 @@ it("offers each panel at its own address", async () => {
 
 it("takes over what an agent changed, and offers it when something was typed since", async () => {
     const view = await editor();
-    const script = { id: "s1", actorId: "a1", name: "Review", source, workingCopy: "ON StopRequested\nEND" };
+    const script = { id: "s1", actorId: "a1", name: "Review", source: "ON StopRequested\nEND" };
     const content = () => view.get("[data-script-editor] .cm-content").text();
 
     await view.setProps({ script });
@@ -204,7 +204,7 @@ it("takes over what an agent changed, and offers it when something was typed sin
 
     const typed = EditorView.findFromDOM(view.get(".cm-editor").element as HTMLElement);
     typed?.dispatch({ changes: { from: 0, insert: "ON " } });
-    await view.setProps({ script: { ...script, workingCopy: "ON SessionStarted\nEND" } });
+    await view.setProps({ script: { ...script, source: "ON SessionStarted\nEND" } });
     expect(content()).not.toContain("SessionStarted");
 
     await view.get("[data-script-take-over]").trigger("click");
@@ -215,7 +215,7 @@ it("takes over what an agent changed, and offers it when something was typed sin
 it("takes over what someone else wrote, says which line changed, and puts the old text back", async () => {
     const view = await editor();
     const written = source.replace("Read the diff.", "Read every line.");
-    await view.setProps({ script: { id: "s1", actorId: "a1", name: "Review", source, workingCopy: written } });
+    await view.setProps({ script: { id: "s1", actorId: "a1", name: "Review", source: written } });
 
     expect(view.get("[data-script-editor] .cm-content").text()).toContain("Read every line.");
     expect(view.get("[data-script-taken]").text()).toContain("Line 2");
@@ -252,7 +252,7 @@ it("keeps the flow of before a problem in view", async () => {
 
 it("offers an example while the script is empty", async () => {
     const view = await editor();
-    await view.setProps({ script: { id: "s1", actorId: "a1", name: "Review", source, workingCopy: "" } });
+    await view.setProps({ script: { id: "s1", actorId: "a1", name: "Review", source: "" } });
     await view.get("[data-script-example]").trigger("click");
 
     expect(view.get("[data-script-editor] .cm-content").text()).toContain("StopRequested");

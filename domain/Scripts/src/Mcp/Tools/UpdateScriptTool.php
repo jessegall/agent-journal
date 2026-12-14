@@ -29,12 +29,12 @@ final class UpdateScriptTool extends CommandTool
         return [
             'script' => $schema->string()->description(__('scripts.mcp.tools.update.script.description'))->required(),
             'name' => $schema->string()->description(__('scripts.mcp.tools.update.name.description')),
-            'workingCopy' => $schema->string()->description(__('scripts.mcp.tools.update.working_copy.description')),
+            'source' => $schema->string()->description(__('scripts.mcp.tools.update.source.description')),
         ];
     }
 
     /**
-     * The script as it is now, with the problems in its working copy.
+     * The script as it is now, with the problems in its text.
      */
     #[Override]
     protected function outputOf(mixed $result): mixed

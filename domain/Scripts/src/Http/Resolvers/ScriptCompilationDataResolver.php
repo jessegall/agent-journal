@@ -25,7 +25,7 @@ final readonly class ScriptCompilationDataResolver implements PageResolver
     public function resolve(): ScriptCompilationData
     {
         $script = $this->request->record();
-        $source = $script->workingCopy();
+        $source = $script->source;
 
         return ScriptCompilationData::ofSource($source);
     }

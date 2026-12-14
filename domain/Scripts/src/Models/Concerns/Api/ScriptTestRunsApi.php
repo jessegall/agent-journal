@@ -7,6 +7,7 @@ namespace Domain\Scripts\Models\Concerns\Api;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Attributes\Generated;
 use Domain\Scripts\Data\ScriptTestResultData;
+use Domain\Scripts\Dtos\TestedSource;
 use Domain\Scripts\Models\ScriptTestRun;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
@@ -105,8 +106,8 @@ trait ScriptTestRunsApi
      * @param  list<ScriptTestResultData>  $results
      * @return ScriptTestRun
      */
-    public function createTestRun(Actor $actor, array $results): ScriptTestRun
+    public function createTestRun(Actor $actor, TestedSource $source, array $results): ScriptTestRun
     {
-        return ScriptTestRun::create($this, $actor, $results);
+        return ScriptTestRun::create($this, $actor, $source, $results);
     }
 }

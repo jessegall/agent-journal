@@ -42,30 +42,14 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertRaised(ScriptUpdated::class);
     }
 
-    public function test_the_working_copy_changes_without_the_source(): void
+    public function test_a_changed_source_becomes_the_next_revision(): void
     {
         $script = $this->script();
-        $data = UpdateScriptData::from(['workingCopy' => self::BROKEN_SOURCE]);
-
-        $updated = $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $data));
-
-        $this->assertSame($script->source, $updated->source);
-        $this->assertSame(self::BROKEN_SOURCE, Script::query()->findOrFail($script->id)->workingCopy());
-        $this->assertDatabaseCount('script_revisions', 1);
-    }
-
-    public function test_a_changed_source_becomes_the_next_revision_and_the_text_being_edited(): void
-    {
-        $script = $this->script();
-        $typedData = UpdateScriptData::from(['workingCopy' => self::BROKEN_SOURCE]);
-
-        $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $typedData));
-
         $dataData = UpdateScriptData::from(['source' => self::CHANGED_SOURCE]);
 
         $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $dataData));
 
-        $this->assertSame(self::CHANGED_SOURCE, Script::query()->findOrFail($script->id)->workingCopy());
+        $this->assertSame(self::CHANGED_SOURCE, Script::query()->findOrFail($script->id)->source);
 
         $this->assertDatabaseHas('script_revisions', [
             'script_id' => $script->id,

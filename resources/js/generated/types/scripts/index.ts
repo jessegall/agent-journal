@@ -76,6 +76,7 @@ readonly source: string,
 };
 export type CreateScriptTestRunData = {
 readonly cases: ScriptTestCaseData[],
+readonly text?: string,
 };
 export type DenyNode = {
 readonly value: OperandNode,
@@ -269,6 +270,7 @@ folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 selectedKey: string | null,
 };
+export type ScriptPieceType = 'import' | 'global_scope' | 'store' | 'local_scope' | 'block' | 'other';
 export type ScriptProblemData = {
 readonly line: number,
 readonly column: number,
@@ -301,7 +303,6 @@ readonly id: string,
 readonly actorId: string,
 readonly name: string,
 readonly source: string,
-readonly workingCopy: string | null,
 };
 export type ScriptRevisionResource = {
 readonly id: string,
@@ -353,12 +354,9 @@ export type ScriptTestCaseData = {
 readonly trigger: string,
 readonly situation: string,
 readonly expected: ScriptTestOutcome,
-readonly expectedText: string,
-readonly tool?: string,
-readonly command?: string,
-readonly prompt?: string,
-readonly closingWords?: string,
-readonly isAfterRefusedStop: boolean,
+readonly expectedText?: string,
+readonly actorType?: string,
+readonly values: Record<string, any>,
 };
 export type ScriptTestItemData = {
 readonly trigger: string,
@@ -405,6 +403,7 @@ readonly hasPassed: boolean,
 readonly outputs: string[],
 readonly commands: string[],
 readonly lines: number[],
+readonly stores: Record<string, any>,
 };
 export type ScriptTestRunOptionData = {
 readonly value: string,
@@ -485,7 +484,6 @@ type: string,
 export type UpdateScriptData = {
 readonly name?: string,
 readonly source?: string,
-readonly workingCopy?: string,
 };
 export type UseNode = {
 readonly group: string,

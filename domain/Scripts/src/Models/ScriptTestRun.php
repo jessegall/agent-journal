@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use Domain\Scripts\Data\ScriptTestCaseData;
 use Domain\Scripts\Data\ScriptTestResultData;
+use Domain\Scripts\Dtos\TestedSource;
 use Domain\Scripts\Events\ScriptTestRunCreated;
 use Domain\Scripts\Resources\ScriptTestRunResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -62,7 +63,7 @@ final class ScriptTestRun extends ChildModel
      * @param  list<ScriptTestResultData>  $results
      * @return self
      */
-    public static function create(Script $script, Actor $actor, array $results): self
+    public static function create(Script $script, Actor $actor, TestedSource $source, array $results): self
     {
         $run = new self();
 
@@ -72,7 +73,7 @@ final class ScriptTestRun extends ChildModel
         $newest = $script->firstNewestTestRun()->map(static fn (self $last): int => $last->number);
 
         $run->number = $newest->getOrElse(0) + 1;
-        $run->source = $script->workingCopy();
+        $run->source = $source->text();
         $run->results = ScriptTestResultData::collect($results, DataCollection::class);
 
         $run->save();

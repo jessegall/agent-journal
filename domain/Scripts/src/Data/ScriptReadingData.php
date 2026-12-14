@@ -40,7 +40,7 @@ final class ScriptReadingData extends JournalData
      */
     public static function fromScript(Script $script): self
     {
-        $workingCopy = $script->workingCopy();
+        $workingCopy = $script->source;
         $compilation = ScriptCompilationData::ofSource($workingCopy);
         $language = ScriptLanguageGuide::text();
 

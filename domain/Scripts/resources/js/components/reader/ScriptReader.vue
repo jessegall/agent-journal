@@ -182,7 +182,7 @@ function vocabularyOf(): ScriptVocabulary {
 }
 
 function workingText(): string {
-    return props.script.workingCopy ?? props.script.source;
+    return props.script.source;
 }
 
 function startText(): string {

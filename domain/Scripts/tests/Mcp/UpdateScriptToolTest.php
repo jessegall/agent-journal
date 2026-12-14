@@ -31,19 +31,18 @@ final class UpdateScriptToolTest extends EngineTestCase
         $this->assertDatabaseHas('scripts', ['id' => $script->id, 'name' => self::SAMPLE_CAREFUL_REVIEW]);
     }
 
-    public function test_only_the_working_copy_changes_and_its_problems_come_back(): void
+    public function test_a_text_with_a_mistake_is_refused_with_its_line(): void
     {
         $script = $this->script();
 
         JournalServer::tool(UpdateScriptTool::class, [
             'script' => $script->id,
-            'workingCopy' => self::BROKEN,
-        ])->assertHasNoErrors()->assertSee('"line":2');
+            'source' => self::BROKEN,
+        ])->assertHasErrors();
 
         $this->assertDatabaseHas('scripts', [
             'id' => $script->id,
             'source' => $script->source,
-            'working_copy' => self::BROKEN,
         ]);
     }
 

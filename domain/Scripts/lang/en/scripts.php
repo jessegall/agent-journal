@@ -213,8 +213,8 @@ return [
     'mcp.tools.read.script.description' => 'The id of the script.',
     'mcp.tools.update.description' => 'Changes a script; what is left out stays.',
     'mcp.tools.update.name.description' => 'A short name for the script.',
+    'mcp.tools.update.source.description' => 'The new text of the script: ON a trigger, its statements, END. It is saved as a new version the user can look at and turn back; a text with mistakes is refused with each one and its line.',
     'mcp.tools.update.script.description' => 'The id of the script.',
-    'mcp.tools.update.working_copy.description' => 'The new text of the working copy: ON a trigger, its statements, END. It runs once a user saves it.',
 
     // ----------[ Navigation ]----------
 
