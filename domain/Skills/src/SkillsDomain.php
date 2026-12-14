@@ -16,6 +16,7 @@ use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
 use Domain\Core\Actors\ActorsDomain;
+use Domain\Core\Agents\AgentsDomain;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
 use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
@@ -44,6 +45,7 @@ final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, In
         return new DependencyDeclaration(
             required: [
                 ActorsDomain::class,
+                AgentsDomain::class,
             ],
         );
     }

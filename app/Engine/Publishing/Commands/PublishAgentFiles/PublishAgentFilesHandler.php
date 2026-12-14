@@ -33,7 +33,7 @@ final readonly class PublishAgentFilesHandler extends CommandHandler
 
             $publication->requestDelivery();
 
-            yield new InstallAgentPublication($publication->actor_id, $publication->requested_number);
+            yield new InstallAgentPublication($publication->actor_id, $publication->requested_number, $command->mode);
         }
 
         return $publications;

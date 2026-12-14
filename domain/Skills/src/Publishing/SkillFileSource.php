@@ -13,9 +13,13 @@ use App\Engine\Publishing\Dtos\PublicationPath;
 use App\Engine\Publishing\Dtos\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
+use App\Engine\Publishing\PublishedFileReader;
+use Domain\Core\Agents\AgentsApi;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Support\SkillFolderName;
 use Override;
+use PhpOption\Option;
+use PhpOption\Some;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -33,6 +37,8 @@ final readonly class SkillFileSource implements AgentFileSource
     public function __construct(
         private ActorProgramReader $programs,
         private CheckoutFileReader $files,
+        private PublishedFileReader $published,
+        private AgentsApi $agents,
     ) {}
 
     /**
@@ -48,7 +54,9 @@ final readonly class SkillFileSource implements AgentFileSource
                 continue;
             }
 
-            yield AgentFile::of(self::pathOf($skill), self::textOf($skill), PublicationMode::Automatically);
+            foreach ($this->textGivenTo($request, $skill) as $text) {
+                yield AgentFile::of(self::pathOf($skill), $text, PublicationMode::Automatically);
+            }
         }
     }
 
@@ -69,6 +77,25 @@ final readonly class SkillFileSource implements AgentFileSource
         $below = $sections[2] ?? $text;
 
         return substr($below, 1);
+    }
+
+    /**
+     * The skill's text the agent gets: as it is now, or, when the version publishes by itself and an agent wrote the
+     * skill last, the text the agent has in use, and none for a skill an agent added.
+     *
+     * @param  PublicationRequest  $request
+     * @param  Skill  $skill
+     * @return Option<string>
+     */
+    private function textGivenTo(PublicationRequest $request, Skill $skill): Option
+    {
+        $isAgentEdit = $request->isAutomatic() && $this->agents->isAgent((string) $skill->text_actor_id);
+
+        if ($isAgentEdit) {
+            return $this->published->read($request->actor->getKey(), self::pathOf($skill));
+        }
+
+        return new Some(self::textOf($skill));
     }
 
     /**

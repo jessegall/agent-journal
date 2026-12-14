@@ -7,7 +7,12 @@ namespace Tests\Drivers;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Projects\Enums\FolderMode;
+use App\Engine\Publishing\AgentFileInstaller;
+use App\Engine\Publishing\Dtos\PublicationPath;
 use App\Engine\Publishing\Dtos\PublicationRequest;
+use App\Engine\Publishing\Enums\PublicationMode;
+use App\Engine\Publishing\Enums\PublicationRoot;
+use App\Engine\Publishing\PublishedFileReader;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
@@ -20,8 +25,12 @@ use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Domain\Skills\Data\CreateSkillData;
+use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Publishing\SkillFileSource;
 use Domain\Skills\SkillsApi;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
+use PhpOption\Option;
 use Symfony\Component\Yaml\Yaml;
 
 #[Tests(SkillFileSource::class)]
@@ -42,6 +51,7 @@ final class SkillFileSourceTest extends EngineTestCase
         $files = $this->filesFor($actor);
 
         $this->assertSame(['skills/code-review/SKILL.md'], array_keys($files));
+
         $frontMatter = Yaml::dump([
             'name' => 'code-review',
             'description' => 'Read before reviewing code.',
@@ -63,6 +73,73 @@ final class SkillFileSourceTest extends EngineTestCase
         $this->agentsDocker()->output = "file\n.claude/skills/Code Review/SKILL.md\n";
 
         $this->assertSame(['skills/deploy/SKILL.md'], array_keys($this->filesFor($agent)));
+    }
+
+    public function test_an_agent_edit_waits_for_review_when_changes_publish_by_themselves(): void
+    {
+        $root = sys_get_temp_dir().'/publishing-'.Str::random(8);
+
+        config(['journal.publishing.root' => $root]);
+
+        $this->actor();
+
+        $skills = $this->domain(SkillsApi::class);
+        $edited = $skills->create(CreateSkillData::from(['name' => 'Deploy', 'description' => 'Read before deploying.', 'body' => 'deploy-v1']));
+        $corrected = $skills->create(CreateSkillData::from(['name' => 'Review', 'description' => 'Read before reviewing.', 'body' => 'review-v1']));
+        $agent = $this->agentOnClaude();
+        $installer = $this->app->make(AgentFileInstaller::class);
+
+        $installer->install($agent, 0);
+
+        $this->asActor($agent, fn () => $skills->update($edited->id, UpdateSkillData::from(['body' => 'deploy-v2'])));
+
+        $skills->update($corrected->id, UpdateSkillData::from(['body' => 'review-v2']));
+
+        $installer->install($agent, 0, PublicationMode::Automatically);
+
+        $published = $this->app->make(PublishedFileReader::class);
+        $deployByItself = $this->bodyOf($published->read($agent->getKey(), PublicationPath::of(PublicationRoot::ProgramHome, 'skills/deploy/SKILL.md')));
+        $reviewByItself = $this->bodyOf($published->read($agent->getKey(), PublicationPath::of(PublicationRoot::ProgramHome, 'skills/review/SKILL.md')));
+
+        $installer->install($agent, 0);
+
+        $deployByHand = $this->bodyOf($published->read($agent->getKey(), PublicationPath::of(PublicationRoot::ProgramHome, 'skills/deploy/SKILL.md')));
+
+        File::deleteDirectory($root);
+
+        $this->assertSame('deploy-v1', $deployByItself);
+        $this->assertSame('review-v2', $reviewByItself);
+        $this->assertSame('deploy-v2', $deployByHand);
+    }
+
+    /**
+     * The body of a published SKILL.md.
+     *
+     * @param  Option<string>  $text
+     * @return string
+     */
+    private function bodyOf(Option $text): string
+    {
+        return SkillFileSource::bodyIn($text->get());
+    }
+
+    /**
+     * A new agent on Claude.
+     */
+    private function agentOnClaude(): Actor
+    {
+        $accountId = $this->accountId();
+        $actors = $this->domain(ActorsApi::class);
+        $agent = $actors->findOrFail($actors->create()->id);
+
+        $this->domain(AgentsApi::class)->create($agent, $accountId, CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        return $agent;
     }
 
     /**

@@ -11,6 +11,7 @@ use App\Engine\Publishing\Contracts\FilePublisher;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\Dtos\PublicationRequest;
+use App\Engine\Publishing\Enums\PublicationMode;
 
 /**
  * Builds the files an agent gets now, writes them as a version beside its earlier ones, and points its next turn at the
@@ -27,9 +28,9 @@ final readonly class AgentFileInstaller
     /**
      * Installs the agent's files for the delivery of that number and gives the folder its container mounts.
      */
-    public function install(Actor $agent, int $requestNumber): string
+    public function install(Actor $agent, int $requestNumber, PublicationMode $mode = PublicationMode::ByHand): string
     {
-        $files = $this->gatherer->filesFor(PublicationRequest::of($agent));
+        $files = $this->gatherer->filesFor(PublicationRequest::inMode($agent, $mode));
         $data = CreatePublicationVersionData::from(['files' => PublishedFileData::collect($files)]);
 
         $this->publisher->write($agent->getKey(), $data->digest(), $files);

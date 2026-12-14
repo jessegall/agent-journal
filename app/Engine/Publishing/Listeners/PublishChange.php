@@ -7,6 +7,7 @@ namespace App\Engine\Publishing\Listeners;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
+use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\PublishedFileReader;
 use App\Engine\Settings\Settings;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -33,7 +34,7 @@ final readonly class PublishChange implements ShouldQueue
         $isPublished = $this->settings->switchOf(self::AUTOMATIC) && $actorIds !== [];
 
         if ($isPublished) {
-            $this->commands->dispatch(new PublishAgentFilesCommand($actorIds));
+            $this->commands->dispatch(new PublishAgentFilesCommand($actorIds, PublicationMode::Automatically));
         }
     }
 }
