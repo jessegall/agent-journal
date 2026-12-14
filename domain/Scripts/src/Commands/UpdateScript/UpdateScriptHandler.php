@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Scripts\Data\UpdateScriptData;
+use Domain\Scripts\Dtos\SeenSource;
 use Domain\Scripts\Jobs\RaiseCompiledScriptsVersion;
 use Domain\Scripts\Models\Script;
 use Generator;
@@ -23,11 +24,11 @@ final readonly class UpdateScriptHandler extends CommandHandler
      * @param  UpdateScriptData  $data
      * @return Generator<int, mixed, mixed, Script>
      */
-    public function handle(Script $script, Actor $actor, UpdateScriptData $data): Generator
+    public function handle(UpdateScriptCommand $command, Script $script, Actor $actor, UpdateScriptData $data): Generator
     {
         $savedScripts = Script::query()->newestFirst()->get()->values()->all();
 
-        $script->updateWith($actor, $savedScripts, $data);
+        $script->updateWith($actor, $savedScripts, new SeenSource($command->baseSource), $data);
 
         yield new RaiseCompiledScriptsVersion();
 

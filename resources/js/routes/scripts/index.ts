@@ -382,6 +382,55 @@ format.post = (args: { script: string | number } | [script: string | number ] | 
 })
 
 /**
+* @see \Domain\Scripts\Http\Controllers\CheckScriptController::__invoke
+* @route '/scripts/{script}/check'
+*/
+export const check = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: check.url(args, options),
+    method: 'post',
+})
+
+check.definition = {
+    methods: ["post"],
+    url: '/scripts/{script}/check',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Scripts\Http\Controllers\CheckScriptController::__invoke
+* @route '/scripts/{script}/check'
+*/
+check.url = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { script: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            script: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        script: args.script,
+    }
+
+    return check.definition.url
+            .replace('{script}', parsedArgs.script.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Scripts\Http\Controllers\CheckScriptController::__invoke
+* @route '/scripts/{script}/check'
+*/
+check.post = (args: { script: string | number } | [script: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: check.url(args, options),
+    method: 'post',
+})
+
+/**
 * @see \Domain\Scripts\Http\Controllers\UpdateScriptController::__invoke
 * @route '/scripts/{script}'
 */
@@ -438,6 +487,7 @@ const scripts = {
     test: Object.assign(test, test),
     store: Object.assign(store, storeE72b01),
     format: Object.assign(format, format),
+    check: Object.assign(check, check),
     update: Object.assign(update, update),
     testRuns: Object.assign(testRuns, testRuns),
 }

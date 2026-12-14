@@ -4,30 +4,27 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Controllers;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Responses\PageActionResponder;
-use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
-use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Http\Requests\ScriptRequest;
 use Domain\Scripts\Language\ScriptFormatter;
 use Illuminate\Http\RedirectResponse;
+use Inertia\Inertia;
 
 /**
- * The Format action of a script's editor: keeps the typed text put in the order of a script.
+ * The Format action of a script's editor: gives back the typed text in the order of a script, saving nothing.
  */
 final readonly class FormatScriptController
 {
-    public function __construct(private CommandBus $commands, private PageActionResponder $responder) {}
+    public function __construct(private PageActionResponder $responder) {}
 
     /**
-     * Formats the typed text and keeps it as the working copy.
+     * The typed text formatted, sent back once with the page.
      */
     public function __invoke(ScriptRequest $request): RedirectResponse
     {
-        $text = ScriptFormatter::format($request->string('workingCopy')->toString());
-        $data = UpdateScriptData::from(['workingCopy' => $text]);
+        $text = $request->string('text')->toString();
 
-        $this->commands->dispatch(new UpdateScriptCommand($request->recordId(), $data));
+        Inertia::flash('scriptText', ScriptFormatter::format($text));
 
         return $this->responder->back();
     }

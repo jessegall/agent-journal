@@ -4,16 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Requests;
 
+use App\Http\Requests\Concerns\ParsesOptionalInput;
 use App\Http\Requests\RecordRequest;
 use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Models\Script;
+use Illuminate\Support\Arr;
 use Override;
+use PhpOption\Option;
 
 /**
  * The request that changes a script: its name, its source, or both.
  */
 final class UpdateScriptRequest extends RecordRequest
 {
+    use ParsesOptionalInput;
+
     /**
      * The rules the fields follow.
      *
@@ -28,6 +33,10 @@ final class UpdateScriptRequest extends RecordRequest
                 'required',
                 'string',
                 'max:120',
+            ],
+            'baseSource' => [
+                'sometimes',
+                'string',
             ],
             'source' => [
                 'sometimes',
@@ -48,7 +57,19 @@ final class UpdateScriptRequest extends RecordRequest
      */
     public function update(): UpdateScriptData
     {
-        return UpdateScriptData::from($this->validated());
+        $values = Arr::except($this->validated(), ['baseSource']);
+
+        return UpdateScriptData::from($values);
+    }
+
+    /**
+     * The saved text the writer started from; none when the request names none.
+     *
+     * @return Option<string>
+     */
+    public function baseSource(): Option
+    {
+        return $this->optionalString('baseSource');
     }
 
     /**
@@ -56,7 +77,7 @@ final class UpdateScriptRequest extends RecordRequest
      */
     public function isOnlyWorkingCopy(): bool
     {
-        return array_keys($this->validated()) === ['workingCopy'];
+        return array_keys($this->update()->toArray()) === ['workingCopy'];
     }
 
     /**

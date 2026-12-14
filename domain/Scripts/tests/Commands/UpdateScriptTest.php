@@ -15,6 +15,8 @@ use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\ScriptsApi;
 use Illuminate\Validation\ValidationException;
+use PhpOption\None;
+use PhpOption\Some;
 
 #[Tests(UpdateScriptCommand::class)]
 final class UpdateScriptTest extends EngineTestCase
@@ -33,7 +35,7 @@ final class UpdateScriptTest extends EngineTestCase
 
         $data = UpdateScriptData::from(['name' => self::SAMPLE_CAREFUL_REVIEW]);
 
-        $updated = $this->dispatch(new UpdateScriptCommand($script->id, $data));
+        $updated = $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $data));
 
         $this->assertSame(self::SAMPLE_CAREFUL_REVIEW, $updated->name);
         $this->assertSame($script->source, $updated->source);
@@ -45,7 +47,7 @@ final class UpdateScriptTest extends EngineTestCase
         $script = $this->script();
         $data = UpdateScriptData::from(['workingCopy' => self::BROKEN_SOURCE]);
 
-        $updated = $this->dispatch(new UpdateScriptCommand($script->id, $data));
+        $updated = $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $data));
 
         $this->assertSame($script->source, $updated->source);
         $this->assertSame(self::BROKEN_SOURCE, Script::query()->findOrFail($script->id)->workingCopy());
@@ -57,11 +59,11 @@ final class UpdateScriptTest extends EngineTestCase
         $script = $this->script();
         $typedData = UpdateScriptData::from(['workingCopy' => self::BROKEN_SOURCE]);
 
-        $this->dispatch(new UpdateScriptCommand($script->id, $typedData));
+        $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $typedData));
 
         $dataData = UpdateScriptData::from(['source' => self::CHANGED_SOURCE]);
 
-        $this->dispatch(new UpdateScriptCommand($script->id, $dataData));
+        $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $dataData));
 
         $this->assertSame(self::CHANGED_SOURCE, Script::query()->findOrFail($script->id)->workingCopy());
 
@@ -77,7 +79,7 @@ final class UpdateScriptTest extends EngineTestCase
         $script = $this->script();
         $data = UpdateScriptData::from(['source' => $script->source]);
 
-        $this->dispatch(new UpdateScriptCommand($script->id, $data));
+        $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $data));
 
         $this->assertDatabaseCount('script_revisions', 1);
     }
@@ -97,17 +99,30 @@ final class UpdateScriptTest extends EngineTestCase
         ]));
         $changed = UpdateScriptData::from(['source' => "GLOBAL STORE reviews = \"none\"\n\nON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n"]);
 
-        $this->assertThrows(fn () => $this->dispatch(new UpdateScriptCommand($labelling->id, $changed)), ScriptRefused::class);
+        $this->assertThrows(fn () => $this->dispatch(new UpdateScriptCommand($labelling->id, None::create(), $changed)), ScriptRefused::class);
     }
 
     public function test_a_source_that_does_not_read_is_refused(): void
     {
         $script = $this->script();
         $data = UpdateScriptData::from(['source' => "ON Nowhere\nEND\n"]);
-        $command = new UpdateScriptCommand($script->id, $data);
+        $command = new UpdateScriptCommand($script->id, None::create(), $data);
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseCount('script_revisions', 1);
+    }
+
+    public function test_a_save_over_a_version_saved_after_the_writer_started_is_refused_and_keeps_both(): void
+    {
+        $script = $this->script();
+        $started = $script->source;
+        $theirs = UpdateScriptData::from(['source' => "ON Journal.Agents.Hooks.StopRequested\n  SEND \"theirs\"\nEND\n"]);
+        $mine = UpdateScriptData::from(['source' => "ON Journal.Agents.Hooks.StopRequested\n  SEND \"mine\"\nEND\n"]);
+
+        $this->dispatch(new UpdateScriptCommand($script->id, new Some($started), $theirs));
+
+        $this->assertThrows(fn () => $this->dispatch(new UpdateScriptCommand($script->id, new Some($started), $mine)), ScriptRefused::class);
+        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => $theirs->source]);
     }
 
     private function script(): ScriptResource

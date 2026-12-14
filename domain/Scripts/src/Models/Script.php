@@ -21,6 +21,7 @@ use Domain\Scripts\Data\ScriptListItemData;
 use Domain\Scripts\Data\ScriptReaderData;
 use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Dtos\ScriptVocabulary;
+use Domain\Scripts\Dtos\SeenSource;
 use Domain\Scripts\Events\ScriptCompiled;
 use Domain\Scripts\Events\ScriptCreated;
 use Domain\Scripts\Events\ScriptDeleted;
@@ -139,8 +140,12 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
      * @param  list<self>  $savedScripts
      * @param  UpdateScriptData  $data
      */
-    public function updateWith(Actor $actor, array $savedScripts, UpdateScriptData $data): void
+    public function updateWith(Actor $actor, array $savedScripts, SeenSource $seen, UpdateScriptData $data): void
     {
+        if ($seen->isOlderThan($this->source)) {
+            throw ScriptRefused::changedSince();
+        }
+
         $this->fillFromData($data, $this->keepInWorkingCopy(...));
 
         $isSourceChanged = $this->isDirty('source');

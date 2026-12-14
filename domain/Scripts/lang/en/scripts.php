@@ -179,6 +179,7 @@ return [
     'frontend.reader.line_was_just_changed' => 'Line :from was just changed.',
     'frontend.reader.lines_to_were_just' => 'Lines :from to :to were just changed.',
     'frontend.reader.ln_col' => 'Ln :line, Col :column',
+    'frontend.reader.not_kept_here' => 'Not kept in this browser',
     'frontend.reader.not_saved_yet' => 'Not saved yet',
     'frontend.reader.problems.line' => 'Line :line',
     'frontend.reader.format' => 'Format',
@@ -284,6 +285,7 @@ return [
 
     // ----------[ Refused ]----------
 
+    'refused.changed_since' => 'The script changed since you started. Both texts stand side by side: choose what to keep and save again.',
     'refused.shared_store_type' => 'The store :store keeps another type in the script :script. Start it at a value of that type.',
 
     // ----------[ Store Panel ]----------

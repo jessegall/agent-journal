@@ -8,7 +8,8 @@ import { basicSetup } from "codemirror";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import ViewMenu from "@components/menu/ViewMenu.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
-import { format, update } from "@generated/routes/scripts";
+import { check, format, update } from "@generated/routes/scripts";
+import { dropDrafts, keepDraft, newestDraft } from "../../scriptDrafts";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import ScriptNotice from "../feedback/ScriptNotice.vue";
 import EmptyScript from "./EmptyScript.vue";
@@ -16,7 +17,7 @@ import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import { useStoredChoice } from "@shared/useStoredChoice";
-import type { ScriptCompilationPage } from "@generated/types/scripts";
+import type { ScriptCompilationData, ScriptCompilationPage } from "@generated/types/scripts";
 import { scriptColorSchemes } from "../../scriptColorSchemes";
 import { editorKeys } from "@shared/editorKeys";
 import { differenceOf, scriptMarks, showChangedLines, showProblems } from "../../scriptMarks";
@@ -59,10 +60,15 @@ const host = ref<HTMLElement | null>(null);
 const cursor = ref({ line: 1, column: 1 });
 const isSaving = ref(false);
 const isFormatting = ref(false);
-const isEmpty = ref(workingText() === "");
+const draft = newestDraft(props.script.id);
+const typedText = ref(startText());
+const baseSource = ref(draft?.base ?? props.script.source);
+const checked = ref<ScriptCompilationData | null>(null);
+const isKeptHere = ref(true);
+const isEmpty = ref(typedText.value === "");
 let view: EditorView | null = null;
 let keepTimer: ReturnType<typeof setTimeout> | null = null;
-let keptText = workingText();
+let keptText = typedText.value;
 const offeredText = ref<string | null>(null);
 const taken = ref<{ textBefore: string; from: number; to: number } | null>(null);
 
@@ -77,20 +83,25 @@ const flowPosition = useStoredChoice("script-flow-position", ["beside", "large"]
 
 // ----------[ Computed ]----------
 
-const problemCount = computed(() => props.compilation.problems.length);
-const isChanged = computed(() => workingText() !== props.script.source);
+const problems = computed(() => checked.value?.problems ?? props.compilation.problems);
+const problemCount = computed(() => problems.value.length);
+const isChanged = computed(() => typedText.value !== props.script.source);
 
 const status = computed(() => {
     if (problemCount.value > 0) {
         return { text: problemCount.value === 1 ? "1 problem" : `${problemCount.value} problems`, look: "text-danger" };
     }
 
+    if (!isKeptHere.value) return { text: translate("scripts.frontend.reader.not_kept_here"), look: "text-danger" };
+
     if (isChanged.value) return { text: translate("scripts.frontend.reader.not_saved_yet"), look: "text-text-3" };
 
     return { text: translate("scripts.frontend.reader.saved"), look: "text-tone-good" };
 });
 
-const saveLabel = computed(() => (problemCount.value > 0 ? status.value.text : translate("scripts.frontend.reader.save")));
+const saveLabel = computed(() =>
+    problemCount.value > 0 ? status.value.text : translate("scripts.frontend.reader.save"),
+);
 
 const scheme = computed(() => scriptColorSchemes.find((candidate) => candidate.key === schemeKey.value));
 const isFlowLarge = computed(() => props.panel.openKey === "flow" && flowPosition.value === "large");
@@ -119,7 +130,7 @@ watch(workingText, (text) => {
     offeredText.value = text;
 });
 
-watch(() => props.compilation.problems, markProblems);
+watch(problems, markProblems);
 
 // ----------[ Lifecycle ]----------
 
@@ -140,6 +151,7 @@ onMounted(() => {
                 cursor.value = { line: line.number, column: head - line.from + 1 };
 
                 isEmpty.value = change.state.doc.length === 0;
+                typedText.value = change.state.doc.toString();
 
                 if (change.docChanged && change.state.doc.toString() !== keptText) {
                     taken.value = null;
@@ -171,6 +183,10 @@ function vocabularyOf(): ScriptVocabulary {
 
 function workingText(): string {
     return props.script.workingCopy ?? props.script.source;
+}
+
+function startText(): string {
+    return draft !== null && draft.text !== props.script.source ? draft.text : workingText();
 }
 
 function replaceText(text: string): { from: number; to: number } | null {
@@ -208,11 +224,20 @@ function keep(onSuccess?: () => void): void {
     if (keepTimer !== null) clearTimeout(keepTimer);
     keepTimer = null;
     keptText = view.state.doc.toString();
+    isKeptHere.value = keepDraft(props.script.id, keptText, baseSource.value);
 
     router.post(
-        update.url(props.script.id),
-        { workingCopy: keptText },
-        { preserveScroll: true, preserveState: true, only: ["compilation", "script"], onSuccess },
+        check.url(props.script.id),
+        { text: keptText },
+        {
+            preserveScroll: true,
+            preserveState: true,
+            only: [],
+            onSuccess: (page) => {
+                checked.value = page.flash.scriptCompilation as ScriptCompilationData;
+                onSuccess?.();
+            },
+        },
     );
 }
 
@@ -222,7 +247,7 @@ function keepSoon(): void {
 }
 
 function save(): boolean {
-    const firstProblem = props.compilation.problems[0];
+    const firstProblem = problems.value[0];
 
     if (firstProblem) {
         void goToLine(firstProblem.line);
@@ -247,11 +272,17 @@ function store(): void {
     isSaving.value = true;
     router.post(
         update.url(props.script.id),
-        { source: workingText() },
+        { source: view?.state.doc.toString() ?? typedText.value, baseSource: baseSource.value },
         {
             preserveScroll: true,
             preserveState: true,
-            onSuccess: () => replaceText(props.script.source),
+            onSuccess: () => {
+                dropDrafts(props.script.id);
+                baseSource.value = props.script.source;
+                checked.value = null;
+                replaceText(props.script.source);
+            },
+            onError: () => (offeredText.value = props.script.source),
             onFinish: () => (isSaving.value = false),
         },
     );
@@ -263,12 +294,12 @@ function formatText(): void {
     isFormatting.value = true;
     router.post(
         format.url(props.script.id),
-        { workingCopy: view.state.doc.toString() },
+        { text: view.state.doc.toString() },
         {
-            only: ["compilation", "script"],
+            only: [],
             preserveScroll: true,
             preserveState: true,
-            onSuccess: () => replaceText(workingText()),
+            onSuccess: (page) => replaceText(page.flash.scriptText as string),
             onFinish: () => (isFormatting.value = false),
         },
     );
@@ -288,7 +319,7 @@ async function goToLine(line: number): Promise<void> {
 }
 
 function markProblems(): void {
-    view?.dispatch({ effects: showProblems.of(props.compilation.problems) });
+    view?.dispatch({ effects: showProblems.of(problems.value) });
 }
 
 function writeExample(): void {

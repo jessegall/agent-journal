@@ -13,6 +13,7 @@ use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptResource;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -58,7 +59,7 @@ final readonly class ScriptsApi implements DomainApi
      */
     public function update(string $scriptId, UpdateScriptData $data): ScriptResource
     {
-        return $this->commands->dispatch(new UpdateScriptCommand($scriptId, $data));
+        return $this->commands->dispatch(new UpdateScriptCommand($scriptId, None::create(), $data));
     }
 
     /**

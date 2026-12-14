@@ -35,4 +35,12 @@ final class ScriptRefused extends DomainRefusal
             'script' => $script,
         ]), 'source');
     }
+
+    /**
+     * The refusal for a save over a version saved after the writer started.
+     */
+    public static function changedSince(): self
+    {
+        return new self('script.changed_since', __('scripts.refused.changed_since'), 'source');
+    }
 }

@@ -13,6 +13,7 @@ use Domain\Scripts\Enums\ScriptTestOutcome;
 use Domain\Scripts\Events\ScriptTestRunCreated;
 use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Tests\Support\SeedsScripts;
+use PhpOption\None;
 
 #[Tests(CreateScriptTestRunCommand::class)]
 final class CreateScriptTestRunTest extends EngineTestCase
@@ -83,7 +84,7 @@ final class CreateScriptTestRunTest extends EngineTestCase
         $first = $this->testRunOf($script, [$this->greetingCase()]);
         $data = UpdateScriptData::from(['workingCopy' => "ON Journal.Agents.Hooks.StopRequested\n  SEND \"Bye.\"\nEND\n"]);
 
-        $this->dispatch(new UpdateScriptCommand($script->id, $data));
+        $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $data));
 
         $second = $this->testRunOf($script, [$this->greetingCase()]);
 
@@ -98,7 +99,7 @@ final class CreateScriptTestRunTest extends EngineTestCase
 
         $script = $this->script();
 
-        $this->dispatch(new UpdateScriptCommand($script->id, UpdateScriptData::from(['workingCopy' => "ON Nowhere\nEND\n"])));
+        $this->dispatch(new UpdateScriptCommand($script->id, None::create(), UpdateScriptData::from(['workingCopy' => "ON Nowhere\nEND\n"])));
 
         $this->assertThrows(fn () => $this->testRunOf($script, [$this->greetingCase()]), ScriptRefused::class);
         $this->assertDatabaseCount('script_test_runs', 0);
