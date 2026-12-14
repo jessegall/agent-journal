@@ -141,6 +141,9 @@ code. Read it before writing or changing a domain.
 - A handler gives back the record it created or changed (the model, or the resource an atomic batch answers), never
   its id; the caller reads the id (`HandlerReturnsRecordValidator`).
 - When `handle()` takes the command it handles, the command is its first parameter (`HandlerCommandFirstValidator`, `php tools/refactor handler-command-first --apply`).
+- There are as few commands as possible, as the model does nearly everything itself. A command is right when a person, an
+  agent or an event from outside causes exactly that. A step of something larger that has a command, a note of how far a
+  job came and an ordinary update under a name of its own are no commands of their own.
 - A model does the whole change itself, its related records included: a handler never splits it into small commands of
   its own domain, also not in an atomic batch (`DomainCommandYieldValidator`). Cancelling a link is the model's own method,
   never a `CancelProjectLink` command a handler yields.
