@@ -14,6 +14,7 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Scripts\Data\CompiledScriptData;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\ScriptActionsData;
 use Domain\Scripts\Data\ScriptListItemData;
@@ -24,7 +25,6 @@ use Domain\Scripts\Events\ScriptDeleted;
 use Domain\Scripts\Events\ScriptUpdated;
 use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Language\Grammar\ScriptParser;
-use Domain\Scripts\Language\ParsedScript;
 use Domain\Scripts\Language\ScriptValidator;
 use Domain\Scripts\Models\Concerns\Api\ScriptRelationApi;
 use Domain\Scripts\Resources\ScriptResource;
@@ -158,13 +158,13 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     /**
-     * The working copy read into its handlers; refused while it does not compile.
+     * The working copy compiled; refused while it does not compile.
      */
-    public function parsedWorkingCopy(): ParsedScript
+    public function compiledWorkingCopy(): CompiledScriptData
     {
         $this->assertWorkingCopyReadable();
 
-        return ScriptParser::parse($this->workingCopy());
+        return CompiledScriptData::ofSource($this->workingCopy());
     }
 
     /**

@@ -7,6 +7,7 @@ namespace Domain\Scripts\Nodes;
 use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\ScriptNode;
+use Closure;
 use Domain\Scripts\Keywords\IfKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\ConditionNode;
 use Override;
@@ -50,6 +51,25 @@ final class IfNode extends ScriptNode
     public function summary(): string
     {
         return $this->conditionText;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function withFullNames(Closure $expandName): self
+    {
+        $children = array_map(
+            static fn (ScriptNode $child): ScriptNode => $child->withFullNames($expandName),
+            $this->children,
+        );
+
+        $otherwise = array_map(
+            static fn (ScriptNode $child): ScriptNode => $child->withFullNames($expandName),
+            $this->otherwise,
+        );
+
+        return new self($this->condition, $this->conditionText, $children, $otherwise, $this->line);
     }
 
     /**

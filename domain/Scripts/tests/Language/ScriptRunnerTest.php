@@ -13,8 +13,10 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Scripts\Language\Grammar\ScriptParser;
+use Domain\Scripts\Language\ParsedScript;
 use Domain\Scripts\Language\ScriptRunner;
 use Domain\Scripts\Language\ScriptValidator;
+use Domain\Scripts\Nodes\BlockNode;
 use PhpOption\None;
 
 #[Tests(ScriptRunner::class)]
@@ -163,7 +165,7 @@ final class ScriptRunnerTest extends EngineTestCase
             $script = ScriptParser::parse("ON Journal.Agents.Hooks.StopRequested\n  IF {$condition}\n    SEND \"yes\"\n  END\nEND");
 
             $yields = [
-                ...new ScriptRunner()->run($script->handlersOf(HookType::StopRequested), $script->names, ['hook' => $hook], None::create(), ScriptDelivery::inReply()),
+                ...new ScriptRunner()->run(self::blocksOf($script, HookType::StopRequested), $script->names, ['hook' => $hook], None::create(), ScriptDelivery::inReply()),
             ];
 
             $this->assertSame($expected, $yields !== [], $condition);
@@ -174,7 +176,7 @@ final class ScriptRunnerTest extends EngineTestCase
     {
         $source = "ON Journal.Agents.Hooks.ToolRequested\n  REQUIRE hook.command IS NOT EMPTY\n  IF hook.command CONTAINS \"push --force\"\n    DENY \"Never push by force. Pull first, then push.\"\n  END\nEND";
         $script = ScriptParser::parse($source);
-        $handlers = $script->handlersOf(HookType::ToolRequested);
+        $handlers = self::blocksOf($script, HookType::ToolRequested);
 
         $forced = [
             ...new ScriptRunner()->run($handlers, $script->names, ['hook' => ['command' => 'git push --force']], None::create(), ScriptDelivery::inReply()),
@@ -193,7 +195,7 @@ final class ScriptRunnerTest extends EngineTestCase
     {
         $source = "ON Journal.Agents.Hooks.StopRequested\n  REQUIRE NOT hook.isAfterRefusedStop\n  IF hook.closingWords IS EMPTY\n    DENY \"Say in one sentence what you did.\"\n  END\nEND";
         $script = ScriptParser::parse($source);
-        $handlers = $script->handlersOf(HookType::StopRequested);
+        $handlers = self::blocksOf($script, HookType::StopRequested);
 
         $silent = [
             ...new ScriptRunner()->run($handlers, $script->names, ['hook' => [
@@ -219,7 +221,7 @@ final class ScriptRunnerTest extends EngineTestCase
         $script = ScriptParser::parse("ON Journal.Agents.Hooks.SessionStarted\n  SEND \"Read the handover before you start.\"\nEND");
 
         $yields = [
-            ...new ScriptRunner()->run($script->handlersOf(HookType::SessionStarted), $script->names, ['hook' => []], None::create(), ScriptDelivery::inReply()),
+            ...new ScriptRunner()->run(self::blocksOf($script, HookType::SessionStarted), $script->names, ['hook' => []], None::create(), ScriptDelivery::inReply()),
         ];
 
         $this->assertEquals([new ContextLine('Read the handover before you start.')], $yields);
@@ -230,7 +232,7 @@ final class ScriptRunnerTest extends EngineTestCase
         $script = ScriptParser::parse("ON Journal.Agents.Hooks.ToolRequested\n  SEND \"You ran {hook.command} with {hook.tool}.\"\nEND");
 
         $yields = [
-            ...new ScriptRunner()->run($script->handlersOf(HookType::ToolRequested), $script->names, ['hook' => [
+            ...new ScriptRunner()->run(self::blocksOf($script, HookType::ToolRequested), $script->names, ['hook' => [
                 'command' => 'ls',
                 'tool' => 'Bash',
             ]], None::create(), ScriptDelivery::inReply()),
@@ -244,7 +246,7 @@ final class ScriptRunnerTest extends EngineTestCase
         $script = ScriptParser::parse("ON Journal.Agents.Hooks.ToolRequested\n  STOP\nEND");
 
         $yields = [
-            ...new ScriptRunner()->run($script->handlersOf(HookType::ToolRequested), $script->names, ['hook' => []], None::create(), ScriptDelivery::inReply()),
+            ...new ScriptRunner()->run(self::blocksOf($script, HookType::ToolRequested), $script->names, ['hook' => []], None::create(), ScriptDelivery::inReply()),
         ];
 
         $this->assertSame(HookDecision::Stop, $yields[0]->decision);
@@ -258,10 +260,22 @@ final class ScriptRunnerTest extends EngineTestCase
     private function runScript(HookType $hookType, array $hook): array
     {
         $script = ScriptParser::parse(self::SOURCE);
-        $yields = new ScriptRunner()->run($script->handlersOf($hookType), $script->names, ['hook' => $hook], None::create(), ScriptDelivery::inReply());
+        $yields = new ScriptRunner()->run(self::blocksOf($script, $hookType), $script->names, ['hook' => $hook], None::create(), ScriptDelivery::inReply());
 
         return [
             ...$yields,
         ];
+    }
+
+    /**
+     * The blocks of the parsed script that run for the type of hook.
+     *
+     * @return list<BlockNode>
+     */
+    private static function blocksOf(ParsedScript $script, HookType $hookType): array
+    {
+        $trigger = 'Journal.Agents.Hooks.'.$hookType->name;
+
+        return array_values(array_filter($script->blocks(), static fn (BlockNode $block): bool => $block->trigger === $trigger));
     }
 }

@@ -22,7 +22,7 @@ final readonly class CreateScriptTestRunHandler extends CommandHandler
      */
     public function handle(Script $script, Actor $actor, CreateScriptTestRunData $data): ScriptTestRun
     {
-        $results = $this->tester->resultsOf($script->parsedWorkingCopy(), $data->cases);
+        $results = $this->tester->resultsOf($script->compiledWorkingCopy(), $data->cases);
 
         return $script->createTestRun($actor, $results);
     }

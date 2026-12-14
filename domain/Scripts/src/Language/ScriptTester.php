@@ -11,6 +11,7 @@ use App\Engine\Scripting\ScriptDelivery;
 use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\States\ContextLine;
 use App\Engine\States\StateResponse;
+use Domain\Scripts\Data\CompiledScriptData;
 use Domain\Scripts\Data\ScriptTestCaseData;
 use Domain\Scripts\Data\ScriptTestResultData;
 use Domain\Scripts\Dtos\ActorPayload;
@@ -38,11 +39,11 @@ final readonly class ScriptTester
     /**
      * What the script did in each case, in their order.
      *
-     * @param  ParsedScript  $script
+     * @param  CompiledScriptData  $script
      * @param  list<ScriptTestCaseData>  $cases
      * @return list<ScriptTestResultData>
      */
-    public function resultsOf(ParsedScript $script, array $cases): array
+    public function resultsOf(CompiledScriptData $script, array $cases): array
     {
         return array_map(
             fn (ScriptTestCaseData $case): ScriptTestResultData => $this->resultOf($script, $case),
@@ -53,7 +54,7 @@ final readonly class ScriptTester
     /**
      * What the script did in the case.
      */
-    private function resultOf(ParsedScript $script, ScriptTestCaseData $case): ScriptTestResultData
+    private function resultOf(CompiledScriptData $script, ScriptTestCaseData $case): ScriptTestResultData
     {
         $given = $this->givenIn($script, $case);
         $values = array_column($given, 'value');
@@ -81,16 +82,16 @@ final readonly class ScriptTester
     /**
      * Everything the script gives for the hook, with the line of the statement that gave it.
      *
-     * @param  ParsedScript  $script
+     * @param  CompiledScriptData  $script
      * @param  ScriptTestCaseData  $case
      * @return list<array{line: int, value: ContextLine|StateResponse|Command}>
      */
-    private function givenIn(ParsedScript $script, ScriptTestCaseData $case): array
+    private function givenIn(CompiledScriptData $script, ScriptTestCaseData $case): array
     {
         $given = [];
 
         foreach ($case->hookType() as $hookType) {
-            foreach ($script->triggerOf($hookType) as $trigger) {
+            foreach ($this->registry->triggersFor($hookType) as $trigger) {
                 $given = [
                     ...$given,
                     ...$this->givenFor($script, $trigger, $case),
@@ -104,15 +105,15 @@ final readonly class ScriptTester
     /**
      * Everything the script gives for the case's hook call with the values of the trigger.
      *
-     * @param  ParsedScript  $script
+     * @param  CompiledScriptData  $script
      * @param  RegisteredTrigger  $trigger
      * @param  ScriptTestCaseData  $case
      * @return list<array{line: int, value: ContextLine|StateResponse|Command}>
      */
-    private function givenFor(ParsedScript $script, RegisteredTrigger $trigger, ScriptTestCaseData $case): array
+    private function givenFor(CompiledScriptData $script, RegisteredTrigger $trigger, ScriptTestCaseData $case): array
     {
         $values = $trigger->trigger->values()::from($case->hookCall());
-        $handlers = $script->handlersOf($trigger->trigger->source());
+        $blocks = $script->blocksOf($trigger->name());
 
         $objects = [
             'hook' => $values,
@@ -121,7 +122,8 @@ final readonly class ScriptTester
 
         $given = [];
 
-        $results = $this->runner->run($handlers, $script->names, $objects, None::create(), ScriptDelivery::inReply());
+        $names = ScriptNameResolver::ofRegistry($this->registry);
+        $results = $this->runner->run($blocks, $names, $objects, None::create(), ScriptDelivery::inReply());
 
         foreach ($results as $line => $value) {
             $given[] = [

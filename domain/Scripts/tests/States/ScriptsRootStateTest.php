@@ -228,7 +228,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->assertNotSame(HookDecision::Deny, $second->decision);
     }
 
-    public function test_a_saved_script_with_a_mistake_does_not_run_and_others_still_do(): void
+    public function test_a_saved_script_without_its_compiled_version_does_not_run_and_others_still_do(): void
     {
         $this->actor();
 
@@ -238,7 +238,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Good', 'source' => $good]));
 
-        DB::table('scripts')->where('id', $old->id)->update(['source' => "ON STOP\n  YIELD \"Old words.\"\nEND\n"]);
+        DB::table('script_revisions')->where('script_id', $old->id)->update(['compiled' => null]);
 
         $call = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'go'], ToolType::Other, None::create());
         $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));

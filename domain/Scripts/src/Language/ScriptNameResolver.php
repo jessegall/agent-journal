@@ -9,6 +9,7 @@ use App\Engine\Scripting\RegisteredDispatch;
 use App\Engine\Scripting\RegisteredScope;
 use App\Engine\Scripting\RegisteredTrigger;
 use App\Engine\Scripting\ScriptNode;
+use App\Engine\Scripting\ScriptRegistry;
 use Domain\Scripts\Nodes\UseNode;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
@@ -40,6 +41,14 @@ final readonly class ScriptNameResolver
         $uses = array_filter($lines, static fn (ScriptNode $line): bool => $line instanceof UseNode);
 
         $this->uses = array_values($uses);
+    }
+
+    /**
+     * The names a compiled script runs with: every registered one, each by its full name, as no USE line is kept.
+     */
+    public static function ofRegistry(ScriptRegistry $registry): self
+    {
+        return new self([], $registry->triggers(), $registry->scopes(), $registry->commands());
     }
 
     /**

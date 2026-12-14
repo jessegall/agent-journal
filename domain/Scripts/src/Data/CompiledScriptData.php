@@ -6,7 +6,6 @@ namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
 use Domain\Scripts\Language\Grammar\ScriptParser;
-use Domain\Scripts\Language\ParsedScript;
 use Domain\Scripts\Nodes\BlockNode;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
@@ -34,21 +33,32 @@ final class CompiledScriptData extends JournalData
         $parsed = ScriptParser::parse($source);
         $blocks = $parsed->blocks();
 
-        return new self($blocks, self::usesOf($parsed, $blocks));
+        return new self($blocks, self::usesOf($blocks));
     }
 
     /**
      * The full names of everything registered the blocks need, each once.
      *
-     * @param  ParsedScript  $parsed
      * @param  list<BlockNode>  $blocks
      * @return list<string>
      */
-    private static function usesOf(ParsedScript $parsed, array $blocks): array
+    private static function usesOf(array $blocks): array
     {
         $uses = array_map(static fn (BlockNode $block): array => $block->uses(), $blocks);
-        $fullNames = array_map($parsed->names->fullNameOf(...), array_merge(...$uses));
 
-        return array_values(array_unique($fullNames));
+        return array_values(array_unique(array_merge(...$uses)));
+    }
+
+    /**
+     * The blocks that run for the trigger, in their order.
+     *
+     * @param  string  $trigger
+     * @return list<BlockNode>
+     */
+    public function blocksOf(string $trigger): array
+    {
+        $blocks = array_filter($this->blocks, static fn (BlockNode $block): bool => $block->trigger === $trigger);
+
+        return array_values($blocks);
     }
 }

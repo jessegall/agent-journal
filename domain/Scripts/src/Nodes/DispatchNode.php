@@ -7,6 +7,7 @@ namespace Domain\Scripts\Nodes;
 use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\ScriptNode;
+use Closure;
 use Domain\Scripts\Keywords\DispatchKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\ArgumentNode;
 use Override;
@@ -39,6 +40,12 @@ final class DispatchNode extends ScriptNode
     public function summary(): string
     {
         return $this->command;
+    }
+
+    #[Override]
+    public function withFullNames(Closure $expandName): self
+    {
+        return new self($expandName($this->command), $this->arguments, $this->line);
     }
 
     #[Override]

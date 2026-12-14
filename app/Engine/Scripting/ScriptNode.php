@@ -8,6 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Scripting\Contracts\ScriptKeyword;
 use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
+use Closure;
 use Illuminate\Container\Container;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -67,6 +68,18 @@ abstract class ScriptNode extends JournalData implements PropertyMorphableData
         return [
             $this->type,
         ];
+    }
+
+    /**
+     * The statement with every name it runs written in full, such as the command of a DISPATCH, so it runs without the
+     * USE lines of its script; a statement that names nothing is itself.
+     *
+     * @param  Closure(string): string  $expandName
+     * @return ScriptNode
+     */
+    public function withFullNames(Closure $expandName): self
+    {
+        return $this;
     }
 
     /**

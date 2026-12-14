@@ -1,0 +1,113 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Scripts\Runs;
+
+use Domain\Scripts\Data\CompiledScriptData;
+use Domain\Scripts\Models\Script;
+use Illuminate\Container\Attributes\Singleton;
+use Illuminate\Contracts\Cache\Repository;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * The newest version of every saved script, compiled, kept in the memory of one process. It holds only versions, which
+ * never change, and loads again only when the shared number of changes to scripts went up.
+ */
+#[Singleton]
+final class CompiledScriptCache
+{
+    /**
+     * The key of the shared number that goes up after every change to a script.
+     */
+    public const string VERSION_KEY = 'scripts.compiled_version';
+
+    /**
+     * The shared number the scripts were loaded at; none before the first load.
+     *
+     * @var Option<int>
+     */
+    private Option $loadedVersion;
+
+    /**
+     * The loaded scripts by the id of their version, the newest script first.
+     *
+     * @var array<string, CachedScript>
+     */
+    private array $scripts = [];
+
+    public function __construct(private readonly Repository $cache)
+    {
+        $this->loadedVersion = None::create();
+    }
+
+    /**
+     * The blocks of every saved script that run for the trigger, the newest script first.
+     *
+     * @param  string  $trigger
+     * @return list<CachedBlock>
+     */
+    public function blocksOf(string $trigger): array
+    {
+        $this->loadChanges();
+
+        $scripts = array_values($this->scripts);
+        $blocks = array_map(static fn (CachedScript $script): array => $script->blocksOf($trigger), $scripts);
+
+        return array_merge(...$blocks);
+    }
+
+    /**
+     * Loads the versions it lacks and lets go of those that no longer run, when the shared number went up.
+     */
+    private function loadChanges(): void
+    {
+        $version = (int) $this->cache->get(self::VERSION_KEY, 0);
+        $isCurrent = $this->loadedVersion->filter(static fn (int $loaded): bool => $loaded === $version)->isDefined();
+
+        if ($isCurrent) {
+            return;
+        }
+
+        $scripts = [];
+
+        foreach (Script::query()->newestFirst()->get() as $script) {
+            foreach (array_slice($script->newestRevisionIds(), 0, 1) as $revisionId) {
+                $cached = $this->heldOrLoaded($script, $revisionId);
+
+                foreach ($cached as $found) {
+                    $scripts[$revisionId] = $found;
+                }
+            }
+        }
+
+        $this->scripts = $scripts;
+        $this->loadedVersion = new Some($version);
+    }
+
+    /**
+     * The version held already, or read with its compiled script; none when it was saved before scripts compiled.
+     *
+     * @param  Script  $script
+     * @param  string  $revisionId
+     * @return Option<CachedScript>
+     */
+    private function heldOrLoaded(Script $script, string $revisionId): Option
+    {
+        $held = Option::fromValue($this->scripts[$revisionId] ?? null);
+
+        if ($held->isDefined()) {
+            return $held;
+        }
+
+        $compiled = $script->getNewestRevision($revisionId)->compiled;
+
+        return $compiled->map(static fn (CompiledScriptData $found): CachedScript => new CachedScript(
+            $revisionId,
+            $script->actor_id,
+            $found,
+        ));
+    }
+}

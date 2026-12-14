@@ -11,6 +11,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Scripting\Contracts\ScriptRecipient;
 use App\Engine\Scripting\RegisteredScope;
+use App\Engine\Scripting\RegisteredTrigger;
 use App\Engine\Scripting\ScriptDelivery;
 use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\States\ActorState;
@@ -23,12 +24,10 @@ use App\Engine\States\StateResponse;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Scripts\Dtos\ActorPayload;
 use Domain\Scripts\Jobs\RunScriptDispatch;
-use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
-use Domain\Scripts\Language\Grammar\ScriptParser;
-use Domain\Scripts\Language\ParsedScript;
+use Domain\Scripts\Language\ScriptNameResolver;
 use Domain\Scripts\Language\ScriptRunner;
-use Domain\Scripts\Language\ScriptValidator;
-use Domain\Scripts\Models\Script;
+use Domain\Scripts\Runs\CachedBlock;
+use Domain\Scripts\Runs\CompiledScriptCache;
 use Override;
 use PhpOption\Option;
 
@@ -50,6 +49,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
         private readonly ScriptRunner $runner,
         private readonly ActorResolver $actors,
         private readonly ScriptRegistry $registry,
+        private readonly CompiledScriptCache $compiledScripts,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -187,8 +187,8 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
     }
 
     /**
-     * Runs every saved script that waits for the source, for this actor when it is in the handler's scope; a script that
-     * does not wait for it reads nothing, and one with a mistake, such as one written in the old language, does not run.
+     * Runs the blocks of the saved scripts that wait for the source, for this actor when it is in the block's scope; a
+     * script that does not wait for it reads nothing.
      *
      * @param  string|HookType  $source
      * @param  object  $occurrence
@@ -197,81 +197,80 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
      */
     private function runScripts(string|HookType $source, object $occurrence, ScriptDelivery $delivery): iterable
     {
-        foreach (Script::query()->newestFirst()->get()->values()->all() as $script) {
-            $parsed = ScriptParser::parse($script->source);
-            $handlers = $parsed->handlersOf($source);
-            $isRunnable = $handlers !== [] && ScriptValidator::problemsOf($parsed) === [];
-
-            if ($isRunnable) {
-                yield from $this->runForActor($script, $parsed, $handlers, $occurrence, $delivery);
-            }
-        }
-    }
-
-    /**
-     * Runs the handlers whose scope holds this actor, with the values their trigger gives it.
-     *
-     * @param  Script  $script
-     * @param  ParsedScript  $parsed
-     * @param  list<HandlerNode>  $handlers
-     * @param  object  $occurrence
-     * @param  ScriptDelivery  $delivery
-     * @return iterable<mixed>
-     */
-    private function runForActor(
-        Script $script,
-        ParsedScript $parsed,
-        array $handlers,
-        object $occurrence,
-        ScriptDelivery $delivery,
-    ): iterable {
         $actor = $this->actors->actorOf($this->actorId);
-        $type = $this->typeOf($actor);
-        $chosen = array_values(array_filter($handlers, fn (HandlerNode $handler): bool => $this->runsFor($parsed, $handler, $actor, $script, $type)));
 
-        foreach ($type as $scope) {
-            foreach (array_slice($chosen, 0, 1) as $first) {
-                $trigger = $first->trigger->get();
+        foreach ($this->typeOf($actor) as $type) {
+            foreach ($this->registry->triggersFor($source) as $trigger) {
+                $blocks = $this->compiledScripts->blocksOf($trigger->name());
 
-                $payload = ActorPayload::from([
-                    'id' => $actor->getKey(),
-                    'name' => $actor->name(),
-                    'type' => $scope->name(),
-                ]);
+                $chosen = array_filter(
+                    $blocks,
+                    fn (CachedBlock $cached): bool => $this->runsFor($cached, $trigger, $actor, $type),
+                );
 
-                $recipient = $this->registry->recipientOf($scope->key());
-
-                foreach ($trigger->trigger->valuesFor($occurrence, $actor) as $values) {
-                    $objects = [
-                        $trigger->valuesName() => $values,
-                        'actor' => $payload,
-                    ];
-
-                    $given = $this->runner->run($chosen, $parsed->names, $objects, $recipient, $delivery);
-
-                    yield from $this->toleratedCommands($given);
+                foreach ($chosen as $cached) {
+                    yield from $this->runBlock($cached, $trigger, $occurrence, $actor, $type, $delivery);
                 }
             }
         }
     }
 
     /**
-     * Whether the handler runs for the actor: its scope holds the actor, and its trigger happens for the actor's type.
+     * Runs the block for the actor with the values its trigger gives it.
      *
-     * @param  ParsedScript  $parsed
-     * @param  HandlerNode  $handler
+     * @param  CachedBlock  $cached
+     * @param  RegisteredTrigger  $trigger
+     * @param  object  $occurrence
      * @param  Contracts\Actor  $actor
-     * @param  Script  $script
-     * @param  Option<RegisteredScope>  $type
+     * @param  RegisteredScope  $type
+     * @param  ScriptDelivery  $delivery
+     * @return iterable<mixed>
+     */
+    private function runBlock(
+        CachedBlock $cached,
+        RegisteredTrigger $trigger,
+        object $occurrence,
+        Contracts\Actor $actor,
+        RegisteredScope $type,
+        ScriptDelivery $delivery,
+    ): iterable {
+        $payload = ActorPayload::from(['id' => $actor->getKey(), 'name' => $actor->name(), 'type' => $type->name()]);
+
+        $recipient = $this->registry->recipientOf($type->key());
+        $names = ScriptNameResolver::ofRegistry($this->registry);
+
+        foreach ($trigger->trigger->valuesFor($occurrence, $actor) as $values) {
+            $objects = [
+                $trigger->valuesName() => $values,
+                'actor' => $payload,
+            ];
+
+            $given = $this->runner->run([$cached->block], $names, $objects, $recipient, $delivery);
+
+            yield from $this->toleratedCommands($given);
+        }
+    }
+
+    /**
+     * Whether the block runs for the actor: its scope holds the actor, and its trigger happens for the actor's type.
+     *
+     * @param  CachedBlock  $cached
+     * @param  RegisteredTrigger  $trigger
+     * @param  Contracts\Actor  $actor
+     * @param  RegisteredScope  $type
      * @return bool
      */
-    private function runsFor(ParsedScript $parsed, HandlerNode $handler, Contracts\Actor $actor, Script $script, Option $type): bool
-    {
-        $isInScope = $parsed->scopeOf($handler)->filter(static fn (RegisteredScope $scope): bool => $scope->scope->includes($actor, $script->actor_id))->isDefined();
-        $typeKey = $type->map(static fn (RegisteredScope $scope): string => $scope->key())->getOrElse('');
-        $recipients = $handler->trigger->get()->trigger->recipients();
+    private function runsFor(
+        CachedBlock $cached,
+        RegisteredTrigger $trigger,
+        Contracts\Actor $actor,
+        RegisteredScope $type,
+    ): bool {
+        $scope = $cached->block->scope->flatMap($this->registry->scopeNamed(...));
+        $holdingScope = $scope->filter(fn (RegisteredScope $found): bool => $this->holds($found, $actor, $cached));
+        $isInScope = $holdingScope->isDefined();
 
-        return $isInScope && in_array($typeKey, $recipients, true);
+        return $isInScope && in_array($type->key(), $trigger->trigger->recipients(), true);
     }
 
     /**
@@ -326,5 +325,13 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver
         $scope = array_find($this->registry->scopes(), static fn (RegisteredScope $found): bool => $found->key() === $key);
 
         return Option::fromValue($scope);
+    }
+
+    /**
+     * Whether the scope holds the actor, for a script of the block's owner.
+     */
+    private function holds(RegisteredScope $scope, Contracts\Actor $actor, CachedBlock $cached): bool
+    {
+        return $scope->scope->includes($actor, $cached->ownerId);
     }
 }

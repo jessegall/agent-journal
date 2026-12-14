@@ -8,17 +8,26 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Scripts\Data\UpdateScriptData;
+use Domain\Scripts\Jobs\RaiseCompiledScriptsVersion;
 use Domain\Scripts\Models\Script;
+use Generator;
 
 #[Handles(UpdateScriptCommand::class)]
 final readonly class UpdateScriptHandler extends CommandHandler
 {
     /**
-     * Updates the script.
+     * Updates the script, and has every process load the scripts again.
+     *
+     * @param  Script  $script
+     * @param  Actor  $actor
+     * @param  UpdateScriptData  $data
+     * @return Generator<int, mixed, mixed, Script>
      */
-    public function handle(Script $script, Actor $actor, UpdateScriptData $data): Script
+    public function handle(Script $script, Actor $actor, UpdateScriptData $data): Generator
     {
         $script->updateWith($actor, $data);
+
+        yield new RaiseCompiledScriptsVersion();
 
         return $script;
     }

@@ -8,7 +8,7 @@ use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\RegisteredTrigger;
 use App\Engine\Scripting\ScriptNode;
-use App\Engine\States\Enums\HookType;
+use Closure;
 use Domain\Scripts\Keywords\OnKeyword;
 use Domain\Scripts\Language\Lexing\SourcePositionData;
 use Domain\Scripts\Nodes\BlockNode;
@@ -125,25 +125,24 @@ final class HandlerNode extends ScriptNode implements Node
     }
 
     /**
-     * The block of the handler in the scope, or none when no known trigger has its name.
+     * The block of the handler in the scope, its statements naming what they run in full; none when no known trigger
+     * has its name.
      *
-     * @param  string  $scope  the full name of the scope
+     * @param  Option<string>  $scope  the full name of the scope; none when the handler names none
+     * @param  Closure(string): string  $expandName
      * @return list<BlockNode>
      */
-    public function blocksIn(string $scope): array
+    public function blocksIn(Option $scope, Closure $expandName): array
     {
+        $children = array_map(
+            static fn (ScriptNode $statement): ScriptNode => $statement->withFullNames($expandName),
+            $this->statements,
+        );
+
         $blocks = $this->trigger->map(fn (RegisteredTrigger $trigger): array => [
-            BlockNode::of($scope, $trigger->name(), $this->statements, $this->line),
+            BlockNode::of($scope, $trigger->name(), $children, $this->line),
         ]);
 
         return $blocks->getOrElse([]);
-    }
-
-    /**
-     * Whether the handler waits for the source: a type of hook, or the class of an event or a command.
-     */
-    public function isFor(string|HookType $source): bool
-    {
-        return $this->trigger->filter(static fn (RegisteredTrigger $found): bool => $found->trigger->source() === $source)->isDefined();
     }
 }

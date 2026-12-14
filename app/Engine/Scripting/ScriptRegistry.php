@@ -15,6 +15,7 @@ use App\Engine\Scripting\Contracts\ScriptRecipientProvider;
 use App\Engine\Scripting\Contracts\ScriptScopeProvider;
 use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Scripting\Exceptions\ScriptKeywordRefused;
+use App\Engine\States\Enums\HookType;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Str;
 use PhpOption\Option;
@@ -157,6 +158,35 @@ final readonly class ScriptRegistry
         $condition = array_find($ofType, static fn (ScriptCondition $found): bool => implode(' ', $found::words()) === $words);
 
         return Option::fromValue($condition);
+    }
+
+    /**
+     * The triggers that wait for the source: a type of hook, or the class of an event or a command.
+     *
+     * @param  string|HookType  $source
+     * @return list<RegisteredTrigger>
+     */
+    public function triggersFor(string|HookType $source): array
+    {
+        $triggers = array_filter(
+            $this->triggers(),
+            static fn (RegisteredTrigger $found): bool => $found->trigger->source() === $source,
+        );
+
+        return array_values($triggers);
+    }
+
+    /**
+     * The scope of the full name, such as Journal.Actors.Scope.Agent; none when no domain that is on adds it.
+     *
+     * @param  string  $name
+     * @return Option<RegisteredScope>
+     */
+    public function scopeNamed(string $name): Option
+    {
+        $scope = array_find($this->scopes(), static fn (RegisteredScope $found): bool => $found->name() === $name);
+
+        return Option::fromValue($scope);
     }
 
     /**

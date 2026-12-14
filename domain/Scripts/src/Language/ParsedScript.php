@@ -6,7 +6,6 @@ namespace Domain\Scripts\Language;
 
 use App\Engine\Scripting\RegisteredScope;
 use App\Engine\Scripting\ScriptNode;
-use App\Engine\States\Enums\HookType;
 use Domain\Scripts\Language\Grammar\Nodes\HandlerNode;
 use Domain\Scripts\Nodes\BlockNode;
 use Domain\Scripts\Nodes\GlobalScopeNode;
@@ -34,32 +33,6 @@ final readonly class ParsedScript
         public array $mistakes,
         public string $text,
     ) {}
-
-    /**
-     * The handlers that wait for the source, in the order they were written.
-     *
-     * @param  string|HookType  $source
-     * @return list<HandlerNode>
-     */
-    public function handlersOf(string|HookType $source): array
-    {
-        $handlers = array_filter($this->handlers, static fn (HandlerNode $handler): bool => $handler->isFor($source));
-
-        return array_values($handlers);
-    }
-
-    /**
-     * The trigger of the source the script waits for; none when no handler waits for it.
-     *
-     * @param  string|HookType  $source
-     * @return Option<RegisteredTrigger>
-     */
-    public function triggerOf(string|HookType $source): Option
-    {
-        $handler = Option::fromValue($this->handlersOf($source)[0] ?? null);
-
-        return $handler->flatMap(static fn (HandlerNode $found): Option => $found->trigger);
-    }
 
     /**
      * Every GLOBAL SCOPE of the script, in their order.
@@ -130,8 +103,7 @@ final readonly class ParsedScript
     }
 
     /**
-     * The blocks of the handlers, each with the scope and the trigger it runs for; a handler that names no scope makes
-     * none, as it runs for nobody.
+     * The blocks of the handlers, each with the scope and the trigger it runs for.
      *
      * @return list<BlockNode>
      */
@@ -166,16 +138,15 @@ final readonly class ParsedScript
     }
 
     /**
-     * The block of the handler in the scope it runs in, or none when it names no scope or no known trigger.
+     * The block of the handler, with the full name of its scope, none when it names no scope.
      *
      * @param  HandlerNode  $handler
      * @return list<BlockNode>
      */
     private function blocksOf(HandlerNode $handler): array
     {
-        $scope = $this->scopeOf($handler);
-        $blocks = $scope->map(static fn (RegisteredScope $found): array => $handler->blocksIn($found->name()));
+        $scope = $this->scopeOf($handler)->map(static fn (RegisteredScope $found): string => $found->name());
 
-        return $blocks->getOrElse([]);
+        return $handler->blocksIn($scope, $this->names->fullNameOf(...));
     }
 }
