@@ -272,11 +272,21 @@ menu_read_escape() {
     esac
 }
 
-# A bracketed paste starts with ESC [200~ and ends with ESC [201~; what stands between arrives as one text.
+# A bracketed paste starts with ESC [200~ and ends with ESC [201~; what stands between arrives as one text. F12, ESC
+# [24~, leaves the screen as Esc does.
 menu_read_paste_start() {
-    local rest
-    rest=$(dd bs=1 count=3 < /dev/tty 2>/dev/null)
-    [ "$rest" = '00~' ] || { printf 'idle'; return; }
+    local next rest
+    next=$(dd bs=1 count=1 < /dev/tty 2>/dev/null)
+    case "$next" in
+        0) rest=$(dd bs=1 count=2 < /dev/tty 2>/dev/null) ;;
+        4)
+            dd bs=1 count=1 < /dev/tty > /dev/null 2>&1
+            printf 'escape'
+            return
+            ;;
+        *) rest= ;;
+    esac
+    [ "$rest" = '0~' ] || { printf 'idle'; return; }
     menu_read_paste
 }
 

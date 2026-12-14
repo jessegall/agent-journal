@@ -1,0 +1,75 @@
+#!/bin/sh
+# Reads the journal's screens and sends the choices made on them, with a folder's key or a run's token.
+
+# The section types this command draws, which it names to the journal with each screen it asks for.
+DRAWN_SECTIONS=header,text,list,button,notice,field,tabs,progress,keys
+
+# Reads a screen of at most 64 KiB of JSON into the file, checked by screen-check.jq. Ends with 0 when read, 2 for a
+# refused key, 3 for a screen that is gone, 4 for one this version cannot draw, 5 when asked to wait (seconds in the
+# file's .wait), 6 for an address it does not follow and 1 for no usable answer.
+fetch_screen() {
+    local origin=$1 key=$2 path=$3 file=$4 deadline=$5 status
+    case "$path" in
+        /[!/]* | /) ;;
+        *) return 6 ;;
+    esac
+    case "$path" in
+        */./* | */../* | */. | */..) return 6 ;;
+    esac
+    status=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --max-time "$deadline" \
+        --max-filesize 65536 --header 'Accept: application/json' --header "Journal-Screen-Sections: $DRAWN_SECTIONS" \
+        --dump-header "$file.headers" --output "$file.raw" --write-out '%{http_code} %{content_type}' "$origin$path") ||
+        status='000 none'
+    case "$status" in
+        '200 application/json'*) ;;
+        401*) return 2 ;;
+        404* | 410*) return 3 ;;
+        406*) return 4 ;;
+        429* | 503*)
+            retry_after "$file.headers" > "$file.wait"
+            return 5
+            ;;
+        *) return 1 ;;
+    esac
+    [ "$(wc -c < "$file.raw")" -le 65536 ] || return 1
+    jq --argjson sections "$(printf '%s' "$DRAWN_SECTIONS" | jq -R 'split(",")')" -f "$JOURNAL_BUNDLE/screen-check.jq" \
+        "$file.raw" > "$file" 2> /dev/null || return 1
+    rm -f -- "$file.raw" "$file.headers"
+}
+
+# The seconds a Retry-After header asks for, kept between 2 and 30.
+retry_after() {
+    local seconds
+    seconds=$(tr -d '\r' < "$1" | sed -n 's/^[Rr]etry-[Aa]fter: *\([0-9][0-9]*\)$/\1/p' | head -n 1)
+    [ -n "$seconds" ] || seconds=2
+    [ "$seconds" -ge 2 ] || seconds=2
+    [ "$seconds" -le 30 ] || seconds=30
+    printf '%s\n' "$seconds"
+}
+
+# Sends a choice made on a screen to the address with that screen's values, and writes the journal's answer: a screen,
+# checked as any screen is, or an action. Ends with 7 when what the screen was made from changed, and otherwise as
+# fetch_screen does.
+post_choice() {
+    local origin=$1 key=$2 address=$3 screen=$4 button=$5 made=$6 file=$7 body status
+    body=$(jq -c --arg screen "$screen" --arg button "$button" \
+        '{version: "1", screen: $screen, button: $button, values: (.values // {})}' "$made") || return 1
+    status=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --max-time 20 \
+        --max-filesize 65536 --header 'Accept: application/json' --header 'Content-Type: application/json' \
+        --header "Journal-Screen-Sections: $DRAWN_SECTIONS" --data "$body" --output "$file.raw" \
+        --write-out '%{http_code}' "$origin$address") || status=000
+    case "$status" in
+        200 | 201) ;;
+        409) return 7 ;;
+        401) return 2 ;;
+        406) return 4 ;;
+        *) return 1 ;;
+    esac
+    if jq -e 'has("action")' "$file.raw" > /dev/null 2>&1; then
+        mv "$file.raw" "$file"
+        return 0
+    fi
+    jq --argjson sections "$(printf '%s' "$DRAWN_SECTIONS" | jq -R 'split(",")')" -f "$JOURNAL_BUNDLE/screen-check.jq" \
+        "$file.raw" > "$file" 2> /dev/null || return 1
+    rm -f -- "$file.raw"
+}

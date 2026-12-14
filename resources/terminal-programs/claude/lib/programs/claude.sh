@@ -21,6 +21,6 @@ launch_program() {
     shift 3
     # The journal's segment wrapper, which the rewritten shell lines run, is found on the program's path.
     # It runs in the project, so the project's own instructions, skills and settings load as they do without the journal.
-    env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" claude --setting-sources user,project,local \
+    run_shown env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" claude --setting-sources user,project,local \
         --strict-mcp-config --mcp-config "$config/journal-mcp.json" --model "$model" --effort "$effort" "$@"
 }

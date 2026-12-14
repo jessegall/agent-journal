@@ -21,6 +21,7 @@ lib/programs/claude.sh	resources/terminal-programs/claude/lib/programs/claude.sh
 lib/programs/codex.sh	resources/terminal-programs/codex/lib/programs/codex.sh
 lib/project-tools-commands.sh	resources/terminal/lib/project-tools-commands.sh
 lib/project-tools-menu.sh	resources/terminal/lib/project-tools-menu.sh
+lib/screen-requests.sh	resources/terminal/lib/screen-requests.sh
 lib/terminal-display.sh	resources/terminal/lib/terminal-display.sh
 lib/terminal-tmux.sh	resources/terminal/lib/terminal-tmux.sh
 menu-draw.jq	resources/terminal/menu-draw.jq
@@ -43,5 +44,5 @@ screen-fill.jq	resources/terminal/screen-fill.jq
 screen-offline.jq	resources/terminal/screen-offline.jq
 screen-plain-answer.jq	resources/terminal/screen-plain-answer.jq
 screen-plain.jq	resources/terminal/screen-plain.jq
-second-screen.sh	resources/terminal/second-screen.sh
+settings-screen.sh	resources/terminal/settings-screen.sh
 wait-for-work.sh	resources/terminal/wait-for-work.sh

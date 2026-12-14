@@ -7,9 +7,11 @@ set -u
 . "$JOURNAL_BUNDLE/lib/menu.sh"
 . "$JOURNAL_BUNDLE/lib/connection-check.sh"
 . "$JOURNAL_BUNDLE/lib/project-tools-menu.sh"
+. "$JOURNAL_BUNDLE/lib/screen-requests.sh"
 
-# The section types this command draws, which it names to the journal with each screen it asks for.
-DRAWN_SECTIONS=header,text,list,button,notice,field,tabs,progress,keys
+# The addresses of the start screen and of the folder's conversations.
+START_SCREEN=/terminal/menus/v1/start
+CHATS_SCREEN=/terminal/menus/v1/chats
 
 main() {
     local origin key program token reply session config name model effort fixed_model fixed_effort values start chosen
@@ -97,7 +99,7 @@ show_start_screen() {
     menu_has_terminal || return 0
     require_safe_origin "$origin"
     folder=$(mktemp -d) || exit 1
-    fetch_screen "$origin" "$key" /terminal/menus/v1/start "$folder/screen.json" 20 || stop_for_first_screen "$?"
+    fetch_screen "$origin" "$key" "$START_SCREEN" "$folder/screen.json" 20 || stop_for_first_screen "$?"
     cp "$folder/screen.json" "$folder/good.json"
     printf '{"read":0}\n' > "$folder/values.json"
     refresh_screen "$origin" "$key" "$folder" &
@@ -123,7 +125,7 @@ show_start_screen() {
         printf '%s\n' "$continued"
         return 0
     fi
-    [ "$status" = 0 ] && post_choice "$origin" "$key" start start "$folder/good.json" "$folder/action.json"
+    [ "$status" = 0 ] && post_choice "$origin" "$key" "$START_SCREEN" start start "$folder/good.json" "$folder/action.json"
     [ "$status" = 0 ] && jq -c '.values' "$folder/action.json"
     rm -rf -- "$folder"
     [ "$status" = 0 ] || stop_for_screen "$status"
@@ -133,11 +135,11 @@ show_start_screen() {
 # open. Esc on the list goes back to the start screen as it was.
 choose_on_list() {
     local origin=$1 key=$2 folder=$3 row=$4 answer option status=0
-    post_choice "$origin" "$key" start "$row" "$folder/good.json" "$folder/list.json" || status=$?
+    post_choice "$origin" "$key" "$START_SCREEN" start "$row" "$folder/good.json" "$folder/list.json" || status=$?
     [ "$status" = 0 ] || return 0
     answer=$(screen_run "$folder/list.json" < /dev/tty 2> /dev/tty) || return 0
     option=$(printf '%s\n' "$answer" | jq -r '.key // ""')
-    post_choice "$origin" "$key" start-choice "$option" "$folder/list.json" "$folder/next.json" || return 0
+    post_choice "$origin" "$key" "$START_SCREEN" start-choice "$option" "$folder/list.json" "$folder/next.json" || return 0
     cp "$folder/next.json" "$folder/good.json"
     mv "$folder/next.json" "$folder/screen.json"
 }
@@ -147,7 +149,7 @@ choose_on_list() {
 continue_chat() {
     local origin=$1 key=$2 folder answer chat status=0
     folder=$(mktemp -d) || return 1
-    fetch_screen "$origin" "$key" /terminal/menus/v1/chats "$folder/screen.json" 20 || status=$?
+    fetch_screen "$origin" "$key" "$CHATS_SCREEN" "$folder/screen.json" 20 || status=$?
     while [ "$status" = 0 ] && answer=$(screen_run "$folder/screen.json" < /dev/tty 2> /dev/tty); do
         chat=$(printf '%s\n' "$answer" | jq -r '.key // ""')
         case "$chat" in
@@ -225,32 +227,6 @@ tell_refusal() {
     read -r _ < /dev/tty
 }
 
-# Sends a choice made on a screen with that screen's values, and writes the journal's answer: a screen, checked as any
-# screen is, or an action. Ends with 7 when what the screen was made from changed, and otherwise as fetch_screen does.
-post_choice() {
-    local origin=$1 key=$2 screen=$3 button=$4 made=$5 file=$6 body status
-    body=$(jq -c --arg screen "$screen" --arg button "$button" \
-        '{version: "1", screen: $screen, button: $button, values: (.values // {})}' "$made") || return 1
-    status=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --max-time 20 \
-        --max-filesize 65536 --header 'Accept: application/json' --header 'Content-Type: application/json' \
-        --header "Journal-Screen-Sections: $DRAWN_SECTIONS" --data "$body" --output "$file.raw" \
-        --write-out '%{http_code}' "$origin/terminal/menus/v1/start") || status=000
-    case "$status" in
-        200 | 201) ;;
-        409) return 7 ;;
-        401) return 2 ;;
-        406) return 4 ;;
-        *) return 1 ;;
-    esac
-    if jq -e 'has("action")' "$file.raw" > /dev/null 2>&1; then
-        mv "$file.raw" "$file"
-        return 0
-    fi
-    jq --argjson sections "$(printf '%s' "$DRAWN_SECTIONS" | jq -R 'split(",")')" -f "$JOURNAL_BUNDLE/screen-check.jq" \
-        "$file.raw" > "$file" 2> /dev/null || return 1
-    rm -f -- "$file.raw"
-}
-
 # One value the start screen's choices hold, or nothing.
 start_value() {
     [ -n "$1" ] || return 0
@@ -320,49 +296,6 @@ require_safe_origin() {
             exit 1
             ;;
     esac
-}
-
-# Reads a screen of at most 64 KiB of JSON into the file, checked by screen-check.jq. Ends with 0 when read, 2 for a
-# refused key, 3 for a screen that is gone, 4 for one this version cannot draw, 5 when asked to wait (seconds in the
-# file's .wait), 6 for an address it does not follow and 1 for no usable answer.
-fetch_screen() {
-    local origin=$1 key=$2 path=$3 file=$4 deadline=$5 status
-    case "$path" in
-        /[!/]* | /) ;;
-        *) return 6 ;;
-    esac
-    case "$path" in
-        */./* | */../* | */. | */..) return 6 ;;
-    esac
-    status=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --max-time "$deadline" \
-        --max-filesize 65536 --header 'Accept: application/json' --header "Journal-Screen-Sections: $DRAWN_SECTIONS" \
-        --dump-header "$file.headers" --output "$file.raw" --write-out '%{http_code} %{content_type}' "$origin$path") ||
-        status='000 none'
-    case "$status" in
-        '200 application/json'*) ;;
-        401*) return 2 ;;
-        404* | 410*) return 3 ;;
-        406*) return 4 ;;
-        429* | 503*)
-            retry_after "$file.headers" > "$file.wait"
-            return 5
-            ;;
-        *) return 1 ;;
-    esac
-    [ "$(wc -c < "$file.raw")" -le 65536 ] || return 1
-    jq --argjson sections "$(printf '%s' "$DRAWN_SECTIONS" | jq -R 'split(",")')" -f "$JOURNAL_BUNDLE/screen-check.jq" \
-        "$file.raw" > "$file" 2> /dev/null || return 1
-    rm -f -- "$file.raw" "$file.headers"
-}
-
-# The seconds a Retry-After header asks for, kept between 2 and 30.
-retry_after() {
-    local seconds
-    seconds=$(tr -d '\r' < "$1" | sed -n 's/^[Rr]etry-[Aa]fter: *\([0-9][0-9]*\)$/\1/p' | head -n 1)
-    [ -n "$seconds" ] || seconds=2
-    [ "$seconds" -ge 2 ] || seconds=2
-    [ "$seconds" -le 30 ] || seconds=30
-    printf '%s\n' "$seconds"
 }
 
 # The first screen's address missing means the journal is older than this command.
@@ -583,6 +516,30 @@ run_program() {
     status=$?
     end_chat_run
     exit "$status"
+}
+
+# Runs the program where F12 shows its settings over it: in the journal's own tmux on macOS, as the trial found script
+# cannot switch there, under script on Linux, and plainly where neither is there or no user is at the terminal.
+run_shown() {
+    if ! menu_has_terminal; then
+        "$@"
+        return
+    fi
+    case "$(uname -s)" in
+        Darwin)
+            if tmux -V > /dev/null 2>&1; then
+                sh "$JOURNAL_BUNDLE/lib/terminal-tmux.sh" "$@"
+                return
+            fi
+            ;;
+        Linux)
+            if command -v script > /dev/null 2>&1; then
+                sh "$JOURNAL_BUNDLE/lib/terminal-display.sh" "$@"
+                return
+            fi
+            ;;
+    esac
+    "$@"
 }
 
 # The run the token was made for ends, so the chat shows offline at once; closing twice does no harm.

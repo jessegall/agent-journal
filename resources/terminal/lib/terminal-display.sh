@@ -1,5 +1,5 @@
 #!/bin/sh
-# Shows a program run behind the terminal, and a second screen in its place while F12 is pressed; one loop reads every key.
+# Shows a program run behind the terminal, and its settings in its place when F12 is pressed; one loop reads every key.
 # Usage: terminal-display.sh <program> [arguments...]
 set -u
 
@@ -119,20 +119,15 @@ stty_of() {
     esac
 }
 
-# Reads what is typed until the program ends: to the program, or to the second screen while it is shown. Large reads
-# and the shell's own matching keep a long paste fast.
+# Reads what is typed until the program ends and passes it on; F12 shows the settings in its place until they are left.
+# Large reads and the shell's own matching keep a long paste fast.
 read_keys() {
-    local folder=$1 program_pid=$2 is_pasting=no screen=program text
+    local folder=$1 program_pid=$2 is_pasting=no text
     while kill -0 "$program_pid" 2>/dev/null; do
         dd bs=65536 count=1 < /dev/tty > "$folder/chunk" 2>/dev/null || break
         text=$(cat "$folder/chunk")
         is_pasting=$(paste_state "$text" "$is_pasting")
-
-        if [ "$screen" = program ]; then
-            screen=$(pass_to_program "$folder" "$text" "$is_pasting")
-        else
-            screen=$(answer_second_screen "$folder" "$text")
-        fi
+        pass_to_program "$folder" "$text" "$is_pasting"
     done
 }
 
@@ -145,40 +140,21 @@ paste_state() {
     esac
 }
 
-# Passes the keys on unchanged, unless F12 outside a paste asks for the second screen; prints the screen shown after.
+# Passes the keys on unchanged, unless F12 outside a paste asks for the settings: the program keeps working, what it
+# writes meanwhile is kept, and it is drawn again when they are left.
 pass_to_program() {
     local folder=$1 text=$2 is_pasting=$3
     case "$is_pasting:$text" in
         no:*"$FUNCTION_KEY"*)
             hide_program "$folder"
-            draw_second_screen
-            printf 'second'
+            sh "$(dirname "$0")/../settings-screen.sh" < /dev/tty
+            stty raw -echo min 1 time 0 < /dev/tty
+            show_program "$folder"
             return
             ;;
     esac
 
     cat "$folder/chunk" >&3
-    printf 'program'
-}
-
-# On the second screen, F12 or b goes back to the program; every other key stays here. Prints the screen shown after.
-answer_second_screen() {
-    local folder=$1 text=$2
-    case "$text" in
-        *"$FUNCTION_KEY"* | b)
-            printf '\033[?1049l' > /dev/tty
-            show_program "$folder"
-            printf 'program'
-            return
-            ;;
-    esac
-
-    printf 'second'
-}
-
-draw_second_screen() {
-    printf '\033[?1049h\033[2J\033[H' > /dev/tty
-    printf 'Journal settings\r\n\r\n  Model      sonnet\r\n  Account    personal\r\n\r\nF12 or b goes back to the program.\r\n' > /dev/tty
 }
 
 # The program's exit status, as the wrapper kept it.

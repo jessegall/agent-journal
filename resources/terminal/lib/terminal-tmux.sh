@@ -1,5 +1,5 @@
 #!/bin/sh
-# Shows a program and a second screen as two windows of a tmux server of the journal's own; F12 switches, b goes back.
+# Shows a program and its settings as two windows of a tmux server of the journal's own; F12 switches between them.
 # Usage: terminal-tmux.sh <program> [arguments...]
 set -u
 
@@ -49,8 +49,9 @@ start_server() {
     printf '%s' "$socket" > "$folder/socket"
 }
 
+# The settings of the run, shown again each time they are left.
 add_second_screen() {
-    tmux -S "$1" new-window -d -t "$SESSION" -n settings "sh $(dirname "$0")/../second-screen.sh"
+    tmux -S "$1" new-window -d -t "$SESSION" -n settings "sh $(dirname "$0")/../settings-screen.sh loop $1"
 }
 
 # F12 switches between the two windows on every key table; the user's own tmux keeps its keys.
