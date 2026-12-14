@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * What a value of a shell argument is.
  */
 enum ArgumentValueType: string
 {
+    use ComparesSelf;
     case Literal = 'literal';
     case Escape = 'escape';
     case SingleQuoted = 'single_quoted';

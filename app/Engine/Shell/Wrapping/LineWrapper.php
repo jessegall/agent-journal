@@ -94,7 +94,7 @@ final readonly class LineWrapper
      */
     public function wrap(ShellLine $line): WrappedLine
     {
-        if ($line->outcome !== LineOutcome::Complete) {
+        if ($line->outcome->isNot(LineOutcome::Complete)) {
             return WrappedLine::from(['source' => $line->source, 'segments' => []]);
         }
 
@@ -146,7 +146,7 @@ final readonly class LineWrapper
         foreach (array_reverse(array_keys($wrappable)) as $index) {
             $segment = $wrappable[$index];
             $position = $segment->program->get()->span->start;
-            $session = $segment->join === Join::Background ? self::BACKGROUND_SESSION.' ' : '';
+            $session = $segment->join->is(Join::Background) ? self::BACKGROUND_SESSION.' ' : '';
             $prefix = $session.self::WRAPPER.' '.$segments[$index]->id.' ';
             $rewritten = substr_replace($rewritten, $prefix, $position, 0);
         }

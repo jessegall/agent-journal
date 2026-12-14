@@ -5,16 +5,23 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands;
 
 use App\Engine\Records\RecordReference;
+use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\PinDockItem\PinDockItemCommand;
 use Domain\Chat\Data\DockItemVersionData;
+use Domain\Chat\Docking\Concerns\DocksAtOnce;
 use Domain\Chat\Docking\Contracts\Dockable;
+use Domain\Chat\Docking\DockableProcess;
 use Domain\Chat\Enums\DockItemCloser;
+use Domain\Chat\Jobs\DockRecordWhenReady;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 
 #[Tests(DockRecordCommand::class)]
 final class DockRecordTest extends EngineTestCase
@@ -57,6 +64,69 @@ final class DockRecordTest extends EngineTestCase
         $this->assertDatabaseCount('chat_dock_items', 6);
     }
 
+    public function test_a_named_background_command_is_docked_at_once(): void
+    {
+        Queue::fake();
+
+        $chatId = $this->dockChat();
+        $processId = $this->commandIn($chatId, 'call-1');
+
+        DB::table('processes')->where('id', $processId)->update(['name' => 'server']);
+
+        $this->dispatch(new DockRecordCommand($chatId, new DockableProcess($processId)));
+
+        $this->assertSame(1, DockItem::query()->openIn($chatId)->count());
+    }
+
+    public function test_a_command_still_running_after_five_seconds_is_docked(): void
+    {
+        Queue::fake();
+
+        $chatId = $this->workingChat();
+
+        $this->commandIn($chatId, 'call-2');
+        $this->travel(DockableProcess::SECONDS)->seconds();
+        $this->runQueuedDocks();
+
+        $this->assertSame(1, DockItem::query()->openIn($chatId)->count());
+    }
+
+    public function test_a_command_that_ended_after_four_seconds_is_not_docked(): void
+    {
+        Queue::fake();
+
+        $chatId = $this->workingChat();
+        $processId = $this->commandIn($chatId, 'call-3');
+
+        $this->travel(4)->seconds();
+
+        $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::from([
+            'output' => '',
+            'exitCode' => 0,
+        ])));
+
+        $this->travel(1)->seconds();
+        $this->runQueuedDocks();
+
+        $this->assertSame(0, DockItem::query()->openIn($chatId)->count());
+    }
+
+    /**
+     * Runs the queued offers of commands to the dock, which the queue holds for five seconds.
+     */
+    private function runQueuedDocks(): void
+    {
+        $jobs = Queue::pushed(DockRecordWhenReady::class);
+
+        $this->assertNotEmpty($jobs);
+
+        foreach ($jobs as $job) {
+            $this->assertSame(DockableProcess::SECONDS, $job->delay);
+
+            $this->app->call($job->handle(...));
+        }
+    }
+
     /**
      * Docks the record in the chat.
      */
@@ -64,6 +134,8 @@ final class DockRecordTest extends EngineTestCase
     {
         $dockable = new readonly class(RecordReference::fromText($record)) implements Dockable
         {
+            use DocksAtOnce;
+
             public function __construct(private RecordReference $record) {}
 
             public function record(): RecordReference

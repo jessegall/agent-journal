@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * What an event is for, which decides who may send it.
  */
 enum EventRole
 {
+    use ComparesSelf;
     case RecordFact;
     case CommandFact;
     case Request;

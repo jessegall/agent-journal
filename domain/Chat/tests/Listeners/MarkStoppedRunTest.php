@@ -8,17 +8,30 @@ use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Listeners\MarkStoppedRun;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Events\Dispatcher;
+use Override;
 
 #[Tests(MarkStoppedRun::class)]
 final class MarkStoppedRunTest extends EngineTestCase
 {
+    private string $chatId;
+
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor()])->id;
+    }
+
     public function test_a_chat_run_requested_to_stop_draws_a_stopped_mark(): void
     {
         $actorId = $this->actor()->getKey();
 
-        $this->app->make(Dispatcher::class)->dispatch(new DriverRunStopRequested('run', $actorId, 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA'));
+        $this->app->make(Dispatcher::class)->dispatch(new DriverRunStopRequested('run', $actorId, "inbox:{$this->chatId}"));
 
-        $this->assertDatabaseHas('chat_marks', ['inbox_id' => '01JAAAAAAAAAAAAAAAAAAAAAAA', 'type' => 'stopped']);
+        $this->assertDatabaseHas('chat_marks', ['inbox_id' => $this->chatId, 'type' => 'stopped']);
     }
 }

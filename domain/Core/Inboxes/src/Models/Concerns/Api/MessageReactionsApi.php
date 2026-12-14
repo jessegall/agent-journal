@@ -6,7 +6,7 @@ namespace Domain\Core\Inboxes\Models\Concerns\Api;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Attributes\Generated;
-use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Models\MessageReaction;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
@@ -103,8 +103,8 @@ trait MessageReactionsApi
      *
      * @return MessageReaction
      */
-    public function createReaction(Actor $actor, Reaction $reaction): MessageReaction
+    public function createReaction(Actor $actor, MessageReactionData $data): MessageReaction
     {
-        return MessageReaction::create($this, $actor, $reaction);
+        return MessageReaction::create($this, $actor, $data);
     }
 }

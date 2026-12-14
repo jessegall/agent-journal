@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\CreateChatMark;
 
+use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\CreateChatMarkData;
+use Domain\Core\Inboxes\Models\Inbox;
 use PhpOption\Option;
 
 /**
@@ -21,6 +23,7 @@ final readonly class CreateChatMarkCommand extends ChatCommand implements Authen
      * @param  Option<string>  $toolCallId  the tool call the mark shows; none for any other mark
      */
     public function __construct(
+        #[Target(Inbox::class)]
         public string $inboxId,
         public CreateChatMarkData $data,
         public Option $toolCallId,

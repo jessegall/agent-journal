@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Setups\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -12,6 +13,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 enum SetupRunStatus: string
 {
+    use ComparesSelf;
     case NotStarted = 'not_started';
     case InProgress = 'in_progress';
     case Completed = 'completed';

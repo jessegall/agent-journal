@@ -18,22 +18,51 @@ use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use PhpOption\Option;
 
 #[Tests(FileMenu::class)]
 final class FileMenuTest extends EngineTestCase
 {
-    public function test_a_file_offers_download_and_move_to_shared(): void
+    public function test_a_file_offers_download_its_chat_move_to_shared_and_its_name(): void
     {
+        Storage::fake('uploads');
+
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
         $upload = $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
 
-        $items = $this->open($upload->id, $actor)->get()->toArray()['groups'][0]['items'];
+        [$primary, $related, $copy] = $this->open($upload->id, $actor)->get()->toArray()['groups'];
 
-        $this->assertSame('download', $items[0]['action']['type']);
-        $this->assertSame(route('chats.uploads.show', [$chat->id, $upload->id]), $items[0]['action']['url']);
-        $this->assertSame(route('chats.uploads.share', [$chat->id, $upload->id]), $items[1]['action']['page']['href']);
+        $this->assertSame(route('chats.uploads.show', [
+            $chat->id,
+            $upload->id,
+        ]), $primary['items'][0]['action']['page']['href']);
+
+        $this->assertTrue($primary['items'][0]['action']['page']['isDownload']);
+        $this->assertSame(route('chats.show', $chat->id), $related['items'][0]['action']['page']['href']);
+
+        $this->assertSame(route('chats.uploads.share', [
+            $chat->id,
+            $upload->id,
+        ]), $related['items'][1]['action']['page']['href']);
+
+        $this->assertSame('notes.txt', $copy['items'][0]['action']['text']);
+    }
+
+    public function test_a_file_whose_copy_is_gone_offers_no_download(): void
+    {
+        Storage::fake('uploads');
+
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$actor]);
+        $upload = $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
+
+        Storage::disk('uploads')->delete(Storage::disk('uploads')->allFiles());
+
+        $groups = $this->open($upload->id, $actor)->get()->toArray()['groups'];
+
+        $this->assertSame([], $groups[0]['items']);
     }
 
     public function test_a_file_in_a_hidden_or_foreign_chat_is_unavailable(): void

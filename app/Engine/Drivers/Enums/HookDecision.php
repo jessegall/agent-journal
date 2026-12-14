@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * What the journal answers a hook call.
  */
 enum HookDecision: string
 {
+    use ComparesSelf;
     case Allow = 'allow';
     case Deny = 'deny';
     case Neutral = 'neutral';

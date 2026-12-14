@@ -11,7 +11,7 @@ return [
     // ----------[ Action ]----------
 
     'action.label.reopen' => 'Reopen',
-    'action.label.settle' => 'Settle',
+    'action.label.settle' => 'Mark final',
 
     // ----------[ Actions ]----------
 
@@ -21,12 +21,12 @@ return [
 
     // ----------[ Creation Forms ]----------
 
-    'creation_forms.label.abstract' => 'Abstract',
-    'creation_forms.label.document' => 'Document',
+    'creation_forms.label.abstract' => 'Summary',
+    'creation_forms.label.document' => 'Text',
     'creation_forms.label.title' => 'Title',
-    'creation_forms.placeholder.one_line_on' => 'One line on what it holds',
-    'creation_forms.placeholder.the_document_itself' => 'The document itself',
-    'creation_forms.placeholder.what_the_document' => 'What the document is about',
+    'creation_forms.placeholder.one_line_on' => 'Short summary',
+    'creation_forms.placeholder.the_document_itself' => 'Write the document',
+    'creation_forms.placeholder.what_the_document' => 'Title',
     'creation_forms.submit' => 'Create document',
     'creation_forms.title' => 'New document',
 
@@ -37,8 +37,8 @@ return [
 
     // ----------[ Form ]----------
 
-    'form.edit.title' => 'Edit doc :number',
-    'form.fields_of.label.abstract' => 'Abstract',
+    'form.edit.title' => 'Edit document :number',
+    'form.fields_of.label.abstract' => 'Summary',
     'form.fields_of.label.text' => 'Text',
     'form.fields_of.label.title' => 'Title',
     'form.fields_of.placeholder.markdown' => 'Markdown',
@@ -47,11 +47,11 @@ return [
 
     // ----------[ From Document ]----------
 
-    'from_document.with_meta' => 'Doc :number',
+    'from_document.with_meta' => 'Document :number',
 
     // ----------[ List Item ]----------
 
-    'list_item.from_document.line' => 'Doc :number · :abstract',
+    'list_item.from_document.line' => 'Document :number · :abstract',
 
     // ----------[ Mcp ]----------
 
@@ -82,11 +82,11 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.ended' => 'Document :number has ended; it cannot move to :status.',
+    'refused.ended' => 'Document :number is final and cannot be changed to :status.',
 
     // ----------[ Resource ]----------
 
-    'resource.action_notice' => 'Doc :number saved.',
+    'resource.action_notice' => 'Document :number saved.',
     'resource.created_notice' => 'Document created.',
 
     // ----------[ Revision ]----------
@@ -96,7 +96,7 @@ return [
     // ----------[ Status ]----------
 
     'status.label.open' => 'Open',
-    'status.label.settled' => 'Settled',
+    'status.label.settled' => 'Final',
 
     // ----------[ Title ]----------
 

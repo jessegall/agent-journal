@@ -24,7 +24,7 @@ final readonly class RecordShellSegmentSignalHandler extends CommandHandler
      */
     public function handle(RecordShellSegmentSignalCommand $command, RecordShellSegmentSignalData $data): iterable
     {
-        if ($data->signal === ShellSegmentSignal::Started) {
+        if ($data->signal->is(ShellSegmentSignal::Started)) {
             $this->segments->start($command->segmentId, $data->at);
 
             yield new ShellSegmentStarted($command->segmentId);

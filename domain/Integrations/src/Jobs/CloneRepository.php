@@ -175,7 +175,7 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
      */
     private static function isWaitingForFiles(ProjectStorage $storage): bool
     {
-        return $storage->status === ProjectStorageStatus::WaitingForFiles;
+        return $storage->status->is(ProjectStorageStatus::WaitingForFiles);
     }
 
     /**

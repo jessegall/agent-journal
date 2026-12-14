@@ -154,7 +154,7 @@ final class AccountLogin extends RootModel
      */
     public function assertTakesCode(): void
     {
-        $isWaitingForCode = $this->status === AccountLoginStatus::Waiting && $this->provider->takesLoginCode();
+        $isWaitingForCode = $this->status->is(AccountLoginStatus::Waiting) && $this->provider->takesLoginCode();
 
         if (! $isWaitingForCode) {
             throw AccountRefused::loginTakesNoCode($this->id);

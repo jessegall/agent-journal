@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Engine\Actors\Dtos\CreateFirstUser;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -25,6 +26,13 @@ final class DatabaseSeeder extends Seeder
         $email = (string) config('journal.owner.email');
         $password = (string) config('journal.owner.password');
 
-        User::createFirst($name, '', $email, $password);
+        $data = CreateFirstUser::from([
+            'firstName' => $name,
+            'lastName' => '',
+            'email' => $email,
+            'password' => $password,
+        ]);
+
+        User::createFirst($data);
     }
 }

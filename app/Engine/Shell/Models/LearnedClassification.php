@@ -7,6 +7,7 @@ namespace App\Engine\Shell\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Shell\Classifying\Enums\Action;
+use App\Engine\Shell\Dtos\CreateLearnedClassification;
 use App\Engine\Shell\Events\ShellClassificationCreated;
 use App\Engine\Shell\Events\ShellClassificationUpdated;
 use App\Engine\Shell\Resources\LearnedClassificationResource;
@@ -43,22 +44,19 @@ final class LearnedClassification extends RootModel
     /**
      * Creates the actions an actor gave for a shape.
      *
-     * @param  list<Action>  $actions
      * @return self
      */
-    public static function create(Actor $actor, string $shape, string $program, array $actions): self
+    public static function create(Actor $actor, CreateLearnedClassification $data): self
     {
-        $values = array_map(self::valueOf(...), $actions);
         $classification = new self();
 
-        $classification->shape = $shape;
-        $classification->program = $program;
-        $classification->actions = implode(',', $values);
+        $classification->fillFromData($data, self::storedValueOf(...));
+
         $classification->actor_id = $actor->getKey();
 
         $classification->save();
 
-        $classification->raise(new ShellClassificationCreated($classification->actor_id, $shape));
+        $classification->raise(new ShellClassificationCreated($classification->actor_id, $classification->shape));
 
         return $classification;
     }
@@ -123,5 +121,19 @@ final class LearnedClassification extends RootModel
     protected function ofShape(Builder $query, string $shape): void
     {
         $query->where('shape', $shape);
+    }
+
+    /**
+     * The value stored for a given value: the actions as one text of their names, any other value as given.
+     */
+    private static function storedValueOf(mixed $value, string $property): mixed
+    {
+        if ($property !== 'actions') {
+            return $value;
+        }
+
+        $values = array_map(self::valueOf(...), $value);
+
+        return implode(',', $values);
     }
 }

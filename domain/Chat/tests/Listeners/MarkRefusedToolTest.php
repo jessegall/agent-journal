@@ -10,14 +10,25 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Listeners\MarkRefusedTool;
 use Domain\Chat\Models\ChatMark;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Events\Dispatcher;
+use Override;
 use PhpOption\None;
 use PhpOption\Some;
 
 #[Tests(MarkRefusedTool::class)]
 final class MarkRefusedToolTest extends EngineTestCase
 {
-    private const string INBOX = 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA';
+    private string $chatId;
+
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor()])->id;
+    }
 
     private const string REASON = 'Your profile does not allow the shell.';
 
@@ -26,9 +37,9 @@ final class MarkRefusedToolTest extends EngineTestCase
         $actorId = $this->actor()->getKey();
         $events = $this->app->make(Dispatcher::class);
 
-        $events->dispatch(new HookCalled('run', $actorId, self::INBOX, 'PreToolUse', 'Bash', None::create(), new Some('ls'), new Some('toolu_3'), None::create(), None::create()));
+        $events->dispatch(new HookCalled('run', $actorId, "inbox:{$this->chatId}", 'PreToolUse', 'Bash', None::create(), new Some('ls'), new Some('toolu_3'), None::create(), None::create()));
 
-        $events->dispatch(new HookCallRefused('run', $actorId, self::INBOX, new Some('toolu_3'), self::REASON));
+        $events->dispatch(new HookCallRefused('run', $actorId, "inbox:{$this->chatId}", new Some('toolu_3'), self::REASON));
 
         $mark = ChatMark::query()->ofToolCall('toolu_3')->firstOrFail();
 
@@ -40,7 +51,7 @@ final class MarkRefusedToolTest extends EngineTestCase
     {
         $actorId = $this->actor()->getKey();
 
-        $this->app->make(Dispatcher::class)->dispatch(new HookCallRefused('run', $actorId, self::INBOX, None::create(), self::REASON));
+        $this->app->make(Dispatcher::class)->dispatch(new HookCallRefused('run', $actorId, "inbox:{$this->chatId}", None::create(), self::REASON));
 
         $this->assertDatabaseCount('chat_marks', 0);
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Http\Filters;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Http\Filters\Contracts\ListFilter;
 use Illuminate\Database\Eloquent\Builder;
 use Override;
@@ -13,6 +14,7 @@ use Override;
  */
 enum NotificationListFilter: string implements ListFilter
 {
+    use ComparesSelf;
     case All = '';
     case Unread = 'unread';
 

@@ -21,7 +21,7 @@ final readonly class ConstantName
         $renames = [];
 
         foreach (ComponentScript::of($code)->statements ?? [] as $statement) {
-            foreach ($statement->section === ScriptSection::Constants ? $statement->declared() : [] as $name) {
+            foreach ($statement->section->is(ScriptSection::Constants) ? $statement->declared() : [] as $name) {
                 if (preg_match('/[a-z]/', $name) === 1) {
                     $renames[$name] = Str::upper(Str::snake($name));
                 }

@@ -272,7 +272,7 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Nu
     public function progressLine(): string
     {
         return match (true) {
-            $this->status === PlanStatus::Cancelled => __('plans.progress_line.cancelled'),
+            $this->status->is(PlanStatus::Cancelled) => __('plans.progress_line.cancelled'),
             $this->task_count === 0 => __('plans.progress_line.no_tasks'),
             default => __('plans.progress_line.of_tasks_done', [
                 'finished_task_count' => $this->finished_task_count,

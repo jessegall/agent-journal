@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Filters;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Http\Filters\Contracts\ListFilter;
 use Domain\Projects\Enums\VolumeFault;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,6 +15,7 @@ use Override;
  */
 enum UnusedFilesFilter: string implements ListFilter
 {
+    use ComparesSelf;
     case All = '';
     case Lost = 'lost';
     case Remakeable = 'remakeable';

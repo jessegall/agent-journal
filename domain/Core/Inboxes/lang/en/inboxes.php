@@ -23,6 +23,14 @@ return [
     'empty_notice.text' => 'An inbox holds the messages between you and your agents.',
     'empty_notice.title' => 'No inboxes yet',
 
+    // ----------[ Filters ]----------
+
+    'filters.file.label.all' => 'All',
+    'filters.file.label.code' => 'Code',
+    'filters.file.label.documents' => 'Documents',
+    'filters.file.label.images' => 'Images',
+    'filters.file.label.other' => 'Other',
+
     // ----------[ Inbox ]----------
 
     'inbox.reader_meta' => 'Inbox',

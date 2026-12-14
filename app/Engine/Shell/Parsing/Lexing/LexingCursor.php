@@ -320,7 +320,7 @@ final class LexingCursor extends SourceCursor
     {
         $text = $delimiterArgument->span->slice($this->source);
         $delimiter = $delimiterArgument->literal()->getOrElse($text);
-        $stripsTabs = $redirect->type === RedirectType::HereDocumentStrippingTabs;
+        $stripsTabs = $redirect->type->is(RedirectType::HereDocumentStrippingTabs);
         $isQuoted = $delimiterArgument->isQuoted();
 
         $hereDocument = HereDocument::from([
@@ -361,7 +361,7 @@ final class LexingCursor extends SourceCursor
      */
     private function startsWaitingBodies(Token $token): bool
     {
-        $isNewline = $token instanceof OperatorToken && $token->operator === Operator::Newline;
+        $isNewline = $token instanceof OperatorToken && $token->operator->is(Operator::Newline);
 
         return $isNewline && $this->hasWaitingBodies();
     }

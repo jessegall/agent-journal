@@ -61,5 +61,35 @@ final class Shelf
         return $labels;
     }
 
+    public function isDark(Shade $shade, bool $isLit): bool
+    {
+        $isDark = $shade->is(Shade::Dark);
+
+        return $isDark && $isLit;
+    }
+
+    public function warn(Shade $shade): void
+    {
+        $isPale = $shade->isNot(Shade::Pale);
+
+        if (! $isPale) {
+            $this->keep([]);
+        }
+    }
+
+    public function isKept(bool $isLit): bool
+    {
+        $isMany = $this->countOf('dark') > 1;
+
+        return $isMany && $isLit;
+    }
+
+    public function isOpen(Shade $shade, bool $isLit): bool
+    {
+        $isEither = $shade->is(Shade::Dark) || $shade->is(Shade::Pale);
+
+        return $isEither && $isLit;
+    }
+
     private function keep(array $labels): void {}
 }

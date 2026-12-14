@@ -10,7 +10,7 @@ return [
 
     // ----------[ Attributes ]----------
 
-    'attributes.commentable_record.validate' => 'A comment is replied to, not commented on.',
+    'attributes.commentable_record.validate' => 'You cannot comment on a comment. Reply to it instead.',
 
     // ----------[ Comment Label ]----------
 
@@ -47,20 +47,20 @@ return [
 
     // ----------[ Reader Record ]----------
 
-    'reader_record' => 'Record',
+    'reader_record' => 'On',
 
     // ----------[ Reader Replies To ]----------
 
-    'reader_replies_to' => 'Answers',
+    'reader_replies_to' => 'Reply to',
 
     // ----------[ Replies Note ]----------
 
-    'replies_note' => ' · answers comment :number',
+    'replies_note' => ' · reply to comment :number',
 
     // ----------[ Reply Form ]----------
 
     'reply_form.label' => 'Reply',
-    'reply_form.placeholder' => 'Your answer',
+    'reply_form.placeholder' => 'Write a reply',
 
     // ----------[ Resource ]----------
 
@@ -77,5 +77,5 @@ return [
     // ----------[ Comment Form ]----------
 
     'comment_form.label' => 'Comment',
-    'comment_form.placeholder' => 'What you want to say',
+    'comment_form.placeholder' => 'Write a comment',
 ];

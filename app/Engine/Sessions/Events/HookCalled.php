@@ -39,7 +39,7 @@ final readonly class HookCalled implements DriverRunEvent
      */
     public function isToolRequest(): bool
     {
-        return HookType::tryFrom($this->event) === HookType::ToolRequested;
+        return HookType::tryFrom($this->event)->is(HookType::ToolRequested);
     }
 
     /**

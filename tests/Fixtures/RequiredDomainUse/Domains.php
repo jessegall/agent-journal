@@ -52,3 +52,13 @@ namespace Tests\Fixtures\RequiredDomainUse\Domain\Zebras\Http\Controllers
         public function __construct(public StallPage $page) {}
     }
 }
+
+namespace Tests\Fixtures\RequiredDomainUse\Domain\Zebras\States
+{
+    use Tests\Fixtures\RequiredDomainUse\Domain\Stables\StablesApi;
+
+    final class GrazingState
+    {
+        public function __construct(public StablesApi $stables) {}
+    }
+}

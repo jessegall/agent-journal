@@ -427,7 +427,7 @@ final class SeenDocker implements DockerService
      */
     private static function reportedMountOf(Mount $mount): array
     {
-        $sourceKey = $mount->type === MountType::Volume ? 'Name' : 'Source';
+        $sourceKey = $mount->type->is(MountType::Volume) ? 'Name' : 'Source';
 
         return [
             'Type' => $mount->type->value,

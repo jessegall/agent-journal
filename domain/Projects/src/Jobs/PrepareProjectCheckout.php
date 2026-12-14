@@ -54,7 +54,7 @@ final class PrepareProjectCheckout extends StorageJob
     {
         $checkout = self::checkoutOf($project, $operation);
 
-        if ($checkout->mode === FolderMode::SeparateCopy) {
+        if ($checkout->mode->is(FolderMode::SeparateCopy)) {
             $reservation = $project->getStorage($checkout->storage_id)->reservation(self::installationId());
             $volume = self::docker()->ensureVolume($reservation);
             $source = self::folderSources()->sourceOf($project->getStorage($checkout->source_id));
@@ -79,7 +79,7 @@ final class PrepareProjectCheckout extends StorageJob
 
         self::commands()->dispatch(new ConfirmProjectCheckoutCommand($project->id, $checkout->id, $operation->id, $checkout->generation, $data));
 
-        if ($checkout->mode === FolderMode::ProjectFolder) {
+        if ($checkout->mode->is(FolderMode::ProjectFolder)) {
             return None::create();
         }
 

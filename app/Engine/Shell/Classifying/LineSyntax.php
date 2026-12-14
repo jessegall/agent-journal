@@ -27,7 +27,7 @@ final readonly class LineSyntax
         $actions = [];
 
         foreach ($line->segments as $segment) {
-            if ($segment->join === Join::Background) {
+            if ($segment->join->is(Join::Background)) {
                 $actions[] = Action::ProcessControl;
             }
 

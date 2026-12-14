@@ -103,7 +103,7 @@ final class DockItem extends RootModel
      * @param  array<int, string>  $markInboxIds  the inboxes that hold a mark of the record
      * @return self
      */
-    public static function create(Inbox $inbox, CreateDockItemData $data, array $openItems, array $markInboxIds): self
+    public static function create(Inbox $inbox, array $openItems, array $markInboxIds, CreateDockItemData $data): self
     {
         $record = RecordReference::fromText($data->record);
 
@@ -265,7 +265,7 @@ final class DockItem extends RootModel
      */
     private function assertClosableBy(DockItemCloser $closer): void
     {
-        if ($closer !== DockItemCloser::Agent) {
+        if ($closer->isNot(DockItemCloser::Agent)) {
             return;
         }
 

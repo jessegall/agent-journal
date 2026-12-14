@@ -49,7 +49,7 @@ final readonly class UnsupportedConstructParser implements CommandTypeParser
      */
     private function skipConstruct(ParseCursor $cursor, Token $first, UnsupportedConstructType $type): void
     {
-        if ($type === UnsupportedConstructType::Function) {
+        if ($type->is(UnsupportedConstructType::Function)) {
             $this->skipFunction($cursor);
         }
 

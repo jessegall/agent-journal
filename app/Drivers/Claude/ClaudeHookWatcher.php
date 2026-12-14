@@ -26,7 +26,7 @@ final readonly class ClaudeHookWatcher implements FileWatcher
     #[Override]
     public function changesOf(HookCall $call): array
     {
-        $isFinishedEdit = $call->isOf(HookType::ToolFinished) && $call->toolType === ToolType::Write;
+        $isFinishedEdit = $call->isOf(HookType::ToolFinished) && $call->toolType->is(ToolType::Write);
 
         if (! $isFinishedEdit) {
             return [];

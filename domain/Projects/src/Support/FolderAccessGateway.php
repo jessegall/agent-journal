@@ -94,7 +94,7 @@ final readonly class FolderAccessGateway
     {
         $outcome = $this->outcomeOf($grantId);
 
-        return $outcome !== null && $outcome[0] === ProjectStorageStatus::Ready;
+        return $outcome !== null && $outcome[0]->is(ProjectStorageStatus::Ready);
     }
 
     /**

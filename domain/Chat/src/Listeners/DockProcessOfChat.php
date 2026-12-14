@@ -7,7 +7,8 @@ namespace Domain\Chat\Listeners;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Shell\Events\ProcessCreated;
-use Domain\Chat\Commands\DockProcess\DockProcessCommand;
+use Domain\Chat\Commands\DockRecord\DockRecordCommand;
+use Domain\Chat\Docking\DockableProcess;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\InboxesApi;
 
@@ -20,14 +21,16 @@ final readonly class DockProcessOfChat
     public function __construct(private CommandBus $commands, private DriverRunStore $runs, private InboxesApi $inboxes) {}
 
     /**
-     * Dispatches the dock of the command for the chat of its run.
+     * Offers the command to the dock of its run's chat.
      */
     public function handle(ProcessCreated $created): void
     {
         $inboxId = $this->runs->subjectOfProcess($created->processId)->flatMap(InboxSubject::inboxIdOf(...))->filter($this->isChat(...));
 
+        $dockable = new DockableProcess($created->processId);
+
         foreach ($inboxId as $found) {
-            $this->commands->dispatch(new DockProcessCommand($created->processId, $found));
+            $this->commands->dispatch(new DockRecordCommand($found, $dockable));
         }
     }
 

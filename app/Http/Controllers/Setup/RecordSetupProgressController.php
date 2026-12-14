@@ -50,7 +50,7 @@ final readonly class RecordSetupProgressController
      */
     private function nextHrefOf(Setup $setup, SetupRunChange $change): string
     {
-        if ($change === SetupRunChange::Restart) {
+        if ($change->is(SetupRunChange::Restart)) {
             return $setup->hrefOf(1);
         }
 

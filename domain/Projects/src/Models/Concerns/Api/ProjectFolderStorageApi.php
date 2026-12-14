@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
-use Domain\Projects\Enums\StorageType;
+use Domain\Projects\Dtos\CreateProjectStorage;
 use Domain\Projects\Models\ProjectStorage;
 use PhpOption\Option;
 
@@ -50,8 +50,8 @@ trait ProjectFolderStorageApi
      *
      * @return ProjectStorage
      */
-    public function createFolderStorage(StorageType $type, string $location): ProjectStorage
+    public function createFolderStorage(CreateProjectStorage $data): ProjectStorage
     {
-        return ProjectStorage::create($this, $type, $location);
+        return ProjectStorage::create($this, $data);
     }
 }

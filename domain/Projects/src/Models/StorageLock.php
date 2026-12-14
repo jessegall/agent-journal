@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Models;
 
 use App\Casts\OptionCast;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Events\StorageLockCreated;
@@ -65,11 +66,11 @@ final class StorageLock extends RootModel
      */
     public static function create(
         ProjectStorage $storage,
-        string $actorId,
-        CreateStorageLockData $data,
+        Actor $actor,
         array $heldLocks,
+        CreateStorageLockData $data,
     ): self {
-        self::assertNotHeldByOthers($heldLocks, $actorId);
+        self::assertNotHeldByOthers($heldLocks, $actor->getKey());
 
         $lock = new self();
 
@@ -77,7 +78,7 @@ final class StorageLock extends RootModel
 
         $lock->project_id = $storage->project_id;
         $lock->storage_id = $storage->id;
-        $lock->actor_id = $actorId;
+        $lock->actor_id = $actor->getKey();
         $lock->location = $storage->location;
         $lock->identity = $storage->identity;
 

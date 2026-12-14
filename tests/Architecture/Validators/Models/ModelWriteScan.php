@@ -294,7 +294,11 @@ final readonly class ModelWriteScan extends CodeValidator
     {
         $isMethodCall = $call instanceof Expr\MethodCall || $call instanceof Expr\NullsafeMethodCall;
 
-        return $isMethodCall && $call->name instanceof Node\Identifier ? $call->name->toString() : null;
+        if ($isMethodCall && $call->name instanceof Node\Identifier) {
+            return $call->name->toString();
+        }
+
+        return null;
     }
 
     /**
@@ -304,7 +308,11 @@ final readonly class ModelWriteScan extends CodeValidator
     {
         $isMethodCall = $call instanceof Expr\MethodCall || $call instanceof Expr\NullsafeMethodCall;
 
-        return $isMethodCall && $call->name instanceof Node\Identifier ? $call->var : null;
+        if ($isMethodCall && $call->name instanceof Node\Identifier) {
+            return $call->var;
+        }
+
+        return null;
     }
 
     /**
@@ -318,10 +326,14 @@ final readonly class ModelWriteScan extends CodeValidator
             && $call->class instanceof Node\Name
             && $call->name instanceof Node\Identifier;
 
-        return $isNamed ? [
-            $call->class->toString(),
-            $call->name->toString(),
-        ] : null;
+        if ($isNamed) {
+            return [
+                $call->class->toString(),
+                $call->name->toString(),
+            ];
+        }
+
+        return null;
     }
 
     /**
@@ -375,7 +387,7 @@ final readonly class ModelWriteScan extends CodeValidator
             $repliesNewRecords = $returns !== [] && array_all(
                 $returns,
                 fn (Stmt\Return_ $return) => $return->expr !== null
-                    && $receivers->receiverOf($return->expr)->origin === ReceiverOrigin::NewRecord,
+                    && $receivers->receiverOf($return->expr)->origin->is(ReceiverOrigin::NewRecord),
             );
 
             if ($method->isStatic() && $repliesNewRecords) {
@@ -526,7 +538,13 @@ final readonly class ModelWriteScan extends CodeValidator
 
         $staysOnSameRecord = in_array($method, self::SELF_RECORD_WRITES, true) || $method === 'create';
 
-        return $staysOnSameRecord ? [] : ['writes through a relation'];
+        if ($staysOnSameRecord) {
+            return [];
+        }
+
+        return [
+            'writes through a relation',
+        ];
     }
 
     /**
@@ -627,7 +645,13 @@ final readonly class ModelWriteScan extends CodeValidator
     {
         $class = $call->class instanceof Node\Name ? $call->class->toString() : null;
 
-        return in_array($class, self::PROCESS_CLASSES, true) ? ['starts a process'] : [];
+        if (in_array($class, self::PROCESS_CLASSES, true)) {
+            return [
+                'starts a process',
+            ];
+        }
+
+        return [];
     }
 
     /**
@@ -677,7 +701,7 @@ final readonly class ModelWriteScan extends CodeValidator
         if ($object !== null && in_array($method, self::WRITES, true)) {
             $origin = $context->receiverOf($object)->origin;
 
-            return $origin->isSameSide() && $origin !== ReceiverOrigin::Relation;
+            return $origin->isSameSide() && $origin->isNot(ReceiverOrigin::Relation);
         }
 
         return $static !== null && $context->isSameClass($static[0]) && in_array($static[1], self::WRITES, true);
@@ -693,10 +717,18 @@ final readonly class ModelWriteScan extends CodeValidator
         $object = self::objectOf($call);
 
         if ($object !== null) {
-            return $context->receiverOf($object)->origin === ReceiverOrigin::Itself ? $method : null;
+            if ($context->receiverOf($object)->origin->is(ReceiverOrigin::Itself)) {
+                return $method;
+            }
+
+            return null;
         }
 
-        return $static !== null && $context->isSameClass($static[0]) ? $static[1] : null;
+        if ($static !== null && $context->isSameClass($static[0])) {
+            return $static[1];
+        }
+
+        return null;
     }
 
     /**
@@ -710,7 +742,11 @@ final readonly class ModelWriteScan extends CodeValidator
         $static = self::staticCallOf($call);
 
         if ($static !== null) {
-            return $context->isSameClass($static[0]) ? null : [
+            if ($context->isSameClass($static[0])) {
+                return null;
+            }
+
+            return [
                 'class' => $static[0],
                 'method' => $static[1],
             ];
@@ -724,7 +760,11 @@ final readonly class ModelWriteScan extends CodeValidator
 
         $receiver = $context->receiverOf($object);
 
-        return $receiver->origin->isSameSide() ? null : [
+        if ($receiver->origin->isSameSide()) {
+            return null;
+        }
+
+        return [
             'class' => $receiver->class,
             'method' => $method,
         ];
@@ -737,7 +777,11 @@ final readonly class ModelWriteScan extends CodeValidator
     {
         $printed = self::regexReplace('/\s+/', ' ', new Standard()->prettyPrintExpr($call));
 
-        return strlen($printed) > 120 ? substr($printed, 0, 117).'...' : $printed;
+        if (strlen($printed) > 120) {
+            return substr($printed, 0, 117).'...';
+        }
+
+        return $printed;
     }
 
     // ----------[ Tests ]----------

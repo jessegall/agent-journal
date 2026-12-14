@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils";
 import { beforeEach, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 import PanZoomArea from "@components/layout/PanZoomArea.vue";
+import { translate } from "@shared/translate";
 
 let resize: () => void = () => undefined;
 let areaWidth = 600;
@@ -76,7 +77,7 @@ it("zooms with its buttons and fits the drawing again", async () => {
     await view.get('[aria-label="Zoom in"]').trigger("click");
     expect(transform()).toContain("scale(1.2)");
 
-    await view.get('[aria-label="Fit it all"]').trigger("click");
+    await view.get(`[aria-label="${translate("core.frontend.layout.pan_zoom_area.fit_it_all")}"]`).trigger("click");
     expect(transform()).toBe("translate(100px, 100px) scale(1)");
 });
 

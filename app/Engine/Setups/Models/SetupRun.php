@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Setups\Data\RecordSetupProgressData;
+use App\Engine\Setups\Dtos\CreateSetupRun;
 use App\Engine\Setups\Enums\SetupRunChange;
 use App\Engine\Setups\Enums\SetupRunStatus;
 use App\Engine\Setups\Events\SetupRunUpdated;
@@ -48,6 +49,15 @@ use PhpOption\Some;
 final class SetupRun extends RootModel
 {
     /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'stage' => 1,
+    ];
+
+    /**
      * @return array<string, string>
      *
      * @column completed_at Option<string>
@@ -66,19 +76,20 @@ final class SetupRun extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Creates the actor's run through the setup at its first change.
+     * Creates the actor's run through the setup, at its first change.
      */
-    public static function create(Actor $actor, string $setup, RecordSetupProgressData $data): self
+    public static function create(Actor $actor, CreateSetupRun $data): self
     {
         $run = new self();
 
+        $run->fillFromData($data);
+
         $run->actor_id = $actor->getKey();
-        $run->setup = $setup;
         $run->status = SetupRunStatus::InProgress;
-        $run->stage = 1;
+        $run->status_changed_at = Carbon::now()->toImmutable();
         $run->completed_at = None::create();
 
-        $run->updateWith($data);
+        $run->save();
 
         return $run;
     }
@@ -127,11 +138,11 @@ final class SetupRun extends RootModel
      */
     private function reachStage(int $stage): void
     {
-        if ($this->status === SetupRunStatus::Completed) {
+        if ($this->status->is(SetupRunStatus::Completed)) {
             return;
         }
 
-        $status = $this->status === SetupRunStatus::Skipped ? SetupRunStatus::InProgress : $this->status;
+        $status = $this->status->is(SetupRunStatus::Skipped) ? SetupRunStatus::InProgress : $this->status;
 
         $this->moveTo($status, $stage);
     }

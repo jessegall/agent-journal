@@ -31,7 +31,7 @@ final readonly class HookResponse
      */
     public function refusal(): Option
     {
-        return $this->reason->filter(fn (): bool => $this->decision === HookDecision::Deny);
+        return $this->reason->filter(fn (): bool => $this->decision->is(HookDecision::Deny));
     }
 
     /**

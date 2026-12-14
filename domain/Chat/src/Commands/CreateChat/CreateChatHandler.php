@@ -12,6 +12,7 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\CreateChatData;
+use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Actors\Commands\CreateActor\CreateActorCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -50,7 +51,7 @@ final readonly class CreateChatHandler extends CommandHandler
 
         $agentData = self::agentDataOf($command->data, $account);
 
-        yield new CreateAgentCommand($participant->id, $command->accountId, $agentData, $command->projectId);
+        yield new CreateAgentCommand($participant->id, $command->accountId, $agentData);
 
         foreach ($command->profileId as $profileId) {
             yield new AddProfileAgentCommand($profileId, $participant->id);
@@ -59,6 +60,10 @@ final readonly class CreateChatHandler extends CommandHandler
         $inboxData = CreateInboxData::from(['label' => $command->data->label]);
 
         $inbox = yield new CreateInboxCommand($inboxData, [$actorId, $participant->id]);
+
+        foreach ($command->projectId as $projectId) {
+            yield new ChatStartedInProject($inbox->id, $participant->id, $projectId, $command->data->folderMode);
+        }
 
         foreach ($command->subject as $subject) {
             $source = new RecordReference(self::INBOX_TYPE, $inbox->id);
@@ -80,7 +85,6 @@ final readonly class CreateChatHandler extends CommandHandler
             'driver' => $account->provider->agentDriver(),
             'model' => $data->model,
             'effort' => $data->effort,
-            'folderMode' => $data->folderMode,
         ]);
     }
 }

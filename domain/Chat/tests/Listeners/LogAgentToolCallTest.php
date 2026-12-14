@@ -16,7 +16,10 @@ use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Listeners\LogAgentToolCall;
 use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Event;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -26,11 +29,22 @@ final class LogAgentToolCallTest extends EngineTestCase
 {
     use SeedsToolCalls;
 
-    private const string CHAT = '01JAAAAAAAAAAAAAAAAAAAAAAA';
+    private string $chatId;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor()])->id;
+    }
 
     public function test_a_requested_tool_reaches_every_user_with_its_path_as_read_in_the_working_folder(): void
     {
-        $runId = $this->startChatRun($this->actor(), self::CHAT);
+        $runId = $this->startChatRun($this->actor(), $this->chatId);
 
         Event::fake([ChatAgentActivityShown::class]);
 
@@ -44,7 +58,7 @@ final class LogAgentToolCallTest extends EngineTestCase
     public function test_a_journal_tool_shows_its_name_without_the_prefix(): void
     {
         $actor = $this->actor();
-        $runId = $this->startChatRun($actor, self::CHAT);
+        $runId = $this->startChatRun($actor, $this->chatId);
 
         $this->requestTool($runId, 'mcp__journal__tasks_create', null, None::create());
 
@@ -57,7 +71,7 @@ final class LogAgentToolCallTest extends EngineTestCase
     public function test_a_shell_call_shows_through_its_commands_only(): void
     {
         $actor = $this->actor();
-        $runId = $this->startChatRun($actor, self::CHAT);
+        $runId = $this->startChatRun($actor, $this->chatId);
 
         $this->requestTool($runId, 'Bash', 'ls', new Some(ShellCall::requested('toolu_1', 'ls')));
 
@@ -67,11 +81,11 @@ final class LogAgentToolCallTest extends EngineTestCase
     public function test_a_new_turn_starts_with_nothing_shown(): void
     {
         $actor = $this->actor();
-        $runId = $this->startChatRun($actor, self::CHAT);
+        $runId = $this->startChatRun($actor, $this->chatId);
 
         $this->requestTool($runId, 'Read', 'src/A.php', None::create());
 
-        $this->startChatRun($actor, self::CHAT, 'next');
+        $this->startChatRun($actor, $this->chatId, 'next');
 
         $this->assertSame([], $this->recentOf($actor));
     }

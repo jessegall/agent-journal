@@ -13,6 +13,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\CallArgumentReorderer;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ClassConstantTypeWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ClosureNamer;
 use Tools\Refactoring\PHP\Tools\CodeStyle\CollectionValueRewriter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\EnumComparisonWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\FilledOptionWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\FindAttribute;
 use Tools\Refactoring\PHP\Tools\CodeStyle\GuidelineCode;
@@ -119,6 +120,7 @@ final class RefactorToolRegistry
         'break-long-calls' => LongCallBreaker::class,
         'typed-constants' => ClassConstantTypeWriter::class,
         'override-attributes' => OverrideAttributeWriter::class,
+        'compare-enums' => EnumComparisonWriter::class,
         'validation-attribute-lists' => ValidationAttributeListWriter::class,
         'attribute-order' => AttributeOrderWriter::class,
         'standalone-attributes' => StandaloneAttributeWriter::class,

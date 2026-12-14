@@ -10,6 +10,9 @@ use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\BinaryOp\BooleanAnd;
+use PhpParser\Node\Expr\BinaryOp\BooleanOr;
+use PhpParser\Node\Expr\BooleanNot;
 use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\ConstFetch;
@@ -28,6 +31,7 @@ use PhpParser\Node\Identifier;
 use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Expression;
+use PhpParser\Node\Stmt\If_;
 use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -38,8 +42,9 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Tools\CodeStyle\LocalInliner;
 
 /**
- * A local only the next return or yield hands on (as its value, the start of its chain, or an array argument), written
- * in place as one step. A commented statement and a record read keep their line. Each fault is "line<TAB>$variable".
+ * A local that only the next return or yield hands on, or that holds enum comparisons the next return or if condition
+ * joins with && or ||, written in place; a commented statement and a record read keep their line. Each fault is
+ * "line<TAB>$variable".
  *
  * @extends CodeValidator<string>
  */
@@ -52,13 +57,20 @@ final readonly class InlineLocalValidator extends CodeValidator
 
     private const string RECORD_READ = '/^(find|first|option)/';
 
+    private const array COMPARISON_METHODS = [
+        'is',
+        'isNot',
+        'isOneOf',
+        'isNotOneOf',
+    ];
+
     /**
      * {@inheritDoc}
      */
     #[Override]
     public function key(): string
     {
-        return 'inline-local:1';
+        return 'inline-local:2';
     }
 
     /**
@@ -120,12 +132,19 @@ final readonly class InlineLocalValidator extends CodeValidator
             $assign = self::assignOf($statement);
             $variable = $assign?->var;
             $name = $variable instanceof Variable && is_string($variable->name) ? $variable->name : null;
-            $isHandedOn = $name !== null && self::handsOn($next, $name, $assign->expr);
+            $joinsCondition = $name !== null && self::joinsCondition($next, $name, $assign->expr);
+            $isHandedOn = $joinsCondition || ($name !== null && self::handsOn($next, $name, $assign->expr));
             $isUsedOnce = $isHandedOn && self::usesOf($statements, $name) === 2 && self::usesOf([$next], $name) === 1;
 
             $isUncommented = $statement->getComments() === [] && $next->getComments() === [];
 
-            if ($isUsedOnce && $isUncommented && ! self::readsRecord($assign->expr) && self::fitsIn($next, $assign->expr, $name, $code)) {
+            if (! $isUsedOnce || ! $isUncommented) {
+                continue;
+            }
+
+            $fits = $joinsCondition || self::fitsIn($next, $assign->expr, $name, $code);
+
+            if (! self::readsRecord($assign->expr) && $fits) {
                 $found[$position] = $name;
             }
         }
@@ -145,7 +164,11 @@ final readonly class InlineLocalValidator extends CodeValidator
         $expression = $statement instanceof Expression ? $statement->expr : null;
         $yield = $expression instanceof Assign ? $expression->expr : $expression;
 
-        return $yield instanceof Yield_ ? $yield->value : null;
+        if ($yield instanceof Yield_) {
+            return $yield->value;
+        }
+
+        return null;
     }
 
     /**
@@ -221,7 +244,11 @@ final readonly class InlineLocalValidator extends CodeValidator
     {
         $assign = $statement instanceof Expression ? $statement->expr : null;
 
-        return $assign instanceof Assign && $assign->var instanceof Variable ? $assign : null;
+        if ($assign instanceof Assign && $assign->var instanceof Variable) {
+            return $assign;
+        }
+
+        return null;
     }
 
     /**
@@ -246,6 +273,56 @@ final readonly class InlineLocalValidator extends CodeValidator
     }
 
     /**
+     * Whether the value is an enum comparison that the next return or if condition uses as an operand.
+     */
+    private static function joinsCondition(Stmt $statement, string $name, Expr $value): bool
+    {
+        if (! self::isComparison($value)) {
+            return false;
+        }
+
+        $condition = $statement instanceof If_ ? $statement->cond : self::handedBy($statement);
+
+        return $condition !== null && self::isOperandOf($condition, $name);
+    }
+
+    /**
+     * Whether the value is an enum comparison, or comparisons joined with &&, || or !.
+     */
+    public static function isComparison(Expr $value): bool
+    {
+        if ($value instanceof BooleanNot) {
+            return self::isComparison($value->expr);
+        }
+
+        if ($value instanceof BooleanAnd || $value instanceof BooleanOr) {
+            return self::isComparison($value->left) && self::isComparison($value->right);
+        }
+
+        return $value instanceof MethodCall
+            && $value->name instanceof Identifier
+            && in_array($value->name->name, self::COMPARISON_METHODS, true);
+    }
+
+    /**
+     * Whether the variable stands in the condition as an operand of &&, || or !.
+     */
+    private static function isOperandOf(Expr $condition, string $name): bool
+    {
+        if ($condition instanceof BooleanNot) {
+            return self::isVariable($condition->expr, $name) || self::isOperandOf($condition->expr, $name);
+        }
+
+        if ($condition instanceof BooleanAnd || $condition instanceof BooleanOr) {
+            $isSide = self::isVariable($condition->left, $name) || self::isVariable($condition->right, $name);
+
+            return $isSide || self::isOperandOf($condition->left, $name) || self::isOperandOf($condition->right, $name);
+        }
+
+        return false;
+    }
+
+    /**
      * The expression a chain of calls and property reads starts from; the expression itself when it is no chain.
      */
     private static function chainStartOf(Expr $expression): Expr
@@ -255,7 +332,11 @@ final readonly class InlineLocalValidator extends CodeValidator
             || $expression instanceof PropertyFetch
             || $expression instanceof NullsafePropertyFetch;
 
-        return $isLink ? self::chainStartOf($expression->var) : $expression;
+        if ($isLink) {
+            return self::chainStartOf($expression->var);
+        }
+
+        return $expression;
     }
 
     /**
@@ -297,8 +378,8 @@ final readonly class InlineLocalValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a local the next return or yield hands on is found; one passed as a plain argument, used twice or '
-                            .'not handed on next is not',
+                        'a local the next return or yield hands on, and an enum comparison the next condition joins, is found; '
+                            .'one passed as a plain argument, used twice, not handed on next or another value is not',
                         [
                             'tests/Fixtures/InlineLocals',
                         ],
@@ -306,6 +387,9 @@ final readonly class InlineLocalValidator extends CodeValidator
                             "13\t\$labels",
                             "23\t\$titles",
                             "32\t\$found",
+                            "66\t\$isDark",
+                            "73\t\$isPale",
+                            "89\t\$isEither",
                         ],
                         leftAfterTool: [],
                     ),

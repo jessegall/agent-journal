@@ -48,9 +48,9 @@ final class NodeSequence extends JournalDto
     public function withLastJoinFromOutside(): self
     {
         $joins = $this->joins;
-        $lastJoin = end($joins);
+        $lastJoin = array_last($joins);
 
-        if ($lastJoin === Join::Sequence) {
+        if (Join::Sequence->is($lastJoin)) {
             $joins[array_key_last($joins)] = Join::End;
         }
 
@@ -104,7 +104,7 @@ final class NodeSequence extends JournalDto
     {
         $join = $this->joins[$index];
 
-        if ($join === Join::End) {
+        if ($join->is(Join::End)) {
             return $after;
         }
 

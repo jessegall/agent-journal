@@ -15,6 +15,10 @@ import { provideActionScope } from "@/composables/usePageActions";
  * dialog. What the page adds below them goes in its slot, which has no padding, and beside the actions in `actions`.
  */
 
+// ----------[ Types ]----------
+
+export type { RecordReaderData };
+
 // ----------[ Setup ]----------
 
 const props = defineProps<{

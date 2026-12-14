@@ -81,10 +81,10 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * A new comment with the next comment number.
      *
-     * @param  Option<string>  $repliesToCommentId
+     * @param  Option<self>  $repliesTo
      * @return self
      */
-    public static function create(Actor $actor, CreateCommentData $data, Option $repliesToCommentId): self
+    public static function create(Actor $actor, Option $repliesTo, CreateCommentData $data): self
     {
         $comment = new self();
 
@@ -92,7 +92,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
 
         $comment->actor_id = $actor->getKey();
         $comment->number = NumberAllocator::of(self::class)->next();
-        $comment->replies_to_comment_id = $repliesToCommentId;
+        $comment->replies_to_comment_id = $repliesTo->map(self::idOf(...));
 
         $comment->save();
 
@@ -214,5 +214,13 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     public function recordActions(): RecordActionsData
     {
         return CommentActionsData::from($this);
+    }
+
+    /**
+     * The id of the comment.
+     */
+    private static function idOf(self $comment): string
+    {
+        return $comment->id;
     }
 }

@@ -1690,7 +1690,7 @@ final readonly class TypesDeclared extends CodeValidator
 
                 foreach ($types as $index => $first) {
                     foreach (array_slice($types, $index + 1) as $second) {
-                        if (self::areInSeparateDomains($first, $second)) {
+                        if (self::areInSeparateDomains($first, $second) || self::isCreateInputOf($first, $second)) {
                             continue;
                         }
 
@@ -1708,6 +1708,30 @@ final readonly class TypesDeclared extends CodeValidator
                 }
 
                 return $findings;
+            }
+
+            /**
+             * Whether one class is the values a model's create takes and the other that model's Resource: the values
+             * given to create are the model's columns, which its Resource reads back.
+             */
+            private static function isCreateInputOf(string $first, string $second): bool
+            {
+                $names = [
+                    class_basename($first),
+                    class_basename($second),
+                ];
+
+                foreach ([$names, array_reverse($names)] as [$input, $resource]) {
+                    $model = substr($resource, 0, -strlen('Resource'));
+                    $isPair = str_ends_with($resource, 'Resource')
+                        && in_array($input, ["Create{$model}", "Create{$model}Data"], true);
+
+                    if ($isPair) {
+                        return true;
+                    }
+                }
+
+                return false;
             }
 
             /**

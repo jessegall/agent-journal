@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Http\Filters\Contracts\ListFilter;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
@@ -56,6 +57,14 @@ final readonly class InboxesApi implements DomainApi
     public function find(string $id): Option
     {
         return Inbox::findById($id);
+    }
+
+    /**
+     * Whether an inbox has the id.
+     */
+    public function exists(string $id): bool
+    {
+        return Inbox::query()->whereKey($id)->exists();
     }
 
     /**
@@ -128,15 +137,19 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
-     * One page of the files given in the member's inboxes whose name holds the words, newest first.
+     * One page of the files given in the member's inboxes whose name holds the words and that the filter shows, newest
+     * first.
      *
      * @return LengthAwarePaginator<int, Upload>
      */
-    public function uploadPaginator(Actor $member, int $size, string $words): LengthAwarePaginator
+    public function uploadPaginator(Actor $member, int $size, string $words, ListFilter $filter): LengthAwarePaginator
     {
         $inboxes = Inbox::query()->withMember($member);
+        $uploads = Upload::queryUnder($inboxes)->containingWords($words);
 
-        return Upload::queryUnder($inboxes)->containingWords($words)->latest()->latest('id')->paginate($size);
+        $filter->filter($uploads);
+
+        return $uploads->latest()->latest('id')->paginate($size);
     }
 
     /**

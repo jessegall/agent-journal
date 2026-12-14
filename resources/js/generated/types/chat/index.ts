@@ -1,4 +1,4 @@
-import { Icon, DriverMarkData, ChildPageTabData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, FolderMode, CreationOptionData, RecordReaderData } from '../core';
+import { Icon, DriverMarkData, ChildPageTabData, MenuItemData, RecordCardData, TextBlockData, DriverRunFileChangeResource, PagePanelData, PageActionData, PageNoticeData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, RecordCardStatus, PageComponentData, FolderMode, CreationFormData, RecordReaderData, FilePreviewData, CreationOptionData } from '../core';
 import { ScriptVocabularyData, ScriptResource, ScriptCompilationData } from '../scripts';
 export type ChatActivityData = {
 readonly key: string,
@@ -354,6 +354,23 @@ readonly inboxLabel: string,
 };
 export type DockItemVersionData = {
 readonly version: number,
+};
+export type FileActionsData = {
+readonly actions: PageActionData[],
+readonly primaryActions: PageActionData[],
+readonly forms: CreationFormData[],
+readonly delete: PageActionData | null,
+};
+export type FileShowPage = {
+reader?: RecordReaderData,
+preview?: FilePreviewData,
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+selectedKey: string | null,
 };
 export type FilesIndexPage = {
 results?: ListResultsData,

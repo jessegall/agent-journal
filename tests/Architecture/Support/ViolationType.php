@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * What a domain did wrong, each case writing its own reason.
  */
 enum ViolationType: string
 {
+    use ComparesSelf;
     case UndeclaredDomain = 'undeclared-domain';
     case CompositionMisuse = 'composition-misuse';
     case BindingMisuse = 'binding-misuse';

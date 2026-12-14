@@ -54,7 +54,7 @@ final readonly class ShellLineReader
         $read = $this->read($command, ShellDialect::Bash);
         $texts = array_map($read->textOf(...), $read->segments);
 
-        return $read->outcome === LineOutcome::Complete && $texts === [$command];
+        return $read->outcome->is(LineOutcome::Complete) && $texts === [$command];
     }
 
     /**

@@ -15,6 +15,7 @@ use Domain\Chat\Data\UpdateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Inboxes\InboxesApi;
 use PhpOption\Option;
 
 /**
@@ -22,7 +23,11 @@ use PhpOption\Option;
  */
 final readonly class MarkToolUse
 {
-    public function __construct(private CommandBus $commands, private ToolLabelReader $labels) {}
+    public function __construct(
+        private CommandBus $commands,
+        private ToolLabelReader $labels,
+        private InboxesApi $inboxes,
+    ) {}
 
     /**
      * Creates a chat mark for a tool an agent asks to use in a chat, unless its turn was stopped.
@@ -31,7 +36,9 @@ final readonly class MarkToolUse
     {
         $this->addResult($call);
 
-        $chat = InboxSubject::inboxIdOf($call->subject)->filterNot(self::isTurnStoppedIn(...));
+        $chat = InboxSubject::inboxIdOf($call->subject)
+            ->filter($this->inboxes->exists(...))
+            ->filterNot(self::isTurnStoppedIn(...));
 
         foreach ($chat as $inboxId) {
             foreach (self::markTypeOf($call->event) as $type) {
@@ -86,7 +93,7 @@ final readonly class MarkToolUse
      */
     private function addResult(HookCalled $call): void
     {
-        if (HookType::tryFrom($call->event) !== HookType::ToolFinished) {
+        if (HookType::tryFrom($call->event)->isNot(HookType::ToolFinished)) {
             return;
         }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Domains\Concerns\StaysEnded;
 use App\Http\Enums\RecordCardStatus;
 use App\Http\Enums\StateTone;
@@ -13,6 +14,7 @@ use App\Http\Enums\StateTone;
  */
 enum QuestionStatus: string
 {
+    use ComparesSelf;
     use StaysEnded;
 
     case Open = 'open';

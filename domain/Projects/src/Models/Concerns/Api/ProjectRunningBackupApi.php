@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
-use Domain\Projects\Enums\StorageOperationType;
+use Domain\Projects\Data\CreateStorageOperationData;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageOperation;
 use PhpOption\Option;
@@ -51,11 +51,8 @@ trait ProjectRunningBackupApi
      *
      * @return StorageOperation
      */
-    public function createRunningBackup(
-        ProjectStorage $storage,
-        StorageOperationType $type,
-        int $reservedBytes,
-    ): StorageOperation {
-        return StorageOperation::create($this, $storage, $type, $reservedBytes);
+    public function createRunningBackup(ProjectStorage $storage, CreateStorageOperationData $data): StorageOperation
+    {
+        return StorageOperation::create($this, $storage, $data);
     }
 }

@@ -37,3 +37,13 @@ it("saves the file at an address of the journal as a plain link", () => {
     expect(button.attributes("download")).toBeDefined();
     expect(button.attributes("target")).toBeUndefined();
 });
+
+it("downloads a file from a framed button as a plain link, never a page visit", () => {
+    const button = mount(PrimaryButton, {
+        props: { href: "/files/u1", download: true },
+        slots: { default: "Download" },
+    });
+
+    expect(button.element.tagName).toBe("A");
+    expect(button.attributes("download")).toBeDefined();
+});

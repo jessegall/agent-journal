@@ -26,6 +26,8 @@ final readonly class CreateAccountHandler extends CommandHandler
 
         $isLoginHeld = $this->logins->hasLogin($command->accountId, $data->provider);
 
-        return Account::create($command->accountId, $data, $isLoginHeld);
+        Account::assertLoginHeld($command->accountId, $data->provider, $isLoginHeld);
+
+        return Account::create($command->accountId, $data);
     }
 }

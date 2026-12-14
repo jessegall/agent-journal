@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Domains\Concerns\StaysEnded;
 
 /**
@@ -11,6 +12,7 @@ use App\Engine\Domains\Concerns\StaysEnded;
  */
 enum MemoryStatus: string
 {
+    use ComparesSelf;
     use StaysEnded;
 
     case Active = 'active';

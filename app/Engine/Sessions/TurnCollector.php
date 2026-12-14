@@ -37,12 +37,12 @@ final class TurnCollector implements DriverListener
     #[Override]
     public function output(DriverOutput $output): void
     {
-        if ($output->type === DriverOutputType::Text) {
+        if ($output->type->is(DriverOutputType::Text)) {
             return;
         }
 
         $this->finalText = $output->text;
-        $this->isCompleted = $output->type === DriverOutputType::TurnCompleted;
+        $this->isCompleted = $output->type->is(DriverOutputType::TurnCompleted);
     }
 
     /**

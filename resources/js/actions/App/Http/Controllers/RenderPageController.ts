@@ -415,6 +415,64 @@ RenderPageControllercf8038604388f6a9066b667c72667261.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/files/{upload}'
+*/
+const RenderPageController21c724506716915fc0defc0fac1deb6e = (args: { upload: string | number } | [upload: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController21c724506716915fc0defc0fac1deb6e.url(args, options),
+    method: 'get',
+})
+
+RenderPageController21c724506716915fc0defc0fac1deb6e.definition = {
+    methods: ["get","head"],
+    url: '/files/{upload}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/files/{upload}'
+*/
+RenderPageController21c724506716915fc0defc0fac1deb6e.url = (args: { upload: string | number } | [upload: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { upload: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            upload: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        upload: args.upload,
+    }
+
+    return RenderPageController21c724506716915fc0defc0fac1deb6e.definition.url
+            .replace('{upload}', parsedArgs.upload.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/files/{upload}'
+*/
+RenderPageController21c724506716915fc0defc0fac1deb6e.get = (args: { upload: string | number } | [upload: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController21c724506716915fc0defc0fac1deb6e.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/files/{upload}'
+*/
+RenderPageController21c724506716915fc0defc0fac1deb6e.head = (args: { upload: string | number } | [upload: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController21c724506716915fc0defc0fac1deb6e.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/chats/new'
 */
 const RenderPageController8beedc4f25f7b92745906ae8c70fa222 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3558,6 +3616,7 @@ const RenderPageController = {
     '/inboxes/{inbox}': RenderPageController8a029ea37b546119e74bd8424e069293,
     '/chats': RenderPageController0d958d3c255923e9dcb1e53539810c55,
     '/files': RenderPageControllercf8038604388f6a9066b667c72667261,
+    '/files/{upload}': RenderPageController21c724506716915fc0defc0fac1deb6e,
     '/chats/new': RenderPageController8beedc4f25f7b92745906ae8c70fa222,
     '/chats/{inbox}': RenderPageController8cbd0cabef71d3c816e5861f9c63ffcc,
     '/chats/{inbox}/activity': RenderPageControllerffe4c18f38ad8c8796c4c31b141f646c,

@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * Where the object a model method calls on comes from, as far as its own code shows.
  */
 enum ReceiverOrigin
 {
+    use ComparesSelf;
     case Itself;
     case NewRecord;
     case SelfQuery;

@@ -35,7 +35,7 @@ final readonly class CreateDraftHandler extends CommandHandler
             $chatId = new Some($chat->id);
         }
 
-        $draft = Draft::create($actor, $command->data, $chatId);
+        $draft = Draft::create($actor, $chatId, $command->data);
 
         foreach ($chatId as $inboxId) {
             $data = CreateMessageData::from(['body' => $draft->prompt()]);

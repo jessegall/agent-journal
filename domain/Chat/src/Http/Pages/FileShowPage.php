@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http\Pages;
+
+use App\Http\Attributes\DataResolver;
+use App\Http\Data\FilePreviewData;
+use App\Http\Data\PageComponentData;
+use App\Http\Data\RecordReaderData;
+use App\Http\Layouts\Concerns\SelectsRecord;
+use Domain\Chat\Http\Layouts\FilesPageLayout;
+use Domain\Chat\Http\Requests\UploadRequest;
+use Domain\Chat\Http\Resolvers\FilePreviewDataResolver;
+use Domain\Chat\Http\Resolvers\FileReaderDataResolver;
+use Inertia\DeferProp;
+use Override;
+use PhpOption\Option;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * One file beside the files grid: its name, facts and actions at once, and its preview read after the page shows.
+ * Opening it changes nothing.
+ */
+#[TypeScript]
+final class FileShowPage extends FilesPageLayout
+{
+    use SelectsRecord;
+
+    #[Hidden, FromContainer(UploadRequest::class)]
+    public UploadRequest $request;
+
+    #[DataResolver(FileReaderDataResolver::class)]
+    public ClosureLazy|RecordReaderData $reader;
+
+    #[DataResolver(FilePreviewDataResolver::class)]
+    public DeferProp|FilePreviewData $preview;
+
+    /**
+     * The file's reader with its preview.
+     *
+     * @return Option<PageComponentData>
+     */
+    #[Override]
+    protected function slotComponent(): Option
+    {
+        return self::relativeComponent('components/reader/FileReader');
+    }
+}

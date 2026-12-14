@@ -6,7 +6,7 @@ import PageViews from "@components/list/PageViews.vue";
 import type { ListFrameData, ListResultsData, ListSearchData } from "@/generated/types/core";
 
 /**
- * The head of a list page: its title, its search, its actions and its views.
+ * The head of a list page: its title, its search, its actions, what the page adds beside them, and its views.
  */
 
 // ----------[ Setup ]----------
@@ -39,6 +39,7 @@ const searchWords = defineModel<string>("searchWords", { required: true });
                 />
             </template>
             <HeaderActions :actions="frame.actions" />
+            <slot name="actions" />
         </template>
     </PageHeader>
     <template v-if="frame.views.length > 0"><PageViews :views="frame.views" /></template>

@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Attributes\Generated;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
@@ -101,16 +102,12 @@ trait InboxMessagesApi
     /**
      * Creates a message of the record, with the record as its parent.
      *
-     * @param  Option<string>  $repliesToMessageId
-     * @param  list<string>  $uploadIds
+     * @param  Option<Message>  $repliesTo
+     * @param  list<Upload>  $uploads
      * @return Message
      */
-    public function createMessage(
-        Actor $actor,
-        CreateMessageData $data,
-        Option $repliesToMessageId,
-        array $uploadIds,
-    ): Message {
-        return Message::create($this, $actor, $data, $repliesToMessageId, $uploadIds);
+    public function createMessage(Actor $actor, Option $repliesTo, array $uploads, CreateMessageData $data): Message
+    {
+        return Message::create($this, $actor, $repliesTo, $uploads, $data);
     }
 }

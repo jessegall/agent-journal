@@ -94,12 +94,7 @@ final readonly class AgentsApi implements DomainApi
      */
     public function create(Actor $participant, string $accountId, CreateAgentData $data): AgentResource
     {
-        return $this->commands->dispatch(new CreateAgentCommand(
-            $participant->getKey(),
-            $accountId,
-            $data,
-            None::create(),
-        ));
+        return $this->commands->dispatch(new CreateAgentCommand($participant->getKey(), $accountId, $data));
     }
 
     /**

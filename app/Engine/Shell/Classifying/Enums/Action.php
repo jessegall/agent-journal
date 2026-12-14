@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Classifying\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * What a segment of a shell line does, in the order a line's actions are listed.
  */
 enum Action: string
 {
+    use ComparesSelf;
     case Read = 'read';
     case Write = 'write';
     case Edit = 'edit';

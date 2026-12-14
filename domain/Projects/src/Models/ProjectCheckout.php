@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Models;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Projects\Enums\FolderMode;
 use Domain\Projects\Data\ConfirmProjectCheckoutData;
+use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Events\ProjectCheckoutConfirmed;
 use Domain\Projects\Events\ProjectCheckoutCreated;
@@ -52,6 +54,16 @@ use Override;
 final class ProjectCheckout extends RootModel
 {
     /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'start_commit' => '',
+        'branch' => '',
+    ];
+
+    /**
      * @return array<string, mixed>
      */
     #[Override]
@@ -68,26 +80,32 @@ final class ProjectCheckout extends RootModel
     /**
      * The actor's checkout of the project, in the storage its preparing operation works on, made from the source.
      */
-    public static function create(Project $project, string $actorId, FolderMode $mode, ProjectStorage $source, StorageOperation $operation): self
-    {
+    public static function create(
+        Project $project,
+        Actor $actor,
+        ProjectStorage $source,
+        StorageOperation $operation,
+        CreateProjectCheckoutData $data,
+    ): self {
         $storage = $project->getStorage($operation->storage_id);
 
         $checkout = new self();
 
+        $checkout->fillFromData($data);
+
         $checkout->project_id = $project->id;
-        $checkout->actor_id = $actorId;
+        $checkout->actor_id = $actor->getKey();
         $checkout->storage_id = $storage->id;
         $checkout->source_id = $source->id;
-        $checkout->mode = $mode;
         $checkout->status = ProjectCheckoutStatus::Preparing;
         $checkout->operation_id = $operation->id;
         $checkout->generation = $storage->generation;
-        $checkout->start_commit = '';
-        $checkout->branch = '';
 
         $checkout->save();
 
-        $checkout->raise(new ProjectCheckoutCreated($project->id, $project->number, $checkout->id, $actorId));
+        $checkout->raise(
+            new ProjectCheckoutCreated($project->id, $project->number, $checkout->id, $checkout->actor_id),
+        );
 
         return $checkout;
     }
@@ -98,11 +116,15 @@ final class ProjectCheckout extends RootModel
      * Takes the result of the work that prepared the checkout; the same result again changes nothing, and a result about
      * another operation or an older generation is refused.
      */
-    public function confirm(Project $project, string $operationId, string $generationId, ConfirmProjectCheckoutData $data): void
-    {
+    public function confirm(
+        Project $project,
+        string $operationId,
+        string $generationId,
+        ConfirmProjectCheckoutData $data,
+    ): void {
         $this->assertResultOf($operationId, $generationId);
 
-        if ($this->status === ProjectCheckoutStatus::Ready) {
+        if ($this->status->is(ProjectCheckoutStatus::Ready)) {
             return;
         }
 
@@ -146,7 +168,7 @@ final class ProjectCheckout extends RootModel
      */
     public function isActive(): bool
     {
-        return $this->status !== ProjectCheckoutStatus::Ended;
+        return $this->status->isNot(ProjectCheckoutStatus::Ended);
     }
 
     /**
@@ -154,7 +176,7 @@ final class ProjectCheckout extends RootModel
      */
     public function isInProjectFolder(): bool
     {
-        return $this->mode === FolderMode::ProjectFolder;
+        return $this->mode->is(FolderMode::ProjectFolder);
     }
 
     // ----------[ Getters ]----------

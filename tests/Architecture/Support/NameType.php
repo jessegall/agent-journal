@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use PhpParser\Node\Stmt\Use_;
 
 /**
@@ -11,6 +12,7 @@ use PhpParser\Node\Stmt\Use_;
  */
 enum NameType: string
 {
+    use ComparesSelf;
     case Import = 'import';
     case Type = 'type';
     case StateEventParameter = 'state-event-parameter';

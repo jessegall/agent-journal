@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Shell\Dtos\CreateProcess;
 use App\Engine\Shell\Models\Process;
 
 #[Handles(CreateProcessCommand::class)]
@@ -18,6 +19,6 @@ final readonly class CreateProcessHandler extends CommandHandler
      */
     public function handle(CreateProcessCommand $command, Actor $actor, DriverRun $run): Process
     {
-        return Process::create($actor, $run, $command->call);
+        return Process::create($actor, $run, CreateProcess::of($command->call));
     }
 }

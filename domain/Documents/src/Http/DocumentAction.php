@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use Domain\Documents\Enums\DocumentStatus;
 
 /**
@@ -11,6 +12,7 @@ use Domain\Documents\Enums\DocumentStatus;
  */
 enum DocumentAction: string
 {
+    use ComparesSelf;
     case Settle = 'settle';
     case Reopen = 'reopen';
 

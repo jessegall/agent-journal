@@ -52,8 +52,8 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.ended' => 'Question :number has ended; it cannot move to :status.',
-    'refused.without_answer' => 'Question :number has no answer. Answer it to end it as answered.',
+    'refused.ended' => 'Question :number is closed and cannot be changed to :status.',
+    'refused.without_answer' => 'Question :number has no answer yet. Write an answer first.',
 
     // ----------[ Status ]----------
 

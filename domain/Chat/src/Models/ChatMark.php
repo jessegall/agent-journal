@@ -19,6 +19,7 @@ use Domain\Chat\Events\ChatMarkCreated;
 use Domain\Chat\Events\ChatMarkDeleted;
 use Domain\Chat\Events\ChatMarkUpdated;
 use Domain\Chat\Resources\ChatMarkResource;
+use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -87,13 +88,13 @@ final class ChatMark extends RootModel
      * @param  Option<string>  $toolCallId
      * @return self
      */
-    public static function create(Actor $actor, string $inboxId, CreateChatMarkData $data, Option $toolCallId): self
+    public static function create(Actor $actor, Inbox $inbox, Option $toolCallId, CreateChatMarkData $data): self
     {
         $mark = new self();
 
         $mark->fillFromData($data, self::columnValueOf(...));
 
-        $mark->inbox_id = $inboxId;
+        $mark->inbox_id = $inbox->id;
         $mark->actor_id = $actor->getKey();
         $mark->tool_call_id = $toolCallId;
 
@@ -183,7 +184,7 @@ final class ChatMark extends RootModel
      */
     public function text(): string
     {
-        if ($this->type === ChatMarkType::Activity) {
+        if ($this->type->is(ChatMarkType::Activity)) {
             return $this->subject;
         }
 
@@ -191,7 +192,7 @@ final class ChatMark extends RootModel
             return __('chat.mark.refusal_label');
         }
 
-        if ($this->type === ChatMarkType::Record) {
+        if ($this->type->is(ChatMarkType::Record)) {
             return __('chat.mark.text', ['type' => $this->record()->get()->type]);
         }
 
@@ -205,7 +206,7 @@ final class ChatMark extends RootModel
      */
     public function record(): Option
     {
-        if ($this->type !== ChatMarkType::Record) {
+        if ($this->type->isNot(ChatMarkType::Record)) {
             return None::create();
         }
 
@@ -219,7 +220,7 @@ final class ChatMark extends RootModel
      */
     public function usedTool(): Option
     {
-        $isUse = $this->type === ChatMarkType::Using && ! $this->isRefused();
+        $isUse = $this->type->is(ChatMarkType::Using) && ! $this->isRefused();
 
         return Option::fromValue($this->subject)->filter(static fn (): bool => $isUse);
     }

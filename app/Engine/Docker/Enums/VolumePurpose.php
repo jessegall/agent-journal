@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * What a volume the journal makes is for.
  */
 enum VolumePurpose: string
 {
+    use ComparesSelf;
     case Repository = 'repository';
     case SeparateCopy = 'separate-copy';
     case Scratch = 'scratch';

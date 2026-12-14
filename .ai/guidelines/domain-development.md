@@ -40,6 +40,18 @@ code. Read it before writing or changing a domain.
 - A model makes its own row with a static `create(<models it depends on>, <Verb><Model>Data)` and changes it with
   `updateWith`, `delete`, `add<Related>`, `remove<Related>`. Each asserts its own rules in `assert...` methods, writes only
   its own rows and raises its own event.
+- A static constructor (`create`, `create...`) takes the records it depends on (a model, an `Actor`, a
+  `RecordReference` to any record, an `Option` of one, or a list of them it checks against) and one Data, last (a Dto when
+  its values never leave the server):
+  `create(Inbox $inbox, Actor $actor, Option $repliesTo, array $uploads, CreateMessageData $data)`. Never an id, also not
+  an `Option` holding an id, and never a loose value such as a number, a text, a switch, an enum or a time: those are
+  columns and stand in the Data (`ModelConstructorArgumentValidator`). This holds because a command's Data carries no id
+  either: the handler receives the models the bus loaded from the command's ids and hands them to `create`. Only the
+  row's own id, which a command gives as a parameter, may stand first. A check a constructor needs from outside, such as
+  whether a login lies in its folder, is a model method of its own the handler calls first, never a switch passed in.
+- The same holds for every method that changes a model (`updateWith`, a verb of its own): it takes the records it works on
+  and the change's Data where one exists, never their ids and never loose values. `Project::moveStorageIntoVolume`
+  takes the `ProjectStorage`, not its id (`ModelMutationArgumentValidator`).
 - The Data knows what a value must look like, and the model only takes it. A value is cleaned by a cast on its property
   (`#[Trimmed]`) and checked by validation attributes on it (`#[Max(120)]`). The command bus checks the Data of every
   command before its handler runs, wherever that Data was made, and checks one object once.
@@ -82,7 +94,13 @@ code. Read it before writing or changing a domain.
 - A domain's search extends `RecordSearch`: it gives the query that matches the words and how one record shows as a hit.
 - What every model shares comes from the engine, so a model declares only what differs: the `MatchesWords` scope finds
   rows by the column its `WORDS_COLUMN` names, and a status enum that `use StaysEnded` refuses a move once it has ended.
-- A column with a constant default declares it in the model's `$attributes`, never in a migration alone.
+- Every enum uses the engine's trait `ComparesSelf` and is compared only through it: `$status->is(TaskStatus::Open)`,
+  `isNot`, `isOneOf(...)` and `isNotOneOf(...)`, never `===`, `!==` or `in_array` over its cases. A value that may be
+  missing goes to the case: `TaskStatus::Open->is($status)` (`EnumComparisonValidator`,
+  `php tools/refactor compare-enums --apply`).
+- A column with a constant default declares it in the model's `$attributes`, never in a migration alone, and `create`
+  never sets a column to a fixed value such as `0`, `''` or `false` (`ModelCreateDefaultValidator`,
+  `php tools/refactor model-attribute-defaults --apply`).
 - A value not there yet is an `Option`, never null or a blank string: the column casts with `App\Casts\OptionCast`, and
   the model's Resource keeps the same `Option` property through the same cast.
 - An `Option` parameter that every call fills with `new Some(...)` is the plain value; calls in the tests
@@ -112,12 +130,17 @@ code. Read it before writing or changing a domain.
   (`$actor->getKey()` where the command has the actor's id): `CommandIdReadValidator`, fixed by
   `php tools/refactor command-id-reads --apply`.
 - A handler is marked `#[Handles(...)]`; the bus binds the targets (loaded and locked), the actor, the Data and the
-  command into `handle()`. Each binding attribute is handed its property by the reflector (`PropertyAttribute`) and
+  command into `handle()`. A target may be an `Option` of an id: `#[Target(Comment::class)] public Option
+  $repliesToCommentId` hands the handler `Option $repliesToComment`, the record when the id is given and found, `None`
+  when it is not, so no handler reads an optional id and looks it up itself. Each binding attribute is handed its property by the reflector (`PropertyAttribute`) and
   reads, resolves and names it itself; code never reaches back to the property beside its attribute (`PropertyAttributeValidator`). One attribute is read with `findAttribute(X::class)`, an Option, never
-  `attributes(X)->first()` (`php tools/refactor find-attribute --apply`). A handler only calls models, checks nothing itself, and uses only idempotent classes.
+  `attributes(X)->first()` (`php tools/refactor find-attribute --apply`). A handler only calls models, checks nothing itself, and uses only idempotent classes. It calls no `assert...` method of a model: the model asserts its own rules inside the constructor or change it offers (`HandlerAssertValidator`).
 - A handler gives back the record it created or changed (the model, or the resource an atomic batch answers), never
   its id; the caller reads the id (`HandlerReturnsRecordValidator`).
 - When `handle()` takes the command it handles, the command is its first parameter (`HandlerCommandFirstValidator`, `php tools/refactor handler-command-first --apply`).
+- A model does the whole change itself, its related records included: a handler never splits it into small commands of
+  its own domain, also not in an atomic batch (`OwnCommandYieldValidator`). Cancelling a link is the model's own method,
+  never a `CancelProjectLink` command a handler yields.
 - A command never dispatches another. A handler may yield commands, events or jobs: they are sent after the commit,
   never awaited. Each command is one transaction. Follow-up work in another domain is a listener that dispatches that
   domain's own command.
@@ -137,7 +160,10 @@ code. Read it before writing or changing a domain.
   implements the interface with its own class and hands it to the owning domain's API
   (`ChatApi::dock($inboxId, new BookmarkDockable($bookmarkId))`); it needs no command, listener or provider of its own.
   Before you write a second command, listener or class that does the same job for another kind of record, change the
-  first one to take the interface instead.
+  first one to take the interface instead. What differs between the kinds, such as how long a command waits before it
+  shows as a card, is a method of the interface, never a command of its own (`RecordCommandCopyValidator`).
+- A listener may queue a job itself, through Laravel's job dispatcher; a command a listener dispatches only to queue
+  jobs goes (`QueueOnlyCommandValidator`). A command a page or a tool dispatches is its way in, and may only queue one.
 - Two writes (a dispatched command or an API's write) are never called from one method outside a command handler:
   an API, a listener, a controller or a job dispatches one command (`WritesOutsideHandlersValidator`).
 - No permissions: every signed-in actor may run every command.
@@ -209,8 +235,8 @@ code. Read it before writing or changing a domain.
 - A domain gives its records a card for the chat and its dock with three pieces, and Chat never names it: a `RecordCard`
   (the record's class, its cards read in one query, the event groups that change them), named in the domain class's
   `recordCards()` (`RecordCardProvider`); and, to dock a new record in the chat its agent works in, a listener marked
-  `#[RequiresOptionalDomain(ChatDomain::class)]` that dispatches Chat's `OfferDockItemCommand`, with Chat among its
-  optional domains. `tests/Fixtures/DockCards` is the worked example.
+  `#[RequiresOptionalDomain(ChatDomain::class)]` that dispatches Chat's `DockRecordCommand` with its own `Dockable`, with
+  Chat among its optional domains. `tests/Fixtures/DockCards` is the worked example.
 
 ## Pages, tools and tests
 

@@ -20,9 +20,21 @@ final class MemoryListItemData extends ListPageItemData
     public static function fromMemory(Memory $memory): ListPageItemData
     {
         $href = route('memories.show', $memory->id);
-        $standing = $memory->status === MemoryStatus::Faded ? 'Faded' : __('memory.list_item.from_memory.standing', ['weight' => $memory->weight]);
+        $standing = self::standingOf($memory);
         $line = __('memory.list_item.from_memory.line', ['number' => $memory->number, 'standing' => $standing]);
 
         return self::of($memory->id, $memory->text, Icon::Bulb, $href)->withLine($line);
+    }
+
+    /**
+     * Where the memory stands: faded, or the weight it holds.
+     */
+    private static function standingOf(Memory $memory): string
+    {
+        if ($memory->status->is(MemoryStatus::Faded)) {
+            return __('memory.card.from_memory.faded');
+        }
+
+        return __('memory.list_item.from_memory.standing', ['weight' => $memory->weight]);
     }
 }

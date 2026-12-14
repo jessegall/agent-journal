@@ -33,4 +33,13 @@ final class ActorNameReaderTest extends EngineTestCase
 
         $this->assertSame([$user->getKey() => $user->name, $participant->getKey() => 'Grace'], $names);
     }
+
+    public function test_one_actor_is_named_or_else_given_by_its_id(): void
+    {
+        $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
+        $names = $this->app->make(ActorNameReader::class);
+
+        $this->assertSame($user->name, $names->nameOf($user->getKey()));
+        $this->assertSame('unknown', $names->nameOf('unknown'));
+    }
 }

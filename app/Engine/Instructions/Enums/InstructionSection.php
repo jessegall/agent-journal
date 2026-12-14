@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Instructions\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * The parts an agent's instructions stand in, in their order.
  */
 enum InstructionSection: int
 {
+    use ComparesSelf;
     case Journal = 1;
     case Domain = 2;
     case User = 3;

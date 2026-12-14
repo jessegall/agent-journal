@@ -45,7 +45,7 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
 
         $fill = yield $this->atomic(self::stepsOf($values));
 
-        $import = RepositoryImport::create($account, $actor, $values, $fill->projectId, $fill->id);
+        $import = RepositoryImport::create($account, $actor, $fill, $values);
 
         yield new CloneRepository($import->id);
 

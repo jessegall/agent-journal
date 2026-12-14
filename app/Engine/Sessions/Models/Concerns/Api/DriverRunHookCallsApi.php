@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
-use App\Engine\Drivers\HookCall;
+use App\Engine\Sessions\Dtos\CreateDriverRunHookCall;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
@@ -102,8 +102,8 @@ trait DriverRunHookCallsApi
      *
      * @return DriverRunHookCall
      */
-    public function createHookCall(int $number, HookCall $call): DriverRunHookCall
+    public function createHookCall(CreateDriverRunHookCall $data): DriverRunHookCall
     {
-        return DriverRunHookCall::create($this, $number, $call);
+        return DriverRunHookCall::create($this, $data);
     }
 }

@@ -29,11 +29,16 @@ export type CreateProjectData = {
 readonly name: string,
 readonly folder: string,
 };
+export type CreateProjectStorageData = {
+readonly type: StorageType,
+readonly location: string,
+};
 export type CreateStorageLockData = {
 readonly holderName: string,
 };
 export type CreateStorageOperationData = {
 readonly type: StorageOperationType,
+readonly reservedBytes: number,
 };
 export type DeleteProjectData = {
 readonly agreedDigest: string,
@@ -311,8 +316,8 @@ export type UnusedVolumeData = {
 readonly name: string,
 readonly fault: VolumeFault,
 readonly madeAt: string,
-readonly labels: Record<string, string>,
 readonly projectId?: string,
+readonly inspection?: VolumeInspectionData,
 };
 export type UnusedVolumeListItemData = {
 readonly key: string,

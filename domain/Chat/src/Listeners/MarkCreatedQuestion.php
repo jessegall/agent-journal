@@ -11,6 +11,7 @@ use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Core\Agents\CurrentInbox;
+use Domain\Core\Inboxes\InboxesApi;
 use Domain\Questions\Events\QuestionCreated;
 use Domain\Questions\Models\Question;
 use Domain\Questions\QuestionsDomain;
@@ -22,14 +23,18 @@ use PhpOption\None;
 #[RequiresOptionalDomain(QuestionsDomain::class)]
 final readonly class MarkCreatedQuestion
 {
-    public function __construct(private CurrentInbox $inbox, private CommandBus $commands) {}
+    public function __construct(
+        private CurrentInbox $inbox,
+        private CommandBus $commands,
+        private InboxesApi $inboxes,
+    ) {}
 
     /**
      * Creates the question's mark in the chat it was asked in; one asked outside a chat gets none.
      */
     public function handle(QuestionCreated $created): void
     {
-        foreach ($this->inbox->id() as $inboxId) {
+        foreach ($this->inbox->id()->filter($this->inboxes->exists(...)) as $inboxId) {
             $record = RecordReference::to(Question::class, $created->questionId);
             $data = CreateChatMarkData::from(['type' => ChatMarkType::Record, 'subject' => $record->toText()]);
 

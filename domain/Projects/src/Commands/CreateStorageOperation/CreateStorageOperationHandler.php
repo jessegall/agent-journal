@@ -18,6 +18,6 @@ final readonly class CreateStorageOperationHandler extends CommandHandler
      */
     public function handle(Project $project, CreateStorageOperationData $data): StorageOperation
     {
-        return $project->createOutsideOperation($data->type);
+        return $project->createOutsideOperation($data);
     }
 }

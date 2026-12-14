@@ -140,6 +140,11 @@
     --shadow-pop: 0 6px 20px rgba(20, 22, 30, 0.13);
 }
 
+/* A grid of tiles: as many columns of at least 10rem as fit, each as wide as the others. */
+@utility grid-cols-tiles {
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+}
+
 :root {
     --inset: 16px;
 

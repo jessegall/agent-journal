@@ -4,35 +4,42 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Layouts;
 
+use App\Engine\Actors\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
-use App\Http\Data\ListPageItemData;
-use App\Http\Data\PageActionData;
+use App\Http\Data\FilePreviewData;
+use App\Http\Data\GalleryTileData;
 use App\Http\Data\PageNoticeData;
-use App\Http\Layouts\ListPageLayout;
+use App\Http\Layouts\GalleryPageLayout;
 use Domain\Chat\Http\Menus\FileMenu;
+use Domain\Core\Inboxes\Http\Filters\FileFilter;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Upload;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Number;
 use Override;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
 /**
- * The files given in the viewer's chats, newest first, each to download, with the chat it was given in or that it is
- * shared.
+ * The files given in the viewer's chats, newest first, as tiles that show a small preview of each, with its size and who
+ * uploaded it; a tile opens the file's preview beside the grid.
  *
- * @extends ListPageLayout<Upload>
+ * @extends GalleryPageLayout<Upload>
  */
-abstract class FilesPageLayout extends ListPageLayout
+abstract class FilesPageLayout extends GalleryPageLayout
 {
     #[Hidden, FromContainer(InboxesApi::class)]
     public InboxesApi $inboxes;
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
+
+    #[Hidden, FromContainer(ActorNameReader::class)]
+    public ActorNameReader $names;
 
     /**
      * The title of the files list.
@@ -49,34 +56,63 @@ abstract class FilesPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListQuery
     {
-        $records = $this->inboxes->uploadPaginator($this->current->actor(), self::PAGE_SIZE, $this->searchWords());
+        $member = $this->current->actor();
+        $words = $this->searchWords();
+        $filter = $this->chosenFilter()->get();
+        $records = $this->inboxes->uploadPaginator($member, self::PAGE_SIZE, $words, $filter);
 
         return new ListQuery($records);
     }
 
     /**
-     * Draws a file with its size and where it lies, linked to its download.
+     * The files of one page as tiles, each named by who gave it, the names read once for the page.
      *
-     * @param  Upload  $record
-     * @return ListPageItemData
+     * @param  list<Upload>  $records
+     * @return list<GalleryTileData>
      */
     #[Override]
-    final protected function itemOf(Model $record): ListPageItemData
+    final protected function tilesOf(array $records): array
     {
-        $href = route('chats.uploads.show', [$record->inbox_id, $record->id]);
-        $location = $record->isShared() ? 'Shared' : __('chat.files.location');
+        $actorIds = array_values(array_unique(array_map(self::uploaderIdOf(...), $records)));
+        $names = $this->names->namesOf($actorIds);
+        $tiles = [];
+
+        foreach ($records as $record) {
+            $uploader = Option::fromArraysValue($names, $record->actor_id)->getOrElse($record->actor_id);
+
+            $tiles[] = $this->tileOf($record, $uploader);
+        }
+
+        return $tiles;
+    }
+
+    /**
+     * The actor who gave the file.
+     */
+    private static function uploaderIdOf(Upload $upload): string
+    {
+        return $upload->actor_id;
+    }
+
+    /**
+     * How one file shows as a tile, named by who gave it.
+     */
+    private function tileOf(Upload $record, string $uploader): GalleryTileData
+    {
+        $href = route('files.show', $record->id);
+        $contentHref = route('files.content', $record->id);
         $size = Number::fileSize($record->size);
 
-        $item = ListPageItemData::from([
+        $tile = GalleryTileData::from([
             'key' => $record->id,
             'label' => $record->name,
-            'line' => "{$location} · {$size}",
+            'line' => __('chat.files.tile_line', ['size' => $size, 'uploader' => $uploader]),
             'href' => $href,
             'icon' => Icon::File,
-            'actions' => $this->actionsOf($record),
+            'thumbnail' => FilePreviewData::thumbnailOf($record, $contentHref),
         ]);
 
-        return $item->withContextMenu(FileMenu::markOf($record->id));
+        return $tile->withContextMenu(FileMenu::markOf($record->id));
     }
 
     /**
@@ -93,29 +129,33 @@ abstract class FilesPageLayout extends ListPageLayout
     }
 
     /**
+     * No notice beside the grid while no file is open, so the grid takes the whole width.
+     *
+     * @return Option<PageNoticeData>
+     */
+    #[Override]
+    final protected function startNotice(): Option
+    {
+        return None::create();
+    }
+
+    /**
+     * The files by what they are: images, documents, code and the others.
+     *
+     * @return Option<class-string<FileFilter>>
+     */
+    #[Override]
+    final protected function filterType(): Option
+    {
+        return new Some(FileFilter::class);
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
     final protected function listHref(): string
     {
         return route('files.index');
-    }
-
-    /**
-     * What a file offers: to move it to the shared folder while it is not there yet.
-     *
-     * @return list<PageActionData>
-     */
-    private function actionsOf(Upload $upload): array
-    {
-        if ($upload->isShared()) {
-            return [];
-        }
-
-        $href = route('chats.uploads.share', [$upload->inbox_id, $upload->id]);
-
-        return [
-            PageActionData::post(__('chat.files.actions_of.label'), $href, ['results']),
-        ];
     }
 }

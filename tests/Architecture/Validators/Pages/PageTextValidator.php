@@ -72,12 +72,10 @@ final readonly class PageTextValidator extends CodeValidator
             return [];
         }
 
-        $texts = [
+        return array_map(fn (array $text) => "{$text[1]}\twrites \"{$text[0]}\"", [
             ...self::inTemplate($file->code),
             ...self::inScript($file->code),
-        ];
-
-        return array_map(fn (array $text) => "{$text[1]}\twrites \"{$text[0]}\"", $texts);
+        ]);
     }
 
     /**
@@ -188,10 +186,14 @@ final readonly class PageTextValidator extends CodeValidator
         $leading = strlen($text) - strlen(ltrim($text));
         $line = substr_count(substr($source, 0, $offset + $leading), "\n") + 1;
 
-        return self::isReadable($text) ? [
-            trim(self::regexReplace('/\s+/', ' ', $text)),
-            $line,
-        ] : null;
+        if (self::isReadable($text)) {
+            return [
+                trim(self::regexReplace('/\s+/', ' ', $text)),
+                $line,
+            ];
+        }
+
+        return null;
     }
 
     // ----------[ Tests ]----------

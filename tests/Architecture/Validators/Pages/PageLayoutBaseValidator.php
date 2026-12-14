@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Pages;
 
+use App\Http\Layouts\GalleryPageLayout;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Override;
@@ -35,6 +36,7 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
      */
     private const array BASE_OF_LAYOUT = [
         'ListPageLayout' => ListPageLayout::class,
+        'GalleryPageLayout' => GalleryPageLayout::class,
         'ChatPageLayout' => ChatPageLayout::class,
     ];
 
@@ -52,7 +54,7 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'page-layout-base:3:'.hash('sha1', serialize([$this->rootFolder(), $this->coreFolders()]));
+        return 'page-layout-base:4:'.hash('sha1', serialize([$this->rootFolder(), $this->coreFolders()]));
     }
 
     /**
@@ -205,7 +207,11 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
 
         $isCore = array_any($this->coreFolders(), fn (string $folder) => str_starts_with($path, $folder.'/'));
 
-        return $isCore ? 'core' : null;
+        if ($isCore) {
+            return 'core';
+        }
+
+        return null;
     }
 
     /**
@@ -268,7 +274,11 @@ final readonly class PageLayoutBaseValidator extends CodeValidator
 
         $class = array_values($matches)[0]['name'];
 
-        return ParsedFile::extendsType($class, $base) ? null : "{$path}: {$class} does not extend {$base}";
+        if (ParsedFile::extendsType($class, $base)) {
+            return null;
+        }
+
+        return "{$path}: {$class} does not extend {$base}";
     }
 
     // ----------[ Tests ]----------

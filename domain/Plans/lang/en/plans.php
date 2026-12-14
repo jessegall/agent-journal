@@ -74,13 +74,13 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.ended' => 'Plan :number has ended; it cannot move to :status.',
-    'refused.task_already_planned' => 'Task :task_id is in plan :number already.',
+    'refused.ended' => 'Plan :number is finished and cannot be changed to :status.',
+    'refused.task_already_planned' => 'Task :task_id is already in plan :number.',
     'refused.task_not_planned' => 'Task :task_id is not in plan :number.',
 
     // ----------[ Resource ]----------
 
-    'resource.action_notice' => 'Plan :number: :label.',
+    'resource.action_notice' => 'Plan :number updated.',
 
     // ----------[ Status ]----------
 

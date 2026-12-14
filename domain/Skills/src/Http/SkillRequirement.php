@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Http;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Http\Data\PageActionData;
 use App\Http\Enums\StateTone;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
@@ -13,6 +14,7 @@ use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
  */
 enum SkillRequirement
 {
+    use ComparesSelf;
     case Required;
     case Optional;
 

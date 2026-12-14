@@ -22,6 +22,7 @@ withDefaults(defineProps<FramedButtonProps & { colors: string }>(), {
         :href="href"
         :pending="pending"
         :disabled="disabled"
+        :download="download"
         class="relative inline-flex items-center rounded-button border whitespace-nowrap transition-colors duration-(--duration-hover) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-45"
         :class="[colors, size === 'small' ? 'h-6 px-[9px] text-small' : 'h-7 px-[11px] text-field']"
     >

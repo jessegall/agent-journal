@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
@@ -19,6 +20,7 @@ use Override;
  */
 enum TaskStatusAction: string implements RecordAction
 {
+    use ComparesSelf;
     case Start = 'start';
     case Finish = 'finish';
     case Block = 'block';

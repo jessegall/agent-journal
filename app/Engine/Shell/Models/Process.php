@@ -7,10 +7,10 @@ namespace App\Engine\Shell\Models;
 use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
-use App\Engine\Drivers\ShellCall;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
+use App\Engine\Shell\Dtos\CreateProcess;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Events\ProcessFinished;
@@ -89,15 +89,15 @@ final class Process extends RootModel
     /**
      * Creates the process running the command in the run.
      */
-    public static function create(Actor $actor, DriverRun $run, ShellCall $call): self
+    public static function create(Actor $actor, DriverRun $run, CreateProcess $data): self
     {
         $process = new self();
+
+        $process->fillFromData($data);
 
         $process->actor_id = $actor->getKey();
         $process->run_id = $run->id;
         $process->working_folder = $run->working_folder;
-        $process->tool_call_id = $call->toolCallId;
-        $process->command = $call->command;
 
         $process->save();
 
@@ -168,7 +168,7 @@ final class Process extends RootModel
      */
     public function hasRunFor(int $seconds): bool
     {
-        $endedAt = $this->status === ProcessStatus::Running ? now() : $this->updated_at;
+        $endedAt = $this->status->is(ProcessStatus::Running) ? now() : $this->updated_at;
 
         return $this->created_at !== null && $this->created_at->diffInSeconds($endedAt) >= $seconds;
     }
@@ -178,7 +178,7 @@ final class Process extends RootModel
      */
     public function endedWell(): bool
     {
-        return $this->status === ProcessStatus::Finished && $this->exit_code->getOrElse(1) === 0;
+        return $this->status->is(ProcessStatus::Finished) && $this->exit_code->getOrElse(1) === 0;
     }
 
     // ----------[ Getters ]----------
@@ -199,7 +199,7 @@ final class Process extends RootModel
      */
     private function assertRunning(): void
     {
-        if ($this->status !== ProcessStatus::Running) {
+        if ($this->status->isNot(ProcessStatus::Running)) {
             throw ProcessRefused::finished($this->id);
         }
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use PhpOption\Option;
 
 /**
@@ -11,6 +12,7 @@ use PhpOption\Option;
  */
 enum UnsupportedConstructType: string
 {
+    use ComparesSelf;
     case Loop = 'loop';
     case Conditional = 'conditional';
     case Case = 'case';

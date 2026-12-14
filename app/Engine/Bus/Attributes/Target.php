@@ -13,10 +13,12 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Reflection\Contracts\PropertyAttribute;
 use App\Engine\Reflection\Reflector;
 use Attribute;
+use PhpOption\Option;
 
 /**
- * Marks a command's property as a target: the id of a root, which the bus loads and locks, or the id of an actor, or a
- * list of either. The handle() parameter named for the property without its Id ending receives it.
+ * Marks a command's property as a target: the id of a root, which the bus loads and locks, or the id of an actor, a list
+ * of either, or an Option of one, which gives an Option of the record: none when no id is given or no record has it. The
+ * handle() parameter named for the property without its Id ending receives it.
  */
 #[Attribute(Attribute::TARGET_PROPERTY)]
 final class Target implements PropertyAttribute
@@ -35,11 +37,33 @@ final class Target implements PropertyAttribute
     {
         $value = $this->valueIn($command);
 
+        if ($value instanceof Option) {
+            return $value->flatMap(fn (mixed $id): Option => $this->foundTargetOf($command, $id, $actors));
+        }
+
         if (is_array($value)) {
             return array_map(fn (mixed $id): object => $this->targetOf($command, $id, $actors), $value);
         }
 
         return $this->targetOf($command, $value, $actors);
+    }
+
+    /**
+     * The root, loaded and locked, or the actor the id stands for; none when no record has the id.
+     *
+     * @return Option<object>
+     */
+    private function foundTargetOf(Command $command, mixed $id, ActorResolver $actors): Option
+    {
+        if (Reflector::matchesType($this->class, Actor::class)) {
+            return $actors->findActor((string) $id);
+        }
+
+        if (Reflector::isStrictSubtype($this->class, RootModel::class)) {
+            return $this->class::findLocked((string) $id);
+        }
+
+        throw TargetUnresolved::unknownType($command::class, $this->property->name(), $this->class);
     }
 
     /**

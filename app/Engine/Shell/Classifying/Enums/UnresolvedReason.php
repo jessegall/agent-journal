@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Classifying\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * Why the classifier cannot say what a segment does.
  */
 enum UnresolvedReason: string
 {
+    use ComparesSelf;
     case UnknownProgram = 'unknown_program';
     case UnknownSubcommand = 'unknown_subcommand';
     case UnknownOption = 'unknown_option';

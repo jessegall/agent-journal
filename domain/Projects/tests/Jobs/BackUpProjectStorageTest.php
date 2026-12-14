@@ -43,7 +43,12 @@ final class BackUpProjectStorageTest extends EngineTestCase
         [$project, $backup] = $this->startedBackup();
         $docker = $this->agentsDocker();
 
-        $docker->output = implode("\n", ['key '.self::KEY, "location {$backup->id}.tar.age", 'digest '.str_repeat('a', 64), 'disk other']);
+        $docker->output = implode("\n", [
+            'key '.self::KEY,
+            "location {$backup->id}.tar.age",
+            'digest '.str_repeat('a', 64),
+            'disk other',
+        ]);
 
         $this->runJob($project, $backup);
 
@@ -68,7 +73,10 @@ final class BackUpProjectStorageTest extends EngineTestCase
         [$project, $backup] = $this->startedBackup();
         $docker = $this->agentsDocker();
 
-        $docker->containerOutputs = [$this->writtenBackupOf($backup, BackupDisk::Same), 'restore equal'];
+        $docker->containerOutputs = [
+            $this->writtenBackupOf($backup, BackupDisk::Same),
+            'restore equal',
+        ];
 
         $this->runJob($project, $backup);
 
@@ -93,7 +101,10 @@ final class BackUpProjectStorageTest extends EngineTestCase
         [$project, $backup] = $this->startedBackup();
         $docker = $this->agentsDocker();
 
-        $docker->containerOutputs = [$this->writtenBackupOf($backup, BackupDisk::Unknown), 'restore differs src/app.php'];
+        $docker->containerOutputs = [
+            $this->writtenBackupOf($backup, BackupDisk::Unknown),
+            'restore differs src/app.php',
+        ];
 
         $this->runJob($project, $backup);
 
@@ -272,7 +283,10 @@ final class BackUpProjectStorageTest extends EngineTestCase
 
         $created = $this->dispatch(new CreateProjectBackupCommand($project->id));
 
-        return [$project, ProjectBackup::query()->findOrFail($created->id)];
+        return [
+            $project,
+            ProjectBackup::query()->findOrFail($created->id),
+        ];
     }
 
     /**
@@ -280,14 +294,12 @@ final class BackUpProjectStorageTest extends EngineTestCase
      */
     private function writtenBackupOf(ProjectBackup $backup, BackupDisk $disk): string
     {
-        $lines = [
+        return implode("\n", [
             'key '.self::KEY,
             "location {$backup->id}.tar.age",
             'digest '.str_repeat('a', 64),
             "disk {$disk->value}",
-        ];
-
-        return implode("\n", $lines);
+        ]);
     }
 
     /**

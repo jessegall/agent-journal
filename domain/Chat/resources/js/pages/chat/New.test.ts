@@ -48,6 +48,10 @@ const form = {
     addAccountLabel: "Add an account",
     addAccountHref: "/accounts",
     startLabel: "Start chat",
+    folderLabel: "Folder",
+    folderOptions: [],
+    busyProjects: [],
+    busyFolderNote: "Another agent is using this folder, so this agent gets its own copy.",
     url: "/chats",
 } as unknown as NewChatFormData;
 

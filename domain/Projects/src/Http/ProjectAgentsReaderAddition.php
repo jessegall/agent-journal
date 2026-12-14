@@ -105,7 +105,7 @@ final readonly class ProjectAgentsReaderAddition implements ReaderAddition
      */
     private static function stateOf(ProjectCheckout $checkout, bool $isWriting): string
     {
-        if ($checkout->status !== ProjectCheckoutStatus::Ready) {
+        if ($checkout->status->isNot(ProjectCheckoutStatus::Ready)) {
             return $checkout->status->label();
         }
 

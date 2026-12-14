@@ -7,6 +7,8 @@ namespace Domain\Core\Agents\Commands\CreateAgent;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Core\Actors\Commands\UpdateActor\UpdateActorCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Models\Agent;
@@ -18,11 +20,11 @@ final readonly class CreateAgentHandler extends CommandHandler
     /**
      * Creates the agent for the actor with the next number, and gives the actor its name.
      *
-     * @return Generator<int, UpdateActorCommand, mixed, Agent>
+     * @return Generator<int, BusMessage, mixed, Agent>
      */
-    public function handle(CreateAgentCommand $command, Actor $participant, CreateAgentData $data): Generator
+    public function handle(Actor $participant, Account $account, CreateAgentData $data): Generator
     {
-        $agent = Agent::create($participant, $command->accountId, $data, $command->projectId);
+        $agent = Agent::create($participant, $account, $data);
 
         yield new UpdateActorCommand($agent->actor_id, $agent->actorData());
 

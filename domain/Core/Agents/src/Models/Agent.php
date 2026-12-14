@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Models;
 
-use App\Casts\OptionCast;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Dtos\Mount;
@@ -21,7 +20,6 @@ use App\Engine\Drivers\Casts\DriverModelCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
-use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Sessions\SessionSettings;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -46,7 +44,6 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
-use PhpOption\Option;
 
 /**
  * The named, numbered profile of one actor: the root of the Agents domain.
@@ -61,8 +58,6 @@ use PhpOption\Option;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property DriverEffort $effort
- * @property Option<string> $project_id
- * @property FolderMode $folder_mode
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -106,8 +101,6 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
             'driver' => DriverCast::class,
             'model' => DriverModelCast::class,
             'effort' => DriverEffortCast::class,
-            'project_id' => OptionCast::class,
-            'folder_mode' => FolderMode::class,
         ];
     }
 
@@ -116,10 +109,9 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
     /**
      * A new agent for an actor that has none yet, with the next agent number.
      *
-     * @param  Option<string>  $projectId
      * @return self
      */
-    public static function create(Actor $actor, string $accountId, CreateAgentData $data, Option $projectId): self
+    public static function create(Actor $actor, Account $account, CreateAgentData $data): self
     {
         self::assertActorFree($actor);
 
@@ -128,8 +120,7 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
         $agent->fillFromData($data);
 
         $agent->actor_id = $actor->getKey();
-        $agent->account_id = $accountId;
-        $agent->project_id = $projectId;
+        $agent->account_id = $account->id;
         $agent->number = NumberAllocator::of(self::class)->next();
 
         if (! $agent->hasAttribute('name')) {
@@ -138,7 +129,7 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
 
         $agent->save();
 
-        $agent->raise(new AgentCreated($agent->id, $agent->actor_id, $agent->number, $agent->name, $agent->project_id, $agent->folder_mode));
+        $agent->raise(new AgentCreated($agent->id, $agent->actor_id, $agent->number, $agent->name));
 
         return $agent;
     }

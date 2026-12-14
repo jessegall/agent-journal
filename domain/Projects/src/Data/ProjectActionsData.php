@@ -132,21 +132,15 @@ final class ProjectActionsData extends RecordActionsData
     }
 
     /**
-     * The actions with Back up for a project with a folder, and Move for one whose files are ready.
+     * The actions with Back up and Move for a project whose files are ready, in a folder or a volume.
      */
     private static function withFilesWorkOf(Project $project, self $actions): self
     {
-        $withFilesWork = $actions;
-
-        if ($project->folderLocation()->isDefined()) {
-            $withFilesWork = $withFilesWork->withAction(self::backUpActionOf($project));
+        if (! $project->hasReadySources()) {
+            return $actions;
         }
 
-        if ($project->hasReadySources()) {
-            $withFilesWork = $withFilesWork->withAction(self::moveActionOf($project));
-        }
-
-        return $withFilesWork;
+        return $actions->withAction(self::backUpActionOf($project))->withAction(self::moveActionOf($project));
     }
 
     /**
@@ -244,7 +238,7 @@ final class ProjectActionsData extends RecordActionsData
     {
         $hasStorage = $project->folderLocation()->isDefined() || $project->hasVolumeStorages();
 
-        $isReported = $project->linkStatus()->filter(static fn (ProjectLinkStatus $status): bool => $status === ProjectLinkStatus::Reported)->isDefined();
+        $isReported = $project->linkStatus()->filter(ProjectLinkStatus::Reported->is(...))->isDefined();
 
         if ($isReported) {
             return [
@@ -258,7 +252,7 @@ final class ProjectActionsData extends RecordActionsData
             ];
         }
 
-        $isLinkedHere = $project->findLink()->filter(static fn (ProjectLink $link): bool => $link->status === ProjectLinkStatus::Linked && ! $link->keeps_files)->isDefined();
+        $isLinkedHere = $project->findLink()->filter(self::isLinkedWithoutKeptFiles(...))->isDefined();
 
         if ($isLinkedHere) {
             return [
@@ -279,5 +273,13 @@ final class ProjectActionsData extends RecordActionsData
             $inspection,
             self::storageActionOf($project),
         ];
+    }
+
+    /**
+     * Whether the link is linked and does not keep its files yet.
+     */
+    private static function isLinkedWithoutKeptFiles(ProjectLink $link): bool
+    {
+        return $link->status->is(ProjectLinkStatus::Linked) && ! $link->keeps_files;
     }
 }

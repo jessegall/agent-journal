@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Jobs\CopyFilesIntoVolume;
 use Domain\Projects\Jobs\DeleteProjectVolume;
@@ -21,6 +22,7 @@ use PhpOption\Some;
  */
 enum StorageOperationType: string
 {
+    use ComparesSelf;
     case PrepareVolume = 'prepare-volume';
     case PrepareCheckout = 'prepare-checkout';
     case Unlink = 'unlink';

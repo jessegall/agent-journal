@@ -17,4 +17,12 @@ final class MenuRequest extends JournalDto
         public readonly string $subject,
         public readonly Actor $actor,
     ) {}
+
+    /**
+     * The request of the actor to open the menu of the key about the subject.
+     */
+    public static function of(string $key, string $subject, Actor $actor): self
+    {
+        return self::from(['key' => $key, 'subject' => $subject, 'actor' => $actor]);
+    }
 }

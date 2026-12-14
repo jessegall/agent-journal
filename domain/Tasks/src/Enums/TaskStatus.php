@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Http\Enums\RecordCardStatus;
 use App\Http\Enums\StateTone;
 
@@ -12,6 +13,7 @@ use App\Http\Enums\StateTone;
  */
 enum TaskStatus: string
 {
+    use ComparesSelf;
     case Open = 'open';
     case Started = 'started';
     case Blocked = 'blocked';

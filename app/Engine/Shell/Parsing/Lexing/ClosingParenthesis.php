@@ -55,6 +55,6 @@ final class ClosingParenthesis implements TokenListEnd
      */
     private function closesSubstitution(OperatorToken $token): bool
     {
-        return $token->operator === Operator::CloseParenthesis && $this->depth === 0;
+        return $token->operator->is(Operator::CloseParenthesis) && $this->depth === 0;
     }
 }

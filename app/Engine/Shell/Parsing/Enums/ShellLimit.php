@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * The most a shell line may hold before the journal stops reading it.
  */
 enum ShellLimit: int
 {
+    use ComparesSelf;
     case SourceBytes = 65_536;
     case Segments = 1_024;
     case Depth = 32;

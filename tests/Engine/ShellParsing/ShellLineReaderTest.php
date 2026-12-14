@@ -83,7 +83,7 @@ final class ShellLineReaderTest extends EngineTestCase
      */
     private function resultOf(ShellLine $line): array
     {
-        if ($line->outcome !== LineOutcome::Complete) {
+        if ($line->outcome->isNot(LineOutcome::Complete)) {
             return [
                 'outcome' => $line->outcome->value,
             ];

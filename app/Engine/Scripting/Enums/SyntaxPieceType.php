@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Scripting\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * What one piece after a word of the script language holds.
  */
 enum SyntaxPieceType: string
 {
+    use ComparesSelf;
     case Text = 'text';
     case Value = 'value';
     case Condition = 'condition';

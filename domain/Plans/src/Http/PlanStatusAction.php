@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Pages\Contracts\RecordAction;
@@ -16,6 +17,7 @@ use Override;
  */
 enum PlanStatusAction: string implements RecordAction
 {
+    use ComparesSelf;
     case Start = 'start';
     case Finish = 'finish';
     case Cancel = 'cancel';

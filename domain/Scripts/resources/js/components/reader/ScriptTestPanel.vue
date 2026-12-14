@@ -4,6 +4,7 @@ import { ref } from "vue";
 import Select from "@components/form/Select.vue";
 import ScriptTestCases from "./ScriptTestCases.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
+import CaptionBar from "@components/layout/CaptionBar.vue";
 import type { ScriptTestPanelData } from "@generated/types/scripts";
 import { translate } from "@shared/translate";
 
@@ -73,12 +74,11 @@ function repeat(): void {
                 <p class="text-badge text-text-3">{{ test.line }}</p>
             </header>
             <ScriptTestCases :test="test" @line="emit('line', $event)" />
-            <footer class="flex items-center gap-2 border-t border-line px-4 py-2.5 text-badge text-text-3">
-                <span class="flex-1">{{ test.note }}</span>
+            <CaptionBar :caption="test.note" edge="bottom">
                 <SecondaryButton size="small" :pending="isRunning" data-script-test-repeat @click="repeat">
                     {{ test.repeatLabel }}
                 </SecondaryButton>
-            </footer>
+            </CaptionBar>
         </section>
     </template>
     <template v-else>

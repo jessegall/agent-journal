@@ -38,7 +38,7 @@ final readonly class DerivedProperty
         $computed = [];
 
         foreach ($script->statements ?? [] as $statement) {
-            if ($statement->section === ScriptSection::Computed) {
+            if ($statement->section->is(ScriptSection::Computed)) {
                 $computed[$statement->declared()[0] ?? ''] = $statement;
             }
         }

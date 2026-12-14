@@ -87,7 +87,7 @@ final class WalkResult
     {
         $this->reachedFrames++;
 
-        $hasDecided = $this->frameDecision !== HookDecision::Neutral;
+        $hasDecided = $this->frameDecision->isNot(HookDecision::Neutral);
 
         if ($hasDecided) {
             $this->decision = $this->frameDecision;

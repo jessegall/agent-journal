@@ -18,6 +18,6 @@ final readonly class CreateLocalAccountHandler extends CommandHandler
      */
     public function handle(CreateLocalAccountCommand $command, Actor $actor, CreateLocalAccountData $data): Account
     {
-        return Account::createLocal($command->accountId, $actor, $data->provider);
+        return Account::createLocal($command->accountId, $actor, $data);
     }
 }

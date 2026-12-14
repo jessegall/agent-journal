@@ -20,7 +20,7 @@ final readonly class CodexPatchWatcher implements FileWatcher
     #[Override]
     public function changesOf(HookCall $call): array
     {
-        $isFinishedPatch = $call->isOf(HookType::ToolFinished) && $call->toolType === ToolType::Write;
+        $isFinishedPatch = $call->isOf(HookType::ToolFinished) && $call->toolType->is(ToolType::Write);
 
         if (! $isFinishedPatch) {
             return [];

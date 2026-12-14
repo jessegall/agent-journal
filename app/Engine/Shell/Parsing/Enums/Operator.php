@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * A control operator of the shell, by the characters it is written with.
  */
 enum Operator: string
 {
+    use ComparesSelf;
     case CaseBreak = ';;';
     case AndIf = '&&';
     case OrIf = '||';

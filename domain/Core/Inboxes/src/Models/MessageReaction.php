@@ -6,6 +6,7 @@ namespace Domain\Core\Inboxes\Models;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
+use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Resources\MessageReactionResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -54,13 +55,14 @@ final class MessageReaction extends ChildModel
     /**
      * Made only by its message.
      */
-    public static function create(Message $message, Actor $actor, Reaction $reaction): self
+    public static function create(Message $message, Actor $actor, MessageReactionData $data): self
     {
         $given = new self();
 
+        $given->fillFromData($data);
+
         $given->message_id = $message->id;
         $given->actor_id = $actor->getKey();
-        $given->reaction = $reaction;
 
         $given->save();
 

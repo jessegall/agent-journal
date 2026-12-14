@@ -13,6 +13,7 @@ use App\Engine\Domains\NumberAllocator;
 use App\Http\Data\ReaderLineData;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\MessageCreated;
@@ -91,18 +92,18 @@ final class Message extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
-     * A new message by a member of the inbox, given the uploads the Data names.
+     * A new message by a member of the inbox, replying to a message of it or not, with uploads of the inbox attached.
      *
-     * @param  Option<string>  $repliesToMessageId
-     * @param  list<string>  $uploadIds
+     * @param  Option<Message>  $repliesTo
+     * @param  list<Upload>  $uploads
      * @return self
      */
     public static function create(
         Inbox $inbox,
         Actor $actor,
+        Option $repliesTo,
+        array $uploads,
         CreateMessageData $data,
-        Option $repliesToMessageId,
-        array $uploadIds,
     ): self {
         $inbox->assertMember($actor);
 
@@ -113,11 +114,11 @@ final class Message extends ChildModel
         $message->inbox_id = $inbox->id;
         $message->actor_id = $actor->getKey();
         $message->number = NumberAllocator::nextAmong($inbox->messages());
-        $message->replies_to_message_id = $repliesToMessageId;
+        $message->replies_to_message_id = $repliesTo->map(self::idOf(...));
 
         $message->save();
 
-        foreach ($inbox->uploads()->findMany($uploadIds) as $upload) {
+        foreach ($uploads as $upload) {
             $upload->attachTo($message);
         }
 
@@ -205,7 +206,7 @@ final class Message extends ChildModel
             return;
         }
 
-        $this->createReaction($actor, $reaction);
+        $this->createReaction($actor, MessageReactionData::from(['reaction' => $reaction]));
 
         $this->raise(new MessageReactionAdded($this->inbox_id, $this->id, $actor->getKey(), $reaction));
     }
@@ -442,5 +443,13 @@ final class Message extends ChildModel
     private function isDifferentActor(Actor $actor): bool
     {
         return $this->actor_id !== $actor->getKey();
+    }
+
+    /**
+     * The id of the message.
+     */
+    private static function idOf(self $message): string
+    {
+        return $message->id;
     }
 }

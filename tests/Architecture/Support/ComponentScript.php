@@ -118,7 +118,7 @@ final readonly class ComponentScript
 
         foreach ($this->statements as $statement) {
             foreach ($statement->section->runsAtOnce() ? $this->statements : [] as $other) {
-                $isLaterSection = $other->section->position() > $statement->section->position() && $other->section !== ScriptSection::Methods;
+                $isLaterSection = $other->section->position() > $statement->section->position() && $other->section->isNot(ScriptSection::Methods);
                 $isLaterForm = $other->section === $statement->section && $other->isForm() && ! $statement->isForm();
                 $isLater = $isLaterSection || $isLaterForm;
 
@@ -161,10 +161,7 @@ final readonly class ComponentScript
     private static function isDocumented(ScriptStatement $statement): bool
     {
         return str_starts_with($statement->comment, '/**')
-            && (self::isImport($statement) || ! in_array($statement->section, [
-                ScriptSection::Methods,
-                ScriptSection::Computed,
-            ], true));
+            && (self::isImport($statement) || $statement->section->isNotOneOf(ScriptSection::Methods, ScriptSection::Computed));
     }
 
     /**

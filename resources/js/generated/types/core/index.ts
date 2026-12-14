@@ -137,6 +137,7 @@ readonly key: string,
 readonly code: string,
 readonly menu: MenuData,
 };
+export type CodeLanguage = 'php' | 'javascript' | 'typescript' | 'vue' | 'python' | 'shell' | 'ruby' | 'go' | 'rust' | 'java' | 'css' | 'html' | 'sql' | 'json' | 'yaml' | 'xml';
 export type CodexIdentity = {
 readonly email: string | null,
 };
@@ -229,8 +230,37 @@ export type CreateBackgroundProcessData = {
 readonly name: string,
 readonly command: string,
 };
+export type CreateDriverRunData = {
+readonly subject: string,
+readonly tokenHash: string,
+readonly driver: string,
+readonly type: DriverRunType,
+readonly workingFolder: string | null,
+};
+export type CreateDriverRunHookCallData = {
+readonly event: string,
+readonly payload: Record<string, any>,
+readonly toolName: string | null,
+readonly toolType: ToolType,
+readonly detail: string | null,
+};
+export type CreateFirstUserData = {
+readonly firstName: string,
+readonly lastName: string,
+readonly email: string,
+readonly password: string,
+};
+export type CreateLearnedClassificationData = {
+readonly shape: string,
+readonly program: string,
+readonly actions: Action[],
+};
 export type CreateLocalAccountData = {
 readonly provider: string,
+};
+export type CreateProcessData = {
+readonly toolCallId: string,
+readonly command: string,
 };
 export type CreateProjectLeftoverData = {
 readonly projectName: string,
@@ -238,6 +268,9 @@ readonly projectNumber: number,
 readonly backups: LeftoverBackupData[],
 readonly volumes: VolumeInspectionData[],
 readonly folderGrants: string[],
+};
+export type CreateSetupRunData = {
+readonly setup: string,
 };
 export type CreationFieldData = {
 readonly name: string,
@@ -307,10 +340,6 @@ export type DoneSetupPage = {
 nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
-};
-export type DownloadFileMenuActionData = {
-readonly url: string,
-type: string,
 };
 export type DriverExitReason = 'finished' | 'stopped' | 'lost';
 export type DriverMarkData = {
@@ -400,6 +429,18 @@ readonly type: string,
 readonly text: string,
 };
 export type FileChangeType = 'create' | 'update' | 'delete' | 'move';
+export type FilePreviewData = {
+readonly type: FilePreviewType,
+readonly name: string,
+readonly extension: string,
+readonly text: string | null,
+readonly html: string | null,
+readonly language: string | null,
+readonly contentHref: string | null,
+readonly download?: PageActionData,
+readonly notice?: PageNoticeData,
+};
+export type FilePreviewType = 'markdown' | 'text' | 'code' | 'image' | 'pdf' | 'none' | 'too-large' | 'missing';
 export type FinishProcessData = {
 readonly output: string,
 readonly exitCode?: number,
@@ -422,6 +463,27 @@ readonly noMatchText: string,
 readonly failure: string | null,
 };
 export type FolderMode = 'project-folder' | 'separate-copy';
+export type GalleryPageLayout<TModel> = {
+results?: ListResultsData,
+frame?: ListFrameData,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+selectedKey: string | null,
+};
+export type GalleryTileData = {
+readonly thumbnail: FilePreviewData,
+readonly key: string,
+readonly label: string,
+readonly line: string | null,
+readonly href: string,
+readonly icon: Icon,
+readonly mark: string | null,
+readonly markLabel: string | null,
+readonly contextMenu: string | null,
+readonly actions: PageActionData[],
+};
 export type HereDocument = {
 readonly delimiter: string,
 readonly isQuoted: boolean,

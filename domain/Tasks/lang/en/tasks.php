@@ -66,7 +66,7 @@ return [
 
     // ----------[ Reader Cancel Reason ]----------
 
-    'reader_cancel_reason' => 'Cancelled because',
+    'reader_cancel_reason' => 'Reason',
 
     // ----------[ Reader Log ]----------
 
@@ -78,11 +78,11 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.ended' => 'Task :number has ended; it can only be reopened, not moved to :status.',
+    'refused.ended' => 'Task :number is finished and cannot be changed to :status.',
 
     // ----------[ Resource ]----------
 
-    'resource.action_notice' => 'Task :number: :label.',
+    'resource.action_notice' => 'Task :number updated.',
     'resource.created_notice' => 'Task :number created.',
 
     // ----------[ States ]----------
@@ -103,12 +103,12 @@ return [
 
     'status_action.label.block' => 'Block',
     'status_action.label.cancel_task' => 'Cancel task',
-    'status_action.label.finish_task' => 'Finish task',
+    'status_action.label.finish_task' => 'Finish',
     'status_action.label.start' => 'Start',
     'status_action.outcome_label.reason' => 'Reason',
     'status_action.outcome_label.result' => 'Result',
     'status_action.outcome_placeholder.what_was_done' => 'What was done',
-    'status_action.outcome_placeholder.why_it_is' => 'Why it is cancelled',
+    'status_action.outcome_placeholder.why_it_is' => 'Reason for cancelling',
 
     // ----------[ Title ]----------
 

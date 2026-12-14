@@ -281,7 +281,7 @@ final readonly class AlikeMarkupFinder
 
             $outside = array_values(array_filter($group->pieces, static fn (MarkupPiece $piece): bool => ! $isInside($piece)));
             $inside = array_values(array_filter($group->pieces, $isInside));
-            $keepsOne = $outside !== [] && $group->likeness !== MarkupLikeness::Framed;
+            $keepsOne = $outside !== [] && $group->likeness->isNot(MarkupLikeness::Framed);
 
             $pieces = [
                 ...$outside,

@@ -6,6 +6,7 @@ namespace Domain\Plans\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
 use Domain\Plans\Models\PhaseTask;
+use Domain\Tasks\Models\Task;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
@@ -101,8 +102,8 @@ trait PhasePhaseTasksApi
      *
      * @return PhaseTask
      */
-    public function createPhaseTask(string $taskId, int $position): PhaseTask
+    public function createPhaseTask(Task $task): PhaseTask
     {
-        return PhaseTask::create($this, $taskId, $position);
+        return PhaseTask::create($this, $task);
     }
 }

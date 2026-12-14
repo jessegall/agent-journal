@@ -65,7 +65,7 @@ final readonly class RedirectClassifier
      */
     private function targetOf(Redirect $redirect): RedirectTarget
     {
-        $isHereText = $redirect->hereDocument->isDefined() || $redirect->type === RedirectType::HereString;
+        $isHereText = $redirect->hereDocument->isDefined() || $redirect->type->is(RedirectType::HereString);
 
         if ($isHereText) {
             return RedirectTarget::HereText;

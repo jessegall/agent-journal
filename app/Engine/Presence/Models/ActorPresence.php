@@ -42,7 +42,7 @@ final class ActorPresence extends RootModel
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'is_online' => false,
+        'is_online' => true,
     ];
 
     /**
@@ -60,15 +60,14 @@ final class ActorPresence extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Creates the presence of an actor that gave its first sign at the time given, online.
+     * Creates the presence of an actor that gives its first sign now, online.
      */
-    public static function create(Actor $actor, Carbon $at): self
+    public static function create(Actor $actor): self
     {
         $presence = new self();
 
         $presence->actor_id = $actor->getKey();
-        $presence->last_sign_at = $at->toImmutable();
-        $presence->is_online = true;
+        $presence->last_sign_at = CarbonImmutable::now();
 
         $presence->save();
 

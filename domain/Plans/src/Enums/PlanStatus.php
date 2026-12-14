@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Domains\Concerns\StaysEnded;
 use App\Http\Enums\StateTone;
 
@@ -12,6 +13,7 @@ use App\Http\Enums\StateTone;
  */
 enum PlanStatus: string
 {
+    use ComparesSelf;
     use StaysEnded;
 
     case Draft = 'draft';

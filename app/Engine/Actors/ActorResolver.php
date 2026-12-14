@@ -8,6 +8,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Models\User;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Reads an actor by its id: an actor record, such as an agent's, or a user who signs in.
@@ -27,12 +30,34 @@ final readonly class ActorResolver
     public function actorOf(string $id): Actor
     {
         $class = $this->records->classOf(self::ACTOR_TYPE);
-        $record = $class::findById($id)->getOrCall(static fn (): User => User::query()->findOrFail($id));
 
-        if (! $record instanceof Actor) {
-            throw new ModelNotFoundException()->setModel($class, [$id]);
+        return $this->findActor($id)->getOrThrow(new ModelNotFoundException()->setModel($class, [$id]));
+    }
+
+    /**
+     * The actor of the id; none when no actor has it.
+     *
+     * @return Option<Actor>
+     */
+    public function findActor(string $id): Option
+    {
+        $class = $this->records->classOf(self::ACTOR_TYPE);
+        $record = $class::findById($id)->getOrCall(static fn (): User|null => User::query()->find($id));
+
+        return Option::fromValue($record)->flatMap(self::asActor(...));
+    }
+
+    /**
+     * The record as an actor; none for a record that is no actor.
+     *
+     * @return Option<Actor>
+     */
+    private static function asActor(object $record): Option
+    {
+        if ($record instanceof Actor) {
+            return new Some($record);
         }
 
-        return $record;
+        return None::create();
     }
 }

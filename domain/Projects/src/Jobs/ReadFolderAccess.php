@@ -72,7 +72,7 @@ final class ReadFolderAccess implements BusMessage, ShouldQueue
     {
         $outcome = $requests->outcomeOf($storage->id);
 
-        $isGiven = $outcome !== null && $outcome[0] === ProjectStorageStatus::Ready;
+        $isGiven = $outcome !== null && $outcome[0]->is(ProjectStorageStatus::Ready);
 
         if ($isGiven) {
             dispatch(new InspectFolder($storage->project_id, $storage->id));

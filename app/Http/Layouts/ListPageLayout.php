@@ -340,7 +340,7 @@ abstract class ListPageLayout extends PageObject
     private function readResults(): ListResultsData
     {
         $paginator = $this->query()->paginate(self::PAGE_SIZE, $this->filter(...))->withQueryString();
-        $items = array_values(array_map($this->itemWithActionsOf(...), $paginator->items()));
+        $items = $this->itemsOf(array_values($paginator->items()));
         $pager = ListPagePagerData::fromPaginator($paginator);
         $total = $paginator->total();
 
@@ -348,6 +348,17 @@ abstract class ListPageLayout extends PageObject
         $isBlank = $total === 0 && ! $isNarrowed;
 
         return ListResultsData::from(['items' => $items, 'pager' => $pager, 'total' => $total, 'isBlank' => $isBlank]);
+    }
+
+    /**
+     * The items of one page of records; a page that reads something for all of them at once makes them together.
+     *
+     * @param  list<TModel>  $records
+     * @return list<ListPageItemData>
+     */
+    protected function itemsOf(array $records): array
+    {
+        return array_map($this->itemWithActionsOf(...), $records);
     }
 
     /**
@@ -452,11 +463,7 @@ abstract class ListPageLayout extends PageObject
      */
     private function withMenuAdditions(MenuData $menu): MenuData
     {
-        $request = MenuRequest::from([
-            'key' => PageMenu::KEY,
-            'subject' => $menu->subject,
-            'actor' => $this->menuViewer->actor(),
-        ]);
+        $request = MenuRequest::of(PageMenu::KEY, $menu->subject, $this->menuViewer->actor());
 
         return $this->menuRegistry->withAdditions($menu, $request);
     }
@@ -543,7 +550,7 @@ abstract class ListPageLayout extends PageObject
      *
      * @return Option<ListFilter&BackedEnum>
      */
-    private function chosenFilter(): Option
+    protected function chosenFilter(): Option
     {
         return $this->filterType()->map($this->filterIn(...));
     }

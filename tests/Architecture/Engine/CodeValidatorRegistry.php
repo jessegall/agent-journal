@@ -44,6 +44,7 @@ use Tests\Architecture\Validators\CodeStyle\ComparedValueScan;
 use Tests\Architecture\Validators\CodeStyle\ConstructorShapeScan;
 use Tests\Architecture\Validators\CodeStyle\ConstructorThrowScan;
 use Tests\Architecture\Validators\CodeStyle\EmptyDefaultScan;
+use Tests\Architecture\Validators\CodeStyle\EnumComparisonValidator;
 use Tests\Architecture\Validators\CodeStyle\FilledOptionValidator;
 use Tests\Architecture\Validators\CodeStyle\FindAttributeValidator;
 use Tests\Architecture\Validators\CodeStyle\FluentChainValidator;
@@ -122,6 +123,8 @@ use Tests\Architecture\Validators\Domains\HandlerCommandFirstValidator;
 use Tests\Architecture\Validators\Domains\HandlerReturnsRecordValidator;
 use Tests\Architecture\Validators\Domains\InboxOwnershipScan;
 use Tests\Architecture\Validators\Domains\OptionalDomainValidator;
+use Tests\Architecture\Validators\Domains\QueueOnlyCommandValidator;
+use Tests\Architecture\Validators\Domains\RecordCommandCopyValidator;
 use Tests\Architecture\Validators\Domains\RecordVerbValidator;
 use Tests\Architecture\Validators\Domains\RequiredDomainUseValidator;
 use Tests\Architecture\Validators\Domains\ScriptWordValidator;
@@ -182,7 +185,9 @@ use Tests\Architecture\Validators\Models\HandWrittenLinkTypeValidator;
 use Tests\Architecture\Validators\Models\ModelAccessorValidator;
 use Tests\Architecture\Validators\Models\ModelClauseValidator;
 use Tests\Architecture\Validators\Models\ModelCommandBoundaryValidator;
+use Tests\Architecture\Validators\Models\ModelConstructorArgumentValidator;
 use Tests\Architecture\Validators\Models\ModelConstructorValidator;
+use Tests\Architecture\Validators\Models\ModelCreateDefaultValidator;
 use Tests\Architecture\Validators\Models\ModelCreateThenReadScan;
 use Tests\Architecture\Validators\Models\ModelFieldScan;
 use Tests\Architecture\Validators\Models\ModelReadValidator;
@@ -358,6 +363,11 @@ final class CodeValidatorRegistry
         ModelCreateThenReadScan::class,
         ModelTimestampCastValidator::class,
         EnumValueStringValidator::class,
+        EnumComparisonValidator::class,
+        RecordCommandCopyValidator::class,
+        QueueOnlyCommandValidator::class,
+        ModelCreateDefaultValidator::class,
+        ModelConstructorArgumentValidator::class,
         HandWrittenLinkTypeValidator::class,
         NamedIfScan::class,
         NegatedFilterScan::class,

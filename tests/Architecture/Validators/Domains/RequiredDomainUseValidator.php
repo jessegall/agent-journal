@@ -16,9 +16,9 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Finds a required domain only extras of the requiring domain use: pages shown in a page of that domain, with their controllers and
- * data, listeners, cards and tools that nothing else of the domain needs. The domain stands without it, so it is optional. A core
- * domain always runs, so requiring one is never too much.
+ * Finds a required domain that only extras of the requiring domain use (pages in another domain's page, listeners,
+ * states, cards and tools, its API included), so it is optional. A core domain always runs, so requiring one is never
+ * too much.
  *
  * @phpstan-type ClassFact array{name: string, parent: string, isDomain: bool, required: list<string>, uses: list<string>}
  *
@@ -34,7 +34,7 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
     /**
      * The folders of a domain whose classes can be left out on their own.
      */
-    private const string EXTRA = '/\\\\(?:Http\\\\(?:Pages|Controllers|Requests|Resolvers|Data)|Listeners|Mcp\\\\Tools|RecordCards)\\\\/';
+    private const string EXTRA = '/\\\\(?:Http\\\\(?:Pages|Controllers|Requests|Resolvers|Data)|Listeners|States|Mcp\\\\Tools|RecordCards)\\\\/';
 
     private const string PAGES = '\\Http\\Pages\\';
 
@@ -48,7 +48,7 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'required-domain-use:2';
+        return 'required-domain-use:3';
     }
 
     /**
@@ -214,12 +214,12 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a domain only a page and its controller use is found, one a model uses is not',
+                        'a domain only a page, its controller and a state using its API use is found, one a model uses is not',
                         [
                             'tests/Fixtures/RequiredDomainUse',
                         ],
                         [
-                            'Zebras requires StablesDomain, which only StallPage, StallController use',
+                            'Zebras requires StablesDomain, which only StallPage, StallController, GrazingState use',
                         ],
                     ),
                 ];

@@ -7,8 +7,8 @@ namespace Domain\Projects\Listeners;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use Domain\Core\Agents\AgentsDomain;
-use Domain\Core\Agents\Events\AgentCreated;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -16,7 +16,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 /**
  * Gives an agent created on a project the folder it chose: the project folder or a separate copy, prepared as that agent.
  */
-#[RequiresOptionalDomain(AgentsDomain::class)]
+#[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class CreateCheckoutOfNewAgent implements ShouldQueue
 {
     public function __construct(
@@ -25,14 +25,13 @@ final readonly class CreateCheckoutOfNewAgent implements ShouldQueue
     ) {}
 
     /**
-     * Creates the agent's checkout on its project; an agent without a project gets none.
+     * Creates the new agent's checkout on the project, in the folder chosen for it.
      */
-    public function handle(AgentCreated $event): void
+    public function handle(ChatStartedInProject $event): void
     {
-        foreach ($event->projectId as $projectId) {
-            $data = CreateProjectCheckoutData::from(['mode' => $event->folderMode]);
+        $data = CreateProjectCheckoutData::from(['mode' => $event->folderMode]);
+        $command = new CreateProjectCheckoutCommand($event->projectId, $data);
 
-            $this->current->actingAs($event->actorId, fn (): mixed => $this->commands->dispatch(new CreateProjectCheckoutCommand($projectId, $data)));
-        }
+        $this->current->actingAs($event->agentActorId, fn (): mixed => $this->commands->dispatch($command));
     }
 }

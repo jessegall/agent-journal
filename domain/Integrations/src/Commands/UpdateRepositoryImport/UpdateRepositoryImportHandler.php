@@ -40,7 +40,8 @@ final readonly class UpdateRepositoryImportHandler extends CommandHandler
      */
     private static function fillEndOf(UpdateRepositoryImportData $data): UpdateStorageOperationData
     {
-        $status = $data->status === RepositoryImportStatus::Cloned ? StorageOperationStatus::Done : StorageOperationStatus::Failed;
+        $isCloned = $data->status->is(RepositoryImportStatus::Cloned);
+        $status = $isCloned ? StorageOperationStatus::Done : StorageOperationStatus::Failed;
 
         return UpdateStorageOperationData::from([
             'status' => $status,

@@ -13,6 +13,7 @@ use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Projects\StorageFormat;
 use Domain\Projects\Data\StorageInspectionData;
+use Domain\Projects\Dtos\CreateProjectStorage;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Events\ProjectStorageUnlinked;
@@ -92,13 +93,13 @@ final class ProjectStorage extends ChildModel
     /**
      * Made only by its project, for files that lie there already.
      */
-    public static function create(Project $project, StorageType $type, string $location): self
+    public static function create(Project $project, CreateProjectStorage $data): self
     {
         $storage = new self();
 
+        $storage->fillFromData($data);
+
         $storage->project_id = $project->id;
-        $storage->type = $type;
-        $storage->location = $location;
         $storage->generation = Str::lower((string) Str::ulid());
         $storage->status = ProjectStorageStatus::NotChecked;
         $storage->free_bytes = None::create();
@@ -170,7 +171,7 @@ final class ProjectStorage extends ChildModel
      */
     public function isUnlinkable(): bool
     {
-        return $this->type === StorageType::Folder && $this->status !== ProjectStorageStatus::Unlinking;
+        return $this->type->is(StorageType::Folder) && $this->status->isNot(ProjectStorageStatus::Unlinking);
     }
 
     /**
@@ -199,9 +200,9 @@ final class ProjectStorage extends ChildModel
      */
     public function isDeletable(): bool
     {
-        $isVolume = $this->type === StorageType::Volume && $this->status === ProjectStorageStatus::Ready;
-
-        return $isVolume && $this->purpose !== VolumePurpose::Repository;
+        return $this->type->is(StorageType::Volume)
+            && $this->status->is(ProjectStorageStatus::Ready)
+            && $this->purpose->isNot(VolumePurpose::Repository);
     }
 
     /**
@@ -217,9 +218,8 @@ final class ProjectStorage extends ChildModel
      */
     public function isSwitchable(): bool
     {
-        $isMovedOrRestored = in_array($this->purpose, [VolumePurpose::Move, VolumePurpose::Restore], true);
-
-        return $isMovedOrRestored && $this->status === ProjectStorageStatus::Ready;
+        return $this->purpose->isOneOf(VolumePurpose::Move, VolumePurpose::Restore)
+            && $this->status->is(ProjectStorageStatus::Ready);
     }
 
     /**
@@ -269,17 +269,21 @@ final class ProjectStorage extends ChildModel
      */
     public function recordInspection(Project $project, StorageInspectionData $data): void
     {
-        if ($this->status === ProjectStorageStatus::Unlinking) {
+        if ($this->status->is(ProjectStorageStatus::Unlinking)) {
             return;
         }
 
-        $isReplaced = $data->identity !== '' && $this->identity->filter(static fn (string $known): bool => $known !== $data->identity)->isDefined();
+        $isReplaced = $data->identity !== ''
+            && $this->identity->filter(static fn (string $known): bool => $known !== $data->identity)->isDefined();
 
         $this->status = $isReplaced ? ProjectStorageStatus::Changed : $data->status;
         $this->free_bytes = $data->freeBytes;
         $this->total_bytes = $data->totalBytes;
         $this->note = $isReplaced ? __('projects.folder_check.replaced') : $data->note;
-        $this->identity = $this->identity->orElse(Option::fromValue($data->identity)->filter(static fn (string $given): bool => $given !== ''));
+
+        $this->identity = $this->identity
+            ->orElse(Option::fromValue($data->identity)->filter(static fn (string $given): bool => $given !== ''));
+
         $this->checked_at = new Some(now()->toIso8601String());
 
         $this->save();
@@ -319,7 +323,11 @@ final class ProjectStorage extends ChildModel
     {
         $this->type = StorageType::Volume;
         $this->purpose = VolumePurpose::Repository;
-        $this->location = $this->volume->map(static fn (VolumeInspectionData $volume): string => $volume->name)->getOrElse($this->location);
+
+        $this->location = $this
+            ->volume
+            ->map(static fn (VolumeInspectionData $volume): string => $volume->name)
+            ->getOrElse($this->location);
 
         $this->save();
 
@@ -354,7 +362,7 @@ final class ProjectStorage extends ChildModel
      */
     public function awaitsAccess(): bool
     {
-        return $this->status === ProjectStorageStatus::WaitingForAccess;
+        return $this->status->is(ProjectStorageStatus::WaitingForAccess);
     }
 
     // ----------[ Getters ]----------

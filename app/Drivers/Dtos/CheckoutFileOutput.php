@@ -67,7 +67,7 @@ final class CheckoutFileOutput extends JournalDto
      */
     public function pathsNamed(string $fileName, int $filesLimit): array
     {
-        if ($this->status === CheckoutFileStatus::TooMany) {
+        if ($this->status->is(CheckoutFileStatus::TooMany)) {
             throw CheckoutFileRefused::tooMany($fileName, $filesLimit);
         }
 

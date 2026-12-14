@@ -11,6 +11,7 @@ use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Inboxes\InboxesApi;
 use PhpOption\None;
 
 /**
@@ -18,14 +19,18 @@ use PhpOption\None;
  */
 final readonly class MarkStoppedRun
 {
-    public function __construct(private CurrentActor $current, private CommandBus $commands) {}
+    public function __construct(
+        private CurrentActor $current,
+        private CommandBus $commands,
+        private InboxesApi $inboxes,
+    ) {}
 
     /**
      * Creates the stopped mark in the chat the run works for; a run for anything else gets none.
      */
     public function handle(DriverRunStopRequested $stop): void
     {
-        foreach (InboxSubject::inboxIdOf($stop->subject) as $inboxId) {
+        foreach (InboxSubject::inboxIdOf($stop->subject)->filter($this->inboxes->exists(...)) as $inboxId) {
             $data = CreateChatMarkData::from(['type' => ChatMarkType::Stopped]);
             $command = new CreateChatMarkCommand($inboxId, $data, None::create());
 

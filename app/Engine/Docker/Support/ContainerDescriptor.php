@@ -125,7 +125,7 @@ final readonly class ContainerDescriptor
      */
     private static function requestedMount(Mount $mount): string
     {
-        $source = $mount->type === MountType::Tmpfs ? '' : $mount->source;
+        $source = $mount->type->is(MountType::Tmpfs) ? '' : $mount->source;
         $access = $mount->isReadOnly ? 'ro' : 'rw';
 
         return "{$mount->type->value}|{$source}|{$mount->target}|{$access}";

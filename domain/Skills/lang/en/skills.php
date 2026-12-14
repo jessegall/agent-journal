@@ -14,8 +14,8 @@ return [
     'creation_forms.label.description' => 'Description',
     'creation_forms.label.name' => 'Name',
     'creation_forms.label.skill' => 'Skill',
-    'creation_forms.placeholder.what_the_agent' => 'What the agent does',
-    'creation_forms.placeholder.what_the_skill' => 'What the skill is called',
+    'creation_forms.placeholder.what_the_agent' => 'Instructions for the agent',
+    'creation_forms.placeholder.what_the_skill' => 'Skill name',
     'creation_forms.placeholder.when_an_agent' => 'When an agent should read it',
     'creation_forms.submit' => 'Create skill',
     'creation_forms.title' => 'New skill',
@@ -69,7 +69,7 @@ return [
 
     // ----------[ Settings ]----------
 
-    'settings.label' => 'Tool uses an agent may make before it reads a skill it must read',
+    'settings.label' => 'Tool uses before a required skill must be read',
 
     // ----------[ States ]----------
 

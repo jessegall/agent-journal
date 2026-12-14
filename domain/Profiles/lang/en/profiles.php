@@ -17,9 +17,9 @@ return [
 
     // ----------[ Attributes ]----------
 
-    'attributes.distinct_names.validate' => 'Two checks are called ":name". Give each its own name.',
-    'attributes.project_folders.validate' => 'A folder of a profile is named from the root of the project, such as docs, not ":folder".',
-    'attributes.unchained_line.validate' => 'A check is one command, and ":value" is not. Make a check of each command.',
+    'attributes.distinct_names.validate' => 'Two checks are both named ":name". Give each a unique name.',
+    'attributes.project_folders.validate' => 'Enter folders relative to the project root, such as docs, not ":folder".',
+    'attributes.unchained_line.validate' => 'A check must be a single command. Add one check per command.',
 
     // ----------[ Controllers ]----------
 
@@ -37,32 +37,32 @@ return [
 
     // ----------[ Form ]----------
 
-    'form.access_fields.label.folders_it_may' => 'Folders it may change',
+    'form.access_fields.label.folders_it_may' => 'Editable folders',
     'form.access_fields.label.journal_tools' => 'Journal tools',
     'form.access_fields.label.tools' => 'Tools',
     'form.edit_label' => 'Edit',
-    'form.every_folder' => "Every folder. Or one on each line, such as\ndocs",
-    'form.every_journal_tool' => 'None chosen: it may use every tool of the journal.',
-    'form.every_tool' => 'None chosen: it may use every tool.',
-    'form.folders_hint' => 'A command in the shell can still write anywhere. Leave out the shell when folders matter.',
+    'form.every_folder' => "All folders. Or enter one per line, such as\ndocs",
+    'form.every_journal_tool' => 'None selected. All tools are allowed.',
+    'form.every_tool' => 'None selected. All tools are allowed.',
+    'form.folders_hint' => 'Shell commands can still write anywhere. Remove the shell tool to enforce folder limits.',
     'form.for_edit.title' => 'Edit profile :number',
     'form.for_new.submit' => 'Create profile',
     'form.for_new.title' => 'New profile',
     'form.journal_tools_hint' => 'Reading and answering messages is always allowed.',
-    'form.no_requirements' => 'None: it stops when it is done.',
+    'form.no_requirements' => 'None. The agent stops when it is done.',
     'form.requirements_field.add_label' => 'Add a check',
-    'form.requirements_field.label.checks_before_it' => 'Checks before it stops',
+    'form.requirements_field.label.checks_before_it' => 'Checks before stopping',
     'form.requirements_field.label.command' => 'Command',
     'form.requirements_field.label.name' => 'Name',
     'form.requirements_field.placeholder.composer_test' => 'composer test',
     'form.requirements_field.placeholder.tests' => 'Tests',
-    'form.requirements_hint' => 'An agent that changed files runs each of these itself and stops once they passed.',
+    'form.requirements_hint' => 'After changing files, the agent runs each check and stops once all pass.',
     'form.start_fields.label.brief' => 'Brief',
     'form.start_fields.label.name' => 'Name',
-    'form.start_fields.placeholder.how_an_agent' => 'How an agent of this profile works',
+    'form.start_fields.placeholder.how_an_agent' => 'Describe how agents with this profile work',
     'form.start_fields.placeholder.reviewer' => 'Reviewer',
-    'form.switches.label' => 'Pieces of the journal\'s text its agents do without',
-    'form.switches.placeholder' => 'They read every piece',
+    'form.switches.label' => 'Instructions to leave out',
+    'form.switches.placeholder' => 'None left out',
 
     // ----------[ From Profile ]----------
 
@@ -109,7 +109,7 @@ return [
 
     // ----------[ Notices ]----------
 
-    'notices.failed_requirements.text' => 'It works by the profile :profile. Not passed: :requirements.',
+    'notices.failed_requirements.text' => 'Profile: :profile. Checks not passed: :requirements.',
     'notices.failed_requirements.title' => ':agent_name stopped before its checks passed',
 
     // ----------[ Reader Effort ]----------
@@ -118,7 +118,7 @@ return [
 
     // ----------[ Reader Folders ]----------
 
-    'reader_folders' => 'Folders it may change',
+    'reader_folders' => 'Editable folders',
 
     // ----------[ Reader Journal Tools ]----------
 
@@ -134,7 +134,7 @@ return [
 
     // ----------[ Reader Requirements ]----------
 
-    'reader_requirements' => 'Checks before it stops',
+    'reader_requirements' => 'Checks before stopping',
 
     // ----------[ Reader Tools ]----------
 
@@ -143,7 +143,7 @@ return [
     // ----------[ Refused ]----------
 
     'refused.hidden' => 'There is no such profile.',
-    'refused.program_unknown' => 'The journal runs no program named ":program".',
+    'refused.program_unknown' => 'Unknown program ":program".',
 
     // ----------[ Resource ]----------
 

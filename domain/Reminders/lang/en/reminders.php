@@ -10,7 +10,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'A reminder tells you what to do when its time comes.',
+    'empty_notice.text' => 'Reminders notify you at the time you set.',
     'empty_notice.title' => 'No reminders yet',
 
     // ----------[ From Reminder ]----------
@@ -44,7 +44,7 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.ended' => 'Reminder :number has ended; it cannot move to :status.',
+    'refused.ended' => 'Reminder :number has ended and cannot be changed.',
 
     // ----------[ Status ]----------
 

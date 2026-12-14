@@ -90,7 +90,7 @@ final class Draft extends RootModel
      * @param  Option<string>  $chatId
      * @return self
      */
-    public static function create(Actor $actor, CreateDraftData $data, Option $chatId): self
+    public static function create(Actor $actor, Option $chatId, CreateDraftData $data): self
     {
         $draft = new self();
 
@@ -132,7 +132,7 @@ final class Draft extends RootModel
      */
     public function refuseUnfilled(): void
     {
-        if ($this->status !== DialogDraftStatus::Waiting) {
+        if ($this->status->isNot(DialogDraftStatus::Waiting)) {
             return;
         }
 
@@ -199,7 +199,7 @@ final class Draft extends RootModel
      */
     private function assertWaiting(): void
     {
-        if ($this->status !== DialogDraftStatus::Waiting) {
+        if ($this->status->isNot(DialogDraftStatus::Waiting)) {
             throw DraftRefused::settled();
         }
     }

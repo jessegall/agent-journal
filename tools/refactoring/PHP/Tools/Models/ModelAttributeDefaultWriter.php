@@ -8,13 +8,13 @@ use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\Assign;
-use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
+use PhpParser\Node\Scalar\Float_;
 use PhpParser\Node\Scalar\Int_;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
@@ -27,9 +27,9 @@ use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
- * Moves the constant values a model's static create() gives a new row (an empty text, a number, a switch, an empty list,
- * an enum case) into the model's own $attributes, leaving a model that already declares them for a user; run as
- * php tools/refactor model-attribute-defaults --in=domain/Tasks [--apply].
+ * Fixes what ModelCreateDefaultValidator finds: moves the fixed values a model's static create() gives a new row (a
+ * text, a number, a switch, an empty list) into the model's own $attributes, adding to the list it declares already; a
+ * column the list names already is left for a user. Run as php tools/refactor model-attribute-defaults [--apply].
  */
 final class ModelAttributeDefaultWriter extends RefactorTool
 {
@@ -89,13 +89,12 @@ final class ModelAttributeDefaultWriter extends RefactorTool
     {
         $create = $class->getMethod('create');
 
-        $isStaticCreate = $create !== null && $create->isStatic() && $create->stmts !== null;
+        $declared = self::declaredColumnsOf($class);
 
-        if (! $this->isModel($class) || ! $isStaticCreate || $this->declaresAttributes($class)) {
-            return [];
-        }
-
-        $defaults = $this->defaultsIn($create->stmts, $code);
+        $defaults = array_values(array_filter(
+            $this->defaultsIn(self::fixedDefaultsOf($class), $code),
+            static fn (array $default): bool => ! in_array($default[1], $declared, true),
+        ));
 
         if ($defaults === []) {
             return [];
@@ -112,6 +111,19 @@ final class ModelAttributeDefaultWriter extends RefactorTool
             ];
         }
 
+        $list = self::attributeListOf($class);
+
+        if ($list !== null) {
+            $insertAt = strrpos(substr($code, 0, $list->getEndFilePos()), "\n") + 1;
+
+            $edits[$insertAt] = [
+                $insertAt,
+                $this->entriesText($defaults)."\n",
+            ];
+
+            return $edits;
+        }
+
         $firstMethod = $class->getMethods()[0];
         $insertAt = $this->startOf($firstMethod, $code);
 
@@ -124,17 +136,24 @@ final class ModelAttributeDefaultWriter extends RefactorTool
     }
 
     /**
-     * The constant assignments to the new row made in create(), each with its column and its default's text.
+     * The assignments of a fixed value to a column of the new row in the model's static create(); none for a class that
+     * is no model or has no such method.
      *
-     * @param  list<Node\Stmt>  $statements  create()'s statements
-     * @return list<array{Expression, string, string}>
+     * @return list<Expression>
      */
-    private function defaultsIn(array $statements, string $code): array
+    public static function fixedDefaultsOf(Class_ $class): array
     {
-        $item = $this->newItemName($statements);
-        $defaults = [];
+        $create = $class->getMethod('create');
+        $isStaticCreate = $create !== null && $create->isStatic() && $create->stmts !== null;
 
-        foreach ($statements as $statement) {
+        if (! self::isModel($class) || ! $isStaticCreate) {
+            return [];
+        }
+
+        $item = self::newItemName($create->stmts);
+        $found = [];
+
+        foreach ($create->stmts as $statement) {
             $assign = $statement instanceof Expression ? $statement->expr : null;
 
             $isItemColumn = $assign instanceof Assign
@@ -143,7 +162,60 @@ final class ModelAttributeDefaultWriter extends RefactorTool
                 && $assign->var->var->name === $item
                 && $assign->var->name instanceof Identifier;
 
-            if (! $isItemColumn || ! $this->isConstant($assign->expr)) {
+            if ($isItemColumn && self::isConstant($assign->expr)) {
+                $found[] = $statement;
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * The list the model's $attributes holds; none while it declares none.
+     */
+    private static function attributeListOf(Class_ $class): Array_|null
+    {
+        $default = $class->getProperty('attributes')?->props[0]->default;
+
+        if ($default instanceof Array_) {
+            return $default;
+        }
+
+        return null;
+    }
+
+    /**
+     * The columns the model's $attributes names already.
+     *
+     * @return list<string>
+     */
+    private static function declaredColumnsOf(Class_ $class): array
+    {
+        $columns = [];
+
+        foreach (self::attributeListOf($class)?->items ?? [] as $item) {
+            if ($item->key instanceof String_) {
+                $columns[] = $item->key->value;
+            }
+        }
+
+        return $columns;
+    }
+
+    /**
+     * Each fixed default with its column and its value's text.
+     *
+     * @param  list<Expression>  $statements
+     * @return list<array{Expression, string, string}>
+     */
+    private function defaultsIn(array $statements, string $code): array
+    {
+        $defaults = [];
+
+        foreach ($statements as $statement) {
+            $assign = $statement->expr;
+
+            if (! $assign instanceof Assign || ! $assign->var instanceof PropertyFetch || ! $assign->var->name instanceof Identifier) {
                 continue;
             }
 
@@ -163,7 +235,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
      * @param  list<Node\Stmt>  $statements
      * @return string
      */
-    private function newItemName(array $statements): string
+    private static function newItemName(array $statements): string
     {
         foreach (new NodeFinder()->findInstanceOf($statements, Assign::class) as $assign) {
             $isNewSelf = $assign->expr instanceof New_
@@ -181,27 +253,21 @@ final class ModelAttributeDefaultWriter extends RefactorTool
     /**
      * @return bool
      */
-    private function isConstant(Node $value): bool
+    private static function isConstant(Node $value): bool
     {
         return $value instanceof String_
             || $value instanceof Int_
+            || $value instanceof Float_
             || ($value instanceof ConstFetch && in_array($value->name->toLowerString(), ['true', 'false'], true))
-            || ($value instanceof Array_ && $value->items === [])
-            || ($value instanceof ClassConstFetch && $value->class instanceof Name && $value->name instanceof Identifier);
+            || ($value instanceof Array_ && $value->items === []);
     }
 
     /**
-     * The default as its row holds it: an enum case by its value.
+     * The default as the code writes it.
      */
     private function defaultText(Node $value, string $code): string
     {
-        $text = substr($code, $value->getStartFilePos(), $value->getEndFilePos() - $value->getStartFilePos() + 1);
-
-        if ($value instanceof ClassConstFetch) {
-            return $text.'->value';
-        }
-
-        return $text;
+        return substr($code, $value->getStartFilePos(), $value->getEndFilePos() - $value->getStartFilePos() + 1);
     }
 
     /**
@@ -210,8 +276,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
      */
     private function propertyText(array $defaults): string
     {
-        $lines = array_map(static fn (array $default): string => "        '{$default[1]}' => {$default[2]},", $defaults);
-        $entries = implode("\n", $lines);
+        $entries = $this->entriesText($defaults);
 
         return <<<PHP
                 /**
@@ -228,6 +293,18 @@ final class ModelAttributeDefaultWriter extends RefactorTool
     }
 
     /**
+     * The defaults as entries of the $attributes list, one to a line.
+     *
+     * @param  list<array{Expression, string, string}>  $defaults
+     */
+    private function entriesText(array $defaults): string
+    {
+        $lines = array_map(static fn (array $default): string => "        '{$default[1]}' => {$default[2]},", $defaults);
+
+        return implode("\n", $lines);
+    }
+
+    /**
      * Where the method's text begins, its doc comment included, at the start of its line.
      */
     private function startOf(ClassMethod $method, string $code): int
@@ -241,17 +318,9 @@ final class ModelAttributeDefaultWriter extends RefactorTool
     /**
      * @return bool
      */
-    private function isModel(Class_ $class): bool
+    private static function isModel(Class_ $class): bool
     {
         return $class->extends !== null && in_array($class->extends->getLast(), self::MODEL_BASES, true);
-    }
-
-    /**
-     * @return bool
-     */
-    private function declaresAttributes(Class_ $class): bool
-    {
-        return $class->getProperty('attributes') !== null;
     }
 
     // ----------[ Tests ]----------
@@ -272,10 +341,11 @@ final class ModelAttributeDefaultWriter extends RefactorTool
             {
                 return [
                     new ToolFixtureCase(
-                        'the constant values of a new row move into $attributes',
+                        'the fixed values of a new row move into $attributes, also into one it declares; an enum case stays',
                         new ModelAttributeDefaultWriter(),
                         [
                             'tests/Fixtures/RefactorTools/ModelAttributeDefaults/Shelf.php',
+                            'tests/Fixtures/RefactorTools/ModelAttributeDefaults/Crate.php',
                         ],
                     ),
                 ];

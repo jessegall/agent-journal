@@ -14,6 +14,8 @@ use App\Engine\Drivers\Dtos\HookToolUse;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ProviderHooksRegistry;
+use App\Engine\Sessions\Dtos\CreateDriverRun;
+use App\Engine\Sessions\Dtos\CreateDriverRunHookCall;
 use App\Engine\Sessions\Dtos\DriverRunToolCall;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\DriverRunEnded;
@@ -64,6 +66,7 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> openInFolders(list<string> $folders)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> openTurnsStartedBefore(\Carbon\CarbonInterface $started)
@@ -107,26 +110,17 @@ final class DriverRun extends RootModel
     /**
      * Creates the driver run on the driver with the hash of its token.
      *
-     * @param  class-string<Driver>  $driver
-     * @param  Option<string>  $workingFolder  the root of the project the program works in, when it is known
+     * @param  Actor  $actor
+     * @param  CreateDriverRun  $data
      * @return self
      */
-    public static function create(
-        Actor $actor,
-        string $subject,
-        string $tokenHash,
-        string $driver,
-        DriverRunType $type,
-        Option $workingFolder,
-    ): self {
+    public static function create(Actor $actor, CreateDriverRun $data): self
+    {
         $run = new self();
 
+        $run->fillFromData($data);
+
         $run->actor_id = $actor->getKey();
-        $run->subject = $subject;
-        $run->token_hash = $tokenHash;
-        $run->driver = $driver;
-        $run->type = $type;
-        $run->working_folder = $workingFolder;
 
         $run->save();
 
@@ -162,7 +156,7 @@ final class DriverRun extends RootModel
     {
         $this->touch();
 
-        $hookCall = $this->createHookCall($this->nextHookCallNumber(), $call);
+        $hookCall = $this->createHookCall(CreateDriverRunHookCall::of($call));
 
         $this->raise(new HookCalled(
             $this->id,
@@ -402,16 +396,6 @@ final class DriverRun extends RootModel
         }
 
         return $calls;
-    }
-
-    /**
-     * The number the run's next hook call takes.
-     */
-    private function nextHookCallNumber(): int
-    {
-        $newest = $this->firstNewestHookCall()->map(static fn (DriverRunHookCall $call): int => $call->number);
-
-        return $newest->getOrElse(0) + 1;
     }
 
     // ----------[ Queries ]----------

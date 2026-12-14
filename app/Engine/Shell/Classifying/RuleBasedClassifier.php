@@ -64,7 +64,7 @@ final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
     {
         $line = $this->reader->read($source, $dialect);
 
-        if ($line->outcome !== LineOutcome::Complete) {
+        if ($line->outcome->isNot(LineOutcome::Complete)) {
             $unreadable = SegmentClassification::unknownWithoutProgram(UnresolvedReason::UnsupportedSyntax);
 
             return LineClassification::from(['segments' => [$unreadable], 'syntaxActions' => []]);

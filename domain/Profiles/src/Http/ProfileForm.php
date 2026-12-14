@@ -170,7 +170,7 @@ final readonly class ProfileForm
         $options = [];
 
         foreach (ToolType::cases() as $type) {
-            if ($type !== ToolType::Journal) {
+            if ($type->isNot(ToolType::Journal)) {
                 $options[] = CreationOptionData::from([
                     'value' => $type->value,
                     'label' => Str::ucfirst($type->label()),

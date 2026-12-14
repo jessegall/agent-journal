@@ -213,7 +213,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
      */
     private function assertAnsweredFor(QuestionStatus $status): void
     {
-        $lacksAnswer = $status === QuestionStatus::Answered && $this->answer->isEmpty();
+        $lacksAnswer = $status->is(QuestionStatus::Answered) && $this->answer->isEmpty();
 
         if ($lacksAnswer) {
             throw QuestionRefused::withoutAnswer($this->number);

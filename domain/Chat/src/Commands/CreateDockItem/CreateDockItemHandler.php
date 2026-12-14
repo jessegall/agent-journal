@@ -54,7 +54,7 @@ final readonly class CreateDockItemHandler extends CommandHandler
 
         $inbox->assertMember($actor);
 
-        return DockItem::create($inbox, $data, $openItems, $markInboxIds);
+        return DockItem::create($inbox, $openItems, $markInboxIds, $data);
     }
 
     /**

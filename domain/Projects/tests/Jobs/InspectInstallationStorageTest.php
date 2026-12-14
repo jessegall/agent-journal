@@ -7,6 +7,7 @@ namespace Domain\Projects\Tests\Jobs;
 use App\Engine\Docker\Dtos\VolumeInspection;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Projects\Dtos\CreateProjectStorage;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Jobs\InspectInstallationStorage;
@@ -25,9 +26,9 @@ final class InspectInstallationStorageTest extends EngineTestCase
 
         $docker = $this->agentsDocker();
         $project = $this->projectIn('/projects/atlas');
-        $known = $project->createStorage(StorageType::Volume, 'journal-known');
+        $known = $project->createStorage(CreateProjectStorage::of(StorageType::Volume, 'journal-known'));
 
-        $project->createStorage(StorageType::Volume, 'journal-changed');
+        $project->createStorage(CreateProjectStorage::of(StorageType::Volume, 'journal-changed'));
 
         $docker->volumes = [
             $this->volumeOfInstallation('journal-known', [

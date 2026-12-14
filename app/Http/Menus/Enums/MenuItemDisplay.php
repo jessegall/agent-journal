@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Menus\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -12,6 +13,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 enum MenuItemDisplay: string
 {
+    use ComparesSelf;
     case Collapsed = 'collapsed';
     case Expanded = 'expanded';
 }

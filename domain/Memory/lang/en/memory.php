@@ -31,8 +31,8 @@ return [
 
     'events.created.activity_line' => 'Saved memory :number',
     'events.created.memory_label' => 'Memory',
-    'events.memories_weighed.activity_line' => 'Weighed :count memories',
-    'events.updated.activity_line' => 'Revised memory :number',
+    'events.memories_weighed.activity_line' => 'Updated the weight of :count memories',
+    'events.updated.activity_line' => 'Updated memory :number',
     'events.updated.memory_label' => 'Memory',
 
     // ----------[ From Memory ]----------
@@ -75,8 +75,8 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.ended' => 'Memory :number has ended; it cannot move to :status.',
-    'refused.not_owned' => 'Memory :number belongs to another actor.',
+    'refused.ended' => 'Memory :number is finished and cannot be changed to :status.',
+    'refused.not_owned' => 'Memory :number belongs to someone else.',
 
     // ----------[ Resource ]----------
 
@@ -84,9 +84,9 @@ return [
 
     // ----------[ Settings ]----------
 
-    'settings.label.context_percents_at' => 'Context percents at which an agent weighs its memories',
-    'settings.label.memories_shown_to' => 'Memories shown to an agent at a session start',
-    'settings.label.tool_uses_before' => 'Tool uses before an agent must make or weigh a memory',
+    'settings.label.context_percents_at' => 'Context usage that triggers a memory review (%)',
+    'settings.label.memories_shown_to' => 'Memories shown at session start',
+    'settings.label.tool_uses_before' => 'Tool uses before a memory is required',
 
     // ----------[ States ]----------
 

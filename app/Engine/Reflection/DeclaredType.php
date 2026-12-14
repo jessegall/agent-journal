@@ -79,7 +79,7 @@ final readonly class DeclaredType
      */
     public function classNames(): array
     {
-        if ($this->shape === TypeShape::Union) {
+        if ($this->shape->is(TypeShape::Union)) {
             $memberNames = array_map(fn (self $member) => $member->classNames(), $this->members);
 
             return array_merge(...$memberNames);
@@ -101,7 +101,7 @@ final readonly class DeclaredType
      */
     public function names(): array
     {
-        if ($this->shape === TypeShape::Union) {
+        if ($this->shape->is(TypeShape::Union)) {
             $names = array_map(fn (self $member) => $member->names(), $this->members);
 
             return array_merge(...$names);
@@ -121,7 +121,7 @@ final readonly class DeclaredType
      */
     public function isVoid(): bool
     {
-        return $this->shape === TypeShape::Named && $this->name === 'void';
+        return $this->shape->is(TypeShape::Named) && $this->name === 'void';
     }
 
     /**
@@ -129,7 +129,7 @@ final readonly class DeclaredType
      */
     public function isNamed(): bool
     {
-        return $this->shape === TypeShape::Named;
+        return $this->shape->is(TypeShape::Named);
     }
 
     /**

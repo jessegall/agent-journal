@@ -6,7 +6,7 @@ return [
     // ----------[ Account ]----------
 
     'account.from_integration_account.with_field_when_set.connected_as' => 'Connected as',
-    'account.from_integration_account.with_field_when_set.run_this_line' => 'Run this line to connect',
+    'account.from_integration_account.with_field_when_set.run_this_line' => 'Run this command to connect',
     'account.from_integration_account.with_meta' => 'Integration :number',
 
     // ----------[ Account List Item ]----------
@@ -15,8 +15,8 @@ return [
 
     // ----------[ Account Refused ]----------
 
-    'account_refused.already_exists' => 'The actor already holds a :provider account: delete it first.',
-    'account_refused.code_refused' => 'The code is wrong, already used or past its time.',
+    'account_refused.already_exists' => 'A :provider account is already connected. Delete it first.',
+    'account_refused.code_refused' => 'The code is invalid, already used or expired.',
     'account_refused.not_connected' => 'Integration account :number is not connected.',
     'account_refused.token_refused' => ':provider does not accept the token.',
 
@@ -35,11 +35,11 @@ return [
 
     // ----------[ Attributes ]----------
 
-    'attributes.repository_name.validate' => 'A repository is written as owner/name, not ":value".',
+    'attributes.repository_name.validate' => 'Enter the repository as owner/name.',
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'An account connects the journal to GitHub, so a repository can be cloned into a project.',
+    'empty_notice.text' => 'Connect GitHub to clone repositories into projects.',
     'empty_notice.title' => 'No integrations yet',
 
     // ----------[ Form ]----------
@@ -47,7 +47,7 @@ return [
     'form.clone' => 'Clone a repository',
     'form.clone_form.label' => 'Repository',
     'form.disconnect' => 'Disconnect',
-    'form.disconnect.with_confirm' => 'Disconnect :label? The journal erases its copy of the token.',
+    'form.disconnect.with_confirm' => 'Disconnect :label? The saved token will be deleted.',
 
     // ----------[ Github Repository ]----------
 
@@ -90,10 +90,10 @@ return [
     'pages.setups.github_command.title' => 'GitHub CLI on your machine',
     'pages.setups.github_command.waiting_label' => 'Waiting for you to run the command',
     'pages.setups.github_connecting.continue_label' => 'Continue',
-    'pages.setups.github_connecting.failed_text' => 'The repository could not be copied.',
+    'pages.setups.github_connecting.failed_text' => 'The repository could not be cloned.',
     'pages.setups.github_connecting.title' => 'Connecting',
     'pages.setups.github_connecting.try_again_label' => 'Try again',
-    'pages.setups.github_repository_preview.line' => 'The branch :branch at commit :commit is copied into a volume of a new project.',
+    'pages.setups.github_repository_preview.line' => 'Branch :branch at commit :commit will be cloned into a new project.',
     'pages.setups.github_repository_preview.primary.label' => 'Clone',
     'pages.setups.github_repository_preview.title' => 'Clone :repository?',
     'pages.setups.github_repositories.line' => 'Signed in as :login',
@@ -111,15 +111,15 @@ return [
 
     // ----------[ Clone ]----------
 
-    'clone.commit_gone' => 'The commit you saw is no longer in the repository. Choose the repository again to see its newest commit.',
+    'clone.commit_gone' => 'That commit no longer exists in the repository. Choose the repository again to get the latest.',
     'clone.failed' => 'The repository could not be cloned. Try again.',
-    'clone.incomplete' => ':repository needs Git LFS or submodules from elsewhere, which the clone cannot bring yet, so it was not used.',
+    'clone.incomplete' => ':repository uses Git LFS or submodules from other sources, which cloning does not support yet.',
 
     // ----------[ Reclone Menu ]----------
 
     'reclone_menu.clone_again' => 'Clone again',
-    'reclone_menu.cloning' => 'Cloning the newest commit.',
-    'reclone_menu.question' => 'Clone the newest commit of this repository again?',
+    'reclone_menu.cloning' => 'Cloning latest commit…',
+    'reclone_menu.question' => 'Clone the latest commit again?',
 
     // ----------[ Reader Addition ]----------
 
@@ -131,8 +131,8 @@ return [
 
     'repository_import_refused.empty' => ':repository has no commit yet, so there is nothing to clone.',
     'repository_import_refused.listing_failed' => 'GitHub did not answer. Try again.',
-    'repository_import_refused.not_allowed' => 'Import :number cannot move to :status now.',
-    'repository_import_refused.unreadable' => 'The account cannot read :repository.',
+    'repository_import_refused.not_allowed' => 'Import :number cannot be changed to :status.',
+    'repository_import_refused.unreadable' => 'The account has no access to :repository.',
 
     // ----------[ Repository Import Resource ]----------
 
@@ -140,7 +140,7 @@ return [
 
     // ----------[ Setups ]----------
 
-    'setups.github_option.option.line' => 'Cloned to this machine.',
+    'setups.github_option.option.line' => 'Clone a repository into a new project.',
     'setups.github_option.option.title' => 'GitHub repository',
 
     // ----------[ Title ]----------

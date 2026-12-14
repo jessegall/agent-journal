@@ -14,7 +14,6 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Illuminate\Validation\ValidationException;
-use PhpOption\None;
 use Spatie\LaravelData\Optional;
 
 #[Tests(CreateAgentCommand::class)]
@@ -32,14 +31,14 @@ final class CreateAgentTest extends EngineTestCase
             'driver' => StreamJsonDriver::class,
             'model' => 'haiku',
             'effort' => 'low',
-        ]), None::create()));
+        ])));
 
         $two = $this->dispatch(new CreateAgentCommand($second->getKey(), $this->accountId(), CreateAgentData::from([
             'name' => 'Ada',
             'driver' => StreamJsonDriver::class,
             'model' => 'haiku',
             'effort' => 'low',
-        ]), None::create()));
+        ])));
 
         $this->assertSame(['Ada', $first->getKey()], [$one->name, $one->actorId]);
         $this->assertSame($one->number + 1, $two->number);
@@ -57,7 +56,7 @@ final class CreateAgentTest extends EngineTestCase
             'driver' => StreamJsonDriver::class,
             'model' => 'haiku',
             'effort' => 'low',
-        ]), None::create()));
+        ])));
 
         $number = (string) $agent->number;
 
@@ -74,7 +73,7 @@ final class CreateAgentTest extends EngineTestCase
             'driver' => StreamJsonDriver::class,
             'model' => 'haiku',
             'effort' => 'low',
-        ]), None::create());
+        ]));
 
         $this->dispatch($command);
 
@@ -91,7 +90,7 @@ final class CreateAgentTest extends EngineTestCase
             'driver' => StreamJsonDriver::class,
             'model' => 'haiku',
             'effort' => 'low',
-        ]), None::create());
+        ]));
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
         $this->assertDatabaseCount('agents', 0);

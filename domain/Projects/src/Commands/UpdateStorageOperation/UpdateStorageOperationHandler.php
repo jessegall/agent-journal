@@ -20,7 +20,7 @@ final readonly class UpdateStorageOperationHandler extends CommandHandler
     {
         $project->updateOperation($command->operationId, $data);
 
-        if ($data->status === StorageOperationStatus::Failed) {
+        if ($data->status->is(StorageOperationStatus::Failed)) {
             foreach ($project->getCheckoutsOfOperation($command->operationId) as $checkout) {
                 $checkout->fail($project);
             }

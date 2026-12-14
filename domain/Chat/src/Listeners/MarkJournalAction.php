@@ -10,6 +10,7 @@ use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Core\Agents\CurrentInbox;
+use Domain\Core\Inboxes\InboxesApi;
 use PhpOption\None;
 
 /**
@@ -17,14 +18,18 @@ use PhpOption\None;
  */
 final readonly class MarkJournalAction
 {
-    public function __construct(private CurrentInbox $inbox, private CommandBus $commands) {}
+    public function __construct(
+        private CurrentInbox $inbox,
+        private CommandBus $commands,
+        private InboxesApi $inboxes,
+    ) {}
 
     /**
      * Creates the activity's mark in the actor's chat; an actor working in no chat gets none.
      */
     public function handle(ActorActivity $activity): void
     {
-        foreach ($this->inbox->id() as $inboxId) {
+        foreach ($this->inbox->id()->filter($this->inboxes->exists(...)) as $inboxId) {
             $subject = $activity->activityLine();
             $icon = $activity->activityIcon();
             $details = $activity->activityDetails();

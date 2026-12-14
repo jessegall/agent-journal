@@ -105,11 +105,11 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
      */
     private function assertStorageKept(ProjectCheckout $checkout, ProjectStorage $storage): void
     {
-        if ($storage->status !== ProjectStorageStatus::Ready) {
+        if ($storage->status->isNot(ProjectStorageStatus::Ready)) {
             throw ProjectRefused::folderChanged();
         }
 
-        if ($storage->type !== StorageType::Volume) {
+        if ($storage->type->isNot(StorageType::Volume)) {
             return;
         }
 
@@ -156,7 +156,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     {
         $storage = $checkout->project->getStorage($checkout->storage_id);
 
-        return $checkout->status === ProjectCheckoutStatus::Ready && $storage->status === ProjectStorageStatus::Ready;
+        return $checkout->status->is(ProjectCheckoutStatus::Ready) && $storage->status->is(ProjectStorageStatus::Ready);
     }
 
     /**

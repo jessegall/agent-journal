@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
+use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Events\AccountCreated;
 use App\Engine\Drivers\Accounts\Events\AccountDeleted;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
@@ -32,7 +33,7 @@ use PhpOption\Some;
  * @property Option<string> $actor_id
  *
  * @method static \App\Engine\Domains\ModelQuery<static> held()
- * @method static \App\Engine\Domains\ModelQuery<static> heldFor(string $provider)
+ * @method static \App\Engine\Domains\ModelQuery<static> heldFor(\App\Engine\Drivers\Accounts\Providers\AccountProvider $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> labelledLike(string $label)
  * @method static \App\Engine\Domains\ModelQuery<static> localOf(string $actorId, \App\Engine\Drivers\Accounts\Providers\AccountProvider $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -62,10 +63,8 @@ final class Account extends RootModel
     /**
      * The login in this folder as an account; refused when the folder holds no login of its provider.
      */
-    public static function create(string $id, CreateAccountData $data, bool $isLoginHeld): self
+    public static function create(string $id, CreateAccountData $data): self
     {
-        self::assertLoginHeld($id, $data, $isLoginHeld);
-
         $account = new self();
 
         $account->id = $id;
@@ -82,14 +81,15 @@ final class Account extends RootModel
     /**
      * The actor's local account for the program: the login on their own machine, which the journal does not hold.
      */
-    public static function createLocal(string $id, Actor $actor, AccountProvider $provider): self
+    public static function createLocal(string $id, Actor $actor, CreateLocalAccountData $data): self
     {
         $account = new self();
 
+        $account->fillFromData($data);
+
         $account->id = $id;
-        $account->provider = $provider;
         $account->actor_id = new Some($actor->getKey());
-        $account->label = __('core.engine.drivers.accounts.local_label_prefix').$provider->label();
+        $account->label = __('core.engine.drivers.accounts.local_label_prefix').$data->provider->label();
 
         $account->save();
 
@@ -105,12 +105,8 @@ final class Account extends RootModel
      * @param  Option<string>  $accountName
      * @return self
      */
-    public static function createForLogin(AccountLogin $login, bool $isLoginHeld, Option $accountName): self
+    public static function createForLogin(AccountLogin $login, Option $accountName): self
     {
-        if (! $isLoginHeld) {
-            throw AccountRefused::loginMissing($login->id, $login->provider->key());
-        }
-
         $account = new self();
 
         $account->id = $login->id;
@@ -163,12 +159,12 @@ final class Account extends RootModel
     }
 
     /**
-     * Throws when the account's folder holds no login.
+     * Refuses an account whose folder holds no login of its provider.
      */
-    private static function assertLoginHeld(string $id, CreateAccountData $data, bool $isLoginHeld): void
+    public static function assertLoginHeld(string $id, AccountProvider $provider, bool $isLoginHeld): void
     {
         if (! $isLoginHeld) {
-            throw AccountRefused::loginMissing($id, $data->provider->key());
+            throw AccountRefused::loginMissing($id, $provider->key());
         }
     }
 

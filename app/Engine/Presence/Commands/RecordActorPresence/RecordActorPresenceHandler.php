@@ -22,7 +22,7 @@ final readonly class RecordActorPresenceHandler extends CommandHandler
         $presence = ActorPresence::query()->ofActor($command->actorId)->option();
 
         if ($presence->isEmpty()) {
-            ActorPresence::create($actor, $now);
+            ActorPresence::create($actor);
 
             return;
         }

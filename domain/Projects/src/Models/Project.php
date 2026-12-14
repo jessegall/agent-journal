@@ -23,6 +23,7 @@ use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Data\CreateStorageOperationData;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectListItemData;
 use Domain\Projects\Data\ProjectReaderData;
@@ -31,6 +32,7 @@ use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Data\UpdateStorageOperationData;
+use Domain\Projects\Dtos\CreateProjectStorage;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Enums\ProjectStorageStatus;
@@ -218,7 +220,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         $link->confirm($this);
 
         if (! $this->hasFolderStorage()) {
-            $storage = $this->createStorage(StorageType::Folder, $folder);
+            $storage = $this->createStorage(CreateProjectStorage::of(StorageType::Folder, $folder));
 
             $this->name = basename($storage->location);
 
@@ -276,10 +278,10 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      * Writes down work another domain does on the project's newest volume, such as filling it; asked again, the work it has
      * already.
      */
-    public function createOutsideOperation(StorageOperationType $type): StorageOperation
+    public function createOutsideOperation(CreateStorageOperationData $data): StorageOperation
     {
         $this->assertHasVolume();
-        $this->assertDoneOutside($type);
+        $this->assertDoneOutside($data->type);
 
         $storage = $this->allVolumeStorages()->sortByDesc('id')->firstOrFail();
 
@@ -287,7 +289,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
             return $fill;
         }
 
-        $fill = $this->createOperation($storage, $type, 0);
+        $fill = $this->createOperation($storage, $data);
 
         $this->raise(new StorageOperationCreated($this->id, $this->number));
 
@@ -306,7 +308,8 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
 
         self::assertCapacityFor($space, $neededBytes);
 
-        $operation = $this->createOperation($storage, StorageOperationType::MoveIntoVolume, $neededBytes);
+        $data = CreateStorageOperationData::of(StorageOperationType::MoveIntoVolume, $neededBytes);
+        $operation = $this->createOperation($storage, $data);
 
         $this->raise(new StorageOperationCreated($this->id, $this->number));
 
@@ -320,7 +323,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     {
         $this->assertFolderNotConnected($folder);
 
-        $storage = $this->createStorage(StorageType::Folder, $folder);
+        $storage = $this->createStorage(CreateProjectStorage::of(StorageType::Folder, $folder));
 
         $this->raise(new ProjectStorageUpdated($this->id, $this->number));
 
@@ -356,7 +359,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     {
         $this->assertNoWorkOn($source);
 
-        return $this->createOperation($source, StorageOperationType::Backup, 0);
+        return $this->createOperation($source, CreateStorageOperationData::of(StorageOperationType::Backup));
     }
 
     /**
@@ -407,7 +410,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
 
         $storage->startDeletion($this);
 
-        $operation = $this->createOperation($storage, StorageOperationType::Delete, 0);
+        $operation = $this->createOperation($storage, CreateStorageOperationData::of(StorageOperationType::Delete));
 
         $operation->agreeTo($this, $contents);
 
@@ -514,7 +517,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     public function unlinkStorage(string $storageId): StorageOperation
     {
         $storage = $this->getStorage($storageId);
-        $running = $this->allOperations()->first(static fn (StorageOperation $operation): bool => $operation->storage_id === $storageId && $operation->isRunning());
+        $running = $this->runningOperationOn($storageId);
 
         if ($running !== null) {
             return $running;
@@ -522,15 +525,35 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
 
         $storage->unlink($this);
 
-        foreach ($this->findLink()->filter(static fn (ProjectLink $link): bool => $link->folder->getOrElse('') === $storage->location) as $link) {
-            $link->unlinkFolder($this);
+        foreach ($this->findLink() as $link) {
+            $isStorageFolder = $link->folder->getOrElse('') === $storage->location;
+
+            if ($isStorageFolder) {
+                $link->unlinkFolder($this);
+            }
         }
 
-        $operation = $this->createOperation($storage, StorageOperationType::Unlink, 0);
+        $operation = $this->createOperation($storage, CreateStorageOperationData::of(StorageOperationType::Unlink));
 
         $this->raise(new StorageOperationCreated($this->id, $this->number));
 
         return $operation;
+    }
+
+    /**
+     * The running work on the storage; none while nothing runs on it.
+     */
+    private function runningOperationOn(string $storageId): StorageOperation|null
+    {
+        foreach ($this->allOperations() as $operation) {
+            $isRunningOnStorage = $operation->storage_id === $storageId && $operation->isRunning();
+
+            if ($isRunningOnStorage) {
+                return $operation;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -570,26 +593,27 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
             $this->recordVolumeOf($operation->storage_id, $volume);
         }
 
-        $isFilled = $operation->type === StorageOperationType::Fill && $data->status === StorageOperationStatus::Done;
+        $isFilled = $operation->type->is(StorageOperationType::Fill) && $data->status->is(StorageOperationStatus::Done);
 
         if ($isFilled) {
             $this->getStorage($operation->storage_id)->markFilled($this);
         }
 
-        $isMoved = $operation->type === StorageOperationType::MoveIntoVolume && $data->status === StorageOperationStatus::Done;
+        $isMoved = $operation->type->is(StorageOperationType::MoveIntoVolume)
+            && $data->status->is(StorageOperationStatus::Done);
 
         if ($isMoved) {
             $this->getStorage($operation->storage_id)->becomeVolume($this);
         }
 
-        $isDelete = $operation->type === StorageOperationType::Delete;
-        $isRefusedDelete = $isDelete && $data->status === StorageOperationStatus::Failed;
+        $isDelete = $operation->type->is(StorageOperationType::Delete);
+        $isRefusedDelete = $isDelete && $data->status->is(StorageOperationStatus::Failed);
 
         if ($isRefusedDelete) {
             $this->getStorage($operation->storage_id)->cancelDeletion($this);
         }
 
-        $isRemoval = $data->status === StorageOperationStatus::Done && $operation->type->removesStorage();
+        $isRemoval = $data->status->is(StorageOperationStatus::Done) && $operation->type->removesStorage();
 
         if ($isRemoval) {
             $this->getStorage($operation->storage_id)->delete();
@@ -597,7 +621,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
             $this->raise(new ProjectStorageUpdated($this->id, $this->number));
         }
 
-        $isDeleted = $isDelete && $data->status === StorageOperationStatus::Done;
+        $isDeleted = $isDelete && $data->status->is(StorageOperationStatus::Done);
 
         if ($isDeleted) {
             $this->raise(new ProjectStorageDeleted($this->id, $this->number));
@@ -822,7 +846,10 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     private static function assertCapacityFor(DiskSpace $space, int $neededBytes): void
     {
-        $kept = (int) self::query()->withSum('runningOperations', 'reserved_bytes')->get()->sum('running_operations_sum_reserved_bytes');
+        $kept = (int) self::query()->withSum('runningOperations', 'reserved_bytes')
+            ->get()
+            ->sum('running_operations_sum_reserved_bytes');
+
         $missing = $neededBytes - ($space->freeBytes - $kept);
 
         if ($missing > 0) {
@@ -837,7 +864,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     private static function isBackup(StorageOperation $operation): bool
     {
-        return $operation->type === StorageOperationType::Backup;
+        return $operation->type->is(StorageOperationType::Backup);
     }
 
     /**
@@ -866,7 +893,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     {
         StorageLock::assertNotHeldByOthers($heldLocks, $actorId);
 
-        return $this->createOperation($source, StorageOperationType::PrepareCheckout, 0);
+        return $this->createOperation($source, CreateStorageOperationData::of(StorageOperationType::PrepareCheckout));
     }
 
     /**
@@ -895,11 +922,11 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     ): StorageOperation {
         self::assertCapacityFor($space, $neededBytes);
 
-        $storage = $this->createStorage(StorageType::Volume, '');
+        $storage = $this->createStorage(CreateProjectStorage::of(StorageType::Volume, ''));
 
         $storage->nameVolume($this, $installationId, $purpose);
 
-        return $this->createOperation($storage, $type, $neededBytes);
+        return $this->createOperation($storage, CreateStorageOperationData::of($type, $neededBytes));
     }
 
     /**
@@ -910,7 +937,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         $storage = $this->findFolderStorage();
 
         if ($storage->isEmpty()) {
-            $this->createStorage(StorageType::Folder, $folder);
+            $this->createStorage(CreateProjectStorage::of(StorageType::Folder, $folder));
 
             return;
         }
@@ -947,7 +974,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     private static function isUnused(ProjectLink $link): bool
     {
-        return $link->status === ProjectLinkStatus::Waiting && $link->folder->isEmpty();
+        return $link->status->is(ProjectLinkStatus::Waiting) && $link->folder->isEmpty();
     }
 
     /**
@@ -973,7 +1000,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     private static function isLinkedStatus(ProjectLinkStatus $status): bool
     {
-        return $status === ProjectLinkStatus::Linked;
+        return $status->is(ProjectLinkStatus::Linked);
     }
 
     /**
@@ -1109,7 +1136,9 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function workingCheckouts(): HasMany
     {
-        return $this->hasMany(ProjectCheckout::class, 'project_id')->where('status', '<>', ProjectCheckoutStatus::Ended)->oldest();
+        return $this->hasMany(ProjectCheckout::class, 'project_id')
+            ->where('status', '<>', ProjectCheckoutStatus::Ended)
+            ->oldest();
     }
 
     /**
@@ -1119,7 +1148,9 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function activeCheckoutsOf(string $actorId): HasMany
     {
-        return $this->hasMany(ProjectCheckout::class, 'project_id')->where('actor_id', $actorId)->where('status', '<>', ProjectCheckoutStatus::Ended);
+        return $this->hasMany(ProjectCheckout::class, 'project_id')
+            ->where('actor_id', $actorId)
+            ->where('status', '<>', ProjectCheckoutStatus::Ended);
     }
 
     /**
@@ -1238,7 +1269,9 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function runningOperationsOn(string $storageId): HasMany
     {
-        return $this->hasMany(StorageOperation::class, 'project_id')->where('storage_id', $storageId)->where('status', StorageOperationStatus::Running);
+        return $this->hasMany(StorageOperation::class, 'project_id')
+            ->where('storage_id', $storageId)
+            ->where('status', StorageOperationStatus::Running);
     }
 
     /**
@@ -1274,7 +1307,9 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function foldersAt(string $location): HasMany
     {
-        return $this->hasMany(ProjectStorage::class, 'project_id')->where('type', StorageType::Folder)->where('location', $location);
+        return $this->hasMany(ProjectStorage::class, 'project_id')
+            ->where('type', StorageType::Folder)
+            ->where('location', $location);
     }
 
     // ----------[ Scopes ]----------

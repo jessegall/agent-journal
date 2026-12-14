@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Http;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Pages\Contracts\RecordAction;
@@ -16,6 +17,7 @@ use Override;
  */
 enum RuleAction: string implements RecordAction
 {
+    use ComparesSelf;
     case Approve = 'approve';
     case Deny = 'deny';
 

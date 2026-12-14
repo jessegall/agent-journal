@@ -57,7 +57,7 @@ final class ProfileAccessData extends JournalData
      */
     public function refusalOf(HookCall $call): Option
     {
-        if ($call->toolType === ToolType::Journal) {
+        if ($call->toolType->is(ToolType::Journal)) {
             return $this->refusalOfJournalTool(JournalTool::nameOf($call->toolName));
         }
 

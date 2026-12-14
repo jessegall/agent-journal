@@ -34,7 +34,7 @@ final readonly class ScriptToken implements Token
     #[Override]
     public function isSyntax(): bool
     {
-        return $this->type !== ScriptTokenType::Comment;
+        return $this->type->isNot(ScriptTokenType::Comment);
     }
 
     /**
@@ -42,9 +42,7 @@ final readonly class ScriptToken implements Token
      */
     public function is(string $text): bool
     {
-        $canBeEither = in_array($this->type, [ScriptTokenType::Name, ScriptTokenType::Symbol], true);
-
-        return $canBeEither && $this->text === $text;
+        return $this->type->isOneOf(ScriptTokenType::Name, ScriptTokenType::Symbol) && $this->text === $text;
     }
 
     /**
@@ -52,8 +50,6 @@ final readonly class ScriptToken implements Token
      */
     public function isValue(): bool
     {
-        $canBeEither = in_array($this->type, [ScriptTokenType::Text, ScriptTokenType::Word], true);
-
-        return $canBeEither && json_validate($this->text);
+        return $this->type->isOneOf(ScriptTokenType::Text, ScriptTokenType::Word) && json_validate($this->text);
     }
 }

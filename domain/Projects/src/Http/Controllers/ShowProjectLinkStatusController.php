@@ -34,7 +34,7 @@ final readonly class ShowProjectLinkStatusController
      */
     private static function linesOf(ProjectLink $link): array
     {
-        if ($link->status !== ProjectLinkStatus::Linked) {
+        if ($link->status->isNot(ProjectLinkStatus::Linked)) {
             return [
                 'status=waiting',
             ];

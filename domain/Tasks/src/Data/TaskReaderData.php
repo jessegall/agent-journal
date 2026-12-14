@@ -33,7 +33,7 @@ final class TaskReaderData extends RecordReaderData
      */
     private static function outcomeLabel(Task $task): string
     {
-        if ($task->status === TaskStatus::Cancelled) {
+        if ($task->status->is(TaskStatus::Cancelled)) {
             return __('tasks.reader_cancel_reason');
         }
 

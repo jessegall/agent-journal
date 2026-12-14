@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Http;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use Domain\Notifications\Enums\NotificationStatus;
 
 /**
@@ -11,6 +12,7 @@ use Domain\Notifications\Enums\NotificationStatus;
  */
 enum NotificationAction: string
 {
+    use ComparesSelf;
     case MarkRead = 'read';
     case MarkUnread = 'unread';
 

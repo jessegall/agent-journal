@@ -5,13 +5,13 @@ declare(strict_types=1);
 return [
     // ----------[ Floating Card Menu ]----------
 
-    'floating_card_menu.open_chat' => 'Open source chat',
+    'floating_card_menu.open_chat' => 'Open chat',
 
     // ----------[ Window Operation ]----------
 
     'window_operation.dock_back' => 'Dock back',
     'window_operation.expand' => 'Expand',
-    'window_operation.fold' => 'Fold',
+    'window_operation.fold' => 'Collapse',
     'window_operation.move' => 'Move',
     'window_operation.resize' => 'Resize',
     'window_operation.undock' => 'Undock',
@@ -20,11 +20,11 @@ return [
 
     'dock.from_label' => 'From: :chat',
     'dock.close_label' => 'Close',
-    'dock.fold_label' => 'Fold the dock',
+    'dock.fold_label' => 'Collapse dock',
     'dock.label' => 'Dock',
     'dock.open_label' => 'Open',
     'dock.pin_label' => 'Pin',
-    'dock.unfold_label' => 'Unfold the dock',
+    'dock.unfold_label' => 'Expand dock',
     'dock.unpin_label' => 'Unpin',
 
     // ----------[ Frontend ]----------
@@ -34,7 +34,7 @@ return [
     'frontend.dock.undock' => 'Undock',
     'frontend.display.activity_panel.one_line_each' => 'One line each',
     'frontend.display.activity_panel.with_input_and_output' => 'With input and output',
-    'frontend.display.file_edit_panel.5_lines_a_change' => '5 lines a change',
+    'frontend.display.file_edit_panel.5_lines_a_change' => 'Up to 5 lines per change',
     'frontend.display.file_edit_panel.cards' => 'Cards',
     'frontend.display.file_edit_panel.every_line' => 'Every line',
     'frontend.display.file_edit_panel.flush' => 'Flush',
@@ -47,16 +47,18 @@ return [
     'frontend.form.composer.cancel_the_reply' => 'Cancel the reply',
     'frontend.form.composer.press_escape_again_to' => 'Press Escape again to stop',
     'frontend.form.composer.replying_to' => 'Replying to',
-    'frontend.form.composer_files.remove_the_file' => 'Remove the file',
+    'frontend.form.composer_files.remove_the_file' => 'Remove file',
     'frontend.list.shell_segments.exit' => ':time · exit :exit_code',
+    'frontend.reader.file_reader.close' => 'Close preview',
+    'frontend.reader.file_reader.loading' => 'Loading preview',
 
     // ----------[ Command Card ]----------
 
     'command_card.label' => 'Command',
-    'command_card.nothing_printed' => 'Nothing printed yet.',
-    'command_card.output_when_ended' => 'You see the output when it has ended.',
-    'command_card.status.finished' => 'Ended',
-    'command_card.status.running' => 'Runs',
+    'command_card.nothing_printed' => 'No output yet.',
+    'command_card.output_when_ended' => 'Output appears when the command finishes.',
+    'command_card.status.finished' => 'Finished',
+    'command_card.status.running' => 'Running',
     'command_card.status.stopped' => 'Stopped',
     'command_card.stop' => 'Stop',
 
@@ -101,7 +103,7 @@ return [
     'agent_bar.effort_label' => 'Effort',
     'agent_bar.menu_label' => 'Agent menu',
     'agent_bar.model_label' => 'Model',
-    'agent_bar.open_agent_label' => 'Open the agent',
+    'agent_bar.open_agent_label' => 'Open agent',
     'agent_bar.stopping_label' => 'Stopping',
     'agent_bar.thinking_label' => 'Thinking',
     'agent_bar.waiting_label' => 'Waiting',
@@ -122,17 +124,23 @@ return [
 
     // ----------[ Files ]----------
 
-    'files.actions_of.label' => 'Move to shared',
-    'files.empty_notice.text' => 'A file you give in a chat shows here.',
+    'files.empty_notice.text' => 'Files shared in a chat appear here.',
     'files.empty_notice.title' => 'No files yet',
-    'files.location' => 'Given in a chat',
+    'files.reader.shared_folder' => 'Shared folder',
+    'files.reader.size' => 'Size',
+    'files.reader.uploaded_at_format' => 'D MMM, HH:mm',
+    'files.reader.size_value' => ':type · :size',
+    'files.reader.uploaded_by' => 'Uploaded by',
+    'files.reader.uploaded_by_value' => ':name · :time',
+    'files.reader.used_in' => 'Used in',
+    'files.tile_line' => ':size · :uploader',
     'files.title' => 'Files',
 
     // ----------[ Has Conversation ]----------
 
     'has_conversation.conversation_of.composer_placeholder' => 'Write a message',
     'has_conversation.conversation_of.empty_text' => 'No messages yet. Write the first one below.',
-    'has_conversation.conversation_of.mark_segments_label' => 'Each part and how long it ran',
+    'has_conversation.conversation_of.mark_segments_label' => 'Steps and how long each took',
     'has_conversation.conversation_of.mark_when_label' => 'When',
     'has_conversation.conversation_of.send_label' => 'Send',
 
@@ -163,7 +171,7 @@ return [
 
     // ----------[ Pages ]----------
 
-    'pages.activity.empty_notice.text' => 'Each tool of the journal the agent uses shows here, with what it was given and what it gave back.',
+    'pages.activity.empty_notice.text' => 'Journal tools the agent uses appear here, with their input and output.',
     'pages.activity.empty_notice.title' => 'No journal tools used yet',
     'pages.activity.label' => 'Activity',
     'pages.file_edits.empty_notice.text' => 'Each file the agent changes shows here with the lines it added and removed.',
@@ -175,12 +183,12 @@ return [
     'pages.new.form_of.model_label' => 'Model',
     'pages.new.form_of.name_label' => 'Name',
     'pages.new.form_of.name_placeholder' => 'New chat',
-    'pages.new.form_of.no_account_text' => 'Add an account first, so an agent has something to run on.',
+    'pages.new.form_of.no_account_text' => 'Add an account first to run an agent.',
     'pages.new.form_of.no_profile_label' => 'No profile',
     'pages.new.form_of.no_project_label' => 'No project',
     'pages.new.form_of.profile_label' => 'Profile',
-    'pages.new.form_of.busy_folder_note' => 'Another agent works in this project folder now, so this agent gets a separate copy on a branch of its own.',
-    'pages.new.form_of.folder_label' => 'Works in',
+    'pages.new.form_of.busy_folder_note' => 'Another agent is using this folder, so this agent gets its own copy.',
+    'pages.new.form_of.folder_label' => 'Folder',
     'pages.new.form_of.project_folder' => 'Project folder',
     'pages.new.form_of.separate_copy' => 'Separate copy',
     'pages.new.form_of.project_label' => 'Project',
@@ -189,16 +197,16 @@ return [
     'pages.new.title' => 'New chat',
     'pages.script.label' => 'Chat',
     'pages.script_start.label' => 'Chat',
-    'pages.subagents.empty_notice.text' => 'A subagent the agent starts for a side job shows here with its brief and its answer.',
+    'pages.subagents.empty_notice.text' => 'Subagents the agent starts appear here, with their task and result.',
     'pages.subagents.empty_notice.title' => 'No subagents started yet',
     'pages.subagents.label' => 'Subagents',
-    'pages.terminal.empty_notice.text' => 'Each command the agent runs in its shell shows here with what it printed.',
+    'pages.terminal.empty_notice.text' => 'Commands the agent runs appear here with their output.',
     'pages.terminal.empty_notice.title' => 'No commands run yet',
     'pages.terminal.label' => 'Terminal',
 
     // ----------[ Panel Of ]----------
 
-    'panel_of.label' => 'Beside the chat',
+    'panel_of.label' => 'Panels',
 
     // ----------[ Script Editor Profile ]----------
 
@@ -208,11 +216,11 @@ return [
     // ----------[ Script Start ]----------
 
     'script_start.add_account_label' => 'Add an account',
-    'script_start.no_account' => 'Add an account first, so an agent has something to run on.',
+    'script_start.no_account' => 'Add an account first to run an agent.',
     'script_start.placeholder' => 'What must this script do?',
     'script_start.purpose' => 'Say what this script must do. An agent writes it and tests it. Nothing runs until you save it.',
     'script_start.send_label' => 'Send',
-    'script_start.title' => 'Write it together',
+    'script_start.title' => 'Write a script',
 
     // ----------[ Stop ]----------
 
@@ -230,11 +238,17 @@ return [
 
     // ----------[ File Menu ]----------
 
-    'file_menu.download' => 'Download',
+    'file_menu.copy_name' => 'Copy name',
+
+    // ----------[ File Actions ]----------
+
+    'file_actions.download' => 'Download',
+    'file_actions.move_to_shared' => 'Move to shared folder',
+    'file_actions.open_chat' => 'Open chat',
 
     // ----------[ Mark Menu ]----------
 
-    'mark_menu.copy' => 'Copy mark text',
+    'mark_menu.copy' => 'Copy text',
 
     // ----------[ Message Menu ]----------
 

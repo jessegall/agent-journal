@@ -40,7 +40,7 @@ final class InstructionPreviewPieceData extends JournalData
     public static function fromInstruction(Instruction $piece): self
     {
         $size = Number::fileSize(strlen($piece->text));
-        $isProjectFile = $piece->section === InstructionSection::Project;
+        $isProjectFile = $piece->section->is(InstructionSection::Project);
 
         return new self($piece->key, $piece->section->label(), $size, $piece->text, $isProjectFile);
     }

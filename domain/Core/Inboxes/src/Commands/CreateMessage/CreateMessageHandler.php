@@ -19,6 +19,9 @@ final readonly class CreateMessageHandler extends CommandHandler
      */
     public function handle(CreateMessageCommand $command, Inbox $inbox, Actor $actor, CreateMessageData $data): Message
     {
-        return $inbox->createMessage($actor, $data, $command->repliesToMessageId, $command->uploadIds);
+        $repliesTo = $command->repliesToMessageId->map($inbox->getMessage(...));
+        $uploads = $inbox->getUploads($command->uploadIds)->values()->all();
+
+        return $inbox->createMessage($actor, $repliesTo, $uploads, $data);
     }
 }

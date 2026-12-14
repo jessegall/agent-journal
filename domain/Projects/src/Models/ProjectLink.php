@@ -289,7 +289,7 @@ final class ProjectLink extends ChildModel
      */
     private function assertReported(): void
     {
-        if ($this->status !== ProjectLinkStatus::Reported) {
+        if ($this->status->isNot(ProjectLinkStatus::Reported)) {
             throw ProjectRefused::nothingReported();
         }
     }
@@ -299,7 +299,7 @@ final class ProjectLink extends ChildModel
      */
     public function assertLinked(): void
     {
-        if ($this->status !== ProjectLinkStatus::Linked) {
+        if ($this->status->isNot(ProjectLinkStatus::Linked)) {
             throw ProjectRefused::notLinked();
         }
     }
@@ -336,6 +336,6 @@ final class ProjectLink extends ChildModel
      */
     public function isWaitingOnCode(): bool
     {
-        return $this->status === ProjectLinkStatus::Waiting && $this->code_expires_at->isFuture();
+        return $this->status->is(ProjectLinkStatus::Waiting) && $this->code_expires_at->isFuture();
     }
 }

@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * What a docked card's menu does to its card in this tab: fold or open its body, float it as a window or dock it back,
  * and move or resize its window.
  */
 enum WindowOperation: string
 {
+    use ComparesSelf;
     case Fold = 'fold';
     case Expand = 'expand';
     case Undock = 'undock';

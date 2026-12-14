@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * Where a backup lies compared to the files it holds: on another disk, on the same one, or not known.
  */
 enum BackupDisk: string
 {
+    use ComparesSelf;
     case Other = 'other';
     case Same = 'same';
     case Unknown = 'unknown';

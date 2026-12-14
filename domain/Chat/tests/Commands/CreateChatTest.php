@@ -15,6 +15,7 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Data\CreateChatData;
+use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\InboxesApi;
@@ -60,9 +61,10 @@ final class CreateChatTest extends EngineTestCase
         ]);
     }
 
-    public function test_the_agent_keeps_the_folder_chosen_for_its_project(): void
+    public function test_a_chat_in_a_project_starts_its_agent_there_in_the_folder_chosen(): void
     {
         $this->actor();
+        $this->recordEvents();
 
         $this->account();
 
@@ -73,9 +75,27 @@ final class CreateChatTest extends EngineTestCase
             'folderMode' => FolderMode::SeparateCopy,
         ]);
 
+        $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, new Some('01JPROJECT'), None::create(), None::create()));
+
+        $agentActorId = Agent::query()->firstOrFail()->actor_id;
+
+        $this->assertRaised(ChatStartedInProject::class, fn (ChatStartedInProject $event): bool => $event->agentActorId === $agentActorId
+            && $event->projectId === '01JPROJECT'
+            && $event->folderMode->is(FolderMode::SeparateCopy));
+    }
+
+    public function test_a_chat_without_a_project_starts_its_agent_nowhere(): void
+    {
+        $this->actor();
+        $this->recordEvents();
+
+        $this->account();
+
+        $data = CreateChatData::from(['label' => self::LABEL, 'model' => 'gpt-6-luna', 'effort' => 'high']);
+
         $this->dispatch(new CreateChatCommand(self::ACCOUNT, $data, None::create(), None::create(), None::create()));
 
-        $this->assertSame(FolderMode::SeparateCopy, Agent::query()->firstOrFail()->folder_mode);
+        $this->assertNotRaised(ChatStartedInProject::class);
     }
 
     public function test_a_chat_on_an_unknown_account_is_refused_and_creates_nothing(): void

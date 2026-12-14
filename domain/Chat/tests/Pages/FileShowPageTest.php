@@ -1,0 +1,151 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Pages;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Chat\Http\Pages\FileShowPage;
+use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\Data\CreateUploadData;
+use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Resources\UploadResource;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia;
+
+#[Tests(FileShowPage::class)]
+final class FileShowPageTest extends EngineTestCase
+{
+    public function test_a_markdown_file_shows_beside_the_grid_with_its_facts_its_actions_and_its_page(): void
+    {
+        Storage::fake('uploads');
+
+        $chat = $this->chat();
+        $notes = $this->upload($chat, UploadedFile::fake()->createWithContent('notes.md', "# Notes\n\nHello"));
+        $download = route('chats.uploads.show', [$chat->id, $notes->id]);
+
+        $this->get(route('files.show', $notes->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('gallery/Index')
+            ->where('selectedKey', $notes->id)
+            ->where('frame.slotComponent.path', 'components/reader/FileReader')
+            ->where('results.items.0.key', $notes->id)
+            ->where('reader.title', 'notes.md')
+            ->where('reader.fields.2.value', 'Talk')
+            ->where('reader.menu.groups.0.items.0.action.page.href', $download)
+            ->where('reader.menu.groups.1.items.0.action.page.href', route('chats.show', $chat->id))
+            ->missing('preview')
+            ->loadDeferredProps(fn (AssertableInertia $deferred) => $deferred
+                ->where('preview.type', 'markdown')
+                ->where('preview.html', fn (string $html): bool => str_contains($html, '<h1>Notes</h1>'))
+                ->where('preview.download.href', $download)));
+    }
+
+    public function test_an_image_loads_from_its_address_shown_inline_and_running_nothing(): void
+    {
+        Storage::fake('uploads');
+
+        $chat = $this->chat();
+        $screen = $this->upload($chat, UploadedFile::fake()->create('screen.png', 12, 'image/png'));
+        $content = route('files.content', $screen->id);
+
+        $this->get(route('files.show', $screen->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.items.0.thumbnail.type', 'image')
+            ->where('results.items.0.thumbnail.contentHref', $content)
+            ->loadDeferredProps(fn (AssertableInertia $deferred) => $deferred
+                ->where('preview.type', 'image')
+                ->where('preview.contentHref', $content)));
+
+        $shown = $this->get($content)->assertOk()->assertHeader('Content-Type', 'image/png');
+        $policy = (string) $shown->headers->get('Content-Security-Policy');
+
+        $this->assertStringContainsString('sandbox', $policy);
+    }
+
+    public function test_a_file_without_a_preview_says_so_and_offers_its_download(): void
+    {
+        Storage::fake('uploads');
+
+        $chat = $this->chat();
+        $site = $this->upload($chat, UploadedFile::fake()->create('site.zip', 4, 'application/zip'));
+
+        $this->get(route('files.show', $site->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->loadDeferredProps(fn (AssertableInertia $deferred) => $deferred
+                ->where('preview.type', 'none')
+                ->where('preview.notice.title', __('core.file_preview.notice.none_title'))
+                ->where('preview.download.href', route('chats.uploads.show', [$chat->id, $site->id]))));
+    }
+
+    public function test_a_text_file_larger_than_the_journal_reads_is_too_large_to_preview(): void
+    {
+        Storage::fake('uploads');
+
+        $chat = $this->chat();
+        $log = $this->upload($chat, UploadedFile::fake()->create('queue.log', 200, 'text/plain'));
+
+        $this->get(route('files.show', $log->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.items.0.thumbnail.type', 'text')
+            ->loadDeferredProps(fn (AssertableInertia $deferred) => $deferred
+                ->where('preview.type', 'too-large')
+                ->where('preview.text', null)
+                ->where('preview.notice.title', __('core.file_preview.notice.too_large_title'))));
+    }
+
+    public function test_a_file_whose_copy_is_gone_says_so_and_offers_no_download(): void
+    {
+        Storage::fake('uploads');
+
+        $chat = $this->chat();
+        $notes = $this->upload($chat, UploadedFile::fake()->createWithContent('notes.txt', 'Hello'));
+
+        Storage::disk('uploads')->delete(Storage::disk('uploads')->allFiles());
+
+        $this->get(route('files.show', $notes->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.menu.groups.0.items', [])
+            ->loadDeferredProps(fn (AssertableInertia $deferred) => $deferred
+                ->where('preview.type', 'missing')
+                ->missing('preview.download')
+                ->where('preview.notice.title', __('core.file_preview.notice.missing_title'))));
+    }
+
+    public function test_a_file_of_a_chat_the_viewer_is_not_in_is_not_found(): void
+    {
+        Storage::fake('uploads');
+
+        $this->actor();
+
+        $stranger = $this->newActor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $elsewhere = $inboxes->create(CreateInboxData::from(['label' => 'Other']), [$stranger]);
+        $secret = CreateUploadData::from(['file' => UploadedFile::fake()->create('secret.txt', 1)]);
+        $upload = $this->asActor($stranger, fn () => $inboxes->createUpload($elsewhere->id, $secret));
+
+        $this->withExceptionHandling();
+
+        $this->get(route('files.show', $upload->id))->assertNotFound();
+        $this->get(route('files.content', $upload->id))->assertNotFound();
+    }
+
+    /**
+     * A chat named Talk with the signed-in viewer in it.
+     */
+    private function chat(): InboxResource
+    {
+        $viewer = $this->actor();
+
+        return $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$viewer]);
+    }
+
+    /**
+     * The file given in the chat.
+     */
+    private function upload(InboxResource $chat, UploadedFile $file): UploadResource
+    {
+        $data = CreateUploadData::from(['file' => $file]);
+
+        return $this->dispatch(new CreateUploadCommand($chat->id, $data));
+    }
+}

@@ -84,8 +84,8 @@ final readonly class InlineValueValidator extends CodeValidator
     {
         $code = trim((string) preg_replace(self::TEXT, '""', $statement->code));
         $isNested = preg_match(self::NESTED_CHOICE, $code) === 1;
-        $isFunction = str_contains(strtok($code, "\n") ?: '', '=> {') || $statement->section === ScriptSection::Methods;
-        $isSearch = $statement->section === ScriptSection::State && str_contains($code, "\n") && preg_match(self::SEARCH, $code) === 1;
+        $isFunction = str_contains(strtok($code, "\n") ?: '', '=> {') || $statement->section->is(ScriptSection::Methods);
+        $isSearch = $statement->section->is(ScriptSection::State) && str_contains($code, "\n") && preg_match(self::SEARCH, $code) === 1;
 
         return $statement->declared() !== [] && ! $isFunction && ($isNested || $isSearch);
     }

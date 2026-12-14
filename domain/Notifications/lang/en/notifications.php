@@ -5,14 +5,14 @@ declare(strict_types=1);
 return [
     // ----------[ Action ]----------
 
-    'action.label.mark_read' => 'Mark read',
-    'action.label.mark_unread' => 'Mark unread',
+    'action.label.mark_read' => 'Mark as read',
+    'action.label.mark_unread' => 'Mark as unread',
 
     // ----------[ Actions ]----------
 
     'actions.delete_question' => 'Delete this notification?',
     'actions.deleted' => 'Notification deleted.',
-    'actions.label' => 'Mark all read',
+    'actions.label' => 'Mark all as read',
 
     // ----------[ Bell ]----------
 
@@ -26,12 +26,12 @@ return [
 
     // ----------[ Creation Forms ]----------
 
-    'creation_forms.submit' => 'Mark all read',
-    'creation_forms.title' => 'Mark all read',
+    'creation_forms.submit' => 'Mark all as read',
+    'creation_forms.title' => 'Mark all as read',
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Here you read what happened while you were away.',
+    'empty_notice.text' => 'Updates from while you were away appear here.',
     'empty_notice.title' => 'No notifications yet',
 
     // ----------[ Filters ]----------
@@ -68,7 +68,7 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.ended' => 'Notification :number has ended; it cannot move to :status.',
+    'refused.ended' => 'This notification can no longer be changed.',
 
     // ----------[ Resource ]----------
 

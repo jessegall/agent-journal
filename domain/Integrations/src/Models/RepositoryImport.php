@@ -18,6 +18,7 @@ use Domain\Integrations\Events\RepositoryImportCreated;
 use Domain\Integrations\Events\RepositoryImportUpdated;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Resources\RepositoryImportResource;
+use Domain\Projects\Resources\StorageOperationResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -72,6 +73,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     protected $attributes = [
         'attempt' => 0,
         'note' => '',
+        'folder' => '',
     ];
 
     use MatchesNumber;
@@ -95,8 +97,12 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     /**
      * A waiting import of the repository for a connected account, with the next import number.
      */
-    public static function create(IntegrationAccount $account, Actor $actor, CreateRepositoryImportData $data, string $projectId, string $fillOperationId): self
-    {
+    public static function create(
+        IntegrationAccount $account,
+        Actor $actor,
+        StorageOperationResource $fill,
+        CreateRepositoryImportData $data,
+    ): self {
         $account->assertConnected();
 
         $import = new self();
@@ -106,9 +112,8 @@ final class RepositoryImport extends RootModel implements NumberedRecord
         $import->actor_id = $actor->getKey();
         $import->number = NumberAllocator::of(self::class)->next();
         $import->account_id = $account->id;
-        $import->folder = '';
-        $import->project_id = new Some($projectId);
-        $import->fill_operation_id = new Some($fillOperationId);
+        $import->project_id = new Some($fill->projectId);
+        $import->fill_operation_id = new Some($fill->id);
         $import->status = RepositoryImportStatus::Waiting;
 
         $import->save();
@@ -158,7 +163,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
      */
     public function isWaiting(): bool
     {
-        return $this->status === RepositoryImportStatus::Waiting;
+        return $this->status->is(RepositoryImportStatus::Waiting);
     }
 
     // ----------[ Getters ]----------
@@ -199,7 +204,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
      */
     private function assertCanChangeTo(UpdateRepositoryImportData $data): void
     {
-        $isFromWaiting = $this->isWaiting() && $data->status !== RepositoryImportStatus::Waiting;
+        $isFromWaiting = $this->isWaiting() && $data->status->isNot(RepositoryImportStatus::Waiting);
 
         if (! $isFromWaiting) {
             throw RepositoryImportRefused::notAllowed($this->number, $data->status->value);
@@ -211,7 +216,7 @@ final class RepositoryImport extends RootModel implements NumberedRecord
      */
     public function assertFailed(): void
     {
-        if ($this->status !== RepositoryImportStatus::Failed) {
+        if ($this->status->isNot(RepositoryImportStatus::Failed)) {
             throw RepositoryImportRefused::notAllowed($this->number, RepositoryImportStatus::Waiting->value);
         }
     }
@@ -255,7 +260,10 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     #[Scope]
     protected function confirmedAs(Builder $query, string $accountId, string $repository, string $commit): void
     {
-        $query->where('account_id', $accountId)->where('repository', $repository)->where('commit', $commit)->where('status', '<>', RepositoryImportStatus::Failed);
+        $query->where('account_id', $accountId)
+            ->where('repository', $repository)
+            ->where('commit', $commit)
+            ->where('status', '<>', RepositoryImportStatus::Failed);
     }
 
     /**

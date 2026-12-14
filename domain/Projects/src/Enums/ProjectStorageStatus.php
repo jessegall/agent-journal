@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * What the last inspection found of a storage.
  */
 enum ProjectStorageStatus: string
 {
+    use ComparesSelf;
     case NotChecked = 'not-checked';
     case Ready = 'ready';
     case Missing = 'missing';

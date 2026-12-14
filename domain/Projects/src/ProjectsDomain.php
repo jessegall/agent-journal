@@ -26,8 +26,9 @@ use App\Http\Pages\Contracts\ProjectChoiceSourceProvider;
 use App\Http\Pages\Contracts\ReaderAdditionProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Pages\Setups\Contracts\SetupOptionProvider;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Agents\AgentsDomain;
-use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
 use Domain\Projects\Commands\CancelProjectLink\CancelProjectLinkCommand;
 use Domain\Projects\Commands\ConfirmProjectBackup\ConfirmProjectBackupCommand;
@@ -99,6 +100,7 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
         return new DependencyDeclaration(
             optional: [
                 AgentsDomain::class,
+                ChatDomain::class,
             ],
         );
     }
@@ -166,7 +168,7 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
     public function listeners(): array
     {
         return [
-            AgentCreated::class => [
+            ChatStartedInProject::class => [
                 CreateCheckoutOfNewAgent::class,
             ],
             DriverRunEnded::class => [

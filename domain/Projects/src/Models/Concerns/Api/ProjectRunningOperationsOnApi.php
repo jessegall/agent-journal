@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
-use Domain\Projects\Enums\StorageOperationType;
+use Domain\Projects\Data\CreateStorageOperationData;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageOperation;
 use Illuminate\Database\Eloquent\Collection;
@@ -74,9 +74,8 @@ trait ProjectRunningOperationsOnApi
      */
     public function createRunningOperationsOn(
         ProjectStorage $storage,
-        StorageOperationType $type,
-        int $reservedBytes,
+        CreateStorageOperationData $data,
     ): StorageOperation {
-        return StorageOperation::create($this, $storage, $type, $reservedBytes);
+        return StorageOperation::create($this, $storage, $data);
     }
 }

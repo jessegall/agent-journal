@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Docker\Enums;
 
 use App\Engine\Docker\Exceptions\MountReportInvalid;
+use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
  * What a mount brings into a container: a folder of the daemon's machine, a named volume, or an empty in-memory folder
@@ -12,6 +13,7 @@ use App\Engine\Docker\Exceptions\MountReportInvalid;
  */
 enum MountType: string
 {
+    use ComparesSelf;
     case Bind = 'bind';
     case Volume = 'volume';
     case Tmpfs = 'tmpfs';

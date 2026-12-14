@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * The host's icons a page or a navigation item may name; each value is a shape the browser's Icon component draws.
  */
 enum Icon: string
 {
+    use ComparesSelf;
     case Home = 'home';
     case Speech = 'speech';
     case Reply = 'reply';

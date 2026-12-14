@@ -19,7 +19,6 @@ final class Shelf extends RootModel
     protected $attributes = [
         'note' => '',
         'isLocked' => false,
-        'state' => ShelfState::Open->value,
     ];
 
     /**
@@ -29,6 +28,7 @@ final class Shelf extends RootModel
     {
         $shelf = new self();
         $shelf->label = $label;
+        $shelf->state = ShelfState::Open;
         $shelf->save();
 
         return $shelf;

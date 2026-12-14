@@ -29,7 +29,7 @@ final class UpdateTaskTest extends EngineTestCase
         $updated = $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::from(['status' => TaskStatus::Started])));
 
         $this->assertSame([self::SAMPLE_FIX_THE_SOCKET, TaskStatus::Started], [$updated->title, $updated->status]);
-        $this->assertRaised(TaskUpdated::class, fn (TaskUpdated $event) => $event->status === TaskStatus::Started);
+        $this->assertRaised(TaskUpdated::class, fn (TaskUpdated $event) => $event->status->is(TaskStatus::Started));
     }
 
     public function test_an_ended_task_keeps_its_outcome_and_only_reopens(): void

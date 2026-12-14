@@ -47,7 +47,7 @@ final class ShippedInstructionsReaderData extends RecordReaderData
      */
     private static function sourceOf(InstructionSection $section): string
     {
-        if ($section === InstructionSection::Journal) {
+        if ($section->is(InstructionSection::Journal)) {
             return __('instructions.shipped.source.journal');
         }
 

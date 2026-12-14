@@ -6,7 +6,10 @@ namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
 use Override;
 use PhpParser\Node;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\BinaryOp;
+use PhpParser\Node\Expr\BooleanNot;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\FunctionLike;
 use PhpParser\Node\Stmt\Expression;
@@ -77,11 +80,36 @@ final class LocalInliner extends RefactorTool
             return;
         }
 
-        $file->replace($use, $value);
+        $parent = $use->getAttribute('parent');
+        $isOperand = $value instanceof BinaryOp && ($parent instanceof BinaryOp || $parent instanceof BooleanNot);
+
+        if ($isOperand) {
+            $value->setAttribute('origNode', null);
+
+            $file->replace($parent, self::rebuiltWith($parent, $use, $value));
+        } else {
+            $file->replace($use, $value);
+        }
 
         array_splice($function->stmts, $position, 1);
 
         $file->markChanged();
+    }
+
+    /**
+     * The operation anew with the value in the place of the variable, so it prints with the brackets its order needs.
+     */
+    private static function rebuiltWith(BinaryOp|BooleanNot $parent, Node $use, Expr $value): Expr
+    {
+        if ($parent instanceof BooleanNot) {
+            return new BooleanNot($value);
+        }
+
+        $class = $parent::class;
+        $left = $parent->left === $use ? $value : $parent->left;
+        $right = $parent->right === $use ? $value : $parent->right;
+
+        return new $class($left, $right);
     }
 
     // ----------[ Tests ]----------

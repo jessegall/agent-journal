@@ -1,3 +1,4 @@
+import ShowFileContentController from './ShowFileContentController'
 import CreateChatController from './CreateChatController'
 import WriteChatMessageController from './WriteChatMessageController'
 import ReadChatController from './ReadChatController'
@@ -9,6 +10,7 @@ import OpenScriptChatController from './OpenScriptChatController'
 import StartScriptChatController from './StartScriptChatController'
 
 const Controllers = {
+    ShowFileContentController: Object.assign(ShowFileContentController, ShowFileContentController),
     CreateChatController: Object.assign(CreateChatController, CreateChatController),
     WriteChatMessageController: Object.assign(WriteChatMessageController, WriteChatMessageController),
     ReadChatController: Object.assign(ReadChatController, ReadChatController),

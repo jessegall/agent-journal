@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -12,6 +13,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 enum ScriptTestOutcome: string
 {
+    use ComparesSelf;
     case Nothing = 'nothing';
     case Output = 'output';
     case Refusal = 'refusal';

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Drivers\Concerns\KeyedByValue;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use Spatie\TypeScriptTransformer\Attributes\Hidden;
@@ -14,6 +15,7 @@ use Spatie\TypeScriptTransformer\Attributes\Hidden;
 #[Hidden]
 enum Effort: string implements DriverEffort
 {
+    use ComparesSelf;
     use KeyedByValue;
 
     case Medium = 'medium';

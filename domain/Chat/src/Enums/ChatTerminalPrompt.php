@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Drivers\Enums\ToolType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -13,6 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 enum ChatTerminalPrompt: string
 {
+    use ComparesSelf;
     case Shell = '$';
     case Journal = '#';
     case File = '>';
@@ -22,7 +24,7 @@ enum ChatTerminalPrompt: string
      */
     public static function of(ToolType $type, string $text): self
     {
-        if ($type === ToolType::Read) {
+        if ($type->is(ToolType::Read)) {
             return self::File;
         }
 

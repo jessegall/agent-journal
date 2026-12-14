@@ -50,7 +50,9 @@ final class ResumeStorageWork implements BusMessage, ShouldQueue
      */
     private static function isLeftInSharedFolder(ProjectStorage $storage, SharedProjectsFolder $sharedFolder): bool
     {
-        return $storage->type === StorageType::Folder && $storage->status === ProjectStorageStatus::Ready && $sharedFolder->contains($storage->location);
+        return $storage->type->is(StorageType::Folder)
+            && $storage->status->is(ProjectStorageStatus::Ready)
+            && $sharedFolder->contains($storage->location);
     }
 
     /**

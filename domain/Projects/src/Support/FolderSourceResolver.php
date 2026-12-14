@@ -28,7 +28,7 @@ final readonly class FolderSourceResolver
     {
         StorageFormat::assertKnown($storage->format);
 
-        $isReachedAsItIs = $storage->type === StorageType::Volume || $this->sharedFolder->contains($storage->location);
+        $isReachedAsItIs = $storage->type->is(StorageType::Volume) || $this->sharedFolder->contains($storage->location);
 
         if ($isReachedAsItIs) {
             return $storage->location;

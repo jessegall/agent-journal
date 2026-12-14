@@ -46,7 +46,7 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
 
         $fill = yield $this->atomic(self::stepsOf($import->project_id->get()));
 
-        $again = RepositoryImport::create($account, $actor, $values, $fill->projectId, $fill->id);
+        $again = RepositoryImport::create($account, $actor, $fill, $values);
 
         yield new CloneRepository($again->id);
 

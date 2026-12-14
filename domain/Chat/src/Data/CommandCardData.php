@@ -54,7 +54,7 @@ final class CommandCardData extends RecordCardData
      */
     public static function ofProcess(ProcessResource $process, string $href): self
     {
-        $isRunning = $process->status === ProcessStatus::Running;
+        $isRunning = $process->status->is(ProcessStatus::Running);
         $badge = self::badgeOf($process);
         $emptyText = self::emptyTextOf($process);
         $title = $process->name->getOrElse($process->command);
@@ -91,7 +91,7 @@ final class CommandCardData extends RecordCardData
      */
     private static function cardStatusOf(ProcessStatus $status): RecordCardStatus
     {
-        if ($status === ProcessStatus::Running) {
+        if ($status->is(ProcessStatus::Running)) {
             return RecordCardStatus::Open;
         }
 
@@ -115,7 +115,7 @@ final class CommandCardData extends RecordCardData
      */
     private static function emptyTextOf(ProcessResource $process): string
     {
-        $isWaitedFor = $process->status === ProcessStatus::Running && $process->name->isEmpty();
+        $isWaitedFor = $process->status->is(ProcessStatus::Running) && $process->name->isEmpty();
 
         if ($isWaitedFor) {
             return __('chat.command_card.output_when_ended');
@@ -131,7 +131,7 @@ final class CommandCardData extends RecordCardData
      */
     private static function stopOf(ProcessResource $process): Option
     {
-        $isStoppable = $process->status === ProcessStatus::Running && $process->name->isDefined();
+        $isStoppable = $process->status->is(ProcessStatus::Running) && $process->name->isDefined();
 
         if (! $isStoppable) {
             return None::create();
@@ -146,7 +146,7 @@ final class CommandCardData extends RecordCardData
     private static function toneOf(ProcessResource $process): StateTone
     {
         return match (true) {
-            $process->status === ProcessStatus::Running => StateTone::Busy,
+            $process->status->is(ProcessStatus::Running) => StateTone::Busy,
             $process->exitCode->getOrElse(1) === 0 => StateTone::Good,
             default => StateTone::Warn,
         };

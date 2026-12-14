@@ -235,7 +235,7 @@ final class ProjectReaderData extends RecordReaderData
      */
     private static function isLinked(ProjectLink $link): bool
     {
-        return $link->status === ProjectLinkStatus::Linked;
+        return $link->status->is(ProjectLinkStatus::Linked);
     }
 
     /**
@@ -275,6 +275,6 @@ final class ProjectReaderData extends RecordReaderData
      */
     private static function isReported(ProjectLink $link): bool
     {
-        return $link->status === ProjectLinkStatus::Reported;
+        return $link->status->is(ProjectLinkStatus::Reported);
     }
 }

@@ -24,7 +24,7 @@ final class DocumentShowPageTest extends EngineTestCase
             ->component('list/Index')
             ->where('selectedKey', $document->id)
             ->where('frame.slotComponent.path', 'components/reader/RecordReader')
-            ->where('reader.meta', "Doc {$document->number}")
+            ->where('reader.meta', __('documents.from_document.with_meta', ['number' => $document->number]))
             ->where('reader.title', $document->title)
             ->where('reader.subtitle', $document->abstract)
             ->where('reader.state.label', 'Open')

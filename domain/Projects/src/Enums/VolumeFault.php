@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * Why a volume is unused: a copy that holds work, a volume left after work that can be made again, or one the journal does
  * not recognise.
  */
 enum VolumeFault: string
 {
+    use ComparesSelf;
     case NotRecorded = 'not-recorded';
     case WrongLabels = 'other-labels';
     case NotCurrent = 'not-current';

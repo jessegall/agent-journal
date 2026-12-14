@@ -111,7 +111,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      */
     protected function targetPathsOf(HookPayload $hook): array
     {
-        if ($this->toolTypeOf($hook->toolName()) !== ToolType::Write) {
+        if ($this->toolTypeOf($hook->toolName())->isNot(ToolType::Write)) {
             return [];
         }
 
@@ -185,7 +185,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     #[Override]
     public function replyOf(HookCall $call, HookResponse $response): array
     {
-        if ($response->decision === HookDecision::Stop) {
+        if ($response->decision->is(HookDecision::Stop)) {
             $stop = [
                 'continue' => false,
                 'stopReason' => $response->reason->get(),
@@ -198,7 +198,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
             ];
         }
 
-        if ($response->decision === HookDecision::Deny) {
+        if ($response->decision->is(HookDecision::Deny)) {
             return [
                 'stdout' => '',
                 'stderr' => $response->reason->get(),

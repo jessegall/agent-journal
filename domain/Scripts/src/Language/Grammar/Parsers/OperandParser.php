@@ -39,7 +39,7 @@ final readonly class OperandParser
 
         $token = $cursor->next();
 
-        if ($token->type === ScriptTokenType::Name) {
+        if ($token->type->is(ScriptTokenType::Name)) {
             return new FieldNode(explode('.', $token->text), $cursor->positionOf($token));
         }
 

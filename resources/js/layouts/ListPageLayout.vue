@@ -20,9 +20,9 @@ import { useMenuTarget } from "@shared/useContextMenu";
 import { pageComponent, UndeclaredDialog } from "./pageComponents";
 
 /**
- * A list page, drawn from the layout its page object sends: header, actions, views, filters, rows (default or
- * the page's own row component), empty state, pager, and the reader beside the list. A creation form or a dialog its
- * frame declares opens when an action names it.
+ * A list page drawn from the layout its page object sends: header, actions, filters, rows, empty state, pager and the
+ * reader beside the list. A layout built on it draws its own items in `items` and adds header actions in
+ * `header-actions`.
  */
 
 // ----------[ Types ]----------
@@ -40,6 +40,7 @@ const props = defineProps<{
     filters: ListFiltersData;
     selectedKey: string | null;
     readerWidth?: "settings" | "unrestricted";
+    listWidth?: number;
     pageProps?: Record<string, unknown>;
 }>();
 
@@ -49,6 +50,8 @@ defineOptions({
 
 defineSlots<{
     row?: (props: { item: ListPageItemData; selected: boolean }) => unknown;
+    items?: () => unknown;
+    "header-actions"?: () => unknown;
 }>();
 
 const FILTERING_ONLY = ["results", "filters"];
@@ -146,6 +149,7 @@ function search(words: string): void {
             :narrow-shows="isReaderShown ? 'reader' : 'list'"
             :back="back"
             :reader-width="readerWidth"
+            :list-width="listWidth"
             :list-hidden="isListHidden"
             v-bind="$attrs"
             data-list-page
@@ -157,7 +161,11 @@ function search(words: string): void {
                     :results="results"
                     :list-search="listSearch"
                     @search="search"
-                />
+                >
+                    <template v-if="$slots['header-actions']" #actions>
+                        <slot name="header-actions" />
+                    </template>
+                </ListPageHeader>
             </template>
             <template #list>
                 <div class="flex min-h-full flex-col" :data-context-menu="frame.menu ? pageTarget.mark : undefined">
@@ -174,9 +182,9 @@ function search(words: string): void {
                     <template v-else-if="results.items.length === 0">
                         <ListPageEmpty :notice="frame.empty" :action="primary" />
                     </template>
-                    <template v-else>
+                    <slot v-else name="items">
                         <ListPageItems :frame="frame" :results="results" :selected-key="selectedKey" />
-                    </template>
+                    </slot>
                 </div>
             </template>
             <template v-if="hasReader" #reader>

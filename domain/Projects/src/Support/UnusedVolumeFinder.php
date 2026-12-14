@@ -56,7 +56,7 @@ final readonly class UnusedVolumeFinder
     private static function unusedOf(VolumeInspection $volume, Option $storage): Option
     {
         foreach (self::faultOf($volume, $storage) as $fault) {
-            $copy = $storage->filter(static fn (): bool => $fault === VolumeFault::NotCurrent);
+            $copy = $storage->filter(static fn (): bool => $fault->is(VolumeFault::NotCurrent));
 
             return new Some(UnusedVolumeData::of($volume, $fault, $copy->map(self::projectIdOf(...))));
         }
@@ -125,7 +125,7 @@ final readonly class UnusedVolumeFinder
             return new Some(VolumeFault::NotCurrent);
         }
 
-        $isUnfinished = $storage->type === StorageType::Volume && $storage->status !== ProjectStorageStatus::Ready;
+        $isUnfinished = $storage->type->is(StorageType::Volume) && $storage->status->isNot(ProjectStorageStatus::Ready);
 
         if ($isUnfinished) {
             return new Some(VolumeFault::LeftAfterWork);

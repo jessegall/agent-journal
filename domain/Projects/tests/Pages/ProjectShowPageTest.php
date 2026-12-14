@@ -15,18 +15,22 @@ use Domain\Projects\Commands\ConfirmProjectCheckout\ConfirmProjectCheckoutComman
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
+use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
+use Domain\Projects\Commands\RestoreProjectLeftover\RestoreProjectLeftoverCommand;
 use Domain\Projects\Data\ConfirmProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateStorageLockData;
+use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Enums\BackupDisk;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Http\Pages\ProjectShowPage;
 use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Jobs\InspectFolder;
+use Domain\Projects\Jobs\RemoveProjectLeftover;
 use Domain\Projects\Jobs\RestoreBackupIntoVolume;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
@@ -120,6 +124,31 @@ final class ProjectShowPageTest extends EngineTestCase
                 && $line['action']['label'] === __('projects.actions.restore')
                 && $line['action']['confirm'] === __('projects.actions.restore_question')
                 && str_contains($line['action']['href'], $backup->id)))
+            ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->flatten()->contains(__('projects.actions.back_up'))));
+    }
+
+    public function test_a_project_whose_files_are_a_volume_offers_back_up(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $backup = $this->writtenBackup($project, $this->fakeSecrets());
+
+        Bus::fake([RemoveProjectLeftover::class]);
+
+        $leftover = $this->dispatch(new DeleteProjectCommand($project->id, DeleteProjectData::from([])));
+        $restored = $this->dispatch(new RestoreProjectLeftoverCommand($leftover->id));
+        $operation = Project::query()->findOrFail($restored->id)->allOperations()->sole();
+        $docker = $this->agentsDocker();
+
+        $docker->output = 'restore unpacked';
+
+        new RestoreBackupIntoVolume($restored->id, $operation->id)->handle($this->app->make(CommandBus::class));
+
+        $this->assertNotSame($project->id, $restored->id);
+        $this->assertSame($backup->project_id, $project->id);
+
+        $this->get("/projects/{$restored->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->flatten()->contains(__('projects.actions.back_up'))));
     }
 

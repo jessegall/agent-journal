@@ -56,7 +56,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         $accountId = $local->map(self::idOf(...))->getOrElse($command->localAccountId);
 
         $participant = yield new CreateActorCommand();
-        yield new CreateAgentCommand($participant->id, $accountId, $command->data, None::create());
+        yield new CreateAgentCommand($participant->id, $accountId, $command->data);
 
         $subject = self::PROJECT_SUBJECT_PREFIX.$command->projectId;
         $workingFolder = $project->folderLocation();

@@ -34,6 +34,16 @@ what a person sees and what happens, in ordinary sentences.
 - An empty page says what would stand there, in one line.
 - Raw output of a program stands behind Details.
 
+Every text a person sees in the interface reads like a normal app or dashboard, never like a description of the code:
+
+- A button or menu item is a verb with one or two words: Open chat, Download, Move to shared folder, Back up, Delete.
+  Never a clause that describes the data model: Open the chat it was given in is wrong.
+- A title, tab or field label is a noun or a short noun phrase: Files, Last backup, Uploaded by. Never a sentence.
+- A notice, empty state or refusal is one short sentence, at most two: what is so, and what to do.
+- No internal words: no ids, generations, rows, records, operations, volumes by their internal names, or states of the
+  code; no stiff, poetic or invented phrasing (files that lie there, made anew, work that goes on).
+- The same action has the same words everywhere: one label for Open chat on every page and menu.
+
 ## Choose the simple shape
 
 - One version number on a record protects it against an old page, a repeated press and another person. The button sends

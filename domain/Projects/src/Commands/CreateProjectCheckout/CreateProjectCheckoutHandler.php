@@ -43,7 +43,7 @@ final readonly class CreateProjectCheckoutHandler extends CommandHandler
         $source = $project->assertCheckoutSource();
         $operation = $this->operationOn($project, $source, $actorId, $data);
 
-        $checkout = ProjectCheckout::create($project, $actorId, $data->mode, $source, $operation);
+        $checkout = ProjectCheckout::create($project, $actor, $source, $operation, $data);
 
         yield new PrepareProjectCheckout($command->projectId, $operation->id);
 

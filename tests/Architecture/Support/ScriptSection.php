@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * The kinds of statements of a component's script, in the order they stand in. The kinds that set the component up share one section.
  */
 enum ScriptSection: string
 {
+    use ComparesSelf;
     case Types = 'Types';
     case Props = 'Props';
     case Options = 'Options';

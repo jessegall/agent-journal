@@ -56,7 +56,7 @@ final class WatchAccountLogin implements BusMessage, ShouldQueue
      */
     private function showChallengeIn(AccountLogin $login, CommandBus $commands, string $output): void
     {
-        if ($login->status !== AccountLoginStatus::Starting) {
+        if ($login->status->isNot(AccountLoginStatus::Starting)) {
             return;
         }
 

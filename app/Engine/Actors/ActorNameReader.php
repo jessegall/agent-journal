@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\ActorNameSource;
 use App\Engine\Actors\Contracts\ActorNameSourceProvider;
 use App\Engine\Domains\DomainRegistry;
 use Illuminate\Contracts\Container\Container;
+use PhpOption\Option;
 
 /**
  * The names of actors, from the users who sign in and from every enabled domain that has some.
@@ -38,6 +39,16 @@ final readonly class ActorNameReader
         }
 
         return $names;
+    }
+
+    /**
+     * The name of the actor, or its id when no source has its name.
+     */
+    public function nameOf(string $actorId): string
+    {
+        $names = $this->namesOf([$actorId]);
+
+        return Option::fromArraysValue($names, $actorId)->getOrElse($actorId);
     }
 
     /**

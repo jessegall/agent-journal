@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Commands\CreateStorageLock;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Projects\Data\CreateStorageLockData;
@@ -19,6 +20,7 @@ final readonly class CreateStorageLockHandler extends CommandHandler
     public function handle(
         CreateStorageLockCommand $command,
         Project $project,
+        Actor $actor,
         CreateStorageLockData $data,
     ): StorageLock {
         $storage = $project->getStorage($command->storageId);
@@ -33,6 +35,6 @@ final readonly class CreateStorageLockHandler extends CommandHandler
 
         $heldLocks = StorageLock::query()->heldNear($storage->location, $storage->identity)->get()->all();
 
-        return StorageLock::create($storage, $command->actorId, $data, $heldLocks);
+        return StorageLock::create($storage, $actor, $heldLocks, $data);
     }
 }

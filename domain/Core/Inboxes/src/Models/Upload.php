@@ -8,6 +8,9 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Http\Enums\FilePreviewType;
+use App\Http\Pages\Contracts\PreviewableFile;
+use App\Http\Support\ShownFileHeaderBuilder;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Events\UploadAttached;
 use Domain\Core\Inboxes\Events\UploadCreated;
@@ -46,11 +49,14 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofMessages(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withExtensions(list<string> $extensions)
+ * @method static \App\Engine\Domains\ModelQuery<static> withMimeTypePrefix(string $prefix)
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutTypes(string $prefix, list<string> $extensions)
  *
  * @mixin \Eloquent
  */
 #[Table('uploads')]
-final class Upload extends ChildModel
+final class Upload extends ChildModel implements PreviewableFile
 {
     use MatchesWords;
 
@@ -169,6 +175,26 @@ final class Upload extends ChildModel
         return str_starts_with($this->stored_path, self::SHARED_FOLDER.'/');
     }
 
+    /**
+     * Whether the file's copy is still on the uploads disk.
+     */
+    #[Override]
+    public function isStored(): bool
+    {
+        return Storage::disk(self::DISK)->exists($this->stored_path);
+    }
+
+    /**
+     * Whether the file is text, by its MIME type.
+     */
+    #[Override]
+    public function isText(): bool
+    {
+        $hasTextType = str_starts_with($this->mime_type, self::TEXT_MIME_PREFIX);
+
+        return $hasTextType || in_array($this->mime_type, self::TEXT_MIME_TYPES, true);
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -176,12 +202,11 @@ final class Upload extends ChildModel
      *
      * @return Option<string>
      */
+    #[Override]
     public function readableText(): Option
     {
-        $hasTextType = str_starts_with($this->mime_type, self::TEXT_MIME_PREFIX);
-        $isText = $hasTextType || in_array($this->mime_type, self::TEXT_MIME_TYPES, true);
         $isSmall = $this->size <= self::READABLE_SIZE_LIMIT;
-        $isReadable = $isText && $isSmall;
+        $isReadable = $this->isText() && $isSmall && $this->isStored();
 
         if (! $isReadable) {
             return None::create();
@@ -191,11 +216,82 @@ final class Upload extends ChildModel
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function textStart(int $bytes): Option
+    {
+        $isReadable = $this->isText() && $this->isStored();
+
+        if (! $isReadable) {
+            return None::create();
+        }
+
+        return $this->startOfStoredFile($bytes);
+    }
+
+    /**
      * The stored file as a download under its own name.
      */
     public function download(): StreamedResponse
     {
         return Storage::disk(self::DISK)->download($this->stored_path, $this->name);
+    }
+
+    /**
+     * The stored file for the browser to show: an image or a PDF in place under its own type, any other file as a
+     * download.
+     */
+    public function show(): StreamedResponse
+    {
+        $isImage = FilePreviewType::isImage($this->mime_type);
+        $isShownInline = $isImage || FilePreviewType::isPdf($this->mime_type);
+
+        if (! $isShownInline) {
+            return $this->download();
+        }
+
+        $headers = ShownFileHeaderBuilder::of($this->mime_type);
+
+        return Storage::disk(self::DISK)->response($this->stored_path, $this->name, $headers);
+    }
+
+    /**
+     * The file's name, with its extension.
+     */
+    #[Override]
+    public function fileName(): string
+    {
+        return $this->name;
+    }
+
+    /**
+     * The extension of the file's name in small letters; empty for a name without one.
+     */
+    #[Override]
+    public function fileExtension(): string
+    {
+        $extension = pathinfo($this->name, PATHINFO_EXTENSION);
+
+        return mb_strtolower($extension);
+    }
+
+    /**
+     * The file's MIME type.
+     */
+    #[Override]
+    public function mimeType(): string
+    {
+        return $this->mime_type;
+    }
+
+    /**
+     * The file's size in bytes.
+     */
+    #[Override]
+    public function fileSize(): int
+    {
+        return $this->size;
     }
 
     /**
@@ -230,7 +326,32 @@ final class Upload extends ChildModel
         }
     }
 
-    // ----------[ Scopes ]----------
+    // ----------[ Internals ]----------
+
+    /**
+     * The first bytes of the stored file as text, or none when it cannot be read.
+     *
+     * @param  positive-int  $bytes
+     * @return Option<string>
+     */
+    private function startOfStoredFile(int $bytes): Option
+    {
+        $stream = Storage::disk(self::DISK)->readStream($this->stored_path);
+
+        if (! is_resource($stream)) {
+            return None::create();
+        }
+
+        $start = fread($stream, $bytes);
+
+        fclose($stream);
+
+        if ($start === false) {
+            return None::create();
+        }
+
+        return new Some(mb_scrub($start));
+    }
 
     /**
      * Limits the query to those of these messages.
@@ -242,5 +363,62 @@ final class Upload extends ChildModel
     protected function ofMessages(Builder $query, array $messageIds): void
     {
         $query->whereIn($this->qualifyColumn('message_id'), $messageIds);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Limits the query to the files whose MIME type starts with the text, such as image/.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withMimeTypePrefix(Builder $query, string $prefix): void
+    {
+        $pattern = $prefix.'%';
+
+        $query->whereLike($this->qualifyColumn('mime_type'), $pattern);
+    }
+
+    /**
+     * Limits the query to the files whose name ends in one of the extensions.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $extensions
+     */
+    #[Scope]
+    protected function withExtensions(Builder $query, array $extensions): void
+    {
+        $column = $this->qualifyColumn('name');
+
+        $query->where(static function (Builder $matching) use ($column, $extensions): void {
+            foreach ($extensions as $extension) {
+                $pattern = '%.'.$extension;
+
+                $matching->orWhereLike($column, $pattern);
+            }
+        });
+    }
+
+    /**
+     * Limits the query to the files whose MIME type does not start with the text and whose name ends in none of the
+     * extensions.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $extensions
+     */
+    #[Scope]
+    protected function withoutTypes(Builder $query, string $prefix, array $extensions): void
+    {
+        $column = $this->qualifyColumn('name');
+        $typePattern = $prefix.'%';
+
+        $query->whereNotLike($this->qualifyColumn('mime_type'), $typePattern);
+
+        foreach ($extensions as $extension) {
+            $namePattern = '%.'.$extension;
+
+            $query->whereNotLike($column, $namePattern);
+        }
     }
 }

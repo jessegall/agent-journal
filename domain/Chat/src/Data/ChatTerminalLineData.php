@@ -50,7 +50,7 @@ final class ChatTerminalLineData extends JournalData implements Contextual
         $request = $call->request;
         $text = FolderRemover::remove($request->detail->getOrElse(''), $call->workingFolder);
         $prompt = ChatTerminalPrompt::of($request->toolType, $text);
-        $output = $call->printed->filterNot(static fn (): bool => $request->toolType === ToolType::Read);
+        $output = $call->printed->filterNot(static fn (): bool => $request->toolType->is(ToolType::Read));
 
         return new self($request->id, $prompt, $text, $output, $request->refusal);
     }

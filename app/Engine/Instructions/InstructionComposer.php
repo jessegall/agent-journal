@@ -241,7 +241,7 @@ final readonly class InstructionComposer
      */
     private static function isProjectFile(Instruction $piece): bool
     {
-        return $piece->section === InstructionSection::Project;
+        return $piece->section->is(InstructionSection::Project);
     }
 
     /**

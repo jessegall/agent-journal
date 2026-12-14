@@ -36,7 +36,7 @@ final class EventRecorder implements DriverListener
     #[Override]
     public function output(DriverOutput $output): void
     {
-        if ($output->type === DriverOutputType::Text) {
+        if ($output->type->is(DriverOutputType::Text)) {
             $this->texts[] = $output->text;
 
             return;

@@ -187,7 +187,11 @@ final readonly class MethodReceiverReader
         $name = self::nameOf($expression);
         $value = $name === null || $name === 'this' ? false : $this->lastValueOf($name, $expression->getStartFilePos());
 
-        return $value instanceof Expr ? $this->valueOf($value) : $expression;
+        if ($value instanceof Expr) {
+            return $this->valueOf($value);
+        }
+
+        return $expression;
     }
 
     /**
@@ -214,7 +218,11 @@ final readonly class MethodReceiverReader
      */
     private static function nameOf(Expr|null $variable = null): string|null
     {
-        return $variable instanceof Expr\Variable && is_string($variable->name) ? $variable->name : null;
+        if ($variable instanceof Expr\Variable && is_string($variable->name)) {
+            return $variable->name;
+        }
+
+        return null;
     }
 
     /**
@@ -243,7 +251,11 @@ final readonly class MethodReceiverReader
         $value = $this->lastValueOf($name, $variable->getStartFilePos());
 
         if ($value !== false) {
-            return $value === null ? Receiver::unknown() : $this->receiverAfterAssignment($this->receiverOf($value), $value);
+            if ($value === null) {
+                return Receiver::unknown();
+            }
+
+            return $this->receiverAfterAssignment($this->receiverOf($value), $value);
         }
 
         $class = $this->parameterTypes[$name] ?? null;
@@ -261,10 +273,10 @@ final readonly class MethodReceiverReader
      */
     private function receiverAfterAssignment(Receiver $receiver, Expr $value): Receiver
     {
-        $isRecordOfSameClass = $receiver->origin === ReceiverOrigin::SelfQuery && ! $this->isBuiltOnQuery($value);
+        $isRecordOfSameClass = $receiver->origin->is(ReceiverOrigin::SelfQuery) && ! $this->isBuiltOnQuery($value);
 
         return match (true) {
-            $receiver->origin === ReceiverOrigin::Relation => Receiver::unknown(),
+            $receiver->origin->is(ReceiverOrigin::Relation) => Receiver::unknown(),
             $isRecordOfSameClass => $this->selfReceiver(ReceiverOrigin::SameClass),
             default => $receiver,
         };
@@ -314,9 +326,11 @@ final readonly class MethodReceiverReader
 
         $class = $made->class->toString();
 
-        return $this->isSameClass($class)
-            ? $this->selfReceiver(ReceiverOrigin::NewRecord)
-            : new Receiver(ReceiverOrigin::DifferentClass, $class);
+        if ($this->isSameClass($class)) {
+            return $this->selfReceiver(ReceiverOrigin::NewRecord);
+        }
+
+        return new Receiver(ReceiverOrigin::DifferentClass, $class);
     }
 
     /**
@@ -324,9 +338,13 @@ final readonly class MethodReceiverReader
      */
     private function receiverOfProperty(Expr $owner): Receiver
     {
-        $isDeclaredProperty = $this->receiverOf($owner)->origin === ReceiverOrigin::Itself;
+        $isDeclaredProperty = $this->receiverOf($owner)->origin->is(ReceiverOrigin::Itself);
 
-        return $isDeclaredProperty ? new Receiver(ReceiverOrigin::Property) : Receiver::unknown();
+        if ($isDeclaredProperty) {
+            return new Receiver(ReceiverOrigin::Property);
+        }
+
+        return Receiver::unknown();
     }
 
     /**
@@ -338,7 +356,7 @@ final readonly class MethodReceiverReader
         $origin = $receiver->origin;
         $method = $call->name instanceof Node\Identifier ? $call->name->toString() : '';
         $repliesRecords = $origin->isQuery() && in_array($method, self::RECORDS_REPLIES, true);
-        $startsSelfQuery = $origin === ReceiverOrigin::Itself && in_array($method, self::SELF_QUERIES, true);
+        $startsSelfQuery = $origin->is(ReceiverOrigin::Itself) && in_array($method, self::SELF_QUERIES, true);
 
         return match (true) {
             $origin->isSameRecord() && in_array($method, self::SAME_OBJECT, true) => $receiver,
@@ -346,7 +364,7 @@ final readonly class MethodReceiverReader
             $origin->isSameRecord() => new Receiver(ReceiverOrigin::Relation),
             in_array($method, self::RECORD_REPLIES, true) => new Receiver($origin->recordOfQuery(), $receiver->class),
             $repliesRecords => new Receiver(ReceiverOrigin::Unknown, $receiver->class),
-            $origin === ReceiverOrigin::SelfQuery && $method === 'create' => $this->selfReceiver(ReceiverOrigin::NewRecord),
+            $origin->is(ReceiverOrigin::SelfQuery) && $method === 'create' => $this->selfReceiver(ReceiverOrigin::NewRecord),
             $origin->isQuery() => $receiver,
             default => new Receiver(ReceiverOrigin::Unknown, $receiver->class),
         };

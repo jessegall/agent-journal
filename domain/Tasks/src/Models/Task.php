@@ -274,7 +274,7 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Nu
      */
     private function isChangedAfterEnd(TaskStatus $status): bool
     {
-        return $this->status->isEnded() && $status !== TaskStatus::Open;
+        return $this->status->isEnded() && $status->isNot(TaskStatus::Open);
     }
 
     /**

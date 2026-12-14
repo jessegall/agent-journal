@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language\Lexing;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * The types of token a script is written in.
  */
 enum ScriptTokenType
 {
+    use ComparesSelf;
     /**
      * A name, or names joined by dots, such as hook.tool; a keyword is one too.
      */

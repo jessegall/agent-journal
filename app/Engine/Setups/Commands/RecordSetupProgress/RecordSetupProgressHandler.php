@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Setups\Data\RecordSetupProgressData;
+use App\Engine\Setups\Dtos\CreateSetupRun;
 use App\Engine\Setups\Models\SetupRun;
 
 #[Handles(RecordSetupProgressCommand::class)]
@@ -20,12 +21,11 @@ final readonly class RecordSetupProgressHandler extends CommandHandler
     {
         $run = SetupRun::query()->ofActorAndSetup($command->authenticatedActorId, $command->setup)->option();
 
-        if ($run->isEmpty()) {
-            return SetupRun::create($actor, $command->setup, $data);
-        }
+        $created = CreateSetupRun::from(['setup' => $command->setup]);
+        $setupRun = $run->getOrCall(static fn (): SetupRun => SetupRun::create($actor, $created));
 
-        $run->get()->updateWith($data);
+        $setupRun->updateWith($data);
 
-        return $run->get();
+        return $setupRun;
     }
 }

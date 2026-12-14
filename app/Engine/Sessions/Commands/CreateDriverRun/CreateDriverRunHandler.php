@@ -7,6 +7,7 @@ namespace App\Engine\Sessions\Commands\CreateDriverRun;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Sessions\Dtos\CreateDriverRun;
 use App\Engine\Sessions\Models\DriverRun;
 
 #[Handles(CreateDriverRunCommand::class)]
@@ -17,13 +18,14 @@ final readonly class CreateDriverRunHandler extends CommandHandler
      */
     public function handle(CreateDriverRunCommand $command, Actor $actor): DriverRun
     {
-        return DriverRun::create(
-            $actor,
-            $command->subject,
-            $command->tokenHash,
-            $command->driver,
-            $command->type,
-            $command->workingFolder,
-        );
+        $data = CreateDriverRun::from([
+            'subject' => $command->subject,
+            'tokenHash' => $command->tokenHash,
+            'driver' => $command->driver,
+            'type' => $command->type,
+            'workingFolder' => $command->workingFolder,
+        ]);
+
+        return DriverRun::create($actor, $data);
     }
 }

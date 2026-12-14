@@ -134,7 +134,10 @@ final readonly class KeywordSyntax
             return [];
         }
 
-        $hasElse = array_any($this->pieces, static fn (SyntaxPiece $piece): bool => $piece->type === SyntaxPieceType::Else);
+        $hasElse = array_any(
+            $this->pieces,
+            static fn (SyntaxPiece $piece): bool => $piece->type->is(SyntaxPieceType::Else),
+        );
 
         if (! $hasElse) {
             return [

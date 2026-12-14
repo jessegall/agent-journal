@@ -44,16 +44,17 @@ final class PhaseTask extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
-     * Places the task at the position in the phase.
+     * Places the task at the end of the phase.
      */
-    public static function create(Phase $phase, string $taskId, int $position): self
+    public static function create(Phase $phase, Task $task): self
     {
+        $last = $phase->firstPhaseTasksFromLast()->map(self::positionOf(...));
         $location = new self();
 
         $location->plan_id = $phase->plan_id;
         $location->phase_id = $phase->id;
-        $location->task_id = $taskId;
-        $location->position = $position;
+        $location->task_id = $task->id;
+        $location->position = $last->getOrElse(0) + 1;
 
         $location->save();
 
@@ -148,5 +149,13 @@ final class PhaseTask extends ChildModel
     protected function lastFirst(Builder $query): void
     {
         $query->orderByDesc('position');
+    }
+
+    /**
+     * Where the task stands in its phase.
+     */
+    private static function positionOf(self $location): int
+    {
+        return $location->position;
     }
 }

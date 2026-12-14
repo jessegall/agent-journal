@@ -266,7 +266,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      */
     public function assertConnected(): void
     {
-        if ($this->status !== IntegrationAccountStatus::Connected) {
+        if ($this->status->isNot(IntegrationAccountStatus::Connected)) {
             throw IntegrationAccountRefused::notConnected($this->number);
         }
     }
@@ -288,7 +288,7 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
      */
     protected function isWaitingOnCode(): bool
     {
-        return $this->status === IntegrationAccountStatus::Waiting && $this->code_expires_at->isFuture();
+        return $this->status->is(IntegrationAccountStatus::Waiting) && $this->code_expires_at->isFuture();
     }
 
     /**

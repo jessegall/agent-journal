@@ -125,7 +125,7 @@ final readonly class ContextMenuRegistry
         $key = Str::before($mark, '/');
         $subject = self::subjectOf($mark);
 
-        return MenuRequest::from(['key' => $key, 'subject' => $subject, 'actor' => $actor]);
+        return MenuRequest::of($key, $subject, $actor);
     }
 
     /**

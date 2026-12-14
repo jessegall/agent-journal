@@ -4,30 +4,35 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
-use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Events\ProcessFinished;
-use App\Engine\Shell\Models\Process;
-use Domain\Chat\Commands\ExpireProcessDock\ExpireProcessDockCommand;
+use Domain\Chat\Docking\DockableProcess;
+use Domain\Chat\Jobs\CloseRecordDockLater;
 use Domain\Chat\Models\DockItem;
+use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
- * Has the cards of a command that ended taken out of the dock when it ended well.
+ * Has the cards of a command that ended closed when it ended well.
  */
 final readonly class ExpireEndedProcessDock
 {
-    public function __construct(private CommandBus $commands) {}
+    public function __construct(private Dispatcher $jobs) {}
 
     /**
-     * Dispatches the expiry of the command's cards; nothing for a command with no open card.
+     * Has the command's cards closed the wait it asks for after it ended; nothing for a command with no open card, or
+     * one whose cards stay, such as one that failed.
      */
     public function handle(ProcessFinished $finished): void
     {
-        $record = RecordReference::to(Process::class, $finished->processId);
+        $dockable = new DockableProcess($finished->processId);
+        $record = $dockable->record();
         $isDocked = DockItem::query()->openOfRecord($record)->exists();
 
-        if ($isDocked) {
-            $this->commands->dispatch(new ExpireProcessDockCommand($finished->processId));
+        if (! $isDocked) {
+            return;
+        }
+
+        foreach ($dockable->closeDelaySeconds() as $delay) {
+            $this->jobs->dispatch(new CloseRecordDockLater($record->toText(), $delay));
         }
     }
 }

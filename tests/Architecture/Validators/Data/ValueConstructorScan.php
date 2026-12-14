@@ -134,12 +134,10 @@ final readonly class ValueConstructorScan extends CodeValidator
         $class = ParsedFile::reflectionOf($className);
         $parents = array_slice($class->classAndParents(), 1);
 
-        $declarers = [
+        return array_any([
             ...$parents,
             ...$class->interfaces(),
-        ];
-
-        return array_any($declarers, static fn (Reflector $declarer) => $declarer->hasMethod($name));
+        ], static fn (Reflector $declarer) => $declarer->hasMethod($name));
     }
 
     /**

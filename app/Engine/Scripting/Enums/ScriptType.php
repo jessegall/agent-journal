@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Scripting\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use PhpOption\Option;
 
 /**
@@ -11,6 +12,7 @@ use PhpOption\Option;
  */
 enum ScriptType: string
 {
+    use ComparesSelf;
     case Text = 'text';
     case Number = 'number';
     case YesNo = 'yes_no';

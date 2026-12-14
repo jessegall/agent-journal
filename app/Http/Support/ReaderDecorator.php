@@ -36,11 +36,7 @@ final readonly class ReaderDecorator
         $reference = RecordReference::of($record);
         $mark = RecordMenu::markOf($record);
 
-        $request = MenuRequest::from([
-            'key' => RecordMenu::KEY,
-            'subject' => $reference->toText(),
-            'actor' => $this->current->actor(),
-        ]);
+        $request = MenuRequest::of(RecordMenu::KEY, $reference->toText(), $this->current->actor());
 
         $menu = $this->menus->withAdditions(RecordMenu::ofRecord($record), $request);
         $added = $reader->withContextMenu($mark, $menu)->withTextBlocksOf($reference->toText());

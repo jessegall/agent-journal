@@ -40,7 +40,7 @@ final class ArgumentValue extends JournalDto
             return None::create();
         }
 
-        if ($this->type !== ArgumentValueType::DoubleQuoted) {
+        if ($this->type->isNot(ArgumentValueType::DoubleQuoted)) {
             return new Some($this->text);
         }
 

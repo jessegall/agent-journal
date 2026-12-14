@@ -7,8 +7,9 @@ namespace App\Engine\Sessions\Models;
 use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesNumber;
+use App\Engine\Domains\NumberAllocator;
 use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Drivers\HookCall;
+use App\Engine\Sessions\Dtos\CreateDriverRunHookCall;
 use App\Engine\Sessions\Events\HookCallRefused;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\States\Enums\HookType;
@@ -72,19 +73,16 @@ final class DriverRunHookCall extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
-     * Made only by its run, as the run's call with the given number.
+     * Made only by its run, as the run's call after the ones it has.
      */
-    public static function create(DriverRun $run, int $number, HookCall $call): self
+    public static function create(DriverRun $run, CreateDriverRunHookCall $data): self
     {
         $hookCall = new self();
 
+        $hookCall->fillFromData($data);
+
         $hookCall->driver_run_id = $run->id;
-        $hookCall->number = $number;
-        $hookCall->event = $call->event;
-        $hookCall->payload = $call->payload;
-        $hookCall->tool_name = Option::fromValue($call->toolName, '');
-        $hookCall->tool_type = $call->toolType;
-        $hookCall->detail = $call->toolSummary;
+        $hookCall->number = NumberAllocator::nextAmong($run->hookCalls());
 
         $hookCall->save();
 

@@ -78,10 +78,14 @@ final readonly class NamedIfScan extends CodeValidator
     }
 
     /**
-     * @return bool
+     * Whether the condition reads as one question: a named value, a call, or enum comparisons joined with &&, || or !.
      */
     public static function isNamedQuestion(Expr $condition): bool
     {
+        if (InlineLocalValidator::isComparison($condition)) {
+            return true;
+        }
+
         $question = $condition instanceof Expr\BooleanNot ? $condition->expr : $condition;
 
         if ($question instanceof Expr\FuncCall) {

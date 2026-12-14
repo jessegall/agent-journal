@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Enums\Icon;
 
 /**
@@ -11,6 +12,7 @@ use App\Enums\Icon;
  */
 enum ChatMarkType: string
 {
+    use ComparesSelf;
     case Working = 'working';
     case Using = 'using';
     case Done = 'done';

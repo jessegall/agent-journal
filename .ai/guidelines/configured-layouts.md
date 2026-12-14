@@ -30,8 +30,8 @@ drawn by hand.
 - A new kind of page gets its base page object and its layout in the same change as its first page, never a page that
   sets the frame's texts itself.
 - A kind's base page object and the Vue layout that draws it share one name. The kinds today: a list page extends
-  `ListPageLayout` and is drawn by `ListPageLayout.vue`; a setup step extends `SetupStepPageLayout` and is drawn by
-  `SetupStepPageLayout.vue`.
+  `ListPageLayout` and is drawn by `ListPageLayout.vue`; a gallery page extends `GalleryPageLayout` and is drawn by
+  `GalleryPageLayout.vue`; a setup step extends `SetupStepPageLayout` and is drawn by `SetupStepPageLayout.vue`.
 - Every abstract page object is a layout and its name ends in `Layout`, a section's own base too (`AgentsPageLayout`,
   `TaskShowPageLayout`), and it lives in `app/Http/Layouts` or a domain's `src/Http/Layouts`; only the root
   `PageObject` does not. `tests/Architecture/PageLayoutNamesTest.php` fails on
@@ -124,6 +124,15 @@ final class RulesPage extends ListPageLayout
     }
 }
 ```
+
+## A gallery page is a GalleryPageLayout
+
+`App\Http\Layouts\GalleryPageLayout` is a list page whose items are tiles: a page names `tileOf()` in place of
+`itemOf()`, giving a `GalleryTileData` (an item with the `FilePreviewData` thumbnail of its file). It renders
+`gallery/Index`, which `resources/js/layouts/GalleryPageLayout.vue` draws on `ListPageLayout.vue`: the tiles in a
+`TileGrid`, or the plain rows while the viewer chooses the list (kept in the browser), and the record a tile opens beside
+the grid, given the way back to the grid as its `close` prop. A file's preview is `FilePreviewData::of()`, from a model
+that implements `PreviewableFile`; the library's `FilePreview` draws it by its `FilePreviewType`.
 
 ## A page about one record is a child page
 

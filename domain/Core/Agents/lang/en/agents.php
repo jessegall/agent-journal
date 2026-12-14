@@ -19,12 +19,12 @@ return [
 
     'account.agents' => 'Agents on this account',
     'account.connected' => 'Connected',
-    'account.consequence_of' => 'Its agents go on with :label.',
+    'account.consequence_of' => 'Its agents will keep using :label.',
     'account.consequence_of.get_or_else' => 'Its agents wait until you connect another :label account.',
     'account.held' => 'Held by the journal',
     'account.local' => 'On your own machine',
     'account.login' => 'Login',
-    'account.once_removed' => 'Once it is removed',
+    'account.once_removed' => 'After removal',
     'account.program' => 'Program',
     'account.removal_of.with_confirm' => 'Remove :label from the journal?',
     'account.remove' => 'Remove',
@@ -60,11 +60,11 @@ return [
     'add_account_dialog.of_providers.continue_label' => 'Continue',
     'add_account_dialog.of_providers.device_code_text' => 'Enter this code on the sign-in page:',
     'add_account_dialog.of_providers.done_label' => 'Done',
-    'add_account_dialog.of_providers.failed_title' => 'The sign-in failed',
+    'add_account_dialog.of_providers.failed_title' => 'Sign-in failed',
     'add_account_dialog.of_providers.method_label' => 'How to sign in',
     'add_account_dialog.of_providers.name_hint' => 'A name you will recognise, such as Work.',
     'add_account_dialog.of_providers.name_label' => 'Name',
-    'add_account_dialog.of_providers.open_link_label' => 'Open the sign-in page',
+    'add_account_dialog.of_providers.open_link_label' => 'Open sign-in page',
     'add_account_dialog.of_providers.provider_label' => 'Provider',
     'add_account_dialog.of_providers.send_code_label' => 'Send code',
     'add_account_dialog.of_providers.starting_text' => 'Starting the sign-in…',
@@ -74,7 +74,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'An agent works for you in the journal. Its name, its memories and its work are its own, whatever it runs on.',
+    'empty_notice.text' => 'Agents work for you in the journal. Each keeps its own name, memories and work.',
     'empty_notice.title' => 'No agents yet',
 
     // ----------[ From Agent ]----------
@@ -116,7 +116,7 @@ return [
     'pages.setups.accounts.another_label' => 'Connect another account',
     'pages.setups.accounts.build_connected_layout.line' => 'Agents on the server use your account.',
     'pages.setups.accounts.build_connected_layout.title' => 'Account connected',
-    'pages.setups.accounts.connected_state' => 'signed in',
+    'pages.setups.accounts.connected_state' => 'Signed in',
     'pages.setups.accounts.continue_label' => 'Continue',
     'pages.setups.accounts.line' => 'Optional. Lets agents run on the server while your machine is off.',
     'pages.setups.accounts.skip_label' => 'Skip for now',
@@ -132,7 +132,7 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.actor_already_used' => 'Actor :actor_id is an agent already.',
+    'refused.actor_already_used' => 'This actor is already an agent.',
     'refused.command_not_running' => 'No command of yours that reads ":command" is running. Name one command of the line exactly as you wrote it.',
     'refused.subject_without_inbox' => 'A turn about an inbox names the inbox.',
 
@@ -142,7 +142,7 @@ return [
 
     // ----------[ Settings ]----------
 
-    'settings.label' => 'Tool uses an agent may make before it classifies a shell command the journal could not',
+    'settings.label' => 'Tool uses allowed before an unrecognised shell command is classified',
 
     // ----------[ States ]----------
 

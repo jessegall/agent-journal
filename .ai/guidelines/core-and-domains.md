@@ -7,6 +7,16 @@
   1. Removable: switched off or deleted, core and every domain that does not require it still boot and work; a domain that requires it goes off with it.
   2. One way in: it depends only on core and on the domains it declares as required in `dependencies()`.
   A domain uses no class of a domain its `dependencies()` do not require, directly or through a domain it requires (`DomainRequirementValidator`).
+  It holds no id of such a domain's records either, in a column, a property, a command or an event: holding the id is
+  crossing the boundary as much as naming the class. A record of a core domain therefore never keeps the id of a record
+  of another domain, and the engine none of any domain. The domain that owns the subject keeps the link: projects carry
+  their agents, so the agents table holds no project and no folder, and the chat that starts an agent in a project raises
+  `ChatStartedInProject` for the Projects domain to act on.
+- A core domain always runs, so a domain lists it under `required` in `dependencies()`, never `optional`, and no class is
+  marked `#[RequiresOptionalDomain]` for it.
+- A domain dispatches only its own commands and raises only its own events, and an engine part only its own. It reaches
+  another domain only through that domain's API, whose methods dispatch that domain's own commands; it learns what happened
+  in another domain only by listening to that domain's events.
   3. Whole: it owns its subject end to end in its own folder (models, migrations, commands, events, pages, tools, texts, frontend and tests), and nothing of that subject lives outside it.
 - An expansion pack is always a domain. Core is the machinery only: a subject many domains require, such as the inboxes and their messages, is still a domain, which those domains require in `dependencies()`.
 - A domain may use any class of a domain it requires, and a state may listen to any event of one and answer it with its commands. There is no export list: what a domain may use is decided by its `dependencies()`.

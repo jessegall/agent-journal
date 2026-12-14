@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Http\Enums\StateTone;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -13,6 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 enum IntegrationAccountStatus: string
 {
+    use ComparesSelf;
     case Waiting = 'waiting';
     case Connected = 'connected';
 

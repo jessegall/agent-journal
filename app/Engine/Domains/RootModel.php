@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use PhpOption\Option;
 
 /**
@@ -18,7 +19,17 @@ abstract class RootModel extends DomainModel
      */
     public static function findLockedOrFail(string $id): static
     {
-        return new static()->newQuery()->whereKey($id)->lockForUpdate()->firstOrFail();
+        return static::findLocked($id)->getOrThrow(new ModelNotFoundException()->setModel(static::class, [$id]));
+    }
+
+    /**
+     * The root with this id, locked for the running command; none when there is none.
+     *
+     * @return Option<static>
+     */
+    public static function findLocked(string $id): Option
+    {
+        return new static()->newQuery()->whereKey($id)->lockForUpdate()->option();
     }
 
     /**

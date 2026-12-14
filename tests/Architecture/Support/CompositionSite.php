@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Seeder;
@@ -14,6 +15,7 @@ use Illuminate\Support\ServiceProvider;
  */
 enum CompositionSite: string
 {
+    use ComparesSelf;
     case Providers = 'bootstrap/providers.php';
     case Application = 'bootstrap/app.php';
     case Authentication = 'config/auth.php';

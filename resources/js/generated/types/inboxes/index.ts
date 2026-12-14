@@ -12,6 +12,7 @@ readonly body: string,
 export type CreateUploadData = {
 readonly file: undefined,
 };
+export type FileFilter = '' | 'images' | 'documents' | 'code' | 'other';
 export type InboxActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],

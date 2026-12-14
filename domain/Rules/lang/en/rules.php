@@ -18,13 +18,13 @@ return [
     // ----------[ Creation Forms ]----------
 
     'creation_forms.label' => 'Rule',
-    'creation_forms.placeholder' => 'What every agent must keep to',
+    'creation_forms.placeholder' => 'What every agent must follow',
     'creation_forms.submit' => 'Create rule',
     'creation_forms.title' => 'New rule',
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'A rule is something all your agents keep to.',
+    'empty_notice.text' => 'A rule is a standing instruction all your agents follow.',
     'empty_notice.title' => 'No rules yet',
 
     // ----------[ From Rule ]----------
@@ -52,11 +52,11 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.ended' => 'Rule :number has ended; it cannot move to :status.',
+    'refused.ended' => 'Rule :number is closed and cannot be changed to :status.',
 
     // ----------[ Resource ]----------
 
-    'resource.action_notice' => 'Rule :number: :label.',
+    'resource.action_notice' => 'Rule :number updated.',
     'resource.created_notice' => 'Rule :number created.',
 
     // ----------[ Status ]----------

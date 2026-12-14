@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Engine\Reflection\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * How a selection of attributes matches an attribute class: by that exact class, or by it or anything that extends or
  * implements it, as PHP's ReflectionAttribute::IS_INSTANCEOF does.
  */
 enum AttributeMatch: string
 {
+    use ComparesSelf;
     case Exact = 'exact';
     case Implementing = 'implementing';
 

@@ -28,7 +28,7 @@ final class NotificationShowPageTest extends EngineTestCase
             ->where('reader.title', 'Task 12 is done')
             ->where('reader.state.label', 'Unread')
             ->where('reader.bodyHtml', SafeMarkdown::htmlOf('The worker finished it.'))
-            ->where('reader.menu.groups.0.items.0.label', 'Mark read'));
+            ->where('reader.menu.groups.0.items.0.label', __('notifications.action.label.mark_read')));
     }
 
     public function test_an_unknown_notification_is_not_found(): void

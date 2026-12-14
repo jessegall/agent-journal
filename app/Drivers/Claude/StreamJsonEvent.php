@@ -71,7 +71,7 @@ final readonly class StreamJsonEvent
      */
     public function ends(StreamJsonEventType $type): bool
     {
-        if ($type === StreamJsonEventType::Result) {
+        if ($type->is(StreamJsonEventType::Result)) {
             return $this->isResult();
         }
 

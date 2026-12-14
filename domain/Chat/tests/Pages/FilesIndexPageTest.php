@@ -40,14 +40,51 @@ final class FilesIndexPageTest extends EngineTestCase
         $this->asActor($stranger, fn () => $inboxes->createUpload($elsewhere->id, $secret));
 
         $this->get(route('files.index'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('list/Index')
+            ->component('gallery/Index')
             ->where('frame.title', 'Files')
+            ->where('selectedKey', null)
             ->has('results.items', 2)
             ->where('results.items.0.label', 'plan.pdf')
-            ->where('results.items.0.href', route('chats.uploads.show', [$chat->id, $plan->id]))
-            ->where('results.items.0.actions.0.href', route('chats.uploads.share', [$chat->id, $plan->id]))
+            ->where('results.items.0.href', route('files.show', $plan->id))
+            ->where('results.items.0.thumbnail.type', 'pdf')
+            ->where('results.items.0.contextMenu', 'chat.file/'.$plan->id)
             ->where('results.items.1.label', 'notes.txt')
-            ->where('results.items.1.actions', []));
+            ->where('results.items.1.thumbnail.type', 'text'));
+    }
+
+    public function test_a_filter_shows_only_the_files_of_its_type(): void
+    {
+        Storage::fake('uploads');
+
+        $viewer = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$viewer]);
+
+        $files = [
+            UploadedFile::fake()->create('screen.png', 12, 'image/png'),
+            UploadedFile::fake()->createWithContent('notes.md', 'Notes'),
+            UploadedFile::fake()->createWithContent('page.php', '<?php'),
+            UploadedFile::fake()->create('site.zip', 1, 'application/zip'),
+        ];
+
+        foreach ($files as $file) {
+            $inboxes->createUpload($chat->id, CreateUploadData::from(['file' => $file]));
+        }
+
+        $shown = [
+            'images' => 'screen.png',
+            'documents' => 'notes.md',
+            'code' => 'page.php',
+            'other' => 'site.zip',
+        ];
+
+        foreach ($shown as $filter => $name) {
+            $this->get(route('files.index', ['filter' => $filter]))->assertInertia(fn (AssertableInertia $page) => $page
+                ->has('filters.choices', 5)
+                ->has('results.items', 1)
+                ->where('results.items.0.label', $name)
+                ->etc());
+        }
     }
 
     public function test_the_second_page_and_a_search_are_read_from_the_database(): void

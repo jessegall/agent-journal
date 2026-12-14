@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Domains\Concerns\StaysEnded;
 use App\Http\Data\ListPageItemData;
 use App\Http\Enums\StateTone;
@@ -13,6 +14,7 @@ use App\Http\Enums\StateTone;
  */
 enum NotificationStatus: string
 {
+    use ComparesSelf;
     use StaysEnded;
 
     case Unread = 'unread';

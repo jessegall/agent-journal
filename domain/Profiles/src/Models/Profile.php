@@ -26,6 +26,7 @@ use Domain\Profiles\Data\ProfileListItemData;
 use Domain\Profiles\Data\ProfileReaderData;
 use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\Data\UpdateProfileData;
+use Domain\Profiles\Dtos\CreateHiddenProfile;
 use Domain\Profiles\Events\ProfileAgentAdded;
 use Domain\Profiles\Events\ProfileCreated;
 use Domain\Profiles\Events\ProfileDeleted;
@@ -153,11 +154,11 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     /**
      * A new profile the journal uses itself, found by its key.
      */
-    public static function createHidden(Actor $actor, string $key, CreateProfileData $data): self
+    public static function createHidden(Actor $actor, CreateHiddenProfile $data): self
     {
-        $profile = self::create($actor, $data);
+        $profile = self::create($actor, $data->profile);
 
-        $profile->key = new Some($key);
+        $profile->key = new Some($data->key);
 
         $profile->save();
 

@@ -6,6 +6,7 @@ namespace Domain\Projects\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
+use Domain\Projects\Data\CreateStorageOperationData;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Enums\StorageOperationStatus;
@@ -49,6 +50,16 @@ use PhpOption\Some;
 final class StorageOperation extends ChildModel
 {
     /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'progress' => 0,
+        'outcome' => '',
+    ];
+
+    /**
      * @column agreed_files \PhpOption\Option<\Domain\Projects\Data\StorageContentsData>
      *
      * @return array<string, mixed>
@@ -69,18 +80,16 @@ final class StorageOperation extends ChildModel
     /**
      * Made only by its project, for one storage, with the room on its disk it keeps while it runs.
      */
-    public static function create(Project $project, ProjectStorage $storage, StorageOperationType $type, int $reservedBytes): self
+    public static function create(Project $project, ProjectStorage $storage, CreateStorageOperationData $data): self
     {
         $operation = new self();
 
+        $operation->fillFromData($data);
+
         $operation->project_id = $project->id;
         $operation->storage_id = $storage->id;
-        $operation->type = $type;
         $operation->generation = $storage->generation;
-        $operation->progress = 0;
         $operation->status = StorageOperationStatus::Running;
-        $operation->outcome = '';
-        $operation->reserved_bytes = $reservedBytes;
 
         $operation->save();
 
@@ -142,7 +151,7 @@ final class StorageOperation extends ChildModel
      */
     public function isRunning(): bool
     {
-        return $this->status === StorageOperationStatus::Running;
+        return $this->status->is(StorageOperationStatus::Running);
     }
 
     // ----------[ Getters ]----------
