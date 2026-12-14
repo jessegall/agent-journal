@@ -27,15 +27,13 @@ final readonly class AppServerDriver implements Driver
 
     public function __construct(private ProgramLauncher $launcher) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
     {
-        $arguments = [
-            ...self::ARGUMENTS,
-            ...HookProtocol::effortArguments($start),
-        ];
-
-        $program = $start->programStart(CodexAccountProvider::KEY, $arguments);
+        $program = $start->programStart(CodexAccountProvider::KEY, self::argumentsOf($start));
 
         $connection = $this->launcher->start($program);
         $run = new AppServerRun($connection, $events);
@@ -45,27 +43,54 @@ final readonly class AppServerDriver implements Driver
         return $run;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function key(): string
     {
         return 'codex.app-server';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function provider(): string
     {
         return CodexAccountProvider::class;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function mark(): DriverMarkData
     {
         return new CodexAccountProvider()->mark();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileWatcher(): FileWatcher
     {
         return new FolderScanWatcher();
+    }
+
+    /**
+     * The app server's arguments with the start's effort and instructions.
+     *
+     * @param  DriverStartOptions  $start
+     * @return list<string>
+     */
+    private static function argumentsOf(DriverStartOptions $start): array
+    {
+        return [
+            ...self::ARGUMENTS,
+            ...HookProtocol::effortArguments($start),
+            ...HookProtocol::instructionArguments($start),
+        ];
     }
 }

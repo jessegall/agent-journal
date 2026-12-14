@@ -317,4 +317,13 @@ final readonly class CodexAccountProvider extends AccountProvider
     {
         return '/home/agent/.codex/auth.json';
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function instructionFilePathInContainer(): string
+    {
+        return '/home/agent/.codex/AGENTS.md';
+    }
 }

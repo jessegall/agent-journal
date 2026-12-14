@@ -63,6 +63,11 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     private const int STOP_GRACE_SECONDS = 5;
 
     /**
+     * The file of a published instructions folder that holds the whole text.
+     */
+    private const string PUBLISHED_FILE = 'AGENTS.md';
+
+    /**
      * The same, with the program in a pseudo-terminal of its own session, so it runs as it does for a user.
      */
     private const array TERMINAL_COMMAND = [
@@ -181,6 +186,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $mounts = [
             Mount::writable($source, Mount::DRIVER_STDIO_FOLDER),
             ...$this->loginMountsOf($start),
+            ...$this->instructionMountsOf($start),
         ];
 
         $name = self::CONTAINER_PREFIX.$startId;
@@ -255,6 +261,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $mounts = [
             $stdio,
             ...$this->loginMountsOf($start),
+            ...$this->instructionMountsOf($start),
             $scratch,
             ...$start->mounts,
         ];
@@ -392,6 +399,27 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
     }
 
     /**
+     * The journal's published instructions, mounted read-only at the file of the program's home folder it reads them from;
+     * none when the start brings none.
+     *
+     * @param  ProgramStartOptions  $start
+     * @return list<Mount>
+     */
+    private function instructionMountsOf(ProgramStartOptions $start): array
+    {
+        $provider = $this->providers->of($start->program);
+        $mounts = [];
+
+        foreach ($start->instructionsFolder as $folder) {
+            $source = "{$folder}/".self::PUBLISHED_FILE;
+
+            $mounts[] = Mount::readOnly($source, $provider->instructionFilePathInContainer());
+        }
+
+        return $mounts;
+    }
+
+    /**
      * The account's login, mounted read-only where the program reads it, and its sessions' transcripts beside it; none
      * when the start names no account.
      *
@@ -415,16 +443,8 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         $sessionsSource = $this->logins->sessionsPathOf($account->id);
 
         return [
-            Mount::from([
-                'source' => $loginSource,
-                'target' => $provider->loginFilePathInContainer(),
-                'isReadOnly' => true,
-            ]),
-            Mount::from([
-                'source' => $sessionsSource,
-                'target' => $provider->sessionsPathInContainer(),
-                'isReadOnly' => false,
-            ]),
+            Mount::readOnly($loginSource, $provider->loginFilePathInContainer()),
+            Mount::writable($sessionsSource, $provider->sessionsPathInContainer()),
         ];
     }
 }

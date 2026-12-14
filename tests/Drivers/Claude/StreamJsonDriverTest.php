@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Drivers\Claude;
 
+use App\Drivers\Claude\ClaudeProgram;
 use App\Drivers\Claude\Effort;
 use App\Drivers\Claude\Model;
 use App\Drivers\Claude\StreamJsonDriver;
@@ -85,5 +86,16 @@ final class StreamJsonDriverTest extends EngineTestCase
         $effortAt = array_search('--effort', $arguments, true);
 
         $this->assertSame('high', $arguments[$effortAt + 1]);
+    }
+
+    public function test_published_instructions_leave_the_project_instruction_files_unread(): void
+    {
+        $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Haiku, None::create(), '/work', None::create(), self::SESSION);
+
+        $projectSources = ClaudeProgram::opening($start, self::SESSION);
+        $published = ClaudeProgram::opening($start->withInstructions('/srv/journal/instructions/01jactor'), self::SESSION);
+
+        $this->assertSame('project', $projectSources[array_search('--setting-sources', $projectSources, true) + 1]);
+        $this->assertSame('user', $published[array_search('--setting-sources', $published, true) + 1]);
     }
 }

@@ -7,7 +7,9 @@ namespace App\Engine\Drivers;
 use App\Engine\Docker\Dtos\Mount;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * What a program starts with: the account it runs on, its model, its working directory, and the provider session it
@@ -19,6 +21,14 @@ final readonly class DriverStartOptions
      * The environment variable that holds the token the program's hooks call with.
      */
     public const string TOKEN_VARIABLE = 'JOURNAL_TOKEN';
+
+    /**
+     * The folder holding the journal's published instructions, which the program reads in place of the project's own
+     * instruction files; none to leave the program the project's files.
+     *
+     * @var Option<string>
+     */
+    public Option $instructionsFolder;
 
     /**
      * @param  string  $actorId
@@ -41,7 +51,17 @@ final readonly class DriverStartOptions
         public string $newSessionId,
         public array $environment = [],
         public array $mounts = [],
-    ) {}
+    ) {
+        $this->instructionsFolder = None::create();
+    }
+
+    /**
+     * The same start with the journal's published instructions in the folder.
+     */
+    public function withInstructions(string $folder): self
+    {
+        return clone ($this, ['instructionsFolder' => new Some($folder)]);
+    }
 
     /**
      * The program to start with these arguments, for the actor and the account of this start, in its folder.
@@ -52,7 +72,7 @@ final readonly class DriverStartOptions
      */
     public function programStart(string $program, array $arguments): ProgramStartOptions
     {
-        return new ProgramStartOptions(
+        $start = new ProgramStartOptions(
             $this->actorId,
             $program,
             $arguments,
@@ -61,6 +81,12 @@ final readonly class DriverStartOptions
             $this->environment,
             $this->mounts,
         );
+
+        foreach ($this->instructionsFolder as $folder) {
+            return $start->withInstructions($folder);
+        }
+
+        return $start;
     }
 
     /**

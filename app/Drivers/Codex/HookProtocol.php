@@ -65,4 +65,19 @@ final readonly class HookProtocol extends JsonHookProtocol
             "model_reasoning_effort=\"{$effort->key()}\"",
         ])->getOrElse([]);
     }
+
+    /**
+     * The options that leave the project's own instruction files unread when the journal brings its instructions; none
+     * when it brings none.
+     *
+     * @param  DriverStartOptions  $start
+     * @return list<string>
+     */
+    public static function instructionArguments(DriverStartOptions $start): array
+    {
+        return $start->instructionsFolder->map(static fn (): array => [
+            '--config',
+            'project_doc_max_bytes=0',
+        ])->getOrElse([]);
+    }
 }

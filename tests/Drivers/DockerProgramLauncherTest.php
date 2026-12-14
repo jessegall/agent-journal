@@ -78,6 +78,35 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $this->assertContains($chatFiles, $docker->startedContainers[0]->mounts);
     }
 
+    public function test_the_published_instructions_are_mounted_read_only_at_each_programs_home_file(): void
+    {
+        $docker = $this->dockerMock();
+        $launcher = $this->app->make(DockerProgramLauncher::class);
+
+        $claude = new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/atlas', None::create());
+        $codex = new ProgramStartOptions('01JACTORBBBBBBBBBBBBBBBBBB', 'codex', ['exec'], '/projects/atlas', None::create());
+
+        $launcher->start($claude->withInstructions('/srv/journal/instructions/01jactor'));
+        $launcher->start($codex->withInstructions('/srv/journal/instructions/01jactorb'));
+
+        $claudeMounts = array_map(self::describe(...), $docker->startedContainers[0]->mounts);
+        $codexMounts = array_map(self::describe(...), $docker->startedContainers[1]->mounts);
+
+        $this->assertContains('/srv/journal/instructions/01jactor/AGENTS.md:/home/agent/.claude/CLAUDE.md:ro', $claudeMounts);
+        $this->assertContains('/srv/journal/instructions/01jactorb/AGENTS.md:/home/agent/.codex/AGENTS.md:ro', $codexMounts);
+    }
+
+    public function test_a_start_without_published_instructions_mounts_none(): void
+    {
+        $docker = $this->dockerMock();
+
+        $this->app->make(DockerProgramLauncher::class)->start(new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/atlas', None::create()));
+
+        $targets = array_map(static fn (Mount $mount): string => $mount->target, $docker->startedContainers[0]->mounts);
+
+        $this->assertNotContains('/home/agent/.claude/CLAUDE.md', $targets);
+    }
+
     public function test_a_turn_in_another_folder_replaces_the_agent_container(): void
     {
         $docker = $this->dockerMock();
@@ -243,5 +272,15 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $this->sharedFolder();
 
         return $docker;
+    }
+
+    /**
+     * The mount as Docker writes it: its source, its target and ro or rw.
+     */
+    private static function describe(Mount $mount): string
+    {
+        $access = $mount->isReadOnly ? 'ro' : 'rw';
+
+        return "{$mount->source}:{$mount->target}:{$access}";
     }
 }

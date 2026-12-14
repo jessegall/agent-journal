@@ -6,6 +6,7 @@ namespace Tests\Drivers\Codex;
 
 use App\Drivers\Codex\Effort;
 use App\Drivers\Codex\ExecDriver;
+use App\Drivers\Codex\HookProtocol;
 use App\Drivers\Codex\Model;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
@@ -53,5 +54,13 @@ final class ExecDriverTest extends EngineTestCase
         $run->stop();
 
         $this->assertContains('model_reasoning_effort="high"', $launcher->starts[0]->arguments);
+    }
+
+    public function test_published_instructions_leave_the_project_instruction_files_unread(): void
+    {
+        $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', None::create(), Model::Luna, None::create(), '/work', None::create(), 'unused');
+
+        $this->assertSame([], HookProtocol::instructionArguments($start));
+        $this->assertContains('project_doc_max_bytes=0', HookProtocol::instructionArguments($start->withInstructions('/srv/journal/instructions/01jactor')));
     }
 }

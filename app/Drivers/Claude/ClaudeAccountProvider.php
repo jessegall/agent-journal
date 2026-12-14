@@ -230,4 +230,10 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     {
         return '/home/agent/.claude/.credentials.json';
     }
+
+    #[Override]
+    public function instructionFilePathInContainer(): string
+    {
+        return '/home/agent/.claude/CLAUDE.md';
+    }
 }

@@ -33,6 +33,7 @@ final class TerminalRun extends InteractiveRun
             '--model',
             $this->start->model->key(),
             ...HookProtocol::effortArguments($this->start),
+            ...HookProtocol::instructionArguments($this->start),
             ...self::OPTIONS,
         ];
 

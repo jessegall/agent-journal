@@ -15,12 +15,9 @@ final readonly class ClaudeProgram
 {
     /**
      * The agent image holds the journal's own MCP servers and settings as Claude's managed configuration, which Claude
-     * refuses to combine with a strict MCP configuration of its own.
+     * refuses to combine with a strict MCP configuration of its own; the managed configuration loads with any source.
      */
-    private const array SETTINGS = [
-        '--setting-sources',
-        'project',
-    ];
+    private const string SETTING_SOURCES = '--setting-sources';
 
     /**
      * The arguments of a run that opens the session of this id.
@@ -67,11 +64,14 @@ final readonly class ClaudeProgram
             $effort->key(),
         ])->getOrElse([]);
 
+        $sources = $start->instructionsFolder->isDefined() ? 'user' : 'project';
+
         return [
             '--model',
             $start->model->key(),
             ...$effort,
-            ...self::SETTINGS,
+            self::SETTING_SOURCES,
+            $sources,
         ];
     }
 }
