@@ -181,6 +181,15 @@ final readonly class DockerService implements Contracts\DockerService
      * {@inheritDoc}
      */
     #[Override]
+    public function isVolumeInUse(string $name): bool
+    {
+        return $this->client->hasContainerWithVolume($name);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function removeVolume(VolumeRemoval $removal): void
     {
         foreach ($this->client->findVolume($removal->volume->name) as $found) {

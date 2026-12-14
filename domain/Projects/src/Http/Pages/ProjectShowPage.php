@@ -6,11 +6,11 @@ namespace Domain\Projects\Http\Pages;
 
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
+use App\Http\Data\DeletionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Data\ProjectChangesData;
-use Domain\Projects\Data\ProjectDeletionsData;
 use Domain\Projects\Data\ProjectTransfersData;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Http\CheckoutChangesDialog;
@@ -55,7 +55,7 @@ final class ProjectShowPage extends ProjectsPageLayout
      * What would be lost with the project and with each of its copies, read only when a Delete opens.
      */
     #[DataResolver(ProjectDeletionsResolver::class)]
-    public OptionalProp|ProjectDeletionsData $deletions;
+    public OptionalProp|DeletionsData $deletions;
 
     /**
      * The newest transfer of each direction of a linked project, read only when its dialog opens.

@@ -17,8 +17,6 @@ return [
     'frontend.checkout.checkout_changes_dialog.nothing_changed' => 'Nothing changed since the last commit.',
     'frontend.checkout.checkout_changes_dialog.reading' => 'Loading changed files…',
     'frontend.checkout.checkout_changes_dialog.title' => 'Changed files',
-    'frontend.deletion.delete_dialog.reading' => 'Checking what would be lost…',
-    'frontend.deletion.delete_dialog.cancel' => 'Cancel',
     'frontend.transfer.transfer_dialog.close' => 'Close',
     'frontend.transfer.transfer_dialog.copied' => 'Copied',
     'frontend.transfer.transfer_dialog.copy' => 'Copy',

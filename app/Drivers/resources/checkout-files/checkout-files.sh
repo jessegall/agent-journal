@@ -1,7 +1,7 @@
 #!/bin/sh
 # Reads FILE of the folder at CHECKOUT (MODE read; with IMPORTED yes a private file is refused), lists the files named NAME
-# in its FOLDERS (MODE list), or replaces FILE with INCOMING while it still hashes to SEEN_HASH (MODE replace), never
-# leaving the folder. Prints the outcome first.
+# in its FOLDERS (MODE list), prints what the whole folder holds (MODE contents), or replaces FILE with INCOMING while it
+# still hashes to SEEN_HASH (MODE replace), never leaving the folder. Prints the outcome first.
 set -eu
 
 main() {
@@ -10,6 +10,7 @@ main() {
     case "$MODE" in
         read) read_file "$root" "$FILE" ;;
         list) list_files "$root" ;;
+        contents) print_contents "$root" ;;
         replace) replace_file "$root" "$FILE" ;;
     esac
 }
@@ -54,6 +55,22 @@ list_files() {
     [ "$(printf '%s' "$paths" | grep -c .)" -le "$FILES_LIMIT" ] || { echo too_many; return 0; }
     echo file
     [ -z "$paths" ] || printf '%s\n' "$paths"
+}
+
+# One hash over the path, size and time of every file, then the bytes and the name of each entry of the folder.
+print_contents() {
+    local entry
+    echo file
+    cd "$1"
+    find . ! -type d -exec stat -c '%n %s %Y' {} + | sort | sha256sum | cut -d ' ' -f 1
+    find . -mindepth 1 -maxdepth 1 | sort | while read -r entry; do
+        printf '%s %s\n' "$(bytes_of "$entry")" "${entry#./}"
+    done
+}
+
+# The bytes of a file, or of all files in a folder together.
+bytes_of() {
+    find "$1" ! -type d -exec stat -c %s {} + | awk '{ bytes += $1 } END { print bytes + 0 }'
 }
 
 # The files named NAME in one folder of the checkout, as paths from it; links are not followed.

@@ -2,11 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Domain\Projects\Data;
+namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
-use App\Http\Data\PageActionData;
-use App\Http\Data\ReaderSectionData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -18,6 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class DeletionData extends JournalData
 {
+    private const string DIALOG_COMPONENT = 'components/deletion/DeleteDialog';
+
     /**
      * @param  string  $recordId
      * @param  string  $title
@@ -53,5 +53,13 @@ final class DeletionData extends JournalData
         PageActionData $delete,
     ): self {
         return new self($recordId, $title, $line, $sections, $delete->asDangerous());
+    }
+
+    /**
+     * The dialog that shows what would be lost with the record, under the name an action opens it by.
+     */
+    public static function pageDialog(string $name, string $recordId): PageDialogData
+    {
+        return PageDialogData::ofCoreComponent($name, self::DIALOG_COMPONENT, ['recordId' => $recordId]);
     }
 }

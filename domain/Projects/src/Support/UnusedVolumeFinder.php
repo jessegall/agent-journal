@@ -6,6 +6,7 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\UnusedVolumeData;
 use Domain\Projects\Enums\ProjectStorageStatus;
@@ -13,6 +14,7 @@ use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
+use Illuminate\Support\Collection;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -36,7 +38,7 @@ final readonly class UnusedVolumeFinder
         $storages = $this->storagesByLocation();
         $unused = [];
 
-        foreach ($this->docker->volumes($this->installation->value()) as $volume) {
+        foreach ($this->projectVolumes() as $volume) {
             $storage = Option::fromValue($storages[$volume->name] ?? null);
 
             foreach (self::unusedOf($volume, $storage) as $data) {
@@ -63,6 +65,29 @@ final readonly class UnusedVolumeFinder
         }
 
         return None::create();
+    }
+
+    /**
+     * Every volume of the installation, without those agents keep their own files in.
+     *
+     * @return list<VolumeInspection>
+     */
+    private function projectVolumes(): array
+    {
+        $scratchNames = ScratchVolume::query()->get()->map($this->scratchNameOf(...))->all();
+        $volumes = new Collection($this->docker->volumes($this->installation->value()));
+
+        return $volumes->reject(static fn (VolumeInspection $volume): bool => in_array($volume->name, $scratchNames, true))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The name of the scratch volume in Docker.
+     */
+    private function scratchNameOf(ScratchVolume $scratch): string
+    {
+        return $scratch->reservation($this->installation->value())->name();
     }
 
     /**

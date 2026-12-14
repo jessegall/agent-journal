@@ -96,7 +96,7 @@ abstract class AgentsPageLayout extends ListPageLayout
      * The dialog that signs in to a new account.
      */
     #[Override]
-    final protected function dialogs(): array
+    protected function dialogs(): array
     {
         return [
             AddAccountDialogData::pageDialog(),

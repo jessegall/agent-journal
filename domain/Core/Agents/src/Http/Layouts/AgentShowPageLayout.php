@@ -4,13 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Http\Layouts;
 
+use App\Engine\Projects\Models\ScratchVolume;
+use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
+use App\Http\Data\DeletionsData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\Data\PagePanelData;
+use Domain\Core\Agents\Http\AgentFilesDialog;
 use Domain\Core\Agents\Http\Requests\AgentRequest;
+use Domain\Core\Agents\Http\Resolvers\AgentFilesDeletionResolver;
+use Inertia\OptionalProp;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
@@ -39,6 +45,12 @@ abstract class AgentShowPageLayout extends AgentsPageLayout
     public ClosureLazy|RecordReaderData $reader;
 
     /**
+     * What would be lost with the agent's own files, read only when their Delete opens.
+     */
+    #[DataResolver(AgentFilesDeletionResolver::class)]
+    public OptionalProp|DeletionsData $deletions;
+
+    /**
      * The panel beside the agent, with the child screens of an agent as its tabs.
      */
     #[Computed]
@@ -54,6 +66,24 @@ abstract class AgentShowPageLayout extends AgentsPageLayout
     protected function openPanelPage(): Option
     {
         return None::create();
+    }
+
+    /**
+     * The dialogs of every agents page, and the one that deletes the agent's own files when it has a folder for them.
+     */
+    #[Override]
+    final protected function dialogs(): array
+    {
+        $agent = $this->request->record();
+        $scratch = ScratchVolume::query()->ofActorId($agent->actor_id)->option();
+
+        $dialogs = parent::dialogs();
+
+        foreach ($scratch as $volume) {
+            $dialogs[] = AgentFilesDialog::of($volume->id);
+        }
+
+        return $dialogs;
     }
 
     /**

@@ -1,4 +1,4 @@
-import { DriverMarkData, AccountSignInData, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, AccountLoginResource, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, SetupStepLayoutData, SetupHeaderData, CreationFormData, Icon, PagePanelData } from '../core';
+import { DriverMarkData, AccountSignInData, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, AccountLoginResource, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, SetupStepLayoutData, SetupHeaderData, CreationFormData, Icon, DeletionsData, PagePanelData } from '../core';
 export type AccountProviderChoiceData = {
 readonly value: string,
 readonly mark: DriverMarkData,
@@ -115,6 +115,7 @@ readonly actions: PageActionData[],
 };
 export type AgentPanelPageLayout = {
 reader?: RecordReaderData,
+deletions?: DeletionsData,
 panel?: PagePanelData,
 accountLogins: AccountLoginResource[],
 addAccount?: AddAccountDialogData,
@@ -150,6 +151,7 @@ readonly model: string,
 };
 export type AgentShowPage = {
 reader?: RecordReaderData,
+deletions?: DeletionsData,
 panel?: PagePanelData,
 accountLogins: AccountLoginResource[],
 addAccount?: AddAccountDialogData,
@@ -164,6 +166,7 @@ selectedKey: string | null,
 };
 export type AgentShowPageLayout = {
 reader?: RecordReaderData,
+deletions?: DeletionsData,
 panel?: PagePanelData,
 accountLogins: AccountLoginResource[],
 addAccount?: AddAccountDialogData,

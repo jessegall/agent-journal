@@ -32,6 +32,8 @@ return [
     'engine.parsing.token_cursor.next.refuse' => 'The line ends where more is needed.',
     'engine.drivers.program_start_refused.commands_running' => 'The agent\'s settings changed, but :commands is still running. The agent starts again when it finishes. Stop it to start now.',
     'engine.domains.running_work_reader.agent' => ':name is working',
+    'engine.projects.scratch_volume_refused.files_changed_since_looked' => 'The files changed since you looked. Look again before you delete them.',
+    'engine.projects.scratch_volume_refused.in_use' => 'This agent is still working. Delete its files once it has stopped.',
     'engine.projects.storage_format_refused.newer' => 'A newer version of the journal made these files, so this version neither uses nor deletes them. Update the journal first.',
     'engine.projects.checkout_file_refused.changed' => ':path changed since you opened it, so nothing was saved. Reopen it to see the latest version.',
     'engine.projects.checkout_file_refused.no_folder' => 'This agent has no folder on the server, so nothing was written.',
@@ -190,6 +192,8 @@ return [
 
     // ----------[ Frontend ]----------
 
+    'frontend.deletion.delete_dialog.cancel' => 'Cancel',
+    'frontend.deletion.delete_dialog.reading' => 'Checking what would be lost…',
     'frontend.dialog.creation.an_agent_fills_the' => 'An agent fills the fields for you',
     'frontend.dialog.creation.describe_it_in_a' => 'Describe it in a sentence',
     'frontend.dialog.header.close' => 'Close',

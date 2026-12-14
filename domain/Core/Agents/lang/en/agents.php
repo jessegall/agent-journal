@@ -167,9 +167,22 @@ return [
 
     'reader.delivery' => 'Delivery',
     'reader.delivery_failed' => 'The files could not be delivered. The agent keeps its earlier text.',
+    'reader.files' => 'Files',
+    'reader.own_folder' => 'Own folder',
+    'reader.own_folder_note' => 'Work outside a project',
     'reader.files_in_use' => 'Instructions and skills',
     'reader.files_waiting' => 'Waiting to publish',
     'reader.version' => 'Version :number',
+
+    // ----------[ Files Dialog ]----------
+
+    'files_dialog.delete' => 'Delete files',
+    'files_dialog.title' => 'Delete this agent\'s files?',
+    'files_dialog.line' => 'Everything listed below will be lost. If anything changes before you confirm, nothing is deleted.',
+    'files_dialog.in_use' => 'This agent is still working. Delete its files once it has stopped.',
+    'files_dialog.files' => 'Files',
+    'files_dialog.empty' => 'This folder is empty.',
+    'files_dialog.deleted' => 'Files deleted.',
 
     // ----------[ Notices ]----------
 

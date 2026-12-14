@@ -180,6 +180,11 @@ interface DockerService
     public function inspectVolume(string $name): Option;
 
     /**
+     * Whether a container, running or stopped, has the volume mounted.
+     */
+    public function isVolumeInUse(string $name): bool;
+
+    /**
      * Deletes a volume the journal made, once nothing uses it; a volume that is gone already counts as deleted.
      *
      * @param  VolumeRemoval  $removal

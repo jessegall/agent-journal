@@ -4,10 +4,15 @@ import { describe, expect, it, vi } from "vitest";
 import { hosted } from "@shared/testing/pageActionHost";
 
 const reload = vi.fn();
+const visit = vi.fn();
 
 vi.mock("@inertiajs/vue3", async (original) => ({
     ...(await original<object>()),
-    router: { reload: (...options: unknown[]) => reload(...options), on: () => () => undefined },
+    router: {
+        reload: (...options: unknown[]) => reload(...options),
+        visit: (...options: unknown[]) => visit(...options),
+        on: () => () => undefined,
+    },
 }));
 
 const { default: DeleteDialog } = await import("./DeleteDialog.vue");
@@ -71,6 +76,20 @@ describe("DeleteDialog", () => {
         expect(contents).toContain("notes.txt");
         expect(contents).not.toContain("stash@{0}");
         expect(buttonLabels()).toEqual(["Cancel", "Delete"]);
+        view.unmount();
+    });
+
+    it("closes once Delete is pressed, so a refusal is not hidden behind it", () => {
+        const onClose = vi.fn();
+        const deletion = { recordId, title: "Delete this copy?", line: "", sections: [], deleteAction };
+        const props = { recordId, deletions: { deletions: [deletion] }, onClose };
+        const view = mount(hosted(DeleteDialog), { attachTo: document.body, props });
+        const buttons = [...document.body.querySelectorAll<HTMLElement>("[role=dialog] button")];
+
+        buttons.find((button) => button.textContent?.trim() === "Delete")?.click();
+
+        expect(visit).toHaveBeenCalledWith("/actions/delete", expect.objectContaining({ method: "post" }));
+        expect(onClose).toHaveBeenCalledOnce();
         view.unmount();
     });
 });

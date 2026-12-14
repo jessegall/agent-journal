@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Resolvers;
 
 use App\Engine\Actors\ActorNameReader;
+use App\Http\Data\DeletionData;
+use App\Http\Data\DeletionsData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSectionData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
-use Domain\Projects\Data\DeletionData;
-use Domain\Projects\Data\ProjectDeletionsData;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\StorageEntryData;
 use Domain\Projects\Enums\StorageEntryType;
@@ -28,7 +28,7 @@ use Override;
 /**
  * What would be lost with the project the address names and with each of its copies, read with Git in each volume.
  *
- * @implements PageResolver<ProjectDeletionsData>
+ * @implements PageResolver<DeletionsData>
  */
 final readonly class ProjectDeletionsResolver implements PageResolver
 {
@@ -43,7 +43,7 @@ final readonly class ProjectDeletionsResolver implements PageResolver
      * The deletion of every copy that can be deleted, then the project's own.
      */
     #[Override]
-    public function resolve(): ProjectDeletionsData
+    public function resolve(): DeletionsData
     {
         $project = $this->request->record();
         $contents = $this->contentsOf($project);
@@ -53,7 +53,7 @@ final readonly class ProjectDeletionsResolver implements PageResolver
             $this->projectDeletionOf($project, $contents),
         ];
 
-        return ProjectDeletionsData::from(['deletions' => $deletions]);
+        return DeletionsData::from(['deletions' => $deletions]);
     }
 
     /**

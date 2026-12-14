@@ -40,12 +40,17 @@ final class PageDialogData extends JournalData
     }
 
     /**
-     * The dialog drawn by a component of the shared library, a path from resources/js, under its name.
+     * The dialog drawn by a component of the shared library, a path from resources/js, under its name, given the values.
+     *
+     * @param  string  $name
+     * @param  string  $component
+     * @param  array<string, string>  $values
+     * @return PageDialogData
      */
-    public static function ofCoreComponent(string $name, string $component): self
+    public static function ofCoreComponent(string $name, string $component, array $values = []): self
     {
         $drawnBy = PageComponentData::from(['owner' => null, 'path' => $component]);
 
-        return new self($name, $drawnBy, []);
+        return new self($name, $drawnBy, $values);
     }
 }

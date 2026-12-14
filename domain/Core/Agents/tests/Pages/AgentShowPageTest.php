@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Pages;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Projects\ScratchVolumeResolver;
 use App\Engine\Publishing\AgentFileInstaller;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -16,6 +18,7 @@ use Domain\Core\Agents\Http\Pages\AgentShowPage;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
+use Tests\Drivers\SeenDocker;
 
 #[Tests(AgentShowPage::class)]
 final class AgentShowPageTest extends EngineTestCase
@@ -43,6 +46,39 @@ final class AgentShowPageTest extends EngineTestCase
             ->where('reader.menu.groups.0.items.0.label', AgentFormFactory::RENAME)
             ->where('reader.menu.groups.3.items.0.label', 'Delete')
             ->whereNot('reader.menu.groups.3.items.0.action.page.confirm', null));
+    }
+
+    public function test_the_files_an_agent_keeps_are_listed_before_they_are_deleted(): void
+    {
+        $docker = new SeenDocker();
+
+        $this->app->instance(DockerService::class, $docker);
+
+        $docker->output = "file\nsome-digest\n2048 notes.txt\n";
+
+        $this->actor();
+
+        $actors = $this->domain(ActorsApi::class);
+        $participant = $actors->findOrFail($actors->create()->id);
+
+        $agent = $this->domain(AgentsApi::class)->create($participant, $this->accountId(), CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        $this->app->make(ScratchVolumeResolver::class)->volumeOf($participant->getKey());
+
+        $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.sections.0.title', __('agents.reader.files'))
+            ->where('reader.sections.0.lines.0.action.dialog', 'agents.files')
+            ->where('frame.dialogs.1.name', 'agents.files')
+            ->missing('deletions')
+            ->reloadOnly('deletions', fn (AssertableInertia $reload) => $reload
+                ->where('deletions.deletions.0.sections.0.lines.0.text', 'notes.txt')
+                ->where('deletions.deletions.0.sections.0.lines.0.note', '2 KB')
+                ->where('deletions.deletions.0.line', __('agents.files_dialog.line'))));
     }
 
     public function test_the_agent_shows_the_version_of_its_instructions_and_skills_in_use(): void

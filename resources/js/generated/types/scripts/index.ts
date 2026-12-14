@@ -1,4 +1,4 @@
-import { RecordReaderData, PagePanelData, AccountLoginResource, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, ScriptNode, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, SettingGroupData } from '../core';
+import { RecordReaderData, DeletionsData, PagePanelData, AccountLoginResource, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, ScriptNode, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, SettingGroupData } from '../core';
 import { AddAccountDialogData } from '../agents';
 export type ActorPayload = {
 readonly id: string,
@@ -15,6 +15,7 @@ type: string,
 export type AgentStorePage = {
 store?: ScriptStorePanelData,
 reader?: RecordReaderData,
+deletions?: DeletionsData,
 panel?: PagePanelData,
 accountLogins: AccountLoginResource[],
 addAccount?: AddAccountDialogData,

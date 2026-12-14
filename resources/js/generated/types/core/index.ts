@@ -343,6 +343,19 @@ prev_page_url: string | null,
 },
 };
 export type CursorPaginatorInterface<TKey, TValue> = CursorPaginator<TKey, TValue>;
+export type DeleteScratchVolumeData = {
+readonly agreedDigest: string,
+};
+export type DeletionData = {
+readonly recordId: string,
+readonly title: string,
+readonly line: string,
+readonly sections: ReaderSectionData[],
+readonly deleteAction: PageActionData,
+};
+export type DeletionsData = {
+readonly deletions: DeletionData[],
+};
 export type Diagnostic = {
 readonly position: number,
 readonly reason: string,
@@ -474,6 +487,10 @@ readonly firstName: string,
 readonly lastName: string,
 readonly email: string,
 };
+export type FolderEntry = {
+readonly name: string,
+readonly bytes: number,
+};
 export type FolderListingData = {
 readonly path: string,
 readonly folders: string[],
@@ -487,6 +504,10 @@ readonly noMatchText: string,
 readonly failure: string | null,
 };
 export type FolderMode = 'project-folder' | 'separate-copy';
+export type FolderSnapshot = {
+readonly entries: FolderEntry[],
+readonly digest: string,
+};
 export type GalleryPageLayout<TModel> = {
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -1126,6 +1147,11 @@ layout?: SetupStepLayoutData,
 export type ScheduledJob = {
 readonly job: string,
 readonly minutes: number,
+};
+export type ScratchFolder = {
+readonly volume: VolumeInspectionData,
+readonly snapshot: FolderSnapshot,
+readonly isInUse: boolean,
 };
 export type ScratchVolumeResource = {
 readonly id: string,

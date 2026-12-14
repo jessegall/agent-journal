@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Projects\Models\ScratchVolume;
+use App\Engine\Projects\ScratchVolumeResolver;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Dtos\CreateProjectStorage;
@@ -89,6 +91,21 @@ final class InspectInstallationStorageTest extends EngineTestCase
 
         $this->assertSame(VolumeFault::LeftAfterWork, $faults['journal-restore-test']);
         $this->assertArrayNotHasKey($copy->location, $faults);
+    }
+
+    public function test_the_folder_an_agent_keeps_its_files_in_is_not_unused_while_the_journal_knows_it(): void
+    {
+        $docker = $this->agentsDocker();
+        $name = $this->app->make(ScratchVolumeResolver::class)->volumeOf($this->actor()->getKey());
+
+        $this->inspection();
+        $this->assertDatabaseCount('unused_volumes', 0);
+
+        ScratchVolume::query()->delete();
+
+        $this->inspection();
+        $this->assertDatabaseHas('unused_volumes', ['name' => $name, 'fault' => VolumeFault::NotRecorded->value]);
+        $this->assertCount(1, $docker->volumes);
     }
 
     private function inspection(): void

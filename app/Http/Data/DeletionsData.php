@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Domain\Projects\Data;
+namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What would be lost with a project and with each of its copies that can be deleted.
+ * What would be lost with each record of a page that can be deleted.
  */
 #[TypeScript]
-final class ProjectDeletionsData extends JournalData
+final class DeletionsData extends JournalData
 {
     /**
      * @param  list<DeletionData>  $deletions

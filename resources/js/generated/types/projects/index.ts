@@ -1,4 +1,4 @@
-import { SetupHeaderData, SetupStepLayoutData, FolderMode, VolumeInspectionData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, ReaderSectionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, RecordReaderData } from '../core';
+import { SetupHeaderData, SetupStepLayoutData, FolderMode, VolumeInspectionData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, DeletionsData } from '../core';
 export type ApplyProjectTransferData = {
 readonly machineListDigest: string,
 readonly paths: string[],
@@ -76,13 +76,6 @@ folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
 selectedKey: string | null,
-};
-export type DeletionData = {
-readonly recordId: string,
-readonly title: string,
-readonly line: string,
-readonly sections: ReaderSectionData[],
-readonly deleteAction: PageActionData,
 };
 export type FolderInspection = {
 readonly identity: string,
@@ -206,9 +199,6 @@ readonly folder: string,
 readonly copyState: string,
 readonly page: string,
 };
-export type ProjectDeletionsData = {
-readonly deletions: DeletionData[],
-};
 export type ProjectLeftoverResource = {
 readonly id: string,
 readonly projectId: string,
@@ -257,7 +247,7 @@ readonly name: string,
 export type ProjectShowPage = {
 reader?: RecordReaderData,
 changes?: ProjectChangesData,
-deletions?: ProjectDeletionsData,
+deletions?: DeletionsData,
 transfers?: ProjectTransfersData,
 results?: ListResultsData,
 frame?: ListFrameData,

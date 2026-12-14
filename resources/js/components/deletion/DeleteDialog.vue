@@ -7,27 +7,27 @@ import Dialog from "@components/dialog/Dialog.vue";
 import TitledSection from "@components/display/TitledSection.vue";
 import LoadingText from "@components/feedback/LoadingText.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
-import type { ProjectDeletionsData } from "@generated/types/projects";
+import type { DeletionsData } from "@/generated/types/core";
 import { translate } from "@shared/translate";
 
 /**
- * What would be lost with a project or one of its copies, read when the dialog opens, and the Delete that agrees to lose
- * exactly that.
+ * What would be lost with a record or its files, read when the dialog opens, and the Delete that agrees to lose exactly
+ * that.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     recordId: string;
-    deletions?: ProjectDeletionsData;
+    deletions?: DeletionsData;
 }>();
 
 const emit = defineEmits<{
     close: [];
 }>();
 
-const READING = translate("projects.frontend.deletion.delete_dialog.reading");
-const CANCEL = translate("projects.frontend.deletion.delete_dialog.cancel");
+const READING = translate("core.frontend.deletion.delete_dialog.reading");
+const CANCEL = translate("core.frontend.deletion.delete_dialog.cancel");
 
 // ----------[ Computed ]----------
 
@@ -54,7 +54,9 @@ onMounted(() => router.reload({ only: ["deletions"], preserveErrors: true }));
         </div>
         <template #footer>
             <GhostButton @click="emit('close')">{{ CANCEL }}</GhostButton>
-            <template v-if="deletion"><PageActionButton :action="deletion.deleteAction" is-primary /></template>
+            <template v-if="deletion">
+                <PageActionButton :action="deletion.deleteAction" is-primary @click="emit('close')" />
+            </template>
         </template>
     </Dialog>
 </template>

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http;
 
+use App\Http\Data\DeletionData;
+use App\Http\Data\PageDialogData;
 use Override;
 
 /**
@@ -13,9 +15,14 @@ final readonly class ProjectDeleteDialog extends ProjectPageDialog
 {
     protected const string NAME = 'projects.delete_project.';
 
-    protected const string COMPONENT = 'components/deletion/DeleteDialog';
-
-    protected const string VALUE = 'recordId';
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function of(string $recordId): PageDialogData
+    {
+        return DeletionData::pageDialog(self::NAME.$recordId, $recordId);
+    }
 
     /**
      * {@inheritDoc}

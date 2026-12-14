@@ -161,6 +161,15 @@ final readonly class LoggingDockerService implements Contracts\DockerService
      * {@inheritDoc}
      */
     #[Override]
+    public function isVolumeInUse(string $name): bool
+    {
+        return $this->logged('find containers of volume', $name, fn () => $this->docker->isVolumeInUse($name));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function recentLogsOf(string $containerId, int $lineLimit): string
     {
         return $this->logged('read logs', $containerId, fn () => $this->docker->recentLogsOf($containerId, $lineLimit));

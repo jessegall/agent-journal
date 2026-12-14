@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Data;
 
+use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Publishing\Models\AgentPublication;
+use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
+use Domain\Core\Agents\Http\AgentFilesDialog;
 use Domain\Core\Agents\Models\Agent;
 use PhpOption\Option;
 
@@ -24,13 +27,29 @@ final class AgentReaderData extends RecordReaderData
         $waiting = $publication->flatMap(self::waitingNumberOf(...))->map(self::versionLabelOf(...));
         $failure = $publication->flatMap(self::deliveryFailureOf(...))->map(self::failureLabel(...));
 
-        return self::titled($agent->name)
+        $reader = self::titled($agent->name)
             ->withMeta(__('agents.from_agent.with_meta', ['number' => $agent->number]))
             ->withField(__('agents.reader_model'), $agent->model->key())
             ->withField(__('agents.reader_effort'), $agent->effort->key())
             ->withFieldWhenSet(__('agents.reader.files_in_use'), $inUse)
             ->withFieldWhenSet(__('agents.reader.files_waiting'), $waiting)
             ->withFieldWhenSet(__('agents.reader.delivery'), $failure);
+
+        if (ScratchVolume::query()->ofActorId($agent->actor_id)->exists()) {
+            return $reader->withSection(__('agents.reader.files'), [self::scratchFolderLine()]);
+        }
+
+        return $reader;
+    }
+
+    /**
+     * The agent's own folder, with the Delete that first shows what is in it.
+     */
+    private static function scratchFolderLine(): ReaderLineData
+    {
+        $name = __('agents.reader.own_folder');
+
+        return ReaderLineData::withAction($name, __('agents.reader.own_folder_note'), AgentFilesDialog::openAction());
     }
 
     /**

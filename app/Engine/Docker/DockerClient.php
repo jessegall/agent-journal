@@ -244,6 +244,17 @@ final readonly class DockerClient
     }
 
     /**
+     * Whether any container, running or stopped, has the volume mounted.
+     */
+    public function hasContainerWithVolume(string $name): bool
+    {
+        $filters = json_encode(['volume' => [$name]], JSON_THROW_ON_ERROR);
+        $listed = $this->containers()->get('json', ['all' => 1, 'filters' => $filters])->throw()->json();
+
+        return $listed !== [];
+    }
+
+    /**
      * Deletes the volume of that name; one Docker no longer holds counts as deleted.
      */
     public function deleteVolume(string $name): void

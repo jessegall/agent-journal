@@ -73,6 +73,13 @@ final class SeenDocker implements DockerService
     public array $removedVolumes = [];
 
     /**
+     * The names of the volumes a container has mounted.
+     *
+     * @var list<string>
+     */
+    public array $volumesInUse = [];
+
+    /**
      * The folders this Docker does not reach, which it refuses to mount.
      *
      * @var list<string>
@@ -239,6 +246,15 @@ final class SeenDocker implements DockerService
         $found = array_find($this->volumes, static fn (VolumeInspection $volume): bool => $volume->name === $name);
 
         return Option::fromValue($found);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isVolumeInUse(string $name): bool
+    {
+        return in_array($name, $this->volumesInUse, true);
     }
 
     /**

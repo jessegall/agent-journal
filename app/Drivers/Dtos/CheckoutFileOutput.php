@@ -6,6 +6,7 @@ namespace App\Drivers\Dtos;
 
 use App\Drivers\Enums\CheckoutFileStatus;
 use App\Engine\Data\JournalDto;
+use App\Engine\Projects\Dtos\FolderSnapshot;
 use App\Engine\Projects\Exceptions\CheckoutFileRefused;
 use PhpOption\None;
 use PhpOption\Option;
@@ -61,6 +62,17 @@ final class CheckoutFileOutput extends JournalDto
             CheckoutFileStatus::Outside => throw CheckoutFileRefused::outside($path),
             default => null,
         };
+    }
+
+    /**
+     * What the folder holds: the digest on the first line, then one entry per line.
+     */
+    public function folderSnapshot(): FolderSnapshot
+    {
+        $text = trim($this->body);
+        $lines = explode("\n", $text);
+
+        return FolderSnapshot::from(['digest' => $lines[0], 'entries' => array_slice($lines, 1)]);
     }
 
     /**
