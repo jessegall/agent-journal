@@ -482,4 +482,22 @@ return [
     // ----------[ Http ]----------
 
     'http.menus.code_block_menu.copy' => 'Copy code',
+
+    // ----------[ Terminal Menus ]----------
+
+    'terminal_menus.offline.install_location_menu.address' => 'Web address',
+    'terminal_menus.offline.install_location_menu.back' => 'back',
+    'terminal_menus.offline.install_location_menu.continue' => 'Continue',
+    'terminal_menus.offline.install_location_menu.continue_key' => 'continue',
+    'terminal_menus.offline.install_location_menu.enter' => 'Enter',
+    'terminal_menus.offline.install_location_menu.escape' => 'Esc',
+    'terminal_menus.offline.install_location_menu.folder' => 'Folder',
+    'terminal_menus.offline.install_location_menu.line' => 'Installing Agent Journal',
+    'terminal_menus.offline.install_location_menu.next' => 'next',
+    'terminal_menus.offline.install_location_menu.tab' => 'Tab',
+    'terminal_menus.offline.install_location_menu.title' => 'Where should it go?',
+    'terminal_menus.console.terminal_menu_writer.check' => 'List the files that differ, and write nothing',
+    'terminal_menus.console.terminal_menu_writer.description' => 'Write the terminal screens used before a journal exists',
+    'terminal_menus.console.terminal_menu_writer.differs' => ':path differs from its screen: run php artisan terminal:menus',
+    'terminal_menus.console.terminal_menu_writer.paths' => 'Print the path of every file, and write nothing',
 ];

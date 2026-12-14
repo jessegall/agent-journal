@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Http\Controllers\RenderPageController;
 use App\Http\Live\RecordChangeBroadcaster;
@@ -13,6 +12,7 @@ use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\RecordCards\RecordCardRegistry;
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\Contracts\ChildScreenProvider;
+use App\Http\TerminalMenus\Console\TerminalMenuWriter;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Routing\Route;
@@ -35,6 +35,8 @@ final class HttpServiceProvider extends ServiceProvider
     {
         $this->app->singleton(ChildScreenRegistry::class);
         $this->app->singleton(RecordCardRegistry::class);
+
+        $this->registerConsoleCommands();
     }
 
     /**
@@ -65,6 +67,16 @@ final class HttpServiceProvider extends ServiceProvider
         });
 
         $this->app->booted(fn () => $router->setRoutes($this->loadedRoutesOf($router, $domains)));
+    }
+
+    /**
+     * Registers the artisan commands of the app's own pages and screens.
+     */
+    private function registerConsoleCommands(): void
+    {
+        if ($this->app->runningInConsole()) {
+            $this->commands([TerminalMenuWriter::class]);
+        }
     }
 
     /**

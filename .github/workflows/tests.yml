@@ -62,5 +62,8 @@ jobs:
                   git status --porcelain -- resources/js/actions resources/js/routes resources/js/wayfinder resources/js/types/generated resources/js/generated resources/css/generated vite.domains.ts tsconfig.domains.json
                   test -z "$(git status --porcelain -- resources/js/actions resources/js/routes resources/js/wayfinder resources/js/types/generated resources/js/generated resources/css/generated vite.domains.ts tsconfig.domains.json)"
 
+            - name: Check the terminal screens made ahead of time
+              run: php artisan terminal:menus --check
+
             - name: Run CI Checks
               run: composer ci:check

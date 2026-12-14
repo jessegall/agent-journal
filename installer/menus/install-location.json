@@ -1,0 +1,71 @@
+{
+    "key": "install-location",
+    "title": "Where should it go?",
+    "sections": [
+        {
+            "type": "header",
+            "title": "Where should it go?",
+            "line": "Installing Agent Journal"
+        },
+        {
+            "type": "field",
+            "field": {
+                "name": "folder",
+                "label": "Folder",
+                "type": "text",
+                "placeholder": null,
+                "value": "{state.folder}",
+                "options": [],
+                "chosen": [],
+                "hint": "",
+                "columns": [],
+                "entries": [],
+                "addLabel": "",
+                "parentName": null
+            },
+            "error": null
+        },
+        {
+            "type": "field",
+            "field": {
+                "name": "address",
+                "label": "Web address",
+                "type": "text",
+                "placeholder": null,
+                "value": "{state.address}",
+                "options": [],
+                "chosen": [],
+                "hint": "",
+                "columns": [],
+                "entries": [],
+                "addLabel": "",
+                "parentName": null
+            },
+            "error": null
+        },
+        {
+            "type": "button",
+            "key": "continue",
+            "label": "Continue",
+            "confirm": null
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "Tab",
+                    "label": "next"
+                },
+                {
+                    "key": "Enter",
+                    "label": "continue"
+                },
+                {
+                    "key": "Esc",
+                    "label": "back"
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null
+}
