@@ -95,9 +95,11 @@ services:
         ports:
             - "127.0.0.1:${APP_PORT:-54700}:54700"
         # The agent daemon's network, at the fixed address agents' containers reach the journal at: the front door holds
-        # it, since one-off and rolled app containers would ask for the same address while the app holds it.
+        # it, since one-off and rolled app containers would ask for the same address while the app holds it. The default
+        # network carries the gateway, so the published port reaches the web server on every Docker.
         networks:
             default:
+                gw_priority: 1
             agent-egress:
                 ipv4_address: ${JOURNAL_DOCKER_JOURNAL_ADDRESS:-172.30.209.10}
         depends_on:
