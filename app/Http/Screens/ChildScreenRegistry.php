@@ -22,7 +22,7 @@ final class ChildScreenRegistry
     private array $children = [];
 
     /**
-     * Adds a child page to the children of the page it extends.
+     * Adds a child screen to the children of the page it extends; refused when the page has a child of its key already.
      *
      * @param  class-string  $page
      * @return void
@@ -39,11 +39,13 @@ final class ChildScreenRegistry
 
         $parent = $reflector->parent()->getOrThrow(ChildScreenRefused::withoutParent($page));
 
+        $this->assertKeyFree($parent->name(), $page);
+
         $this->children[$parent->name()][] = $reflector->name();
     }
 
     /**
-     * The child pages registered for a parent page, by their position.
+     * The child screens registered for a parent page, by their position and then their key.
      *
      * @template TParent of object
      *
@@ -63,7 +65,7 @@ final class ChildScreenRegistry
     }
 
     /**
-     * The child pages of a parent page as its tabs, each at its address for the parent's route values.
+     * The child screens of a parent page as its tabs, each at its address for the parent's route values.
      *
      * @param  class-string  $parent
      * @param  array<string, string>  $parameters
@@ -81,7 +83,25 @@ final class ChildScreenRegistry
     }
 
     /**
-     * Orders two child pages by their position.
+     * Refuses a child whose key a child of the same page has already.
+     *
+     * @param  class-string  $parent
+     * @param  class-string<ChildScreen>  $page
+     * @return void
+     */
+    private function assertKeyFree(string $parent, string $page): void
+    {
+        foreach ($this->childrenOf($parent) as $sibling) {
+            $isSameKey = $sibling::key() === $page::key();
+
+            if ($isSameKey) {
+                throw ChildScreenRefused::sameKey($sibling, $page);
+            }
+        }
+    }
+
+    /**
+     * Orders two child screens by their position, and two of one position by their key.
      *
      * @param  class-string<ChildScreen>  $first
      * @param  class-string<ChildScreen>  $second
@@ -89,6 +109,12 @@ final class ChildScreenRegistry
      */
     private static function byPosition(string $first, string $second): int
     {
-        return $first::position() <=> $second::position();
+        return [
+            $first::position(),
+            $first::key(),
+        ] <=> [
+            $second::position(),
+            $second::key(),
+        ];
     }
 }
