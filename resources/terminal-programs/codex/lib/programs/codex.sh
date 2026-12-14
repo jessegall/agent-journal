@@ -31,5 +31,5 @@ launch_program() {
         --model "$model" --config "model_reasoning_effort=\"$effort\"" "$@"
     # The waiter beside the program queues a line for its conversation when work waits; it ends with the program.
     sh "$JOURNAL_BUNDLE/wait-for-work.sh" codex "$config" > /dev/null 2>&1 &
-    exec env PATH="$JOURNAL_BUNDLE/bin:$PATH" CODEX_HOME="$config" JOURNAL_SESSION_FILE="$config/session" "$@"
+    env PATH="$JOURNAL_BUNDLE/bin:$PATH" CODEX_HOME="$config" JOURNAL_SESSION_FILE="$config/session" "$@"
 }

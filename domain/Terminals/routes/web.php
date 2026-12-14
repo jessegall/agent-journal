@@ -3,9 +3,11 @@
 declare(strict_types=1);
 
 use App\Http\Middleware\ActAsDriverRun;
+use Domain\Terminals\Http\Controllers\EndTerminalChatController;
 use Domain\Terminals\Http\Controllers\ShowStartMenuController;
 use Domain\Terminals\Http\Controllers\ShowTerminalBundleController;
 use Domain\Terminals\Http\Controllers\ShowTerminalBundleDigestController;
+use Domain\Terminals\Http\Controllers\SignTerminalChatController;
 use Domain\Terminals\Http\Controllers\StartTerminalSessionController;
 use Domain\Terminals\Http\Controllers\WakeTerminalProgramController;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -27,4 +29,10 @@ Route::withoutMiddleware(['auth', PreventRequestForgery::class])->middleware('th
 // The waiter beside a program in a terminal asks, with the run's token, whether work waits for the program's agent.
 Route::withoutMiddleware(['auth', PreventRequestForgery::class])->middleware(ActAsDriverRun::class)->group(function (): void {
     Route::post('/hooks/journal/terminal-wake', WakeTerminalProgramController::class)->name('terminals.wake');
+    Route::post('/terminal/sessions/sign', SignTerminalChatController::class)->name('terminals.sign');
+});
+
+// The launcher ends its own run when the program closes, also a run that already ended, so closing twice succeeds.
+Route::withoutMiddleware(['auth', PreventRequestForgery::class])->group(function (): void {
+    Route::post('/terminal/sessions/end', EndTerminalChatController::class)->name('terminals.end');
 });

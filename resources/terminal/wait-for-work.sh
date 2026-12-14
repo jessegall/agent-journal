@@ -5,7 +5,7 @@
 set -u
 
 main() {
-    local program folder program_pid origin answer status delay
+    local program folder program_pid origin answer status delay asked
     program=$1
     folder=$2
     program_pid=$PPID
@@ -14,7 +14,9 @@ main() {
     trap 'release_lock "$folder"' EXIT
     answer="$folder/wake.answer"
     delay=2
+    asked=0
     while program_lives "$program_pid"; do
+        asked=$(sign_now_and_then "$origin" "$asked")
         status=$(ask_wake "$origin" "$answer")
         case "$status" in
             200) wake_program "$program" "$folder" "$answer"; delay=2 ;;
@@ -56,11 +58,21 @@ program_lives() {
     kill -0 "$1" 2> /dev/null
 }
 
-# The bearer reaches curl on its standard input, so no process listing shows it; -q skips every .curlrc.
 ask_wake() {
+    post_with_token "$1/hooks/journal/terminal-wake" "$2" || printf '000'
+}
+
+# The bearer reaches curl on its standard input, so no process listing shows it; -q skips every .curlrc.
+post_with_token() {
     printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent \
         --max-time 30 --connect-timeout 10 --max-redirs 0 --request POST \
-        --output "$2" --write-out '%{http_code}' "$1/hooks/journal/terminal-wake" || printf '000'
+        --output "$2" --write-out '%{http_code}' "$1"
+}
+
+# Every fifteenth question the waiter also signs, so the chat stays connected while its program runs.
+sign_now_and_then() {
+    [ $(( $2 % 15 )) -eq 0 ] && post_with_token "$1/terminal/sessions/sign" /dev/null > /dev/null
+    printf '%s\n' $(( $2 + 1 ))
 }
 
 wake_program() {

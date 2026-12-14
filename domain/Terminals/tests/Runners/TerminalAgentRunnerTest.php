@@ -12,7 +12,6 @@ use App\Engine\Instructions\InstructionComposer;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use App\Engine\Publishing\Jobs\InstallAgentPublication;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -29,12 +28,15 @@ use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\TerminalAgentRunner;
+use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Bus;
 use PhpOption\None;
 
 #[Tests(TerminalAgentRunner::class)]
 final class TerminalAgentRunnerTest extends EngineTestCase
 {
+    use StartsTerminalChats;
+
     public function test_a_message_to_a_terminal_agent_starts_no_turn_and_stays_one_waiting_message(): void
     {
         $this->actor();
@@ -120,38 +122,5 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $this->assertStringNotContainsString($newerText, $unchanged);
         $this->assertStringContainsString($newerText, $published);
         $this->assertStringNotContainsString($newerText, $again);
-    }
-
-    /**
-     * The run of a new terminal chat with the agent Grace in a project.
-     */
-    private function startedChat(): DriverRunResource
-    {
-        $this->actor();
-
-        $project = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
-            'name' => 'Journal',
-            'folder' => '/projects/journal',
-        ]));
-
-        $data = CreateAgentData::from([
-            'name' => 'Grace',
-            'driver' => TerminalDriver::class,
-            'model' => 'gpt-6-luna',
-            'effort' => 'low',
-        ]);
-
-        $chatData = CreateTerminalChatData::from(['startCode' => 'a1b2c3']);
-        $tokenHash = DriverRun::hashOf('a-terminal-token');
-        $localAccountId = '01JAAAAAAAAAAAAAAAAAAAAAAA';
-
-        return $this->dispatch(new StartTerminalSessionCommand(
-            $project->id,
-            $data,
-            $tokenHash,
-            new CodexAccountProvider(),
-            $localAccountId,
-            $chatData,
-        ));
     }
 }

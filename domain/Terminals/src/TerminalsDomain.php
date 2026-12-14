@@ -5,16 +5,23 @@ declare(strict_types=1);
 namespace Domain\Terminals;
 
 use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\ScheduledJobProvider;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
+use App\Engine\Domains\ScheduledJob;
 use App\Engine\Drivers\Contracts\AgentRunnerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
+use App\Engine\Sessions\Events\DriverRunEnded;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Projects\ProjectsDomain;
+use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
+use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
+use Domain\Terminals\Jobs\EndQuietTerminalRun;
+use Domain\Terminals\Listeners\DisconnectChatOfEndedRun;
 use Domain\Terminals\Runners\TerminalAgentRunner;
 use Override;
 
@@ -22,7 +29,7 @@ use Override;
  * The Terminals domain: Claude or Codex started on the user's own machine, in a linked folder, as an agent of the
  * journal.
  */
-final readonly class TerminalsDomain implements AgentRunnerProvider, Domain
+final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, ScheduledJobProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -48,6 +55,8 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, Domain
     {
         return [
             StartTerminalSessionCommand::class,
+            RenewTerminalChatConnectionCommand::class,
+            DisconnectTerminalChatCommand::class,
         ];
     }
 
@@ -60,7 +69,11 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, Domain
     #[Override]
     public function listeners(): array
     {
-        return [];
+        return [
+            DriverRunEnded::class => [
+                DisconnectChatOfEndedRun::class,
+            ],
+        ];
     }
 
     #[Override]
@@ -112,6 +125,14 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, Domain
     {
         return [
             TerminalAgentRunner::class,
+        ];
+    }
+
+    #[Override]
+    public function scheduledJobs(): array
+    {
+        return [
+            ScheduledJob::from(['job' => EndQuietTerminalRun::class, 'minutes' => 1]),
         ];
     }
 }

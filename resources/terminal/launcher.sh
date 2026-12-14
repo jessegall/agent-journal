@@ -178,7 +178,7 @@ stop_unconfigured() {
 }
 
 run_program() {
-    local program=$1 config=$2 model=$4 effort=$5 remaining argument
+    local program=$1 config=$2 model=$4 effort=$5 remaining argument status
     local JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER
     JOURNAL_TOKEN=$3
     JOURNAL_ORIGIN_FILE="$JOURNAL_SERVER_FOLDER/origin"
@@ -212,7 +212,21 @@ run_program() {
     done
 
     cd "$JOURNAL_PROJECT_ROOT" || stop_unconfigured
+    # Ctrl-C belongs to the program; a closed terminal or a stop still ends the chat's run.
+    trap ':' INT
+    trap 'end_chat_run; exit 129' HUP TERM
     launch_program "$config" "$model" "$effort" "$@"
+    status=$?
+    end_chat_run
+    exit "$status"
+}
+
+# The run the token was made for ends, so the chat shows offline at once; closing twice does no harm.
+end_chat_run() {
+    local origin
+    origin=$(head -n 1 "$JOURNAL_ORIGIN_FILE") || return 0
+    printf 'header = "Authorization: Bearer %s"\n' "$JOURNAL_TOKEN" | curl -q --config - --silent --max-time 10 \
+        --request POST --output /dev/null "$origin/terminal/sessions/end" || return 0
 }
 
 main "$@"
