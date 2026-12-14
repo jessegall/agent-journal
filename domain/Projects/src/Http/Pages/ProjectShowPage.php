@@ -23,11 +23,11 @@ use Domain\Projects\Http\Resolvers\ProjectDeletionsResolver;
 use Domain\Projects\Http\Resolvers\ProjectTransfersResolver;
 use Domain\Projects\Http\SendFilesDialog;
 use Domain\Projects\Http\StorageDeleteDialog;
+use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -43,7 +43,7 @@ final class ProjectShowPage extends ProjectsPageLayout
     public ProjectRequest $request;
 
     #[RecordReader(ProjectRequest::class)]
-    public ClosureLazy|RecordReaderData $reader;
+    public LiveProp|RecordReaderData $reader;
 
     /**
      * The changed files of each agent that works in the project, read only when Review opens.

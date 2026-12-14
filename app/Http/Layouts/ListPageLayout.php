@@ -97,11 +97,11 @@ abstract class ListPageLayout extends PageObject
     public CurrentActor $menuViewer;
 
     /**
-     * One page of the list's items, with its pager.
+     * One page of the list's items, with its pager, read again after each event that changes the records.
      */
     #[Computed]
-    public ClosureLazy|ListResultsData $results {
-        get => Lazy::closure($this->readResults(...));
+    public LiveProp|ClosureLazy|ListResultsData $results {
+        get => $this->currentResults();
     }
 
     /**
@@ -180,6 +180,16 @@ abstract class ListPageLayout extends PageObject
      * @return ListQuery<TModel>
      */
     abstract protected function query(): ListQuery;
+
+    /**
+     * The event groups that change the list's items: those its records name, unless the page lists them its own way.
+     *
+     * @return list<class-string>
+     */
+    protected function resultEvents(): array
+    {
+        return $this->query()->invalidatedBy();
+    }
 
     /**
      * How one record shows as an item of the list: as the record shows itself, unless the page lists it its own way.
@@ -665,6 +675,20 @@ abstract class ListPageLayout extends PageObject
     private function lowerTitle(): string
     {
         return mb_strtolower($this->title());
+    }
+
+    /**
+     * The list's items, read again after each of their events; read with the page alone when they have none.
+     */
+    private function currentResults(): LiveProp|ClosureLazy
+    {
+        $events = $this->resultEvents();
+
+        if ($events === []) {
+            return Lazy::closure($this->readResults(...));
+        }
+
+        return DataResolver::liveReadOf($this->readResults(...), $events);
     }
 
     /**

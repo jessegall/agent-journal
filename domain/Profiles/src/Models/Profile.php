@@ -31,6 +31,7 @@ use Domain\Profiles\Dtos\CreateHiddenProfile;
 use Domain\Profiles\Events\ProfileAgentAdded;
 use Domain\Profiles\Events\ProfileCreated;
 use Domain\Profiles\Events\ProfileDeleted;
+use Domain\Profiles\Events\ProfileEvent;
 use Domain\Profiles\Events\ProfileUpdated;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\Concerns\Api\ProfileRelationApi;
@@ -327,6 +328,19 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         if (! $this->hasAttribute('effort')) {
             $this->effort = $this->program->effortKeys()[0];
         }
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function invalidatedBy(): array
+    {
+        return [
+            ProfileEvent::class,
+        ];
     }
 
     // ----------[ Scopes ]----------

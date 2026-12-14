@@ -10,9 +10,9 @@ use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Screens\Attributes\Route;
 use Domain\Tasks\Http\Layouts\TasksPageLayout;
 use Domain\Tasks\Http\Requests\TaskRequest;
+use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -28,5 +28,5 @@ final class TaskShowPage extends TasksPageLayout
     public TaskRequest $request;
 
     #[RecordReader(TaskRequest::class)]
-    public ClosureLazy|RecordReaderData $reader;
+    public LiveProp|RecordReaderData $reader;
 }

@@ -7,10 +7,12 @@ namespace Domain\Tasks\Tests\Pages;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Live\LiveGroup;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
@@ -38,6 +40,21 @@ final class TaskShowPageTest extends EngineTestCase
             ->where('reader.menu.groups.0.items.0.action.page.href', ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Started]))
             ->where('reader.body', 'It drops.')
             ->where('reader.sections.0.lines.0.text', 'Started.'));
+    }
+
+    public function test_the_task_and_its_list_are_read_again_after_each_event_of_a_task(): void
+    {
+        $task = $this->task();
+
+        $this->actor();
+
+        $page = $this->get("/tasks/{$task->id}")->viewData('page');
+
+        foreach (['reader', 'results'] as $value) {
+            $listeners = json_encode($page['liveProps'][$value], JSON_THROW_ON_ERROR);
+
+            $this->assertStringContainsString(LiveGroup::nameOf(TaskEvent::class), $listeners);
+        }
     }
 
     public function test_an_unknown_task_is_not_found(): void

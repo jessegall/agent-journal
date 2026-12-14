@@ -20,6 +20,7 @@ use App\Engine\Drivers\Casts\DriverModelCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Publishing\Events\PublicationEvent;
 use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Sessions\SessionSettings;
 use App\Http\Data\ListPageItemData;
@@ -36,6 +37,7 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Events\AgentDeleted;
+use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentUpdated;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\InboxSubject;
@@ -306,6 +308,20 @@ final class Agent extends RootModel implements ActionableRecord, ListedRecord, N
         $provider = $this->driver::provider();
 
         return new $provider();
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function invalidatedBy(): array
+    {
+        return [
+            AgentEvent::class,
+            PublicationEvent::class,
+        ];
     }
 
     // ----------[ Scopes ]----------

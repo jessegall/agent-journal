@@ -10,9 +10,9 @@ use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Screens\Attributes\Route;
 use Domain\Documents\Http\Layouts\DocumentsPageLayout;
 use Domain\Documents\Http\Requests\DocumentRequest;
+use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -28,5 +28,5 @@ final class DocumentShowPage extends DocumentsPageLayout
     public DocumentRequest $request;
 
     #[RecordReader(DocumentRequest::class)]
-    public ClosureLazy|RecordReaderData $reader;
+    public LiveProp|RecordReaderData $reader;
 }

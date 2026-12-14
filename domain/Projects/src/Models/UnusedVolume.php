@@ -13,6 +13,7 @@ use Carbon\CarbonInterface;
 use Domain\Projects\Data\UnusedVolumeData;
 use Domain\Projects\Data\UnusedVolumeListItemData;
 use Domain\Projects\Enums\VolumeFault;
+use Domain\Projects\Events\VolumeEvent;
 use Domain\Projects\Resources\UnusedVolumeResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -99,6 +100,17 @@ final class UnusedVolume extends RootModel implements ListedRecord
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function invalidatedBy(): array
+    {
+        return [
+            VolumeEvent::class,
+        ];
+    }
 
     /**
      * Forgets every volume but the named ones, as they need no look any more. No volume itself is touched.

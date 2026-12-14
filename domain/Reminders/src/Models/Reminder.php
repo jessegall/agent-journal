@@ -25,6 +25,7 @@ use Domain\Reminders\Data\UpdateReminderData;
 use Domain\Reminders\Enums\ReminderStatus;
 use Domain\Reminders\Events\ReminderCreated;
 use Domain\Reminders\Events\ReminderDeleted;
+use Domain\Reminders\Events\ReminderEvent;
 use Domain\Reminders\Events\ReminderUpdated;
 use Domain\Reminders\Exceptions\ReminderRefused;
 use Domain\Reminders\Resources\ReminderResource;
@@ -186,5 +187,18 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
     public function recordActions(): RecordActionsData
     {
         return ReminderActionsData::from($this);
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function invalidatedBy(): array
+    {
+        return [
+            ReminderEvent::class,
+        ];
     }
 }

@@ -25,6 +25,7 @@ use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskCreated;
 use Domain\Tasks\Events\TaskDeleted;
+use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Concerns\Api\TaskRelationApi;
@@ -221,6 +222,19 @@ final class Task extends RootModel implements ActionableRecord, ListedRecord, Nu
         }
 
         return $value;
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function invalidatedBy(): array
+    {
+        return [
+            TaskEvent::class,
+        ];
     }
 
     // ----------[ Scopes ]----------

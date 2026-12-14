@@ -25,6 +25,7 @@ use Domain\Rules\Data\UpdateRuleData;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Events\RuleCreated;
 use Domain\Rules\Events\RuleDeleted;
+use Domain\Rules\Events\RuleEvent;
 use Domain\Rules\Events\RuleUpdated;
 use Domain\Rules\Exceptions\RuleRefused;
 use Domain\Rules\Resources\RuleResource;
@@ -197,6 +198,19 @@ final class Rule extends RootModel implements ActionableRecord, ListedRecord, Nu
     protected function activeOldestFirst(Builder $query): void
     {
         $query->where('status', RuleStatus::Active)->orderBy('number');
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function invalidatedBy(): array
+    {
+        return [
+            RuleEvent::class,
+        ];
     }
 
     // ----------[ Scopes ]----------

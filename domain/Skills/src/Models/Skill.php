@@ -25,6 +25,7 @@ use Domain\Skills\Data\SkillReaderData;
 use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Events\SkillCreated;
 use Domain\Skills\Events\SkillDeleted;
+use Domain\Skills\Events\SkillEvent;
 use Domain\Skills\Events\SkillRead;
 use Domain\Skills\Events\SkillUpdated;
 use Domain\Skills\Exceptions\SkillRefused;
@@ -265,6 +266,19 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, N
     public function readingsBy(Actor $actor): HasMany
     {
         return $this->readers()->ofActor($actor);
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function invalidatedBy(): array
+    {
+        return [
+            SkillEvent::class,
+        ];
     }
 
     // ----------[ Scopes ]----------

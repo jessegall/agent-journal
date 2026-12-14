@@ -31,4 +31,12 @@ final class Shelf implements ListedRecord, ReadableRecord
     {
         return ShelfListItemData::from($this);
     }
+
+    /**
+     * A shelf never changes.
+     */
+    public static function invalidatedBy(): array
+    {
+        return [];
+    }
 }

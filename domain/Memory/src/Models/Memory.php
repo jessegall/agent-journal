@@ -27,6 +27,7 @@ use Domain\Memory\Events\MemoriesFaded;
 use Domain\Memory\Events\MemoriesWeighed;
 use Domain\Memory\Events\MemoryCreated;
 use Domain\Memory\Events\MemoryDeleted;
+use Domain\Memory\Events\MemoryEvent;
 use Domain\Memory\Events\MemoryUpdated;
 use Domain\Memory\Exceptions\MemoryRefused;
 use Domain\Memory\Resources\MemoryResource;
@@ -287,6 +288,19 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     private static function announceFaded(string $actorId, array $memoryIds, array $fadedIds): void
     {
         new self()->raise(new MemoriesFaded($actorId, $memoryIds, $fadedIds));
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function invalidatedBy(): array
+    {
+        return [
+            MemoryEvent::class,
+        ];
     }
 
     // ----------[ Scopes ]----------

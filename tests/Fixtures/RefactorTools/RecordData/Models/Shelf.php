@@ -32,6 +32,14 @@ final class Shelf implements ListedRecord, ReadableRecord
     public array $actions = ['Dust', 'Sort'];
 
     /**
+     * A shelf never changes.
+     */
+    public static function invalidatedBy(): array
+    {
+        return [];
+    }
+
+    /**
      * The shelf with its books and its actions.
      */
     public function toRecordReader(): RecordReaderData

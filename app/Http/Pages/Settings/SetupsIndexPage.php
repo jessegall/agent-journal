@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ListQuery;
 use App\Engine\Setups\Dtos\Setup;
 use App\Engine\Setups\Enums\SetupRunStatus;
+use App\Engine\Setups\Events\SetupRunEvent;
 use App\Engine\Setups\Models\SetupRun;
 use App\Engine\Setups\SetupRegistry;
 use App\Enums\Icon;
@@ -62,6 +63,17 @@ final class SetupsIndexPage extends ListPageLayout
         $records = new LengthAwarePaginator($runs, $count, max($count, 1));
 
         return new ListQuery($records);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function resultEvents(): array
+    {
+        return [
+            SetupRunEvent::class,
+        ];
     }
 
     /**

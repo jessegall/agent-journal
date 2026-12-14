@@ -24,6 +24,7 @@ use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\Enums\DocumentStatus;
 use Domain\Documents\Events\DocumentCreated;
 use Domain\Documents\Events\DocumentDeleted;
+use Domain\Documents\Events\DocumentEvent;
 use Domain\Documents\Events\DocumentUpdated;
 use Domain\Documents\Exceptions\DocumentRefused;
 use Domain\Documents\Models\Concerns\Api\DocumentRelationApi;
@@ -233,6 +234,19 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
     public function recordActions(): RecordActionsData
     {
         return DocumentActionsData::from($this);
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function invalidatedBy(): array
+    {
+        return [
+            DocumentEvent::class,
+        ];
     }
 
     // ----------[ Scopes ]----------

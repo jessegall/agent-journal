@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Attributes;
 
 use App\Engine\Domains\RootModel;
+use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReadableRecord;
 use App\Http\Requests\RecordRequest;
 use App\Http\Support\ReaderDecorator;
@@ -16,7 +17,8 @@ use Spatie\LaravelData\Support\Creation\CreationContext;
 use Spatie\LaravelData\Support\DataProperty;
 
 /**
- * Fills a page's reader with the record its request names, as the record shows itself in the record reader.
+ * Fills a page's reader with the record its request names, as the record shows itself in the record reader, read again after
+ * each event that changes the record.
  */
 #[Attribute(Attribute::TARGET_PROPERTY)]
 final readonly class RecordReader implements InjectsPropertyValue
@@ -48,9 +50,16 @@ final readonly class RecordReader implements InjectsPropertyValue
          * @var ReadableRecord&RootModel $record
          */
         $record = $request->record();
-        $reader = $record->toRecordReader();
 
-        return Container::getInstance()->make(ReaderDecorator::class)->applyTo($reader, $record);
+        return DataResolver::liveReadOf(fn (): RecordReaderData => $this->readerOf($record), $record::invalidatedBy());
+    }
+
+    /**
+     * The record's reader with what the domains add to it.
+     */
+    private function readerOf(ReadableRecord&RootModel $record): RecordReaderData
+    {
+        return Container::getInstance()->make(ReaderDecorator::class)->applyTo($record->toRecordReader(), $record);
     }
 
     /**

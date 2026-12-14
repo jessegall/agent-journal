@@ -16,6 +16,7 @@ use App\Http\Screens\Data\PagePanelData;
 use Domain\Core\Agents\Http\AgentFilesDialog;
 use Domain\Core\Agents\Http\Requests\AgentRequest;
 use Domain\Core\Agents\Http\Resolvers\AgentFilesDeletionResolver;
+use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Override;
 use PhpOption\None;
@@ -42,7 +43,7 @@ abstract class AgentShowPageLayout extends AgentsPageLayout
     public ChildScreenRegistry $childScreens;
 
     #[RecordReader(AgentRequest::class)]
-    public ClosureLazy|RecordReaderData $reader;
+    public LiveProp|RecordReaderData $reader;
 
     /**
      * What would be lost with the agent's own files, read only when their Delete opens.

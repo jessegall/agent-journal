@@ -24,6 +24,7 @@ use Domain\Core\Inboxes\Data\UpdateInboxData;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Core\Inboxes\Events\InboxCreated;
 use Domain\Core\Inboxes\Events\InboxDeleted;
+use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\InboxMemberAdded;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\Events\InboxUpdated;
@@ -420,6 +421,17 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     // ----------[ Queries ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function invalidatedBy(): array
+    {
+        return [
+            InboxEvent::class,
+        ];
+    }
 
     /**
      * The inboxes the actor is a member of, also those the member hid.

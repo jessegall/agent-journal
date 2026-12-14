@@ -13,6 +13,7 @@ use App\Http\Data\GalleryTileData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\GalleryPageLayout;
 use Domain\Chat\Http\Menus\FileMenu;
+use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\Http\Filters\FileFilter;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Upload;
@@ -62,6 +63,17 @@ abstract class FilesPageLayout extends GalleryPageLayout
         $records = $this->inboxes->uploadPaginator($member, self::PAGE_SIZE, $words, $filter);
 
         return new ListQuery($records);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function resultEvents(): array
+    {
+        return [
+            MessageEvent::class,
+        ];
     }
 
     /**

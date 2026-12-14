@@ -14,12 +14,13 @@ use Domain\Chat\Http\Layouts\FilesPageLayout;
 use Domain\Chat\Http\Requests\UploadRequest;
 use Domain\Chat\Http\Resolvers\FilePreviewDataResolver;
 use Domain\Chat\Http\Resolvers\FileReaderDataResolver;
+use Domain\Core\Inboxes\Events\MessageEvent;
 use Inertia\DeferProp;
+use Inertia\LiveProp;
 use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -35,8 +36,8 @@ final class FileShowPage extends FilesPageLayout
     #[Hidden, FromContainer(UploadRequest::class)]
     public UploadRequest $request;
 
-    #[DataResolver(FileReaderDataResolver::class)]
-    public ClosureLazy|RecordReaderData $reader;
+    #[DataResolver(FileReaderDataResolver::class, invalidatedBy: [MessageEvent::class])]
+    public LiveProp|RecordReaderData $reader;
 
     #[DataResolver(FilePreviewDataResolver::class)]
     public DeferProp|FilePreviewData $preview;

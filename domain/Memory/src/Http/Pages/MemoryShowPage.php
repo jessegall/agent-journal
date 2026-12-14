@@ -10,9 +10,9 @@ use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Screens\Attributes\Route;
 use Domain\Memory\Http\Layouts\MemoryPageLayout;
 use Domain\Memory\Http\Requests\MemoryRequest;
+use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -28,5 +28,5 @@ final class MemoryShowPage extends MemoryPageLayout
     public MemoryRequest $request;
 
     #[RecordReader(MemoryRequest::class)]
-    public ClosureLazy|RecordReaderData $reader;
+    public LiveProp|RecordReaderData $reader;
 }

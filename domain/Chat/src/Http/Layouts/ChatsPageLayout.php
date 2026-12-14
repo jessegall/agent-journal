@@ -14,6 +14,8 @@ use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Chat\Data\ChatListItemData;
+use Domain\Core\Inboxes\Events\InboxEvent;
+use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Model;
@@ -53,6 +55,18 @@ abstract class ChatsPageLayout extends ListPageLayout
         $records = $this->inboxes->paginator($this->current->actor(), self::PAGE_SIZE, $this->searchWords());
 
         return new ListQuery($records);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function resultEvents(): array
+    {
+        return [
+            InboxEvent::class,
+            MessageEvent::class,
+        ];
     }
 
     /**

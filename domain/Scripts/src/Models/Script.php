@@ -25,6 +25,7 @@ use Domain\Scripts\Dtos\ScriptVocabulary;
 use Domain\Scripts\Events\ScriptCompiled;
 use Domain\Scripts\Events\ScriptCreated;
 use Domain\Scripts\Events\ScriptDeleted;
+use Domain\Scripts\Events\ScriptEvent;
 use Domain\Scripts\Events\ScriptUpdated;
 use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Language\ScriptFormatter;
@@ -388,6 +389,19 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         if ($access->isOlderThan($this->source)) {
             throw ScriptRefused::changedSince();
         }
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function invalidatedBy(): array
+    {
+        return [
+            ScriptEvent::class,
+        ];
     }
 
     // ----------[ Scopes ]----------

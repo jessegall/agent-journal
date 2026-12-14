@@ -48,7 +48,7 @@ abstract class ScriptPanelPageLayout extends ScriptsPageLayout implements ChildS
     public ChildScreenRegistry $childScreens;
 
     #[RecordReader(ScriptRequest::class)]
-    public ClosureLazy|RecordReaderData $reader;
+    public LiveProp|RecordReaderData $reader;
 
     #[DataResolver(ScriptVocabularyDataResolver::class)]
     public ClosureLazy|ScriptVocabularyData $vocabulary;

@@ -28,6 +28,7 @@ use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionCreated;
 use Domain\Questions\Events\QuestionDeleted;
+use Domain\Questions\Events\QuestionEvent;
 use Domain\Questions\Events\QuestionUpdated;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Resources\QuestionResource;
@@ -230,5 +231,18 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     public function recordActions(): RecordActionsData
     {
         return QuestionActionsData::from($this);
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function invalidatedBy(): array
+    {
+        return [
+            QuestionEvent::class,
+        ];
     }
 }

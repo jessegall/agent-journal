@@ -227,6 +227,7 @@ readonly isRunning: boolean,
 readonly exitCode: number,
 readonly status: string,
 readonly startedAt: string,
+readonly finishedAt: string,
 };
 export type ContainerSummary = {
 readonly id: string,

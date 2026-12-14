@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Pages;
 
 use App\Http\Attributes\DataResolver;
+use App\Http\Attributes\RecordReader;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\PageObject;
 use Override;
@@ -252,7 +253,7 @@ final readonly class LiveValueScan extends CodeValidator
 
     /**
      * Whether the property's #[DataResolver] names the events it is read again on, or it is a computed property
-     * that marks itself live.
+     * that marks itself live, or a record's reader, which takes its events from the record.
      */
     private static function namesLiveEvents(Param|Property $property): bool
     {
@@ -260,7 +261,7 @@ final readonly class LiveValueScan extends CodeValidator
             foreach ($group->attrs as $attribute) {
                 $name = $attribute->name->getLast();
 
-                if ($name === 'Computed') {
+                if (in_array($name, ['Computed', class_basename(RecordReader::class)], true)) {
                     return true;
                 }
 

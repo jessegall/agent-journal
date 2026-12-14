@@ -4,16 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Http\Pages;
 
+use App\Engine\Drivers\Accounts\Events\AccountEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Screens\Attributes\Route;
+use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Http\Layouts\AccountsPageLayout;
 use Domain\Core\Agents\Http\Requests\AccountRequest;
 use Domain\Core\Agents\Http\Resolvers\AccountReaderResolver;
+use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -28,6 +30,6 @@ final class AccountShowPage extends AccountsPageLayout
     #[Hidden, FromContainer(AccountRequest::class)]
     public AccountRequest $request;
 
-    #[DataResolver(AccountReaderResolver::class)]
-    public ClosureLazy|RecordReaderData $reader;
+    #[DataResolver(AccountReaderResolver::class, invalidatedBy: [AccountEvent::class, AgentEvent::class])]
+    public LiveProp|RecordReaderData $reader;
 }

@@ -15,6 +15,7 @@ use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Profiles\Http\Requests\ProfileRequest;
 use Domain\Profiles\Http\Resolvers\ProfileReviewResolver;
+use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Override;
 use PhpOption\None;
@@ -42,7 +43,7 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
     public ChildScreenRegistry $childScreens;
 
     #[RecordReader(ProfileRequest::class)]
-    public ClosureLazy|RecordReaderData $reader;
+    public LiveProp|RecordReaderData $reader;
 
     /**
      * What each agent of the profile would get differently, read only when the review opens.

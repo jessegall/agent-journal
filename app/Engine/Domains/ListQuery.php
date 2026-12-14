@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Domains;
 
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Contracts\LiveRecord;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -42,6 +43,22 @@ final readonly class ListQuery
         $filter($query);
 
         return $query->paginate($size);
+    }
+
+    /**
+     * The event groups that change the records; none for records that name none, and for an API's page.
+     *
+     * @return list<class-string>
+     */
+    public function invalidatedBy(): array
+    {
+        $record = $this->records instanceof Builder ? $this->records->getModel() : null;
+
+        if ($record instanceof LiveRecord) {
+            return $record::invalidatedBy();
+        }
+
+        return [];
     }
 
     /**

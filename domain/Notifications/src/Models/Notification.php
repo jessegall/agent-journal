@@ -24,6 +24,7 @@ use Domain\Notifications\Data\UpdateNotificationData;
 use Domain\Notifications\Enums\NotificationStatus;
 use Domain\Notifications\Events\NotificationCreated;
 use Domain\Notifications\Events\NotificationDeleted;
+use Domain\Notifications\Events\NotificationEvent;
 use Domain\Notifications\Events\NotificationUpdated;
 use Domain\Notifications\Exceptions\NotificationRefused;
 use Domain\Notifications\Resources\NotificationResource;
@@ -193,6 +194,19 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
     protected function addressedTo(Builder $query, string $recipient): void
     {
         $query->where('recipient', $recipient);
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function invalidatedBy(): array
+    {
+        return [
+            NotificationEvent::class,
+        ];
     }
 
     // ----------[ Scopes ]----------

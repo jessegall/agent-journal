@@ -25,11 +25,13 @@ use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Events\PlanCompleted;
 use Domain\Plans\Events\PlanCreated;
 use Domain\Plans\Events\PlanDeleted;
+use Domain\Plans\Events\PlanEvent;
 use Domain\Plans\Events\PlanTaskRemoved;
 use Domain\Plans\Events\PlanUpdated;
 use Domain\Plans\Exceptions\PlanRefused;
 use Domain\Plans\Models\Concerns\Api\PlanRelationApi;
 use Domain\Plans\Resources\PlanResource;
+use Domain\Tasks\Events\TaskEvent;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -310,6 +312,20 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Nu
     private static function finishedOnly(Builder $phaseTasks): void
     {
         $phaseTasks->scopes(['ended']);
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function invalidatedBy(): array
+    {
+        return [
+            PlanEvent::class,
+            TaskEvent::class,
+        ];
     }
 
     // ----------[ Scopes ]----------

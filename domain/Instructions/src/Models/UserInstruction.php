@@ -22,6 +22,7 @@ use Domain\Instructions\Data\UserInstructionListItemData;
 use Domain\Instructions\Data\UserInstructionReaderData;
 use Domain\Instructions\Events\UserInstructionCreated;
 use Domain\Instructions\Events\UserInstructionDeleted;
+use Domain\Instructions\Events\UserInstructionEvent;
 use Domain\Instructions\Events\UserInstructionUpdated;
 use Domain\Instructions\Resources\UserInstructionResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -215,6 +216,19 @@ final class UserInstruction extends RootModel implements ActionableRecord, Liste
     protected function trackedText(): string
     {
         return implode("\n", [$this->name, $this->body]);
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function invalidatedBy(): array
+    {
+        return [
+            UserInstructionEvent::class,
+        ];
     }
 
     // ----------[ Scopes ]----------

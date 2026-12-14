@@ -29,6 +29,7 @@ use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Events\IntegrationAccountCreated;
 use Domain\Integrations\Events\IntegrationAccountDeleted;
+use Domain\Integrations\Events\IntegrationAccountEvent;
 use Domain\Integrations\Events\IntegrationAccountUpdated;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\Concerns\Api\IntegrationAccountRelationApi;
@@ -332,6 +333,19 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     private static function lineOf(RepositoryImport $import): ReaderLineData
     {
         return ReaderLineData::from(['text' => $import->repository, 'note' => $import->status->value]);
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function invalidatedBy(): array
+    {
+        return [
+            IntegrationAccountEvent::class,
+        ];
     }
 
     // ----------[ Scopes ]----------

@@ -44,10 +44,12 @@ use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Events\ProjectDeleted;
+use Domain\Projects\Events\ProjectEvent;
 use Domain\Projects\Events\ProjectStorageDeleted;
 use Domain\Projects\Events\ProjectStorageSwitched;
 use Domain\Projects\Events\ProjectStorageUpdated;
 use Domain\Projects\Events\ProjectUpdated;
+use Domain\Projects\Events\StorageLockEvent;
 use Domain\Projects\Events\StorageOperationCreated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Concerns\Api\ProjectRelationApi;
@@ -1464,6 +1466,20 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         return $this->hasMany(ProjectStorage::class, 'project_id')
             ->where('type', StorageType::Folder)
             ->where('location', $location);
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function invalidatedBy(): array
+    {
+        return [
+            ProjectEvent::class,
+            StorageLockEvent::class,
+        ];
     }
 
     // ----------[ Scopes ]----------

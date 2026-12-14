@@ -13,6 +13,7 @@ use App\Http\Layouts\ListPageLayout;
 use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Commands\RestoreProjectLeftover\RestoreProjectLeftoverCommand;
 use Domain\Projects\Data\LeftoverBackupData;
+use Domain\Projects\Events\ProjectLeftoverEvent;
 use Domain\Projects\Models\ProjectLeftover;
 use Illuminate\Database\Eloquent\Model;
 use Override;
@@ -43,6 +44,17 @@ final class DeletedProjectsPage extends ListPageLayout
     protected function query(): ListQuery
     {
         return new ListQuery(ProjectLeftover::query()->withBackups());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function resultEvents(): array
+    {
+        return [
+            ProjectLeftoverEvent::class,
+        ];
     }
 
     /**

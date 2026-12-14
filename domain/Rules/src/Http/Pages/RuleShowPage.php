@@ -10,9 +10,9 @@ use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Screens\Attributes\Route;
 use Domain\Rules\Http\Layouts\RulesPageLayout;
 use Domain\Rules\Http\Requests\RuleRequest;
+use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -28,5 +28,5 @@ final class RuleShowPage extends RulesPageLayout
     public RuleRequest $request;
 
     #[RecordReader(RuleRequest::class)]
-    public ClosureLazy|RecordReaderData $reader;
+    public LiveProp|RecordReaderData $reader;
 }

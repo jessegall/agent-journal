@@ -25,6 +25,7 @@ use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Data\UpdateCommentData;
 use Domain\Comments\Events\CommentCreated;
 use Domain\Comments\Events\CommentDeleted;
+use Domain\Comments\Events\CommentEvent;
 use Domain\Comments\Events\CommentUpdated;
 use Domain\Comments\Resources\CommentResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -183,6 +184,19 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     private static function repliesNote(int $number): string
     {
         return __('comments.replies_note', ['number' => $number]);
+    }
+
+    // ----------[ Queries ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function invalidatedBy(): array
+    {
+        return [
+            CommentEvent::class,
+        ];
     }
 
     // ----------[ Scopes ]----------

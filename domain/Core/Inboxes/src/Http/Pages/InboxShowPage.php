@@ -16,6 +16,7 @@ use Domain\Core\Inboxes\Http\Layouts\InboxesPageLayout;
 use Domain\Core\Inboxes\Http\Requests\InboxRequest;
 use Domain\Core\Inboxes\Http\Resolvers\InboxMembersDataResolver;
 use Domain\Core\Inboxes\Http\Resolvers\InboxMessagesDataResolver;
+use Inertia\LiveProp;
 use Inertia\ScrollProp;
 use Override;
 use PhpOption\Option;
@@ -37,7 +38,7 @@ final class InboxShowPage extends InboxesPageLayout
     public InboxRequest $request;
 
     #[RecordReader(InboxRequest::class)]
-    public ClosureLazy|RecordReaderData $reader;
+    public LiveProp|RecordReaderData $reader;
 
     #[DataResolver(InboxMembersDataResolver::class)]
     public ClosureLazy|ReaderSectionData $members;

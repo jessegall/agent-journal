@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
+use App\Engine\Drivers\Accounts\Events\AccountEvent;
 use App\Engine\Drivers\Accounts\Events\AccountLoginEvent;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
@@ -62,6 +63,18 @@ abstract class AccountsPageLayout extends ListPageLayout
     final protected function query(): ListQuery
     {
         return new ListQuery(Account::query()->newestFirst());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function resultEvents(): array
+    {
+        return [
+            AccountEvent::class,
+            AccountLoginEvent::class,
+        ];
     }
 
     /**
