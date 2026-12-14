@@ -6,6 +6,7 @@ use Illuminate\Contracts\Console\Kernel;
 use Tests\Architecture\Support\ProjectNameReader;
 use Tests\Architecture\TestCase;
 use Tests\Support\AffectedTests\AffectedTestPicker;
+use Tests\Support\AffectedTests\ConfigChange;
 
 /*
  * Runs the tests a change can break, found ring by ring through the code's syntax trees (AffectedTestPicker), up to the
@@ -100,7 +101,8 @@ if ($files === []) {
 }
 
 $environment[TestCase::CHANGED_FILES] = implode("\n", $files);
-$selection = new AffectedTestPicker($root)->for(withChangedPackages($files, $root, $base ?? 'HEAD'));
+$traced = withChangedConfig(withChangedPackages($files, $root, $base ?? 'HEAD'), $root, $base ?? 'HEAD');
+$selection = new AffectedTestPicker($root)->for($traced);
 
 if ($selection->files() === []) {
     fwrite(STDOUT, "No test reaches the changed code.\n");
@@ -157,29 +159,111 @@ function baseBranchOf(Closure $git): string
 }
 
 /**
- * The changed files with composer.lock replaced by an entry for each package whose locked version changed, which the
- * picker follows to the code using that package's namespaces; composer.json and the rest reach only what names them.
+ * The changed files with composer.lock and composer.json replaced by an entry for each package whose locked version or
+ * required constraint changed, which the picker follows to the code using that package's namespaces.
  *
  * @param  list<string>  $files
  * @return list<string>
  */
 function withChangedPackages(array $files, string $root, string $base): array
 {
-    if (! in_array('composer.lock', $files, true)) {
-        return $files;
+    $packages = [];
+
+    if (in_array('composer.lock', $files, true)) {
+        $was = lockedVersionsOf(committedTextOf($root, $base, 'composer.lock'));
+        $now = lockedVersionsOf((string) @file_get_contents($root.'/composer.lock'));
+        $packages = array_keys(array_filter($now, fn (string $version, string $name): bool => ($was[$name] ?? null) !== $version, ARRAY_FILTER_USE_BOTH));
     }
 
-    $gitCommand = implode(' ', array_map(escapeshellarg(...), ProjectNameReader::projectGit()));
-
-    exec($gitCommand.' -C '.escapeshellarg($root).' show '.escapeshellarg($base.':composer.lock').' 2>/dev/null', $lines);
-
-    $was = lockedVersionsOf(implode("\n", $lines));
-    $now = lockedVersionsOf((string) @file_get_contents($root.'/composer.lock'));
-    $packages = array_keys(array_filter($now, fn (string $version, string $name): bool => ($was[$name] ?? null) !== $version, ARRAY_FILTER_USE_BOTH));
+    if (in_array('composer.json', $files, true)) {
+        $was = requiredConstraintsOf(committedTextOf($root, $base, 'composer.json'));
+        $now = requiredConstraintsOf((string) @file_get_contents($root.'/composer.json'));
+        $names = array_unique([...array_keys($was), ...array_keys($now)]);
+        $packages = [...$packages, ...array_filter($names, fn (string $name): bool => ($was[$name] ?? null) !== ($now[$name] ?? null))];
+    }
 
     return [
-        ...array_values(array_diff($files, ['composer.lock'])),
-        ...array_map(fn (string $package): string => AffectedTestPicker::PACKAGE.$package, $packages),
+        ...array_values(array_diff($files, ['composer.lock', 'composer.json'])),
+        ...array_map(fn (string $package): string => AffectedTestPicker::PACKAGE.$package, array_values(array_unique($packages))),
+    ];
+}
+
+/**
+ * The changed files with each changed config file replaced by an entry for each key whose value changed, which the
+ * picker follows to the code that reads that key; a file that cannot be read stands for all of its keys.
+ *
+ * @param  list<string>  $files
+ * @return list<string>
+ */
+function withChangedConfig(array $files, string $root, string $base): array
+{
+    $configFiles = array_filter($files, fn (string $file): bool => preg_match('~^config/[^/]+\.php$~', $file) === 1);
+    $keys = [];
+
+    foreach ($configFiles as $file) {
+        $name = basename($file, '.php');
+        $before = configValuesOf(committedTextOf($root, $base, $file));
+        $after = configValuesOf((string) @file_get_contents("{$root}/{$file}"));
+        $changed = ConfigChange::keysBetween($name, $before ?? [], $after ?? []);
+        $keys = [...$keys, ...($before === null || $after === null ? [$name] : $changed)];
+    }
+
+    return [
+        ...array_values(array_diff($files, $configFiles)),
+        ...array_map(fn (string $key): string => AffectedTestPicker::CONFIG.$key, array_values(array_unique($keys))),
+    ];
+}
+
+/**
+ * The values a config file's text gives, read with the application's environment; none when it does not read.
+ *
+ * @return array<mixed>|null
+ */
+function configValuesOf(string $text): array|null
+{
+    if ($text === '') {
+        return [];
+    }
+
+    $path = tempnam(sys_get_temp_dir(), 'affected-config-').'.php';
+
+    file_put_contents($path, $text);
+
+    try {
+        $values = require $path;
+    } catch (Throwable) {
+        $values = null;
+    } finally {
+        @unlink($path);
+    }
+
+    return is_array($values) ? $values : null;
+}
+
+/**
+ * A file as the base commit holds it; empty for a file it does not hold.
+ */
+function committedTextOf(string $root, string $base, string $path): string
+{
+    $gitCommand = implode(' ', array_map(escapeshellarg(...), ProjectNameReader::projectGit()));
+
+    exec($gitCommand.' -C '.escapeshellarg($root).' show '.escapeshellarg("{$base}:{$path}").' 2>/dev/null', $lines);
+
+    return implode("\n", $lines);
+}
+
+/**
+ * The version constraint of each package composer.json requires, by name.
+ *
+ * @return array<string, string>
+ */
+function requiredConstraintsOf(string $json): array
+{
+    $decoded = json_decode($json, true);
+
+    return [
+        ...(array) ($decoded['require'] ?? []),
+        ...(array) ($decoded['require-dev'] ?? []),
     ];
 }
 

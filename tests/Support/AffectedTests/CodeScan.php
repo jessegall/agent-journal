@@ -125,6 +125,7 @@ final class CodeScan
             ])),
             groups: $groups,
             extends: $extends,
+            configKeys: $this->configKeysOf($statements),
         );
     }
 
@@ -211,6 +212,37 @@ final class CodeScan
         }
 
         return $name instanceof Identifier ? $name->toString() : '';
+    }
+
+    /**
+     * The config keys the file reads: through config('key'), a Config facade read or the #[Config('key')] attribute.
+     *
+     * @param  array<Node>  $statements
+     * @return list<string>
+     */
+    private function configKeysOf(array $statements): array
+    {
+        $keys = $this->stringArgumentsOf($statements, FuncCall::class, ['config'], 0);
+
+        foreach ($this->finder->findInstanceOf($statements, StaticCall::class) as $call) {
+            if ($call->class instanceof Name && $call->class->getLast() === 'Config' && ! $call->isFirstClassCallable()) {
+                $argument = $call->getArgs()[0] ?? null;
+
+                if ($argument instanceof Arg && $argument->value instanceof String_) {
+                    $keys[] = $argument->value->value;
+                }
+            }
+        }
+
+        foreach ($this->finder->findInstanceOf($statements, Node\Attribute::class) as $attribute) {
+            $argument = $attribute->args[0] ?? null;
+
+            if ($attribute->name->getLast() === 'Config' && $argument !== null && $argument->value instanceof String_) {
+                $keys[] = $argument->value->value;
+            }
+        }
+
+        return array_values(array_unique($keys));
     }
 
     /**

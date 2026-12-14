@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\AffectedTests\AffectedTestPicker;
 use Tests\Support\AffectedTests\AffectedTestSelection;
+use Tests\Support\AffectedTests\ConfigChange;
 use Tests\Support\AffectedTests\RankedTest;
 
 /**
@@ -33,6 +34,22 @@ final class AffectedTestPickerTest extends TestCase
             'a class reaches its tests and the tests of its users, three rings out' => [
                 ['app/Services/PriceCalculator.php'],
                 ['tests/Feature/InvoiceControllerTest.php', 'tests/Unit/InvoiceServiceTest.php', 'tests/Unit/PriceCalculatorTest.php'],
+            ],
+            'a changed config value reaches the tests of the code reading it' => [
+                [AffectedTestPicker::CONFIG.'billing.tax.rate'],
+                ['tests/Unit/TaxRateTest.php'],
+            ],
+            'a changed config key reaches the code reading a key inside it' => [
+                [AffectedTestPicker::CONFIG.'billing.tax'],
+                ['tests/Unit/TaxRateTest.php'],
+            ],
+            'a config key read through the attribute reaches its tests' => [
+                [AffectedTestPicker::CONFIG.'mail.from'],
+                ['tests/Unit/ReceiptSenderTest.php'],
+            ],
+            'a config key nothing reads picks nothing' => [
+                [AffectedTestPicker::CONFIG.'billing.currency'],
+                [],
             ],
             'an implementation reaches the tests of the interface it is bound to' => [
                 ['app/Services/SmtpMailer.php'],
@@ -155,5 +172,21 @@ final class AffectedTestPickerTest extends TestCase
         self::assertStringContainsString('WorkerPayrollTest::(test_a_long', $selection->filter(100000));
         self::assertSame('('.preg_quote($class, '~').'::)', $filter);
         self::assertSame(1, preg_match('/'.$filter.'/i', $class.'::test_a_long_method_name_number_7'));
+    }
+
+    /**
+     * The keys whose value changed between two versions of a config file are found, nested ones in full and a list as
+     * one value.
+     */
+    public function test_the_changed_keys_of_a_config_file_are_found(): void
+    {
+        $before = ['tax' => ['rate' => 21, 'name' => 'VAT'], 'currencies' => ['EUR'], 'gone' => true];
+        $after = ['tax' => ['rate' => 9, 'name' => 'VAT'], 'currencies' => ['EUR', 'USD'], 'new' => 1];
+
+        $keys = ConfigChange::keysBetween('billing', $before, $after);
+
+        sort($keys);
+
+        self::assertSame(['billing.currencies', 'billing.gone', 'billing.new', 'billing.tax.rate'], $keys);
     }
 }

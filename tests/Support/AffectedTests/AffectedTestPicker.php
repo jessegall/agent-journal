@@ -42,6 +42,11 @@ final readonly class AffectedTestPicker
     public const string PACKAGE = 'composer:';
 
     /**
+     * The prefix of a changed file entry that names a config key whose value changed, such as config:journal.accounts.root.
+     */
+    public const string CONFIG = 'config:';
+
+    /**
      * @param  string  $root  the project root the changed files are relative to
      */
     public function __construct(private string $root, private CodeScan $scan = new CodeScan()) {}
@@ -57,6 +62,8 @@ final readonly class AffectedTestPicker
         $index = CodeIndex::of($this->factsByFile());
         $packages = array_map(fn (string $file): string => substr($file, strlen(self::PACKAGE)), array_filter($changedFiles, fn (string $file): bool => str_starts_with($file, self::PACKAGE)));
         $changedFiles = [...array_diff($changedFiles, array_map(fn (string $package): string => self::PACKAGE.$package, $packages)), ...$this->filesUsingPackages($index, $packages)];
+        $configKeys = array_map(fn (string $file): string => substr($file, strlen(self::CONFIG)), array_filter($changedFiles, fn (string $file): bool => str_starts_with($file, self::CONFIG)));
+        $changedFiles = [...array_diff($changedFiles, array_map(fn (string $key): string => self::CONFIG.$key, $configKeys)), ...$this->filesReadingConfig($index, $configKeys)];
         $alwaysRun = array_filter($index->tests, fn (string $path): bool => $this->isAlwaysRun($path), ARRAY_FILTER_USE_KEY);
         $tests = array_diff_key($index->tests, $alwaysRun);
         $reached = array_values(array_filter($changedFiles, fn (string $file): bool => isset($index->facts[$file])));
@@ -96,6 +103,31 @@ final readonly class AffectedTestPicker
         }
 
         return AffectedTestSelection::nearestOf($ranked, $mostMethods, $step)->withAlwaysRun($alwaysRun)->withTrail($trail);
+    }
+
+    /**
+     * The code files that read a changed config key, a key inside it or the key around it: a read of journal.accounts
+     * reads a change of journal.accounts.root, and so does a read of journal.accounts.root.path.
+     *
+     * @param  list<string>  $keys
+     * @return list<string>
+     */
+    private function filesReadingConfig(CodeIndex $index, array $keys): array
+    {
+        $names = array_filter(
+            array_keys($index->users),
+            fn (string $name): bool => str_starts_with($name, CodeIndex::CONFIG) && array_any($keys, fn (string $key): bool => $this->isRelatedKey(substr($name, strlen(CodeIndex::CONFIG)), $key)),
+        );
+
+        return $index->usersOf(array_values($names));
+    }
+
+    /**
+     * Whether a key read is the changed key, a key inside it or the key around it.
+     */
+    private function isRelatedKey(string $read, string $changed): bool
+    {
+        return $read === $changed || str_starts_with($changed, $read.'.') || str_starts_with($read, $changed.'.');
     }
 
     /**

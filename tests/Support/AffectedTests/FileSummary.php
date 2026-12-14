@@ -19,6 +19,7 @@ final readonly class FileSummary
      * @param  list<string>  $usesRoutes  the route names the file asks for
      * @param  list<string>  $tables  the database tables a migration creates or changes, or a model maps
      * @param  list<string>  $groups  the PHPUnit groups its classes carry
+     * @param  list<string>  $configKeys  the config keys the file reads, such as journal.accounts.root
      * @param  string  $extends  the class its first class extends, or an empty string
      */
     public function __construct(
@@ -32,5 +33,6 @@ final readonly class FileSummary
         public array $tables = [],
         public array $groups = [],
         public string $extends = '',
+        public array $configKeys = [],
     ) {}
 }

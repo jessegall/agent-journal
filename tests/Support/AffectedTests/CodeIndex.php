@@ -23,6 +23,11 @@ final readonly class CodeIndex
     public const string TABLE = 'table:';
 
     /**
+     * The prefix of a config key walked like a class: a file that reads the key names it.
+     */
+    public const string CONFIG = 'config:';
+
+    /**
      * The test groups an affected run leaves out.
      */
     private const array LEFT_OUT_GROUPS = ['end-to-end'];
@@ -206,6 +211,7 @@ final readonly class CodeIndex
             ...$fact->names,
             ...array_map(fn (string $route): string => self::ROUTE.$route, $fact->usesRoutes),
             ...($isModel ? array_map(fn (string $table): string => self::TABLE.$table, $fact->tables) : []),
+            ...array_map(fn (string $key): string => self::CONFIG.$key, $fact->configKeys),
         ];
     }
 }
