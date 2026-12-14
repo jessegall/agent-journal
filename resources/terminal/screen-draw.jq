@@ -137,7 +137,7 @@ def choice_rows($section; $state):
             []; ($state.focus == "\($field.name)=\(.value)"))];
 
 # Tabs: their labels with the open one bold, and under them a line with the open tab marked in Accent.
-def tab_rows($section; $state):
+def tab_rows_drawn($section; $state):
     [$section.tabItems[] | .label] as $labels
     | ($section.tabItems | map(.key) | index($section.openKey)) as $open
     | [row([$section.tabItems | to_entries[]
@@ -147,6 +147,15 @@ def tab_rows($section; $state):
       + [row(([$labels[:$open][] | length + 3] | add // 0) as $before
             | [piece("─" * $before; "line"), piece("━" * ($labels[$open] | length); "accent"),
                piece("─" * ([column - $before - ($labels[$open] | length), 0] | max); "line")]; []; false)];
+
+def tab_rows($section; $state):
+    if $colors == "no" then
+        [row([$section.tabItems | to_entries[]
+            | (if .key > 0 then [piece("  "; "text")] else [] end)
+              + [if .value.key == $section.openKey then strong("[ " + .value.label + " ]"; "text") else piece(.value.label; "text") end]]
+            | add; []; ($state.focus == $section.key))]
+    else tab_rows_drawn($section; $state) end;
+
 
 # A bar of the column's width: whole cells and an eighth block in Accent on the bar track; without colour [####....].
 def bar($done; $total):
@@ -170,7 +179,8 @@ def spinner_frame:
 
 # Progress: its label and how far it is, then its bar; without a known end, a spinner before the label.
 def progress_rows($section):
-    if $section.total == null then [row([piece(spinner_frame; "accent"), piece(" " + $section.label; "text")]; []; false)]
+    if $section.total == null and $colors == "no" then [row([piece("[>] " + $section.label; "text")]; []; false)]
+    elif $section.total == null then [row([piece(spinner_frame; "accent"), piece(" " + $section.label; "text")]; []; false)]
     else [row([piece($section.label; "text")]; [piece("\($section.done) of \($section.total)"; "muted")]; false),
           row(bar($section.done; $section.total); []; false)] end;
 
@@ -186,8 +196,13 @@ def section_rows($section; $focus; $state):
     else [] end;
 
 # The rows of the screen: one empty row between sections, two before the keys, which stand apart and centred.
+# Under 60 columns a detail at the right edge moves to a row of its own under its label.
+def narrowed($rows):
+    if $width >= 60 then $rows
+    else [$rows[] | if (.right | length) > 0 then (. + {right: []}), row(.right; []; false) else . end] end;
+
 def screen_rows($screen; $focus; $state):
-    [$screen.sections[] | select(.type != "keys") | section_rows(.; $focus; $state) | select(length > 0)] as $groups
+    [$screen.sections[] | select(.type != "keys") | narrowed(section_rows(.; $focus; $state)) | select(length > 0)] as $groups
     | ([$groups[0]] + [$groups[1:][] | [gap] + .] | add // [])
     + ([$screen.sections[] | select(.type == "keys") | [gap, gap, keys_row(.)]] | add // []);
 

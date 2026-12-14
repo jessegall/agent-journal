@@ -80,10 +80,15 @@ menu_loop() {
     done
 }
 
-# Shows a screen the journal sent over the whole terminal and prints what was chosen as JSON.
+# Shows a screen the journal sent over the whole terminal and prints what was chosen as JSON. With --plain or a dumb
+# terminal it asks with numbered lines; with no terminal at all it ends with 2, as only a user can answer it.
 screen_run() (
     local screen=$1 saved_mode scratch status=0
-    menu_has_terminal || return 1
+    menu_has_terminal || return 2
+    if [ "${JOURNAL_PLAIN:-}" = yes ] || [ "${TERM:-dumb}" = dumb ]; then
+        screen_ask_plainly "$screen"
+        return $?
+    fi
     saved_mode=$(stty -g < /dev/tty) || return 1
     scratch=$(mktemp -d "${TMPDIR:-/tmp}/journal-screen.XXXXXXXX") || return 1
     trap 'menu_restore "$saved_mode" "$scratch"' 0
@@ -133,6 +138,15 @@ screen_loop() {
             return 0
         fi
     done
+}
+
+# The screen as plain lines: its title, its notices, and its choices numbered; the number typed picks one.
+screen_ask_plainly() {
+    local screen=$1 answer
+    jq -r -f "$JOURNAL_BUNDLE/screen-plain.jq" "$screen" > /dev/tty || return 1
+    printf '%s' '> ' > /dev/tty
+    IFS= read -r answer < /dev/tty || return 1
+    jq -c --arg answer "$answer" -f "$JOURNAL_BUNDLE/screen-plain-answer.jq" "$screen"
 }
 
 # Each row of the screen is a line of the drawing; only the lines that differ from the last drawing are written.
