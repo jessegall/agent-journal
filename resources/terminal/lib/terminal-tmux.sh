@@ -6,12 +6,15 @@ set -u
 SESSION=journal
 
 main() {
-    local folder socket status
+    local folder socket status JOURNAL_SWITCH_SOCKET
     require_tmux || exit 1
     folder=$(make_private_folder)
     socket="$folder/tmux.sock"
     # Closing the terminal ends the program, as it does without the switch.
     trap 'stop_server "$socket" "$folder"; exit 129' HUP INT TERM
+    # The program's hooks open the settings for /journal through this socket.
+    JOURNAL_SWITCH_SOCKET=$socket
+    export JOURNAL_SWITCH_SOCKET
     start_server "$socket" "$folder" "$@"
     add_second_screen "$socket" "$folder"
     bind_switch_keys "$socket"

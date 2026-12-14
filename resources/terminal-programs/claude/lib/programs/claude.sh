@@ -6,6 +6,7 @@ prepare_program() {
     local config=$1 origin=$2
     link_personal_files "$HOME/.claude" "$config" CLAUDE.md skills agents || return 1
     write_project_commands "$config/commands" || return 1
+    cp "$JOURNAL_BUNDLE/claude-journal-command.md" "$config/commands/journal.md" || return 1
     link_personal_entries "$HOME/.claude/commands" "$config/commands" || return 1
     jq --arg hook "$JOURNAL_BUNDLE/journal-hook.sh" --arg wake "$JOURNAL_BUNDLE/wait-for-work.sh" '
         walk(if type == "object" and has("command")

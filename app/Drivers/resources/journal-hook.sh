@@ -15,10 +15,14 @@ main() {
     failure=$(choose_failure_code "$hook_type")
     limit=$(choose_reply_limit "$hook_type")
     command -v jq > /dev/null 2>&1 || fail "jq is missing, so the hook cannot be relayed" "$failure"
-    origin=$(read_origin) || fail "the journal's address is not set" "$failure"
     folder=$(mktemp -d)
     trap 'rm -rf "$folder"' EXIT
     cat > "$folder/payload"
+    if is_settings_command "$hook_type" "$folder/payload"; then
+        open_settings "$protocol"
+        exit 0
+    fi
+    origin=$(read_origin) || fail "the journal's address is not set" "$failure"
     start_file_scan "$hook_type" "$folder/payload"
     add_context_usage "$folder/payload"
     add_reported_window "$folder/payload"
@@ -27,6 +31,27 @@ main() {
     verify_status "$status" "$failure"
     code=$(read_exit_code "$folder/reply") || fail "the journal's reply was unreadable" "$failure"
     play_reply "$folder/reply" "$code"
+}
+
+# Whether the user typed /journal, which opens the settings and never reaches the model.
+is_settings_command() {
+    [ "$1" = UserPromptSubmit ] || return 1
+    jq -e '(.prompt // "") | gsub("^\\s+|\\s+$"; "") == "/journal"' "$2" > /dev/null 2>&1
+}
+
+# Blocks the prompt, and shows the settings in the journal's tmux; elsewhere it says how to open them.
+open_settings() {
+    local reason
+    if [ -n "${JOURNAL_SWITCH_SOCKET:-}" ] && tmux -S "$JOURNAL_SWITCH_SOCKET" select-window -t settings 2> /dev/null; then
+        reason="The settings are open. Press ${JOURNAL_SWITCH_KEY:-F12} to come back."
+    elif [ -z "${JOURNAL_SWITCH_KEY:-}" ]; then
+        reason="Start this program with journal $1 to open Settings."
+    elif [ "$JOURNAL_SWITCH_KEY" = off ]; then
+        reason="Open the settings with journal settings in another terminal."
+    else
+        reason="Press $JOURNAL_SWITCH_KEY to open the settings."
+    fi
+    jq -n --arg reason "$reason" '{decision: "block", reason: $reason}'
 }
 
 # Drivers run a tool unless its hook ends 2; elsewhere 2 would block a stop, so other moments fail with 1.

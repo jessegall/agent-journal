@@ -1,5 +1,6 @@
 bin/journal-segment	app/Drivers/resources/journal-segment.sh
 claude-context-usage.jq	app/Drivers/Claude/resources/context-usage.jq
+claude-journal-command.md	resources/terminal-programs/claude/claude-journal-command.md
 claude-mcp.json	resources/terminal-programs/claude/claude-mcp.json
 claude-settings.json	resources/terminal-programs/claude/claude-settings.json
 claude-state.jq	resources/terminal-programs/claude/claude-state.jq

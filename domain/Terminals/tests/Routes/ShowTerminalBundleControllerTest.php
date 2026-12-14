@@ -156,6 +156,25 @@ final class ShowTerminalBundleControllerTest extends EngineTestCase
         $this->assertSame($report['fields']['token_digest'], hash('sha256', $token));
     }
 
+    public function test_typing_journal_in_a_program_never_reaches_the_journal_or_the_model(): void
+    {
+        $hook = base_path('app/Drivers/resources/journal-hook.sh');
+        $prompt = json_encode(['prompt' => '/journal'], JSON_THROW_ON_ERROR);
+
+        $withoutLauncher = Process::env(['JOURNAL_ORIGIN_FILE' => '/nowhere'])
+            ->input($prompt)
+            ->run(['sh', $hook, 'claude', 'UserPromptSubmit']);
+
+        $withSwitchKey = Process::env(['JOURNAL_ORIGIN_FILE' => '/nowhere', 'JOURNAL_SWITCH_KEY' => 'F5'])
+            ->input($prompt)
+            ->run(['sh', $hook, 'claude', 'UserPromptSubmit']);
+
+        $this->assertTrue($withoutLauncher->successful(), $withoutLauncher->errorOutput());
+        $this->assertSame('block', json_decode($withoutLauncher->output(), true)['decision']);
+        $this->assertStringContainsString('claude', json_decode($withoutLauncher->output(), true)['reason']);
+        $this->assertStringContainsString('F5', json_decode($withSwitchKey->output(), true)['reason']);
+    }
+
     public function test_the_journal_command_starts_nothing_while_the_journal_is_unreachable(): void
     {
         $home = sys_get_temp_dir().'/terminal-'.Str::random(8);
