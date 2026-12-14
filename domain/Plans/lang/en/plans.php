@@ -99,4 +99,9 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Plans',
+
+    // ----------[ Scripting ]----------
+
+    'scripting.plan_completed_payload.number' => 'The number of the plan.',
+    'scripting.plan_completed_payload.title' => 'The title of the plan.',
 ];

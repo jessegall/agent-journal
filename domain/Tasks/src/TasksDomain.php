@@ -8,6 +8,8 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Scripting\Contracts\ScriptEnumProvider;
+use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Pages\Contracts\RecordCardProvider;
@@ -22,13 +24,15 @@ use Domain\Tasks\Mcp\Tools\CreateTaskTool;
 use Domain\Tasks\Mcp\Tools\DeleteTaskTool;
 use Domain\Tasks\Mcp\Tools\UpdateTaskTool;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Scripting\StatusEnum;
+use Domain\Tasks\Scripting\TaskCreatedTrigger;
 use Domain\Tasks\States\TasksRootState;
 use Override;
 
 /**
  * The Tasks domain: units of work and their logs.
  */
-final readonly class TasksDomain implements Domain, RecordCardProvider
+final readonly class TasksDomain implements Domain, RecordCardProvider, ScriptEnumProvider, ScriptTriggerProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -127,6 +131,22 @@ final readonly class TasksDomain implements Domain, RecordCardProvider
     {
         return [
             TaskCard::class,
+        ];
+    }
+
+    #[Override]
+    public function scriptTriggers(): array
+    {
+        return [
+            TaskCreatedTrigger::class,
+        ];
+    }
+
+    #[Override]
+    public function scriptEnums(): array
+    {
+        return [
+            StatusEnum::class,
         ];
     }
 }

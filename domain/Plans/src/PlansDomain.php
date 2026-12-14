@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Pages\Contracts\RecordCardProvider;
@@ -28,6 +29,7 @@ use Domain\Plans\Mcp\Tools\DeletePlanTool;
 use Domain\Plans\Mcp\Tools\RemovePlanTaskTool;
 use Domain\Plans\Mcp\Tools\UpdatePlanTool;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Scripting\PlanCompletedTrigger;
 use Domain\Tasks\Events\TaskDeleted;
 use Domain\Tasks\TasksDomain;
 use Override;
@@ -35,7 +37,7 @@ use Override;
 /**
  * The Plans domain: goals with phases holding tasks in order.
  */
-final readonly class PlansDomain implements Domain, RecordCardProvider
+final readonly class PlansDomain implements Domain, RecordCardProvider, ScriptTriggerProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -142,6 +144,14 @@ final readonly class PlansDomain implements Domain, RecordCardProvider
     {
         return [
             PlanCard::class,
+        ];
+    }
+
+    #[Override]
+    public function scriptTriggers(): array
+    {
+        return [
+            PlanCompletedTrigger::class,
         ];
     }
 }

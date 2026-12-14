@@ -373,6 +373,15 @@ final class ScriptParserTest extends EngineTestCase
         $this->assertSame(8, $this->refusedLineOf($source));
     }
 
+    public function test_a_value_of_a_fixed_set_that_does_not_exist_is_refused(): void
+    {
+        $known = "USE Journal.Tasks.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.User\n\nON TaskCreated\n  IF event.status IS Journal.Tasks.Enums.Status.Open\n    SEND \"Open\"\n  END\nEND\n";
+        $unknown = "USE Journal.Tasks.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.User\n\nON TaskCreated\n  IF event.status IS Journal.Tasks.Enums.Status.Done\n    SEND \"Done\"\n  END\nEND\n";
+
+        $this->assertSame([], ScriptValidator::problemsOf(ScriptParser::parse($known)));
+        $this->assertSame(6, $this->refusedLineOf($unknown));
+    }
+
     private function refusedLineOf(string $source): int
     {
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));

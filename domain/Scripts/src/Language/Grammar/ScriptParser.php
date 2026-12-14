@@ -121,6 +121,7 @@ final readonly class ScriptParser
             $registry->scopes(),
             $registry->commands(),
             $registry->pages(),
+            $registry->enums(),
         );
 
         $resolved = array_map(static fn (HandlerNode $handler): HandlerNode => $handler->withTrigger($names->triggerOf($handler->triggerName)), $handlers);

@@ -34,6 +34,11 @@ final class ScriptValidator implements ScriptValidation
     private const string ACTOR = 'actor';
 
     /**
+     * The first part of a full name a script writes as a value, such as Journal.Tasks.Enums.Status.Open.
+     */
+    private const string FULL_NAME_START = 'Journal';
+
+    /**
      * The name a handler that waits for an event reads its values by.
      */
     private const string EVENT_VALUES = 'event';
@@ -169,10 +174,27 @@ final class ScriptValidator implements ScriptValidation
     #[Override]
     public function field(array $path, int $line): void
     {
+        if ($path[0] === self::FULL_NAME_START) {
+            $this->validateFullName($path, $line);
+
+            return;
+        }
+
         if ($this->isDefinedName($path[0])) {
             return;
         }
 
+        $this->validateKnownValue($path, $line);
+    }
+
+    /**
+     * Adds a problem unless the path names a value of the trigger or of the actor.
+     *
+     * @param  non-empty-list<string>  $path
+     * @param  int  $line
+     */
+    private function validateKnownValue(array $path, int $line): void
+    {
         $known = [
             $this->valuesName => $this->valueNames,
             self::ACTOR => self::ACTOR_VALUES,
@@ -187,6 +209,34 @@ final class ScriptValidator implements ScriptValidation
         }
 
         $this->validateValueName($path, $valueNames, $line);
+    }
+
+    /**
+     * The type of the value a full name written as a value stands for; none for a name the journal does not have.
+     *
+     * @param  non-empty-list<string>  $path
+     * @return Option<ScriptType>
+     */
+    private function typeOfFullName(array $path): Option
+    {
+        $name = implode('.', $path);
+
+        return $this->names->valueOfName($name)->flatMap(ScriptType::ofValue(...));
+    }
+
+    /**
+     * Adds a problem unless the full name written as a value stands for a scope or a value of a fixed set.
+     *
+     * @param  non-empty-list<string>  $path
+     * @param  int  $line
+     */
+    private function validateFullName(array $path, int $line): void
+    {
+        $name = implode('.', $path);
+
+        if ($this->names->valueOfName($name)->isEmpty()) {
+            $this->refuse($line, __('scripts.language.validator.unknown_full_name', ['name' => $name]));
+        }
     }
 
     /**
@@ -226,6 +276,10 @@ final class ScriptValidator implements ScriptValidation
     #[Override]
     public function valueType(array $path): Option
     {
+        if ($path[0] === self::FULL_NAME_START) {
+            return $this->typeOfFullName($path);
+        }
+
         if ($this->isDefinedName($path[0])) {
             return $this->typeOfName($path);
         }
@@ -234,6 +288,17 @@ final class ScriptValidator implements ScriptValidation
             return new Some(ScriptType::Text);
         }
 
+        return $this->typeOfTriggerValue($path);
+    }
+
+    /**
+     * The type the trigger declares for the value the path names; none when it declares none.
+     *
+     * @param  non-empty-list<string>  $path
+     * @return Option<ScriptType>
+     */
+    private function typeOfTriggerValue(array $path): Option
+    {
         $names = array_slice($path, 1, 1);
         $wanted = array_flip($names);
         $declared = array_intersect_key($this->valueTypes, $wanted);

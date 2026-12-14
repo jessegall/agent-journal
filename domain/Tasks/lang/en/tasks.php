@@ -113,4 +113,11 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Tasks',
+
+    // ----------[ Scripting ]----------
+
+    'scripting.task_created_payload.author_id' => 'Who created the task.',
+    'scripting.task_created_payload.number' => 'The number of the task.',
+    'scripting.task_created_payload.status' => 'The status of the task, such as Journal.Tasks.Enums.Status.Open.',
+    'scripting.task_created_payload.title' => 'The title of the task.',
 ];

@@ -6,6 +6,7 @@ namespace Domain\Scripts\Language;
 
 use App\Engine\Scripting\Contracts\RegisteredName;
 use App\Engine\Scripting\RegisteredDispatch;
+use App\Engine\Scripting\RegisteredEnum;
 use App\Engine\Scripting\RegisteredPage;
 use App\Engine\Scripting\RegisteredScope;
 use App\Engine\Scripting\RegisteredTrigger;
@@ -14,6 +15,7 @@ use App\Engine\Scripting\ScriptRegistry;
 use Domain\Scripts\Nodes\UseNode;
 use Illuminate\Support\Collection;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * Finds the trigger, scope or command a written name stands for: by its full name, or by its last part when a USE names its
@@ -37,6 +39,7 @@ final readonly class ScriptNameResolver
      * @param  list<RegisteredScope>  $scopes
      * @param  list<RegisteredDispatch>  $commands
      * @param  list<RegisteredPage>  $pages
+     * @param  list<RegisteredEnum>  $enums
      */
     public function __construct(
         array $lines,
@@ -44,6 +47,7 @@ final readonly class ScriptNameResolver
         private array $scopes,
         private array $commands,
         private array $pages,
+        private array $enums = [],
     ) {
         $uses = array_filter($lines, static fn (ScriptNode $line): bool => $line instanceof UseNode);
 
@@ -55,7 +59,14 @@ final readonly class ScriptNameResolver
      */
     public static function ofRegistry(ScriptRegistry $registry): self
     {
-        return new self([], $registry->triggers(), $registry->scopes(), $registry->commands(), $registry->pages());
+        return new self(
+            [],
+            $registry->triggers(),
+            $registry->scopes(),
+            $registry->commands(),
+            $registry->pages(),
+            $registry->enums(),
+        );
     }
 
     /**
@@ -110,6 +121,46 @@ final readonly class ScriptNameResolver
         $registered = $this->commandOf($name)->orElse($this->pageOf($name));
 
         return $registered->map(static fn (RegisteredName $found): string => $found->name())->getOrElse($name);
+    }
+
+    /**
+     * The value a full name written as a value stands for: a scope's name, such as Journal.Actors.Scope.Agent, is the text
+     * actor.type holds, and the name of a value of a fixed set, such as Journal.Tasks.Enums.Status.Open, is that value;
+     * none for a name the journal does not have.
+     *
+     * @param  string  $name
+     * @return Option<int|string>
+     */
+    public function valueOfName(string $name): Option
+    {
+        $enumValues = $this->enumValues();
+
+        if (array_key_exists($name, $enumValues)) {
+            return new Some($enumValues[$name]);
+        }
+
+        $scope = array_find($this->scopes, static fn (RegisteredScope $found): bool => $found->name() === $name);
+
+        return Option::fromValue($scope)->map(static fn (RegisteredScope $found): string => $found->name());
+    }
+
+    /**
+     * The value of every case of every fixed set, by its full name.
+     *
+     * @return array<string, int|string>
+     */
+    private function enumValues(): array
+    {
+        $values = [];
+
+        foreach ($this->enums as $enum) {
+            $values = [
+                ...$values,
+                ...$enum->values(),
+            ];
+        }
+
+        return $values;
     }
 
     /**

@@ -22,6 +22,7 @@ use Domain\Plans\Data\PlanListItemData;
 use Domain\Plans\Data\PlanReaderData;
 use Domain\Plans\Data\UpdatePlanData;
 use Domain\Plans\Enums\PlanStatus;
+use Domain\Plans\Events\PlanCompleted;
 use Domain\Plans\Events\PlanCreated;
 use Domain\Plans\Events\PlanDeleted;
 use Domain\Plans\Events\PlanTaskRemoved;
@@ -130,6 +131,12 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Nu
         $this->fillFromData($data, $this->assertCanSet(...));
         $this->save();
         $this->raise(new PlanUpdated($this->id, $this->status, $previousStatus));
+
+        $isCompletedNow = $this->status->is(PlanStatus::Completed) && $previousStatus->isNot(PlanStatus::Completed);
+
+        if ($isCompletedNow) {
+            $this->raise(new PlanCompleted($this->id, $this->number));
+        }
     }
 
     /**

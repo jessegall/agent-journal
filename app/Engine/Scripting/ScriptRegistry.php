@@ -9,6 +9,7 @@ use App\Engine\Scripting\Contracts\RegisteredName;
 use App\Engine\Scripting\Contracts\ScriptCommandProvider;
 use App\Engine\Scripting\Contracts\ScriptComparisonProvider;
 use App\Engine\Scripting\Contracts\ScriptCondition;
+use App\Engine\Scripting\Contracts\ScriptEnumProvider;
 use App\Engine\Scripting\Contracts\ScriptKeyword;
 use App\Engine\Scripting\Contracts\ScriptKeywordProvider;
 use App\Engine\Scripting\Contracts\ScriptPageProvider;
@@ -137,6 +138,27 @@ final readonly class ScriptRegistry
     }
 
     /**
+     * Every fixed set of values a script may compare with, with the group of its domain: Journal, the domain's name, then
+     * Enums.
+     *
+     * @return list<RegisteredEnum>
+     */
+    public function enums(): array
+    {
+        $enums = [];
+
+        foreach ($this->domains->providing(ScriptEnumProvider::class) as $domain) {
+            $group = 'Journal.'.self::nameOf($domain).'.Enums';
+
+            foreach ($this->loadedOf($domain->scriptEnums()) as $enum) {
+                $enums[] = new RegisteredEnum($group, $enum);
+            }
+        }
+
+        return $enums;
+    }
+
+    /**
      * Every type of actor a script can run for.
      *
      * @return list<ScriptRecipient>
@@ -193,12 +215,33 @@ final readonly class ScriptRegistry
         $keywords = array_map(static fn (ScriptKeyword $keyword): string => $keyword::words(), $this->keywords());
         $conditions = array_map(static fn (ScriptCondition $condition): string => implode(' ', $condition::words()), $this->conditions());
         $registered = array_map(static fn (RegisteredName $name): string => $name->name(), $this->registeredNames());
+        $enumValues = $this->enumValueNames();
 
         return [
             ...$keywords,
             ...$conditions,
             ...$registered,
+            ...$enumValues,
         ];
+    }
+
+    /**
+     * The full name of every value of every fixed set.
+     *
+     * @return list<string>
+     */
+    private function enumValueNames(): array
+    {
+        $names = [];
+
+        foreach ($this->enums() as $enum) {
+            $names = [
+                ...$names,
+                ...array_keys($enum->values()),
+            ];
+        }
+
+        return $names;
     }
 
     /**

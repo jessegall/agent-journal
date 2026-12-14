@@ -123,15 +123,13 @@ final class ComparisonNode extends ConditionNode
     public function testedActorScope(): Option
     {
         $isActorType = $this->left instanceof FieldNode && $this->left->path === self::ACTOR_TYPE;
-        $isScopeName = $this->right instanceof LiteralNode && is_string($this->right->value);
-
-        $isTypeTest = $isActorType && $isScopeName && $this->comparisonWords === self::IS;
+        $isTypeTest = $isActorType && $this->comparisonWords === self::IS;
 
         if (! $isTypeTest) {
             return None::create();
         }
 
-        return new Some($this->right->value);
+        return $this->writtenName();
     }
 
     /**
@@ -141,5 +139,28 @@ final class ComparisonNode extends ConditionNode
     public function onlyTestedActorScope(): Option
     {
         return $this->testedActorScope();
+    }
+
+    /**
+     * The name the right side writes: a text in quotes, or a full name such as Journal.Actors.Scope.Agent; none for any
+     * other operand.
+     *
+     * @return Option<string>
+     */
+    private function writtenName(): Option
+    {
+        $isQuotedName = $this->right instanceof LiteralNode && is_string($this->right->value);
+
+        if ($isQuotedName) {
+            return new Some($this->right->value);
+        }
+
+        $isFullName = $this->right instanceof FieldNode && $this->right->path[0] === 'Journal';
+
+        if ($isFullName) {
+            return new Some(implode('.', $this->right->path));
+        }
+
+        return None::create();
     }
 }

@@ -15,6 +15,7 @@ use App\Engine\States\ContextLine;
 use App\Engine\States\StateResponse;
 use Domain\Scripts\Commands\OpenScriptPage\OpenScriptPageCommand;
 use Domain\Scripts\Data\OpenScriptPageData;
+use Domain\Scripts\Exceptions\ScriptValidatorBroken;
 use Override;
 use PhpOption\Option;
 use Throwable;
@@ -26,6 +27,11 @@ use Throwable;
  */
 final class ScriptEvaluation implements ScriptRun
 {
+    /**
+     * The first part of a full name a script writes as a value, such as Journal.Tasks.Enums.Status.Open.
+     */
+    private const string FULL_NAME_START = 'Journal';
+
     /**
      * The names each running block gave a value, the innermost block last.
      *
@@ -56,6 +62,10 @@ final class ScriptEvaluation implements ScriptRun
     #[Override]
     public function valueAt(array $path): mixed
     {
+        if ($path[0] === self::FULL_NAME_START) {
+            return $this->names->valueOfName(implode('.', $path))->getOrThrow(ScriptValidatorBroken::withoutName());
+        }
+
         $value = $this->holderOf($path[0]);
 
         foreach ($path as $name) {

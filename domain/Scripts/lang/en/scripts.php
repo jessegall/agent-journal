@@ -37,6 +37,7 @@ return [
     'language.script_name_resolver.problem_with.unknown' => 'No trigger is named :name.',
     'language.validator.field.refuse' => 'This handler reads its values as :values, not as :path.',
     'language.validator.field.unknown_value' => ':values has no value :name.',
+    'language.validator.unknown_full_name' => 'Nothing is named :name. Write the full name of a scope or of a value of a fixed set.',
     'language.validator.unknown_use' => 'There is no group named :group.',
     'language.grammar.parsers.syntax_reader.takes_arguments' => 'Expected named values in parentheses.',
     'language.grammar.parsers.syntax_reader.takes_name' => 'Expected a name, such as the name of a command.',
