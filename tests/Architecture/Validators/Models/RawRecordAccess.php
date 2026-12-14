@@ -132,7 +132,7 @@ final readonly class RawRecordAccess extends CodeValidator
 
         $method = $name->toLowerString();
 
-        return in_array($method, self::RECORD_METHODS, true) && ! ($method === 'statement' && $this->changesSchema($call));
+        return in_array($method, self::RECORD_METHODS, true) && ($method !== 'statement' || ! $this->changesSchema($call));
     }
 
     /**

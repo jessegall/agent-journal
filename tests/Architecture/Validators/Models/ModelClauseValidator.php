@@ -122,7 +122,7 @@ final readonly class ModelClauseValidator extends CodeValidator
      */
     private static function clauseOf(Node $node): Option
     {
-        if (! ($node instanceof MethodCall || $node instanceof StaticCall) || ! $node->name instanceof Identifier) {
+        if (! $node instanceof MethodCall && ! $node instanceof StaticCall || ! $node->name instanceof Identifier) {
             return None::create();
         }
 

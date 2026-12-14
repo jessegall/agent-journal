@@ -212,7 +212,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
         foreach (NodeIndex::findInstanceOf($file->statements, MethodCall::class) as $call) {
             $parent = $call->getAttribute('parent');
 
-            if (! ($parent instanceof MethodCall && $parent->var === $call)) {
+            if (! $parent instanceof MethodCall || $parent->var !== $call) {
                 $facts[] = self::chainOf($call);
             }
         }

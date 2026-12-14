@@ -63,7 +63,7 @@ final class NamespacePrefix
     {
         $namespace = $file->namespaceNode()?->name?->toString() ?? '';
 
-        return $parent !== $namespace && ! ($namespace !== '' && str_starts_with($parent, "{$namespace}\\"));
+        return $parent !== $namespace && ($namespace === '' || ! str_starts_with($parent, "{$namespace}\\"));
     }
 
     /**

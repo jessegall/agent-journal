@@ -309,7 +309,7 @@ final readonly class ScopeIndexValidator extends CodeValidator
             foreach (NodeIndex::findInstanceOf([$class], MethodCall::class) as $call) {
                 $model = self::rootModelOf($call, $sameClass);
                 $parent = $call->getAttribute('parent');
-                $isOutermost = ! ($parent instanceof MethodCall && $parent->var === $call);
+                $isOutermost = ! $parent instanceof MethodCall || $parent->var !== $call;
 
                 if ($model === null || ! $isOutermost || isset($seen[spl_object_id($call)])) {
                     continue;

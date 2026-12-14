@@ -132,7 +132,7 @@ final class MethodRemover extends RefactorTool implements ArgumentReceiver, Fail
     {
         $declaration->stmts = array_values(array_filter(
             $declaration->stmts,
-            static fn ($member): bool => ! ($member instanceof ClassMethod && $member->name->toString() === $method),
+            static fn ($member): bool => ! $member instanceof ClassMethod || $member->name->toString() !== $method,
         ));
 
         $file->markChanged();

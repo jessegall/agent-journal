@@ -278,7 +278,7 @@ final readonly class ModelWriteScan extends CodeValidator
         $types = [];
 
         foreach (NodeIndex::findInstanceOf($file->statements, Stmt\ClassLike::class) as $type) {
-            if (! ($type instanceof Stmt\Class_ || $type instanceof Stmt\Trait_) || $type->namespacedName === null) {
+            if (! $type instanceof Stmt\Class_ && ! $type instanceof Stmt\Trait_ || $type->namespacedName === null) {
                 continue;
             }
 

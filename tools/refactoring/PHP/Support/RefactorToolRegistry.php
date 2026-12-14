@@ -27,6 +27,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\LongConditionBreaker;
 use Tools\Refactoring\PHP\Tools\CodeStyle\LongStringSplitter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\MethodDocumentationWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\NamespaceImporter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\NegatedConditionWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ObjectParameterWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\OverrideAttributeWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ParameterTagWriter;
@@ -144,6 +145,7 @@ final class RefactorToolRegistry
         'namespace-imports' => NamespaceImporter::class,
         'return-tags' => ReturnTagWriter::class,
         'parameter-tags' => ParameterTagWriter::class,
+        'negated-conditions' => NegatedConditionWriter::class,
         'doc-blocks' => MethodDocumentationWriter::class,
         'split-long-strings' => LongStringSplitter::class,
         'trailing-nulls' => TrailingNullRemover::class,

@@ -15,6 +15,8 @@ use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
+use Tools\Refactoring\PHP\Support\RefactorTool;
+use Tools\Refactoring\PHP\Tools\CodeStyle\NegatedConditionWriter;
 
 /**
  * The negations of a file that say less plainly what a condition without them says: a ! in front of a comparison,
@@ -69,6 +71,19 @@ final readonly class NegatedConditionScan extends CodeValidator
         return $results;
     }
 
+    #[Override]
+    public function message(): string
+    {
+        return 'Write each negated comparison, && and || out with each side turned around. Write them all with '
+            .'php tools/refactor negated-conditions --apply';
+    }
+
+    #[Override]
+    public function fixingTool(): RefactorTool
+    {
+        return new NegatedConditionWriter();
+    }
+
     // ----------[ Tests ]----------
 
     #[Override]
@@ -92,7 +107,7 @@ final readonly class NegatedConditionScan extends CodeValidator
                             'line' => 19,
                             'fault' => 'a negated && or ||: negate each side and swap the operator',
                         ],
-                    ]),
+                    ], leftAfterTool: []),
                     new FixtureCase('a negated comparison and a negated and are listed and plain conditions are not', ['tests/Fixtures/NegatedConditions'], [
                         [
                             'line' => 14,

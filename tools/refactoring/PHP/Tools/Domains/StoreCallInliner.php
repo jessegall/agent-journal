@@ -536,7 +536,7 @@ final class StoreCallInliner extends RefactorTool
      */
     private static function removeMember(Class_ $class, string $name): void
     {
-        $class->stmts = array_values(array_filter($class->stmts, static fn (Node $statement): bool => ! ($statement instanceof Property && $statement->props[0]->name->toString() === $name)));
+        $class->stmts = array_values(array_filter($class->stmts, static fn (Node $statement): bool => ! $statement instanceof Property || $statement->props[0]->name->toString() !== $name));
 
         $constructor = $class->getMethod('__construct');
 
@@ -544,7 +544,7 @@ final class StoreCallInliner extends RefactorTool
             return;
         }
 
-        $constructor->params = array_values(array_filter($constructor->params, static fn (Param $parameter): bool => ! ($parameter->var instanceof Variable && $parameter->var->name === $name)));
+        $constructor->params = array_values(array_filter($constructor->params, static fn (Param $parameter): bool => ! $parameter->var instanceof Variable || $parameter->var->name !== $name));
 
         $isEmpty = $constructor->params === [] && $constructor->stmts === [];
 

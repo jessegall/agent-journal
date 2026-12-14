@@ -192,7 +192,7 @@ final readonly class BindingRulesValidator extends CodeValidator
         // A framework's own contract, such as Fortify's LogoutResponse, is filled by the owner that uses it.
         if ($abstractOwner !== $userOwner
             && $abstractOwner !== self::NO_OWNER
-            && ! ($abstractOwner === 'Core' && self::isCoreExport($definition->abstract, $owners))) {
+            && ($abstractOwner !== 'Core' || ! self::isCoreExport($definition->abstract, $owners))) {
             return [
                 $definition->violation(
                     $userOwner,

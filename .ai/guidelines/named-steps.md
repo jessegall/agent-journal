@@ -22,6 +22,9 @@ A call reads as a sentence of named values. Work done inside its arguments, or a
 - **Ask the object.** A class does not grow a set of small private questions about one value (`isAtEnd`, `tokenAt`,
   `refusesAssignment`). The value becomes an object that holds its own place and answers them, and that object is passed
   along or returns the next one.
+- A ! never stands before a comparison, an && or an ||: a comparison takes its opposite operator, and an && or || is
+  written out with each side turned around (`is` and `isNot`, `isOneOf` and `isNotOneOf`, `===` and `!==`, a ! taken off
+  or put on) and the operator swapped (`NegatedConditionScan`, `php tools/refactor negated-conditions --apply`).
 - A filter with a wholly negated predicate uses `filterNot` on an option or `reject` on a collection.
 - A fallback is never made only to be tested away in the next statement: write `getOrThrow(...)` or `?? throw` in
   place of the fallback and the if that throws, and a map that ends in the return where the if returns

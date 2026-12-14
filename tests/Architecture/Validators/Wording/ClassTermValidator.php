@@ -172,7 +172,7 @@ final readonly class ClassTermValidator extends CodeValidator
             $faults[] = 'a Resource class is named Resource';
         }
 
-        if ($endsIn('Data') && ! ($is('data') && ! $is('dto'))) {
+        if ($endsIn('Data') && (! $is('data') || $is('dto'))) {
             $faults[] = 'only a Data class is named Data';
         }
 

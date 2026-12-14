@@ -219,7 +219,7 @@ final readonly class AccessorReadValidator extends CodeValidator
      */
     private static function namedReadOf(Node $node): Option
     {
-        if (! ($node instanceof PropertyFetch || $node instanceof NullsafePropertyFetch)) {
+        if (! $node instanceof PropertyFetch && ! $node instanceof NullsafePropertyFetch) {
             return None::create();
         }
 

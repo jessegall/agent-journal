@@ -227,7 +227,7 @@ final readonly class TestNameValidator extends CodeValidator
         $startsWithSubject = str_starts_with($test['name'], $test['subject']);
         $hasDistinctWords = $startsWithSubject && str_ends_with($test['name'], self::TEST_SUFFIX);
 
-        return ! ($hasDistinctWords && in_array($plain, $folderNames, true));
+        return ! $hasDistinctWords || ! in_array($plain, $folderNames, true);
     }
 
     /**

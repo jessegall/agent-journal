@@ -421,7 +421,7 @@ final readonly class PhpTextReader
      */
     public static function classAround(Node|null $node = null): string
     {
-        while ($node !== null && ! ($node instanceof Stmt\ClassLike && $node->namespacedName !== null)) {
+        while ($node !== null && (! $node instanceof Stmt\ClassLike || $node->namespacedName === null)) {
             $node = $node->getAttribute('parent');
         }
 

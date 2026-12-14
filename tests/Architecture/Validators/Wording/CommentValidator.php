@@ -123,7 +123,7 @@ final readonly class CommentValidator extends CodeValidator
             $line = $comment->getStartLine();
             $isLineComment = str_starts_with($comment->getText(), '//');
 
-            if ($run !== [] && ! ($isLineComment && $line === $lastLine + 1)) {
+            if ($run !== [] && (! $isLineComment || $line !== $lastLine + 1)) {
                 $comments[] = [
                     $runStart,
                     CommentProse::prose($run),

@@ -59,7 +59,7 @@ final class DeclaredNameReader
             $hasPublicMethod = array_any($type->getMethods(), fn ($method) => $method->isPublic() && $method->name->toString() !== '__construct');
 
             $isActionClass = preg_match(NameGrammar::ACTION_FOLDERS, $path) === 1 && ! str_ends_with($typeName, 'Test')
-                && ! ($type instanceof Class_ && $type->isAbstract()) && $hasPublicMethod;
+                && (! $type instanceof Class_ || ! $type->isAbstract()) && $hasPublicMethod;
 
             $typeRole = match (true) {
                 $isActionClass => 'action',

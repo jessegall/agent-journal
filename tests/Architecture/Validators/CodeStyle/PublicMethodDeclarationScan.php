@@ -35,7 +35,7 @@ final readonly class PublicMethodDeclarationScan extends CodeValidator
             }
 
             foreach ($type->getMethods() as $method) {
-                if ($method->isPublic() && ! ($type instanceof Trait_ && $method->isAbstract())) {
+                if ($method->isPublic() && (! $type instanceof Trait_ || ! $method->isAbstract())) {
                     $declarations[] = [
                         'class' => $type->namespacedName->toString(),
                         'method' => $method->name->toLowerString(),
