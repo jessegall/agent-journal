@@ -25,7 +25,9 @@ final readonly class CreatePublicationVersionHandler extends CommandHandler
         $existing = AgentPublication::query()->ofActor($command->actorId)->option();
         $publication = $existing->getOrCall(static fn (): AgentPublication => AgentPublication::create($actor));
 
-        $publication->createVersion(PublicationDelivery::of($command->requestNumber), $data);
+        $delivery = PublicationDelivery::of($command->requestNumber, $command->mode);
+
+        $publication->createVersion($delivery, $data);
 
         return $publication;
     }

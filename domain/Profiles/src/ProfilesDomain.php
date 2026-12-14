@@ -12,6 +12,7 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Instructions\Contracts\InstructionFilterProvider;
 use App\Engine\Instructions\Contracts\InstructionPlaceholderProvider;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
+use App\Engine\Publishing\Contracts\InternalAgentSourceProvider;
 use App\Engine\Publishing\Contracts\PublishedChangeProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
@@ -40,6 +41,7 @@ use Domain\Profiles\Mcp\Tools\CreateProfileTool;
 use Domain\Profiles\Mcp\Tools\DeleteProfileTool;
 use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
 use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Publishing\HiddenProfileAgentSource;
 use Domain\Profiles\Scripting\ProfileScriptBinding;
 use Domain\Profiles\States\ProfileRootState;
 use Domain\Scripts\ScriptsDomain;
@@ -49,7 +51,7 @@ use Override;
  * The Profiles domain: the settings an agent starts with: which program and model it runs on, and the brief it starts
  * from.
  */
-final readonly class ProfilesDomain implements Domain, InstructionFilterProvider, InstructionPlaceholderProvider, InstructionSourceProvider, PublishedChangeProvider, ScreenProvider, ScriptBindingProvider
+final readonly class ProfilesDomain implements Domain, InstructionFilterProvider, InstructionPlaceholderProvider, InstructionSourceProvider, InternalAgentSourceProvider, PublishedChangeProvider, ScreenProvider, ScriptBindingProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -167,6 +169,14 @@ final readonly class ProfilesDomain implements Domain, InstructionFilterProvider
         return [
             ProfileNamePlaceholder::class,
             ProfileToolsPlaceholder::class,
+        ];
+    }
+
+    #[Override]
+    public function internalAgentSources(): array
+    {
+        return [
+            HiddenProfileAgentSource::class,
         ];
     }
 

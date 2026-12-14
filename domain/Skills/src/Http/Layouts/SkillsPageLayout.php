@@ -32,7 +32,7 @@ abstract class SkillsPageLayout extends ListPageLayout
     use HasPublicationReview;
 
     /**
-     * What each agent would get differently, read only when Review changes opens.
+     * What each agent would get differently, read only when the review opens.
      */
     #[DataResolver(PublicationReviewResolver::class)]
     public OptionalProp|PublicationReviewData $review;
@@ -64,7 +64,7 @@ abstract class SkillsPageLayout extends ListPageLayout
     {
         $primary = PageActionData::dialog(__('skills.actions.label'), 'skills.create');
 
-        return PageActionSetData::withOptions($primary, [$this->reviewAction()]);
+        return PageActionSetData::withPrimary($primary);
     }
 
     #[Override]

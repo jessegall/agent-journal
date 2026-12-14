@@ -42,6 +42,7 @@ const props = defineProps<{
     readerWidth?: "settings" | "unrestricted";
     listWidth?: number;
     pageProps?: Record<string, unknown>;
+    pendingAction?: PageActionData | null;
 }>();
 
 defineOptions({
@@ -161,6 +162,7 @@ function search(words: string): void {
                     :frame="frame"
                     :results="results"
                     :list-search="listSearch"
+                    :pending-action="pendingAction"
                     @search="search"
                 >
                     <template v-if="$slots['header-actions']" #actions>

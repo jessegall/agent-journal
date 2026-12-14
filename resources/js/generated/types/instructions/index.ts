@@ -1,4 +1,4 @@
-import { RecordReaderData, PublicationReviewData, InstructionPreviewData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, PageActionData, CreationFormData, Icon } from '../core';
+import { RecordReaderData, PublicationReviewData, InstructionPreviewData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, CreationFormData, Icon } from '../core';
 export type CreateUserInstructionData = {
 readonly name: string,
 readonly body: string,
@@ -14,6 +14,7 @@ filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
 selectedKey: string | null,
 };
 export type InstructionsIndexPage = {
@@ -26,6 +27,7 @@ filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
 selectedKey: string | null,
 };
 export type InstructionsPageLayout = {
@@ -37,6 +39,7 @@ filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
 selectedKey: string | null,
 };
 export type ShippedInstructionsReaderData = {

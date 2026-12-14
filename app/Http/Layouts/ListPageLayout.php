@@ -19,6 +19,7 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\ListPagePagerData;
 use App\Http\Data\ListResultsData;
 use App\Http\Data\ListSearchData;
+use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageDialogData;
@@ -142,6 +143,16 @@ abstract class ListPageLayout extends PageObject
     }
 
     /**
+     * An action that comes and goes with what happens, beside the page's own; none while there is nothing to do.
+     *
+     * @var LiveProp|PageActionData|null
+     */
+    #[Computed]
+    public LiveProp|PageActionData|null $pendingAction {
+        get => $this->readPendingAction();
+    }
+
+    /**
      * The key of the item shown beside the list; none on the list alone.
      */
     #[Computed]
@@ -240,6 +251,26 @@ abstract class ListPageLayout extends PageObject
     protected function actions(): PageActionSetData
     {
         return PageActionSetData::none();
+    }
+
+    /**
+     * The action that shows only while there is something to do with it; none unless the page declares one.
+     *
+     * @return Option<PageActionData>
+     */
+    protected function pendingAction(): Option
+    {
+        return None::create();
+    }
+
+    /**
+     * The events, or groups of them, after which that action may come or go; none for a page without one.
+     *
+     * @return list<class-string>
+     */
+    protected function pendingActionEvents(): array
+    {
+        return [];
     }
 
     /**
@@ -634,5 +665,19 @@ abstract class ListPageLayout extends PageObject
     private function lowerTitle(): string
     {
         return mb_strtolower($this->title());
+    }
+
+    /**
+     * The pending action, read again after each of its events; nothing for a page without such events.
+     */
+    private function readPendingAction(): LiveProp|null
+    {
+        $events = $this->pendingActionEvents();
+
+        if ($events === []) {
+            return null;
+        }
+
+        return DataResolver::liveReadOf(fn (): PageActionData|null => $this->pendingAction()->getOrElse(null), $events);
     }
 }

@@ -66,6 +66,7 @@ filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
 selectedKey: string | null,
 };
 export type InboxesIndexPage = {
@@ -75,6 +76,7 @@ filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
 selectedKey: string | null,
 };
 export type InboxesPageLayout = {
@@ -84,6 +86,7 @@ filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
 selectedKey: string | null,
 };
 export type MessageCreatedPayload = {

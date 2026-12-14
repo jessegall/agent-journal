@@ -1,4 +1,4 @@
-import { ToolType, PageActionData, CreationFormData, Icon, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ListPageItemData } from '../core';
+import { ToolType, PageActionData, CreationFormData, Icon, RecordReaderData, PublicationReviewData, PagePanelData, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ListPageItemData } from '../core';
 export type AgentProfileResource = {
 readonly id: string,
 readonly profileId: string,
@@ -42,6 +42,7 @@ readonly actions: PageActionData[],
 };
 export type ProfilePanelPageLayout = {
 reader?: RecordReaderData,
+review?: PublicationReviewData,
 panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -49,6 +50,7 @@ filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
 selectedKey: string | null,
 };
 export type ProfileReaderData = {
@@ -83,6 +85,7 @@ readonly requirements: ProfileRequirementData[],
 export type ProfileScriptsPage = {
 scripts?: ProfileScriptsPanelData,
 reader?: RecordReaderData,
+review?: PublicationReviewData,
 panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -90,6 +93,7 @@ filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
 selectedKey: string | null,
 };
 export type ProfileScriptsPanelData = {
@@ -105,6 +109,7 @@ readonly createLabel: string,
 };
 export type ProfileShowPage = {
 reader?: RecordReaderData,
+review?: PublicationReviewData,
 panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -112,10 +117,12 @@ filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
 selectedKey: string | null,
 };
 export type ProfileShowPageLayout = {
 reader?: RecordReaderData,
+review?: PublicationReviewData,
 panel?: PagePanelData,
 results?: ListResultsData,
 frame?: ListFrameData,
@@ -123,6 +130,7 @@ filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
 selectedKey: string | null,
 };
 export type ProfilesIndexPage = {
@@ -132,6 +140,7 @@ filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
 selectedKey: string | null,
 };
 export type ProfilesPageLayout = {
@@ -141,6 +150,7 @@ filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
 selectedKey: string | null,
 };
 export type UpdateProfileData = {

@@ -78,6 +78,8 @@ lists and how; the base pages the query in the database, and makes items of only
 - `filterType()`: the enum of the list's filters (`ListFilter` or `ItemFilter`), both extending the one `Filter` contract whose `filter()` applies them; every class named a filter implements `Filter` (`FiltersExtendFilterTest`); its case of value `''`, or else its
   first case, shows when none is chosen. A page whose filters are not a fixed set overrides `filters()`.
 - `title()`, `emptyNotice()`, `startNotice()`, `actions()`, `views()`, `note()`, `selectedKey()`, `creationForms()`.
+- `pendingAction()` with `pendingActionEvents()`: an action that shows only while there is something to do with it, such as
+  Publish to 2 agents. It is one live prop beside the page's own actions, read again after each of those events.
 - `isListHidden()`: whether an open record takes the whole page, for content that needs the width, such as an editor. The
   list is then gone, and the record's reader shows the way back, from the prop `back` the layout gives it.
 - `itemComponent()`: null for the default item, or the path of the page's own item component from its owner's

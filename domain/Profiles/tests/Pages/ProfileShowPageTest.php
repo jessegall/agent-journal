@@ -4,9 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Pages;
 
+use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
+use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
+use App\Engine\Publishing\Commands\ComparePublication\ComparePublicationCommand;
+use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
+use App\Engine\Publishing\Commands\UpdateAgentPublication\UpdateAgentPublicationCommand;
+use App\Engine\Publishing\Data\CreatePublicationVersionData;
+use App\Engine\Publishing\Data\UpdateAgentPublicationData;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Support\SafeMarkdown;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Http\Pages\ProfileShowPage;
 use Domain\Profiles\ProfilesApi;
@@ -16,6 +25,8 @@ use Inertia\Testing\AssertableInertia;
 #[Tests(ProfileShowPage::class)]
 final class ProfileShowPageTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     public function test_the_profile_shows_beside_the_list(): void
     {
         $profile = $this->profile();
@@ -60,6 +71,48 @@ final class ProfileShowPageTest extends EngineTestCase
             ->etc());
     }
 
+    public function test_publish_reaches_only_the_agents_of_the_profile_and_is_gone_while_they_are_offline(): void
+    {
+        $profile = $this->profile();
+        $member = $this->behindActor();
+
+        $this->behindActor();
+        $this->domain(ProfilesApi::class)->addAgent($profile->id, $member);
+
+        $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('pendingAction.label', trans_choice('core.publishing.review.publish', 1, ['count' => 1]))
+            ->reloadOnly('review', fn (AssertableInertia $reload) => $reload
+                ->has('review.agents', 1)
+                ->where('review.agents.0.actorId', $member)
+                ->where('review.agents.0.note', null)));
+
+        $this->dispatch(new MarkActorOfflineCommand($member));
+
+        $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('pendingAction', null));
+    }
+
+    public function test_an_agent_of_a_hidden_profile_is_counted_apart_and_a_failed_delivery_can_be_tried_again(): void
+    {
+        $this->actor();
+
+        $member = $this->behindActor();
+        $hidden = $this->dispatch(new CreateHiddenProfileCommand('checker', $this->values()));
+
+        $this->domain(ProfilesApi::class)->addAgent($hidden->id, $member);
+        $this->dispatch(new UpdateAgentPublicationCommand($member, UpdateAgentPublicationData::from([
+            'requestNumber' => 0,
+            'deliveryFailure' => 'The disk is full.',
+        ])));
+
+        $this->get('/skills')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('pendingAction.label', trans_choice('core.publishing.review.publish', 0, ['count' => 0]))
+            ->reloadOnly('review', fn (AssertableInertia $reload) => $reload
+                ->where('review.agents.0.note', __('core.publishing.review.internal'))
+                ->where('review.agents.0.failure', 'The disk is full.')
+                ->where('review.agents.0.retry.label', __('core.publishing.review.retry'))));
+    }
+
     public function test_an_unknown_profile_is_not_found(): void
     {
         $this->actor();
@@ -72,11 +125,34 @@ final class ProfileShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        return $this->domain(ProfilesApi::class)->create(CreateProfileData::from([
+        return $this->domain(ProfilesApi::class)->create($this->values());
+    }
+
+    /**
+     * The values of a profile with nothing but what it must have.
+     */
+    private function values(): CreateProfileData
+    {
+        return CreateProfileData::from([
             'name' => 'Worker',
             'program' => 'claude',
             'model' => 'sonnet',
             'brief' => 'Write the code the task asks for.',
-        ]));
+        ]);
+    }
+
+    /**
+     * The id of an online actor that would get other files than it has in use.
+     */
+    private function behindActor(): string
+    {
+        $actorId = $this->agentActor()->getKey();
+        $data = CreatePublicationVersionData::from(['files' => []]);
+
+        $this->dispatch(new RecordActorPresenceCommand($actorId));
+        $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, $data));
+        $this->dispatch(new ComparePublicationCommand($actorId, 'changed'));
+
+        return $actorId;
     }
 }

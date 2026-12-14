@@ -7,6 +7,7 @@ namespace App\Http\Publishing;
 use App\Http\Data\PublicationReviewData;
 use App\Http\Pages\Contracts\PageResolver;
 use Override;
+use PhpOption\None;
 
 /**
  * The review of what each agent would get differently after publishing.
@@ -23,6 +24,6 @@ final readonly class PublicationReviewResolver implements PageResolver
     #[Override]
     public function resolve(): PublicationReviewData
     {
-        return $this->reviews->review();
+        return $this->reviews->review(None::create());
     }
 }

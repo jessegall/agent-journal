@@ -27,6 +27,7 @@ filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
 selectedKey: string | null,
 };
 export type MemoryListItemData = {
@@ -47,6 +48,7 @@ filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
 selectedKey: string | null,
 };
 export type MemoryReaderData = {
@@ -78,6 +80,7 @@ filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
 selectedKey: string | null,
 };
 export type MemoryStatus = 'active' | 'faded';

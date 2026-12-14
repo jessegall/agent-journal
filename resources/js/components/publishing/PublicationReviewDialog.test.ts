@@ -14,6 +14,9 @@ const agent = {
     actorId: "01JA",
     name: "Ada",
     files: [{ path: "skills/deploy/SKILL.md", change: "New", size: "1 KB", lines: "+ # Deploy" }],
+    note: null,
+    failure: null,
+    retry: null,
 };
 
 describe("PublicationReviewDialog", () => {

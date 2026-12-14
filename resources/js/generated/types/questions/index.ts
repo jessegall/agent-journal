@@ -69,6 +69,7 @@ filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
 selectedKey: string | null,
 };
 export type QuestionStatus = 'open' | 'answered' | 'withdrawn';
@@ -79,6 +80,7 @@ filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
 selectedKey: string | null,
 };
 export type QuestionsPageLayout = {
@@ -88,6 +90,7 @@ filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
 selectedKey: string | null,
 };
 export type UpdateQuestionData = {

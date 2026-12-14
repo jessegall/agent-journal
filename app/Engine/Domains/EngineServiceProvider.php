@@ -22,6 +22,7 @@ use App\Engine\Drivers\Events\AgentContainerStopped;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Presence\Listeners\RecordRunStartSign;
 use App\Engine\Publishing\Contracts\PublishedChangeProvider;
+use App\Engine\Publishing\Listeners\CompareChange;
 use App\Engine\Publishing\Listeners\PublishChange;
 use App\Engine\Queue\RecordWorkerHeartbeat;
 use App\Engine\Reflection\CachedReflectorFactory;
@@ -169,6 +170,7 @@ final class EngineServiceProvider extends ServiceProvider
         foreach ($this->app->make(DomainRegistry::class)->providing(PublishedChangeProvider::class) as $domain) {
             foreach ($domain->publishedChangeEvents() as $event) {
                 $events->listen($event, RequestContainerListener::for(PublishChange::class));
+                $events->listen($event, RequestContainerListener::for(CompareChange::class));
             }
         }
     }

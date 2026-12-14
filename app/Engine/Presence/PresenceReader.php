@@ -20,4 +20,15 @@ final readonly class PresenceReader
 
         return $presence->map(static fn (ActorPresence $found): bool => $found->is_online)->getOrElse(false);
     }
+
+    /**
+     * The actors of the list that are online.
+     *
+     * @param  list<string>  $actorIds
+     * @return list<string>
+     */
+    public function onlineAmong(array $actorIds): array
+    {
+        return ActorPresence::query()->onlineActors($actorIds)->pluck('actor_id')->map(strval(...))->values()->all();
+    }
 }

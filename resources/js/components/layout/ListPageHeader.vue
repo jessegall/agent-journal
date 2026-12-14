@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import PageActionButton from "@components/button/PageActionButton.vue";
 import PageHeader from "@components/reader/PageHeader.vue";
 import SearchField from "@components/form/SearchField.vue";
 import HeaderActions from "@components/reader/HeaderActions.vue";
 import PageViews from "@components/list/PageViews.vue";
-import type { ListFrameData, ListResultsData, ListSearchData } from "@/generated/types/core";
+import type { ListFrameData, ListResultsData, ListSearchData, PageActionData } from "@/generated/types/core";
 
 /**
  * The head of a list page: its title, its search, its actions, what the page adds beside them, and its views.
@@ -15,6 +16,7 @@ defineProps<{
     frame: ListFrameData;
     results: ListResultsData;
     listSearch: ListSearchData | null;
+    pendingAction?: PageActionData | null;
 }>();
 
 const emit = defineEmits<{
@@ -37,6 +39,9 @@ const searchWords = defineModel<string>("searchWords", { required: true });
                     data-list-search
                     @search="emit('search', $event)"
                 />
+            </template>
+            <template v-if="pendingAction">
+                <PageActionButton :action="pendingAction" data-pending-action />
             </template>
             <HeaderActions :actions="frame.actions" />
             <slot name="actions" />

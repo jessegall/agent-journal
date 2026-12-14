@@ -78,7 +78,7 @@ abstract class InstructionsPageLayout extends ListPageLayout
         $upload = PageActionData::dialog(__('instructions.actions.upload'), InstructionFormFactory::UPLOAD_DIALOG);
         $preview = PageActionData::dialog(__('instructions.actions.preview'), self::PREVIEW_DIALOG);
 
-        return PageActionSetData::withOptions($primary, [$upload, $preview, $this->reviewAction()]);
+        return PageActionSetData::withOptions($primary, [$upload, $preview]);
     }
 
     #[Override]

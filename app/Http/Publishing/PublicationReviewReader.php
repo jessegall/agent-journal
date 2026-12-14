@@ -7,8 +7,10 @@ namespace App\Http\Publishing;
 use App\Engine\Actors\ActorNameReader;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Publishing\AgentFileGatherer;
+use App\Engine\Publishing\BehindAgentReader;
 use App\Engine\Publishing\Contracts\AgentFile;
 use App\Engine\Publishing\Data\PublishedFileData;
+use App\Engine\Publishing\Dtos\BehindAgent;
 use App\Engine\Publishing\Dtos\PublicationPath;
 use App\Engine\Publishing\Dtos\PublicationRequest;
 use App\Engine\Publishing\PublishedFileReader;
@@ -16,6 +18,7 @@ use App\Http\Data\AgentChangesData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PublicationReviewData;
 use App\Http\Data\PublishedFileChangeData;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Number;
 use PhpOption\None;
 use PhpOption\Option;
@@ -31,30 +34,61 @@ final readonly class PublicationReviewReader
         private PublishedFileReader $published,
         private ActorResolver $actors,
         private ActorNameReader $names,
+        private BehindAgentReader $behind,
     ) {}
 
     /**
      * The agents whose files would change, with the action that publishes to them.
+     *
+     * @param  Option<list<string>>  $among  the only agents to review; every agent without them
+     * @return PublicationReviewData
      */
-    public function review(): PublicationReviewData
+    public function review(Option $among): PublicationReviewData
     {
-        $actorIds = $this->published->actorIdsWithVersionInUse();
-        $names = $this->names->namesOf($actorIds);
+        $behind = $this->behind->agents($among);
+        $names = $this->names->namesOf(array_map(static fn (BehindAgent $agent): string => $agent->actorId, $behind));
         $agents = [];
 
-        foreach ($actorIds as $actorId) {
-            $files = $this->changedFilesOf($actorId);
-
-            if ($files !== []) {
-                $agents[] = AgentChangesData::from([
-                    'actorId' => $actorId,
-                    'name' => $names[$actorId] ?? $actorId,
-                    'files' => $files,
-                ]);
-            }
+        foreach ($behind as $agent) {
+            $agents[] = $this->changesOf($agent, $names[$agent->actorId] ?? $agent->actorId);
         }
 
-        return new PublicationReviewData($agents, $this->publishActionOf($agents), __('core.publishing.review.up_to_date'));
+        return new PublicationReviewData($agents, self::publishActionOf($behind), __('core.publishing.review.up_to_date'));
+    }
+
+    /**
+     * The action that opens the review, named after how many of the user's agents it reaches; none while nothing waits.
+     *
+     * @param  Option<list<string>>  $among
+     * @param  string  $dialog
+     * @return Option<PageActionData>
+     */
+    public function pendingAction(Option $among, string $dialog): Option
+    {
+        $behind = $this->behind->agents($among);
+
+        if ($behind === []) {
+            return None::create();
+        }
+
+        return new Some(PageActionData::dialog(self::publishLabelOf($behind), $dialog));
+    }
+
+    /**
+     * What the agent would get differently, with the reason of a failed delivery.
+     */
+    private function changesOf(BehindAgent $agent, string $name): AgentChangesData
+    {
+        $retry = $agent->failure->map(static fn (): PageActionData => self::retryOf($agent));
+
+        return AgentChangesData::from([
+            'actorId' => $agent->actorId,
+            'name' => $name,
+            'files' => $this->changedFilesOf($agent->actorId),
+            'note' => self::noteOf($agent),
+            'failure' => $agent->failure,
+            'retry' => $retry,
+        ]);
     }
 
     /**
@@ -162,21 +196,72 @@ final readonly class PublicationReviewReader
     /**
      * Publish to the agents, which asks first; none when no agent would get anything new.
      *
-     * @param  list<AgentChangesData>  $agents
+     * @param  list<BehindAgent>  $behind
      * @return Option<PageActionData>
      */
-    private function publishActionOf(array $agents): Option
+    private static function publishActionOf(array $behind): Option
     {
-        if ($agents === []) {
+        if ($behind === []) {
             return None::create();
         }
 
-        $count = count($agents);
-        $actorIds = array_map(static fn (AgentChangesData $agent): string => $agent->actorId, $agents);
+        $actorIds = array_map(static fn (BehindAgent $agent): string => $agent->actorId, $behind);
         $href = route('publications.store', ['actors' => $actorIds]);
-        $label = trans_choice('core.publishing.review.publish', $count, ['count' => $count]);
+
+        $count = count(self::usersAgentsOf($behind));
         $confirm = trans_choice('core.publishing.review.confirm', $count, ['count' => $count]);
 
-        return new Some(PageActionData::post($label, $href, ['review'])->withConfirm($confirm));
+        return new Some(PageActionData::post(self::publishLabelOf($behind), $href, ['review'])->withConfirm($confirm));
+    }
+
+    /**
+     * The label of publishing to the agents, which counts only the user's own.
+     *
+     * @param  list<BehindAgent>  $behind
+     * @return string
+     */
+    private static function publishLabelOf(array $behind): string
+    {
+        $count = count(self::usersAgentsOf($behind));
+
+        return trans_choice('core.publishing.review.publish', $count, ['count' => $count]);
+    }
+
+    /**
+     * The agents that the journal does not use for itself.
+     *
+     * @param  list<BehindAgent>  $behind
+     * @return list<BehindAgent>
+     */
+    private static function usersAgentsOf(array $behind): array
+    {
+        $agents = new Collection($behind);
+
+        return $agents->reject(static fn (BehindAgent $agent): bool => $agent->isInternal)->values()->all();
+    }
+
+    /**
+     * That the journal uses the agent itself; none for an agent of the user.
+     *
+     * @param  BehindAgent  $agent
+     * @return Option<string>
+     */
+    private static function noteOf(BehindAgent $agent): Option
+    {
+        if ($agent->isInternal) {
+            return new Some(__('core.publishing.review.internal'));
+        }
+
+        return None::create();
+    }
+
+    /**
+     * Try again for one agent.
+     */
+    private static function retryOf(BehindAgent $agent): PageActionData
+    {
+        $href = route('publications.store', ['actors' => [$agent->actorId]]);
+
+        return PageActionData::post(__('core.publishing.review.retry'), $href, ['review']);
     }
 }

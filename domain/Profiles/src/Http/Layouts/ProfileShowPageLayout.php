@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Layouts;
 
+use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\PageComponentData;
+use App\Http\Data\PublicationReviewData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Pages\Concerns\HasPublicationReview;
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Profiles\Http\Requests\ProfileRequest;
+use Domain\Profiles\Http\Resolvers\ProfileReviewResolver;
+use Inertia\OptionalProp;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
@@ -27,6 +32,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class ProfileShowPageLayout extends ProfilesPageLayout
 {
+    use HasPublicationReview;
     use HasRecordReader;
 
     #[Hidden, FromContainer(ProfileRequest::class)]
@@ -37,6 +43,12 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
 
     #[RecordReader(ProfileRequest::class)]
     public ClosureLazy|RecordReaderData $reader;
+
+    /**
+     * What each agent of the profile would get differently, read only when the review opens.
+     */
+    #[DataResolver(ProfileReviewResolver::class)]
+    public OptionalProp|PublicationReviewData $review;
 
     /**
      * The panel beside the profile, with the child screens of a profile as its tabs.
@@ -54,6 +66,29 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
     protected function openPanelPage(): Option
     {
         return None::create();
+    }
+
+    /**
+     * The agents that work by the profile.
+     *
+     * @return Option<list<string>>
+     */
+    final protected function reviewedActorIds(): Option
+    {
+        $profile = $this->request->record();
+
+        return new Some($profile->agentActorIds());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function dialogs(): array
+    {
+        return [
+            $this->reviewDialog(),
+        ];
     }
 
     /**

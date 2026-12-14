@@ -35,7 +35,7 @@ final readonly class AgentFileInstaller
 
         $this->publisher->write($agent->getKey(), $data->digest(), $files);
 
-        $command = new CreatePublicationVersionCommand($agent->getKey(), $requestNumber, $data);
+        $command = new CreatePublicationVersionCommand($agent->getKey(), $requestNumber, $data, $mode);
         $publication = $this->commands->dispatch($command);
 
         foreach ($publication->selectedDigest as $digest) {

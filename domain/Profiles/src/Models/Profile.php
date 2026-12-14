@@ -70,6 +70,7 @@ use Spatie\LaravelData\DataCollection;
  * @property-read int|null $agents_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> hidden()
  * @method static \App\Engine\Domains\ModelQuery<static> hiddenAs(string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> mainAgentFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> named(string $name)
@@ -261,6 +262,16 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         return ProfileListItemData::from($this);
     }
 
+    /**
+     * The ids of the actors of the agents that work by the profile.
+     *
+     * @return list<string>
+     */
+    public function agentActorIds(): array
+    {
+        return $this->allAgents()->map(static fn (AgentProfile $agent): string => $agent->actor_id)->values()->all();
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -329,6 +340,17 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     protected function offered(Builder $query): void
     {
         $query->whereNull('key');
+    }
+
+    /**
+     * Keeps the profiles a part of the journal brings for its own agents.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function hidden(Builder $query): void
+    {
+        $query->whereNotNull('key');
     }
 
     /**

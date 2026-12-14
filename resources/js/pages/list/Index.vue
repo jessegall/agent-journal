@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import ListPageLayout from "@layouts/ListPageLayout.vue";
-import type { ListFiltersData, ListFrameData, ListResultsData } from "@/generated/types/core";
+import type { ListFiltersData, ListFrameData, ListResultsData, PageActionData } from "@/generated/types/core";
 
 /**
  * Every list page: the layout its page object sends, and the page's own props for the components it names.
@@ -13,6 +13,7 @@ defineProps<{
     frame: ListFrameData;
     filters: ListFiltersData;
     selectedKey: string | null;
+    pendingAction?: PageActionData | null;
 }>();
 
 defineOptions({
@@ -26,6 +27,7 @@ defineOptions({
         :frame="frame"
         :filters="filters"
         :selected-key="selectedKey"
+        :pending-action="pendingAction"
         :page-props="{ ...$attrs }"
     />
 </template>

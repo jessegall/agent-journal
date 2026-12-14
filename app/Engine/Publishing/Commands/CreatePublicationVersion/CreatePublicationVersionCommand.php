@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
+use App\Engine\Publishing\Enums\PublicationMode;
 
 /**
  * Keeps the version of an agent's files that holds exactly the files given, the newest when nothing changed, else the
@@ -20,5 +21,6 @@ final readonly class CreatePublicationVersionCommand extends Command
         public string $actorId,
         public int $requestNumber,
         public CreatePublicationVersionData $data,
+        public PublicationMode $mode = PublicationMode::ByHand,
     ) {}
 }

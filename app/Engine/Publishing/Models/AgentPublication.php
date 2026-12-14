@@ -11,6 +11,8 @@ use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\Data\UpdateAgentPublicationData;
 use App\Engine\Publishing\Dtos\PublicationDelivery;
+use App\Engine\Publishing\Enums\PublicationMode;
+use App\Engine\Publishing\Events\PublicationCompared;
 use App\Engine\Publishing\Events\PublicationDeliveryFailed;
 use App\Engine\Publishing\Events\PublicationDeliveryRequested;
 use App\Engine\Publishing\Events\PublicationVersionCreated;
@@ -38,9 +40,11 @@ use PhpOption\Some;
  * @property Option<string> $selected_digest
  * @property int $requested_number
  * @property Option<string> $delivery_failure
+ * @property Option<string> $current_digest
  * @property-read Collection<int, PublicationVersion> $newestVersion
  * @property-read int|null $newest_version_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> behind()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingFile(string $destination)
  * @method static \App\Engine\Domains\ModelQuery<static> inUse()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -72,6 +76,7 @@ final class AgentPublication extends RootModel
         return [
             'delivery_failure' => OptionCast::class,
             'selected_digest' => OptionCast::class,
+            'current_digest' => OptionCast::class,
         ];
     }
 
@@ -113,11 +118,34 @@ final class AgentPublication extends RootModel
         $this->selected_digest = new Some($version->digest);
         $this->delivery_failure = None::create();
 
+        // A version published by itself leaves out what waits for review, so only one by hand is all there is.
+        if ($delivery->mode->is(PublicationMode::ByHand)) {
+            $this->current_digest = new Some($version->digest);
+        }
+
         $this->save();
 
         $this->raise(new PublicationVersionSelected($this->actor_id, $version->number));
 
         return $version;
+    }
+
+    /**
+     * Keeps the digest of the files the agent would get now; raises the event when it differs from the one kept before.
+     */
+    public function compareWith(string $currentDigest): void
+    {
+        $isSame = $this->current_digest->getOrElse('') === $currentDigest;
+
+        if ($isSame) {
+            return;
+        }
+
+        $this->current_digest = new Some($currentDigest);
+
+        $this->save();
+
+        $this->raise(new PublicationCompared($this->actor_id, $this->isBehind()));
     }
 
     /**
@@ -158,6 +186,16 @@ final class AgentPublication extends RootModel
     public function hasVersionInUse(): bool
     {
         return $this->selected_digest->isDefined();
+    }
+
+    /**
+     * Whether a publish would give the agent other files than the version it has in use.
+     */
+    public function isBehind(): bool
+    {
+        $inUse = $this->selected_digest->getOrElse('');
+
+        return $this->current_digest->filterNot(static fn (string $digest): bool => $digest === $inUse)->isDefined();
     }
 
     // ----------[ Getters ]----------
@@ -274,6 +312,20 @@ final class AgentPublication extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the publications to those whose agent would get other files than it has in use, or whose last delivery
+     * failed.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function behind(Builder $query): void
+    {
+        $query->where(static function (Builder $publications): void {
+            $publications->whereColumn('current_digest', '!=', 'selected_digest')->orWhereNotNull('delivery_failure');
+        });
+    }
 
     /**
      * Limits the publications to the actor's.

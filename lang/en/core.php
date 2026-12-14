@@ -131,12 +131,13 @@ return [
 
     // ----------[ Publishing ]----------
 
-    'publishing.review.action' => 'Review changes',
     'publishing.review.added' => 'New',
     'publishing.review.changed' => 'Changed',
-    'publishing.review.confirm' => 'Publish to :count agent?|Publish to :count agents?',
-    'publishing.review.publish' => 'Publish to :count agent|Publish to :count agents',
+    'publishing.review.confirm' => '{0} Publish to the journal\'s agents?|{1} Publish to :count agent?|[2,*] Publish to :count agents?',
+    'publishing.review.publish' => '{0} Publish to the journal\'s agents|{1} Publish to :count agent|[2,*] Publish to :count agents',
     'publishing.review.removed' => 'Gone',
+    'publishing.review.internal' => 'Used by the journal itself',
+    'publishing.review.retry' => 'Try again',
     'publishing.review.up_to_date' => 'Every agent has the newest instructions and skills.',
 
     // ----------[ Controllers ]----------

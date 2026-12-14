@@ -35,6 +35,9 @@ export type AgentChangesData = {
 readonly actorId: string,
 readonly name: string,
 readonly files: PublishedFileChangeData[],
+readonly note: string | null,
+readonly failure: string | null,
+readonly retry: PageActionData | null,
 };
 export type AgentFile = {
 readonly path: PublicationPath,
@@ -117,6 +120,11 @@ codes?: string[],
 nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
+};
+export type BehindAgent = {
+readonly actorId: string,
+readonly failure: string | null,
+readonly isInternal: boolean,
 };
 export type BindOptionData = {
 readonly NonRecursive: boolean,
@@ -486,6 +494,7 @@ filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
 selectedKey: string | null,
 };
 export type GalleryTileData = {
@@ -662,6 +671,7 @@ filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
 selectedKey: string | null,
 };
 export type ListPagePagerData = {
@@ -980,6 +990,7 @@ readonly rules: ClassificationRuleData[],
 };
 export type PublicationDelivery = {
 readonly requestNumber: number,
+readonly mode: PublicationMode,
 };
 export type PublicationMode = 'automatically' | 'by_hand';
 export type PublicationPath = {
@@ -1240,6 +1251,7 @@ filters?: ListFiltersData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
 selectedKey: string | null,
 };
 export type ShellData = {

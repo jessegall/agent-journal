@@ -19,6 +19,7 @@ use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLog
 use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
+use App\Engine\Publishing\Commands\ComparePublication\ComparePublicationCommand;
 use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
 use App\Engine\Publishing\Commands\CreateRemovedText\CreateRemovedTextCommand;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
@@ -79,6 +80,7 @@ final class HandlerRegistry
         ResetSettingCommand::class,
         CreateDriverRunCommand::class,
         EndDriverRunCommand::class,
+        ComparePublicationCommand::class,
         CreatePublicationVersionCommand::class,
         CreateRemovedTextCommand::class,
         PublishAgentFilesCommand::class,
