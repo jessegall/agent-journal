@@ -6,10 +6,10 @@ namespace Domain\Projects\Commands\ApplyProjectTransfer;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Docker\VolumeDiskReader;
 use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\ApplyProjectTransferData;
-use Domain\Projects\Jobs\StorageJob;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectTransfer;
 use Generator;
@@ -26,12 +26,12 @@ final readonly class ApplyProjectTransferHandler extends CommandHandler
     ) {}
 
     /**
-     * The transfer with its chosen files, sent by its job after the commit.
+     * The transfer with its chosen files, moved by its job after the commit.
      *
      * @param  ApplyProjectTransferCommand  $command
      * @param  Project  $project
      * @param  ApplyProjectTransferData  $data
-     * @return Generator<int, StorageJob, mixed, ProjectTransfer>
+     * @return Generator<int, BusMessage, mixed, ProjectTransfer>
      */
     public function handle(
         ApplyProjectTransferCommand $command,
@@ -42,8 +42,8 @@ final readonly class ApplyProjectTransferHandler extends CommandHandler
         $installationId = $this->installation->value();
         $space = $this->disk->space();
 
-        foreach ($project->startTransfer($transfer, $installationId, $space, $this->neededBytes, $data) as $operation) {
-            yield from $operation->type->jobFor($command->projectId, $operation->id);
+        foreach ($project->startTransfer($transfer, $installationId, $space, $this->neededBytes, $data) as $started) {
+            yield from $started->direction->jobFor($command->projectId, $started);
         }
 
         return $transfer;

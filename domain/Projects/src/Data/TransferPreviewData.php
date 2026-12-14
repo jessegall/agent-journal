@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
+use Domain\Projects\Enums\TransferDirection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Present;
 
@@ -30,13 +31,16 @@ final class TransferPreviewData extends JournalData
     ) {}
 
     /**
-     * The paths a send would change.
+     * The paths a transfer in the direction would change.
      *
+     * @param  TransferDirection  $direction
      * @return list<string>
      */
-    public function sendingPaths(): array
+    public function pathsToward(TransferDirection $direction): array
     {
-        return array_map(static fn (TransferChangeData $change): string => $change->path, $this->sending);
+        $changes = $direction->is(TransferDirection::Send) ? $this->sending : $this->getting;
+
+        return array_map(static fn (TransferChangeData $change): string => $change->path, $changes);
     }
 
     /**

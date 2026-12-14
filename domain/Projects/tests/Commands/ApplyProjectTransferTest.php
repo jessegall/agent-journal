@@ -11,7 +11,9 @@ use Domain\Projects\Data\ApplyProjectTransferData;
 use Domain\Projects\Dtos\ListedFolder;
 use Domain\Projects\Enums\ProjectTransferStatus;
 use Domain\Projects\Enums\StorageOperationType;
+use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Jobs\PackProjectTransfer;
 use Domain\Projects\Jobs\SendProjectTransfer;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Illuminate\Support\Facades\Bus;
@@ -48,6 +50,26 @@ final class ApplyProjectTransferTest extends EngineTestCase
         $this->assertSame($stored->checkoutSource()->id, $operation->source_id->get());
 
         Bus::assertDispatchedTimes(SendProjectTransfer::class, 1);
+    }
+
+    public function test_files_to_get_are_packed_without_touching_the_journals_files(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $transfer = $this->previewedTransferOf($project, self::MACHINE_LIST, self::SERVER_LIST, TransferDirection::Get);
+        $operations = $project->countOperations();
+
+        Bus::fake([PackProjectTransfer::class]);
+
+        $this->dispatch(new ApplyProjectTransferCommand($project->id, $transfer->id, self::chosen(ListedFolder::fromPrinted(self::MACHINE_LIST)->digest)));
+
+        $stored = $project->fresh();
+
+        $this->assertSame(ProjectTransferStatus::Sending, $stored->getTransfer($transfer->id)->status);
+        $this->assertSame($operations, $stored->countOperations());
+
+        Bus::assertDispatched(PackProjectTransfer::class);
     }
 
     public function test_files_chosen_from_a_list_that_changed_since_the_preview_are_refused(): void

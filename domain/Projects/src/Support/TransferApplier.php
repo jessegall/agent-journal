@@ -14,7 +14,8 @@ use Illuminate\Http\UploadedFile;
 use PhpOption\Option;
 
 /**
- * Writes the files a transfer sent into a volume through the agents' Docker, from the archive the machine uploaded.
+ * Moves the files of a transfer through the agents' Docker: writes those a machine sent into a volume, or packs those a
+ * machine gets, in the shared uploads folder.
  */
 final readonly class TransferApplier
 {
@@ -66,6 +67,7 @@ final readonly class TransferApplier
     public function apply(string $transferId, string $volume): bool
     {
         return $this->containers->run(self::IMAGE, self::DOCKERFILE, [
+            'MODE' => 'apply',
             'TARGET' => self::TARGET_FOLDER,
             'ARCHIVE' => self::STAGED_FOLDER."/{$transferId}.tar",
             'PATHS' => self::STAGED_FOLDER."/{$transferId}.paths",
@@ -73,6 +75,30 @@ final readonly class TransferApplier
             Mount::writable($volume, self::TARGET_FOLDER),
             Mount::readOnly($this->stagedFolder(), self::STAGED_FOLDER),
         ], $this->isApplied(...));
+    }
+
+    /**
+     * Whether the chosen files of the storage were packed for the machine to download.
+     */
+    public function pack(string $transferId, string $source): bool
+    {
+        return $this->containers->run(self::IMAGE, self::DOCKERFILE, [
+            'MODE' => 'pack',
+            'SOURCE' => self::TARGET_FOLDER,
+            'ARCHIVE' => self::STAGED_FOLDER."/{$transferId}.tar",
+            'PATHS' => self::STAGED_FOLDER."/{$transferId}.paths",
+        ], [
+            Mount::readOnly($source, self::TARGET_FOLDER),
+            Mount::writable($this->stagedFolder(), self::STAGED_FOLDER),
+        ], $this->isApplied(...));
+    }
+
+    /**
+     * Where the packed files a machine gets wait, when there are any.
+     */
+    public function archiveOf(string $transferId): string
+    {
+        return $this->stagedFolder()."/{$transferId}.tar";
     }
 
     /**

@@ -7,8 +7,8 @@ namespace Domain\Projects\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
- * How far a transfer is: its preview is being made, it is ready to look at, the chosen files are being sent, they arrived,
- * or it failed.
+ * How far a transfer is: its preview is being made, it is ready to look at, the chosen files are being moved, the files to
+ * get are ready to download, they arrived, or it failed.
  */
 enum ProjectTransferStatus: string
 {
@@ -18,5 +18,6 @@ enum ProjectTransferStatus: string
     case Failed = 'failed';
     case Previewed = 'previewed';
     case Previewing = 'previewing';
+    case Ready = 'ready';
     case Sending = 'sending';
 }

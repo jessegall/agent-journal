@@ -26,7 +26,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Files moving between the project's linked machine and the journal: which way, the machine's file list and its
@@ -125,17 +124,22 @@ final class ProjectTransfer extends ChildModel
     }
 
     /**
-     * Takes the files the owner chose and the storage work that sends them; refused when the transfer is not ready to
-     * send, the machine's list changed since the preview, or a chosen path is not in the preview.
+     * Takes the files the owner chose and the storage work that sends them, none when they are got; refused when the
+     * transfer is not ready, the machine's list changed since the preview, or a chosen path is not in the preview.
+     *
+     * @param  Project  $project
+     * @param  Option<StorageOperation>  $operation
+     * @param  ApplyProjectTransferData  $data
+     * @return void
      */
-    public function apply(Project $project, StorageOperation $operation, ApplyProjectTransferData $data): void
+    public function apply(Project $project, Option $operation, ApplyProjectTransferData $data): void
     {
         $this->assertPreviewed();
         $this->assertSameList($data->machineListDigest);
-        $this->assertSendable($data->paths);
+        $this->assertInPreview($data->paths);
 
         $this->chosen_paths = $data->paths;
-        $this->operation_id = new Some($operation->id);
+        $this->operation_id = $operation->map(self::idOf(...));
         $this->status = ProjectTransferStatus::Sending;
 
         $this->save();
@@ -170,11 +174,23 @@ final class ProjectTransfer extends ChildModel
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the chosen files were already handed to storage work.
+     * Whether the chosen files are moving or arrived already.
      */
     public function isApplied(): bool
     {
-        return $this->operation_id->isDefined();
+        return $this->status->isOneOf(
+            ProjectTransferStatus::Sending,
+            ProjectTransferStatus::Ready,
+            ProjectTransferStatus::Completed,
+        );
+    }
+
+    /**
+     * Whether the files a machine gets are packed and wait to be downloaded.
+     */
+    public function isReady(): bool
+    {
+        return $this->status->is(ProjectTransferStatus::Ready);
     }
 
     // ----------[ Getters ]----------
@@ -186,6 +202,17 @@ final class ProjectTransfer extends ChildModel
     public function asResource(): ProjectTransferResource
     {
         return ProjectTransferResource::from($this);
+    }
+
+    /**
+     * Each chosen path with the mode and contents id it had on the machine when the owner looked, or none for a file the
+     * machine did not have, as lines for the machine's script.
+     *
+     * @return list<string>
+     */
+    public function expectedLines(): array
+    {
+        return $this->machineFiles()->expectedLinesFor($this->chosen_paths);
     }
 
     /**
@@ -208,14 +235,22 @@ final class ProjectTransfer extends ChildModel
     }
 
     /**
-     * The paths the preview would send.
+     * The paths the preview would move in the transfer's direction.
      *
      * @param  TransferPreviewData  $preview
      * @return list<string>
      */
-    private static function sendingPathsIn(TransferPreviewData $preview): array
+    private function previewedPathsIn(TransferPreviewData $preview): array
     {
-        return $preview->sendingPaths();
+        return $preview->pathsToward($this->direction);
+    }
+
+    /**
+     * The id of the storage work.
+     */
+    private static function idOf(StorageOperation $operation): string
+    {
+        return $operation->id;
     }
 
     // ----------[ Asserts ]----------
@@ -270,15 +305,15 @@ final class ProjectTransfer extends ChildModel
     }
 
     /**
-     * Refuses a chosen path the preview does not send.
+     * Refuses a chosen path the preview does not move in the transfer's direction.
      *
      * @param  list<string>  $paths
      * @return void
      */
-    private function assertSendable(array $paths): void
+    private function assertInPreview(array $paths): void
     {
-        $sendable = $this->preview->map(self::sendingPathsIn(...))->getOrElse([]);
-        $unknown = array_diff($paths, $sendable);
+        $previewed = $this->preview->map($this->previewedPathsIn(...))->getOrElse([]);
+        $unknown = array_diff($paths, $previewed);
 
         if ($unknown !== []) {
             throw ProjectRefused::transferPathUnknown(reset($unknown));

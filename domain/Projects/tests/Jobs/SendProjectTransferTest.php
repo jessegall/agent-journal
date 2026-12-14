@@ -31,7 +31,7 @@ final class SendProjectTransferTest extends EngineTestCase
 
     private const string SERVER_LIST = "head\tnone\nfile\ttracked\t100644\tbbbb\t2\tREADME";
 
-    private const string APPLY_SCRIPT = 'domain/Projects/resources/file-transfer/apply.sh';
+    private const string APPLY_SCRIPT = 'domain/Projects/resources/file-transfer/transfer.sh';
 
     public function test_the_chosen_files_arrive_in_a_copy_that_the_project_then_uses(): void
     {
@@ -41,13 +41,7 @@ final class SendProjectTransferTest extends EngineTestCase
         $before = $project->checkoutSource();
         $transfer = $this->sendingTransferOf($project);
 
-        $this->runSend($project, $transfer, [
-            '',
-            '',
-            self::SERVER_LIST,
-            '',
-            self::MACHINE_LIST,
-        ]);
+        $this->runSend($project, $transfer, ['', '', self::SERVER_LIST, '', self::MACHINE_LIST]);
 
         $stored = $project->fresh();
         $sent = $stored->getTransfer($transfer->id);
@@ -67,11 +61,7 @@ final class SendProjectTransferTest extends EngineTestCase
         $before = $project->checkoutSource();
         $transfer = $this->sendingTransferOf($project);
 
-        $this->runSend($project, $transfer, [
-            '',
-            '',
-            "head\tnone\nfile\ttracked\t100644\tcccc\t2\tREADME",
-        ]);
+        $this->runSend($project, $transfer, ['', '', "head\tnone\nfile\ttracked\t100644\tcccc\t2\tREADME"]);
 
         $stored = $project->fresh();
 
@@ -150,7 +140,10 @@ final class SendProjectTransferTest extends EngineTestCase
 
         $startedOutputs = array_fill(0, count($docker->startedContainers), '');
 
-        $docker->containerOutputs = [...$startedOutputs, ...$outputs];
+        $docker->containerOutputs = [
+            ...$startedOutputs,
+            ...$outputs,
+        ];
 
         $job = new SendProjectTransfer($project->id, $transfer->operation_id->get());
 

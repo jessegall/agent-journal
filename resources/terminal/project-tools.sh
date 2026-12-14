@@ -135,8 +135,104 @@ wait_until_sent() {
     fail 'The journal is still writing your files. Look at the project page in a minute.'
 }
 
+# Gets the chosen files of a transfer the journal previewed: the named paths, or else every change that only the journal
+# made to a tracked file. A replaced file is kept outside the project first; one edited here since the preview is named.
+get_files() {
+    local transfer=$1 origin header preview paths list digest answer keep archive
+    shift
+    origin=$(cat "$JOURNAL_SERVER_FOLDER/origin")
+    header=$(key_header)
+    preview=$(curl -fsS -H "@$header" "$origin/projects/transfers/$transfer") || fail 'The journal could not be reached.'
+    paths=$(mktemp)
+    choose_got_paths "$preview" "$@" > "$paths"
+    [ -s "$paths" ] || fail 'Nothing to get.'
+    list=$(env FOLDER="$JOURNAL_PROJECT_ROOT" sh "$JOURNAL_BUNDLE/host/file-list.sh") || fail 'The files of this folder could not be listed.'
+    digest=$(printf '%s' "$list" | sha256_of)
+    curl -fsS -H "@$header" -F "digest=$digest" -F "paths=<$paths" "$origin/projects/transfers/$transfer/files" > /dev/null ||
+        fail 'The journal did not take the choice. Look again and get.'
+    answer=$(wait_until_ready "$origin" "$header" "$transfer")
+    keep="$JOURNAL_SERVER_FOLDER/kept/$transfer"
+    archive=$(mktemp)
+    curl -fsS -H "@$header" -o "$archive" "$origin/projects/transfers/$transfer/files" || fail 'The files could not be downloaded. Get them again.'
+    place_files "$answer" "$archive" "$keep"
+    curl -fsS -H "@$header" -X POST "$origin/projects/transfers/$transfer/done" > /dev/null || fail 'The journal could not be told the files arrived.'
+    rm -f "$header" "$paths" "$archive"
+    printf 'Done. Replaced files are kept in %s.\n' "$keep"
+}
+
+# The paths named after the transfer, or the get changes of the preview that are not changed on both sides and are tracked.
+choose_got_paths() {
+    local preview=$1
+    shift
+    if [ "$#" -gt 0 ]; then
+        printf '%s\n' "$@"
+        return 0
+    fi
+    printf '%s\n' "$preview" | awk -F '\t' '$1 == "get" && $2 != "changed_on_both_sides" && $4 == "tracked" {print $6}'
+}
+
+# Asks until the journal packed the files, for five minutes at most, and prints its answer.
+wait_until_ready() {
+    local origin=$1 header=$2 transfer=$3 tries=0 answer
+    while [ "$tries" -lt 300 ]; do
+        answer=$(curl -fsS -H "@$header" "$origin/projects/transfers/$transfer") || fail 'The journal could not be reached.'
+        case "$answer" in
+            'status=sending'*) tries=$((tries + 1)); sleep 1 ;;
+            'status=ready'*) printf '%s\n' "$answer"; return 0 ;;
+            *) fail 'The journal could not pack the files. Look again and get.' ;;
+        esac
+    done
+    fail 'The journal is still packing the files. Try again in a minute.'
+}
+
+# Places each expected file: one edited here since the preview is left alone; any other is kept first, then replaced
+# from the archive or deleted when the journal no longer has it. Each placed path is logged, so a second run goes on.
+place_files() {
+    local answer=$1 archive=$2 keep=$3 kind path expected current
+    mkdir -p "$keep"
+    touch "$keep/log"
+    printf '%s\n' "$answer" | awk -F '\t' '$1 == "expect"' | while IFS='	' read -r kind path expected; do
+        grep -qxF -- "$path" "$keep/log" && continue
+        current=$(identity_of "$path")
+        if [ "$current" != "$expected" ]; then
+            printf 'Left alone, changed here since you looked: %s\n' "$path"
+            continue
+        fi
+        keep_original "$path" "$keep"
+        replace_file "$path" "$archive"
+        printf '%s\n' "$path" >> "$keep/log"
+    done
+}
+
+# The file's mode and Git id as the list script gives them, or none.
+identity_of() {
+    env FOLDER="$JOURNAL_PROJECT_ROOT" sh "$JOURNAL_BUNDLE/host/file-list.sh" |
+        awk -F '\t' -v path="$1" '$1 == "file" && $6 == path {print $3 " " $4; found = 1} END {if (!found) print "none"}'
+}
+
+keep_original() {
+    local path=$1 keep=$2
+    (cd "${JOURNAL_PROJECT_ROOT:?}" && { [ -e "./$path" ] || [ -L "./$path" ]; }) || return 0
+    mkdir -p "$keep/files/$(dirname "$path")"
+    cp -P "${JOURNAL_PROJECT_ROOT:?}/$path" "$keep/files/$path"
+}
+
+# The journal's version of the file, or none when the journal no longer has it.
+replace_file() {
+    local path=$1 archive=$2
+    (cd "${JOURNAL_PROJECT_ROOT:?}" && unlink "./$path" 2> /dev/null || :)
+    if [ -s "$archive" ] && tar -tf "$archive" | grep -qxF -- "$path"; then
+        tar -xf "$archive" -C "${JOURNAL_PROJECT_ROOT:?}" -- "$path"
+    fi
+}
+
 main() {
     case "${1:-}" in
+        get)
+            [ "$#" -ge 2 ] || fail 'Usage: journal tools get TRANSFER [PATH...].'
+            shift
+            get_files "$@"
+            ;;
         send)
             [ "$#" -ge 2 ] || fail 'Usage: journal tools send TRANSFER [PATH...].'
             shift
@@ -150,7 +246,7 @@ main() {
             [ "$#" -eq 4 ] || fail 'Usage: journal tools push REPOSITORY VOLUME SSH-HOST (empty for a mounted volume).'
             push_project "$2" "$3" "$4"
             ;;
-        *) fail 'Choose push, preview or send.' ;;
+        *) fail 'Choose push, preview, send or get.' ;;
     esac
 }
 

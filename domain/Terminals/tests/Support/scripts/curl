@@ -1,13 +1,18 @@
 #!/bin/sh
-# Stands in for curl in a test of the project tools: records each argument in CALLS, answers a new transfer with its id
-# (keeping the list it was sent in LIST), sent files with sending, and a read of the transfer with a preview of one
-# change until files were sent, then with completed.
+# Stands in for curl in a test of the project tools: records each argument in CALLS and answers as the journal would. A
+# new transfer gets its id (the list it was sent kept in LIST); chosen files are taken; a read of the transfer gives a
+# preview of one change of DIRECTION until files were chosen, then completed for a send or ready with README expected as
+# EXPECTED for a get; a download writes the archive ARCHIVE_FIXTURE; done answers completed.
 set -eu
 
 main() {
+    local output
     record_arguments "$@"
+    output=$(output_of "$@")
     case "$*" in
-        */files*) touch "$CALLS.sent"; printf 'status=sending\n' ;;
+        */done*) printf 'status=completed\n' ;;
+        *files*-F* | *-F*files*) touch "$CALLS.sent"; printf 'status=sending\n' ;;
+        */files*) cp "$ARCHIVE_FIXTURE" "$output" ;;
         *projects/transfers/*) answer_read ;;
         *) cat > "$LIST"; printf 'transfer=01JTRANSFERAAAAAAAAAAAAAAA\n' ;;
     esac
@@ -20,11 +25,26 @@ record_arguments() {
     done
 }
 
+# The file named after -o, or nothing.
+output_of() {
+    local argument wanted=no
+    for argument do
+        if [ "$wanted" = yes ]; then
+            printf '%s' "$argument"
+            return 0
+        fi
+        [ "$argument" = -o ] && wanted=yes
+    done
+    return 0
+}
+
 answer_read() {
-    if [ -f "$CALLS.sent" ]; then
-        printf 'status=completed\n'
+    if [ ! -f "$CALLS.sent" ]; then
+        printf 'status=previewed\n%s\tchanged\t4\ttracked\tcontents\tREADME\n' "${DIRECTION:-send}"
+    elif [ "${DIRECTION:-send}" = get ]; then
+        printf 'status=ready\nexpect\tREADME\t%s\n' "$EXPECTED"
     else
-        printf 'status=previewed\nsend\tchanged\t4\ttracked\tcontents\tREADME\n'
+        printf 'status=completed\n'
     fi
 }
 

@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Tests\Jobs;
+
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dtos\ContainerStart;
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Projects\Commands\ApplyProjectTransfer\ApplyProjectTransferCommand;
+use Domain\Projects\Data\ApplyProjectTransferData;
+use Domain\Projects\Dtos\ListedFolder;
+use Domain\Projects\Enums\ProjectTransferStatus;
+use Domain\Projects\Enums\TransferDirection;
+use Domain\Projects\Jobs\PackProjectTransfer;
+use Domain\Projects\Tests\Support\SeedsTransfers;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
+use Tests\Drivers\SeenDocker;
+
+#[Tests(PackProjectTransfer::class)]
+final class PackProjectTransferTest extends EngineTestCase
+{
+    use SeedsTransfers;
+
+    private const string MACHINE_LIST = "head\tnone\nfile\ttracked\t100644\taaaa\t4\tREADME";
+
+    private const string TRANSFER_SCRIPT = 'domain/Projects/resources/file-transfer/transfer.sh';
+
+    public function test_the_chosen_files_are_packed_from_the_current_files_and_the_transfer_is_ready(): void
+    {
+        $uploads = sys_get_temp_dir().'/uploads-'.Str::random(8);
+
+        config(['journal.uploads.root' => $uploads]);
+
+        $this->actor();
+
+        $project = $this->readyProject();
+        $transfer = $this->previewedTransferOf($project, self::MACHINE_LIST, self::MACHINE_LIST, TransferDirection::Get);
+
+        $data = ApplyProjectTransferData::from([
+            'machineListDigest' => ListedFolder::fromPrinted(self::MACHINE_LIST)->digest,
+            'paths' => [
+                'README',
+            ],
+        ]);
+
+        Bus::fake([PackProjectTransfer::class]);
+
+        $this->dispatch(new ApplyProjectTransferCommand($project->id, $transfer->id, $data));
+
+        $this->app->call([new PackProjectTransfer($project->id, $transfer->id), 'handle']);
+
+        $docker = $this->app->make(DockerService::class);
+
+        $this->assertInstanceOf(SeenDocker::class, $docker);
+
+        $packs = array_values(array_filter($docker->startedContainers, self::isPack(...)));
+        $stagedPaths = File::get("{$uploads}/transfers/{$transfer->id}.paths");
+
+        File::deleteDirectory($uploads);
+
+        $this->assertSame(ProjectTransferStatus::Ready, $project->fresh()->getTransfer($transfer->id)->status);
+        $this->assertSame($project->checkoutSource()->location, $packs[0]->mounts[0]->source);
+        $this->assertTrue($packs[0]->mounts[0]->isReadOnly);
+        $this->assertSame("README\n", $stagedPaths);
+    }
+
+    public function test_the_pack_script_packs_only_the_chosen_files_the_folder_holds(): void
+    {
+        $root = sys_get_temp_dir().'/pack-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$root}/source");
+
+        File::put("{$root}/source/README", "journal\n");
+        File::put("{$root}/source/private.txt", "p\n");
+        File::put("{$root}/paths", "README\ngone.txt\n");
+
+        $environment = [
+            'MODE' => 'pack',
+            'SOURCE' => "{$root}/source",
+            'ARCHIVE' => "{$root}/files.tar",
+            'PATHS' => "{$root}/paths",
+        ];
+
+        Process::env($environment)->run(['sh', base_path(self::TRANSFER_SCRIPT)])->throw();
+
+        $entries = Process::run(['tar', '-tf', "{$root}/files.tar"])->throw()->output();
+
+        File::deleteDirectory($root);
+
+        $this->assertSame("README\n", $entries);
+    }
+
+    /**
+     * Whether the container packs a transfer's files.
+     */
+    private static function isPack(ContainerStart $start): bool
+    {
+        return $start->image === 'journal-file-transfer' && ($start->environment['MODE'] ?? '') === 'pack';
+    }
+}

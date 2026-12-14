@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Controllers;
 
+use Domain\Projects\Enums\ProjectTransferStatus;
 use Domain\Projects\Http\Requests\LinkedFolderRequest;
 use Domain\Projects\Models\ProjectTransfer;
 use Illuminate\Http\Response;
@@ -33,7 +34,8 @@ final readonly class ShowProjectTransferController
     }
 
     /**
-     * The status, then each change of the preview with its direction, and each file neither side can send.
+     * The status, then each change of the preview with its direction, each file neither side can send, and once the files
+     * to get are ready each chosen path as the machine had it.
      *
      * @param  ProjectTransfer  $transfer
      * @return list<string>
@@ -46,6 +48,10 @@ final readonly class ShowProjectTransferController
 
         foreach ($transfer->preview as $preview) {
             array_push($lines, ...$preview->printedLines());
+        }
+
+        if ($transfer->status->is(ProjectTransferStatus::Ready)) {
+            array_push($lines, ...$transfer->expectedLines());
         }
 
         return $lines;

@@ -104,8 +104,19 @@ final class TerminalBundleTest extends EngineTestCase
         ];
 
         $script = base_path('resources/terminal/project-tools.sh');
-        $listed = Facades\Process::env(['FOLDER' => "{$root}/project"])->run(['sh', "{$root}/bundle/host/file-list.sh"])->throw()->output();
-        $result = Facades\Process::env($environment)->run(['sh', $script, 'send', '01JTRANSFERAAAAAAAAAAAAAAA'])->throw();
+
+        $listed = Facades\Process::env(['FOLDER' => "{$root}/project"])->run([
+            'sh',
+            "{$root}/bundle/host/file-list.sh",
+        ])->throw()->output();
+
+        $result = Facades\Process::env($environment)->run([
+            'sh',
+            $script,
+            'send',
+            '01JTRANSFERAAAAAAAAAAAAAAA',
+        ])->throw();
+
         $calls = Facades\File::get("{$root}/calls");
 
         Facades\File::deleteDirectory($root);
@@ -115,6 +126,59 @@ final class TerminalBundleTest extends EngineTestCase
         $this->assertStringContainsString("digest={$digest}", $calls);
         $this->assertStringContainsString('http://journal.test/projects/transfers/01JTRANSFERAAAAAAAAAAAAAAA/files', $calls);
         $this->assertStringContainsString('Sent.', $result->output());
+    }
+
+    public function test_the_get_tool_keeps_the_replaced_file_outside_the_project_and_puts_the_journals_version_there(): void
+    {
+        $root = sys_get_temp_dir().'/tools-'.Facades\File::name((string) tempnam(sys_get_temp_dir(), 'tools'));
+
+        Facades\File::ensureDirectoryExists("{$root}/server");
+        Facades\File::ensureDirectoryExists("{$root}/project");
+        Facades\File::ensureDirectoryExists("{$root}/journal");
+        Facades\File::ensureDirectoryExists("{$root}/bundle/host");
+
+        Facades\File::put("{$root}/server/origin", "http://journal.test\n");
+        Facades\File::put("{$root}/server/key", str_repeat('a', 64)."\n");
+        Facades\File::put("{$root}/project/README", "mine\n");
+        Facades\File::put("{$root}/journal/README", "journal\n");
+
+        Facades\File::copy(base_path('domain/Projects/resources/file-list/list.sh'), "{$root}/bundle/host/file-list.sh");
+
+        Facades\Process::path("{$root}/journal")->run(['tar', '-cf', "{$root}/files.tar", 'README'])->throw();
+
+        $listed = Facades\Process::env(['FOLDER' => "{$root}/project"])->run([
+            'sh',
+            "{$root}/bundle/host/file-list.sh",
+        ])->throw()->output();
+
+        $lines = explode("\n", trim($listed));
+        $fields = explode("\t", end($lines));
+
+        $environment = [
+            'PATH' => base_path('domain/Terminals/tests/Support/scripts').':'.getenv('PATH'),
+            'CALLS' => "{$root}/calls",
+            'LIST' => "{$root}/list",
+            'DIRECTION' => 'get',
+            'EXPECTED' => "{$fields[2]} {$fields[3]}",
+            'ARCHIVE_FIXTURE' => "{$root}/files.tar",
+            'JOURNAL_SERVER_FOLDER' => "{$root}/server",
+            'JOURNAL_PROJECT_ROOT' => "{$root}/project",
+            'JOURNAL_BUNDLE' => "{$root}/bundle",
+        ];
+
+        $script = base_path('resources/terminal/project-tools.sh');
+
+        Facades\Process::env($environment)->run(['sh', $script, 'get', '01JTRANSFERAAAAAAAAAAAAAAA'])->throw();
+
+        $placed = Facades\File::get("{$root}/project/README");
+        $kept = Facades\File::get("{$root}/server/kept/01JTRANSFERAAAAAAAAAAAAAAA/files/README");
+        $calls = Facades\File::get("{$root}/calls");
+
+        Facades\File::deleteDirectory($root);
+
+        $this->assertSame("journal\n", $placed);
+        $this->assertSame("mine\n", $kept);
+        $this->assertStringContainsString('http://journal.test/projects/transfers/01JTRANSFERAAAAAAAAAAAAAAA/done', $calls);
     }
 
     /**

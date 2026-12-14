@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 use App\Http\Middleware\RecordSetupStep;
 use Domain\Projects\Http\Controllers\ApplyProjectTransferController;
+use Domain\Projects\Http\Controllers\CompleteProjectTransferController;
 use Domain\Projects\Http\Controllers\ConnectFolderSetupController;
 use Domain\Projects\Http\Controllers\CreateProjectLinkController;
 use Domain\Projects\Http\Controllers\CreateProjectTransferController;
 use Domain\Projects\Http\Controllers\ShowProjectLinkScriptController;
 use Domain\Projects\Http\Controllers\ShowProjectLinkStatusController;
 use Domain\Projects\Http\Controllers\ShowProjectTransferController;
+use Domain\Projects\Http\Controllers\ShowProjectTransferFilesController;
 use Domain\Projects\Http\Controllers\StartLocalProjectSetupController;
 use Domain\Projects\Http\Controllers\SwitchProjectCheckoutController;
 use Domain\Projects\Http\Controllers\UpdateProjectLinkController;
@@ -74,3 +76,15 @@ Route::post('/projects/transfers/{transfer}/files', ApplyProjectTransferControll
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
     ->middleware('throttle:20,1')
     ->name('projects.transfers.files');
+
+Route::get('/projects/transfers/{transfer}/files', ShowProjectTransferFilesController::class)
+    ->where('transfer', '[0-9A-Za-z]{26}')
+    ->withoutMiddleware(['auth'])
+    ->middleware('throttle:20,1')
+    ->name('projects.transfers.download');
+
+Route::post('/projects/transfers/{transfer}/done', CompleteProjectTransferController::class)
+    ->where('transfer', '[0-9A-Za-z]{26}')
+    ->withoutMiddleware(['auth', PreventRequestForgery::class])
+    ->middleware('throttle:20,1')
+    ->name('projects.transfers.done');

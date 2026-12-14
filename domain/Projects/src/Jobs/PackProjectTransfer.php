@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Jobs;
+
+use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Contracts\CommandBus;
+use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
+use Domain\Projects\Data\UpdateProjectTransferData;
+use Domain\Projects\Models\Project;
+use Domain\Projects\Support\FolderSourceResolver;
+use Domain\Projects\Support\TransferApplier;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use PhpOption\None;
+
+/**
+ * Packs the files a machine chose to get from the project's current files, for its script to download; nothing on the
+ * journal changes.
+ */
+final class PackProjectTransfer implements BusMessage, ShouldQueue
+{
+    public int $tries = 1;
+
+    public function __construct(
+        public readonly string $projectId,
+        public readonly string $transferId,
+    ) {}
+
+    /**
+     * Packs the files; a project that is gone is left alone.
+     */
+    public function handle(TransferApplier $applier, FolderSourceResolver $folderSources, CommandBus $commands): void
+    {
+        foreach (Project::findById($this->projectId) as $project) {
+            $transfer = $project->getTransfer($this->transferId);
+            $source = $folderSources->sourceOf($project->checkoutSource());
+
+            $applier->stage($transfer->id, $transfer->chosen_paths, None::create());
+
+            $isPacked = $applier->pack($transfer->id, $source);
+            $data = self::outcomeOf($isPacked);
+
+            $commands->dispatch(new UpdateProjectTransferCommand($project->id, $transfer->id, $data));
+        }
+    }
+
+    /**
+     * A transfer ready to download once its files were packed, else a failed one.
+     */
+    private static function outcomeOf(bool $isPacked): UpdateProjectTransferData
+    {
+        if ($isPacked) {
+            return UpdateProjectTransferData::ready();
+        }
+
+        return UpdateProjectTransferData::failed();
+    }
+}

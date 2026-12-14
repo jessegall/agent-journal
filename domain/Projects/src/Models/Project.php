@@ -41,6 +41,7 @@ use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Enums\StorageType;
+use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Events\ProjectDeleted;
 use Domain\Projects\Events\ProjectStorageDeleted;
@@ -482,15 +483,15 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Starts sending the chosen files of the transfer into a copy of the project's current files, which the project uses
-     * once they arrived; the same files chosen again change nothing.
+     * Starts moving the chosen files of the transfer: sent into a copy of the project's current files, which the project
+     * uses once they arrived, or packed for the machine to get; the same files chosen again change nothing.
      *
      * @param  ProjectTransfer  $transfer
      * @param  string  $installationId
      * @param  DiskSpace  $space
      * @param  int  $neededBytes
      * @param  ApplyProjectTransferData  $data
-     * @return Option<StorageOperation>
+     * @return Option<ProjectTransfer>
      */
     public function startTransfer(
         ProjectTransfer $transfer,
@@ -503,11 +504,11 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
             return None::create();
         }
 
-        $operation = $this->startCopyWork($installationId, $space, $neededBytes, StorageOperationType::Transfer);
+        $operation = $this->transferWorkFor($transfer, $installationId, $space, $neededBytes);
 
         $transfer->apply($this, $operation, $data);
 
-        return new Some($operation);
+        return new Some($transfer);
     }
 
     /**
@@ -988,6 +989,28 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         $storage->nameVolume($this, $installationId, $purpose);
 
         return $this->createOperation($storage, CreateStorageOperationData::of($type, $neededBytes));
+    }
+
+    /**
+     * The storage work that sends a transfer's files into a copy of the current files; none for files a machine gets.
+     *
+     * @param  ProjectTransfer  $transfer
+     * @param  string  $installationId
+     * @param  DiskSpace  $space
+     * @param  int  $neededBytes
+     * @return Option<StorageOperation>
+     */
+    private function transferWorkFor(
+        ProjectTransfer $transfer,
+        string $installationId,
+        DiskSpace $space,
+        int $neededBytes,
+    ): Option {
+        if ($transfer->direction->is(TransferDirection::Get)) {
+            return None::create();
+        }
+
+        return new Some($this->startCopyWork($installationId, $space, $neededBytes, StorageOperationType::Transfer));
     }
 
     /**

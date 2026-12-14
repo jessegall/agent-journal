@@ -63,6 +63,26 @@ final class ListedFolder extends JournalDto
     }
 
     /**
+     * Each path with the mode and contents id of its file in this listing, or none for a file it does not hold, as lines
+     * split by tabs.
+     *
+     * @param  list<string>  $paths
+     * @return list<string>
+     */
+    public function expectedLinesFor(array $paths): array
+    {
+        $lines = [];
+
+        foreach ($paths as $path) {
+            $identity = array_key_exists($path, $this->files) ? $this->files[$path]->identity() : 'none';
+
+            $lines[] = implode("\t", ['expect', $path, $identity]);
+        }
+
+        return $lines;
+    }
+
+    /**
      * The fields of one printed line.
      *
      * @param  string  $line

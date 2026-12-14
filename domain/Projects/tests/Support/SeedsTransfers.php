@@ -45,14 +45,14 @@ trait SeedsTransfers
     /**
      * A transfer started from the machine's printed file list, its preview not made yet.
      */
-    private function transferOf(Project $project, string $machineList): ProjectTransfer
-    {
+    private function transferOf(
+        Project $project,
+        string $machineList,
+        TransferDirection $direction = TransferDirection::Send,
+    ): ProjectTransfer {
         Bus::fake([PreviewProjectTransfer::class]);
 
-        $data = CreateProjectTransferData::from([
-            'direction' => TransferDirection::Send,
-            'machineList' => $machineList,
-        ]);
+        $data = CreateProjectTransferData::from(['direction' => $direction, 'machineList' => $machineList]);
 
         $created = $this->dispatch(new CreateProjectTransferCommand($project->id, $data));
 
@@ -60,11 +60,15 @@ trait SeedsTransfers
     }
 
     /**
-     * A transfer whose preview sends README, changed on the machine, against the journal's listed files.
+     * A transfer whose preview moves README in its direction, against the journal's listed files.
      */
-    private function previewedTransferOf(Project $project, string $machineList, string $serverList): ProjectTransfer
-    {
-        $transfer = $this->transferOf($project, $machineList);
+    private function previewedTransferOf(
+        Project $project,
+        string $machineList,
+        string $serverList,
+        TransferDirection $direction = TransferDirection::Send,
+    ): ProjectTransfer {
+        $transfer = $this->transferOf($project, $machineList, $direction);
 
         $change = TransferChangeData::from([
             'path' => 'README',
@@ -74,7 +78,10 @@ trait SeedsTransfers
             'isModeOnly' => false,
         ]);
 
-        $preview = TransferPreviewData::from(['sending' => [$change], 'getting' => [], 'unsupported' => []]);
+        $isSend = $direction->is(TransferDirection::Send);
+        $sending = $isSend ? [$change] : [];
+        $getting = $isSend ? [] : [$change];
+        $preview = TransferPreviewData::from(['sending' => $sending, 'getting' => $getting, 'unsupported' => []]);
         $data = UpdateProjectTransferData::previewed(ListedFolder::fromPrinted($serverList), $preview, None::create());
 
         $this->dispatch(new UpdateProjectTransferCommand($project->id, $transfer->id, $data));

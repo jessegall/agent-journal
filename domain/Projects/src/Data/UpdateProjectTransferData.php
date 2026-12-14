@@ -27,7 +27,23 @@ final class UpdateProjectTransferData extends JournalData
     ) {}
 
     /**
-     * A transfer whose journal files could not be listed.
+     * A transfer whose files are packed for the machine to download.
+     */
+    public static function ready(): self
+    {
+        return self::from(['status' => ProjectTransferStatus::Ready]);
+    }
+
+    /**
+     * A transfer whose files arrived on the machine.
+     */
+    public static function completed(): self
+    {
+        return self::from(['status' => ProjectTransferStatus::Completed]);
+    }
+
+    /**
+     * A transfer whose files could not be listed or moved.
      */
     public static function failed(): self
     {
