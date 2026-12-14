@@ -38,6 +38,7 @@ offline/journal-offline.json	resources/terminal/offline/journal-offline.json
 project-tools.sh	resources/terminal/project-tools.sh
 run-in-tmux.sh	resources/terminal/run-in-tmux.sh
 run-provider.sh	resources/terminal/run-provider.sh
+running-chats.jq	resources/terminal/running-chats.jq
 screen-check.jq	resources/terminal/screen-check.jq
 screen-draw.jq	resources/terminal/screen-draw.jq
 screen-fill.jq	resources/terminal/screen-fill.jq

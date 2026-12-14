@@ -22,6 +22,10 @@ main() {
         project_tools_menu "$origin" "$@"
         exit $?
     fi
+    if [ "${1:-}" = settings ]; then
+        open_settings
+        exit $?
+    fi
 
     key=$(cat "$JOURNAL_SERVER_FOLDER/key")
     tell_old_link
@@ -511,11 +515,70 @@ run_program() {
     cd "$JOURNAL_PROJECT_ROOT" || stop_unconfigured
     # Ctrl-C belongs to the program; a closed terminal or a stop still ends the chat's run.
     trap ':' INT
-    trap 'end_chat_run; exit 129' HUP TERM
+    trap 'forget_run "$config"; end_chat_run; exit 129' HUP TERM
+    remember_run "$config" "$program"
     launch_program "$config" "$model" "$effort" "$@"
     status=$?
+    forget_run "$config"
     end_chat_run
     exit "$status"
+}
+
+# The run's token and folder stay in its own chat folder while it runs, so journal settings in another terminal of
+# this user can open its settings.
+remember_run() (
+    local label
+    umask 077
+    printf '%s' "$JOURNAL_TOKEN" > "$1/token"
+    label=$(jq -r --arg command "$2" 'first(.[] | select(.command == $command) | .label) // $command' \
+        "$JOURNAL_BUNDLE/drivers.json")
+    jq -n --arg folder "$JOURNAL_PROJECT_ROOT" --argjson pid "$$" --arg program "$label" --arg started "$(date '+%H:%M')" \
+        '{folder: $folder, pid: $pid, program: $program, started: $started}' > "$1/running.json"
+)
+
+forget_run() {
+    rm -f -- "$1/token" "$1/running.json"
+}
+
+# The settings of a conversation running in this folder, for a terminal where F12 cannot show them: the one running,
+# or the one chosen when several run.
+open_settings() {
+    local runs config token
+    runs=$(running_chats)
+    case "$(printf '%s' "$runs" | grep -c .)" in
+        0)
+            printf 'journal: no conversation runs in this folder; start one with journal.\n' >&2
+            return 1
+            ;;
+        1) config=$runs ;;
+        *) config=$(choose_running_chat "$runs") || return 0 ;;
+    esac
+    token=$(cat "$config/token") || return 1
+    env JOURNAL_TOKEN="$token" JOURNAL_ORIGIN_FILE="$JOURNAL_SERVER_FOLDER/origin" sh "$JOURNAL_BUNDLE/settings-screen.sh"
+}
+
+# The chat folders of the conversations that run in this folder now, one to a line.
+running_chats() {
+    local config pid folder
+    for config in "$(chat_homes_folder)"/*; do
+        [ -f "$config/running.json" ] && [ -f "$config/token" ] || continue
+        folder=$(jq -r '.folder' "$config/running.json") || continue
+        pid=$(jq -r '.pid' "$config/running.json") || continue
+        [ "$folder" = "$JOURNAL_PROJECT_ROOT" ] && kill -0 "$pid" 2> /dev/null && printf '%s\n' "$config"
+    done
+}
+
+# A list of the conversations running here, by when each started; prints the chat folder of the one chosen.
+choose_running_chat() {
+    local screen answer config
+    screen=$(mktemp) || return 1
+    for config in $1; do
+        jq -c --arg key "$config" '{key: $key, program, started}' "$config/running.json"
+    done | jq -s --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" -f "$JOURNAL_BUNDLE/running-chats.jq" > "$screen" ||
+        return 1
+    answer=$(screen_run "$screen" < /dev/tty 2> /dev/tty) || answer=
+    rm -f -- "$screen"
+    printf '%s\n' "$answer" | jq -er '.key | select(. != null and . != "")'
 }
 
 # Runs the program where F12 shows its settings over it: in the journal's own tmux on macOS, as the trial found script
@@ -539,6 +602,7 @@ run_shown() {
             fi
             ;;
     esac
+    printf 'F12 cannot open the settings in this terminal. Open them with journal settings in another terminal.\n' >&2
     "$@"
 }
 
