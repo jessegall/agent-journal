@@ -300,6 +300,8 @@ final class ScriptRunnerTest extends EngineTestCase
     /**
      * The blocks of the parsed script that run for the type of hook.
      *
+     * @param  ParsedScript  $script
+     * @param  HookType  $hookType
      * @return list<BlockNode>
      */
     private static function blocksOf(ParsedScript $script, HookType $hookType): array

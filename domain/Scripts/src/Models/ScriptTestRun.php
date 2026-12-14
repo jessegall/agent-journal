@@ -61,10 +61,13 @@ final class ScriptTestRun extends ChildModel
      * @param  Script  $script
      * @param  Actor  $actor
      * @param  list<ScriptTestResultData>  $results
+     * @param  TestedSource  $source
      * @return self
      */
-    public static function create(Script $script, Actor $actor, TestedSource $source, array $results): self
+    public static function create(Script $script, Actor $actor, array $results, TestedSource $source): self
     {
+        $script->assertEditable($source->access());
+
         $run = new self();
 
         $run->script_id = $script->id;

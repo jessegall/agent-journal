@@ -84,7 +84,6 @@ const slotComponent = computed(() => {
 
 const back = computed(() => ({ href: props.filters.listHref, label: props.frame.title }));
 const isReaderShown = computed(() => slotComponent.value !== null);
-
 const topComponent = computed(() => (props.frame.topComponent ? pageComponent(props.frame.topComponent) : null));
 const isListHidden = computed(() => props.frame.isListHidden && isReaderShown.value);
 const hasReader = computed(() => isReaderShown.value || start.value !== undefined);

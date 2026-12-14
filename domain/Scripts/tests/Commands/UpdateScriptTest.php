@@ -82,6 +82,7 @@ final class UpdateScriptTest extends EngineTestCase
             'name' => 'Labelling',
             'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
         ]));
+
         $changed = UpdateScriptData::from(['source' => "GLOBAL STORE reviews = \"none\"\n\nON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n"]);
 
         $this->assertThrows(fn () => $this->dispatch(new UpdateScriptCommand($labelling->id, None::create(), $changed)), ScriptRefused::class);
@@ -101,13 +102,13 @@ final class UpdateScriptTest extends EngineTestCase
     {
         $script = $this->script();
         $started = $script->source;
-        $theirs = UpdateScriptData::from(['source' => "ON Journal.Agents.Hooks.StopRequested\n  SEND \"theirs\"\nEND\n"]);
-        $mine = UpdateScriptData::from(['source' => "ON Journal.Agents.Hooks.StopRequested\n  SEND \"mine\"\nEND\n"]);
+        $firstChange = UpdateScriptData::from(['source' => "ON Journal.Agents.Hooks.StopRequested\n  SEND \"theirs\"\nEND\n"]);
+        $secondChange = UpdateScriptData::from(['source' => "ON Journal.Agents.Hooks.StopRequested\n  SEND \"mine\"\nEND\n"]);
 
-        $this->dispatch(new UpdateScriptCommand($script->id, new Some($started), $theirs));
+        $this->dispatch(new UpdateScriptCommand($script->id, new Some($started), $firstChange));
 
-        $this->assertThrows(fn () => $this->dispatch(new UpdateScriptCommand($script->id, new Some($started), $mine)), ScriptRefused::class);
-        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => $theirs->source]);
+        $this->assertThrows(fn () => $this->dispatch(new UpdateScriptCommand($script->id, new Some($started), $secondChange)), ScriptRefused::class);
+        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => $firstChange->source]);
     }
 
     private function script(): ScriptResource
@@ -122,7 +123,7 @@ final class UpdateScriptTest extends EngineTestCase
         ]));
     }
 
-    public function test_a_script_of_a_record_only_its_creator_may_change_is_refused_to_another(): void
+    public function test_a_change_by_somebody_but_the_creator_of_its_record_is_refused(): void
     {
         $this->actor();
 

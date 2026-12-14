@@ -10,11 +10,12 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Records\RecordReference;
 use App\Engine\Scripting\ScriptBindingRegistry;
 use Domain\Scripts\Data\CreateScriptTestRunData;
-use Domain\Scripts\Dtos\ScriptEditRight;
+use Domain\Scripts\Dtos\ScriptAccess;
 use Domain\Scripts\Dtos\TestedSource;
 use Domain\Scripts\Language\ScriptTester;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptTestRun;
+use PhpOption\None;
 
 #[Handles(CreateScriptTestRunCommand::class)]
 final readonly class CreateScriptTestRunHandler extends CommandHandler
@@ -26,21 +27,19 @@ final readonly class CreateScriptTestRunHandler extends CommandHandler
      */
     public function handle(Script $script, Actor $actor, CreateScriptTestRunData $data): ScriptTestRun
     {
-        $script->refuseWithout($this->editRightOf($actor, $script));
-
-        $source = new TestedSource($data->text, $script->source);
+        $source = new TestedSource($data->text, $script->source, $this->accessOf($actor, $script));
         $results = $this->tester->resultsOf($source->compiled(), $data->cases);
 
-        return $script->createTestRun($actor, $source, $results);
+        return $script->createTestRun($actor, $results, $source);
     }
 
     /**
-     * Whether the actor may change the script.
+     * What the test run needs to know about its writer.
      */
-    private function editRightOf(Actor $actor, Script $script): ScriptEditRight
+    private function accessOf(Actor $actor, Script $script): ScriptAccess
     {
-        $isAllowed = $script->binding()->map(fn (RecordReference $record): bool => $this->bindings->canEdit($actor, $record))->getOrElse(true);
+        $isEditAllowed = $script->binding()->map(fn (RecordReference $record): bool => $this->bindings->canEdit($actor, $record))->getOrElse(true);
 
-        return new ScriptEditRight($isAllowed);
+        return ScriptAccess::from(['seenSource' => None::create(), 'isEditAllowed' => $isEditAllowed]);
     }
 }

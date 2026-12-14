@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PanelTitle from "@components/layout/PanelTitle.vue";
 import { router } from "@inertiajs/vue3";
 import { ref } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
@@ -44,9 +45,7 @@ function turnBack(version: ScriptVersionData): void {
 
 <template>
     <section class="flex min-h-0 flex-1 flex-col overflow-y-auto" data-script-versions>
-        <header class="border-b border-line px-4 py-3">
-            <h3 class="truncate text-body font-semibold">{{ versions.title }}</h3>
-        </header>
+        <PanelTitle :title="versions.title" />
         <template v-for="version in versions.versions" :key="version.number">
             <ScriptVersionText
                 :version="version"
@@ -57,6 +56,7 @@ function turnBack(version: ScriptVersionData): void {
             >
                 <template v-if="!version.isCurrent">
                     <SecondaryButton
+                        class="mr-4"
                         size="small"
                         :pending="isTurningBack"
                         data-script-turn-back

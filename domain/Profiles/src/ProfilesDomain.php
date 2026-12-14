@@ -18,6 +18,7 @@ use App\Enums\Icon;
 use App\Events\UserCreated;
 use App\Http\Screens\Contracts\ChildScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
+use Domain\Core\Agents\AgentsDomain;
 use Domain\Notifications\NotificationsDomain;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
@@ -53,6 +54,7 @@ final readonly class ProfilesDomain implements ChildScreenProvider, Domain, Inst
     {
         return new DependencyDeclaration(
             required: [
+                AgentsDomain::class,
                 ActorsDomain::class,
                 NotificationsDomain::class,
             ],

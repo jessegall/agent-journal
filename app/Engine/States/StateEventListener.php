@@ -6,6 +6,7 @@ namespace App\Engine\States;
 
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorType;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\RequestContainerListener;
 use App\Engine\Reflection\Reflector;
@@ -40,7 +41,7 @@ final readonly class StateEventListener
      * The actor classes some root is registered for, each once: a root declared for the actor contract belongs to
      * every class of actors, as no model event fires for an interface.
      *
-     * @return list<class-string<Actor>>
+     * @return list<class-string<Actor>|class-string<ActorType>>
      */
     private function createdActorClasses(): array
     {
@@ -56,7 +57,7 @@ final readonly class StateEventListener
      * Whether a class of actors is one of the types, and a class whose records can be created.
      *
      * @param  class-string  $class
-     * @param  list<class-string<Actor>>  $types
+     * @param  list<class-string<Actor>|class-string<ActorType>>  $types
      * @return bool
      */
     private static function isOfAnyType(string $class, array $types): bool

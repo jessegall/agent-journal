@@ -37,6 +37,13 @@ final readonly class CachedScript
      */
     private function cachedOf(BlockNode $block): CachedBlock
     {
-        return new CachedBlock($this->scriptId, $this->name, $this->ownerId, $this->compiled->stores, $block, $this->binding);
+        return new CachedBlock(
+            $this->scriptId,
+            $this->name,
+            $this->ownerId,
+            $this->compiled->stores,
+            $block,
+            $this->binding,
+        );
     }
 }

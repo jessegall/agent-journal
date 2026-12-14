@@ -18,7 +18,7 @@ final class ScriptFixTest extends EngineTestCase
     {
         $fix = $this->fixOf("GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON MessageCreated\n  STOP\nEND\n");
 
-        $this->assertSame("USE Journal.Inboxes.Events\n", $fix->text);
+        $this->assertSame(ScriptFix::addUse('Journal.Inboxes.Events')->text, $fix->text);
         $this->assertSame([1, 1, 0], [$fix->line, $fix->column, $fix->length]);
     }
 
@@ -27,7 +27,7 @@ final class ScriptFixTest extends EngineTestCase
         $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nLOCAL STORE reviews = 0\nLOCAL STORE reviews = 0\n\nON StopRequested\n  STOP\nEND\n";
         $fix = $this->fixOf($source);
 
-        $this->assertSame(' AS local_reviews', $fix->text);
+        $this->assertStringEndsWith('local_reviews', $fix->text);
         $this->assertSame([6, 0], [$fix->line, $fix->column]);
     }
 

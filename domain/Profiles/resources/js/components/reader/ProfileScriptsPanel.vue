@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PanelTitle from "@components/layout/PanelTitle.vue";
 import { useForm } from "@inertiajs/vue3";
 import Field from "@components/form/Field.vue";
 import ListPageItem from "@components/list/ListPageItem.vue";
@@ -37,13 +38,11 @@ function create(): void {
 
 <template>
     <section class="flex min-h-0 flex-1 flex-col overflow-y-auto" data-profile-scripts>
-        <header class="border-b border-line px-4 py-3">
-            <h3 class="truncate text-body font-semibold">{{ scripts.title }}</h3>
-        </header>
-        <template v-if="scripts.scripts.length === 0">
+        <PanelTitle :title="scripts.title" />
+        <template v-if="scripts.items.length === 0">
             <p class="px-4 py-3 text-small text-text-3">{{ scripts.emptyLine }}</p>
         </template>
-        <template v-for="item in scripts.scripts" :key="item.key">
+        <template v-for="item in scripts.items" :key="item.key">
             <ListPageItem :item="item" />
         </template>
         <template v-if="scripts.canCreate">

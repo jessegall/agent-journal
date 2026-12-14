@@ -10,8 +10,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Records\RecordReference;
 use App\Engine\Scripting\ScriptBindingRegistry;
 use Domain\Scripts\Data\UpdateScriptData;
-use Domain\Scripts\Dtos\ScriptEditRight;
-use Domain\Scripts\Dtos\SeenSource;
+use Domain\Scripts\Dtos\ScriptAccess;
 use Domain\Scripts\Jobs\RaiseCompiledScriptsVersion;
 use Domain\Scripts\Models\Script;
 use Generator;
@@ -24,6 +23,7 @@ final readonly class UpdateScriptHandler extends CommandHandler
     /**
      * Updates the script, and has every process load the scripts again.
      *
+     * @param  UpdateScriptCommand  $command
      * @param  Script  $script
      * @param  Actor  $actor
      * @param  UpdateScriptData  $data
@@ -33,9 +33,7 @@ final readonly class UpdateScriptHandler extends CommandHandler
     {
         $savedScripts = Script::query()->newestFirst()->get()->values()->all();
 
-        $script->refuseWithout($this->editRightOf($actor, $script));
-
-        $script->updateWith($actor, $savedScripts, new SeenSource($command->baseSource), $data);
+        $script->updateWith($actor, $savedScripts, $this->accessOf($command, $actor, $script), $data);
 
         yield new RaiseCompiledScriptsVersion();
 
@@ -43,12 +41,12 @@ final readonly class UpdateScriptHandler extends CommandHandler
     }
 
     /**
-     * Whether the actor may change the script.
+     * What the change needs to know about its writer.
      */
-    private function editRightOf(Actor $actor, Script $script): ScriptEditRight
+    private function accessOf(UpdateScriptCommand $command, Actor $actor, Script $script): ScriptAccess
     {
-        $isAllowed = $script->binding()->map(fn (RecordReference $record): bool => $this->bindings->canEdit($actor, $record))->getOrElse(true);
+        $isEditAllowed = $script->binding()->map(fn (RecordReference $record): bool => $this->bindings->canEdit($actor, $record))->getOrElse(true);
 
-        return new ScriptEditRight($isAllowed);
+        return ScriptAccess::from(['seenSource' => $command->baseSource, 'isEditAllowed' => $isEditAllowed]);
     }
 }

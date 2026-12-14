@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use Domain\Scripts\Keywords\UseKeyword;
+
 /**
  * An edit that puts a problem of a script right with one press: the words on its button, where it stands and the text
  * it writes there in place of what it covers.
@@ -30,7 +32,9 @@ final readonly class ScriptFix
      */
     public static function addUse(string $group): self
     {
-        return new self(__('scripts.language.fix.add_it'), 1, 1, 0, "USE {$group}\n");
+        $line = implode(' ', [UseKeyword::words(), $group]);
+
+        return new self(__('scripts.language.fix.add_it'), 1, 1, 0, $line."\n");
     }
 
     /**

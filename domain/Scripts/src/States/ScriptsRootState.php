@@ -294,13 +294,13 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
     }
 
     /**
-     * One notice to each writer of a script in a chain that went as deep as a chain may go; none when they were told.
+     * One notice to each writer of a script in a chain that went as deep as a chain may go; none after the first.
      *
      * @return iterable<mixed>
      */
     private function chainNotices(): iterable
     {
-        if (! $this->chain->tellOnce()) {
+        if (! $this->chain->isFirstNotice()) {
             return;
         }
 
@@ -316,11 +316,14 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
     /**
      * The text sent to the actor the way a script sends it to an actor of its type.
      *
+     * @param  string  $actorId
+     * @param  string  $text
      * @return iterable<mixed>
      */
     private function noticeTo(string $actorId, string $text): iterable
     {
         $writer = $this->actors->actorOf($actorId);
+
         $objects = [
             'actor' => [
                 'id' => $actorId,
@@ -328,10 +331,10 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
         ];
 
         $names = ScriptNameResolver::ofRegistry($this->registry);
-        $delivery = ScriptDelivery::later('chain:'.$actorId);
+        $scriptDelivery = ScriptDelivery::later('chain:'.$actorId);
 
         foreach ($this->typeOf($writer)->flatMap(fn (RegisteredScope $type): Option => $this->registry->recipientOf($type->key())) as $recipient) {
-            $run = new ScriptEvaluation($objects, new Some($recipient), $names, $delivery, []);
+            $run = new ScriptEvaluation($objects, new Some($recipient), $names, $scriptDelivery, []);
 
             yield self::toleratedOf($recipient->send($run, $text));
         }

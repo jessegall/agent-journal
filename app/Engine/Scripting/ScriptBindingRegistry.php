@@ -22,6 +22,7 @@ final readonly class ScriptBindingRegistry
     /**
      * Every record an actor has whose scripts run for it, written type:id.
      *
+     * @param  Actor  $actor
      * @return list<string>
      */
     public function recordsOf(Actor $actor): array
@@ -38,8 +39,7 @@ final readonly class ScriptBindingRegistry
     }
 
     /**
-     * Whether the actor may change a script of the record; a script of everybody anyone may change, and a script of a
-     * record whose kind no enabled domain knows nobody may.
+     * Whether the actor may change a script of the record; nobody may when no enabled domain registers its kind.
      */
     public function canEdit(Actor $actor, RecordReference $record): bool
     {

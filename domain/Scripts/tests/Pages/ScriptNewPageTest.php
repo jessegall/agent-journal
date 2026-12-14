@@ -18,7 +18,7 @@ final class ScriptNewPageTest extends EngineTestCase
 
         $this->get(route('scripts.new'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('createHref', route('scripts.create'))
-            ->where('checkHref', route('scripts.check'))
+            ->where('compileHref', route('scripts.compile'))
             ->where('frame.isListHidden', true)
             ->has('vocabulary.keywords')
             ->etc());

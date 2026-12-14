@@ -32,6 +32,13 @@ return new class extends Migration
         });
     }
 
+    /**
+     * @param  stdClass  $script
+     * @param  int  $number
+     * @param  string  $source
+     * @param  string|null  $compiled
+     * @return void
+     */
     private function addRevision(object $script, int $number, string $source, string|null $compiled): void
     {
         DB::table('script_revisions')->insert([

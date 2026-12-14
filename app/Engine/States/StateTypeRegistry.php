@@ -80,7 +80,7 @@ final readonly class StateTypeRegistry
     /**
      * The actor types some root is registered for.
      *
-     * @return list<class-string<Actor>>
+     * @return list<class-string<Actor>|class-string<ActorType>>
      */
     public function actorTypes(): array
     {
@@ -231,7 +231,7 @@ final readonly class StateTypeRegistry
      * The actor types the state class is a root of.
      *
      * @param  class-string<ActorState>  $class
-     * @return list<class-string<Actor>>
+     * @return list<class-string<Actor>|class-string<ActorType>>
      */
     private static function actorTypeOf(string $class): array
     {

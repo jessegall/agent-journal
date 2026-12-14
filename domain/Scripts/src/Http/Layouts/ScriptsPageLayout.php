@@ -8,7 +8,6 @@ use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Scripts\Models\Script;
@@ -52,11 +51,6 @@ abstract class ScriptsPageLayout extends ListPageLayout
         return PageActionSetData::withPrimary($primary);
     }
 
-    /**
-     * The offer to go on with a new script the browser still holds, above the list.
-     *
-     * @return Option<PageComponentData>
-     */
     #[Override]
     final protected function topComponent(): Option
     {

@@ -19,7 +19,7 @@ final class ProfileScriptsPanelData extends JournalData
     /**
      * @param  string  $title
      * @param  string  $emptyLine
-     * @param  list<ListPageItemData>  $scripts
+     * @param  list<ListPageItemData>  $items
      * @param  bool  $canCreate  whether the viewer made the profile, and so may make its scripts
      * @param  string  $createHref
      * @param  string  $binding  the profile, written type:id, which a script made here belongs to
@@ -31,7 +31,7 @@ final class ProfileScriptsPanelData extends JournalData
         public readonly string $title,
         public readonly string $emptyLine,
         #[DataCollectionOf(ListPageItemData::class)]
-        public readonly array $scripts,
+        public readonly array $items,
         public readonly bool $canCreate,
         public readonly string $createHref,
         public readonly string $binding,

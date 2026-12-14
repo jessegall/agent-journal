@@ -36,8 +36,8 @@ final class ScriptNewPage extends ScriptsPageLayout
      * Where the typed text is checked without saving it.
      */
     #[Computed]
-    public string $checkHref {
-        get => route('scripts.check');
+    public string $compileHref {
+        get => route('scripts.compile');
     }
 
     /**

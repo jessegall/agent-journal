@@ -11,6 +11,7 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use Domain\Core\Actors\ActorsDomain;
+use Domain\Core\Agents\AgentsDomain;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Commands\DeleteRule\DeleteRuleCommand;
 use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
@@ -31,6 +32,7 @@ final readonly class RulesDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [
+                AgentsDomain::class,
                 ActorsDomain::class,
             ],
         );

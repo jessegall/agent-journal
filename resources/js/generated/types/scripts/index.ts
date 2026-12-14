@@ -193,6 +193,10 @@ readonly conditionText: string,
 readonly line: number,
 type: string,
 };
+export type ScriptAccess = {
+readonly seenSource: string | null,
+readonly isEditAllowed: boolean,
+};
 export type ScriptActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
@@ -272,7 +276,7 @@ readonly values: ScriptValueData[],
 export type ScriptNewPage = {
 vocabulary?: ScriptVocabularyData,
 createHref: string,
-checkHref: string,
+compileHref: string,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
@@ -450,7 +454,7 @@ readonly help: string,
 export type ScriptVersionData = {
 readonly number: number,
 readonly savedBy: string,
-readonly savedAt: string,
+readonly savedAt: string | null,
 readonly source: string,
 readonly sourceBefore: string,
 readonly isCurrent: boolean,
@@ -552,6 +556,7 @@ readonly right: OperandNode,
 readonly position: SourcePositionData,
 type: string,
 };
+export type TestedSource = object;
 export type UpdateScriptData = {
 readonly name?: string,
 readonly source?: string,

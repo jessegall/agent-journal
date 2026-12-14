@@ -92,7 +92,7 @@ final class ScriptVocabularyData extends JournalData
             'name' => $registered->name(),
             'key' => $registered->trigger::key(),
             'valuesName' => $registered->valuesName(),
-            'values' => array_map(ScriptValueData::ofProperty(...), $values),
+            'values' => ScriptValueData::collect($values),
         ]);
     }
 
@@ -107,7 +107,7 @@ final class ScriptVocabularyData extends JournalData
             'name' => $registered->name(),
             'key' => $registered->key(),
             'valuesName' => '',
-            'values' => array_map(ScriptValueData::ofProperty(...), $values),
+            'values' => ScriptValueData::collect($values),
         ]);
     }
 }

@@ -17,6 +17,7 @@ final class CreateScriptTestRunData extends JournalData
 {
     /**
      * @param  list<ScriptTestCaseData>  $cases
+     * @param  string|Optional  $text
      */
     public function __construct(
         #[Min(1), Max(50)]

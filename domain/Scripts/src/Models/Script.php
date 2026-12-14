@@ -20,9 +20,8 @@ use Domain\Scripts\Data\ScriptActionsData;
 use Domain\Scripts\Data\ScriptListItemData;
 use Domain\Scripts\Data\ScriptReaderData;
 use Domain\Scripts\Data\UpdateScriptData;
-use Domain\Scripts\Dtos\ScriptEditRight;
+use Domain\Scripts\Dtos\ScriptAccess;
 use Domain\Scripts\Dtos\ScriptVocabulary;
-use Domain\Scripts\Dtos\SeenSource;
 use Domain\Scripts\Events\ScriptCompiled;
 use Domain\Scripts\Events\ScriptCreated;
 use Domain\Scripts\Events\ScriptDeleted;
@@ -53,6 +52,8 @@ use PhpOption\Some;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property list<string> $missing
+ * @property string $binding_type
+ * @property string $binding_id
  * @property-read Collection<int, ScriptRevision> $newestRevisions
  * @property-read int|null $newest_revisions_count
  * @property-read Collection<int, ScriptTestRun> $newestTestRuns
@@ -64,7 +65,9 @@ use PhpOption\Some;
  * @property-read Collection<int, ScriptTestRun> $testRuns
  * @property-read int|null $test_runs_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> boundTo(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> global()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
@@ -139,13 +142,13 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
      *
      * @param  Actor  $actor
      * @param  list<self>  $savedScripts
+     * @param  ScriptAccess  $access
      * @param  UpdateScriptData  $data
      */
-    public function updateWith(Actor $actor, array $savedScripts, SeenSource $seen, UpdateScriptData $data): void
+    public function updateWith(Actor $actor, array $savedScripts, ScriptAccess $access, UpdateScriptData $data): void
     {
-        if ($seen->isOlderThan($this->source)) {
-            throw ScriptRefused::changedSince();
-        }
+        $this->assertEditable($access);
+        $this->assertNotChangedSince($access);
 
         $this->fillFromData($data, $this->formatted(...));
 
@@ -213,6 +216,16 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         return $wasRunning && $this->missing !== [];
     }
 
+    /**
+     * Deletes the script when its writer may change it.
+     */
+    public function deleteBy(ScriptAccess $access): void
+    {
+        $this->assertEditable($access);
+
+        $this->delete();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -240,6 +253,20 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     public function toListItem(): ListPageItemData
     {
         return ScriptListItemData::from($this);
+    }
+
+    /**
+     * The record the script belongs to; none for a script of everybody.
+     *
+     * @return Option<RecordReference>
+     */
+    public function binding(): Option
+    {
+        if ($this->binding_type === '') {
+            return None::create();
+        }
+
+        return new Some(new RecordReference($this->binding_type, $this->binding_id));
     }
 
     // ----------[ Relations ]----------
@@ -346,25 +373,21 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     /**
      * Refuses a change by an actor who may not change the script.
      */
-    public function refuseWithout(ScriptEditRight $right): void
+    public function assertEditable(ScriptAccess $access): void
     {
-        if (! $right->isAllowed) {
+        if (! $access->isEditAllowed) {
             throw ScriptRefused::notEditable();
         }
     }
 
     /**
-     * The record the script belongs to; none for a script of everybody.
-     *
-     * @return Option<RecordReference>
+     * Refuses a save over a version saved after the writer started.
      */
-    public function binding(): Option
+    private function assertNotChangedSince(ScriptAccess $access): void
     {
-        if ($this->binding_type === '') {
-            return None::create();
+        if ($access->isOlderThan($this->source)) {
+            throw ScriptRefused::changedSince();
         }
-
-        return new Some(new RecordReference($this->binding_type, $this->binding_id));
     }
 
     // ----------[ Scopes ]----------

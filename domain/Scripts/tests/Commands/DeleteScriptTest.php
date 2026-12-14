@@ -45,6 +45,7 @@ final class DeleteScriptTest extends EngineTestCase
         $this->actor();
 
         $source = "GLOBAL STORE reviews = 0\n\nON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n";
+
         $first = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
             'name' => 'First',
             'source' => $source,

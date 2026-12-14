@@ -29,6 +29,11 @@ use PhpOption\Some;
 final class ScriptValidator implements ScriptValidation
 {
     /**
+     * The word that keeps a store under a name of its own.
+     */
+    private const string ALIAS_WORD = 'AS';
+
+    /**
      * The name a script reads the actor of a handler by.
      */
     private const string ACTOR = 'actor';
@@ -833,9 +838,7 @@ final class ScriptValidator implements ScriptValidation
     public function defineStore(StoreDeclaration $store): void
     {
         foreach ($this->storeProblemOf($store) as $reason) {
-            $fix = ScriptFix::writeAtLineEnd($store->line, ' AS '.self::aliasOf($store));
-
-            $this->problems[] = ScriptSyntaxError::at($store->line, $reason)->withFix($fix);
+            $this->problems[] = self::storeProblem($store, $reason);
 
             return;
         }
@@ -932,6 +935,17 @@ final class ScriptValidator implements ScriptValidation
         }
 
         $this->refuse($line, __('scripts.language.validator.unknown_store', ['name' => $name]));
+    }
+
+    /**
+     * The problem of a store that cannot be declared, with the AS that keeps it under a name of its own.
+     */
+    private static function storeProblem(StoreDeclaration $store, string $reason): ScriptSyntaxError
+    {
+        $alias = implode(' ', ['', self::ALIAS_WORD, self::aliasOf($store)]);
+        $fix = ScriptFix::writeAtLineEnd($store->line, $alias);
+
+        return ScriptSyntaxError::at($store->line, $reason)->withFix($fix);
     }
 
     /**

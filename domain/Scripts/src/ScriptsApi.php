@@ -50,6 +50,7 @@ final readonly class ScriptsApi implements DomainApi
     /**
      * The scripts that belong to the record, newest first.
      *
+     * @param  RecordReference  $record
      * @return list<Script>
      */
     public function scriptsOf(RecordReference $record): array

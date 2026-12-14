@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Language;
 
+use App\Engine\Reflection\Reflector;
 use App\Engine\Scripting\RegisteredScope;
 use App\Engine\Scripting\RegisteredTrigger;
 use App\Engine\Scripting\ScriptDelivery;
@@ -16,8 +17,6 @@ use Domain\Scripts\Runs\StoreClear;
 use Domain\Scripts\Runs\StoreWrite;
 use PhpOption\None;
 use PhpOption\Option;
-use ReflectionClass;
-use ReflectionNamedType;
 
 /**
  * Runs a script on the cases of a test. The script runs as it does for an actor of the case's type, but nothing it gives
@@ -86,10 +85,9 @@ final readonly class ScriptTester
     private function tryTrigger(CompiledScriptData $script, RegisteredTrigger $trigger, ScriptTestCaseData $case, array $stores): TriedCase
     {
         $valuesClass = $trigger->trigger->values();
-        $values = $valuesClass::from([
-            ...self::emptyValuesOf($valuesClass),
-            ...$case->values,
-        ]);
+
+        $values = $valuesClass::from([...self::emptyValuesOf($valuesClass), ...$case->values]);
+
         $blocks = $script->blocksOf($trigger->name());
         $starts = self::startsOf($script);
 
@@ -128,6 +126,7 @@ final readonly class ScriptTester
     /**
      * The registered trigger of the full name; none for a name nothing registered.
      *
+     * @param  string  $name
      * @return Option<RegisteredTrigger>
      */
     private function triggerNamed(string $name): Option
@@ -146,13 +145,9 @@ final readonly class ScriptTester
     private static function emptyValuesOf(string $valuesClass): array
     {
         $empty = [];
-        $parameters = new ReflectionClass($valuesClass)->getConstructor()?->getParameters() ?? [];
 
-        foreach ($parameters as $parameter) {
-            $type = $parameter->getType();
-            $typeName = $type instanceof ReflectionNamedType ? $type->getName() : 'mixed';
-
-            $empty[$parameter->getName()] = self::emptyOf($typeName);
+        foreach (Reflector::of($valuesClass)->properties() as $property) {
+            $empty[$property->name()] = self::emptyOf($property->namedType()->getOrElse('mixed'));
         }
 
         return $empty;
@@ -176,6 +171,7 @@ final readonly class ScriptTester
     /**
      * The first value of each store of the script, by the name the script calls it.
      *
+     * @param  CompiledScriptData  $script
      * @return array<string, mixed>
      */
     private static function startsOf(CompiledScriptData $script): array

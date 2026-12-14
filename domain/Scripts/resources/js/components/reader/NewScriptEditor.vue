@@ -8,7 +8,6 @@ import { basicSetup } from "codemirror";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import Field from "@components/form/Field.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
-import CaptionBar from "@components/layout/CaptionBar.vue";
 import { dropDrafts, keepDraft, newestDraft, NEW_SCRIPT } from "../../scriptDrafts";
 import { scriptMarks, showProblems } from "../../scriptMarks";
 import { scriptColors, scriptCompletion, scriptHighlighting } from "../../scriptLanguage";
@@ -21,24 +20,24 @@ import { translate } from "@shared/translate";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Pick<Required<ScriptNewPage>, "vocabulary" | "createHref" | "checkHref">>();
+const props = defineProps<Pick<Required<ScriptNewPage>, "vocabulary" | "createHref" | "compileHref">>();
 
 defineOptions({
     inheritAttrs: false,
 });
 
-const CHECK_AFTER_MS = 600;
+const COMPILE_AFTER_MS = 600;
+const DRAFT = newestDraft(NEW_SCRIPT);
 
 // ----------[ State ]----------
 
 const host = ref<HTMLElement | null>(null);
-const draft = newestDraft(NEW_SCRIPT);
-const name = ref(draft?.name ?? "");
-const text = ref(draft?.text ?? "");
+const name = ref(DRAFT?.name ?? "");
+const text = ref(DRAFT?.text ?? "");
 const checked = ref<ScriptCompilationData | null>(null);
 const isSaving = ref(false);
 let view: EditorView | null = null;
-let checkTimer: ReturnType<typeof setTimeout> | null = null;
+let compileTimer: ReturnType<typeof setTimeout> | null = null;
 
 // ----------[ Computed ]----------
 
@@ -48,7 +47,6 @@ const isReady = computed(() => name.value.trim() !== "" && text.value.trim() !==
 // ----------[ Watchers ]----------
 
 watch(name, keep);
-
 watch(problems, (found) => view?.dispatch({ effects: showProblems.of(found) }));
 
 // ----------[ Lifecycle ]----------
@@ -67,7 +65,7 @@ onMounted(() => {
 
                 text.value = change.state.doc.toString();
                 keep();
-                checkSoon();
+                compileSoon();
             }),
         ],
     });
@@ -76,7 +74,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-    if (checkTimer !== null) clearTimeout(checkTimer);
+    if (compileTimer !== null) clearTimeout(compileTimer);
     view?.destroy();
 });
 
@@ -86,14 +84,14 @@ function keep(): void {
     keepDraft(NEW_SCRIPT, text.value, "", name.value);
 }
 
-function checkSoon(): void {
-    if (checkTimer !== null) clearTimeout(checkTimer);
-    checkTimer = setTimeout(check, CHECK_AFTER_MS);
+function compileSoon(): void {
+    if (compileTimer !== null) clearTimeout(compileTimer);
+    compileTimer = setTimeout(compile, COMPILE_AFTER_MS);
 }
 
-function check(): void {
+function compile(): void {
     router.post(
-        props.checkHref,
+        props.compileHref,
         { text: text.value },
         {
             only: [],
@@ -121,7 +119,7 @@ function save(): void {
 
 <template>
     <section class="flex min-h-0 flex-1 flex-col" data-new-script>
-        <CaptionBar>
+        <header class="flex items-end gap-3 border-b border-line px-4 py-3">
             <Field
                 v-model="name"
                 :label="translate('scripts.frontend.new_script.name')"
@@ -132,7 +130,7 @@ function save(): void {
             <PrimaryButton :pending="isSaving" :disabled="!isReady" data-new-script-save @click="save">
                 {{ translate("scripts.frontend.reader.save") }}
             </PrimaryButton>
-        </CaptionBar>
+        </header>
         <div ref="host" class="script-source min-h-0 flex-1 overflow-auto" />
     </section>
 </template>

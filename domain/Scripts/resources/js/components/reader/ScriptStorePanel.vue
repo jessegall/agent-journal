@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PanelTitle from "@components/layout/PanelTitle.vue";
 import { router } from "@inertiajs/vue3";
 import { ref } from "vue";
 import AlertDialog from "@components/dialog/AlertDialog.vue";
@@ -55,9 +56,7 @@ function clearStore(): void {
 
 <template>
     <section class="flex min-h-0 flex-1 flex-col" data-script-store>
-        <header class="border-b border-line px-4 py-3">
-            <h3 class="truncate text-body font-semibold">{{ store.title }}</h3>
-        </header>
+        <PanelTitle :title="store.title" />
         <template v-if="store.items.length > 0">
             <ScriptStoreItem :store="store" @clear="clear" />
         </template>

@@ -104,10 +104,11 @@ trait ScriptTestRunsApi
      *
      * @param  Actor  $actor
      * @param  list<ScriptTestResultData>  $results
+     * @param  TestedSource  $source
      * @return ScriptTestRun
      */
-    public function createTestRun(Actor $actor, TestedSource $source, array $results): ScriptTestRun
+    public function createTestRun(Actor $actor, array $results, TestedSource $source): ScriptTestRun
     {
-        return ScriptTestRun::create($this, $actor, $source, $results);
+        return ScriptTestRun::create($this, $actor, $results, $source);
     }
 }

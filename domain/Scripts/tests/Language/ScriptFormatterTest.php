@@ -15,7 +15,7 @@ final class ScriptFormatterTest extends EngineTestCase
 
     private const string IN_ORDER = "USE Journal.Agents.Hooks\nUSE Journal.Actors.Scope\n\n# the agents\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nGLOBAL STORE stops = 0\n\nON StopRequested\n  SEND \"stop\"\nEND\n\nLOCAL SCOPE Journal.Actors.Scope.Agent\nON ToolRequested\n  IF hook.tool IS \"Bash\"\n    SET stops = stops + 1\n  END\nEND\n";
 
-    public function test_every_part_is_put_in_its_order_with_one_blank_line_between_them(): void
+    public function test_every_section_is_put_in_its_order_with_one_blank_line_between_them(): void
     {
         $this->assertSame(self::IN_ORDER, ScriptFormatter::format(self::OUT_OF_ORDER));
     }
@@ -38,6 +38,7 @@ final class ScriptFormatterTest extends EngineTestCase
     /**
      * The words of the text, sorted, so a lost or doubled line shows.
      *
+     * @param  string  $text
      * @return list<string>
      */
     private static function wordsOf(string $text): array

@@ -31,17 +31,13 @@ const lines = computed(() => {
 
 <template>
     <article class="border-b border-line" :data-script-version="version.number">
-        <div
-            class="flex cursor-pointer items-center justify-between gap-3 px-4 py-2.5"
-            role="button"
-            @click="emit('toggle')"
-        >
-            <div class="flex min-w-0 flex-col">
+        <div class="flex cursor-pointer items-center justify-between gap-3" role="button" @click="emit('toggle')">
+            <div class="flex min-w-0 flex-col px-4 py-2.5">
                 <span class="text-body font-semibold">{{ title }}</span>
                 <span class="truncate text-small text-text-3">{{ version.savedBy }} · {{ version.savedAt }}</span>
             </div>
             <template v-if="version.isCurrent">
-                <span class="text-small text-tone-good">{{ currentLabel }}</span>
+                <span class="pr-4 text-small text-tone-good">{{ currentLabel }}</span>
             </template>
             <slot v-else />
         </div>

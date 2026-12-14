@@ -9,7 +9,7 @@ use Illuminate\Log\Context\Repository;
 
 /**
  * How deep a chain of scripts that answer each other is, and which scripts are in it, kept in Laravel's Context so it
- * goes along with queued jobs. A message a person writes starts at depth zero.
+ * goes along with queued jobs. A message a user writes starts at depth zero.
  */
 final readonly class ScriptChain
 {
@@ -22,7 +22,7 @@ final readonly class ScriptChain
 
     private const string SCRIPTS_KEY = 'scripts.chain.scripts';
 
-    private const string TOLD_KEY = 'scripts.chain.told';
+    private const string NOTIFIED_KEY = 'scripts.chain.notified';
 
     public function __construct(private Repository $context) {}
 
@@ -42,10 +42,7 @@ final readonly class ScriptChain
         $scriptIds = $this->scriptIds();
 
         if (! in_array($scriptId, $scriptIds, true)) {
-            $this->context->addHidden(self::SCRIPTS_KEY, [
-                ...$scriptIds,
-                $scriptId,
-            ]);
+            $this->context->addHidden(self::SCRIPTS_KEY, [...$scriptIds, $scriptId]);
         }
     }
 
@@ -60,15 +57,15 @@ final readonly class ScriptChain
     }
 
     /**
-     * Whether the writers were told that the chain stopped; it notes them told from now on.
+     * Whether this is the first notice that the chain stopped; it notes the notice from now on.
      */
-    public function tellOnce(): bool
+    public function isFirstNotice(): bool
     {
-        $wasTold = $this->context->getHidden(self::TOLD_KEY, false);
+        $wasNotified = $this->context->getHidden(self::NOTIFIED_KEY, false);
 
-        $this->context->addHidden(self::TOLD_KEY, true);
+        $this->context->addHidden(self::NOTIFIED_KEY, true);
 
-        return ! $wasTold;
+        return ! $wasNotified;
     }
 
     /**

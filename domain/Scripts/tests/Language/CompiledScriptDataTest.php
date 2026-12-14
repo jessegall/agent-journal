@@ -121,6 +121,7 @@ final class CompiledScriptDataTest extends EngineTestCase
     /**
      * The value as its JSON column holds it.
      *
+     * @param  JournalData  $value
      * @return array<string, mixed>
      */
     private function storedOf(JournalData $value): array

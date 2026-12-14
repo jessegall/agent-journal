@@ -40,7 +40,7 @@ final readonly class ProfileScriptsPanelDataResolver implements PageResolver
         return ProfileScriptsPanelData::from([
             'title' => __('profiles.scripts_panel.title'),
             'emptyLine' => __('profiles.scripts_panel.empty_line'),
-            'scripts' => $scripts,
+            'items' => $scripts,
             'canCreate' => $profile->actor_id === $this->current->actor()->getKey(),
             'createHref' => route('scripts.create'),
             'binding' => "{$record->type}:{$record->id}",

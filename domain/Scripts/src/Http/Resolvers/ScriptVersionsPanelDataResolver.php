@@ -28,13 +28,7 @@ final readonly class ScriptVersionsPanelDataResolver implements PageResolver
     public function resolve(): ScriptVersionsPanelData
     {
         $script = $this->request->record();
-        $revisions = $script->allNewestRevisions()->values()->all();
-        $versions = [];
-
-        foreach ($revisions as $index => $revision) {
-            $before = $revisions[$index + 1] ?? null;
-            $versions[] = $this->versionOf($revision, $before?->source ?? '', $index === 0);
-        }
+        $versions = $this->versionsOf($script->allNewestRevisions()->values()->all());
 
         return ScriptVersionsPanelData::from([
             'title' => __('scripts.versions_panel.title'),
@@ -47,11 +41,36 @@ final readonly class ScriptVersionsPanelDataResolver implements PageResolver
     }
 
     /**
+     * Every version, newest first, each with the text of the version before it.
+     *
+     * @param  list<ScriptRevision>  $revisions
+     * @return list<ScriptVersionData>
+     */
+    private function versionsOf(array $revisions): array
+    {
+        $olderRevisions = array_slice($revisions, 1);
+        $olderSources = array_map(static fn (ScriptRevision $revision): string => $revision->source, $olderRevisions);
+
+        $sourcesBefore = [
+            ...$olderSources,
+            '',
+        ];
+
+        $versions = [];
+
+        foreach ($revisions as $index => $revision) {
+            $versions[] = $this->versionOf($revision, $sourcesBefore[$index], $index === 0);
+        }
+
+        return $versions;
+    }
+
+    /**
      * One version with who saved it, when, and the text before it.
      */
     private function versionOf(ScriptRevision $revision, string $sourceBefore, bool $isCurrent): ScriptVersionData
     {
-        $savedAt = $revision->created_at?->toIso8601String() ?? '';
+        $savedAt = $revision->created_at?->toIso8601String();
 
         return ScriptVersionData::from([
             'number' => $revision->number,

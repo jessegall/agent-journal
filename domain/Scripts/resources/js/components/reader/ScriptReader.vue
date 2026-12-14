@@ -8,7 +8,7 @@ import { basicSetup } from "codemirror";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import ViewMenu from "@components/menu/ViewMenu.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
-import { check, format, update } from "@generated/routes/scripts";
+import { compile, format, update } from "@generated/routes/scripts";
 import { dropDrafts, keepDraft, newestDraft } from "../../scriptDrafts";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import ScriptNotice from "../feedback/ScriptNotice.vue";
@@ -54,15 +54,16 @@ ON StopRequested
 END
 `;
 
+const DRAFT = newestDraft(props.script.id);
+
 // ----------[ State ]----------
 
 const host = ref<HTMLElement | null>(null);
 const cursor = ref({ line: 1, column: 1 });
 const isSaving = ref(false);
 const isFormatting = ref(false);
-const draft = newestDraft(props.script.id);
 const typedText = ref(startText());
-const baseSource = ref(draft?.base ?? props.script.source);
+const baseSource = ref(DRAFT?.base ?? props.script.source);
 const checked = ref<ScriptCompilationData | null>(null);
 const isKeptHere = ref(true);
 const isEmpty = ref(typedText.value === "");
@@ -177,7 +178,7 @@ function workingText(): string {
 }
 
 function startText(): string {
-    return draft !== null && draft.text !== props.script.source ? draft.text : workingText();
+    return DRAFT !== null && DRAFT.text !== props.script.source ? DRAFT.text : workingText();
 }
 
 function replaceText(text: string): { from: number; to: number } | null {
@@ -218,7 +219,7 @@ function keep(onSuccess?: () => void): void {
     isKeptHere.value = keepDraft(props.script.id, keptText, baseSource.value);
 
     router.post(
-        check.url(),
+        compile.url(),
         { text: keptText },
         {
             preserveScroll: true,

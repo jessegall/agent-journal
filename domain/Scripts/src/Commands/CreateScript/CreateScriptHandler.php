@@ -19,6 +19,7 @@ final readonly class CreateScriptHandler extends CommandHandler
     /**
      * Creates the script, and has every process load the scripts again.
      *
+     * @param  CreateScriptCommand  $command
      * @param  Actor  $actor
      * @param  CreateScriptData  $data
      * @return Generator<int, mixed, mixed, Script>

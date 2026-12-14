@@ -237,6 +237,7 @@ final readonly class ScriptNameResolver
     /**
      * The group a USE must name for the trigger's last part to stand for a registered trigger; none when no USE would.
      *
+     * @param  string  $name
      * @return Option<string>
      */
     public function triggerGroupOf(string $name): Option
@@ -245,7 +246,7 @@ final readonly class ScriptNameResolver
         $elsewhere = array_find($this->triggers, static fn (RegisteredName $found): bool => $found->key() === $name);
 
         return Option::fromValue($elsewhere)
-            ->filter(static fn (): bool => ! $isInTwoGroups)
+            ->filterNot(static fn (): bool => $isInTwoGroups)
             ->map(static fn (RegisteredName $found): string => $found->group());
     }
 

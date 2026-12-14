@@ -16,6 +16,10 @@ use RuntimeException;
 final class ScriptSyntaxError extends RuntimeException
 {
     /**
+     * @param  int  $scriptLine
+     * @param  int  $column
+     * @param  int  $length
+     * @param  string  $reason
      * @param  Option<ScriptFix>  $fix  the edit that puts it right; none when the writer must choose
      */
     private function __construct(

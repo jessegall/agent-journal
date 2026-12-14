@@ -48,14 +48,14 @@ final class StateTypeRegistryTest extends EngineTestCase
         $this->actor();
 
         $actors = $this->domain(ActorsApi::class);
-        $other = $actors->create();
+        $outside = $actors->create();
         $agent = $this->agentOn($this->codexAccount('Roots'));
 
         $registry = $this->domain(StateTypeRegistry::class);
-        $otherRoots = $registry->rootsOf($actors->findOrFail($other->id));
+        $outsideRoots = $registry->rootsOf($actors->findOrFail($outside->id));
         $agentRoots = $registry->rootsOf($actors->findOrFail($agent->actorId));
 
-        $this->assertSame([ScriptsRootState::class], $otherRoots);
+        $this->assertSame([ScriptsRootState::class], $outsideRoots);
         $this->assertContains(AgentsRootState::class, $agentRoots);
         $this->assertContains(TasksRootState::class, $agentRoots);
         $this->assertContains(ScriptsRootState::class, $agentRoots);

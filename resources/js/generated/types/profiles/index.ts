@@ -95,7 +95,7 @@ selectedKey: string | null,
 export type ProfileScriptsPanelData = {
 readonly title: string,
 readonly emptyLine: string,
-readonly scripts: ListPageItemData[],
+readonly items: ListPageItemData[],
 readonly canCreate: boolean,
 readonly createHref: string,
 readonly binding: string,

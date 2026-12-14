@@ -23,20 +23,36 @@ final readonly class ScriptLanguageGuide
     public static function text(): string
     {
         $registry = Container::getInstance()->make(ScriptRegistry::class);
-        $language = ScriptVocabularyData::ofLanguage($registry);
+        $sections = self::sectionsOf(ScriptVocabularyData::ofLanguage($registry));
 
-        $parts = [
+        $filledSections = array_filter($sections);
+
+        return implode("\n\n", $filledSections);
+    }
+
+    /**
+     * Each section of the guide, the order first.
+     *
+     * @param  ScriptVocabularyData  $language
+     * @return list<string>
+     */
+    private static function sectionsOf(ScriptVocabularyData $language): array
+    {
+        $statements = array_map(self::wordLineOf(...), $language->keywords);
+        $comparisons = array_map(self::wordLineOf(...), $language->comparisons);
+        $triggers = array_map(self::triggerLineOf(...), $language->triggers);
+        $commands = array_map(self::commandLineOf(...), $language->commands);
+
+        return [
             __('scripts.language.guide.order'),
-            self::listOf(__('scripts.language.guide.statements'), array_map(self::wordLineOf(...), $language->keywords)),
-            self::listOf(__('scripts.language.guide.comparisons'), array_map(self::wordLineOf(...), $language->comparisons)),
-            self::listOf(__('scripts.language.guide.triggers'), array_map(self::triggerLineOf(...), $language->triggers)),
-            self::listOf(__('scripts.language.guide.commands'), array_map(self::commandLineOf(...), $language->commands)),
+            self::listOf(__('scripts.language.guide.statements'), $statements),
+            self::listOf(__('scripts.language.guide.comparisons'), $comparisons),
+            self::listOf(__('scripts.language.guide.triggers'), $triggers),
+            self::listOf(__('scripts.language.guide.commands'), $commands),
             self::listOf(__('scripts.language.guide.scopes'), self::plainLinesOf($language->scopes)),
             self::listOf(__('scripts.language.guide.fixed_sets'), self::plainLinesOf($language->enums)),
             self::listOf(__('scripts.language.guide.pages'), self::plainLinesOf($language->pages)),
         ];
-
-        return implode("\n\n", array_filter($parts));
     }
 
     /**

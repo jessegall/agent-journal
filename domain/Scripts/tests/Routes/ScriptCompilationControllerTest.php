@@ -7,11 +7,11 @@ namespace Domain\Scripts\Tests\Routes;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Data\CreateScriptData;
-use Domain\Scripts\Http\Controllers\CheckScriptController;
+use Domain\Scripts\Http\Controllers\ScriptCompilationController;
 use Domain\Scripts\ScriptsApi;
 
-#[Tests(CheckScriptController::class)]
-final class CheckScriptControllerTest extends EngineTestCase
+#[Tests(ScriptCompilationController::class)]
+final class ScriptCompilationControllerTest extends EngineTestCase
 {
     public function test_a_typed_text_with_a_mistake_comes_back_with_its_line_and_nothing_is_saved(): void
     {
@@ -23,7 +23,7 @@ final class CheckScriptControllerTest extends EngineTestCase
         ]));
 
         $this->from("/scripts/{$script->id}")
-            ->post('/scripts/check', ['text' => "ON Journal.Agents.Hooks.PromptSubmitted\n  NOTHING\nEND\n"])
+            ->post('/scripts/compile', ['text' => "ON Journal.Agents.Hooks.PromptSubmitted\n  NOTHING\nEND\n"])
             ->assertInertiaFlash('scriptCompilation.problems.0.line', 2);
 
         $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => $script->source]);

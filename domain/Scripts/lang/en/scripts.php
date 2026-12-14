@@ -145,15 +145,6 @@ return [
     'controllers.clear_agent_store.done' => 'The store of this agent is cleared.',
     'controllers.clear_user_store.done' => 'Your store is cleared.',
 
-    // ----------[ Creation Forms ]----------
-
-    'creation_forms.label.name' => 'Name',
-    'creation_forms.label.script' => 'Script',
-    'creation_forms.placeholder.what_every_agent' => 'What every agent runs',
-    'creation_forms.placeholder.what_the_script' => 'What the script is called',
-    'creation_forms.submit' => 'Create script',
-    'creation_forms.title' => 'New script',
-
     // ----------[ Empty Notice ]----------
 
     'empty_notice.text' => 'Scripts change how your agents behave. A script reacts to what an agent does and tells it what to do next.',

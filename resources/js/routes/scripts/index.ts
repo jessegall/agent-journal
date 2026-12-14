@@ -172,33 +172,33 @@ create.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
-* @see \Domain\Scripts\Http\Controllers\CheckScriptController::__invoke
-* @route '/scripts/check'
+* @see \Domain\Scripts\Http\Controllers\ScriptCompilationController::__invoke
+* @route '/scripts/compile'
 */
-export const check = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: check.url(options),
+export const compile = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: compile.url(options),
     method: 'post',
 })
 
-check.definition = {
+compile.definition = {
     methods: ["post"],
-    url: '/scripts/check',
+    url: '/scripts/compile',
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Scripts\Http\Controllers\CheckScriptController::__invoke
-* @route '/scripts/check'
+* @see \Domain\Scripts\Http\Controllers\ScriptCompilationController::__invoke
+* @route '/scripts/compile'
 */
-check.url = (options?: RouteQueryOptions) => {
-    return check.definition.url + queryParams(options)
+compile.url = (options?: RouteQueryOptions) => {
+    return compile.definition.url + queryParams(options)
 }
 
 /**
-* @see \Domain\Scripts\Http\Controllers\CheckScriptController::__invoke
-* @route '/scripts/check'
+* @see \Domain\Scripts\Http\Controllers\ScriptCompilationController::__invoke
+* @route '/scripts/compile'
 */
-check.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: check.url(options),
+compile.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: compile.url(options),
     method: 'post',
 })
 
@@ -595,7 +595,7 @@ const scripts = {
     index: Object.assign(index, index),
     new: Object.assign(newMethod, newMethod),
     create: Object.assign(create, create),
-    check: Object.assign(check, check),
+    compile: Object.assign(compile, compile),
     show: Object.assign(show, show),
     flow: Object.assign(flow, flow),
     test: Object.assign(test, test),

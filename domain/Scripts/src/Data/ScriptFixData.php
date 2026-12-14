@@ -25,7 +25,7 @@ final class ScriptFixData extends JournalData
     /**
      * The edit the fix makes.
      */
-    public static function fromFix(ScriptFix $fix): self
+    public static function fromScriptFix(ScriptFix $fix): self
     {
         return new self($fix->label, $fix->line, $fix->column, $fix->length, $fix->text);
     }

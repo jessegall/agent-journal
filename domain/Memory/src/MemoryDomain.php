@@ -14,6 +14,7 @@ use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use Domain\Core\Actors\ActorsDomain;
+use Domain\Core\Agents\AgentsDomain;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Commands\FadeMemories\FadeMemoriesCommand;
@@ -38,6 +39,7 @@ final readonly class MemoryDomain implements Domain, RecordCardProvider
     {
         return new DependencyDeclaration(
             required: [
+                AgentsDomain::class,
                 ActorsDomain::class,
             ],
         );

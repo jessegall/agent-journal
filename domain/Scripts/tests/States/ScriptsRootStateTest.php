@@ -481,7 +481,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->assertDatabaseMissing('notifications', ['recipient' => $user->getKey(), 'text' => self::QUESTION_TITLE]);
     }
 
-    public function test_two_scripts_that_answer_each_other_stop_after_ten_and_the_writer_is_told_once(): void
+    public function test_two_scripts_in_a_loop_stop_after_ten_and_the_writer_is_notified_once(): void
     {
         $writer = $this->actor();
         $first = $this->agentActor();

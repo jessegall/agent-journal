@@ -13,7 +13,7 @@ use Inertia\Inertia;
 /**
  * Checks the text a writer types without saving it, and gives back what it finds for the page to show.
  */
-final readonly class CheckScriptController
+final readonly class ScriptCompilationController
 {
     public function __construct(private PageActionResponder $responder) {}
 

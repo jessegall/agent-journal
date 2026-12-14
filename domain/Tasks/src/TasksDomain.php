@@ -14,6 +14,7 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use Domain\Core\Actors\ActorsDomain;
+use Domain\Core\Agents\AgentsDomain;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
@@ -39,6 +40,7 @@ final readonly class TasksDomain implements Domain, RecordCardProvider, ScriptEn
     {
         return new DependencyDeclaration(
             required: [
+                AgentsDomain::class,
                 ActorsDomain::class,
             ],
         );

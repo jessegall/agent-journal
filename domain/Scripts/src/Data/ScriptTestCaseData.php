@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
+use Domain\Core\Agents\Scripting\AgentRecipient;
 use Domain\Scripts\Enums\ScriptTestOutcome;
 use PhpOption\None;
 use PhpOption\Option;
@@ -18,11 +19,6 @@ use Spatie\LaravelData\Optional;
  */
 final class ScriptTestCaseData extends JournalData
 {
-    /**
-     * The type of actor a case happens for when it names none.
-     */
-    private const string AGENT_TYPE = 'Agent';
-
     /**
      * @param  string  $trigger  the full name of a registered trigger, such as Journal.Agents.Hooks.ToolRequested
      * @param  string  $situation
@@ -82,7 +78,7 @@ final class ScriptTestCaseData extends JournalData
      */
     public function actorTypeKey(): string
     {
-        return self::textIn($this->actorType)->getOrElse(self::AGENT_TYPE);
+        return self::textIn($this->actorType)->getOrElse(AgentRecipient::key());
     }
 
     /**

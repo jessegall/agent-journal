@@ -40,10 +40,22 @@ final class ScriptLineSorter
     public function add(ScriptPiece $piece): void
     {
         match ($piece->type) {
-            ScriptPieceType::Import => $this->imports = [...$this->imports, ...$piece->lines],
-            ScriptPieceType::GlobalScope => $this->globalScopes = [...$this->globalScopes, ...$piece->lines],
-            ScriptPieceType::Store => $this->stores = [...$this->stores, ...$piece->lines],
-            ScriptPieceType::LocalScope => $this->localScope = [...$this->localScope, ...$piece->lines],
+            ScriptPieceType::Import => $this->imports = [
+                ...$this->imports,
+                ...$piece->lines,
+            ],
+            ScriptPieceType::GlobalScope => $this->globalScopes = [
+                ...$this->globalScopes,
+                ...$piece->lines,
+            ],
+            ScriptPieceType::Store => $this->stores = [
+                ...$this->stores,
+                ...$piece->lines,
+            ],
+            ScriptPieceType::LocalScope => $this->localScope = [
+                ...$this->localScope,
+                ...$piece->lines,
+            ],
             ScriptPieceType::Block, ScriptPieceType::Other => $this->addBlock($piece->lines),
         };
     }
@@ -53,7 +65,7 @@ final class ScriptLineSorter
      */
     public function text(): string
     {
-        $parts = array_filter([
+        $sections = array_filter([
             $this->imports,
             $this->globalScopes,
             $this->stores,
@@ -61,7 +73,7 @@ final class ScriptLineSorter
             $this->localScope,
         ]);
 
-        $texts = array_map(static fn (array $lines): string => implode("\n", $lines), $parts);
+        $texts = array_map(static fn (array $lines): string => implode("\n", $lines), $sections);
 
         return implode("\n\n", $texts)."\n";
     }

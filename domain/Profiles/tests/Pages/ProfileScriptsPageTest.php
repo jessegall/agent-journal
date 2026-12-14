@@ -17,7 +17,7 @@ final class ProfileScriptsPageTest extends EngineTestCase
 {
     use SeedsProfiles;
 
-    public function test_the_creator_sees_the_scripts_of_the_profile_and_may_make_one(): void
+    public function test_the_creator_sees_the_scripts_of_the_profile_and_makes_one(): void
     {
         $this->actor();
 
@@ -31,8 +31,8 @@ final class ProfileScriptsPageTest extends EngineTestCase
 
         $this->get(route('profiles.scripts', $profile->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', 'scripts')
-            ->has('scripts.scripts', 1)
-            ->where('scripts.scripts.0.label', 'For the profile')
+            ->has('scripts.items', 1)
+            ->where('scripts.items.0.label', 'For the profile')
             ->where('scripts.canCreate', true)
             ->etc());
     }

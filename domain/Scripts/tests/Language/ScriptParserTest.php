@@ -382,6 +382,10 @@ final class ScriptParserTest extends EngineTestCase
         $this->assertSame(6, $this->refusedLineOf($unknown));
     }
 
+    /**
+     * @param  string  $source
+     * @return int
+     */
     private function refusedLineOf(string $source): int
     {
         $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));

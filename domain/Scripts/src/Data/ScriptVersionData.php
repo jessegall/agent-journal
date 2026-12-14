@@ -17,7 +17,7 @@ final class ScriptVersionData extends JournalData
     public function __construct(
         public readonly int $number,
         public readonly string $savedBy,
-        public readonly string $savedAt,
+        public readonly string|null $savedAt,
         public readonly string $source,
         public readonly string $sourceBefore,
         public readonly bool $isCurrent,

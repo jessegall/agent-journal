@@ -15,18 +15,27 @@ use PhpOption\Some;
  */
 final readonly class IssueCreatedTrigger implements ScriptTrigger
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function key(): string
     {
         return 'IssueCreated';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function source(): string
     {
         return IssueCreated::class;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function recipients(): array
     {
@@ -35,6 +44,9 @@ final readonly class IssueCreatedTrigger implements ScriptTrigger
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function values(): string
     {

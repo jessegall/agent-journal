@@ -42,6 +42,7 @@ final readonly class ScriptFormatter
     /**
      * The script as pieces: one line or a whole block, each with the comments above it.
      *
+     * @param  string  $source
      * @return list<ScriptPiece>
      */
     private static function piecesOf(string $source): array
@@ -59,10 +60,12 @@ final readonly class ScriptFormatter
 
             if ($depth > 0) {
                 $block[] = rtrim($line);
+
                 $depth += self::depthChangeOf($trimmed);
 
                 if ($depth === 0) {
                     $pieces[] = new ScriptPiece(ScriptPieceType::Block, $block);
+
                     $block = [];
                 }
 
@@ -94,6 +97,7 @@ final readonly class ScriptFormatter
             }
 
             $pieces[] = new ScriptPiece($type, [...$comments, $trimmed]);
+
             $comments = [];
         }
 

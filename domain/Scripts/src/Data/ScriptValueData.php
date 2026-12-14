@@ -7,6 +7,7 @@ namespace Domain\Scripts\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Scripting\Attributes\Help;
+use App\Engine\Scripting\Enums\ScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -15,14 +16,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ScriptValueData extends JournalData
 {
-    private const array TYPE_WORDS = [
-        'string' => 'text',
-        'int' => 'number',
-        'float' => 'number',
-        'bool' => 'yes or no',
-        'array' => 'list',
-    ];
-
     public function __construct(
         public readonly string $name,
         public readonly string $type,
@@ -32,15 +25,29 @@ final class ScriptValueData extends JournalData
     /**
      * The value a property of a values class holds.
      */
-    public static function ofProperty(ReflectedProperty $property): self
+    public static function fromReflectedProperty(ReflectedProperty $property): self
     {
         $phpType = $property->namedType()->getOrElse('mixed');
         $help = $property->findAttribute(Help::class)->map(static fn (Help $found): string => $found->text());
 
         return self::from([
             'name' => $property->name(),
-            'type' => self::TYPE_WORDS[$phpType] ?? $phpType,
+            'type' => self::typeOf($phpType),
             'help' => $help->getOrElse(''),
         ]);
+    }
+
+    /**
+     * The type in words, for a PHP type a script reads; the PHP type itself for any other.
+     */
+    private static function typeOf(string $phpType): string
+    {
+        return match ($phpType) {
+            'string' => ScriptType::Text->label(),
+            'int', 'float' => ScriptType::Number->label(),
+            'bool' => ScriptType::YesNo->label(),
+            'array' => ScriptType::List->label(),
+            default => $phpType,
+        };
     }
 }

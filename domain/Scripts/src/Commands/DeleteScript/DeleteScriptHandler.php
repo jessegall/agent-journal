@@ -9,10 +9,11 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Records\RecordReference;
 use App\Engine\Scripting\ScriptBindingRegistry;
-use Domain\Scripts\Dtos\ScriptEditRight;
+use Domain\Scripts\Dtos\ScriptAccess;
 use Domain\Scripts\Jobs\RaiseCompiledScriptsVersion;
 use Domain\Scripts\Models\Script;
 use Generator;
+use PhpOption\None;
 
 #[Handles(DeleteScriptCommand::class)]
 final readonly class DeleteScriptHandler extends CommandHandler
@@ -23,24 +24,23 @@ final readonly class DeleteScriptHandler extends CommandHandler
      * Deletes the script, and has every process load the scripts again.
      *
      * @param  Script  $script
+     * @param  Actor  $actor
      * @return Generator<int, mixed, mixed, void>
      */
     public function handle(Script $script, Actor $actor): Generator
     {
-        $script->refuseWithout($this->editRightOf($actor, $script));
-
-        $script->delete();
+        $script->deleteBy($this->accessOf($actor, $script));
 
         yield new RaiseCompiledScriptsVersion();
     }
 
     /**
-     * Whether the actor may change the script.
+     * What the delete needs to know about its writer.
      */
-    private function editRightOf(Actor $actor, Script $script): ScriptEditRight
+    private function accessOf(Actor $actor, Script $script): ScriptAccess
     {
-        $isAllowed = $script->binding()->map(fn (RecordReference $record): bool => $this->bindings->canEdit($actor, $record))->getOrElse(true);
+        $isEditAllowed = $script->binding()->map(fn (RecordReference $record): bool => $this->bindings->canEdit($actor, $record))->getOrElse(true);
 
-        return new ScriptEditRight($isAllowed);
+        return ScriptAccess::from(['seenSource' => None::create(), 'isEditAllowed' => $isEditAllowed]);
     }
 }

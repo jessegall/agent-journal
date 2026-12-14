@@ -17,6 +17,7 @@ return new class extends Migration
         Schema::table('scripts', function (Blueprint $table): void {
             $table->string('binding_type', 64)->default('');
             $table->string('binding_id', 64)->default('');
+
             $table->index(['binding_type', 'binding_id']);
         });
     }

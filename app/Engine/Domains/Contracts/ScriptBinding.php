@@ -8,8 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Records\RecordReference;
 
 /**
- * A kind of record a script can belong to, such as a profile: which of them an actor has, and who may change their
- * scripts.
+ * A kind of record a script can belong to: which of them an actor has, and who may change their scripts.
  */
 interface ScriptBinding
 {
@@ -21,6 +20,7 @@ interface ScriptBinding
     /**
      * The records of this type the actor has, whose scripts run for it.
      *
+     * @param  Actor  $actor
      * @return list<RecordReference>
      */
     public function recordsOf(Actor $actor): array;
