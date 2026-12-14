@@ -225,6 +225,22 @@ final class Account extends RootModel
     }
 
     /**
+     * Limits the accounts to those the actor may run the program on: their own account of the program, and the ones the
+     * journal holds for it.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     * @param  AccountProvider  $provider
+     */
+    #[Scope]
+    protected function usableBy(Builder $query, string $actorId, AccountProvider $provider): void
+    {
+        $query->where('provider', $provider->key())->where(static function (Builder $owner) use ($actorId): void {
+            $owner->where('actor_id', $actorId)->orWhereNull('actor_id');
+        });
+    }
+
+    /**
      * Limits the accounts to the logins the journal holds, not the local ones of a user's machine.
      *
      * @param  Builder<self>  $query

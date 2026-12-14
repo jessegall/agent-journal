@@ -13,6 +13,7 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
+use PhpOption\None;
 
 /**
  * Starts terminal chats the way the journal command on the user's machine does.
@@ -49,6 +50,7 @@ trait StartsTerminalChats
             new CodexAccountProvider(),
             $localAccountId,
             $chatData,
+            None::create(),
         ));
     }
 }

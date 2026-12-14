@@ -43,4 +43,5 @@ return [
     'menus.choice.back' => 'back',
     'menus.choice.changed' => 'What you can choose from changed. The start screen shows it again.',
     'menus.choice.not_offered' => 'This is not offered here. Choose one from the list.',
+    'menus.start.account_not_usable' => 'This account cannot run this program for you. Choose another on the start screen.',
 ];

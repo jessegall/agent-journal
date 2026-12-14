@@ -23,6 +23,7 @@ use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Projects\Models\Project;
+use Domain\Terminals\Exceptions\TerminalAccountRefused;
 use Domain\Terminals\Models\TerminalChat;
 use Generator;
 use PhpOption\Option;
@@ -63,18 +64,21 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         }
 
         $local = Account::query()->localOf($command->authenticatedActorId, $command->provider)->option();
+        $chosen = $command->accountId->map(static fn (string $id): Account => self::usableAccount($command, $id));
 
-        return yield $this->atomic($this->stepsOf($command, $actor, $project, $local));
+        return yield $this->atomic($this->stepsOf($command, $actor, $project, $local, $chosen));
     }
 
     /**
-     * Creates the user's local account when they have none, the agent's actor, the agent on that account, the inbox of
-     * the user and the agent, the driver run of that actor working in the project, and the chat that holds them.
+     * Creates the user's local account when they have none and no other was chosen, the agent's actor, the agent on the
+     * chosen account or else the local one, the inbox of the user and the agent, the driver run of that actor working in the
+     * project, and the chat that holds them.
      *
      * @param  StartTerminalSessionCommand  $command
      * @param  Actor  $actor
      * @param  Project  $project
      * @param  Option<Account>  $local
+     * @param  Option<Account>  $chosen
      * @return Generator<int, BusMessage, mixed, DriverRunResource>
      */
     private function stepsOf(
@@ -82,14 +86,18 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         Actor $actor,
         Project $project,
         Option $local,
+        Option $chosen,
     ): Generator {
-        if ($local->isEmpty()) {
+        $isLocalNeeded = $chosen->isEmpty() && $local->isEmpty();
+
+        if ($isLocalNeeded) {
             $data = CreateLocalAccountData::from(['provider' => $command->provider]);
 
             yield new CreateLocalAccountCommand($command->localAccountId, $data);
         }
 
-        $accountId = $local->map(self::idOf(...))->getOrElse($command->localAccountId);
+        $localId = $local->map(self::idOf(...))->getOrElse($command->localAccountId);
+        $accountId = $chosen->map(self::idOf(...))->getOrElse($localId);
 
         $participant = yield $this->actors->createActorCommand();
         yield $this->agents->createAgentCommand($participant->id, $accountId, $command->data);
@@ -122,6 +130,19 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         yield new PublishAgentFilesCommand([$participant->id]);
 
         return $run;
+    }
+
+    /**
+     * The account of the id when the user may run the program on it: their own account of the program, or one the
+     * journal holds for it; refused otherwise.
+     */
+    private static function usableAccount(StartTerminalSessionCommand $command, string $id): Account
+    {
+        return Account::query()
+            ->usableBy($command->authenticatedActorId, $command->provider)
+            ->whereKey($id)
+            ->option()
+            ->getOrThrow(TerminalAccountRefused::notUsable());
     }
 
     /**

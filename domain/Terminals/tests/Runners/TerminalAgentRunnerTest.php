@@ -56,7 +56,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $chatData = CreateTerminalChatData::from(['startCode' => 'a1b2c3']);
         $tokenHash = DriverRun::hashOf('a-terminal-token');
         $localAccountId = '01JAAAAAAAAAAAAAAAAAAAAAAA';
-        $command = new StartTerminalSessionCommand($project->id, $data, $tokenHash, new CodexAccountProvider(), $localAccountId, $chatData);
+        $command = new StartTerminalSessionCommand($project->id, $data, $tokenHash, new CodexAccountProvider(), $localAccountId, $chatData, None::create());
 
         $run = $this->dispatch($command);
         $chat = TerminalChat::query()->ofAgent($run->actorId)->firstOrFail();

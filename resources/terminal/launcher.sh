@@ -13,7 +13,7 @@ DRAWN_SECTIONS=header,text,list,button,notice,field,tabs,progress,keys
 
 main() {
     local origin key program token reply session config name model effort fixed_model fixed_effort values start chosen
-    local requested
+    local requested account
     origin=$(cat "$JOURNAL_SERVER_FOLDER/origin")
     if [ "${1:-}" = tools ]; then
         shift
@@ -49,7 +49,9 @@ main() {
 
     token=$(make_secret)
     start=$(make_secret | cut -c1-24)
-    reply=$(register_chat "$origin" "$key" "$program" "$token" "$name" "$model" "$effort" "$start") || stop_unregistered
+    account=$(start_value "$chosen" account)
+    reply=$(register_chat "$origin" "$key" "$program" "$token" "$name" "$model" "$effort" "$start" "$account") ||
+        stop_unregistered
     session=$(printf '%s' "$reply" | jq -er '.session | select(type == "string" and test("^[0-9a-z]+$"))') ||
         stop_unregistered
     config=$(write_chat_config "$origin" "$session") || stop_unconfigured
@@ -387,13 +389,13 @@ sha256_of() {
 
 # The folder key reaches curl on its standard input and the journal keeps only the token's digest.
 register_chat() {
-    local digest name=$5 model=$6 effort=$7 start=$8 terminal reply
+    local digest name=$5 model=$6 effort=$7 start=$8 account=${9:-} terminal reply
     digest=$(printf '%s' "$4" | sha256_of)
     terminal="tty-$(make_secret | cut -c1-8)"
     reply=$(printf 'header = "Authorization: Bearer %s"\n' "$2" | curl -q --config - --silent --fail --max-time 20 \
         --data-urlencode "command=$3" --data-urlencode "name=$name" --data-urlencode "terminal=$terminal" \
         --data-urlencode "token_digest=$digest" --data-urlencode "model=$model" --data-urlencode "effort=$effort" \
-        --data-urlencode "start=$start" \
+        --data-urlencode "start=$start" --data-urlencode "account=$account" \
         --header 'Accept: application/json' "$1/terminal/sessions") || return 1
     printf '%s' "$reply"
 }

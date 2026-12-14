@@ -6,10 +6,12 @@ namespace Domain\Terminals\Http\Requests;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use PhpOption\Option;
 
 /**
  * A new chat started in a linked folder: the program, the chat's name, its model and the hash of the token its hooks
@@ -17,6 +19,8 @@ use Illuminate\Validation\Rule;
  */
 final class StartTerminalSessionRequest extends TerminalRequest
 {
+    use ParsesOptionalInput;
+
     /**
      * The program and the token's hash are required; the model names what the program runs.
      *
@@ -49,6 +53,11 @@ final class StartTerminalSessionRequest extends TerminalRequest
                 'required',
                 'regex:/^[0-9a-f]{64}$/',
             ],
+            'account' => [
+                'nullable',
+                'string',
+                'max:64',
+            ],
             'start' => [
                 'required',
                 'string',
@@ -56,6 +65,16 @@ final class StartTerminalSessionRequest extends TerminalRequest
                 'regex:/^[0-9a-z]+$/',
             ],
         ];
+    }
+
+    /**
+     * The id of the account chosen on the start screen; none for the program's login on the machine.
+     *
+     * @return Option<string>
+     */
+    public function chosenAccountId(): Option
+    {
+        return $this->optionalString('account')->filter(static fn (string $id): bool => $id !== 'local');
     }
 
     /**
