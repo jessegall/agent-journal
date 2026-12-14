@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine\Fixtures;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Scripting\Contracts\ScriptTrigger;
+use Override;
+use PhpOption\Option;
+use PhpOption\Some;
+
+/**
+ * An issue created in a connected workspace, for the workspaces.
+ */
+final readonly class IssueCreatedTrigger implements ScriptTrigger
+{
+    #[Override]
+    public static function key(): string
+    {
+        return 'IssueCreated';
+    }
+
+    #[Override]
+    public function source(): string
+    {
+        return IssueCreated::class;
+    }
+
+    #[Override]
+    public function recipients(): array
+    {
+        return [
+            'Workspace',
+        ];
+    }
+
+    #[Override]
+    public function values(): string
+    {
+        return IssuePayload::class;
+    }
+
+    /**
+     * @param  IssueCreated  $occurrence
+     */
+    #[Override]
+    public function valuesFor(object $occurrence, Actor $actor): Option
+    {
+        return new Some(IssuePayload::from(['issueId' => $occurrence->issueId, 'title' => $occurrence->title]));
+    }
+}
