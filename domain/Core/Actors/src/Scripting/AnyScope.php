@@ -27,6 +27,8 @@ final readonly class AnyScope extends RecipientScope
     #[Override]
     public function recipients(): array
     {
-        return array_map(static fn (ScriptRecipient $recipient): string => $recipient::key(), $this->registry->recipients());
+        $recipients = $this->registry->recipients();
+
+        return array_map(static fn (ScriptRecipient $recipient): string => $recipient::key(), $recipients);
     }
 }

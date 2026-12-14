@@ -31,13 +31,13 @@ final class StopPayload extends JournalDto
     ) {}
 
     /**
-     * The values of the hook call, with the files the agent's run changed.
+     * The values of the hook call, with the files the agent's run changed; none for a test run, which has no run.
      *
      * @param  HookCall  $call
      * @param  list<string>  $changedFiles
      * @return self
      */
-    public static function fromHookCall(HookCall $call, array $changedFiles): self
+    public static function fromHookCall(HookCall $call, array $changedFiles = []): self
     {
         $closingWords = (string) $call->closingWords();
 

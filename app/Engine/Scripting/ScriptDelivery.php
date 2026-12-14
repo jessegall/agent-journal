@@ -40,6 +40,6 @@ final class ScriptDelivery extends JournalDto
      */
     public function forScript(string $scriptName): self
     {
-        return new self($this->isReadInReply, $this->occurrenceKey, $scriptName);
+        return clone ($this, ['scriptName' => $scriptName]);
     }
 }
