@@ -152,6 +152,55 @@ final class ClientFilesFileTest extends EngineTestCase
         $this->assertFileDoesNotExist("{$home}/claude-ran");
     }
 
+    public function test_the_display_ends_with_the_program_also_when_no_key_is_pressed(): void
+    {
+        $result = $this->runBehindDisplay('none');
+
+        $this->assertSame(7, $result->exitCode(), $result->errorOutput());
+        $this->assertStringContainsString('started', $result->output());
+        $this->assertStringNotContainsString("\033[?1049l", $result->output());
+    }
+
+    public function test_what_a_program_writes_behind_the_settings_shows_once_they_are_left(): void
+    {
+        $result = $this->runBehindDisplay('switch');
+        $afterSettings = Str::after($result->output(), 'left');
+
+        $this->assertSame(7, $result->exitCode(), $result->errorOutput());
+        $this->assertStringContainsString('hidden', $afterSettings);
+    }
+
+    public function test_a_paste_that_holds_the_bytes_of_the_switch_key_goes_to_the_program_whole(): void
+    {
+        $result = $this->runBehindDisplay('paste');
+
+        $this->assertSame(7, $result->exitCode(), $result->errorOutput());
+        $this->assertStringContainsString('^[200~before^[24~after^[201~', $result->output());
+        $this->assertStringNotContainsString('settings', $result->output());
+    }
+
+    /**
+     * Runs a program behind the terminal display with the keys none, switch or paste, and gives what the terminal showed.
+     */
+    private function runBehindDisplay(string $keys): ProcessResult
+    {
+        $client = sys_get_temp_dir().'/display-'.Str::random(8);
+        $fixtures = base_path('tests/Fixtures/Terminals/display');
+
+        File::copyDirectory(base_path('resources/terminal'), $client);
+        File::copy("{$fixtures}/settings.sh", "{$client}/settings-screen.sh");
+
+        chmod("{$client}/run-provider.sh", 0755);
+
+        $result = Process::timeout(15)
+            ->env(['KEYS' => $keys, 'JOURNAL_SWITCH_KEY' => 'F12'])
+            ->run(['sh', "{$fixtures}/run.sh", $client, "{$fixtures}/program.sh"]);
+
+        File::deleteDirectory($client);
+
+        return $result;
+    }
+
     /**
      * Installs the client in the home and runs the journal command in a folder linked to a stand-in journal, with the
      * arguments and without a terminal.

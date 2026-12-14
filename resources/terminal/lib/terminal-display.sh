@@ -21,8 +21,7 @@ main() {
     program_pid=$(cat "$folder/program")
     show_program "$folder"
     trap 'pass_window_size "$folder"' WINCH
-    stty raw -echo min 1 time 0 < /dev/tty
-    watch_program_end "$program_pid" "$$" &
+    use_raw_keys
     read_keys "$folder" "$program_pid"
     status=$(exit_status_of "$folder")
     restore_terminal "$saved_mode" "$folder"
@@ -71,9 +70,13 @@ quoted_command() {
     printf '%s' "$line"
 }
 
-# The program's output goes to the terminal while it is shown.
+# The program's output goes to the terminal while it is shown, after what it wrote while it was hidden.
 show_program() {
     stop_output_reader "$1"
+    if [ -f "$1/hidden.log" ]; then
+        cat "$1/hidden.log" > /dev/tty
+        rm -f "$1/hidden.log"
+    fi
     cat <&4 > /dev/tty &
     printf '%s' "$!" > "$1/reader"
     redraw_program "$1"
@@ -122,37 +125,59 @@ stty_of() {
     esac
 }
 
+# Each key arrives as it is typed; a read without one ends after half a second, so the loop sees that the program ended.
+use_raw_keys() {
+    stty raw -echo min 0 time 5 < /dev/tty
+}
+
 # Reads what is typed until the program ends and passes it on; the switch key shows the settings in its place until
 # they are left.
 # Large reads and the shell's own matching keep a long paste fast.
 read_keys() {
-    local folder=$1 program_pid=$2 is_pasting=no text
+    local folder=$1 program_pid=$2 is_pasting=no text typed
     while kill -0 "$program_pid" 2>/dev/null; do
         dd bs=65536 count=1 < /dev/tty > "$folder/chunk" 2>/dev/null || break
+        [ -s "$folder/chunk" ] || continue
         text=$(cat "$folder/chunk")
+        typed=$(typed_text "$text" "$is_pasting")
         is_pasting=$(paste_state "$text" "$is_pasting")
-        pass_to_program "$folder" "$text" "$is_pasting"
+        pass_to_program "$folder" "$typed"
     done
 }
 
-# Whether a paste is still open after the chunk: a paste's own text may hold the bytes of the switch key.
+# The part of the chunk outside any paste: a paste's own text may hold the bytes of the switch key.
+typed_text() {
+    local text=$1 is_pasting=$2 typed=''
+    while :; do
+        case "$is_pasting:$text" in
+            yes:*"$PASTE_END"*) text=${text#*"$PASTE_END"} is_pasting=no ;;
+            yes:*) break ;;
+            no:*"$PASTE_START"*) typed=$typed${text%%"$PASTE_START"*} text=${text#*"$PASTE_START"} is_pasting=yes ;;
+            *) typed=$typed$text; break ;;
+        esac
+    done
+    printf '%s' "$typed"
+}
+
+# Whether a paste is still open after the chunk.
 paste_state() {
-    case "$1" in
-        *"$PASTE_END"*) printf 'no' ;;
+    local rest=${1##*"$PASTE_END"}
+    case "$rest" in
         *"$PASTE_START"*) printf 'yes' ;;
-        *) printf '%s' "$2" ;;
+        "$1") printf '%s' "$2" ;;
+        *) printf 'no' ;;
     esac
 }
 
-# Passes the keys on unchanged, unless the switch key outside a paste asks for the settings: the program keeps working, what it
-# writes meanwhile is kept, and it is drawn again when they are left.
+# Passes the chunk on unchanged, unless the switch key was typed, which asks for the settings: the program keeps
+# working, and what it writes meanwhile shows when they are left.
 pass_to_program() {
-    local folder=$1 text=$2 is_pasting=$3
-    case "$is_pasting:$text" in
-        no:*"$SWITCH_KEY"*)
+    local folder=$1 typed=$2
+    case "$typed" in
+        *"$SWITCH_KEY"*)
             hide_program "$folder"
             sh "$(dirname "$0")/../settings-screen.sh" < /dev/tty
-            stty raw -echo min 1 time 0 < /dev/tty
+            use_raw_keys
             show_program "$folder"
             return
             ;;
@@ -173,7 +198,6 @@ exit_status_of() {
 restore_terminal() {
     stop_output_reader "$2"
     stty "$1" < /dev/tty
-    printf '\033[?1049l' > /dev/tty
     rm -rf "$2"
 }
 
