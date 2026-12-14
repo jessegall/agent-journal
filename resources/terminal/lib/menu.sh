@@ -96,10 +96,11 @@ screen_run() (
 )
 
 screen_loop() {
-    local screen=$1 scratch=$2 state key size drawn_size= dirty=yes colors theme result
+    local screen=$1 scratch=$2 state key size drawn_size= dirty=yes colors theme result tick=0 turning
     colors=$(screen_colours)
     theme=$(screen_theme)
     state=$(jq -c --arg key init -f "$JOURNAL_BUNDLE/menu-state.jq" "$screen") || return 1
+    turning=$(printf '%s\n' "$state" | jq -r 'any(.screen.sections[]; .type == "progress" and .total == null)')
     printf '\033[?2004h' > /dev/tty
     while :; do
         size=$(stty size < /dev/tty) || return 1
@@ -107,7 +108,7 @@ screen_loop() {
             : > "$scratch/drawn"
         fi
         if [ "$dirty" = yes ] || [ "$size" != "$drawn_size" ]; then
-            draw_changed_rows "$state" "$size" "$colors" "$theme" "$scratch" || return 1
+            draw_changed_rows "$state" "$size" "$colors" "$theme" "$scratch" "$tick" || return 1
             drawn_size=$size
             dirty=no
         fi
@@ -116,7 +117,12 @@ screen_loop() {
         case "$key" in
             escape) return 1 ;;
             interrupt) return 130 ;;
-            idle) continue ;;
+            idle)
+                # A spinner turns a frame each tenth of a second the keyboard is quiet.
+                tick=$((tick + 1))
+                [ "$turning" = true ] && dirty=yes
+                continue
+                ;;
         esac
 
         dirty=yes
@@ -132,7 +138,7 @@ screen_loop() {
 # Each row of the screen is a line of the drawing; only the lines that differ from the last drawing are written.
 draw_changed_rows() {
     printf '%s\n' "$1" | jq -r --argjson height "${2% *}" --argjson width "${2#* }" --arg colors "$3" --arg theme "$4" \
-        -f "$JOURNAL_BUNDLE/screen-draw.jq" > "$5/drawing" || return 1
+        --argjson tick "$6" -f "$JOURNAL_BUNDLE/screen-draw.jq" > "$5/drawing" || return 1
     awk 'FILENAME == ARGV[1] { drawn[FNR] = $0; next } $0 != drawn[FNR] { printf "%s", $0 }' "$5/drawn" "$5/drawing" > /dev/tty
     mv "$5/drawing" "$5/drawn"
 }

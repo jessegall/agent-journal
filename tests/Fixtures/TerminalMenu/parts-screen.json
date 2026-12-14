@@ -1,0 +1,386 @@
+{
+  "key": "parts",
+  "title": "Parts",
+  "refreshAddress": null,
+  "sections": [
+    {
+      "type": "header",
+      "title": "Settings",
+      "line": "My shop \u00b7 Checkout fix"
+    },
+    {
+      "type": "tabs",
+      "key": "tabs",
+      "tabItems": [
+        {
+          "key": "connection",
+          "label": "Connection",
+          "line": null,
+          "href": "",
+          "icon": "term",
+          "mark": null,
+          "markLabel": null,
+          "contextMenu": null,
+          "actions": []
+        },
+        {
+          "key": "files",
+          "label": "Files",
+          "line": null,
+          "href": "",
+          "icon": "term",
+          "mark": null,
+          "markLabel": null,
+          "contextMenu": null,
+          "actions": []
+        },
+        {
+          "key": "settings",
+          "label": "Settings",
+          "line": null,
+          "href": "",
+          "icon": "term",
+          "mark": null,
+          "markLabel": null,
+          "contextMenu": null,
+          "actions": []
+        }
+      ],
+      "openKey": "files"
+    },
+    {
+      "type": "field",
+      "field": {
+        "name": "address",
+        "label": "Address",
+        "type": "text",
+        "placeholder": "localhost:54700",
+        "value": "localhost:70000",
+        "options": [],
+        "chosen": []
+      },
+      "error": "The number must be from 1 to 65535."
+    },
+    {
+      "type": "field",
+      "field": {
+        "name": "folder",
+        "label": "Folder",
+        "type": "choice",
+        "placeholder": null,
+        "value": "",
+        "options": [
+          {
+            "value": "this",
+            "label": "This folder",
+            "parentValue": null
+          },
+          {
+            "value": "copy",
+            "label": "A separate copy",
+            "parentValue": null
+          }
+        ],
+        "chosen": [
+          "this"
+        ]
+      },
+      "error": null
+    },
+    {
+      "type": "field",
+      "field": {
+        "name": "tools",
+        "label": "Tools",
+        "type": "choices",
+        "placeholder": null,
+        "value": "",
+        "options": [
+          {
+            "value": "git",
+            "label": "Git",
+            "parentValue": null
+          },
+          {
+            "value": "docker",
+            "label": "Docker",
+            "parentValue": null
+          }
+        ],
+        "chosen": [
+          "git"
+        ]
+      },
+      "error": null
+    },
+    {
+      "type": "progress",
+      "key": "steps",
+      "label": "Steps",
+      "done": 2,
+      "total": 4
+    },
+    {
+      "type": "progress",
+      "key": "download",
+      "label": "Downloading",
+      "done": 0,
+      "total": null
+    },
+    {
+      "type": "list",
+      "key": "sessions",
+      "items": [
+        {
+          "key": "s1",
+          "label": "Conversation 1",
+          "line": null,
+          "href": "",
+          "icon": "term",
+          "mark": null,
+          "markLabel": null,
+          "contextMenu": null,
+          "actions": []
+        },
+        {
+          "key": "s2",
+          "label": "Conversation 2",
+          "line": null,
+          "href": "",
+          "icon": "term",
+          "mark": null,
+          "markLabel": null,
+          "contextMenu": null,
+          "actions": []
+        },
+        {
+          "key": "s3",
+          "label": "Conversation 3",
+          "line": null,
+          "href": "",
+          "icon": "term",
+          "mark": null,
+          "markLabel": null,
+          "contextMenu": null,
+          "actions": []
+        },
+        {
+          "key": "s4",
+          "label": "Conversation 4",
+          "line": null,
+          "href": "",
+          "icon": "term",
+          "mark": null,
+          "markLabel": null,
+          "contextMenu": null,
+          "actions": []
+        },
+        {
+          "key": "s5",
+          "label": "Conversation 5",
+          "line": null,
+          "href": "",
+          "icon": "term",
+          "mark": null,
+          "markLabel": null,
+          "contextMenu": null,
+          "actions": []
+        },
+        {
+          "key": "s6",
+          "label": "Conversation 6",
+          "line": null,
+          "href": "",
+          "icon": "term",
+          "mark": null,
+          "markLabel": null,
+          "contextMenu": null,
+          "actions": []
+        },
+        {
+          "key": "s7",
+          "label": "Conversation 7",
+          "line": null,
+          "href": "",
+          "icon": "term",
+          "mark": null,
+          "markLabel": null,
+          "contextMenu": null,
+          "actions": []
+        },
+        {
+          "key": "s8",
+          "label": "Conversation 8",
+          "line": null,
+          "href": "",
+          "icon": "term",
+          "mark": null,
+          "markLabel": null,
+          "contextMenu": null,
+          "actions": []
+        },
+        {
+          "key": "s9",
+          "label": "Conversation 9",
+          "line": null,
+          "href": "",
+          "icon": "term",
+          "mark": null,
+          "markLabel": null,
+          "contextMenu": null,
+          "actions": []
+        },
+        {
+          "key": "s10",
+          "label": "Conversation 10",
+          "line": null,
+          "href": "",
+          "icon": "term",
+          "mark": null,
+          "markLabel": null,
+          "contextMenu": null,
+          "actions": []
+        },
+        {
+          "key": "s11",
+          "label": "Conversation 11",
+          "line": null,
+          "href": "",
+          "icon": "term",
+          "mark": null,
+          "markLabel": null,
+          "contextMenu": null,
+          "actions": []
+        },
+        {
+          "key": "s12",
+          "label": "Conversation 12",
+          "line": null,
+          "href": "",
+          "icon": "term",
+          "mark": null,
+          "markLabel": null,
+          "contextMenu": null,
+          "actions": []
+        },
+        {
+          "key": "s13",
+          "label": "Conversation 13",
+          "line": null,
+          "href": "",
+          "icon": "term",
+          "mark": null,
+          "markLabel": null,
+          "contextMenu": null,
+          "actions": []
+        },
+        {
+          "key": "s14",
+          "label": "Conversation 14",
+          "line": null,
+          "href": "",
+          "icon": "term",
+          "mark": null,
+          "markLabel": null,
+          "contextMenu": null,
+          "actions": []
+        },
+        {
+          "key": "s15",
+          "label": "Conversation 15",
+          "line": null,
+          "href": "",
+          "icon": "term",
+          "mark": null,
+          "markLabel": null,
+          "contextMenu": null,
+          "actions": []
+        },
+        {
+          "key": "s16",
+          "label": "Conversation 16",
+          "line": null,
+          "href": "",
+          "icon": "term",
+          "mark": null,
+          "markLabel": null,
+          "contextMenu": null,
+          "actions": []
+        },
+        {
+          "key": "s17",
+          "label": "Conversation 17",
+          "line": null,
+          "href": "",
+          "icon": "term",
+          "mark": null,
+          "markLabel": null,
+          "contextMenu": null,
+          "actions": []
+        },
+        {
+          "key": "s18",
+          "label": "Conversation 18",
+          "line": null,
+          "href": "",
+          "icon": "term",
+          "mark": null,
+          "markLabel": null,
+          "contextMenu": null,
+          "actions": []
+        },
+        {
+          "key": "s19",
+          "label": "Conversation 19",
+          "line": null,
+          "href": "",
+          "icon": "term",
+          "mark": null,
+          "markLabel": null,
+          "contextMenu": null,
+          "actions": []
+        },
+        {
+          "key": "s20",
+          "label": "Conversation 20",
+          "line": null,
+          "href": "",
+          "icon": "term",
+          "mark": null,
+          "markLabel": null,
+          "contextMenu": null,
+          "actions": []
+        }
+      ],
+      "pageSize": 20
+    },
+    {
+      "type": "notice",
+      "notice": {
+        "icon": "info",
+        "title": "A new account is used the next time you start.",
+        "text": null
+      },
+      "role": "warning"
+    },
+    {
+      "type": "button",
+      "key": "replace",
+      "label": "Replace it",
+      "confirm": "Replace My shop?"
+    },
+    {
+      "type": "keys",
+      "keys": [
+        {
+          "key": "Enter",
+          "label": "choose"
+        },
+        {
+          "key": "Esc",
+          "label": "back"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 # Draws a screen the journal sends over the whole terminal: its sections in one column in the middle, no frame.
-# Arguments: $width and $height of the terminal, $colors ("256", "16" or "no") and $theme ("dark" or "light").
+# Arguments: $width and $height of the terminal, $colors ("256", "16" or "no"), $theme ("dark" or "light") and $tick,
+# the tenths of a second that turn a spinner.
 # Input: the state menu-state.jq keeps: the screen's JSON, the key the cursor is on and the values typed into fields.
 # Output: one line for each row of the terminal, so the loop redraws only the rows that changed.
 
@@ -18,7 +19,8 @@ def roles: {
     danger: {dark: 174, light: 131, plain: (if $theme == "dark" then 9 else 1 end)},
     line: {dark: 237, light: 251, plain: 8},
     key: {dark: 254, light: 234, plain: null, bold: true},
-    verb: {dark: 247, light: 59, plain: 8}
+    verb: {dark: 247, light: 59, plain: 8},
+    track: {dark: 237, light: 252, plain: 8}
 };
 
 def fill_colour: if $theme == "dark" then 236 else 254 end;
@@ -30,8 +32,12 @@ def foreground($role):
       elif $found.plain >= 8 then "9\($found.plain - 8)"
       else "3\($found.plain)" end;
 
+def track_background:
+    if $colors == "256" then ";48;5;\(roles.track[$theme])" elif $colors == "16" then ";100" else "" end;
+
 def background($filled):
-    if $filled | not then ""
+    if $filled == "track" then track_background
+    elif $filled | not then ""
     elif $colors == "256" then ";48;5;\(fill_colour)"
     elif $colors == "16" and $theme == "light" then ";47"
     else "" end;
@@ -65,7 +71,7 @@ def header_rows($section):
     [row([strong($section.title; "title")]; []; false)]
     + (if $section.line then [row([piece($section.line; "muted")]; []; false)] else [] end);
 
-def list_rows($section; $focus):
+def all_list_rows($section; $focus):
     ([$section.items[].label | length] | max // 0) as $longest
     | [$section.items[]
         | . as $item
@@ -75,6 +81,18 @@ def list_rows($section; $focus):
                     piece($item.line; "text")] else [] end);
             (if $item.markLabel then [piece($item.markLabel; "muted")] else [] end);
             ($focus == $item.key))];
+
+# A list longer than the room it has shows the rows around the cursor, and how many stand above and below.
+def list_rows($section; $focus; $room):
+    all_list_rows($section; $focus) as $rows
+    | if ($rows | length) <= $room then $rows
+      else ([$rows | to_entries[] | select(.value.cursor) | .key][0] // 0) as $at
+        | ($room - 1) as $shown
+        | ([[$at - ($shown / 2 | floor), 0] | max, ($rows | length) - $shown] | min) as $start
+        | $rows[$start:$start + $shown]
+          + [row([piece((if $colors == "no" then "^ " else "↑ " end) + "\($start) above   "
+                + (if $colors == "no" then "v " else "↓ " end) + "\(($rows | length) - $start - $shown) below"; "muted")]; []; false)]
+      end;
 
 def button_rows($section; $focus):
     [row([strong($section.label; (if $section.confirm then "danger" else "text" end))]; []; ($focus == $section.key))];
@@ -104,12 +122,67 @@ def field_rows($section; $state):
             (if $section.error then "danger" elif $editing then "accent" else "line" end))]; []; false)]
       + (if $section.error then [row([piece($section.error; "danger")]; []; false)] else [] end);
 
+# A choice: one row for each option, ● for the chosen one of a single choice and [✓] for those of a choice of several.
+def choice_rows($section; $state):
+    $section.field as $field
+    | ($state.choices[$field.name] // $field.chosen // []) as $chosen
+    | [row([piece($field.label; "text")]; []; false)]
+      + [$field.options[]
+        | . as $option
+        | (($chosen | index($option.value)) != null) as $on
+        | (if $field.type == "choice" then
+            (if $colors == "no" then (if $on then "(*)" else "( )" end) else (if $on then "●" else "○" end) end)
+           else (if $colors == "no" then (if $on then "[x]" else "[ ]" end) else (if $on then "[✓]" else "[ ]" end) end) end) as $sign
+        | row([piece($sign; (if $on then "chosen" else "muted" end)), piece(" " + .label; (if $on then "chosen" else "text" end))];
+            []; ($state.focus == "\($field.name)=\(.value)"))];
+
+# Tabs: their labels with the open one bold, and under them a line with the open tab marked in Accent.
+def tab_rows($section; $state):
+    [$section.tabItems[] | .label] as $labels
+    | ($section.tabItems | map(.key) | index($section.openKey)) as $open
+    | [row([$section.tabItems | to_entries[]
+            | (if .key > 0 then [piece("   "; "muted")] else [] end)
+              + [if .value.key == $section.openKey then strong(.value.label; "text") else piece(.value.label; "muted") end]]
+            | add; []; ($state.focus == $section.key))]
+      + [row(([$labels[:$open][] | length + 3] | add // 0) as $before
+            | [piece("─" * $before; "line"), piece("━" * ($labels[$open] | length); "accent"),
+               piece("─" * ([column - $before - ($labels[$open] | length), 0] | max); "line")]; []; false)];
+
+# A bar of the column's width: whole cells and an eighth block in Accent on the bar track; without colour [####....].
+def bar($done; $total):
+    (if $total > 0 then $done / $total else 0 end) as $part
+    | if $colors == "no" then
+        ((column - 2) * $part | floor) as $full
+        | [piece("[" + ("#" * $full) + ("." * (column - 2 - $full)) + "]"; "text")]
+      else
+        (column * 8 * $part | floor) as $eighths
+        | ($eighths / 8 | floor) as $full
+        | ($eighths % 8) as $rest
+        | ([" ", "▏", "▎", "▍", "▌", "▋", "▊", "▉"][$rest]) as $partial
+        | [piece("█" * $full; "accent")]
+          + (if $full < column then [{text: $partial, role: "accent", bold: false, track: true},
+                {text: (" " * (column - $full - 1)), role: "track", bold: false, track: true}] else [] end)
+      end;
+
+def spinner_frame:
+    if $colors == "no" then ["|", "/", "-", "\\"][$tick % 4]
+    else ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"][$tick % 10] end;
+
+# Progress: its label and how far it is, then its bar; without a known end, a spinner before the label.
+def progress_rows($section):
+    if $section.total == null then [row([piece(spinner_frame; "accent"), piece(" " + $section.label; "text")]; []; false)]
+    else [row([piece($section.label; "text")]; [piece("\($section.done) of \($section.total)"; "muted")]; false),
+          row(bar($section.done; $section.total); []; false)] end;
+
 def section_rows($section; $focus; $state):
     if $section.type == "header" then header_rows($section)
-    elif $section.type == "list" then list_rows($section; $focus)
+    elif $section.type == "list" then list_rows($section; $focus; $state.room)
     elif $section.type == "button" then button_rows($section; $focus)
     elif $section.type == "notice" then notice_rows($section)
+    elif $section.type == "field" and ($section.field.type == "choice" or $section.field.type == "choices") then choice_rows($section; $state)
     elif $section.type == "field" then field_rows($section; $state)
+    elif $section.type == "tabs" then tab_rows($section; $state)
+    elif $section.type == "progress" then progress_rows($section)
     else [] end;
 
 # The rows of the screen: one empty row between sections, two before the keys, which stand apart and centred.
@@ -126,7 +199,7 @@ def draw_row($row; $x; $cells; $centred):
         + esc + "\($x - 2)G" + paint("accent"; true; true) + (if $colors == "no" then ">" else "›" end)
       else "" end)
     + esc + "\($x + $indent)G"
-    + ([$row.left[] | paint(.role; .bold; $row.cursor) + (.text | .[:$cells])] | add // "")
+    + ([$row.left[] | paint(.role; .bold; (if .track then "track" else $row.cursor end)) + (.text | .[:$cells])] | add // "")
     + (if ($row.right | length) > 0 then
         (length_of($row.right)) as $size
         | esc + "\($x + $cells - $size)G"
@@ -134,8 +207,14 @@ def draw_row($row; $x; $cells; $centred):
       else "" end)
     + reset;
 
-. as $state
+. as $given
 | .screen as $screen
+| ($given + {room: 1000}) as $measure
+| ([$screen.sections[] | select(.type != "list" and .type != "keys") | section_rows(.; ($given.focus // ""); $measure) | length] | add // 0) as $others
+| ([$screen.sections[] | select(.type == "list")] | length) as $lists
+| ([$screen.sections[] | select(.type != "keys")] | length) as $groups
+| ([$screen.sections[] | select(.type == "keys")] | length * 3) as $keyRows
+| ($given + {room: (if $lists > 0 then ([($height - 8 - $others - ($groups - 1) - $keyRows) / $lists | floor, 3] | max) else 1000 end)}) as $state
 | (.focus // "") as $focus
 | screen_rows($screen; $focus; $state) as $rows
 | column as $cells

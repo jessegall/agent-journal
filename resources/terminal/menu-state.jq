@@ -3,13 +3,48 @@
 # or paste:<text>.
 # Input: the screen's JSON for init, otherwise the state this gave before.
 
-# The keys of the rows the cursor can stand on, top to bottom: fields by their name, list rows and buttons.
+def is_choice($field): $field.type == "choice" or $field.type == "choices";
+
+# The keys of the rows the cursor can stand on, top to bottom: a text field by its name, each option of a choice as
+# <name>=<value>, the tabs by their key, list rows and buttons.
 def focusable($screen):
     [$screen.sections[]
         | if .type == "list" then .items[].key
           elif .type == "button" then .key
+          elif .type == "tabs" then .key
+          elif .type == "field" and is_choice(.field) then .field as $field | $field.options[] | "\($field.name)=\(.value)"
           elif .type == "field" then .field.name
           else empty end];
+
+# The options chosen in each choice, by the field's name.
+def field_choices($screen):
+    [$screen.sections[] | select(.type == "field" and is_choice(.field)) | {key: .field.name, value: (.field.chosen // [])}]
+    | from_entries;
+
+# The choice field and option the cursor stands on, or null.
+def choice_at($state):
+    ($state.focus | split("=")) as $parts
+    | if ($parts | length) < 2 then null
+      else [$state.screen.sections[] | select(.type == "field" and .field.name == $parts[0]) | .field][0] as $field
+        | if $field then {field: $field, value: ($parts[1:] | join("="))} else null end end;
+
+# Enter or space on an option: a single choice takes it, a choice of several takes it or lets it go.
+def chose($state; $at):
+    ($state.choices[$at.field.name] // []) as $chosen
+    | (if $at.field.type == "choice" then [$at.value]
+       elif ($chosen | index($at.value)) then $chosen - [$at.value]
+       else $chosen + [$at.value] end) as $now
+    | $state + {choices: ($state.choices + {($at.field.name): $now})};
+
+# The tabs the cursor stands on, or null.
+def tabs_at($state): [$state.screen.sections[] | select(.type == "tabs" and .key == $state.focus)][0];
+
+# Left and right open the tab beside the open one; the loop then asks the journal for that tab's screen.
+def switched($state; $tabs; $step):
+    [$tabs.tabItems[].key] as $keys
+    | (($keys | index($tabs.openKey)) // 0) as $at
+    | $keys[(($at + $step) % ($keys | length) + ($keys | length)) % ($keys | length)] as $open
+    | if $open == $tabs.openKey then $state else $state + {result: {action: "tab", key: $open}} end;
 
 # The value of each field as the journal sent it, by the field's name.
 def field_values($screen):
@@ -37,11 +72,15 @@ def hinted($state; $letter):
     | first;
 
 if $key == "init" then
-    {screen: ., focus: first_focus(.), focusable: focusable(.), values: field_values(.), result: null}
+    {screen: ., focus: first_focus(.), focusable: focusable(.), values: field_values(.), choices: field_choices(.),
+        result: null}
 elif $key == "up" then moved(.; -1)
 elif $key == "down" or $key == "tab" then moved(.; 1)
+elif ($key == "back" or $key == "right") and tabs_at(.) then switched(.; tabs_at(.); (if $key == "back" then -1 else 1 end))
+elif ($key == "enter" or $key == "space") and choice_at(.) then chose(.; choice_at(.))
 elif $key == "enter" and is_field(.) then moved(.; 1)
-elif $key == "enter" then . + {result: {action: "choose", key: .focus, values: .values}}
+elif $key == "enter" then . + {result: {action: "choose", key: .focus, values: .values, choices: .choices}}
+elif $key == "space" and is_field(.) then typed(.; " ")
 elif $key == "backspace" and is_field(.) then . + {values: (.values + {(.focus): (.values[.focus] | .[:-1])})}
 elif ($key | startswith("paste:")) and is_field(.) then typed(.; $key | .[6:])
 elif ($key | startswith("text:")) and is_field(.) then typed(.; $key | .[5:])
