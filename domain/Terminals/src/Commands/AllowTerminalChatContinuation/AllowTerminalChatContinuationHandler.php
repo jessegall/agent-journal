@@ -6,17 +6,18 @@ namespace Domain\Terminals\Commands\AllowTerminalChatContinuation;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use Domain\Terminals\Data\AllowTerminalChatContinuationData;
 use Domain\Terminals\Models\TerminalChat;
 
 #[Handles(AllowTerminalChatContinuationCommand::class)]
 final readonly class AllowTerminalChatContinuationHandler extends CommandHandler
 {
     /**
-     * Allows the waiting terminal to take up the chat.
+     * Allows the waiting terminal the owner saw to take up the chat.
      */
-    public function handle(TerminalChat $terminalChat): TerminalChat
+    public function handle(TerminalChat $terminalChat, AllowTerminalChatContinuationData $data): TerminalChat
     {
-        $terminalChat->allowContinuation();
+        $terminalChat->allowContinuation($data);
 
         return $terminalChat;
     }

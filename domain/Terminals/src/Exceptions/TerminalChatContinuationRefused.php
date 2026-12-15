@@ -29,6 +29,14 @@ final class TerminalChatContinuationRefused extends ConflictHttpException
     }
 
     /**
+     * The refusal to allow a request after another one came in, which the page shows now.
+     */
+    public static function anotherRequest(): self
+    {
+        return new self(__('terminals.continuation.another_request'));
+    }
+
+    /**
      * The refusal of a continuation its owner has not allowed, or that another terminal requested.
      */
     public static function notAllowed(): self

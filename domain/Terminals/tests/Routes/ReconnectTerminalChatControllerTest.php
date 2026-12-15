@@ -8,6 +8,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
+use Domain\Terminals\Data\AllowTerminalChatContinuationData;
 use Domain\Terminals\Http\Controllers\ReconnectTerminalChatController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
@@ -58,7 +59,9 @@ final class ReconnectTerminalChatControllerTest extends EngineTestCase
         $continueAddress = route('terminals.chats.continue', $chat->id);
         $secret = $this->withToken($key)->postJson($continueAddress, ['machine' => 'laptop'])->json('secret');
 
-        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id));
+        $shown = AllowTerminalChatContinuationData::from(['continueCode' => $chat->fresh()->continue_code->get()]);
+
+        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, $shown));
 
         $reconnect = [
             'secret' => $secret,

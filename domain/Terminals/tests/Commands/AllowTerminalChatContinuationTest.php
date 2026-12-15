@@ -12,6 +12,7 @@ use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatCon
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
+use Domain\Terminals\Data\AllowTerminalChatContinuationData;
 use Domain\Terminals\Data\ContinuationProofData;
 use Domain\Terminals\Data\RequestTerminalChatContinuationData;
 use Domain\Terminals\Exceptions\TerminalChatContinuationRefused;
@@ -29,7 +30,7 @@ final class AllowTerminalChatContinuationTest extends EngineTestCase
     {
         $chat = $this->requestedChat();
 
-        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id));
+        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, self::allowOf('ABC123')));
 
         $this->assertTrue($chat->fresh()->is_continue_allowed);
     }
@@ -42,7 +43,32 @@ final class AllowTerminalChatContinuationTest extends EngineTestCase
 
         $this->expectException(TerminalChatContinuationRefused::class);
 
-        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id));
+        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, self::allowOf('ABC123')));
+    }
+
+    public function test_a_press_on_a_request_that_was_replaced_is_refused(): void
+    {
+        $chat = $this->requestedChat();
+
+        $second = RequestTerminalChatContinuationData::from([
+            'continueCode' => 'XYZ789',
+            'continueSecretDigest' => hash('sha256', 'another-secret'),
+            'continueMachine' => 'desktop',
+        ]);
+
+        $this->dispatch(new RequestTerminalChatContinuationCommand($chat->id, $second));
+
+        $this->expectExceptionObject(TerminalChatContinuationRefused::anotherRequest());
+
+        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, self::allowOf('ABC123')));
+    }
+
+    /**
+     * The owner's press on the request whose code the page showed.
+     */
+    private static function allowOf(string $code): AllowTerminalChatContinuationData
+    {
+        return AllowTerminalChatContinuationData::from(['continueCode' => $code]);
     }
 
     /**

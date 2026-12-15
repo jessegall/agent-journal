@@ -98,6 +98,7 @@ return [
     // ----------[ Continuation ]----------
 
     'continuation.still_open' => 'Already open in another terminal.',
+    'continuation.another_request' => 'Another terminal asked since. Check its code and allow it again.',
     'continuation.not_requested' => 'No terminal waits to go on with this conversation. Try again from the terminal.',
     'continuation.not_allowed' => 'Going on with this conversation was not allowed for this terminal.',
     'continuation.changed' => 'This conversation changed since the terminal showed it. Choose it again.',

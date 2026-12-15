@@ -74,9 +74,11 @@ final readonly class ContinuationReaderExtension implements ReaderExtension
             'machine' => $chat->continue_machine->getOrElse(''),
         ]);
 
-        $note = __('terminals.continuation.code', ['code' => $chat->continue_code->getOrElse('')]);
+        $code = $chat->continue_code->getOrElse('');
+        $note = __('terminals.continuation.code', ['code' => $code]);
         $label = __('terminals.continuation.allow');
-        $action = PageActionData::ofCommand($label, AllowTerminalChatContinuationCommand::class, $chat->id);
+        $values = ['continueCode' => $code];
+        $action = PageActionData::ofCommand($label, AllowTerminalChatContinuationCommand::class, $chat->id, $values);
 
         return ReaderLineData::withAction($text, $note, $action);
     }

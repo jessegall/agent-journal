@@ -10,6 +10,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
 use Carbon\CarbonInterface;
 use Domain\Projects\Models\Project;
+use Domain\Terminals\Data\AllowTerminalChatContinuationData;
 use Domain\Terminals\Data\ContinuationProofData;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Data\RequestTerminalChatContinuationData;
@@ -189,11 +190,13 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Lets the terminal that requested it take up the chat. Raises the event for it.
+     * Lets the terminal whose request the owner saw take up the chat; refused when another request came in since. Raises
+     * the event for it.
      */
-    public function allowContinuation(): void
+    public function allowContinuation(AllowTerminalChatContinuationData $data): void
     {
         $this->assertRequested();
+        $this->assertSameRequest($data);
 
         $this->is_continue_allowed = true;
 
@@ -292,6 +295,16 @@ final class TerminalChat extends RootModel
     {
         if (! $this->isRequested()) {
             throw TerminalChatContinuationRefused::notRequested();
+        }
+    }
+
+    /**
+     * Refuses to allow a request other than the one the owner saw.
+     */
+    private function assertSameRequest(AllowTerminalChatContinuationData $data): void
+    {
+        if ($this->continue_code->get() !== $data->continueCode) {
+            throw TerminalChatContinuationRefused::anotherRequest();
         }
     }
 

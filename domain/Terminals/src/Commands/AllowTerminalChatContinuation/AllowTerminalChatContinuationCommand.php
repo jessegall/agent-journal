@@ -6,6 +6,7 @@ namespace Domain\Terminals\Commands\AllowTerminalChatContinuation;
 
 use App\Engine\Bus\Attributes\Target;
 use Domain\Terminals\Commands\TerminalCommand;
+use Domain\Terminals\Data\AllowTerminalChatContinuationData;
 use Domain\Terminals\Models\TerminalChat;
 
 /**
@@ -16,5 +17,6 @@ final readonly class AllowTerminalChatContinuationCommand extends TerminalComman
     public function __construct(
         #[Target(TerminalChat::class)]
         public string $terminalChatId,
+        public AllowTerminalChatContinuationData $data,
     ) {}
 }
