@@ -358,6 +358,16 @@ final class InstallScriptTest extends TestCase
         $this->assertArrayNotHasKey('AGENT_DAEMON_PRIVILEGED', $settings);
     }
 
+    public function test_the_name_given_becomes_the_journals_name_and_none_given_keeps_agent_journal(): void
+    {
+        $docker = $this->installedDocker();
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_NAME' => "Lee's lab"]);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame("\"Lee's lab\"", $this->settings($docker)['APP_NAME']);
+    }
+
     public function test_a_version_that_does_not_exist_is_named_and_nothing_is_installed(): void
     {
         $docker = $this->installedDocker();

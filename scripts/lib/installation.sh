@@ -11,6 +11,7 @@ write_environment() {
     set_setting COMPOSE_FILE compose.yaml
     set_setting APP_KEY "base64:$(random_base64 32)"
     set_setting APP_DEBUG false
+    set_setting APP_NAME "\"${JOURNAL_NAME:-Agent Journal}\""
     set_setting APP_PORT "$port"
     set_setting APP_URL "http://$host:$port"
     write_where_it_runs "$place" "$host"

@@ -82,11 +82,50 @@ final class InstallChosenFolderTest extends TestCase
     {
         $docker = $this->recordedDocker();
 
-        $run = $this->runChosen($docker, 'where', "{$docker->home}/agent-journal", ['machine', 'offered']);
+        $run = $this->runChosen($docker, 'where', "{$docker->home}/agent-journal", ['machine', 'private', 'offered']);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
         $this->assertStringContainsString('address="localhost:1"', $run->output);
         $this->assertStringContainsString('place="machine"', $run->output);
+    }
+
+    public function test_an_install_on_the_machine_shows_the_sharing_screen_and_keeps_the_folders_private_unless_chosen(): void
+    {
+        $docker = $this->recordedDocker();
+
+        $private = $this->runChosen($docker, 'where', "{$docker->home}/agent-journal", ['machine', 'private', 'offered']);
+        $privateScreens = $this->shownScreens($docker);
+
+        $this->assertSame(0, $private->exitCode, $private->errorOutput);
+        $this->assertSame(['install-where', 'install-sharing', 'install-location'], $privateScreens);
+        $this->assertStringContainsString('bridge="off"', $private->output);
+
+        $shared = $this->runChosen($this->recordedDocker(), 'where', "{$docker->home}/agent-journal", ['machine', 'shared', 'offered']);
+
+        $this->assertStringContainsString('bridge="on"', $shared->output);
+    }
+
+    public function test_a_server_install_shows_no_sharing_screen_and_shares_nothing(): void
+    {
+        $docker = $this->recordedDocker();
+
+        $run = $this->runChosen($docker, 'where', "{$docker->home}/agent-journal", ['server', 'offered']);
+
+        $this->assertNotContains('install-sharing', $this->shownScreens($docker));
+        $this->assertStringContainsString('bridge="off"', $run->output);
+    }
+
+    public function test_the_location_screen_offers_a_name_and_refuses_one_the_settings_cannot_hold(): void
+    {
+        $docker = $this->recordedDocker();
+
+        $run = $this->runChosen($docker, 'where', "{$docker->home}/agent-journal", ['machine', 'private', 'bad-name', 'named']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame(['install-where', 'install-sharing', 'install-location', 'install-location'], $this->shownScreens($docker));
+        $this->assertNotSame('', $this->valuesOfScreen($docker, 3)['name']);
+        $this->assertNotSame('', $this->valuesOfScreen($docker, 4)['name_error']);
+        $this->assertStringContainsString('name="Lab journal"', $run->output);
     }
 
     public function test_starting_over_deletes_the_unfinished_install_after_one_question(): void

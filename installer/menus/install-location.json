@@ -45,6 +45,24 @@
             "error": "{state.address_error}"
         },
         {
+            "type": "field",
+            "field": {
+                "name": "name",
+                "label": "Name",
+                "type": "text",
+                "placeholder": null,
+                "value": "{state.name}",
+                "options": [],
+                "chosen": [],
+                "hint": "",
+                "columns": [],
+                "entries": [],
+                "addLabel": "",
+                "parentName": null
+            },
+            "error": "{state.name_error}"
+        },
+        {
             "type": "keys",
             "keys": [
                 {

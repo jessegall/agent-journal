@@ -139,6 +139,8 @@ menu.downloading_hint	Check your internet connection, then try again.
 menu.downloading_stopped	Downloading stopped
 menu.installed_in	Installed in :folder
 menu.installing_stopped	Installing stopped
+menu.name_characters	Use letters, numbers, spaces, dots and dashes, at most 40.
+menu.name_empty	Give the journal a name.
 menu.no_browser	There is no browser on this machine: open the address on your own machine.
 menu.port_in_use	Port :port is in use: type another.
 menu.port_number	Type a port number from 1 to 65535.

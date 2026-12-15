@@ -64,6 +64,8 @@ fake_screen_run() {
     case "$choice" in
         esc) return 1 ;;
         place) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"localhost:1"}}\n' "$CHOSEN_FOLDER" ;;
+        bad-name) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"localhost:1","name":"a $name"}}\n' "$CHOSEN_FOLDER" ;;
+        named) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"localhost:1","name":"Lab journal"}}\n' "$CHOSEN_FOLDER" ;;
         place-other-host) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"example.com:1"}}\n' "$CHOSEN_FOLDER" ;;
         offered) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"%s"}}\n' "$CHOSEN_FOLDER" "$(jq -r '.address' "$2")" ;;
         server-address) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"%s:1"}}\n' "$CHOSEN_FOLDER" "$(machine_addresses | head -n 1)" ;;

@@ -28,12 +28,13 @@ final class InstallLocationMenuTest extends EngineTestCase
         $this->assertSame(__('core.terminal_menus.offline.install_location_menu.title'), $response->title);
     }
 
-    public function test_it_reads_the_folder_and_the_address_and_moves_on_or_back(): void
+    public function test_it_reads_the_folder_the_address_and_the_name_and_moves_on_or_back(): void
     {
         $sections = app(InstallLocationMenu::class)->toMenuResponse()->sections;
 
-        $this->assertSame(['header', 'field', 'field', 'keys'], $this->typesOf($sections));
-        $this->assertEquals([new Next()->hint(), new GoOn()->hint(), new GoBack()->hint()], $sections[3]->keys);
+        $this->assertSame(['header', 'field', 'field', 'field', 'keys'], $this->typesOf($sections));
+        $this->assertSame('{state.name}', $sections[3]->field->value);
+        $this->assertEquals([new Next()->hint(), new GoOn()->hint(), new GoBack()->hint()], $sections[4]->keys);
     }
 
     public function test_each_key_does_what_its_first_binding_says(): void

@@ -23,8 +23,18 @@ ask_where_it_runs() {
     write_install_place "$release" "$saved" "$2" "$3" null
     screen_act "$release/installer/menus/install-where.json" "$saved" || return 1
     place=$(jq -r '.place // "machine"' "$saved")
+    ask_sharing "$release" "$place" "$saved" || return 1
     jq --arg address "$(offered_host "$place"):$port" '. + {address: $address}' "$saved" > "$saved.new" &&
         mv "$saved.new" "$saved"
+}
+
+# On this machine, asks whether the journal may read the home folder; a journal on a server never does.
+ask_sharing() {
+    if [ "$2" = machine ]; then
+        screen_act "$1/installer/menus/install-sharing.json" "$3" || return 1
+        return 0
+    fi
+    jq '. + {bridge: "off"}' "$3" > "$3.new" && mv "$3.new" "$3"
 }
 
 # The host the address screen offers: localhost on this machine, the server's first address on a server.
@@ -91,6 +101,9 @@ choose_install_place() {
         if ! keep_address_error "$(place_value "$place" address)"; then
             continue
         fi
+        if ! keep_name_error "$(place_value "$place" name)"; then
+            continue
+        fi
         clear_chosen_folder "$release" "$chosen" || status=$?
         [ "$status" -ne 0 ] || break
         [ "$status" -ne 2 ] || fail "$(text_of menu.docker_silent)"
@@ -107,7 +120,7 @@ ask_install_place() {
     answer=$(screen_run "$release/installer/menus/install-location.json" "$saved" < /dev/tty 2> /dev/tty) || status=$?
     write_install_place "$release" "$saved" "$folder" "$address" "${answer:-null}"
     [ "$status" -eq 0 ] || return 1
-    jq -r '"folder=" + (.folder | tojson), "address=" + (.address | tojson), "place=" + ((.place // "machine") | tojson)' "$saved"
+    jq -r -f "$release/installer/install-answers.jq" "$saved"
 }
 
 # Checks the address typed and keeps what is wrong with it for the next showing of the screen, beside what was typed;
@@ -120,6 +133,31 @@ keep_address_error() {
     found=$(jq -c --arg error "$error" '. + {screen: "install-location", address_error: $error}' "$saved")
     write_findings "$saved" "$found"
     return 1
+}
+
+# Checks the name typed and keeps what is wrong with it for the next showing of the screen; ends with 1 when it is wrong.
+keep_name_error() {
+    local error saved found
+    error=$(name_error_of "$1")
+    [ -n "$error" ] || return 0
+    saved=$(install_place_file)
+    found=$(jq -c --arg error "$error" '. + {screen: "install-location", name_error: $error}' "$saved")
+    write_findings "$saved" "$found"
+    return 1
+}
+
+# What is wrong with the name typed: it is written into the journal's settings, so it holds only plain characters.
+name_error_of() {
+    case "$1" in
+        '') text_of menu.name_empty ;;
+        *[!A-Za-z0-9\ ._\'-]*) text_of menu.name_characters ;;
+        *) [ "${#1}" -le 40 ] || text_of menu.name_characters ;;
+    esac
+}
+
+# The name the location screen offers: this machine's own name, so two journals in one browser are told apart.
+proposed_name() {
+    printf '%s journal\n' "$(hostname -s 2> /dev/null || hostname)"
 }
 
 # What is wrong with the address typed; nothing when the journal can listen there. It answers only on this machine.
@@ -534,7 +572,7 @@ install_place_file() {
 write_install_place() {
     local release=$1 saved=$2 before=null
     [ -s "$saved" ] && before=$(cat "$saved")
-    jq -n --argjson saved "$before" --arg folder "$3" --arg address "$4" --argjson answer "$5" \
+    jq -n --argjson saved "$before" --arg folder "$3" --arg address "$4" --arg name "$(proposed_name)" --argjson answer "$5" \
         -f "$release/installer/install-state.jq" > "$saved.new" && mv "$saved.new" "$saved"
 }
 

@@ -50,6 +50,9 @@ main() {
         port=$(place_value "$answers" address | sed 's/.*://')
         host=$(place_value "$answers" address | sed 's/:[^:]*$//')
         place=$(place_value "$answers" place)
+        JOURNAL_NAME=$(place_value "$answers" name)
+        JOURNAL_SYSTEM_BRIDGE=$(place_value "$answers" bridge)
+        export JOURNAL_NAME JOURNAL_SYSTEM_BRIDGE
     else
         require_docker
         [ "$host" = localhost ] || place=server

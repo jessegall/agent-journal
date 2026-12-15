@@ -28,6 +28,7 @@ use App\Http\TerminalMenus\Offline\InstallProgressMenu;
 use App\Http\TerminalMenus\Offline\InstallReadyMenu;
 use App\Http\TerminalMenus\Offline\InstallRequirementsMenu;
 use App\Http\TerminalMenus\Offline\InstallReviewMenu;
+use App\Http\TerminalMenus\Offline\InstallSharingMenu;
 use App\Http\TerminalMenus\Offline\InstallWhereMenu;
 use App\Http\TerminalMenus\Offline\JournalOfflineMenu;
 use App\Http\TerminalMenus\Offline\LinkWaitingMenu;
@@ -63,6 +64,7 @@ final class TerminalFileWriter extends Command
         InstallMenu::class,
         InstallRequirementsMenu::class,
         InstallWhereMenu::class,
+        InstallSharingMenu::class,
         InstallLocationMenu::class,
         FolderInUseMenu::class,
         UnfinishedInstallMenu::class,
