@@ -11,9 +11,11 @@ use App\Http\Live\LiveGroup;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
+use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Http\Pages\TaskShowPage;
+use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
 use Inertia\Testing\AssertableInertia;
@@ -21,6 +23,8 @@ use Inertia\Testing\AssertableInertia;
 #[Tests(TaskShowPage::class)]
 final class TaskShowPageTest extends EngineTestCase
 {
+    private const string OUTCOME = 'Fixed.';
+
     public function test_the_task_shows_beside_the_list_with_its_log(): void
     {
         $task = $this->task();
@@ -67,6 +71,25 @@ final class TaskShowPageTest extends EngineTestCase
 
             $this->assertStringContainsString(LiveGroup::nameOf(TaskEvent::class), $listeners);
         }
+    }
+
+    public function test_the_finish_form_of_a_started_task_ends_it_with_its_outcome(): void
+    {
+        $task = $this->task();
+
+        $this->actor();
+
+        $this->domain(TasksApi::class)->update($task->id, UpdateTaskData::from(['status' => TaskStatus::Started]));
+
+        $forms = $this->get("/tasks/{$task->id}")->inertiaProps('reader.menu.forms');
+        $finish = array_find($forms, static fn (array $form): bool => $form['dialog'] === 'tasks.finish');
+
+        $this->from("/tasks/{$task->id}")->post($finish['url'], ['outcome' => self::OUTCOME])->assertRedirect("/tasks/{$task->id}");
+
+        $ended = Task::query()->findOrFail($task->id);
+
+        $this->assertSame(TaskStatus::Completed, $ended->status);
+        $this->assertSame(self::OUTCOME, $ended->outcome->get());
     }
 
     public function test_an_unknown_task_is_not_found(): void
