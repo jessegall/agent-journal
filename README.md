@@ -2,18 +2,18 @@
 
 ## Installing
 
-Install on a Mac or Linux host running Docker with the Compose plugin. First review the host supervisor package and
-prepare its owner-only enrollment request. Use the reviewed installer outside the checkout and pin the local Docker
-endpoint, project, branch, runtime policy and service manager in that request.
+Install on a Mac or Linux computer with Docker and its Compose plugin. Run this one line:
 
 ```sh
-JOURNAL_HOST_REQUEST="$request" JOURNAL_HOST_INSTALLER="$reviewed_installer" sh install.sh
+curl -fsSL https://raw.githubusercontent.com/jessegall/agent-journal/version-6/install.sh | sh
 ```
 
-The installer checks the engine and project before it touches the checkout. An existing installation keeps its data
-and owner. A fresh installation uses the terminal menu and provisions the owner after the first healthy release.
-Without a terminal, supply the owner password through a file descriptor using `JOURNAL_OWNER_PASSWORD_FD=3`.
-The password reaches the app on standard input and only its hash is stored.
+The installer asks where to put the journal and which port it listens on, then builds and starts it. Open the
+address it prints and make the first user on its setup page. Run the line again on a computer that already has a
+journal to replace it or to install another one in a different folder.
+
+Without a terminal the installer asks nothing: it uses `~/agent-journal` and the first free port from 54700. Set
+`JOURNAL_FOLDER` or `APP_PORT` to choose another.
 
 ## Terminal chats in a linked project
 
@@ -35,30 +35,10 @@ them, then run the command it shows, such as `journal tools send TRANSFER`. A fi
 Claude Code adds `/journal-send` to each chat. In current Codex, use `$journal-send`. Older versions that support
 custom prompts can use `/prompts:journal-send`. Both clients use the same commands as the menu.
 
-## Updating automatically
-
-The installed host supervisor follows the HTTPS branch pinned in the enrollment request. It stages the branch tip by
-full commit ID, rechecks that tip before deploying, and uses the recipes and Compose policy installed by the owner.
-
-Register updates for an existing installation with the same reviewed package and request.
-
-```sh
-JOURNAL_HOST_REQUEST="$request" JOURNAL_HOST_INSTALLER="$reviewed_installer" sh enable-updates.sh
-```
-
-The request identifies the existing installation by engine and project. The installed systemd user unit or launchd job
-runs the supervisor and records its health in the private instance directory.
-
-## Importing profile drafts and installing shipped readers
-
-Run `php artisan profile:draft-import <profile> <source> <commands> <expected>` to save a script and its command definitions from local files. `<expected>` is the draft revision being replaced.
-
-Run `php artisan process:install-shipped-readers` to approve the project’s shipped readers that match its installed tools. Pass `--project=<key>` to select a project other than the local one.
-
 ## Rebuilding a development database
 
 A rebuild discards every row and makes the schema again from the migrations, so keep a dump first if anything in it
-matters: `docker compose exec app php artisan migrate:fresh --seed --force`. The supervisor records the database baseline and preserves the previous generation before a deployment rebuild.
+matters: `docker compose exec app php artisan migrate:fresh --seed --force`.
 
 ## Licence
 
