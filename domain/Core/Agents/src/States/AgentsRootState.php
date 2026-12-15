@@ -21,6 +21,7 @@ use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Messages\TakeoverTextWriter;
 use Domain\Core\Agents\Scripting\AgentRecipient;
+use Domain\Core\Inboxes\Events\MessageRead;
 use Generator;
 use Override;
 use PhpOption\Option;
@@ -171,6 +172,23 @@ final class AgentsRootState extends ActorState
             $this->heldNotices[$event->source] = $event->text;
 
             $this->isHeldWorkAnnounced = false;
+        }
+
+        return [];
+    }
+
+    /**
+     * Lets go of the held notice of a message the actor has read, such as a prompt it typed that became a message.
+     *
+     * @param  MessageRead  $event
+     * @return iterable<never>
+     */
+    public function onMessageRead(MessageRead $event): iterable
+    {
+        $isActorsRead = $event->readerId === $this->actorId;
+
+        if ($isActorsRead) {
+            unset($this->heldNotices["message:{$event->messageId}"]);
         }
 
         return [];

@@ -111,6 +111,44 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $this->assertStringContainsString($message->body, $context);
     }
 
+    public function test_a_waiting_message_the_agent_has_read_already_is_not_handed_to_it_again(): void
+    {
+        $this->actor();
+
+        $project = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
+            'name' => 'Journal',
+            'folder' => '/projects/journal',
+        ]));
+
+        $data = CreateAgentData::from([
+            'name' => 'Grace',
+            'driver' => TerminalDriver::class,
+            'model' => 'gpt-6-luna',
+            'effort' => 'low',
+        ]);
+
+        $chatData = CreateTerminalChatData::from(['startCode' => 'a1b2c3']);
+        $tokenHash = DriverRun::hashOf('a-terminal-token');
+        $localAccountId = '01JAAAAAAAAAAAAAAAAAAAAAAA';
+        $command = new StartTerminalSessionCommand($project->id, $data, $tokenHash, new CodexAccountProvider(), $localAccountId, $chatData, None::create());
+
+        $run = $this->dispatch($command);
+        $chat = TerminalChat::query()->ofAgent($run->actorId)->firstOrFail();
+        $inboxes = $this->domain(InboxesApi::class);
+        $message = $inboxes->createMessage($chat->inbox_id, CreateMessageData::from(['body' => 'Hello']));
+
+        $this->app->call([new ReplyToMessage($run->actorId, $chat->inbox_id, $message->id), 'handle']);
+
+        $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
+
+        $this->asActor($agent, fn () => $inboxes->readMessages($chat->inbox_id, [$message->id]));
+
+        $prompt = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'Go on.'], ToolType::Other, None::create());
+        $context = $this->dispatch(new ListenHookCommand($run->actorId, $prompt))->context;
+
+        $this->assertStringNotContainsString($message->body, $context);
+    }
+
     public function test_a_terminal_agent_is_given_the_journals_text_when_its_session_starts(): void
     {
         $run = $this->startedChat();
