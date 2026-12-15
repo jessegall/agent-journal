@@ -49,6 +49,7 @@ final class TerminalBundleTest extends EngineTestCase
         Facades\File::put("{$root}/project/README", "a\n");
 
         Facades\File::copy(base_path('domain/Projects/resources/file-list/list.sh'), "{$root}/bundle/host/file-list.sh");
+        $this->copyTexts("{$root}/bundle");
 
         $environment = [
             'PATH' => base_path('domain/Terminals/tests/Support/scripts').':'.getenv('PATH'),
@@ -94,6 +95,7 @@ final class TerminalBundleTest extends EngineTestCase
         Facades\File::put("{$root}/project/README", "mine\n");
 
         Facades\File::copy(base_path('domain/Projects/resources/file-list/list.sh'), "{$root}/bundle/host/file-list.sh");
+        $this->copyTexts("{$root}/bundle");
 
         $environment = [
             'PATH' => base_path('domain/Terminals/tests/Support/scripts').':'.getenv('PATH'),
@@ -127,6 +129,7 @@ final class TerminalBundleTest extends EngineTestCase
         Facades\File::put("{$root}/project/README", "b\n");
 
         Facades\File::copy(base_path('domain/Projects/resources/file-list/list.sh'), "{$root}/bundle/host/file-list.sh");
+        $this->copyTexts("{$root}/bundle");
 
         $environment = [
             'PATH' => base_path('domain/Terminals/tests/Support/scripts').':'.getenv('PATH'),
@@ -220,6 +223,7 @@ final class TerminalBundleTest extends EngineTestCase
 
         Facades\File::link("{$root}/outside", "{$root}/project/linked");
         Facades\File::copy(base_path('domain/Projects/resources/file-list/list.sh'), "{$root}/bundle/host/file-list.sh");
+        $this->copyTexts("{$root}/bundle");
 
         Facades\Process::path("{$root}/outside")->run(['tar', '-cf', "{$root}/files.tar", 'secret'])->throw();
 
@@ -385,6 +389,7 @@ final class TerminalBundleTest extends EngineTestCase
         Facades\File::put("{$root}/journal/README", "journal\n");
 
         Facades\File::copy(base_path('domain/Projects/resources/file-list/list.sh'), "{$root}/bundle/host/file-list.sh");
+        $this->copyTexts("{$root}/bundle");
 
         Facades\Process::path("{$root}/journal")->run(['tar', '-cf', "{$root}/files.tar", 'README'])->throw();
 
@@ -427,5 +432,16 @@ final class TerminalBundleTest extends EngineTestCase
             'JOURNAL_PROJECT_ROOT' => "{$root}/project",
             'JOURNAL_BUNDLE' => "{$root}/bundle",
         ];
+    }
+
+    /**
+     * Puts the texts the scripts print, and their lookup, into the bundle.
+     */
+    private function copyTexts(string $bundle): void
+    {
+        Facades\File::ensureDirectoryExists("{$bundle}/lib");
+
+        Facades\File::copy(base_path('resources/terminal/lib/texts.sh'), "{$bundle}/lib/texts.sh");
+        Facades\File::copy(base_path('resources/terminal/texts.tsv'), "{$bundle}/texts.tsv");
     }
 }

@@ -130,5 +130,35 @@ switch.set	:key now opens the settings over a running program.
 switch.typed	Typed text belongs to the program; choose a function key from F1 to F12.
 switch.unclear	Your terminal sends that key in a way the switch cannot tell apart; choose a function key from F1 to F12.
 tmux.missing	tmux is not installed. Install it, or open the settings with journal settings in another terminal.
+tools.arrival_not_told	The journal could not be told the files arrived.
+tools.choice_not_taken	The journal did not take the choice. Look again and get.
+tools.choose_preview_send_get	Choose preview, send or get.
+tools.choose_send_get	Choose send or get.
+tools.done	Done. Replaced files are kept in :folder.
+tools.files_not_downloaded	The files could not be downloaded. Get them again.
+tools.files_not_listed	The files of this folder could not be listed.
+tools.files_not_packed	The journal could not pack the files. Look again and get.
+tools.files_not_taken	The journal did not take the files. Look again and send.
+tools.history_holds_private_file	The history holds a private file such as CLAUDE.local.md. Send without --history.
+tools.journal_asked_for_file	The journal asked for a file that is not offered: :path
+tools.journal_files_unlisted	The journal could not list its own files. Try again.
+tools.journal_still_listing_files	The journal is still listing its files. Try again in a minute.
+tools.journal_still_packing_files	The journal is still packing the files. Try again in a minute.
+tools.journal_still_writing_files	The journal is still writing your files. Look at the project page in a minute.
+tools.journal_unreached	The journal could not be reached.
+tools.left_alone	Left alone, changed here since you looked: :path
+tools.list_not_taken	The journal did not take the file list.
+tools.not_done_changed	Not done: the files above changed here since you looked. Replaced files are kept in :folder. Look again and get.
+tools.nothing_get	Nothing to get.
+tools.nothing_send	Nothing to send.
+tools.path_outside	The journal named a path outside this folder's files: :path
+tools.sending_failed_journal_keeps	Sending failed; the journal keeps its files. Look again and send.
+tools.sent	Sent. The journal now uses your files.
+tools.sent_copy	Sent. The journal keeps them as a copy; use it from the project page.
+tools.transfer_not_started	The journal did not start the transfer.
+tools.usage_journal_tools_get	Usage: journal tools get TRANSFER [PATH...].
+tools.usage_journal_tools_preview	Usage: journal tools preview send|get.
+tools.usage_journal_tools_send	Usage: journal tools send TRANSFER [--copy] [--history] [PATH...].
+tools.usage_journal_tools_start	Usage: journal tools start send|get.
 transfer.failed	:message Press Enter to go on.
 transfer.unmoved	Your files could not be moved.

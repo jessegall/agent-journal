@@ -85,6 +85,7 @@ final class MenuScreenScriptTest extends TestCase
     public function test_the_progress_screen_draws_the_steps_and_the_step_in_hand_with_their_bars(): void
     {
         $docker = $this->world();
+
         $values = [
             'steps_done' => 1.43,
             'steps_total' => 4,

@@ -37,6 +37,7 @@ final readonly class TerminalTextsFile implements PregeneratedFile
 
             if ($isScriptText) {
                 $name = substr((string) $key, strlen(self::KEY_PREFIX));
+
                 $lines[] = "{$name}\t{$text}";
             }
         }

@@ -68,6 +68,7 @@ final readonly class ScriptTextValidator extends CodeValidator
 
             if ($hasSentence) {
                 $lineNumber = $index + 1;
+
                 $faults[] = "{$path}:{$lineNumber}";
             }
         }
@@ -119,6 +120,7 @@ final readonly class ScriptTextValidator extends CodeValidator
                 $text = '';
             } elseif ($quote !== '' && $character === $quote) {
                 $texts[] = $text;
+
                 $quote = '';
             } elseif ($quote === '"' && $character === '\\') {
                 $at++;
