@@ -72,12 +72,24 @@ final class InstallChosenFolderTest extends TestCase
         $this->assertSame(['install-folder-in-use'], $this->shownScreens($docker));
     }
 
+    public function test_a_confirmed_journal_stays_until_the_port_and_apparmor_steps_passed(): void
+    {
+        $docker = $this->recordedDocker();
+        $folder = $this->journalIn($docker);
+
+        $run = $this->clear($docker, $folder, ['replace', 'replace']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertNotContains(self::DOWN, $docker->calls());
+        $this->assertDirectoryExists($folder);
+    }
+
     public function test_a_journal_goes_only_after_it_was_looked_at_and_confirmed(): void
     {
         $docker = $this->recordedDocker();
         $folder = $this->journalIn($docker);
 
-        $run = $this->clear($docker, $folder, ['replace', 'keep', 'replace', 'replace']);
+        $run = $this->runChosen($docker, 'replace', $folder, ['replace', 'keep', 'replace', 'replace']);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
 

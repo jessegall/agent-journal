@@ -219,6 +219,7 @@ check_port() {
 # An installation already in the folder is removed, with its containers and volumes, only when JOURNAL_REPLACE=yes.
 offer_replacement() {
     [ -e "$1" ] || [ -L "$1" ] || return 0
+    ! replace_confirmed_journal "$1" || return 0
     [ "${JOURNAL_REPLACE:-}" = yes ] || fail "$1 exists already. Name another folder with JOURNAL_FOLDER=<folder>, or replace it, with its containers and volumes, with JOURNAL_REPLACE=yes."
     [ ! -L "$1" ] || fail "$1 is a link: name a real folder."
     holds_journal "$1" || fail "$1 is not a journal this installer made, so it is left as it is: name another folder."

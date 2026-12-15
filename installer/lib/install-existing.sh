@@ -1,8 +1,8 @@
 # Looks at the folder chosen for the journal: a journal already there is only deleted after the user looked at it and
 # said so, and never when it changed since. Sourced by install.sh after the installer's screens.
 
-# Makes the folder free for the new journal. Ends with 1 when the user goes back to choose another folder, and 2 when
-# Docker cannot say which journal it is.
+# Makes the folder free for the new journal, or keeps a journal the user confirmed to replace until every later check
+# passed. Ends with 1 when the user goes back to choose another folder, and 2 when Docker cannot say which journal it is.
 clear_chosen_folder() {
     local release=$1 folder=$2 notice= facts answer
     while :; do
@@ -17,11 +17,10 @@ clear_chosen_folder() {
         notice=
         confirm_replacement "$release" "$facts" || continue
         if [ "$(journal_facts "$folder")" = "$facts" ]; then
-            remove_journal "$folder" && return 0
-            notice='This journal could not be deleted. Check that Docker is running.'
-        else
-            notice='The journal in this folder changed. Look at it again.'
+            remember_replacement "$folder" "$facts"
+            return 0
         fi
+        notice='The journal in this folder changed. Look at it again.'
     done
 }
 
@@ -87,6 +86,31 @@ ask_about_folder() {
     rm -f -- "$values"
     printf '%s\n' "$answer" | jq -r '.key // ""'
     return "$status"
+}
+
+# Keeps the folder and what the user looked at, so the journal is deleted only after every later check.
+remember_replacement() {
+    local folder
+    folder=$(replacement_folder)
+    printf '%s\n' "$1" > "$folder/replaced-folder"
+    printf '%s\n' "$2" > "$folder/replaced-facts"
+}
+
+# Deletes the journal the user confirmed for this folder, when it is still as the user saw it; ends with 1 when the user
+# confirmed none here, and stops when it changed since.
+replace_confirmed_journal() {
+    local folder
+    folder=$(replacement_folder)
+    [ "$(cat "$folder/replaced-folder" 2> /dev/null)" = "$1" ] || return 1
+    [ "$(journal_facts "$1")" = "$(cat "$folder/replaced-facts")" ] ||
+        fail "The journal in $1 changed after you confirmed replacing it, so nothing was deleted: run the install line again."
+    remove_journal "$1" || fail "The journal in $1 could not be deleted: check that Docker is running, then run the install line again."
+}
+
+replacement_folder() {
+    local folder
+    folder="${INSTALL_WORK:-$(dirname "$(install_place_file)")}/replacement"
+    mkdir -p "$folder" && chmod 700 "$folder" && printf '%s\n' "$folder"
 }
 
 # Deletes the journal with its containers and volumes.

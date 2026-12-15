@@ -16,6 +16,7 @@ main() {
     load_installer
     case "$STEP" in
         clear) clear_chosen_folder "$RELEASE" "$CHOSEN_FOLDER" ;;
+        replace) clear_chosen_folder "$RELEASE" "$CHOSEN_FOLDER" && replace_confirmed_journal "$CHOSEN_FOLDER" ;;
         choose)
             place=$(choose_install_place "$RELEASE" "$CHOSEN_FOLDER" localhost:1)
             place_value "$place" folder
