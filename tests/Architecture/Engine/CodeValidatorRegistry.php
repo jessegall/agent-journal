@@ -173,6 +173,7 @@ use Tests\Architecture\Validators\Frontend\PageChangeListenerValidator;
 use Tests\Architecture\Validators\Frontend\PagePollValidator;
 use Tests\Architecture\Validators\Frontend\PageTabsValidator;
 use Tests\Architecture\Validators\Frontend\PreservedTextValidator;
+use Tests\Architecture\Validators\Frontend\ScriptChoiceValidator;
 use Tests\Architecture\Validators\Frontend\SharedMarkupValidator;
 use Tests\Architecture\Validators\Frontend\TemplateDepthValidator;
 use Tests\Architecture\Validators\Frontend\TerminalMenuComponentValidator;
@@ -451,6 +452,7 @@ final class CodeValidatorRegistry
         ShellScriptValidator::class,
         TerminalMenuComponentValidator::class,
         MenuKeyActionValidator::class,
+        ScriptChoiceValidator::class,
         ScriptTextValidator::class,
         SourceShapedValueScan::class,
         StateBehaviourScan::class,
