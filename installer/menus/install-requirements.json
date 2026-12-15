@@ -85,6 +85,10 @@
             "type": "keys",
             "keys": [
                 {
+                    "key": "Enter",
+                    "label": "continue"
+                },
+                {
                     "key": "Esc",
                     "label": "quit"
                 }

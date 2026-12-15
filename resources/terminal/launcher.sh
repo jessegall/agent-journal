@@ -57,7 +57,7 @@ main() {
         }
         menu_release
     else
-        chosen=$(read_start_values "$origin" "$key" "$address" "$program") || exit $?
+        chosen=$(read_start_values "$origin" "$key" "$address" "$program" "$given_model" "$given_effort") || exit $?
     fi
     refuse_shared_connection
     offer_old_logins_removal
@@ -463,7 +463,7 @@ journal_answers() {
 # What the start screen would start with, for a start without a user at the terminal; a program the journal does not
 # offer starts nothing.
 read_start_values() {
-    local origin=$1 key=$2 address=$3 program=$4 file status=0 values
+    local origin=$1 key=$2 address=$3 program=$4 model=$5 effort=$6 file status=0 values
     require_safe_origin "$origin"
     file=$(mktemp) || return 1
     fetch_screen "$origin" "$key" "$address" "$file" 20 || status=$?
@@ -474,7 +474,9 @@ read_start_values() {
         printf 'journal: there is no program called %s. Run journal to choose one.\n' "$program" >&2
         return 2
     fi
-    printf '%s\n' "$values"
+    # Without a screen nothing else is chosen, so the model and effort given on the command line are used as they are.
+    printf '%s\n' "$values" | jq -c --arg model "$model" --arg effort "$effort" \
+        'if $model == "" then . else .model = $model end | if $effort == "" then . else .effort = $effort end'
 }
 
 # What the chat starts with as JSON: what was chosen, its name, and the options given on the command line, which win.

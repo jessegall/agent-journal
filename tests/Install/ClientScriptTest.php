@@ -51,6 +51,26 @@ final class ClientScriptTest extends TestCase
         $this->assertSame("{$docker->home}/.local/share/journal/bin/jq", trim($run->output));
     }
 
+    public function test_a_journal_named_with_server_starts_in_a_folder_linked_to_two(): void
+    {
+        $docker = $this->world();
+
+        $run = $this->step($docker, 'named');
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame('second', trim($run->output));
+    }
+
+    public function test_a_folder_linked_to_two_journals_starts_none_without_a_terminal_to_choose_on(): void
+    {
+        $docker = $this->world();
+
+        $run = $this->step($docker, 'unnamed');
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertSame('', trim($run->output));
+    }
+
     /**
      * Runs one client step in the world.
      */

@@ -1,6 +1,7 @@
 #!/bin/sh
 # Runs one step about the journal command's client named by STEP: keep keeps a jq the installer brought beside the
-# client, run starts the journal command of a linked project whose client prints where it finds jq.
+# client, run starts the journal command of a linked project whose client prints where it finds jq, named starts it with
+# --server in a project linked to two journals, and unnamed starts it there without a terminal.
 set -eu
 
 # shellcheck disable=SC1091
@@ -10,6 +11,8 @@ main() {
     case "$STEP" in
         keep) keep_brought_jq ;;
         run) run_journal_command ;;
+        named) start_linked_to_two --server second ;;
+        unnamed) start_linked_to_two ;;
     esac
 }
 
@@ -32,6 +35,21 @@ run_journal_command() {
     printf '#!/bin/sh\n' > "$clients/bin/jq"
     chmod 700 "$clients/bin/jq"
     sh "$HOME/project/.journal/journal"
+}
+
+# A project linked to two journals whose client prints which journal it was started for.
+start_linked_to_two() {
+    local clients=$HOME/.local/share/journal commit=0123456789abcdef0123456789abcdef01234567 server
+    for server in first second; do
+        mkdir -p "$HOME/project/.journal/$server"
+        printf 'http://localhost:1\n' > "$HOME/project/.journal/$server/origin"
+        printf '%064d\n' 0 > "$HOME/project/.journal/$server/key"
+    done
+    mkdir -p "$clients/$commit"
+    cp "$RELEASE/resources/host-scripts/journal-stub.sh" "$HOME/project/.journal/journal"
+    printf '%s\n' "$commit" > "$clients/current"
+    printf 'basename "$JOURNAL_SERVER_FOLDER"\n' > "$clients/$commit/launcher.sh"
+    sh "$HOME/project/.journal/journal" "$@" < /dev/null
 }
 
 main "$@"

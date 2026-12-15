@@ -275,7 +275,14 @@ inspect_machine() {
     write_findings "$results" '{}'
     inspect_requirements "$results" "$port" &
     inspector=$!
-    screen_run "$release/installer/menus/install-requirements.json" "$results" < /dev/tty > /dev/null 2> /dev/tty || status=$?
+    # The screen stays until Enter once every check is done; Enter before that shows it again.
+    while :; do
+        screen_run "$release/installer/menus/install-requirements.json" "$results" < /dev/tty > /dev/null 2> /dev/tty || {
+            status=$?
+            break
+        }
+        [ "$(jq -r '.checked // ""' "$results")" = yes ] && break
+    done
     kill "$inspector" 2> /dev/null
     rm -f -- "$results"
     return "$status"
@@ -303,9 +310,7 @@ inspect_requirements() {
     found=$(with_finding "$found" compose "$(docker compose version --short 2> /dev/null || printf 'Not installed')")
     found=$(with_finding "$found" address "$(address_state "$port")")
     found=$(with_finding "$found" space "$(free_space)")
-    write_findings "$results" "$found"
-    sleep 1
-    write_findings "$results" "$(printf '%s\n' "$found" | jq -c '. + {finished: "yes"}')"
+    write_findings "$results" "$(printf '%s\n' "$found" | jq -c '. + {checked: "yes"}')"
 }
 
 # The operating system and processor, and whether Linux runs inside Windows.

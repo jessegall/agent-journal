@@ -32,6 +32,7 @@ lib/terminal-tmux.sh	resources/terminal/lib/terminal-tmux.sh
 lib/transfer-files.sh	resources/terminal/lib/transfer-files.sh
 lib/unsent-text.awk	resources/terminal/lib/unsent-text.awk
 menu-state.jq	resources/terminal/menu-state.jq
+offline/choose-server.json	resources/terminal/offline/choose-server.json
 offline/folder-not-connected.json	resources/terminal/offline/folder-not-connected.json
 offline/journal-offline.json	resources/terminal/offline/journal-offline.json
 project-tools.sh	resources/terminal/project-tools.sh

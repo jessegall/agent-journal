@@ -1,0 +1,37 @@
+{
+    "key": "choose-server",
+    "title": "Which journal?",
+    "sections": [
+        {
+            "type": "header",
+            "title": "Which journal?",
+            "line": "{state.project}"
+        },
+        {
+            "type": "list",
+            "key": "servers",
+            "items": [],
+            "pageSize": 0,
+            "isChoosable": true
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "↑ ↓",
+                    "label": "move"
+                },
+                {
+                    "key": "Enter",
+                    "label": "choose"
+                },
+                {
+                    "key": "Esc",
+                    "label": "quit"
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null,
+    "values": []
+}

@@ -13,14 +13,16 @@ main() {
         requested=$2
         shift 2
     fi
-    server=$(choose_server "$folder" "$requested") || exit 1
+    client=$(installed_client) || stop_uninstalled
+    PATH="${client%/*}/bin:$PATH"
+    export PATH
+    server=$(choose_server "$folder" "$requested" "$client") || exit 1
     origin=$(cat "$server/origin") || exit 1
     key=$(cat "$server/key") || exit 1
     case "$origin" in http://*|https://*) ;; *) exit 1 ;; esac
     case "$key" in *[!0-9a-f]*) exit 1 ;; esac
     [ "${#key}" -eq 64 ] || exit 1
-    client=$(installed_client) || stop_uninstalled
-    PATH="${client%/*}/bin:$PATH" JOURNAL_PROJECT_ROOT=$project JOURNAL_SERVER_FOLDER=$server JOURNAL_BUNDLE=$client \
+    JOURNAL_PROJECT_ROOT=$project JOURNAL_SERVER_FOLDER=$server JOURNAL_BUNDLE=$client \
         exec sh "$client/launcher.sh" "$@"
 }
 
@@ -44,8 +46,9 @@ is_linked_server() {
         [ -f "$1/key" ] && [ ! -L "$1/key" ]
 }
 
+# The linked journal to start: the one named with --server, the only one, or the one chosen on the client's screen.
 choose_server() {
-    local folder=$1 requested=$2 candidate answer count=0 chosen=
+    local folder=$1 requested=$2 client=$3 candidate count=0 chosen=
     if [ -n "$requested" ]; then
         case "$requested" in
             .*|*/*) ;;
@@ -68,30 +71,46 @@ choose_server() {
         1) printf '%s\n' "$chosen"; return ;;
     esac
 
-    printf '%s\n' 'Choose a journal server:' >&2
-    count=0
-    for candidate in "$folder"/*; do
-        is_linked_server "$candidate" || continue
-        count=$((count + 1))
-        printf '  %s. %s\n' "$count" "${candidate##*/}" >&2
-    done
     if ! ( : </dev/tty ) 2>/dev/null; then
-        printf '%s\n' 'journal: pass --server followed by a server name.' >&2
+        printf '%s\n' 'journal: this folder is linked to more than one journal; pass --server followed by its name.' >&2
         return 1
     fi
-    printf '%s' 'Server number: ' >&2
-    IFS= read -r answer </dev/tty || return 1
-    count=0
-    for candidate in "$folder"/*; do
-        is_linked_server "$candidate" || continue
-        count=$((count + 1))
-        if [ "$count" = "$answer" ]; then
-            printf '%s\n' "$candidate"
-            return
-        fi
+    chosen=$(show_servers "$folder" "$client") || return 1
+    is_linked_server "$folder/$chosen" || return 1
+    printf '%s\n' "$folder/$chosen"
+}
+
+# The client's screen of the linked journals, one row each; prints the name chosen, and nothing on Esc.
+show_servers() {
+    local folder=$1 client=$2 work names answer status=0
+    work=$(mktemp -d) || return 1
+    names=$(linked_names "$folder")
+    printf '%s\n' "$names" | jq -R -s '[split("\n")[] | select(. != "") | {key: ., label: ., line: null}]' > "$work/items.json" &&
+        jq --slurpfile items "$work/items.json" '(.sections[] | select(.key == "servers") | .items) = $items[0]' \
+            "$client/offline/choose-server.json" > "$work/screen.json" &&
+        jq -n --arg project "$(basename "${folder%/.journal}")" '{project: $project}' > "$work/values.json" || status=1
+    if [ "$status" -eq 0 ]; then
+        answer=$(show_screen "$client" "$work") || status=1
+    fi
+    rm -rf -- "$work"
+    [ "$status" -eq 0 ] || return 1
+    printf '%s\n' "$answer" | jq -r '.key // empty'
+}
+
+# The screen in the folder, drawn by the client's menu library.
+show_screen() {
+    local JOURNAL_BUNDLE=$1
+    # shellcheck disable=SC1091
+    . "$JOURNAL_BUNDLE/lib/menu.sh"
+    screen_run "$2/screen.json" "$2/values.json" < /dev/tty 2> /dev/tty
+}
+
+linked_names() {
+    local candidate
+    for candidate in "$1"/*; do
+        is_linked_server "$candidate" && printf '%s\n' "${candidate##*/}"
     done
-    printf '%s\n' 'journal: choose a server number from the list.' >&2
-    return 1
+    return 0
 }
 
 main "$@"

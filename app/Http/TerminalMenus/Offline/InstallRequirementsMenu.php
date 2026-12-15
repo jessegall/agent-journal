@@ -56,6 +56,10 @@ final class InstallRequirementsMenu extends TerminalMenu
             Menu::report('requirements', $requirements),
             Menu::keys([
                 MenuKeyData::from([
+                    'key' => __('core.terminal_menus.offline.install_requirements_menu.enter'),
+                    'label' => __('core.terminal_menus.offline.install_requirements_menu.continue'),
+                ]),
+                MenuKeyData::from([
                     'key' => __('core.terminal_menus.offline.install_requirements_menu.escape'),
                     'label' => __('core.terminal_menus.offline.install_requirements_menu.quit'),
                 ]),

@@ -9,6 +9,7 @@ use App\Engine\Reflection\Reflector;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Contracts\PregeneratedFileProvider;
 use App\Http\TerminalMenus\Exceptions\MenuNotPregenerated;
+use App\Http\TerminalMenus\Offline\ChooseServerMenu;
 use App\Http\TerminalMenus\Offline\ExistingInstallMenu;
 use App\Http\TerminalMenus\Offline\FolderInUseMenu;
 use App\Http\TerminalMenus\Offline\FolderNotConnectedMenu;
@@ -63,6 +64,7 @@ final class TerminalFileWriter extends Command
         InstallDetailsMenu::class,
         InstallReadyMenu::class,
         JournalOfflineMenu::class,
+        ChooseServerMenu::class,
         FolderNotConnectedMenu::class,
     ];
 
