@@ -6,6 +6,7 @@ namespace App\Engine\Shell\Segments;
 
 use App\Engine\Shell\Segments\Dtos\ShellSegmentTime;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Cache\Repository;
 use PhpOption\None;
@@ -59,15 +60,19 @@ final readonly class ShellSegmentCache
     }
 
     /**
-     * Keeps a background process as the one segment of a call of its own, with the hash of the token it reports with.
+     * Keeps a background process the journal launches as the one segment of a call of its own, started now, with the hash
+     * of the token it reports with.
      */
     public function registerProcess(string $actorId, string $processId, string $command, string $token): void
     {
         $segment = WrappedSegmentData::from(['id' => $processId, 'text' => $command]);
 
+        $startedAt = CarbonImmutable::now()->getTimestampMs() / 1000;
+
         $this->register($actorId, $processId, [$segment]);
 
         $this->change($processId, ['tokenHash' => self::hashOf($token)]);
+        $this->start($processId, $startedAt);
     }
 
     /**
