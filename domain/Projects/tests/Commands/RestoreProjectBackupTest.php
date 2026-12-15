@@ -19,6 +19,7 @@ use Domain\Projects\Jobs\RestoreBackupIntoVolume;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Resources\StorageOperationResource;
 use Domain\Projects\Tests\Support\SeedsStorage;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Bus;
 
 #[Tests(RestoreProjectBackupCommand::class)]
@@ -43,6 +44,24 @@ final class RestoreProjectBackupTest extends EngineTestCase
         $this->assertNotSame($folder->id, $restored->id);
         $this->assertSame(ProjectStorageStatus::Ready, $folder->fresh()->status);
         Bus::assertDispatched(RestoreBackupIntoVolume::class, static fn (RestoreBackupIntoVolume $job): bool => $job->operationId === $operation->id);
+    }
+
+    public function test_a_backup_of_another_project_is_refused_and_reserves_nothing(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $other = $this->readyProject('/projects/other');
+        $backup = $this->writtenBackup($other, $this->fakeSecrets());
+
+        try {
+            $this->dispatch(new RestoreProjectBackupCommand($project->id, $backup->id));
+
+            $this->fail('A backup of another project was restored.');
+        } catch (ModelNotFoundException) {
+            $this->assertCount(1, Project::query()->findOrFail($project->id)->allStorages());
+            $this->assertSame(0, Project::query()->findOrFail($project->id)->countRunningOperations());
+        }
     }
 
     public function test_the_same_request_twice_gives_the_restore_that_goes_on(): void

@@ -10,7 +10,6 @@ use App\Engine\Docker\VolumeDiskReader;
 use App\Engine\Settings\InstallationId;
 use Domain\Projects\Jobs\RestoreBackupIntoVolume;
 use Domain\Projects\Models\Project;
-use Domain\Projects\Models\ProjectBackup;
 use Generator;
 use Illuminate\Container\Attributes\Config;
 
@@ -25,10 +24,11 @@ final readonly class RestoreProjectBackupHandler extends CommandHandler
     ) {}
 
     /**
-     * The work that restores the backup, done by its job after the commit.
+     * The work that restores one of the project's own backups, done by its job after the commit.
      */
-    public function handle(RestoreProjectBackupCommand $command, Project $project, ProjectBackup $backup): Generator
+    public function handle(RestoreProjectBackupCommand $command, Project $project): Generator
     {
+        $backup = $project->getBackup($command->backupId);
         $installationId = $this->installation->value();
         $space = $this->disk->space();
 
