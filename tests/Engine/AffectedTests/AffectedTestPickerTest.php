@@ -120,6 +120,14 @@ final class AffectedTestPickerTest extends TestCase
                     'tests/Unit/LedgerLineTest.php',
                 ],
             ],
+            'a moved class reaches the tests that still name it by its old path' => [
+                [
+                    'app/Services/Pricing/LegacyRate.php',
+                ],
+                [
+                    'tests/Unit/LegacyRateTest.php',
+                ],
+            ],
             'a changed test picks itself' => [
                 [
                     'tests/Unit/MailerTest.php',

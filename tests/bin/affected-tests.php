@@ -78,17 +78,18 @@ if ($files === []) {
         return $lines;
     };
 
-    // A worker's worktree judges everything it changed against its base branch, the branch the main checkout holds.
+    // A worker's worktree judges everything it changed against its base branch, the branch the main checkout holds. A
+    // moved file is named by its old path too, so the tests still naming the old class are found.
     $isWorktree = $git('rev-parse --git-dir') !== $git('rev-parse --git-common-dir');
     $base = $since ?? ($isWorktree ? ($git('merge-base HEAD '.escapeshellarg(baseBranchOf($git)))[0] ?? null) : null);
 
     $files = $base === null
         ? [
-            ...$git('diff --name-only HEAD'),
+            ...$git('diff --name-only --no-renames HEAD'),
             ...$git('ls-files --others --exclude-standard'),
         ]
         : [
-            ...$git('diff --name-only '.escapeshellarg($base)),
+            ...$git('diff --name-only --no-renames '.escapeshellarg($base)),
             ...$git('ls-files --others --exclude-standard'),
         ];
 }

@@ -126,16 +126,17 @@ final class ParsedTreeCache
             throw ParsedTwice::for($path);
         }
 
-        self::$parsed[$digest] = true;
-
-        FactCache::repository()->put($parsedMark, $digest, self::TREE_SECONDS);
-
         self::$parseCount++;
 
         $parsed = microtime(true);
         $statements = self::parse($path, $code);
 
         WalkTimer::add('tree parses', $parsed);
+
+        // A file counts as read only once it parsed: one that failed may be read again after it is fixed.
+        self::$parsed[$digest] = true;
+
+        FactCache::repository()->put($parsedMark, $digest, self::TREE_SECONDS);
 
         $treeWrite = microtime(true);
 
