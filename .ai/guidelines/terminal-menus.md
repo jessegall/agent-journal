@@ -11,7 +11,19 @@ made by the backend. The shell only draws it.
 - Every text a person reads, in a screen or in a line a script prints, stands in a language file, the step names, the
   reasons a step failed and the last lines included. A script looks a text up by its key, never writes one.
 - What a choice does is named by the backend on the row, button or key; the scripts run it through one dispatcher and
-  never branch on a screen's answer or pick the next screen themselves.
+  never branch on a screen's answer or pick the next screen themselves (`ScriptChoiceValidator`).
+- A screen is written with the builder: it names its text prefix once (`textPrefix()`), takes `header()`, `text()` and
+  `item()` from it, and gives each item what choosing it does: `$this->item('install')->onSelect(new InstallDocker())`.
+  A button takes `->onSelect()` too, and a key hint is an action already. `MenuItemData::choosing()` makes an item with
+  its line and its action.
+- An action is a class with a name and its values, sent as plain JSON (`{"type": "run_step", "values": {...}}`): going
+  on, back or quitting; `RunStep` for a step of the release, such as `InstallDocker`; `ShowMenu` for a screen written
+  ahead of time; `FetchMenu` and `PostChoice` for a screen the journal answers with, shown where its `MenuTarget` says
+  (above the open screen, in its place, or in place of the first); `OpenPage` and `OpenInBrowser` for a page. An action
+  only one script can carry out, such as showing its log, is a class of its own that the script answers with a shell
+  function `action_<name>`.
+- `php artisan terminal:files` refuses a screen that names a step or screen the release does not hold where the screen
+  runs; a step of a screen the client installs lies in `resources/terminal`.
 - A key hint is an action on a key, never two texts: the action is an object that knows what it does and holds its
   verb, such as `new GoBack()`, `new Quit()`, `new Choose()`, `new Continue()` or `new ShowDetails()`, reused on every
   screen (`Menu::keys([new Choose(), new GoBack()])`); the key is a small class, such as `EscapeKey`, `EnterKey` or
@@ -22,6 +34,8 @@ made by the backend. The shell only draws it.
 
 - `resources/terminal/lib/menu.sh` is the one way to draw: it shows a screen's JSON with its values filled in. A script
   outside that folder never draws on the terminal itself (`TerminalMenuComponentValidator`).
+- `screen_act` shows a screen and does what the chosen item, button or key names, by the action's type: 0 goes on, 1
+  goes back, 3 keeps the screen. A script calls it and reads only that status.
 - A script holds only the small host steps a screen names, such as installing Docker or starting Compose, which must run
   on the machine itself.
 
