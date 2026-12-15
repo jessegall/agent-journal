@@ -231,6 +231,7 @@ final class InstallScriptTest extends TestCase
         $this->assertStringContainsString('APP_BIND=0.0.0.0', $settings);
         $this->assertStringContainsString('JOURNAL_ON_SERVER=yes', $settings);
         $this->assertStringContainsString('JOURNAL_SYSTEM_BRIDGE=off', $settings);
+        $this->assertStringContainsString("REVERB_ALLOWED_ORIGINS=localhost,127.0.0.1,{$host}", $settings);
         $this->assertStringContainsString("http://{$host}:{$port}/setup", $run->output);
     }
 

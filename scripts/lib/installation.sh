@@ -13,7 +13,7 @@ write_environment() {
     set_setting APP_DEBUG false
     set_setting APP_PORT "$port"
     set_setting APP_URL "http://$host:$port"
-    write_where_it_runs "$place"
+    write_where_it_runs "$place" "$host"
     set_setting DB_PASSWORD "$(random_hex 16)"
     set_setting REVERB_APP_ID "$(random_hex 4)"
     key=$(random_hex 16)
@@ -44,12 +44,13 @@ write_agents_network() {
 }
 
 # The system bridge shares the home folder with the journal, read only, only when the installer is told on.
-# A journal on a server answers on the server's own addresses and says so in its settings; one on this machine answers
-# on localhost alone.
+# A journal on a server answers on the server's own addresses, takes the browser's live updates from its address, and
+# says so in its settings; one on this machine answers on localhost alone.
 write_where_it_runs() {
     if [ "$1" = server ]; then
         set_setting JOURNAL_ON_SERVER yes
         set_setting APP_BIND 0.0.0.0
+        set_setting REVERB_ALLOWED_ORIGINS "localhost,127.0.0.1,$2"
         return
     fi
     set_setting JOURNAL_ON_SERVER no
