@@ -180,6 +180,20 @@ final class UpdateScriptTest extends TestCase
         $this->assertSame("kept\n", file_get_contents($this->folder().'/projects/atlas/notes.txt'));
     }
 
+    public function test_an_update_makes_the_backups_folder_the_rootless_agent_daemon_writes_in(): void
+    {
+        $this->installation();
+        $this->publishWebChange();
+
+        $run = $this->update();
+
+        $backups = $this->folder().'/backups/projects';
+        $isTheDaemons = fileowner($backups) === 1000 || (fileperms($backups) & 0777) === 0777;
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertTrue($isTheDaemons);
+    }
+
     public function test_the_projects_folder_and_the_backups_stay_when_a_failed_update_restores_the_old_release(): void
     {
         $this->installation('build-failed');

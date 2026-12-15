@@ -17,13 +17,11 @@ use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
-use Spatie\LaravelData\Lazy;
-use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The project setup's second stage: the command to run in the project's folder, which links it, after which the step
- * moves on by itself.
+ * The project setup's second stage: the command to run in the project's folder, then the folder it reported to confirm,
+ * after which the step moves on by itself.
  */
 #[TypeScript]
 #[Route('/setup/local', 'setup.connect.local', [RecordSetupStep::class])]
@@ -33,11 +31,12 @@ final class LocalProjectSetupPage extends SetupStepPageLayout
     public SetupProjectResolver $setupProject;
 
     /**
-     * The command that links the folder it runs in, when it stops working, and the step's texts.
+     * The command that links the folder it runs in and when it stops working, or the folder that waits for confirmation
+     * once the command ran, and the step's texts, reloaded when a project changes.
      */
     #[Computed]
-    public ClosureLazy|LinkCommandData $linkCommand {
-        get => Lazy::closure(fn (): LinkCommandData => LinkCommandData::from($this->setupProject->project()));
+    public LiveProp|LinkCommandData $linkCommand {
+        get => DataResolver::liveReadOf($this->setupProject->linkCommand(...), [ProjectEvent::class]);
     }
 
     /**

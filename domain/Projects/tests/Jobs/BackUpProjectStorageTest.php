@@ -240,6 +240,32 @@ final class BackUpProjectStorageTest extends EngineTestCase
         $this->assertTrue(ProjectBackup::query()->findOrFail($backup->id)->location->isEmpty());
     }
 
+    public function test_a_backups_folder_the_journal_cannot_write_says_so(): void
+    {
+        $this->actor();
+
+        [$project, $backup] = $this->startedBackup();
+        $docker = $this->agentsDocker();
+
+        $docker->output = 'refused unwritable';
+
+        $this->runJob($project, $backup);
+
+        $operation = Project::query()->findOrFail($project->id)->getOperation($backup->operation_id);
+
+        $this->assertSame(StorageOperationStatus::Failed, $operation->status);
+        $this->assertSame(ProjectRefused::backupFolderUnwritable()->getMessage(), $operation->outcome);
+    }
+
+    public function test_the_script_names_a_backups_folder_it_cannot_write(): void
+    {
+        $folder = sys_get_temp_dir().'/backup-'.Str::random(8);
+
+        File::ensureDirectoryExists($folder);
+
+        $this->assertSame(['refused', 'unwritable'], $this->scriptPrints($folder, "{$folder}/no-backups-here"));
+    }
+
     public function test_the_script_names_an_lfs_pointer_and_a_submodule_kept_elsewhere(): void
     {
         $folder = sys_get_temp_dir().'/backup-'.Str::random(8);
@@ -262,15 +288,16 @@ final class BackUpProjectStorageTest extends EngineTestCase
      * The words the backup script printed for the folder.
      *
      * @param  string  $folder
+     * @param  string  $backups
      * @return list<string>
      */
-    private function scriptPrints(string $folder): array
+    private function scriptPrints(string $folder, string $backups = ''): array
     {
         $script = base_path('domain/Projects/resources/backup/backup.sh');
 
         $environment = [
             'SOURCE' => $folder,
-            'BACKUPS' => sys_get_temp_dir(),
+            'BACKUPS' => $backups === '' ? sys_get_temp_dir() : $backups,
             'NAME' => 'test',
         ];
 

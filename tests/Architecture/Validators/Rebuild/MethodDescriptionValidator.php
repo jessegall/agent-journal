@@ -167,6 +167,7 @@ final readonly class MethodDescriptionValidator extends CodeValidator
     /**
      * The classes and interfaces the class extends or implements, by their full names.
      *
+     * @param  ClassLike  $type
      * @return list<string>
      */
     private static function parentsOf(ClassLike $type): array
@@ -187,6 +188,7 @@ final readonly class MethodDescriptionValidator extends CodeValidator
     /**
      * The names of the class's methods that carry a description.
      *
+     * @param  ClassLike  $type
      * @return list<string>
      */
     private static function describedMethodsOf(ClassLike $type): array

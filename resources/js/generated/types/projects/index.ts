@@ -150,6 +150,7 @@ readonly identity: string,
 readonly faults: string[],
 readonly isFinished: boolean,
 };
+export type FolderLinkWay = 'picker' | 'command';
 export type FolderPickerData = {
 bridgeNote: string,
 pickerTitle: string,
@@ -196,8 +197,14 @@ copiedLabel: string,
 waitingLabel: string,
 bridgeNote: string,
 expiresLabel: string,
-readonly command: string,
-readonly expiresAt: string,
+readonly command?: string,
+readonly expiresAt?: string,
+readonly notice?: LinkNoticeData,
+};
+export type LinkNoticeData = {
+readonly title: string,
+readonly text: string,
+readonly actions: PageActionData[],
 };
 export type LinkProjectFolderData = {
 readonly code: string,

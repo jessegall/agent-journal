@@ -28,6 +28,7 @@ final readonly class SwitchProjectStorageHandler extends CommandHandler
     /**
      * The locks held near the folder agents work in now.
      *
+     * @param  ProjectStorage  $current
      * @return array<int, StorageLock>
      */
     private static function locksNear(ProjectStorage $current): array

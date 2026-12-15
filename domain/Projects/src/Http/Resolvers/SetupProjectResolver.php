@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Resolvers;
 
+use Domain\Projects\Data\LinkCommandData;
 use Domain\Projects\Data\SetupProjectData;
 use Domain\Projects\Models\Project;
 use Illuminate\Http\Request;
@@ -24,6 +25,15 @@ final readonly class SetupProjectResolver
         $projectId = $setupProject->map(static fn (SetupProjectData $kept): string => $kept->projectId)->getOrElse('');
 
         return Project::query()->findOrFail($projectId);
+    }
+
+    /**
+     * The command that links the folder of the project being connected, or what stands in its place once its code is
+     * used or gone.
+     */
+    public function linkCommand(): LinkCommandData
+    {
+        return LinkCommandData::from($this->project());
     }
 
     /**

@@ -56,6 +56,7 @@ final class ProjectBackupReport extends JournalDto
             'lfs' => ProjectRefused::backupLfs($detail),
             'submodule' => ProjectRefused::backupSubmodule($detail),
             'no_capacity' => ProjectRefused::backupNoCapacity((int) $detail),
+            'unwritable' => ProjectRefused::backupFolderUnwritable(),
             default => ProjectRefused::backupUnsaved(),
         };
     }

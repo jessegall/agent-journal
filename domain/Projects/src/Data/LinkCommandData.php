@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
+use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Models\Project;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The step that links a project's folder by a command run in it, in the setup and in the add project dialog: the
- * command, when it stops working, and the step's texts.
+ * command and when it stops working, or the folder that waits for confirmation or the end of the link, and the step's
+ * texts.
  */
 #[TypeScript]
 final class LinkCommandData extends JournalData
@@ -66,23 +69,26 @@ final class LinkCommandData extends JournalData
     }
 
     /**
-     * @param  string  $command  the command that links the folder it runs in; empty once no code waits
-     * @param  string  $expiresAt  when the command stops working, as an ISO 8601 time; empty once no code waits
+     * @param  string|Optional  $command  the command that links the folder it runs in, while its code waits
+     * @param  string|Optional  $expiresAt  when the command stops working, as an ISO 8601 time, while its code waits
+     * @param  LinkNoticeData|Optional  $notice  what shows in the command's place once its code is used or gone
      */
     public function __construct(
-        public readonly string $command,
-        public readonly string $expiresAt,
+        public readonly string|Optional $command,
+        public readonly string|Optional $expiresAt,
+        public readonly LinkNoticeData|Optional $notice,
     ) {}
 
     /**
-     * The command that links the project's folder.
+     * The command that links the project's folder, or what stands in its place once its code is used or gone.
      */
     public static function fromProject(Project $project): self
     {
-        $command = $project->linkCommandLine()->getOrElse('');
-        $expiresAt = $project->linkCodeExpiry()->getOrElse('');
+        $command = $project->linkCommandLine()->getOrElse(Optional::create());
+        $expiresAt = $project->linkCodeExpiry()->getOrElse(Optional::create());
+        $notice = self::noticeOf($project);
 
-        return new self($command, $expiresAt);
+        return new self($command, $expiresAt, $notice);
     }
 
     /**
@@ -99,5 +105,26 @@ final class LinkCommandData extends JournalData
     public static function line(): string
     {
         return __('projects.pages.setups.local.line');
+    }
+
+    /**
+     * The folder that waits for the owner's confirmation, or the end of the link once its command no longer works; none
+     * while the command waits or the folder is linked.
+     */
+    private static function noticeOf(Project $project): LinkNoticeData|Optional
+    {
+        $isReported = $project->linkStatus()->filter(ProjectLinkStatus::Reported->is(...))->isDefined();
+
+        if ($isReported) {
+            return LinkNoticeData::reported($project);
+        }
+
+        $isEnded = $project->linkCommandLine()->isEmpty() && ! $project->isLinked();
+
+        if ($isEnded) {
+            return LinkNoticeData::ended($project);
+        }
+
+        return Optional::create();
     }
 }

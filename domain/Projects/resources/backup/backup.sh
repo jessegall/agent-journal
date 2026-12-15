@@ -5,6 +5,7 @@ set -eu
 
 main() {
     local key recipient location
+    refuse_unwritable_backups "$BACKUPS" || return 0
     refuse_unsaved_files "$SOURCE" || return 0
     refuse_without_capacity "$SOURCE" "$BACKUPS" || return 0
     key=$(make_key)
@@ -18,6 +19,11 @@ main() {
 }
 
 # A Git LFS pointer, or a submodule whose Git folder lies outside the folder, cannot be saved whole: name the first.
+# The backups folder must take the archive, as the user the container runs as.
+refuse_unwritable_backups() {
+    [ -w "$1" ] || { echo "refused unwritable"; return 1; }
+}
+
 refuse_unsaved_files() {
     local found
     found=$(grep -rlI --exclude-dir=.git '^version https://git-lfs.github.com/spec/v1' "$1" 2>/dev/null | head -n 1 || true)

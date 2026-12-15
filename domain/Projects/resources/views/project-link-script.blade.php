@@ -123,7 +123,7 @@ install_client_from_release() (
     command -v tar > /dev/null 2>&1 || fail "tar is missing"
     private=$(mktemp -d)
     trap 'rm -rf -- "$private"' EXIT
-    printf 'Installing the journal command on this computer.\n'
+    printf 'Installing the journal command on this machine.\n'
     curl -fsSL "$REPOSITORY/archive/refs/heads/$BRANCH.tar.gz" -o "$private/release.tar.gz" ||
         fail "the journal's release could not be downloaded: check your internet connection and run the line again"
     mkdir "$private/release"

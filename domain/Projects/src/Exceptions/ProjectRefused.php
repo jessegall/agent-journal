@@ -136,6 +136,14 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
+     * The refusal of a backup the journal cannot write in its backups folder.
+     */
+    public static function backupFolderUnwritable(): self
+    {
+        return new self('project.backup_folder_unwritable', __('projects.refused.backup_folder_unwritable'));
+    }
+
+    /**
      * The refusal of a backup a file of which could not be saved.
      */
     public static function backupUnsaved(): self
@@ -253,6 +261,15 @@ final class ProjectRefused extends DomainRefusal
     public static function folderConnected(): self
     {
         return new self('project.folder_connected', __('projects.refused.folder_connected'));
+    }
+
+    /**
+     * The refusal to connect the folder the project is linked to on the user's machine, which agents reach only from
+     * there.
+     */
+    public static function folderLinked(): self
+    {
+        return new self('project.folder_linked', __('projects.refused.folder_linked'));
     }
 
     /**

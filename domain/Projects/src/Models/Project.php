@@ -947,10 +947,18 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Refuses a folder the project has already.
+     * Refuses a folder the project has already, saying so apart for the folder it is linked to on the user's machine.
      */
     private function assertFolderNotConnected(string $folder): void
     {
+        $isLinkedFolder = $this->linkedFolder()
+            ->filter(static fn (string $linked): bool => $linked === $folder)
+            ->isDefined();
+
+        if ($isLinkedFolder) {
+            throw ProjectRefused::folderLinked();
+        }
+
         if ($this->hasFoldersAt($folder)) {
             throw ProjectRefused::folderConnected();
         }

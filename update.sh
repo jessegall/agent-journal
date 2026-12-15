@@ -268,6 +268,7 @@ start_services() {
     local port seconds=${JOURNAL_UPDATE_WAIT:-600}
     port=$(read_setting APP_PORT)
     echo "Restarting the services"
+    prepare_backups_folder || abort_update "$1" "The backups folder could not be made." restart
     docker compose up -d || abort_update "$1" "The services did not start." restart
     release_new_work
     wait_for_up "http://127.0.0.1:${port:-54700}" "$seconds" ||

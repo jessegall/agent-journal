@@ -139,3 +139,13 @@ write_installed_commit() {
     printf '%s\n' "$1" > .installed-commit.new
     mv -f .installed-commit.new .installed-commit
 }
+
+# The agent daemon runs rootless as uid 1000 and writes the backups as that uid; a folder Docker makes is root's.
+prepare_backups_folder() {
+    local folder
+    folder=$(read_setting JOURNAL_BACKUPS_FOLDER)
+    folder=${folder:-./backups/projects}
+    mkdir -p "$folder" || return 1
+    [ "$(uname -s)" = Darwin ] && return 0
+    chown 1000:1000 "$folder" 2> /dev/null || chmod 0777 "$folder"
+}

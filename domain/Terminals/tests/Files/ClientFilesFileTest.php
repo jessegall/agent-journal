@@ -420,6 +420,7 @@ final class ClientFilesFileTest extends EngineTestCase
     /**
      * One message the channel wrote, as an array.
      *
+     * @param  string  $message
      * @return array<string, mixed>
      */
     private static function decoded(string $message): array

@@ -8,9 +8,12 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
 use Domain\Projects\Data\RequestFolderAccessData;
+use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\InspectFolder;
+use Domain\Projects\Tests\Support\ChoosesLinkActions;
+use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 
@@ -19,6 +22,8 @@ final class RequestFolderAccessTest extends EngineTestCase
 {
     private const string FOLDER = '/srv/work/atlas';
 
+    use ChoosesLinkActions;
+    use SeedsLinks;
     use SeedsStorage;
 
     public function test_the_folder_waits_for_access_and_the_server_gets_one_request(): void
@@ -54,6 +59,21 @@ final class RequestFolderAccessTest extends EngineTestCase
         $this->dispatch(new RequestFolderAccessCommand($project->id, $data));
 
         $this->expectExceptionObject(ProjectRefused::folderConnected());
+
+        $this->dispatch(new RequestFolderAccessCommand($project->id, $data));
+    }
+
+    public function test_the_folder_linked_on_the_users_machine_is_refused_as_linked(): void
+    {
+        [$project, $code] = $this->waitingProject($this->actor(), '');
+
+        $this->sendReport($project, $code, self::FOLDER);
+
+        $this->dispatch($this->linkChoice($project->id, ProjectLinkChoice::Confirm));
+
+        $data = RequestFolderAccessData::from(['folder' => self::FOLDER]);
+
+        $this->expectExceptionObject(ProjectRefused::folderLinked());
 
         $this->dispatch(new RequestFolderAccessCommand($project->id, $data));
     }

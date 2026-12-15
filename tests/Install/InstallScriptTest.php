@@ -270,6 +270,21 @@ final class InstallScriptTest extends TestCase
         $this->assertSame('0600', $this->modeOf($this->folder($docker).'/.credentials.env'));
     }
 
+    public function test_the_backups_folder_is_made_for_the_rootless_agent_daemon_before_the_services_start(): void
+    {
+        $docker = $this->installedDocker();
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort()]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+
+        $backups = $this->folder($docker).'/backups/projects';
+        $isTheDaemons = fileowner($backups) === 1000 || (fileperms($backups) & 0777) === 0777;
+
+        $this->assertDirectoryExists($backups);
+        $this->assertTrue($isTheDaemons);
+    }
+
     public function test_the_system_bridge_stays_off_unless_it_is_turned_on(): void
     {
         $docker = $this->installedDocker();

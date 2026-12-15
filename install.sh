@@ -195,6 +195,7 @@ run_install_steps() {
 
 # The journal starts in steps: what it downloads and builds once, its database until it is healthy, then the rest.
 start_services() {
+    prepare_backups_folder || fail "The backups folder could not be made: check that you may write in this folder."
     docker compose pull --ignore-buildable || fail "The download did not finish: check your internet connection, then try again."
     docker compose build || fail "The journal could not be built: read why with docker compose build."
     report_step database "Setting up the database"
