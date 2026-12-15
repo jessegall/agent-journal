@@ -7,8 +7,8 @@ namespace Domain\Chat\Tests\Routes;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\OpenScriptChatController;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Chat\Tests\Support\SeedsScript;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Queue;
 

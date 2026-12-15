@@ -19,6 +19,8 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\DocumentsApi;
 use Domain\Documents\Http\DocumentFormFactory;
+use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\ProfilesApi;
 use PhpOption\Option;
 
 #[EngineTest(RecordMenu::class)]
@@ -61,6 +63,31 @@ final class RecordMenuTest extends EngineTestCase
         $this->assertTrue($this->open('no-reference', $member)->isEmpty());
         $this->assertTrue($this->open('planet:01jd8x0g9m3qz6v4k2t7r5w1ca', $member)->isEmpty());
         $this->assertTrue($this->open('inbox:01jd8x0g9m3qz6v4k2t7r5w1ca', $member)->isEmpty());
+    }
+
+    public function test_a_profile_the_journal_uses_itself_gives_no_menu(): void
+    {
+        $actor = $this->actor();
+
+        $profiles = $this->domain(ProfilesApi::class);
+        $hidden = $profiles->createHidden('editor', $this->profileData('Editor'));
+        $offered = $profiles->create($this->profileData('Worker'));
+
+        $this->assertTrue($this->open("profile:{$hidden->id}", $actor)->isEmpty());
+        $this->assertTrue($this->open("profile:{$offered->id}", $actor)->isDefined());
+    }
+
+    /**
+     * The values of a profile of the name.
+     */
+    private function profileData(string $name): CreateProfileData
+    {
+        return CreateProfileData::from([
+            'name' => $name,
+            'program' => 'claude',
+            'model' => 'sonnet',
+            'brief' => 'Edit the script.',
+        ]);
     }
 
     /**

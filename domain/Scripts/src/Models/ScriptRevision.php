@@ -10,7 +10,6 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\NumberAllocator;
 use Domain\Scripts\Data\CompiledScriptData;
-use Domain\Scripts\Events\ScriptCompiled;
 use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ScriptValidator;
 use Domain\Scripts\Resources\ScriptRevisionResource;
@@ -93,8 +92,6 @@ final class ScriptRevision extends ChildModel
             $this->compiled = new Some(CompiledScriptData::ofSource($this->source));
 
             $this->save();
-
-            $this->raise(new ScriptCompiled($this->script_id));
         }
     }
 

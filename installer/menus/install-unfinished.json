@@ -98,5 +98,29 @@
         }
     ],
     "refreshAddress": null,
-    "values": []
+    "values": [],
+    "editingKeys": [
+        {
+            "key": "Backspace",
+            "input": [
+                "backspace"
+            ],
+            "label": "delete",
+            "onSelect": {
+                "type": "delete_character",
+                "values": []
+            }
+        },
+        {
+            "key": "Ctrl+U",
+            "input": [
+                "ctrl+u"
+            ],
+            "label": "clear",
+            "onSelect": {
+                "type": "clear_field",
+                "values": []
+            }
+        }
+    ]
 }

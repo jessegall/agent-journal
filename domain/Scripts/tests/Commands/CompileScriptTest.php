@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Commands;
 
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Scripting\ScriptRegistry;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\Events\ScriptCompiled;
 use Domain\Scripts\Jobs\CompileScriptsAgain;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Runs\CompiledScriptCache;
@@ -18,6 +20,7 @@ use Illuminate\Contracts\Config\Repository;
 use Illuminate\Support\Facades\DB;
 use Override;
 use PhpOption\Some;
+use RuntimeException;
 use Tests\Engine\Fixtures\EchoKeyword;
 use Tests\Engine\Fixtures\EchoWordsDomain;
 
@@ -91,6 +94,43 @@ final class CompileScriptTest extends EngineTestCase
 
         $this->assertSame([], Script::query()->findOrFail($scriptId)->missing);
         $this->assertCount(1, $this->domain(CompiledScriptCache::class)->blocksOf(self::TRIGGER));
+    }
+
+    public function test_a_compile_raises_one_compiled_event(): void
+    {
+        $this->actor();
+
+        $scriptId = $this->createEchoScript();
+
+        $this->recordEvents();
+
+        $this->dispatch(new CompileScriptCommand($scriptId, new Some('User')));
+
+        $this->assertRaisedTimes(ScriptCompiled::class, 1);
+    }
+
+    public function test_the_job_compiles_again_after_a_run_that_failed(): void
+    {
+        $this->actor();
+
+        $scriptId = $this->createEchoScript();
+
+        $this->switchEchoWordsOff();
+
+        $bus = $this->domain(CommandBus::class);
+        $failingBus = $this->createStub(CommandBus::class);
+
+        $failingBus->method('dispatch')->willThrowException(new RuntimeException());
+
+        $this->app->instance(CommandBus::class, $failingBus);
+
+        $this->assertThrows(fn () => $this->app->call([new CompileScriptsAgain(), 'handle']), RuntimeException::class);
+
+        $this->app->instance(CommandBus::class, $bus);
+
+        $this->app->call([new CompileScriptsAgain(), 'handle']);
+
+        $this->assertSame([EchoKeyword::words()], Script::query()->findOrFail($scriptId)->missing);
     }
 
     /**

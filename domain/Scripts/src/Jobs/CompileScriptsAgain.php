@@ -50,13 +50,13 @@ final class CompileScriptsAgain implements ShouldQueue
             return;
         }
 
-        $cache->forever(self::DIGEST_KEY, $digest);
-
         foreach (self::changedScripts($vocabulary) as $script) {
             $command = self::commandFor($script, $registry, $actors);
 
             $current->actingAs($script->actor_id, static fn (): mixed => $commands->dispatch($command));
         }
+
+        $cache->forever(self::DIGEST_KEY, $digest);
     }
 
     /**

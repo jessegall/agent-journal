@@ -17,6 +17,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Menus\Contracts\RestrictedRecord;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
@@ -40,6 +41,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
@@ -88,7 +90,7 @@ use Spatie\LaravelData\DataCollection;
  * @mixin \Eloquent
  */
 #[Table('profiles')]
-final class Profile extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
+final class Profile extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord, RestrictedRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -217,9 +219,21 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Puts the agent on the profile.
+     * Puts the agent on the profile; refused for a profile the journal uses itself.
      */
     public function addAgent(Actor $agent): void
+    {
+        $this->assertAgentsCanJoin();
+
+        $this->createAgent($agent);
+
+        $this->raise(new ProfileAgentAdded($this->id, $this->number, $agent->getKey()));
+    }
+
+    /**
+     * Puts an agent of the part of the journal that brings this hidden profile on it.
+     */
+    public function addHiddenAgent(Actor $agent): void
     {
         $this->createAgent($agent);
 
@@ -290,6 +304,16 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses to put an agent on a profile the journal uses itself by hand, as only its part of the journal does.
+     */
+    private function assertAgentsCanJoin(): void
+    {
+        if ($this->key->isDefined()) {
+            throw ProfileRefused::addedToHidden();
+        }
+    }
+
+    /**
      * Refuses to take an agent off a profile the journal uses itself, as the agent works for that part of the journal.
      */
     private function assertAgentsCanLeave(): void
@@ -353,6 +377,18 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
         return [
             ProfileEvent::class,
         ];
+    }
+
+    /**
+     * The profiles a user can choose; nobody sees one the journal uses itself.
+     *
+     * @param  Actor  $actor
+     * @return Builder<covariant Model>
+     */
+    #[Override]
+    public static function visibleTo(Actor $actor): Builder
+    {
+        return self::query()->offered();
     }
 
     // ----------[ Scopes ]----------

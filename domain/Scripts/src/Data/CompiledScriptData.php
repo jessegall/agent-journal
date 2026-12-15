@@ -76,6 +76,14 @@ final class CompiledScriptData extends JournalData
     }
 
     /**
+     * Whether the script declares a shared store with a type, which another script could give another one.
+     */
+    public function declaresSharedStore(): bool
+    {
+        return $this->sharedStoreTypes() !== [];
+    }
+
+    /**
      * The shared stores this script and the other give another type, by the name they are kept as.
      *
      * @param  CompiledScriptData  $saved

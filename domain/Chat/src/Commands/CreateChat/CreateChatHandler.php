@@ -29,7 +29,8 @@ final readonly class CreateChatHandler extends CommandHandler
     ) {}
 
     /**
-     * Creates the chat's agent and its inbox in one transaction, and gives back the inbox.
+     * Creates the chat's agent and its inbox in one transaction, puts the agent on the chosen profile, and gives back the
+     * inbox.
      *
      * @param  CreateChatCommand  $command
      * @param  Account  $account
@@ -37,13 +38,12 @@ final readonly class CreateChatHandler extends CommandHandler
      */
     public function handle(CreateChatCommand $command, Account $account): Generator
     {
-        return yield from $this->startChat(
-            $account,
-            $command->accountId,
-            $command->data,
-            $command->projectId,
-            $command->profileId,
-            $command->subject,
-        );
+        $conversation = $this->startConversation($account, $command->accountId, $command->data);
+
+        foreach ($command->profileId as $profileId) {
+            $this->profiles->addAgent($profileId, $conversation->agentActorId);
+        }
+
+        return yield from $this->linkChat($conversation, $command->data, $command->projectId, $command->subject);
     }
 }

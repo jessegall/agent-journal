@@ -11,11 +11,15 @@ use App\Engine\Records\RecordReference;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Jobs\RaiseCompiledScriptsVersion;
 use Domain\Scripts\Models\Script;
+use Domain\Scripts\Support\ScriptAccessResolver;
 use Generator;
+use PhpOption\None;
 
 #[Handles(CreateScriptCommand::class)]
 final readonly class CreateScriptHandler extends CommandHandler
 {
+    public function __construct(private ScriptAccessResolver $access) {}
+
     /**
      * Creates the script, and has every process load the scripts again.
      *
@@ -26,9 +30,9 @@ final readonly class CreateScriptHandler extends CommandHandler
      */
     public function handle(CreateScriptCommand $command, Actor $actor, CreateScriptData $data): Generator
     {
-        $savedScripts = Script::query()->newestFirst()->get()->load('newestRevision')->values()->all();
         $binding = $command->binding->map(RecordReference::fromText(...));
-        $script = Script::create($actor, $binding, $savedScripts, $data);
+        $access = $this->access->accessOf($actor, $binding, None::create());
+        $script = Script::create($actor, $binding, $access, $data);
 
         yield new RaiseCompiledScriptsVersion();
 

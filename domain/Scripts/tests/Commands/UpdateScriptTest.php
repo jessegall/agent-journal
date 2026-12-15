@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Commands;
 
+use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
@@ -15,6 +18,7 @@ use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\ScriptsApi;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use PhpOption\None;
 use PhpOption\Some;
@@ -22,6 +26,8 @@ use PhpOption\Some;
 #[CommandTest(UpdateScriptCommand::class)]
 final class UpdateScriptTest extends EngineTestCase
 {
+    use SeedsProfiles;
+
     private const string SAMPLE_CAREFUL_REVIEW = 'Careful review';
 
     private const string BROKEN_SOURCE = "ON Nowhere\nEND\n";
@@ -132,12 +138,29 @@ final class UpdateScriptTest extends EngineTestCase
             'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
         ]);
 
-        $script = $this->dispatch(new CreateScriptCommand(new Some('profile:01ARZ3NDEKTSV4RRFFQ69G5FAV'), $dataData));
+        $binding = RecordReference::to(Profile::class, $this->profile()->id);
+        $script = $this->dispatch(new CreateScriptCommand(new Some($binding->toText()), $dataData));
 
         $this->actor();
 
         $changedData = UpdateScriptData::from(['name' => 'Taken']);
 
         $this->assertThrows(fn () => $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $changedData)), ScriptRefused::class);
+    }
+
+    public function test_a_rename_reads_no_competing_script(): void
+    {
+        $script = $this->script();
+        $data = UpdateScriptData::from(['name' => self::SAMPLE_CAREFUL_REVIEW]);
+
+        $this->recordEvents();
+
+        DB::enableQueryLog();
+
+        $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $data));
+
+        $revisionReads = array_filter(DB::getQueryLog(), static fn (array $query): bool => str_contains($query['query'], 'script_revisions'));
+
+        $this->assertSame([], array_values($revisionReads));
     }
 }

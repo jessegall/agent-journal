@@ -111,22 +111,21 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     // ----------[ Constructors ]----------
 
     /**
-     * Creates the script and its first revision, with the actor as its owner; refused when it gives a shared store
-     * another type than one of the saved scripts does.
+     * Creates the script and its first revision, with the actor as its owner; refused when the actor may not change a
+     * script of its record, or when it gives a shared store another type than one of the saved scripts does.
      *
      * @param  Actor  $actor
      * @param  Option<RecordReference>  $binding  the record the script belongs to; none for a script of everybody
-     * @param  list<self>  $savedScripts
+     * @param  ScriptAccess  $access
      * @param  CreateScriptData  $data
      * @return self
      */
-    public static function create(Actor $actor, Option $binding, array $savedScripts, CreateScriptData $data): self
+    public static function create(Actor $actor, Option $binding, ScriptAccess $access, CreateScriptData $data): self
     {
         $compiled = CompiledScriptData::ofSource($data->source);
-
-        self::assertSharedStoresMatch($compiled, $savedScripts, '');
-
         $script = new self();
+
+        $script->assertEditable($access);
 
         $script->fillFromData($data);
 
@@ -135,6 +134,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         $script->binding_id = $binding->map(static fn (RecordReference $record): string => $record->id)->getOrElse('');
 
         $script->save();
+        $script->assertSharedStoresMatch($compiled);
         $script->createRevision($actor, $compiled);
         $script->raise(new ScriptCreated($script->id));
 
@@ -159,13 +159,8 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     /**
      * Changes the script to the given values; a new source becomes its next revision and the text being edited.
      * Refused when the new source gives a shared store another type than one of the saved scripts does.
-     *
-     * @param  Actor  $actor
-     * @param  list<self>  $savedScripts
-     * @param  ScriptAccess  $access
-     * @param  UpdateScriptData  $data
      */
-    public function updateWith(Actor $actor, array $savedScripts, ScriptAccess $access, UpdateScriptData $data): void
+    public function updateWith(Actor $actor, ScriptAccess $access, UpdateScriptData $data): void
     {
         $this->assertEditable($access);
         $this->assertNotChangedSince($access);
@@ -179,7 +174,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         if ($isSourceChanged) {
             $compiled = CompiledScriptData::ofSource($this->source);
 
-            self::assertSharedStoresMatch($compiled, $savedScripts, $this->id);
+            $this->assertSharedStoresMatch($compiled);
 
             $this->createRevision($actor, $compiled);
         }
@@ -378,20 +373,18 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses a source that gives a shared store another type than one of the other saved scripts does.
-     *
-     * @param  CompiledScriptData  $compiled
-     * @param  list<self>  $savedScripts  with their newest revision loaded
-     * @param  string  $scriptId  the id of the script being saved, which is left out; empty for a new one
+     * Refuses a source that gives a shared store another type than one of the other saved scripts does; those are read
+     * only when the source declares a shared store.
      */
-    private static function assertSharedStoresMatch(
-        CompiledScriptData $compiled,
-        array $savedScripts,
-        string $scriptId,
-    ): void {
-        $restOfScripts = array_filter($savedScripts, static fn (self $saved): bool => $saved->id !== $scriptId);
+    private function assertSharedStoresMatch(CompiledScriptData $compiled): void
+    {
+        if (! $compiled->declaresSharedStore()) {
+            return;
+        }
 
-        foreach ($restOfScripts as $saved) {
+        $competingScripts = self::query()->whereKeyNot($this->id)->get()->load('newestRevision');
+
+        foreach ($competingScripts as $saved) {
             $newest = Option::fromValue($saved->newestRevision);
             $savedCompiled = $newest->flatMap(static fn (ScriptRevision $revision): Option => $revision->compiled);
             $clashes = $savedCompiled->map($compiled->sharedStoreClashesWith(...))->getOrElse([]);

@@ -6,6 +6,7 @@ namespace Domain\Profiles;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
+use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
@@ -104,7 +105,7 @@ final readonly class ProfilesApi implements DomainApi
     }
 
     /**
-     * Puts the agent on the profile, in place of the one it had.
+     * Puts the agent on the profile, in place of the one it had; refused for a hidden profile.
      */
     public function addAgent(string $profileId, string $actorId): void
     {
@@ -117,5 +118,13 @@ final readonly class ProfilesApi implements DomainApi
     public function createHidden(string $key, CreateProfileData $data): ProfileResource
     {
         return $this->commands->dispatch(new CreateHiddenProfileCommand($key, $data));
+    }
+
+    /**
+     * Puts an agent a part of the journal brings on that part's hidden profile of the key.
+     */
+    public function addHiddenAgent(string $key, string $actorId): void
+    {
+        $this->commands->dispatch(new AddHiddenProfileAgentCommand($key, $actorId));
     }
 }

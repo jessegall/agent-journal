@@ -40,19 +40,14 @@ final readonly class StartSubjectChatHandler extends CommandHandler
      */
     public function handle(StartSubjectChatCommand $command, Account $account): Generator
     {
-        $profile = $this->profiles->createHidden($command->profileKey, $command->profile);
+        $this->profiles->createHidden($command->profileKey, $command->profile);
 
-        $profileId = new Some($profile->id);
+        $conversation = $this->startConversation($account, $command->accountId, $command->chat);
+
+        $this->profiles->addHiddenAgent($command->profileKey, $conversation->agentActorId);
+
         $subject = new Some($command->subject);
-
-        $chat = $this->startChat(
-            $account,
-            $command->accountId,
-            $command->chat,
-            None::create(),
-            $profileId,
-            $subject,
-        );
+        $chat = $this->linkChat($conversation, $command->chat, None::create(), $subject);
 
         $inbox = yield from $chat;
 

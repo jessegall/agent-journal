@@ -7,6 +7,7 @@ namespace Domain\Scripts\Http\Resolvers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
+use App\Engine\Scripting\ScriptBindingRegistry;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Pages\Contracts\PageResolver;
@@ -24,7 +25,11 @@ use Override;
 #[RequiresOptionalDomain(ProfilesDomain::class)]
 final readonly class ProfileScriptsPanelDataResolver implements PageResolver
 {
-    public function __construct(private ProfileRequest $request, private CurrentActor $current) {}
+    public function __construct(
+        private ProfileRequest $request,
+        private CurrentActor $current,
+        private ScriptBindingRegistry $bindings,
+    ) {}
 
     /**
      * The Scripts panel's content.
@@ -41,7 +46,7 @@ final readonly class ProfileScriptsPanelDataResolver implements PageResolver
             'title' => __('scripts.profile_scripts.panel.title'),
             'emptyLine' => __('scripts.profile_scripts.panel.empty_line'),
             'items' => $scripts,
-            'canCreate' => $profile->actor_id === $this->current->actor()->getKey(),
+            'canCreate' => $this->bindings->canEdit($this->current->actor(), $record),
             'createHref' => route('scripts.create'),
             'binding' => "{$record->type}:{$record->id}",
             'nameLabel' => __('scripts.profile_scripts.panel.name_label'),

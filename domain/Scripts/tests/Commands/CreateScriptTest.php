@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Commands;
 
+use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Events\ScriptCreated;
@@ -21,6 +24,10 @@ use PhpOption\Some;
 #[CommandTest(CreateScriptCommand::class)]
 final class CreateScriptTest extends EngineTestCase
 {
+    use SeedsProfiles;
+
+    private const string STOP_SOURCE = "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n";
+
     public function test_a_script_that_reads_is_saved(): void
     {
         $this->recordEvents();
@@ -134,25 +141,57 @@ final class CreateScriptTest extends EngineTestCase
     {
         $this->actor();
 
-        $data = CreateScriptData::from([
-            'name' => 'Profile',
-            'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
-        ]);
+        $binding = $this->bindingOf($this->profile()->id);
+        $data = CreateScriptData::from(['name' => 'Profile', 'source' => self::STOP_SOURCE]);
 
-        $script = $this->dispatch(new CreateScriptCommand(new Some('profile:01ARZ3NDEKTSV4RRFFQ69G5FAV'), $data));
+        $script = $this->dispatch(new CreateScriptCommand(new Some($binding->toText()), $data));
 
         $this->assertDatabaseHas('scripts', [
             'id' => $script->id,
-            'binding_type' => 'profile',
-            'binding_id' => '01ARZ3NDEKTSV4RRFFQ69G5FAV',
+            'binding_type' => $binding->type,
+            'binding_id' => $binding->id,
         ]);
 
         $blocks = $this->domain(CompiledScriptCache::class)->blocksOf('Journal.Agents.Hooks.StopRequested');
 
-        $this->assertSame(['profile:01ARZ3NDEKTSV4RRFFQ69G5FAV'], array_column($blocks, 'binding'));
+        $this->assertSame([$binding->toText()], array_column($blocks, 'binding'));
 
         $this->get(route('scripts.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 0)
             ->etc());
+    }
+
+    public function test_a_script_of_a_profile_somebody_else_created_is_refused(): void
+    {
+        $this->actor();
+
+        $binding = $this->bindingOf($this->profile()->id);
+
+        $this->actor();
+
+        $data = CreateScriptData::from(['name' => 'Taken', 'source' => self::STOP_SOURCE]);
+        $command = new CreateScriptCommand(new Some($binding->toText()), $data);
+
+        $this->assertThrows(fn () => $this->dispatch($command), ScriptRefused::class);
+        $this->assertDatabaseCount('scripts', 0);
+    }
+
+    public function test_a_script_of_a_record_no_domain_registers_is_refused(): void
+    {
+        $this->actor();
+
+        $data = CreateScriptData::from(['name' => 'Nowhere', 'source' => self::STOP_SOURCE]);
+        $command = new CreateScriptCommand(new Some('planet:01ARZ3NDEKTSV4RRFFQ69G5FAV'), $data);
+
+        $this->assertThrows(fn () => $this->dispatch($command), ScriptRefused::class);
+        $this->assertDatabaseCount('scripts', 0);
+    }
+
+    /**
+     * The profile as the record a script belongs to.
+     */
+    private function bindingOf(string $profileId): RecordReference
+    {
+        return RecordReference::to(Profile::class, $profileId);
     }
 }

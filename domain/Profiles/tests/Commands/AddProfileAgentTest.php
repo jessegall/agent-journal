@@ -6,6 +6,7 @@ namespace Domain\Profiles\Tests\Commands;
 
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
@@ -66,13 +67,32 @@ final class AddProfileAgentTest extends EngineTestCase
             'brief' => 'Edit the script.',
         ]);
 
-        $hidden = $this->dispatch(new CreateHiddenProfileCommand('editor', $data));
-
-        $this->dispatch(new AddProfileAgentCommand($hidden->id, $agent->getKey()));
+        $this->dispatch(new CreateHiddenProfileCommand('editor', $data));
+        $this->dispatch(new AddHiddenProfileAgentCommand('editor', $agent->getKey()));
 
         $this->expectExceptionObject(ProfileRefused::agentOfHidden());
 
         $this->dispatch(new AddProfileAgentCommand($this->profile()->id, $agent->getKey()));
+    }
+
+    public function test_an_agent_is_not_put_on_a_profile_the_journal_uses_itself(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+
+        $data = CreateProfileData::from([
+            'name' => 'Editor',
+            'program' => 'claude',
+            'model' => 'sonnet',
+            'brief' => 'Edit the script.',
+        ]);
+
+        $hidden = $this->dispatch(new CreateHiddenProfileCommand('editor', $data));
+
+        $this->expectExceptionObject(ProfileRefused::addedToHidden());
+
+        $this->dispatch(new AddProfileAgentCommand($hidden->id, $agent->getKey()));
     }
 
     public function test_a_deleted_profile_leaves_its_agents_without_one(): void

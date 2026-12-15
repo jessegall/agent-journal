@@ -20,6 +20,7 @@ use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\ProfilesApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\TasksApi;
@@ -132,6 +133,29 @@ final class CreateChatTest extends EngineTestCase
         $agent = $this->domain(ActorsApi::class)->findOrFail(Agent::query()->firstOrFail()->actor_id);
 
         $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->ofAgent($agent->getKey())->get()->id);
+    }
+
+    public function test_a_profile_the_journal_uses_itself_is_refused_and_creates_nothing(): void
+    {
+        $this->actor();
+
+        $this->account();
+
+        $data = CreateChatData::from(['label' => self::LABEL, 'model' => 'gpt-6-luna', 'effort' => 'high']);
+
+        $profileData = CreateProfileData::from([
+            'name' => 'Editor',
+            'program' => 'codex',
+            'model' => 'gpt-6-luna',
+            'brief' => 'Edit the script.',
+        ]);
+
+        $hidden = $this->domain(ProfilesApi::class)->createHidden('editor', $profileData);
+        $command = new CreateChatCommand(self::ACCOUNT, $data, None::create(), new Some($hidden->id), None::create());
+
+        $this->assertThrows(fn () => $this->dispatch($command), ProfileRefused::class);
+        $this->assertDatabaseCount('agents', 0);
+        $this->assertDatabaseCount('agent_profiles', 0);
     }
 
     public function test_a_chat_with_a_subject_is_linked_to_that_record(): void

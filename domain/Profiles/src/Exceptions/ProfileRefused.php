@@ -24,6 +24,14 @@ final class ProfileRefused extends DomainRefusal
     }
 
     /**
+     * Refuses to put an agent on a profile the journal uses itself by hand.
+     */
+    public static function addedToHidden(): self
+    {
+        return new self('profile.added_to_hidden', __('profiles.refused.added_to_hidden'));
+    }
+
+    /**
      * Refuses to move an agent off a profile the journal uses itself.
      */
     public static function agentOfHidden(): self

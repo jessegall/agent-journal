@@ -21,6 +21,7 @@ use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Notifications\NotificationsDomain;
+use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
@@ -84,6 +85,7 @@ final readonly class ProfilesDomain implements Domain, InstructionFilterProvider
             DeleteProfileCommand::class,
             AddProfileAgentCommand::class,
             CreateHiddenProfileCommand::class,
+            AddHiddenProfileAgentCommand::class,
         ];
     }
 

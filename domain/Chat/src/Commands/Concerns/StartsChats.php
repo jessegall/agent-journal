@@ -11,49 +11,57 @@ use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\StartConversationData;
+use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Generator;
 use PhpOption\Option;
 
 /**
- * The steps that start a chat: its agent's actor, the agent on the account and its profile, the inbox between the actor
- * and the agent, and the inbox's link to the record it is about. A handler that uses it takes the four APIs it names.
+ * The steps that start a chat: its agent's actor, the agent on the account, the inbox between the actor and the agent,
+ * and the inbox's link to the record it is about. A handler that uses it takes the APIs it names and puts the agent on
+ * its profile itself.
  */
 trait StartsChats
 {
     private const string INBOX_TYPE = 'inbox';
 
     /**
-     * Starts a conversation with a new agent on the account, puts the agent on its profile and links the inbox to the record
-     * it is about.
+     * Starts a conversation of the acting actor with a new agent on the account.
      *
      * @param  Account  $account
      * @param  string  $accountId
      * @param  CreateChatData  $data
-     * @param  Option<string>  $projectId
-     * @param  Option<string>  $profileId
-     * @param  Option<RecordReference>  $subject
-     * @return Generator<int, ChatStartedInProject, mixed, InboxResource>
+     * @return StartedConversationData
      */
-    private function startChat(
+    private function startConversation(
         Account $account,
         string $accountId,
         CreateChatData $data,
-        Option $projectId,
-        Option $profileId,
-        Option $subject,
-    ): Generator {
+    ): StartedConversationData {
         $conversationData = StartConversationData::from([
             'label' => $data->label,
             'agent' => self::agentDataOf($data, $account),
         ]);
 
-        $conversation = $this->agents->startConversation($accountId, $conversationData);
-        $inbox = $this->inboxes->findOrFail($conversation->inboxId)->asResource();
+        return $this->agents->startConversation($accountId, $conversationData);
+    }
 
-        foreach ($profileId as $profileId) {
-            $this->profiles->addAgent($profileId, $conversation->agentActorId);
-        }
+    /**
+     * Starts the chat in its project and links its inbox to the record it is about, and gives back the inbox.
+     *
+     * @param  StartedConversationData  $conversation
+     * @param  CreateChatData  $data
+     * @param  Option<string>  $projectId
+     * @param  Option<RecordReference>  $subject
+     * @return Generator<int, ChatStartedInProject, mixed, InboxResource>
+     */
+    private function linkChat(
+        StartedConversationData $conversation,
+        CreateChatData $data,
+        Option $projectId,
+        Option $subject,
+    ): Generator {
+        $inbox = $this->inboxes->findOrFail($conversation->inboxId)->asResource();
 
         foreach ($projectId as $projectId) {
             yield new ChatStartedInProject($inbox->id, $conversation->agentActorId, $projectId, $data->folderMode);
