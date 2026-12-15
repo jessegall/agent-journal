@@ -10,6 +10,7 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Support\SafeMarkdown;
 use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionCommand;
 use Domain\Instructions\Http\Pages\InstructionShowPage;
+use Domain\Instructions\Support\InstructionFormFactory;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
 use Inertia\Testing\AssertableInertia;
 
@@ -17,6 +18,8 @@ use Inertia\Testing\AssertableInertia;
 final class InstructionShowPageTest extends EngineTestCase
 {
     use SeedsInstructions;
+
+    private const string EDITED = 'Plain.';
 
     public function test_the_piece_shows_beside_the_list_with_its_edit_form_and_switch(): void
     {
@@ -30,6 +33,22 @@ final class InstructionShowPageTest extends EngineTestCase
             ->where('reader.bodyHtml', SafeMarkdown::htmlOf(self::BODY))
             ->where('reader.menu.forms.0.fields.1.type', 'markdown')
             ->where('reader.menu.groups.1.items.0.label', __('instructions.actions.disable')));
+    }
+
+    public function test_the_edit_form_gives_the_piece_the_text_it_sends(): void
+    {
+        $instruction = $this->instruction();
+        $forms = $this->get("/instructions/{$instruction->id}")->inertiaProps('reader.menu.forms');
+        $edit = array_find($forms, static fn (array $form): bool => $form['dialog'] === InstructionFormFactory::EDIT_DIALOG);
+        $values = array_column($edit['fields'], 'value', 'name');
+
+        $this->from("/instructions/{$instruction->id}")->post($edit['url'], [
+            ...$values,
+            'body' => self::EDITED,
+        ])->assertRedirect("/instructions/{$instruction->id}");
+
+        $this->get("/instructions/{$instruction->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.bodyHtml', SafeMarkdown::htmlOf(self::EDITED)));
     }
 
     public function test_switching_the_piece_off_shows_it_switched_off(): void
