@@ -12,7 +12,7 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\CreateChatData;
-use Domain\Chat\Data\CreateChatMessageData;
+use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Profiles\Data\CreateProfileData;
 
 /**
@@ -30,6 +30,6 @@ final readonly class StartSubjectChatCommand extends ChatCommand implements Auth
         public string $profileKey,
         public CreateProfileData $profile,
         public CreateChatData $chat,
-        public CreateChatMessageData $message,
+        public CreateMessageData $message,
     ) {}
 }

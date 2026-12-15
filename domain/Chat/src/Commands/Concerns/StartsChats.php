@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\Concerns;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Agents\Data\CreateAgentData;
-use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Agents\Data\StartConversationData;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Generator;
 use PhpOption\Option;
@@ -25,10 +24,9 @@ trait StartsChats
     private const string INBOX_TYPE = 'inbox';
 
     /**
-     * Creates the agent's actor, the agent on the account and on its profile, the inbox between the actor and the agent,
-     * and the inbox's link to the record it is about.
+     * Starts a conversation with a new agent on the account, puts the agent on its profile and links the inbox to the record
+     * it is about.
      *
-     * @param  Actor  $actor
      * @param  Account  $account
      * @param  string  $accountId
      * @param  CreateChatData  $data
@@ -38,7 +36,6 @@ trait StartsChats
      * @return Generator<int, ChatStartedInProject, mixed, InboxResource>
      */
     private function startChat(
-        Actor $actor,
         Account $account,
         string $accountId,
         CreateChatData $data,
@@ -46,21 +43,20 @@ trait StartsChats
         Option $profileId,
         Option $subject,
     ): Generator {
-        $created = $this->actors->create();
-        $participant = $this->actors->findOrFail($created->id);
-        $agentData = self::agentDataOf($data, $account);
+        $conversationData = StartConversationData::from([
+            'label' => $data->label,
+            'agent' => self::agentDataOf($data, $account),
+        ]);
 
-        $this->agents->create($participant, $accountId, $agentData);
+        $conversation = $this->agents->startConversation($accountId, $conversationData);
+        $inbox = $this->inboxes->findOrFail($conversation->inboxId)->asResource();
 
         foreach ($profileId as $profileId) {
-            $this->profiles->addAgent($profileId, $participant->id);
+            $this->profiles->addAgent($profileId, $conversation->agentActorId);
         }
 
-        $inboxData = CreateInboxData::from(['label' => $data->label]);
-        $inbox = $this->inboxes->create($inboxData, [$actor, $participant]);
-
         foreach ($projectId as $projectId) {
-            yield new ChatStartedInProject($inbox->id, $participant->id, $projectId, $data->folderMode);
+            yield new ChatStartedInProject($inbox->id, $conversation->agentActorId, $projectId, $data->folderMode);
         }
 
         foreach ($subject as $subject) {

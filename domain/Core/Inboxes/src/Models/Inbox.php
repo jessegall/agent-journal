@@ -114,16 +114,21 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     // ----------[ Mutations ]----------
 
     /**
-     * Adds a message of a member, replying to another one or not, with uploads of the inbox attached.
+     * Adds a message of a member, replying to another one or not, with the files sent with it stored as its uploads.
      *
      * @param  Actor  $actor
      * @param  Option<Message>  $repliesTo
-     * @param  list<Upload>  $uploads
      * @param  CreateMessageData  $data
      * @return Message
      */
-    public function addMessage(Actor $actor, Option $repliesTo, array $uploads, CreateMessageData $data): Message
+    public function addMessage(Actor $actor, Option $repliesTo, CreateMessageData $data): Message
     {
+        $uploads = [];
+
+        foreach ($data->files as $file) {
+            $uploads[] = $this->createUpload($actor, CreateUploadData::from(['file' => $file]));
+        }
+
         return $this->createMessage($actor, $repliesTo, $uploads, $data);
     }
 

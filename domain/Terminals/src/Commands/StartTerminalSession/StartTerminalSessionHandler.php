@@ -17,10 +17,8 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
-use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
-use Domain\Core\Inboxes\Data\CreateInboxData;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Agents\Data\StartConversationData;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Exceptions\TerminalAccountRefused;
 use Domain\Terminals\Models\TerminalChat;
@@ -40,8 +38,6 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
 
     public function __construct(
         private AgentsApi $agents,
-        private ActorsApi $actors,
-        private InboxesApi $inboxes,
         private CommandBus $commands,
     ) {}
 
@@ -99,20 +95,14 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         $localId = $local->map(self::idOf(...))->getOrElse($command->localAccountId);
         $accountId = $chosen->map(self::idOf(...))->getOrElse($localId);
 
-        $created = $this->actors->create();
-        $participant = $this->actors->findOrFail($created->id);
-
-        $this->agents->create($participant, $accountId, $command->data);
-
-        $inboxData = CreateInboxData::from(['label' => $command->data->name]);
-
-        $inbox = $this->inboxes->create($inboxData, [$actor, $participant]);
+        $conversationData = StartConversationData::from(['label' => $command->data->name, 'agent' => $command->data]);
+        $conversation = $this->agents->startConversation($accountId, $conversationData);
 
         $subject = self::PROJECT_SUBJECT_PREFIX.$command->projectId;
         $workingFolder = $project->folderLocation();
 
         $run = $this->commands->dispatch(new CreateDriverRunCommand(
-            $participant->id,
+            $conversation->agentActorId,
             $subject,
             $command->tokenHash,
             $command->data->driver,
@@ -120,13 +110,13 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
             DriverRunType::Terminal,
         ));
 
-        $agent = new RecordReference(self::ACTOR_TYPE, $participant->id);
-        $inboxReference = new RecordReference(self::INBOX_TYPE, $inbox->id);
+        $agent = new RecordReference(self::ACTOR_TYPE, $conversation->agentActorId);
+        $inboxReference = new RecordReference(self::INBOX_TYPE, $conversation->inboxId);
         $runReference = new RecordReference(self::RUN_TYPE, $run->id);
 
         TerminalChat::create($actor, $project, $agent, $inboxReference, $runReference, $command->chat);
 
-        yield new PublishAgentFilesCommand([$participant->id]);
+        yield new PublishAgentFilesCommand([$conversation->agentActorId]);
 
         return $run;
     }

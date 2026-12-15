@@ -11,10 +11,13 @@ use App\Engine\Drivers\Contracts\AgentNotice;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
+use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
+use Domain\Core\Agents\Data\StartConversationData;
+use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Models\Agent;
@@ -101,6 +104,15 @@ final readonly class AgentsApi implements DomainApi
     public function create(Actor $participant, string $accountId, CreateAgentData $data): AgentResource
     {
         return $this->commands->dispatch(new CreateAgentCommand($participant->getKey(), $accountId, $data));
+    }
+
+    /**
+     * Starts a conversation of the acting actor with a new agent on the account, and gives back the agent's actor and
+     * their inbox.
+     */
+    public function startConversation(string $accountId, StartConversationData $data): StartedConversationData
+    {
+        return $this->commands->dispatch(new StartConversationCommand($accountId, $data));
     }
 
     /**

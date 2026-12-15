@@ -26,6 +26,7 @@ use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
+use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
@@ -85,6 +86,7 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
     {
         return [
             CreateAgentCommand::class,
+            StartConversationCommand::class,
             UpdateAgentCommand::class,
             DeleteAgentCommand::class,
             StartAgentWaitCommand::class,

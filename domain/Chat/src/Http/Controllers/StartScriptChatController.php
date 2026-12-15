@@ -9,10 +9,10 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\StartSubjectChat\StartSubjectChatCommand;
 use Domain\Chat\Data\CreateChatData;
-use Domain\Chat\Data\CreateChatMessageData;
 use Domain\Chat\Http\Requests\WriteChatMessageRequest;
 use Domain\Chat\Support\ProfileAccountResolver;
 use Domain\Chat\Support\ScriptEditorProfile;
+use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Scripts\Http\Requests\ScriptRequest;
 use Domain\Scripts\Models\Script;
@@ -35,7 +35,7 @@ final readonly class StartScriptChatController
     public function __invoke(ScriptRequest $scriptRequest, WriteChatMessageRequest $request): RedirectResponse
     {
         $script = $scriptRequest->record();
-        $message = CreateChatMessageData::from(['body' => $request->body(), 'files' => $request->files()]);
+        $message = CreateMessageData::from(['body' => $request->body(), 'files' => $request->files()]);
         $chat = $this->commands->dispatch($this->startOf($script, $message));
 
         return $this->redirect->route('scripts.chat.show', ['script' => $script->id, 'inbox' => $chat->id]);
@@ -44,7 +44,7 @@ final readonly class StartScriptChatController
     /**
      * The command that starts the chat of the script on the account its profile runs on.
      */
-    private function startOf(Script $script, CreateChatMessageData $message): StartSubjectChatCommand
+    private function startOf(Script $script, CreateMessageData $message): StartSubjectChatCommand
     {
         $profile = CreateProfileData::from(ScriptEditorProfile::values());
         $chosen = $this->accounts->resolve($profile);

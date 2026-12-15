@@ -23,13 +23,11 @@ final readonly class CreateMessageCommand extends MessageCommand implements Auth
      * @param  string  $inboxId
      * @param  CreateMessageData  $data
      * @param  Option<string>  $repliesToMessageId  the message it answers; none for a message that answers none
-     * @param  list<string>  $uploadIds  the files stored before it, which it carries
      */
     public function __construct(
         #[Target(Inbox::class)]
         public string $inboxId,
         public CreateMessageData $data,
         public Option $repliesToMessageId,
-        public array $uploadIds = [],
     ) {}
 }

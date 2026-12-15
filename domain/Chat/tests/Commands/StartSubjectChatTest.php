@@ -9,11 +9,11 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\StartSubjectChat\StartSubjectChatCommand;
 use Domain\Chat\Data\CreateChatData;
-use Domain\Chat\Data\CreateChatMessageData;
 use Domain\Chat\Support\ScriptEditorProfile;
 use Domain\Chat\Tests\Support\SeedsAccount;
 use Domain\Chat\Tests\Support\SeedsScript;
 use Domain\Core\Agents\Messages\MessageTextWriter;
+use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Profiles\Data\CreateProfileData;
 use Illuminate\Support\Facades\Queue;
@@ -49,7 +49,7 @@ final class StartSubjectChatTest extends EngineTestCase
     private function commandFor(string $scriptId, string $accountId): StartSubjectChatCommand
     {
         $chat = CreateChatData::from(['label' => 'Review', 'model' => 'gpt-6-luna', 'effort' => 'low']);
-        $message = CreateChatMessageData::from(['body' => 'Hello']);
+        $message = CreateMessageData::from(['body' => 'Hello']);
 
         return new StartSubjectChatCommand(
             $accountId,

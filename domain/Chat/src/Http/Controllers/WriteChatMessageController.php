@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
-use App\Engine\Bus\Contracts\CommandBus;
-use Domain\Chat\Commands\CreateChatMessage\CreateChatMessageCommand;
-use Domain\Chat\Data\CreateChatMessageData;
 use Domain\Chat\Http\Requests\WriteChatMessageRequest;
+use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -17,7 +16,7 @@ use Illuminate\Routing\Redirector;
 final readonly class WriteChatMessageController
 {
     public function __construct(
-        private CommandBus $commands,
+        private InboxesApi $inboxes,
         private Redirector $redirect,
     ) {}
 
@@ -26,12 +25,15 @@ final readonly class WriteChatMessageController
      */
     public function __invoke(WriteChatMessageRequest $request): RedirectResponse
     {
-        $data = CreateChatMessageData::from(['body' => $request->body(), 'files' => $request->files()]);
-        $repliesToMessageId = $request->repliesToMessageId();
+        $data = CreateMessageData::from(['body' => $request->body(), 'files' => $request->files()]);
 
-        $this->commands->dispatch(
-            new CreateChatMessageCommand($request->inboxId(), $data, $repliesToMessageId),
-        );
+        foreach ($request->repliesToMessageId() as $repliedMessageId) {
+            $this->inboxes->createReply($request->inboxId(), $repliedMessageId, $data);
+
+            return $this->redirect->back();
+        }
+
+        $this->inboxes->createMessage($request->inboxId(), $data);
 
         return $this->redirect->back();
     }

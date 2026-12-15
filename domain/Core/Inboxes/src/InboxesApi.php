@@ -356,37 +356,21 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
-     * Creates a message in the inbox, carrying the files stored before it.
-     *
-     * @param  string  $inboxId
-     * @param  CreateMessageData  $data
-     * @param  list<string>  $uploadIds
-     * @return MessageResource
+     * Creates the actor's message in the inbox, with the files sent with it.
      */
-    public function createMessage(string $inboxId, CreateMessageData $data, array $uploadIds = []): MessageResource
+    public function createMessage(string $inboxId, CreateMessageData $data): MessageResource
     {
-        return $this->commands->dispatch(new CreateMessageCommand($inboxId, $data, None::create(), $uploadIds));
+        return $this->commands->dispatch(new CreateMessageCommand($inboxId, $data, None::create()));
     }
 
     /**
-     * Creates the actor's message in the inbox as the answer to another message, carrying the files stored before it.
-     *
-     * @param  string  $inboxId
-     * @param  string  $repliedMessageId
-     * @param  CreateMessageData  $data
-     * @param  list<string>  $uploadIds
-     * @return MessageResource
+     * Creates the actor's message in the inbox as the answer to another message, with the files sent with it.
      */
-    public function createReply(
-        string $inboxId,
-        string $repliedMessageId,
-        CreateMessageData $data,
-        array $uploadIds = [],
-    ): MessageResource {
+    public function createReply(string $inboxId, string $repliedMessageId, CreateMessageData $data): MessageResource
+    {
         $repliesToMessageId = new Some($repliedMessageId);
-        $command = new CreateMessageCommand($inboxId, $data, $repliesToMessageId, $uploadIds);
 
-        return $this->commands->dispatch($command);
+        return $this->commands->dispatch(new CreateMessageCommand($inboxId, $data, $repliesToMessageId));
     }
 
     /**

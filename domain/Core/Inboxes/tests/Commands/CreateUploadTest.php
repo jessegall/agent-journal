@@ -23,7 +23,7 @@ use PhpOption\None;
 #[Tests(CreateUploadCommand::class)]
 final class CreateUploadTest extends EngineTestCase
 {
-    public function test_a_stored_file_is_given_to_the_message_that_names_it(): void
+    public function test_a_file_sent_with_a_message_is_stored_as_its_upload(): void
     {
         Storage::fake('uploads');
 
@@ -32,11 +32,11 @@ final class CreateUploadTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $upload = $this->dispatch(new CreateUploadCommand($inbox->id, CreateUploadData::from(['file' => UploadedFile::fake()->create('notes.txt', 2)])));
-        $command = new CreateMessageCommand($inbox->id, CreateMessageData::from(['body' => 'See the file']), None::create(), [$upload->id]);
-        $message = $this->dispatch($command);
+        $file = UploadedFile::fake()->create('notes.txt', 2);
+        $data = CreateMessageData::from(['body' => 'See the file', 'files' => [$file]]);
+        $message = $this->dispatch(new CreateMessageCommand($inbox->id, $data, None::create()));
 
-        $this->assertDatabaseHas('uploads', ['id' => $upload->id, 'name' => 'notes.txt', 'message_id' => $message->id]);
+        $this->assertDatabaseHas('uploads', ['inbox_id' => $inbox->id, 'name' => 'notes.txt', 'message_id' => $message->id]);
         $this->assertRaised(UploadCreated::class);
     }
 
