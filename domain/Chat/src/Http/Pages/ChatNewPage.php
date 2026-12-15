@@ -92,7 +92,7 @@ final class ChatNewPage extends PageObject
         $profiles = $profileModels->all();
         $defaultProfile = $this->profiles->shippedDefault()->map(static fn (Profile $profile): string => $profile->id);
         $projects = $this->projectChoices->choicesFor($this->current->actor());
-        $accounts = Account::query()->newestFirst()->get()->all();
+        $accounts = Account::query()->held()->newestFirst()->get()->all();
         $addAccountHref = route('accounts.index');
         $url = route('chats.store');
 

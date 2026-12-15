@@ -52,6 +52,10 @@ const isBusyFolder = computed(() => props.form.busyProjects.includes(values.proj
 
 watch(isBusyFolder, chooseCopyForBusyFolder);
 
+// ----------[ Lifecycle ]----------
+
+chooseProfile(values.profile);
+
 // ----------[ Methods ]----------
 
 function chooseCopyForBusyFolder(isBusy: boolean): void {

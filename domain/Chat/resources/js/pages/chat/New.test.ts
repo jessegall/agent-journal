@@ -55,8 +55,10 @@ const form = {
     url: "/chats",
 } as unknown as NewChatFormData;
 
-function page() {
-    return shallowMount(New, { props: { title: "New chat", form }, global: { renderStubDefaultSlot: true } });
+function page(changes: Partial<NewChatFormData> = {}) {
+    const props = { title: "New chat", form: { ...form, ...changes } };
+
+    return shallowMount(New, { props, global: { renderStubDefaultSlot: true } });
 }
 
 beforeEach(() => {
@@ -68,6 +70,12 @@ it("starts the chat on the profile it offers first", async () => {
     await page().get("form").trigger("submit");
 
     expect(posts[0]).toMatchObject({ profile: "p1", label: "New chat" });
+});
+
+it("starts on the model and effort of the profile chosen from the start", async () => {
+    await page({ defaultProfile: "p2" }).get("form").trigger("submit");
+
+    expect(posts[0]).toMatchObject({ profile: "p2", model: "sonnet", effort: "low" });
 });
 
 it("sends the chosen profile with the model and effort it names", async () => {

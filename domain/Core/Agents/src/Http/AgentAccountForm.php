@@ -32,7 +32,7 @@ final readonly class AgentAccountForm
      */
     public static function of(Agent $agent): CreationFormData
     {
-        $accounts = Account::query()->newestFirst()->get();
+        $accounts = Account::query()->held()->newestFirst()->get();
         $form = new self($agent, $accounts);
         $url = ReaderActionAddress::of(SwitchAgentAccountCommand::class, $agent->id);
 

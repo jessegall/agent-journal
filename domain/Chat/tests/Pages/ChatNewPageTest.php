@@ -7,7 +7,9 @@ namespace Domain\Chat\Tests\Pages;
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
+use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
+use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -46,6 +48,19 @@ final class ChatNewPageTest extends EngineTestCase
             ->where('form.accounts.0.efforts', new ClaudeAccountProvider()->effortKeys())
             ->where('form.url', route('chats.store'))
             ->where('form.defaultProfile', null));
+    }
+
+    public function test_a_terminals_local_account_is_not_offered_for_a_chat_that_runs_on_the_server(): void
+    {
+        $this->actor();
+
+        $data = CreateLocalAccountData::from(['provider' => new ClaudeAccountProvider()]);
+
+        $this->dispatch(new CreateLocalAccountCommand('01JAAAAAAAAAAAAAAAAAAAAAAB', $data));
+
+        $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('chat/New')
+            ->where('form.accounts', []));
     }
 
     public function test_the_form_offers_the_project_folder_or_a_separate_copy(): void
