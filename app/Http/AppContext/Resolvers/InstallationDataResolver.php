@@ -19,10 +19,17 @@ final readonly class InstallationDataResolver implements PageResolver
 {
     private const string VERSION = '6';
 
+    /**
+     * The environment the journal runs in while it is developed.
+     */
+    private const string DEVELOPMENT = 'local';
+
     public function __construct(
         private Request $request,
         #[Config('app.name')]
         private string $installationName,
+        #[Config('app.env')]
+        private string $environment,
     ) {}
 
     /**
@@ -38,7 +45,7 @@ final readonly class InstallationDataResolver implements PageResolver
             'version' => self::VERSION,
             'host' => $host,
             'isHosted' => false,
-            'isDevelopment' => true,
+            'isDevelopment' => $this->environment === self::DEVELOPMENT,
         ]);
     }
 }
