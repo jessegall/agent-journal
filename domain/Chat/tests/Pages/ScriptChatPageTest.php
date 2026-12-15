@@ -45,4 +45,24 @@ final class ScriptChatPageTest extends EngineTestCase
             ->where('script.id', $script->id)
             ->etc());
     }
+
+    public function test_the_chat_of_another_script_is_not_found_beside_this_one(): void
+    {
+        Queue::fake();
+
+        $actor = $this->actor();
+
+        $this->codexAccount('Work');
+
+        $first = $this->script();
+        $second = $this->script();
+
+        $this->post(route('scripts.chat.store', $first->id), ['body' => 'Hello']);
+
+        $chat = $this->domain(InboxesApi::class)->forActor($actor)->sole();
+
+        $this->withExceptionHandling()
+            ->get(route('scripts.chat.show', ['script' => $second->id, 'inbox' => $chat->id]))
+            ->assertNotFound();
+    }
 }

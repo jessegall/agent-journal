@@ -27,12 +27,31 @@ final readonly class RecordChatReader
      */
     public function newestOf(RecordReference $record, Actor $actor): Option
     {
+        return $this->inboxes->newestOf($this->chatIdsOf($record), $actor);
+    }
+
+    /**
+     * Whether the chat is one about the record.
+     */
+    public function isChatOf(RecordReference $record, string $inboxId): bool
+    {
+        return in_array($inboxId, $this->chatIdsOf($record), true);
+    }
+
+    /**
+     * The ids of the chats linked to the record.
+     *
+     * @param  RecordReference  $record
+     * @return list<string>
+     */
+    private function chatIdsOf(RecordReference $record): array
+    {
         $inboxIds = [];
 
         foreach ($this->links->of($record) as $link) {
             $inboxIds[] = $link->source()->is($record) ? $link->target_id : $link->source_id;
         }
 
-        return $this->inboxes->newestOf($inboxIds, $actor);
+        return $inboxIds;
     }
 }

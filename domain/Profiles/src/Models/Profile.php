@@ -231,6 +231,8 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function removeAgent(Actor $agent): void
     {
+        $this->assertAgentsCanLeave();
+
         $this->agents()->ofActor($agent)->delete();
     }
 
@@ -286,6 +288,16 @@ final class Profile extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses to take an agent off a profile the journal uses itself, as the agent works for that part of the journal.
+     */
+    private function assertAgentsCanLeave(): void
+    {
+        if ($this->key->isDefined()) {
+            throw ProfileRefused::agentOfHidden();
+        }
+    }
 
     /**
      * Refuses to change or delete a profile the journal uses itself.

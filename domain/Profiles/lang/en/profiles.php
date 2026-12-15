@@ -155,6 +155,7 @@ return [
 
     // ----------[ Refused ]----------
 
+    'refused.agent_of_hidden' => 'This agent works for a part of the journal and keeps its profile.',
     'refused.hidden' => 'There is no such profile.',
 
     // ----------[ Resource ]----------

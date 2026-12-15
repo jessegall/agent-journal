@@ -18,6 +18,7 @@ use Domain\Chat\Http\Layouts\Concerns\HasConversation;
 use Domain\Chat\Http\Resolvers\ChatAgentActivityDataResolver;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
 use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
+use Domain\Chat\Http\Resolvers\ScriptChatIdResolver;
 use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
 use Domain\Scripts\ScriptsDomain;
 use Inertia\LiveProp;
@@ -43,6 +44,9 @@ final class ScriptChatPage extends ScriptPanelPageLayout
      *
      * @phpstan-var ScrollProp<ChatEntryListData>|ChatEntryListData
      */
+    #[DataResolver(ScriptChatIdResolver::class)]
+    public string $chatId;
+
     #[DataResolver(ChatEntriesDataResolver::class)]
     public ScrollProp|ChatEntryListData $entries;
 

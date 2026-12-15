@@ -7,8 +7,11 @@ namespace Domain\Profiles\Tests\Commands;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
+use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
+use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Events\ProfileAgentAdded;
+use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -48,6 +51,26 @@ final class AddProfileAgentTest extends EngineTestCase
 
         $this->assertSame($reviewer->id, $this->domain(ProfilesApi::class)->ofAgent($agent->getKey())->get()->id);
         $this->assertDatabaseCount('agent_profiles', 1);
+    }
+
+    public function test_an_agent_on_a_profile_the_journal_uses_itself_is_not_moved(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $data = CreateProfileData::from([
+            'name' => 'Editor',
+            'program' => 'claude',
+            'model' => 'sonnet',
+            'brief' => 'Edit the script.',
+        ]);
+        $hidden = $this->dispatch(new CreateHiddenProfileCommand('editor', $data));
+
+        $this->dispatch(new AddProfileAgentCommand($hidden->id, $agent->getKey()));
+
+        $this->expectExceptionObject(ProfileRefused::agentOfHidden());
+
+        $this->dispatch(new AddProfileAgentCommand($this->profile()->id, $agent->getKey()));
     }
 
     public function test_a_deleted_profile_leaves_its_agents_without_one(): void
