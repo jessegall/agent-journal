@@ -39,6 +39,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\None;
@@ -57,6 +58,7 @@ use PhpOption\Some;
  * @property list<string> $missing
  * @property string $binding_type
  * @property string $binding_id
+ * @property-read ScriptRevision|null $newestRevision
  * @property-read Collection<int, ScriptRevision> $newestRevisions
  * @property-read int|null $newest_revisions_count
  * @property-read Collection<int, ScriptTestRun> $newestTestRuns
@@ -120,7 +122,9 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
      */
     public static function create(Actor $actor, Option $binding, array $savedScripts, CreateScriptData $data): self
     {
-        self::assertSharedStoresMatch($data->source, $savedScripts, '');
+        $compiled = CompiledScriptData::ofSource($data->source);
+
+        self::assertSharedStoresMatch($compiled, $savedScripts, '');
 
         $script = new self();
 
@@ -131,7 +135,7 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
         $script->binding_id = $binding->map(static fn (RecordReference $record): string => $record->id)->getOrElse('');
 
         $script->save();
-        $script->createRevision($actor);
+        $script->createRevision($actor, $compiled);
         $script->raise(new ScriptCreated($script->id));
 
         return $script;
@@ -170,14 +174,14 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
 
         $isSourceChanged = $this->isDirty('source');
 
-        if ($isSourceChanged) {
-            self::assertSharedStoresMatch($this->source, $savedScripts, $this->id);
-        }
-
         $this->save();
 
         if ($isSourceChanged) {
-            $this->createRevision($actor);
+            $compiled = CompiledScriptData::ofSource($this->source);
+
+            self::assertSharedStoresMatch($compiled, $savedScripts, $this->id);
+
+            $this->createRevision($actor, $compiled);
         }
 
         $this->raise(new ScriptUpdated($this->id));
@@ -318,6 +322,16 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     /**
+     * The newest revision of the script, read with many scripts at once.
+     *
+     * @return HasOne<ScriptRevision, $this>
+     */
+    public function newestRevision(): HasOne
+    {
+        return $this->hasOne(ScriptRevision::class)->latestOfMany('number');
+    }
+
+    /**
      * The test runs of the script.
      *
      * @return HasMany<ScriptTestRun, $this>
@@ -366,17 +380,19 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     /**
      * Refuses a source that gives a shared store another type than one of the other saved scripts does.
      *
-     * @param  string  $source
-     * @param  list<self>  $savedScripts
+     * @param  CompiledScriptData  $compiled
+     * @param  list<self>  $savedScripts  with their newest revision loaded
      * @param  string  $scriptId  the id of the script being saved, which is left out; empty for a new one
      */
-    private static function assertSharedStoresMatch(string $source, array $savedScripts, string $scriptId): void
-    {
-        $compiled = CompiledScriptData::ofSource($source);
+    private static function assertSharedStoresMatch(
+        CompiledScriptData $compiled,
+        array $savedScripts,
+        string $scriptId,
+    ): void {
         $restOfScripts = array_filter($savedScripts, static fn (self $saved): bool => $saved->id !== $scriptId);
 
         foreach ($restOfScripts as $saved) {
-            $newest = $saved->firstNewestRevision();
+            $newest = Option::fromValue($saved->newestRevision);
             $savedCompiled = $newest->flatMap(static fn (ScriptRevision $revision): Option => $revision->compiled);
             $clashes = $savedCompiled->map($compiled->sharedStoreClashesWith(...))->getOrElse([]);
 

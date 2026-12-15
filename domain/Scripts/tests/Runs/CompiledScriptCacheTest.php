@@ -75,6 +75,37 @@ final class CompiledScriptCacheTest extends EngineTestCase
         $this->assertNotSame('', $kept);
     }
 
+    public function test_a_renamed_script_shows_its_new_name_at_once(): void
+    {
+        $this->actor();
+
+        $scriptId = $this->createScript('One', self::FIRST_TEXT);
+        $cache = $this->domain(CompiledScriptCache::class);
+
+        $cache->blocksOf(self::TRIGGER);
+
+        $this->domain(ScriptsApi::class)->update($scriptId, UpdateScriptData::from(['name' => 'Renamed']));
+
+        $this->assertSame('Renamed', $cache->blocksOf(self::TRIGGER)[0]->scriptName);
+    }
+
+    public function test_the_newest_versions_of_all_scripts_are_read_in_one_query(): void
+    {
+        $this->actor();
+
+        $this->createScript('One', self::FIRST_TEXT);
+        $this->createScript('Two', self::SECOND_TEXT);
+        $this->createScript('Three', self::FIRST_TEXT);
+
+        DB::enableQueryLog();
+
+        $this->domain(CompiledScriptCache::class)->blocksOf(self::TRIGGER);
+
+        $revisionReads = array_filter(DB::getQueryLog(), static fn (array $query): bool => str_contains($query['query'], 'script_revisions'));
+
+        $this->assertCount(1, $revisionReads);
+    }
+
     public function test_a_deleted_script_no_longer_runs(): void
     {
         $this->actor();

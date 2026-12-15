@@ -49,4 +49,16 @@ final class ScriptVocabulary extends JournalDto
 
         return array_values($unique);
     }
+
+    /**
+     * A fingerprint of the names, the same for the same names in any order.
+     */
+    public function digest(): string
+    {
+        $names = $this->names;
+
+        sort($names);
+
+        return hash('xxh128', implode("\n", $names));
+    }
 }

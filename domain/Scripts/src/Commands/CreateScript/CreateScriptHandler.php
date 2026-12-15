@@ -26,7 +26,7 @@ final readonly class CreateScriptHandler extends CommandHandler
      */
     public function handle(CreateScriptCommand $command, Actor $actor, CreateScriptData $data): Generator
     {
-        $savedScripts = Script::query()->newestFirst()->get()->values()->all();
+        $savedScripts = Script::query()->newestFirst()->get()->load('newestRevision')->values()->all();
         $binding = $command->binding->map(RecordReference::fromText(...));
         $script = Script::create($actor, $binding, $savedScripts, $data);
 

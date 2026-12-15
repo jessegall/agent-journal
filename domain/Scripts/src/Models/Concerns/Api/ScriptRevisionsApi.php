@@ -6,6 +6,7 @@ namespace Domain\Scripts\Models\Concerns\Api;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Attributes\Generated;
+use Domain\Scripts\Data\CompiledScriptData;
 use Domain\Scripts\Models\ScriptRevision;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
@@ -102,8 +103,8 @@ trait ScriptRevisionsApi
      *
      * @return ScriptRevision
      */
-    protected function createRevision(Actor $actor): ScriptRevision
+    protected function createRevision(Actor $actor, CompiledScriptData $compiled): ScriptRevision
     {
-        return ScriptRevision::create($this, $actor);
+        return ScriptRevision::create($this, $actor, $compiled);
     }
 }

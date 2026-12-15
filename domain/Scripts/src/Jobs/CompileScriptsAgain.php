@@ -15,16 +15,22 @@ use Domain\Scripts\Data\CompiledScriptData;
 use Domain\Scripts\Dtos\ScriptVocabulary;
 use Domain\Scripts\Models\Script;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use PhpOption\Option;
 
 /**
- * Compiles again, as its writer, each script whose words the journal no longer or again holds, or that was saved before
- * scripts compiled; a script whose words did not change is left alone.
+ * Once the words the journal holds changed, compiles again, as its writer, each script whose words it no longer or again
+ * holds, or that was saved before scripts compiled; while the words stay the same it reads no script.
  */
 final class CompileScriptsAgain implements ShouldQueue
 {
     use Queueable;
+
+    /**
+     * The fingerprint of the words the scripts were last compiled against.
+     */
+    private const string DIGEST_KEY = 'scripts.vocabulary_digest';
 
     /**
      * Compiles the scripts whose words changed.
@@ -34,9 +40,18 @@ final class CompileScriptsAgain implements ShouldQueue
         CommandBus $commands,
         CurrentActor $current,
         ActorResolver $actors,
+        Repository $cache,
     ): void {
         $vocabulary = ScriptVocabulary::of($registry);
-        $scripts = Script::query()->newestFirst()->get();
+        $digest = $vocabulary->digest();
+
+        if ($cache->get(self::DIGEST_KEY) === $digest) {
+            return;
+        }
+
+        $cache->forever(self::DIGEST_KEY, $digest);
+
+        $scripts = Script::query()->newestFirst()->get()->load('newestRevision');
         $changed = $scripts->filter(static fn (Script $script): bool => self::hasChanged($script, $vocabulary));
 
         foreach ($changed as $script) {
@@ -52,7 +67,8 @@ final class CompileScriptsAgain implements ShouldQueue
      */
     private static function hasChanged(Script $script, ScriptVocabulary $vocabulary): bool
     {
-        $compiled = $script->firstNewestRevision()->flatMap(static fn ($revision): Option => $revision->compiled);
+        $newest = Option::fromValue($script->newestRevision);
+        $compiled = $newest->flatMap(static fn ($revision): Option => $revision->compiled);
         $missing = $compiled->map(static fn (CompiledScriptData $found): array => $vocabulary->missingOf($found->uses));
 
         return $missing->map(static fn (array $found): bool => $found !== $script->missing)->getOrElse(true);

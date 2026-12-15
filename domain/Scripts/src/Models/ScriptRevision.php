@@ -65,7 +65,7 @@ final class ScriptRevision extends ChildModel
     /**
      * A new revision of the script, numbered one past its last, holding the script's source and the script compiled.
      */
-    public static function create(Script $script, Actor $actor): self
+    public static function create(Script $script, Actor $actor, CompiledScriptData $compiled): self
     {
         $revision = new self();
 
@@ -73,7 +73,7 @@ final class ScriptRevision extends ChildModel
         $revision->actor_id = $actor->getKey();
         $revision->number = NumberAllocator::nextAmong($script->revisions());
         $revision->source = $script->source;
-        $revision->compiled = new Some(CompiledScriptData::ofSource($script->source));
+        $revision->compiled = new Some($compiled);
 
         $revision->save();
 

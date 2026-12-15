@@ -15,6 +15,7 @@ use Domain\Scripts\Models\Script;
 use Domain\Scripts\Runs\CompiledScriptCache;
 use Domain\Scripts\ScriptsApi;
 use Illuminate\Contracts\Config\Repository;
+use Illuminate\Support\Facades\DB;
 use Override;
 use PhpOption\Some;
 use Tests\Engine\Fixtures\EchoKeyword;
@@ -53,6 +54,23 @@ final class CompileScriptTest extends EngineTestCase
 
         $this->assertSame([EchoKeyword::words()], Script::query()->findOrFail($scriptId)->missing);
         $this->assertDatabaseCount('notifications', 1);
+    }
+
+    public function test_the_job_reads_no_script_while_the_words_stay_the_same(): void
+    {
+        $this->actor();
+
+        $this->createEchoScript();
+
+        $this->app->call([new CompileScriptsAgain(), 'handle']);
+
+        DB::enableQueryLog();
+
+        $this->app->call([new CompileScriptsAgain(), 'handle']);
+
+        $scriptReads = array_filter(DB::getQueryLog(), static fn (array $query): bool => str_contains($query['query'], 'scripts'));
+
+        $this->assertSame([], $scriptReads);
     }
 
     public function test_a_script_runs_again_once_its_word_is_back(): void

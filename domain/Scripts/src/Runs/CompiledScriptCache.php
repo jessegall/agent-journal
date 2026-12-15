@@ -9,6 +9,7 @@ use App\Engine\Scripting\ScriptRegistry;
 use Domain\Scripts\Data\CompiledScriptData;
 use Domain\Scripts\Dtos\ScriptVocabulary;
 use Domain\Scripts\Models\Script;
+use Domain\Scripts\Models\ScriptRevision;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Contracts\Cache\Repository;
 use PhpOption\None;
@@ -78,9 +79,10 @@ final class CompiledScriptCache
         $scripts = [];
         $vocabulary = ScriptVocabulary::of($this->registry);
 
-        foreach (Script::query()->newestFirst()->get() as $script) {
-            foreach (array_slice($script->newestRevisionIds(), 0, 1) as $revisionId) {
-                $cached = $this->heldOrLoaded($script, $revisionId);
+        foreach (Script::query()->newestFirst()->get()->load('newestRevision') as $script) {
+            foreach (Option::fromValue($script->newestRevision) as $revision) {
+                $revisionId = $revision->id;
+                $cached = $this->heldOrLoaded($script, $revision);
 
                 $runnable = $cached->filter(
                     static fn (CachedScript $found): bool => $vocabulary->isComplete($found->compiled->uses),
@@ -97,27 +99,30 @@ final class CompiledScriptCache
     }
 
     /**
-     * The version held already, or read with its compiled script; none when it was saved before scripts compiled.
+     * The version held already while the script keeps its name and binding, or else the one read now; none when it was
+     * saved before scripts compiled.
      *
      * @param  Script  $script
-     * @param  string  $revisionId
+     * @param  ScriptRevision  $revision
      * @return Option<CachedScript>
      */
-    private function heldOrLoaded(Script $script, string $revisionId): Option
+    private function heldOrLoaded(Script $script, ScriptRevision $revision): Option
     {
-        $held = Option::fromValue($this->scripts[$revisionId] ?? null);
+        $binding = $script->binding()->map(static fn (RecordReference $record): string => "{$record->type}:{$record->id}")->getOrElse('');
+        $held = Option::fromValue($this->scripts[$revision->id] ?? null);
 
-        if ($held->isDefined()) {
-            return $held;
+        $current = $held->filter(
+            static fn (CachedScript $found): bool => $found->name === $script->name && $found->binding === $binding,
+        );
+
+        if ($current->isDefined()) {
+            return $current;
         }
 
-        $compiled = $script->getNewestRevision($revisionId)->compiled;
-        $binding = $script->binding()->map(static fn (RecordReference $record): string => "{$record->type}:{$record->id}")->getOrElse('');
-
-        return $compiled->map(static fn (CompiledScriptData $found): CachedScript => new CachedScript(
+        return $revision->compiled->map(static fn (CompiledScriptData $found): CachedScript => new CachedScript(
             $script->id,
             $script->name,
-            $revisionId,
+            $revision->id,
             $script->actor_id,
             $found,
             $binding,
