@@ -36,6 +36,11 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
      * @param  array<string, string>  $moves  old path to new path, from the project's root
      * @param  string  $root
      */
+    /**
+     * The extension a TypeScript import leaves out, such as @/echo for resources/js/echo.ts.
+     */
+    private const string SCRIPT_EXTENSION = '.ts';
+
     public function __construct(private readonly array $moves, private readonly string $root) {}
 
     /**
@@ -199,7 +204,7 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
     private function rewrittenImports(string $source, string $file, string $destination, array $moves, array $aliases): string
     {
         return (string) preg_replace_callback(
-            '/(from\s+|import\s*\(\s*|import\s+)(["\'])([^"\']+)\2/',
+            '/(from\s+|import\s*\(\s*|import\s+|vi\.mock\(\s*)(["\'])([^"\']+)\2/',
             fn (array $match): string => $match[1].$match[2]
                 .$this->specifierAfter($match[3], $file, $destination, $moves, $aliases).$match[2],
             $source,
@@ -219,12 +224,14 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
      */
     private function specifierAfter(string $specifier, string $file, string $destination, array $moves, array $aliases): string
     {
-        $target = $this->targetOf($specifier, $file, $aliases);
+        $named = $this->targetOf($specifier, $file, $aliases);
 
-        if ($target === null) {
+        if ($named === null) {
             return $specifier;
         }
 
+        $isWithoutExtension = ! isset($moves[$named]) && isset($moves[$named.self::SCRIPT_EXTENSION]);
+        $target = $isWithoutExtension ? $named.self::SCRIPT_EXTENSION : $named;
         $isMovedTarget = isset($moves[$target]);
         $isRelativeFromMovedFile = $destination !== $file && str_starts_with($specifier, '.');
 
@@ -232,7 +239,9 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
             return $specifier;
         }
 
-        return $this->specifierFor($moves[$target] ?? $target, $destination, $aliases);
+        $rewritten = $this->specifierFor($moves[$target] ?? $target, $destination, $aliases);
+
+        return $isWithoutExtension ? substr($rewritten, 0, -strlen(self::SCRIPT_EXTENSION)) : $rewritten;
     }
 
     /**
@@ -384,6 +393,18 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
 
                 $this->assertTrue($files[$this->tree.'/'.self::OLD]->isDeleted());
                 $this->assertStringContainsString('"@components/field/Pair.vue"', $files[$this->tree.'/resources/js/pages/account/Name.vue']->committedCode());
+            }
+
+            public function test_an_alias_import_and_a_mock_without_the_extension_follow_a_moved_module(): void
+            {
+                $this->write('resources/js/echo.ts', "export const echo = 1;\n");
+                $this->write('resources/js/app.ts', "import { echo } from \"@/echo\";\nvi.mock(\"@/echo\", () => ({}));\n");
+
+                $files = $this->move('resources/js/echo.ts:resources/js/shared/echo.ts');
+                $app = $files[$this->tree.'/resources/js/app.ts']->committedCode();
+
+                $this->assertStringContainsString('from "./shared/echo"', $app);
+                $this->assertStringContainsString('vi.mock("./shared/echo"', $app);
             }
 
             public function test_nothing_is_written(): void
