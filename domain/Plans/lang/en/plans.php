@@ -111,6 +111,7 @@ return [
     // ----------[ Resource ]----------
 
     'resource.action_notice' => 'Plan :number updated.',
+    'resource.created_notice' => 'Plan :number created.',
 
     // ----------[ Status ]----------
 

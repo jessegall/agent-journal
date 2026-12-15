@@ -6,10 +6,13 @@ namespace Domain\Plans\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Actions\ReaderActionAddress;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
+use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Http\Pages\PlansIndexPage;
+use Domain\Plans\Models\Plan;
 use Domain\Plans\PlansApi;
 use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PlanResource;
@@ -41,12 +44,35 @@ final class PlansIndexPageTest extends EngineTestCase
         $this->actor();
 
         $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.actions.primary.label', __('plans.actions.label'))
             ->where('frame.actions.primary.dialog', 'plans.create')
             ->where('frame.forms.0.dialog', 'plans.create')
+            ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreatePlanCommand::class))
+            ->where('frame.forms.0.fields.0.name', 'title')
+            ->where('frame.forms.0.fields.1.name', 'brief')
             ->where('landing.startTitle', __('plans.empty_notice.title'))
             ->where('landing.ways.0.action.dialog', 'plans.create')
             ->where('landing.ways.1.title', __('plans.landing.ask.label'))
             ->where('landing.ways.1.action.isDrafted', true));
+    }
+
+    public function test_sending_the_new_plan_form_creates_the_plan_and_opens_it(): void
+    {
+        $this->actor();
+
+        $values = [
+            'title' => 'Ship it',
+            'brief' => 'Release 6.',
+        ];
+
+        $address = ReaderActionAddress::withoutRecord(CreatePlanCommand::class);
+        $response = $this->from('/plans')->post($address, $values);
+
+        $plan = Plan::query()->firstOrFail();
+        $created = $plan->asResource();
+
+        $response->assertRedirect(route('plans.show', $plan->id))->assertInertiaFlash('notice', $created->createdNotice());
+        $this->assertSame($values, $plan->only(array_keys($values)));
     }
 
     public function test_the_landing_page_lists_the_drafts(): void

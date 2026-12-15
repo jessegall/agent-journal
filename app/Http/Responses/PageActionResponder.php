@@ -61,7 +61,7 @@ final readonly class PageActionResponder
     }
 
     /**
-     * Goes to another page and shows the notice, for an action that removed the record the page showed.
+     * Goes to another page and shows the notice, such as the page of the record the action created.
      */
     public function redirectWithNotice(string $address, string $notice): RedirectResponse
     {

@@ -13,6 +13,7 @@ use App\Engine\Data\Validation\DataValidator;
 use App\Engine\Reflection\Reflector;
 use App\Http\Actions\PageCommandInput;
 use App\Http\Pages\Contracts\ActionNotice;
+use App\Http\Pages\Contracts\CreatedAddress;
 use App\Http\Pages\Contracts\CreatedNotice;
 use App\Http\Responses\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
@@ -21,7 +22,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The one route every action of a page's reader posts to: it runs the command the address names as the signed-in
- * actor and goes back with what the command did.
+ * actor and goes back with what the command did, or to the page of the record it created.
  */
 final readonly class RunReaderActionController
 {
@@ -49,7 +50,8 @@ final readonly class RunReaderActionController
     ) {}
 
     /**
-     * Runs the named command and goes back to the page with its notice, or to the list when it deleted the page's record.
+     * Runs the named command and goes back to the page with its notice, to the list when it deleted the page's record,
+     * or to the page of the record it created when that record names one.
      */
     public function __invoke(Request $request, string $command): RedirectResponse
     {
@@ -58,19 +60,27 @@ final readonly class RunReaderActionController
         $result = $this->commands->dispatch($built);
         $notice = $this->noticeOf($command, $result, $request);
 
-        return $this->responseTo($class, $request, $notice);
+        return $this->responseTo($class, $request, $notice, $result);
     }
 
     /**
-     * Back to the page with the notice, or to the list when the action deleted the record the page showed.
+     * Back to the page with the notice, to the list when the action deleted the record the page showed, or to the page
+     * of the record the action created.
      *
      * @param  class-string<Command>  $command
      * @param  Request  $request
      * @param  string  $notice
+     * @param  mixed  $result
      * @return RedirectResponse
      */
-    private function responseTo(string $command, Request $request, string $notice): RedirectResponse
+    private function responseTo(string $command, Request $request, string $notice, mixed $result): RedirectResponse
     {
+        $opensCreated = $result instanceof CreatedAddress && self::createsRecord($command);
+
+        if ($opensCreated) {
+            return $this->responder->redirectWithNotice($result->createdAddress(), $notice);
+        }
+
         $target = $request->route('target');
 
         $deletesRecord = is_string($target) && self::deletesItsTarget($command);
@@ -100,11 +110,19 @@ final readonly class RunReaderActionController
     }
 
     /**
+     * Whether the command creates a record, by the verb its name starts with.
+     */
+    private static function createsRecord(string $command): bool
+    {
+        return str_starts_with(class_basename($command), self::CREATE);
+    }
+
+    /**
      * What the action did: the notice of the record it made or changed, the one the action names, or that it is done.
      */
     private function noticeOf(string $command, mixed $result, Request $request): string
     {
-        $isCreated = $result instanceof CreatedNotice && str_starts_with($command, self::CREATE);
+        $isCreated = $result instanceof CreatedNotice && self::createsRecord($command);
 
         if ($isCreated) {
             return $result->createdNotice();

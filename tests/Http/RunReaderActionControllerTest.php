@@ -15,6 +15,8 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Models\Document;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Models\Memory;
+use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
+use Domain\Plans\Models\Plan;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Models\Project;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
@@ -142,6 +144,20 @@ final class RunReaderActionControllerTest extends EngineTestCase
 
         $response->assertRedirect('/')->assertInertiaFlash('notice', $created->asResource()->createdNotice());
         $this->assertSame($values, $created->only(array_keys($values)));
+    }
+
+    public function test_a_new_record_that_names_its_page_opens_it(): void
+    {
+        $this->actor();
+
+        $response = $this->from('/')->post(ReaderActionAddress::withoutRecord(CreatePlanCommand::class), [
+            'title' => 'Ship it',
+            'brief' => 'Release 6.',
+        ]);
+
+        $created = Plan::query()->firstOrFail()->asResource();
+
+        $response->assertRedirect($created->createdAddress())->assertInertiaFlash('notice', $created->createdNotice());
     }
 
     /**

@@ -6,6 +6,8 @@ namespace Domain\Plans\Resources;
 
 use App\Engine\Data\JournalResource;
 use App\Http\Pages\Contracts\ActionNotice;
+use App\Http\Pages\Contracts\CreatedAddress;
+use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Plans\Enums\PlanStatus;
 use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -16,7 +18,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * A plan as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class PlanResource extends JournalResource implements ActionNotice
+final class PlanResource extends JournalResource implements ActionNotice, CreatedAddress, CreatedNotice
 {
     public function __construct(
         #[Ulid]
@@ -36,5 +38,23 @@ final class PlanResource extends JournalResource implements ActionNotice
     public function actionNotice(): string
     {
         return __('plans.resource.action_notice', ['number' => $this->number, 'label' => $this->status->label()]);
+    }
+
+    /**
+     * What the user reads once the plan is created.
+     */
+    #[Override]
+    public function createdNotice(): string
+    {
+        return __('plans.resource.created_notice', ['number' => $this->number]);
+    }
+
+    /**
+     * The plan's own page, which opens once the plan is created.
+     */
+    #[Override]
+    public function createdAddress(): string
+    {
+        return route('plans.show', $this->id);
     }
 }
