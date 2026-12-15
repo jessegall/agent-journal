@@ -116,11 +116,13 @@ screen_run() (
 # Shows a screen and does what its chosen row or key names: 0 goes on, 1 is Esc, back or close, 3 keeps the screen.
 # An action the library does not know runs the function action_<type> of the script that showed the screen.
 screen_act() {
-    local screen=$1 values=${2:-} answer status
+    local screen=$1 values=${2:-} answer status MENU_OPEN=$1 MENU_FIRST=${MENU_FIRST:-$1}
     while :; do
         status=0
         answer=$(screen_run "$screen" "$values" < /dev/tty 2> /dev/tty) || return $?
         act_on "$answer" "$values" || status=$?
+        # 4 closes every screen above the first, which is then shown again with what took its place.
+        [ "$status" -eq 4 ] && [ "$screen" = "$MENU_FIRST" ] && status=3
         [ "$status" -eq 3 ] || return "$status"
     done
 }
@@ -128,17 +130,85 @@ screen_act() {
 # Does what a screen's answer names, by the type of its action; the values are the screen's state file.
 act_on() {
     local action type
-    action=$(printf '%s\n' "$1" | jq -c '.on_select // {type: "choose", values: {}}')
+    action=$(printf '%s\n' "$1" | jq -c '.on_select // {type: (if .action == "finished" then "finished" else "choose" end)}')
     type=$(printf '%s\n' "$action" | jq -r '.type')
+    if command -v "action_$type" > /dev/null 2>&1; then
+        "action_$type" "$action" "$2"
+        return
+    fi
     case "$type" in
-        choose | go_on | start | next | try_again) return 0 ;;
+        choose | go_on | start | next | try_again | finished) return 0 ;;
         go_back | close) return 1 ;;
-        quit) exit 130 ;;
+        quit) return 130 ;;
         run_step) run_step "$action" ;;
         show_menu) screen_act "$JOURNAL_COMMANDS/$(action_value "$action" menu)" "$2" ;;
         open_in_browser) open_state_address "$action" "$2" ;;
-        *) "action_$type" "$action" "$2" ;;
+        open_page) open_page "$action" ;;
+        fetch_menu | post_choice) show_answer "$action" ;;
+        *) return 3 ;;
     esac
+}
+
+# Asks the journal for the screen an action names, and shows it where the action's target says: above the open screen,
+# in its place, or in place of the first one, closing every screen above it. Keeps the open screen when the journal
+# does not answer.
+show_answer() {
+    local action=$1 folder status=0
+    folder=$(mktemp -d) || return 3
+    if [ "$(printf '%s\n' "$action" | jq -r .type)" = post_choice ]; then
+        post_choice "$JOURNAL_ORIGIN" "$JOURNAL_SCREEN_KEY" "$(action_value "$action" address)" \
+            "$(action_value "$action" screen)" "$(action_value "$action" button)" "$MENU_OPEN" "$folder/screen.json" || status=$?
+    else
+        fetch_screen "$JOURNAL_ORIGIN" "$JOURNAL_SCREEN_KEY" "$(action_value "$action" address)" "$folder/screen.json" 20 ||
+            status=$?
+    fi
+    [ "$status" -eq 0 ] || { rm -rf -- "$folder"; return 3; }
+    keep_focus "$folder/screen.json" "$(action_value "$action" button)"
+    place_answer "$(action_value "$action" target)" "$folder/screen.json" || status=$?
+    rm -rf -- "$folder"
+    return "$status"
+}
+
+# Puts the screen where the target says, and ends as the open screen goes on from there: a screen shown above it keeps
+# the open one when it is left.
+place_answer() {
+    local status=0
+    case "$1" in
+        open)
+            mv "$2" "$MENU_OPEN"
+            return 3
+            ;;
+        first)
+            mv "$2" "$MENU_FIRST"
+            return 4
+            ;;
+        *)
+            screen_act "$2" || status=$?
+            [ "$status" -gt 1 ] || status=3
+            return "$status"
+            ;;
+    esac
+}
+
+# Puts the cursor of the screen on the row of the name when the screen has one, as when a chosen file is marked.
+keep_focus() {
+    [ -n "$2" ] || return 0
+    jq --arg focus "$2" 'if [.sections[] | .items[]? | .key] | index($focus) then . + {focus: $focus} else . end' "$1" \
+        > "$1.focused" && mv "$1.focused" "$1"
+}
+
+# Shows a page's address and opens it in the browser once the user agrees; the folder's key never goes along.
+open_page() {
+    local address values
+    address=$(action_value "$1" address)
+    values=$(mktemp) || return 3
+    jq -n --arg address "$address" --arg project "$(basename "${JOURNAL_PROJECT_ROOT:-$PWD}")" \
+        '{address: $address, project: $project}' > "$values"
+    if screen_run "$JOURNAL_BUNDLE/browser/open-page.json" "$values" < /dev/tty > /dev/null 2> /dev/tty; then
+        open_address "$address"
+    fi
+    rm -f -- "$values"
+    return 3
 }
 
 # Runs a step of the release, a script found by its path under JOURNAL_COMMANDS, and ends with its status.
@@ -156,11 +226,13 @@ open_state_address() {
 
 # Opens an address with the system's own opener; prints nothing and does nothing where there is none.
 open_address() {
-    if command -v open > /dev/null 2>&1; then
-        open "$1" > /dev/null 2>&1 || :
+    if [ "$(uname -s)" = Darwin ]; then
+        open "$1"
+    elif command -v wslview > /dev/null 2>&1; then
+        wslview "$1"
     elif command -v xdg-open > /dev/null 2>&1; then
-        xdg-open "$1" > /dev/null 2>&1 || :
-    fi
+        xdg-open "$1"
+    fi > /dev/null 2>&1 || :
 }
 
 # One value of an action.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Data;
 
+use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\TerminalMenus\Actions\MenuAction;
 
@@ -18,6 +19,14 @@ final class MenuItemData extends ListPageItemData
      * @var array<string, mixed>
      */
     public array $onSelect = [];
+
+    /**
+     * A row with its line under the label and what choosing it does.
+     */
+    public static function choosing(string $key, string $label, string $line, MenuAction $action): static
+    {
+        return self::of($key, $label, Icon::Terminal, '')->withLine($line)->onSelect($action);
+    }
 
     /**
      * The row with what choosing it does.

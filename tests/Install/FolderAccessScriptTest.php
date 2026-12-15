@@ -139,7 +139,9 @@ final class FolderAccessScriptTest extends TestCase
         copy($root.'/scripts/lib/settings.sh', $this->folder().'/scripts/lib/settings.sh');
         copy($root.'/scripts/lib/folder-access.sh', $this->folder().'/scripts/lib/folder-access.sh');
         copy($root.'/scripts/lib/set-setting.awk', $this->folder().'/scripts/lib/set-setting.awk');
+
         mkdir($this->folder().'/resources/terminal/lib', 0777, true);
+
         copy($root.'/resources/terminal/lib/texts.sh', $this->folder().'/resources/terminal/lib/texts.sh');
         copy($root.'/resources/terminal/texts.tsv', $this->folder().'/resources/terminal/texts.tsv');
 

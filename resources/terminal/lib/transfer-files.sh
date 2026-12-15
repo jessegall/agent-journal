@@ -18,31 +18,24 @@ move_files() {
 
 # Shows the transfer's screens. Ends with 0 to compare the files again, and with 1 when it was left.
 show_transfer() {
-    local origin=$1 key=$2 direction=$3 folder=$5 transfer=$4 address answer chosen refresher
-    address=/terminal/menus/v1/transfers/$transfer
-    fetch_screen "$origin" "$key" "$address" "$folder/screen.json" 20 || return 1
-    while :; do
-        cp "$folder/screen.json" "$folder/good.json"
-        printf '{"read":0}\n' > "$folder/values.json"
-        refresh_screen "$origin" "$key" "$folder" &
-        refresher=$!
-        answer=$(screen_run "$folder/screen.json" "$folder/values.json" < /dev/tty 2> /dev/tty) || answer=
-        kill "$refresher" 2> /dev/null
-        chosen=$(printf '%s\n' "$answer" | jq -r '.key // ""' 2> /dev/null)
-        case "$chosen" in
-            '') return 1 ;;
-            again) return 0 ;;
-            move)
-                confirm_transfer "$direction" "$folder/good.json" || continue
-                run_transfer "$direction" "$transfer" "$folder" || return 0
-                fetch_screen "$origin" "$key" "$address" "$folder/screen.json" 20 || return 1
-                ;;
-            *)
-                post_choice "$origin" "$key" "$address" transfer "$chosen" "$folder/good.json" "$folder/next.json" &&
-                    jq --arg chosen "$chosen" '. + {focus: $chosen}' "$folder/next.json" > "$folder/screen.json"
-                ;;
-        esac
-    done
+    local origin=$1 key=$2 refresher status=0 TRANSFER_DIRECTION=$3 TRANSFER_ID=$4 TRANSFER_FOLDER=$5 TRANSFER_ADDRESS
+    TRANSFER_ADDRESS=/terminal/menus/v1/transfers/$4
+    fetch_screen "$origin" "$key" "$TRANSFER_ADDRESS" "$5/screen.json" 20 || return 1
+    cp "$5/screen.json" "$5/good.json"
+    printf '{"read":0}\n' > "$5/values.json"
+    refresh_screen "$origin" "$key" "$5" &
+    refresher=$!
+    screen_act "$5/screen.json" "$5/values.json" || status=$?
+    kill "$refresher" 2> /dev/null
+    return "$status"
+}
+
+# Move on the transfer: asks on this machine, moves the files and shows the transfer as it is then.
+action_run_transfer() {
+    confirm_transfer "$TRANSFER_DIRECTION" "$TRANSFER_FOLDER/screen.json" || return 3
+    run_transfer "$TRANSFER_DIRECTION" "$TRANSFER_ID" "$TRANSFER_FOLDER" || return 0
+    fetch_screen "$JOURNAL_ORIGIN" "$JOURNAL_SCREEN_KEY" "$TRANSFER_ADDRESS" "$TRANSFER_FOLDER/screen.json" 20 || return 1
+    return 3
 }
 
 # Asks on this machine before any file moves: the button's own words, this folder and the journal.
@@ -60,7 +53,7 @@ confirm_transfer() {
 # have to be compared again.
 run_transfer() {
     local direction=$1 transfer=$2 folder=$3 history=
-    [ "$(jq -r '.values.history // ""' "$folder/good.json")" != yes ] || history=--history
+    [ "$(jq -r '.values.history // ""' "$folder/screen.json")" != yes ] || history=--history
     run_behind_screen moving "$folder" "$direction" "$transfer" ${history:+"$history"} || return 0
     [ -f "$folder/fault" ] || return 0
     tell_transfer_fault "$folder/fault"

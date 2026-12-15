@@ -37,12 +37,18 @@ final readonly class ScriptTextValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'script-texts:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
@@ -51,6 +57,9 @@ final readonly class ScriptTextValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
@@ -63,6 +72,9 @@ final readonly class ScriptTextValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -84,6 +96,9 @@ final readonly class ScriptTextValidator extends CodeValidator
         return $faults;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -165,6 +180,9 @@ final readonly class ScriptTextValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

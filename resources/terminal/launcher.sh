@@ -17,7 +17,11 @@ FILES_SCREEN=/terminal/menus/v1/project-files
 
 main() {
     local origin key program token session given_model given_effort values start chosen address reply status
+    local JOURNAL_ORIGIN JOURNAL_SCREEN_KEY
     origin=$(cat "$JOURNAL_SERVER_FOLDER/origin")
+    # The journal's screens a choice leads to are read from here, with the folder's key.
+    JOURNAL_ORIGIN=$origin
+    JOURNAL_SCREEN_KEY=$(cat "$JOURNAL_SERVER_FOLDER/key")
     if [ "${1:-}" = tools ]; then
         shift
         [ "$#" -eq 0 ] || exec sh "$JOURNAL_BUNDLE/project-tools.sh" "$@"
@@ -86,7 +90,7 @@ tell_old_link() {
 
 # The journal answers before anything is asked of it; while it does not, the offline screen offers to try again.
 wait_for_journal() {
-    local values answer
+    local values
     journal_answers "$1" && return 0
     if ! menu_has_terminal; then
         text_of launcher.unreached address "$1" >&2
@@ -96,8 +100,7 @@ wait_for_journal() {
     jq -n --arg journal "${JOURNAL_SERVER_FOLDER##*/}" --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
         '{journal: $journal, project: $project}' > "$values"
     until journal_answers "$1"; do
-        answer=$(screen_run "$JOURNAL_BUNDLE/offline/journal-offline.json" "$values" < /dev/tty 2> /dev/tty) || answer=
-        [ "$(printf '%s\n' "$answer" | jq -r '.key // ""' 2> /dev/null)" = retry ] && continue
+        screen_act "$JOURNAL_BUNDLE/offline/journal-offline.json" "$values" && continue
         rm -f -- "$values"
         exit 1
     done
@@ -108,131 +111,65 @@ wait_for_journal() {
 # opens its list, and Start prints the chosen program, account, model and effort as JSON. Without a user at the terminal
 # nothing is shown or printed.
 show_start_screen() {
-    local origin=$1 key=$2 address=$3 folder answer chosen refresher continued= status=1
+    local origin=$1 key=$2 address=$3 folder refresher status=0 START_FOLDER
     menu_has_terminal || return 0
     require_safe_origin "$origin"
     folder=$(mktemp -d) || exit 1
     fetch_screen "$origin" "$key" "$address" "$folder/screen.json" 20 || stop_for_first_screen "$?"
     cp "$folder/screen.json" "$folder/good.json"
     printf '{"read":0}\n' > "$folder/values.json"
+    START_FOLDER=$folder
     refresh_screen "$origin" "$key" "$folder" &
     refresher=$!
-    while answer=$(screen_run "$folder/screen.json" "$folder/values.json" < /dev/tty 2> /dev/tty); do
-        chosen=$(printf '%s\n' "$answer" | jq -r '(.key // .action) // ""')
-        case "$chosen" in
-            start) status=0 && break ;;
-            program | account | model | effort) choose_on_list "$origin" "$key" "$folder" "$chosen" ;;
-            C | c)
-                continued=$(continue_chat "$origin" "$key") || continued=
-                [ -z "$continued" ] || { status=0 && break; }
-                ;;
-            retry) : > "$folder/retry" ;;
-            quit) break ;;
-            finished) status=$(jq -r '.ended' "$folder/values.json") && break ;;
-            *) show_tabs "$origin" "$key" "$folder" "$(item_address "$folder/screen.json" "$answer")" ;;
-        esac
-    done
+    screen_act "$folder/screen.json" "$folder/values.json" || status=$?
+    [ "$status" -ne 0 ] || status=$(jq -r '.ended // 0' "$folder/values.json")
     kill "$refresher" 2> /dev/null
-    if [ -n "$continued" ]; then
+    if [ -s "$folder/continued" ]; then
+        cat "$folder/continued"
         rm -rf -- "$folder"
-        printf '%s\n' "$continued"
         return 0
     fi
-    [ "$status" = 0 ] && post_choice "$origin" "$key" "$START_SCREEN" start start "$folder/good.json" "$folder/action.json"
+    [ "$status" = 0 ] && post_choice "$origin" "$key" "$START_SCREEN" start start "$folder/screen.json" "$folder/action.json"
     [ "$status" = 0 ] && jq -c '.values' "$folder/action.json"
     rm -rf -- "$folder"
     [ "$status" = 0 ] || stop_for_screen "$status"
 }
 
-# A row's list is asked for and shown; the option chosen comes back as the start screen with it, which replaces the one
-# open. Esc on the list goes back to the start screen as it was.
-choose_on_list() {
-    local origin=$1 key=$2 folder=$3 row=$4 answer option status=0
-    post_choice "$origin" "$key" "$START_SCREEN" start "$row" "$folder/good.json" "$folder/list.json" || status=$?
-    [ "$status" = 0 ] || return 0
-    answer=$(screen_run "$folder/list.json" < /dev/tty 2> /dev/tty) || return 0
-    option=$(printf '%s\n' "$answer" | jq -r '.key // ""')
-    post_choice "$origin" "$key" "$START_SCREEN" start-choice "$option" "$folder/list.json" "$folder/next.json" || return 0
-    cp "$folder/next.json" "$folder/good.json"
-    mv "$folder/next.json" "$folder/screen.json"
-}
-
-# The address of the row or tab chosen on a screen, or nothing when it names none.
-item_address() {
-    jq -r --argjson answer "$2" -f "$JOURNAL_BUNDLE/item-address.jq" "$1"
-}
-
-# Shows the screen at an address of the journal, and each screen or tab chosen from it, until Esc goes back or a choice
-# leads to the start screen, which then replaces the one open; a page of the journal opens in the browser instead, and a
-# row that only tells something leaves the screen as it is.
-show_tabs() {
-    local origin=$1 key=$2 start=$3 address=$4 shown= focus= folder answer chosen
-    folder=$(mktemp -d) || return 0
-    while :; do
-        case "$address" in
-            "$origin"/*) ask_to_open "$address"; address=$shown ;;
-            *) fetch_screen "$origin" "$key" "$address" "$folder/screen.json" 20 || break; shown=$address ;;
-        esac
-        [ -f "$folder/screen.json" ] || break
-        if [ "$(jq -r '.key' "$folder/screen.json")" = start ]; then
-            [ -z "$start" ] || replace_start_screen "$folder/screen.json" "$start"
-            break
-        fi
-        jq --arg focus "$focus" '. + {focus: $focus}' "$folder/screen.json" > "$folder/focused.json" || break
-        focus=
-        answer=$(screen_run "$folder/focused.json" < /dev/tty 2> /dev/tty) || break
-        case "$(printf '%s\n' "$answer" | jq -r '.action + ":" + (.key // "")')" in
-            choose:send) move_files "$origin" "$key" send; focus=send ;;
-            choose:get) move_files "$origin" "$key" get; focus=get ;;
-            tab:*)
-                address=$(item_address "$folder/screen.json" "$answer")
-                focus=$(jq -r 'first(.sections[] | select(.type == "tabs") | .key)' "$folder/screen.json")
-                ;;
-            *) chosen=$(item_address "$folder/screen.json" "$answer"); address=${chosen:-$address} ;;
-        esac
-    done
-    rm -rf -- "$folder"
-}
-
-# The start screen a choice led to takes the place of the one open; journal tools has none open, and just ends.
-replace_start_screen() {
-    cp "$1" "$2/good.json"
-    mv "$1" "$2/screen.json"
-}
-
-# Shows the page's address and opens it in the user's browser once they agree; the folder's key never goes along.
-ask_to_open() {
-    local address=$1 values
-    values=$(mktemp) || return 0
-    jq -n --arg address "$address" --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
-        '{address: $address, project: $project}' > "$values"
-    if screen_run "$JOURNAL_BUNDLE/browser/open-page.json" "$values" < /dev/tty > /dev/null 2> /dev/tty; then
-        open_in_browser "$address"
-    fi
-    rm -f -- "$values"
-}
-
-open_in_browser() {
-    case "$(uname -s)" in
-        Darwin) open "$1" > /dev/null 2>&1 ;;
-        *) xdg-open "$1" > /dev/null 2>&1 ;;
-    esac
-}
-
 # The earlier conversations of this folder; a chosen one goes on here once its owner allows it on the project page.
 # Prints its values with the new run's session and token as JSON, or nothing when none was chosen.
 continue_chat() {
-    local origin=$1 key=$2 folder answer chat status=0
+    local origin=$1 key=$2 folder status=0 CHATS_FOLDER
     folder=$(mktemp -d) || return 1
+    CHATS_FOLDER=$folder
     fetch_screen "$origin" "$key" "$CHATS_SCREEN" "$folder/screen.json" 20 || status=$?
-    while [ "$status" = 0 ] && answer=$(screen_run "$folder/screen.json" < /dev/tty 2> /dev/tty); do
-        chat=$(printf '%s\n' "$answer" | jq -r '.key // ""')
-        case "$chat" in
-            '' | *[!0-9A-Za-z]*) break ;;
-        esac
-        go_on_with_chat "$origin" "$key" "$chat" "$folder" && break
-    done
+    [ "$status" -ne 0 ] || screen_act "$folder/screen.json" || :
+    [ ! -f "$folder/continued" ] || cat "$folder/continued"
     rm -rf -- "$folder"
+}
+
+# C on the start screen: the earlier conversations of this folder; one chosen there ends the start screen.
+action_continue_conversation() {
+    continue_chat "$JOURNAL_ORIGIN" "$JOURNAL_SCREEN_KEY" > "$START_FOLDER/continued" || :
+    [ -s "$START_FOLDER/continued" ] || return 3
+}
+
+# A conversation chosen on the list goes on here once the journal and its owner allow it, and the list ends.
+action_continue_chat() {
+    go_on_with_chat "$JOURNAL_ORIGIN" "$JOURNAL_SCREEN_KEY" "$(action_value "$1" chat)" "$CHATS_FOLDER" \
+        > "$CHATS_FOLDER/continued" || return 3
+}
+
+# Try again on the start screen reads it again at once; anywhere else it goes on, as the library's own does.
+action_try_again() {
+    [ -n "${START_FOLDER:-}" ] || return 0
+    : > "$START_FOLDER/retry"
+    return 3
+}
+
+# Sends or gets the project's files from the files tab, and keeps the tab.
+action_start_transfer() {
+    move_files "$JOURNAL_ORIGIN" "$JOURNAL_SCREEN_KEY" "$(action_value "$1" direction)"
+    return 3
 }
 
 # Goes on with the chat once the journal and its owner allow it; prints its values with the new run's session and token.
@@ -358,9 +295,13 @@ start_address_again() {
 
 # The files of this folder's project, for journal tools.
 open_project_files() {
+    local folder status=0
     menu_has_terminal || return 1
     require_safe_origin "$1"
-    show_tabs "$1" "$2" '' "$FILES_SCREEN"
+    folder=$(mktemp -d) || return 1
+    fetch_screen "$1" "$2" "$FILES_SCREEN" "$folder/screen.json" 20 || status=$?
+    [ "$status" -ne 0 ] || screen_act "$folder/screen.json" || :
+    rm -rf -- "$folder"
 }
 
 # One value the start screen's choices hold, or nothing.
@@ -375,7 +316,8 @@ refresh_screen() {
     local origin=$1 key=$2 folder=$3 path wait=2 reads=0 status
     while :; do
         wait_or_retry "$folder" "$wait"
-        path=$(jq -r '.refreshAddress // ""' "$folder/good.json")
+        path=$(jq -r '.refreshAddress // ""' "$folder/screen.json" 2> /dev/null)
+        [ -n "$path" ] || path=$(jq -r '.refreshAddress // ""' "$folder/good.json")
         [ -n "$path" ] || return 0
         wait=2
         status=0

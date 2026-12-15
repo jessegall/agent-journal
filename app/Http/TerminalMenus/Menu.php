@@ -271,11 +271,7 @@ final class Menu
      */
     public static function choiceKeys(): MenuKeysData
     {
-        return self::keys([
-            new Move(),
-            new Choose(),
-            new GoBack(),
-        ]);
+        return self::keys([new Move(), new Choose(), new GoBack()]);
     }
 
     /**

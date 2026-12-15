@@ -6,7 +6,9 @@ namespace Domain\Terminals\Menus;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
-use App\Http\Data\ListPageItemData;
+use App\Http\TerminalMenus\Actions\FetchMenu;
+use App\Http\TerminalMenus\Data\MenuItemData;
+use App\Http\TerminalMenus\Enums\MenuTarget;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\ProfilesDomain;
@@ -45,21 +47,23 @@ final readonly class ProfileMenuReader
     /**
      * The option that starts without a profile and keeps the other choices.
      */
-    private function noProfileItemOf(StartSelection $selection): ListPageItemData
+    private function noProfileItemOf(StartSelection $selection): MenuItemData
     {
         $withoutProfile = $selection->withTabChoice(ProfileMenu::KEY, self::NO_PROFILE);
         $address = $this->tabs->startAddressOf($withoutProfile);
+        $start = new FetchMenu($address, MenuTarget::First);
 
-        return ListPageItemData::of(self::NO_PROFILE, __('terminals.menus.profile.none'), Icon::IdCard, $address);
+        return MenuItemData::of(self::NO_PROFILE, __('terminals.menus.profile.none'), Icon::IdCard, '')->onSelect($start);
     }
 
     /**
      * A profile with its program and model, leading to the start screen with them chosen.
      */
-    private function itemOf(Profile $profile, StartSelection $selection): ListPageItemData
+    private function itemOf(Profile $profile, StartSelection $selection): MenuItemData
     {
         $address = $this->tabs->startAddressOf(self::chosen($profile, $selection));
-        $option = ListPageItemData::of($profile->id, $profile->name, Icon::IdCard, $address);
+        $start = new FetchMenu($address, MenuTarget::First);
+        $option = MenuItemData::of($profile->id, $profile->name, Icon::IdCard, '')->onSelect($start);
         $isCurrent = $selection->tabChoice(ProfileMenu::KEY)->select($profile->id)->isDefined();
 
         if ($isCurrent) {

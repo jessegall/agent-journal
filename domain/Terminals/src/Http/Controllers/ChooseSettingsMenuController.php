@@ -76,7 +76,9 @@ final readonly class ChooseSettingsMenuController
         $selection = $request->selection();
         $item = $request->button();
 
-        return $this->start->choiceMenuOf($project, $selection, $item)->toMenuResponse();
+        $address = route('terminals.menus.settings-choose', [], false);
+
+        return $this->start->choiceMenuOf($project, $selection, $item, $address)->toMenuResponse();
     }
 
     /**

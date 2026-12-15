@@ -58,9 +58,7 @@ final class InstallFailureMenu extends TerminalMenu
             Menu::header($this->title(), __('core.terminal_menus.offline.install_failure_menu.line')),
             Menu::notice(PageNoticeData::of(Icon::Terminal, '{state.failed_text}', '{state.failed_hint}'), MenuRole::Danger),
             Menu::notice(PageNoticeData::of(Icon::Terminal, __('core.terminal_menus.offline.install_failure_menu.kept'), ''), MenuRole::Good),
-            Menu::list('failure', [
-                $this->item('retry')->onSelect(new TryAgain()),
-            ]),
+            Menu::list('failure', [$this->item('retry')->onSelect(new TryAgain())]),
             Menu::keys([new TryAgain(), new OpenLog(), new Quit()]),
         ];
     }

@@ -52,12 +52,18 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
 
     // ----------[ Rule ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): string
     {
         return 'terminal-menu-components:1';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fileNames(): array
     {
@@ -67,6 +73,9 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function paths(): array
     {
@@ -77,6 +86,9 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function collect(ParsedFile $file): array
     {
@@ -89,6 +101,9 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
         return self::drawingOf($path, $file->code);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function message(): string
     {
@@ -171,6 +186,9 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
 
     // ----------[ Tests ]----------
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function tests(): CodeValidatorTestCase
     {

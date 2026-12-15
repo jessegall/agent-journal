@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Http\TerminalMenus\Actions;
 
 use App\Http\TerminalMenus\Attributes\Pregenerated;
-use App\Http\TerminalMenus\Keys\EnterKey;
-use App\Http\TerminalMenus\Keys\MenuKey;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 use ReflectionClass;
@@ -14,7 +12,7 @@ use ReflectionClass;
 /**
  * Shows another screen written ahead of time, named by its class and found by the file it is written to.
  */
-final readonly class ShowMenu extends MenuAction
+final readonly class ShowMenu extends ItemAction
 {
     /**
      * @param  class-string<TerminalMenu>  $menu
@@ -35,17 +33,5 @@ final readonly class ShowMenu extends MenuAction
         return [
             'menu' => $pregenerated->path,
         ];
-    }
-
-    #[Override]
-    public function verb(): string
-    {
-        return __('core.terminal_menus.actions.choose');
-    }
-
-    #[Override]
-    public function key(): MenuKey
-    {
-        return new EnterKey();
     }
 }

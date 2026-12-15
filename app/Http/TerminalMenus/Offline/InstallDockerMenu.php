@@ -52,10 +52,7 @@ final class InstallDockerMenu extends TerminalMenu
     {
         return [
             $this->header(),
-            Menu::lead([
-                $this->text('needed'),
-                $this->text('asked'),
-            ]),
+            Menu::lead([$this->text('needed'), $this->text('asked')]),
             Menu::list('docker', [
                 $this->item('install')->onSelect(new InstallDocker()),
                 $this->item('guide')->onSelect(new ShowDockerGuide()),

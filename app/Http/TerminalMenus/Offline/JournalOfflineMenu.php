@@ -41,13 +41,22 @@ final class JournalOfflineMenu extends TerminalMenu
      * {@inheritDoc}
      */
     #[Override]
+    protected function textPrefix(): string
+    {
+        return 'core.terminal_menus.offline.journal_offline_menu';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     protected function sections(): array
     {
         return [
             Menu::header($this->title(), '{state.project}'),
             Menu::text([__('core.terminal_menus.offline.journal_offline_menu.unreached')]),
             Menu::list('offline', [
-                ListPageItemData::of('retry', __('core.terminal_menus.offline.journal_offline_menu.retry'), Icon::Terminal, ''),
+                $this->item('retry')->onSelect(new TryAgain()),
                 ListPageItemData::of('quit', __('core.terminal_menus.offline.journal_offline_menu.quit'), Icon::Terminal, ''),
             ]),
             Menu::keys([new TryAgain(), new Quit()]),

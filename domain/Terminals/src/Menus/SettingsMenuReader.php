@@ -7,7 +7,7 @@ namespace Domain\Terminals\Menus;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Http\Data\ListPageItemData;
+use App\Http\TerminalMenus\Data\MenuItemData;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Models\Agent;
@@ -133,13 +133,14 @@ final readonly class SettingsMenuReader
      *
      * @param  Project  $project
      * @param  StartSelection  $selection
-     * @return list<ListPageItemData>
+     * @return list<MenuItemData>
      */
     private function settingsItemsOf(Project $project, StartSelection $selection): array
     {
-        $items = $this->start->choiceItemsOf($project, $selection);
+        $address = route('terminals.menus.settings-choose', [], false);
+        $items = $this->start->choiceItemsOf($project, $selection, $address, 'settings');
         $settingsItems = array_values(array_filter($items, self::isSettingsItem(...)));
-        $wakeItem = $this->start->wakeItemOf($project, $selection);
+        $wakeItem = $this->start->wakeItemOf($project, $selection, $address, 'settings');
 
         return [
             ...$settingsItems,
@@ -150,7 +151,7 @@ final readonly class SettingsMenuReader
     /**
      * Whether the item is one the settings show.
      */
-    private static function isSettingsItem(ListPageItemData $item): bool
+    private static function isSettingsItem(MenuItemData $item): bool
     {
         return in_array($item->key, self::SETTINGS_ITEMS, true);
     }

@@ -61,7 +61,9 @@ final readonly class ChooseStartMenuController
         $isChosenItem = in_array($button, StartMenuReader::CHOSEN_ITEMS, true);
 
         if ($isChosenItem) {
-            return $this->reader->choiceMenuOf($project, $selection, $button)->toMenuResponse();
+            $address = route('terminals.menus.choose', [], false);
+
+            return $this->reader->choiceMenuOf($project, $selection, $button, $address)->toMenuResponse();
         }
 
         return StartChatActionData::from(['action' => 'start', 'values' => $selection->values()]);

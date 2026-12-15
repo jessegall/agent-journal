@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Terminals\Menus;
 
 use App\Enums\Icon;
-use App\Http\Data\ListPageItemData;
+use App\Http\TerminalMenus\Actions\OpenPage;
+use App\Http\TerminalMenus\Data\MenuItemData;
 use App\Http\TerminalMenus\Menu;
 use Domain\Projects\Dto\ProjectConnection;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Dto\StartMenuTabFrame;
+use Domain\Terminals\Menus\Actions\StartTransfer;
 use Override;
 use PhpOption\Option;
 
@@ -98,9 +100,11 @@ final class ProjectFilesMenu extends StartMenuTab
     #[Override]
     protected function tabSections(): array
     {
-        $folder = ListPageItemData::of('folder', __('terminals.menus.project_files.folder'), Icon::Terminal, '');
-        $copy = ListPageItemData::of('copy', __('terminals.menus.project_files.copy'), Icon::Terminal, '');
-        $page = ListPageItemData::of('page', __('terminals.menus.project_files.page'), Icon::Terminal, $this->connection->page);
+        $folder = MenuItemData::of('folder', __('terminals.menus.project_files.folder'), Icon::Terminal, '');
+        $copy = MenuItemData::of('copy', __('terminals.menus.project_files.copy'), Icon::Terminal, '');
+        $pageItem = MenuItemData::of('page', __('terminals.menus.project_files.page'), Icon::Terminal, '');
+        $send = MenuItemData::of('send', __('terminals.menus.project_files.send'), Icon::Terminal, '');
+        $get = MenuItemData::of('get', __('terminals.menus.project_files.get'), Icon::Terminal, '');
 
         return [
             Menu::report('connection', [
@@ -108,9 +112,9 @@ final class ProjectFilesMenu extends StartMenuTab
                 $copy->withLine($this->connection->copyState),
             ]),
             Menu::list('files', [
-                ListPageItemData::of('send', __('terminals.menus.project_files.send'), Icon::Terminal, ''),
-                ListPageItemData::of('get', __('terminals.menus.project_files.get'), Icon::Terminal, ''),
-                $page,
+                $send->onSelect(new StartTransfer('send')),
+                $get->onSelect(new StartTransfer('get')),
+                $pageItem->onSelect(new OpenPage($this->connection->page)),
             ]),
         ];
     }

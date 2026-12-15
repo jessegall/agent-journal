@@ -31,31 +31,14 @@ show_again() {
 
 # The settings screen the journal sends for this run, until it is left.
 show_settings() {
-    local origin=$1 folder=$2 answer item
+    local origin=$1 folder=$2 JOURNAL_ORIGIN=$1 JOURNAL_SCREEN_KEY=$JOURNAL_TOKEN
     if ! fetch_screen "$origin" "$JOURNAL_TOKEN" "$SETTINGS_SCREEN" "$folder/screen.json" 20; then
         tell_unreachable
         return 0
     fi
-    while answer=$(screen_run "$folder/screen.json" < /dev/tty 2> /dev/tty); do
-        item=$(printf '%s\n' "$answer" | jq -r '.key // ""')
-        case "$item" in
-            account | model | effort) choose_setting "$origin" "$folder" "$item" ;;
-            *) return 0 ;;
-        esac
-    done
+    screen_act "$folder/screen.json" || :
 }
 
-# The item's list is shown; the option chosen is kept, and the settings come back with it.
-choose_setting() {
-    local origin=$1 folder=$2 item=$3 answer option
-    post_choice "$origin" "$JOURNAL_TOKEN" "$SETTINGS_SCREEN" settings "$item" "$folder/screen.json" "$folder/list.json" ||
-        return 0
-    answer=$(screen_run "$folder/list.json" < /dev/tty 2> /dev/tty) || return 0
-    option=$(printf '%s\n' "$answer" | jq -r '.key // ""')
-    post_choice "$origin" "$JOURNAL_TOKEN" "$SETTINGS_SCREEN" start-choice "$option" "$folder/list.json" "$folder/next.json" ||
-        return 0
-    mv "$folder/next.json" "$folder/screen.json"
-}
 
 # Without an answer from the journal the settings cannot be shown: the library's offline screen says so, and any key
 # goes back to the program.

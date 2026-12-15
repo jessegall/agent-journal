@@ -44,7 +44,9 @@ def switched($state; $tabs; $step):
     [$tabs.tabItems[].key] as $keys
     | (($keys | index($tabs.openKey)) // 0) as $at
     | $keys[(($at + $step) % ($keys | length) + ($keys | length)) % ($keys | length)] as $open
-    | if $open == $tabs.openKey then $state else $state + {result: {action: "tab", key: $open}} end;
+    | ([$tabs.tabItems[] | select(.key == $open) | .onSelect // empty | select(length > 0)] | first) as $selected
+    | if $open == $tabs.openKey then $state
+      else $state + {result: ({action: "tab", key: $open} + (if $selected then {on_select: $selected} else {} end))} end;
 
 # The value of each field as the journal sent it, by the field's name.
 def field_values($screen):
@@ -102,7 +104,8 @@ elif ($key == "enter" or $key == "space") and choice_at(.) then chose(.; choice_
 elif $key == "enter" and is_field(.) and (offers_enter(.screen) | not) then moved(.; 1)
 elif $key == "enter" and ((.focus // "") != "" or offers_enter(.screen)) then
     (.focus) as $focus
-    | ([.screen.sections[] | select(.type == "list") | .items[]? | select(.key == $focus) | .onSelect // empty
+    | ([.screen.sections[] | (select(.type == "list") | .items[]?), select(.type == "button") | select(.key == $focus)
+        | .onSelect // empty
         | select(length > 0)] | first // null) as $selected
     | . + {result: ({action: "choose", key: .focus, values: .values, choices: .choices}
         + (if $selected then {on_select: $selected} else {} end))}

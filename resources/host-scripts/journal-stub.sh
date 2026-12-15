@@ -86,19 +86,20 @@ choose_server() {
 
 # The client's screen of the linked journals, one row each; prints the name chosen, and nothing on Esc.
 show_servers() {
-    local folder=$1 client=$2 work names answer status=0
+    local folder=$1 client=$2 work names status=0
     work=$(mktemp -d) || return 1
     names=$(linked_names "$folder")
-    printf '%s\n' "$names" | jq -R -s '[split("\n")[] | select(. != "") | {key: ., label: ., line: null}]' > "$work/items.json" &&
+    printf '%s\n' "$names" |
+        jq -R -s '[split("\n")[] | select(. != "") | {key: ., label: ., line: null, onSelect: {type: "choose_server", values: {server: .}}}]' \
+            > "$work/items.json" &&
         jq --slurpfile items "$work/items.json" '(.sections[] | select(.key == "servers") | .items) = $items[0]' \
             "$client/offline/choose-server.json" > "$work/screen.json" &&
         jq -n --arg project "$(basename "${folder%/.journal}")" '{project: $project}' > "$work/values.json" || status=1
     if [ "$status" -eq 0 ]; then
-        answer=$(show_screen "$client" "$work") || status=1
+        show_screen "$client" "$work" || status=1
     fi
     rm -rf -- "$work"
-    [ "$status" -eq 0 ] || return 1
-    printf '%s\n' "$answer" | jq -r '.key // empty'
+    return "$status"
 }
 
 # The screen in the folder, drawn by the client's menu library.
@@ -106,7 +107,12 @@ show_screen() {
     local JOURNAL_BUNDLE=$1
     # shellcheck disable=SC1091
     . "$JOURNAL_BUNDLE/lib/menu.sh"
-    screen_run "$2/screen.json" "$2/values.json" < /dev/tty 2> /dev/tty
+    screen_act "$2/screen.json" "$2/values.json"
+}
+
+# A journal chosen on the list: its name is printed, and the list ends.
+action_choose_server() {
+    action_value "$1" server
 }
 
 linked_names() {

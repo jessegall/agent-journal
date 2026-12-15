@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Domain\Terminals\Menus;
 
 use App\Enums\Icon;
-use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
+use App\Http\TerminalMenus\Actions\GoOn;
+use App\Http\TerminalMenus\Actions\PostChoice;
+use App\Http\TerminalMenus\Data\MenuItemData;
 use App\Http\TerminalMenus\Enums\MenuRole;
+use App\Http\TerminalMenus\Enums\MenuTarget;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\Sections\MenuButtonData;
 use App\Http\TerminalMenus\Sections\MenuListData;
@@ -19,6 +22,7 @@ use Domain\Projects\Dto\TransferState;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Enums\TransferStep;
 use Domain\Projects\Models\Project;
+use Domain\Terminals\Menus\Actions\RunTransfer;
 use Illuminate\Container\Attributes\Config;
 use PhpOption\None;
 use PhpOption\Option;
@@ -135,11 +139,16 @@ final readonly class TransferMenuReader
             ];
         }
 
-        $fileItems = array_map(self::itemOf(...), $view->choices);
+        $address = route('terminals.menus.transfer-choose', $transfer->transferId, false);
+        $fileItems = [];
+
+        foreach ($view->choices as $choice) {
+            $fileItems[] = self::itemOf($choice, $address);
+        }
 
         return [
             Menu::pagedList('files', $fileItems),
-            ...self::historyListsOf($transfer->direction, $includesHistory),
+            ...self::historyListsOf($transfer->direction, $includesHistory, $address),
             ...$unsupportedTexts,
             ...self::moveButtonsOf($transfer->direction, $view->choices),
         ];
@@ -167,15 +176,16 @@ final readonly class TransferMenuReader
      *
      * @param  TransferDirection  $direction
      * @param  bool  $includesHistory
+     * @param  string  $address  Where a choice on the transfer is sent.
      * @return list<MenuListData>
      */
-    private static function historyListsOf(TransferDirection $direction, bool $includesHistory): array
+    private static function historyListsOf(TransferDirection $direction, bool $includesHistory, string $address): array
     {
         if ($direction->is(TransferDirection::Get)) {
             return [];
         }
 
-        $historyItem = self::historyItemOf($includesHistory);
+        $historyItem = self::historyItemOf($includesHistory, $address);
 
         return [
             Menu::list('more', [$historyItem]),
@@ -183,17 +193,17 @@ final readonly class TransferMenuReader
     }
 
     /**
-     * A file as a row: what happens to it, or that it is left out.
+     * A file as a row: what happens to it, or that it is left out; choosing it puts it in or leaves it out.
      */
-    private static function itemOf(TransferChoiceData $choice): ListPageItemData
+    private static function itemOf(TransferChoiceData $choice, string $address): MenuItemData
     {
-        $item = ListPageItemData::of(self::keyOf($choice), $choice->path, Icon::Terminal, '');
+        $key = self::keyOf($choice);
 
         if ($choice->isChosen) {
-            return $item->withLine("{$choice->change} · {$choice->size}");
+            return self::toggleItemOf($key, $choice->path, "{$choice->change} · {$choice->size}", $address);
         }
 
-        return $item->withLine(__('terminals.menus.transfer.left_out'));
+        return self::toggleItemOf($key, $choice->path, __('terminals.menus.transfer.left_out'), $address);
     }
 
     /**
@@ -207,15 +217,25 @@ final readonly class TransferMenuReader
     /**
      * The row that sends the Git history along or leaves it out.
      */
-    private static function historyItemOf(bool $includesHistory): ListPageItemData
+    private static function historyItemOf(bool $includesHistory, string $address): MenuItemData
     {
-        $item = ListPageItemData::of(self::HISTORY, __('terminals.menus.transfer.history.label'), Icon::Terminal, '');
+        $label = __('terminals.menus.transfer.history.label');
 
         if ($includesHistory) {
-            return $item->withLine(__('terminals.menus.transfer.history.yes'));
+            return self::toggleItemOf(self::HISTORY, $label, __('terminals.menus.transfer.history.yes'), $address);
         }
 
-        return $item->withLine(__('terminals.menus.transfer.history.no'));
+        return self::toggleItemOf(self::HISTORY, $label, __('terminals.menus.transfer.history.no'), $address);
+    }
+
+    /**
+     * A row of the transfer that choosing puts in or leaves out, the screen taking the place of the open one.
+     */
+    private static function toggleItemOf(string $button, string $label, string $line, string $address): MenuItemData
+    {
+        $toggle = new PostChoice($address, 'transfer', $button, MenuTarget::Open);
+
+        return MenuItemData::choosing($button, $label, $line, $toggle);
     }
 
     /**
@@ -224,7 +244,7 @@ final readonly class TransferMenuReader
     private static function againList(): MenuListData
     {
         return Menu::list('more', [
-            ListPageItemData::of('again', __('terminals.menus.transfer.again'), Icon::Terminal, ''),
+            MenuItemData::of('again', __('terminals.menus.transfer.again'), Icon::Terminal, '')->onSelect(new GoOn()),
         ]);
     }
 
@@ -250,7 +270,7 @@ final readonly class TransferMenuReader
         };
 
         return [
-            Menu::button('move', $label),
+            Menu::button('move', $label)->onSelect(new RunTransfer()),
         ];
     }
 

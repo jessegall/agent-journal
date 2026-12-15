@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
-use App\Http\Data\ListPageItemData;
 use App\Http\Screens\ChildScreenRegistry;
+use App\Http\TerminalMenus\Actions\FetchMenu;
+use App\Http\TerminalMenus\Data\MenuItemData;
+use App\Http\TerminalMenus\Enums\MenuTarget;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Dto\StartSelection;
@@ -27,7 +29,7 @@ final readonly class StartMenuTabReader
      *
      * @param  Project  $project
      * @param  StartSelection  $selection
-     * @return list<ListPageItemData>
+     * @return list<MenuItemData>
      */
     public function startItemsOf(Project $project, StartSelection $selection): array
     {
@@ -37,7 +39,7 @@ final readonly class StartMenuTabReader
             $choice = $selection->tabChoice($tab::key());
             $line = $tab::startLine($project, $choice);
 
-            $items[] = self::itemOf($tab, $selection)->withLine($line);
+            $items[] = self::itemOf($tab, $selection, MenuTarget::Above)->withLine($line);
         }
 
         return $items;
@@ -51,7 +53,7 @@ final readonly class StartMenuTabReader
         $tabItems = [];
 
         foreach ($this->screens->childrenOf(StartMenuTab::class) as $tab) {
-            $tabItems[] = self::itemOf($tab, $selection);
+            $tabItems[] = self::itemOf($tab, $selection, MenuTarget::Open);
         }
 
         return StartMenuTabFrame::from(['line' => "{$this->journalName} · {$project->name}", 'tabItems' => $tabItems]);
@@ -70,12 +72,14 @@ final readonly class StartMenuTabReader
      *
      * @param  class-string<StartMenuTab>  $tab
      * @param  StartSelection  $selection
-     * @return ListPageItemData
+     * @param  MenuTarget  $target
+     * @return MenuItemData
      */
-    private static function itemOf(string $tab, StartSelection $selection): ListPageItemData
+    private static function itemOf(string $tab, StartSelection $selection, MenuTarget $target): MenuItemData
     {
         $address = route($tab::route(), $selection->values(), false);
+        $tabScreen = new FetchMenu($address, $target);
 
-        return ListPageItemData::of($tab::key(), $tab::label(), $tab::icon(), $address);
+        return MenuItemData::of($tab::key(), $tab::label(), $tab::icon(), '')->onSelect($tabScreen);
     }
 }

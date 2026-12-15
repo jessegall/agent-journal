@@ -7,7 +7,9 @@ namespace Domain\Terminals\Menus;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
+use App\Http\TerminalMenus\Data\MenuItemData;
 use Domain\Projects\Models\Project;
+use Domain\Terminals\Menus\Actions\ContinueChat;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Support\Carbon;
 use PhpOption\Option;
@@ -92,12 +94,14 @@ final readonly class TerminalChatsMenuReader
     /**
      * One conversation: its agent's name and when it was last used, or that another terminal has it open.
      */
-    private function itemOf(TerminalChat $chat, string $timeZone): ListPageItemData
+    private function itemOf(TerminalChat $chat, string $timeZone): MenuItemData
     {
         $name = $this->settings->agentOfChat($chat)->name;
         $line = self::lineOf($chat, $timeZone);
 
-        return ListPageItemData::of($chat->id, $name, Icon::Terminal, '')->withLine($line);
+        $item = MenuItemData::of($chat->id, $name, Icon::Terminal, '')->withLine($line);
+
+        return $item->onSelect(new ContinueChat($chat->id));
     }
 
     /**

@@ -30,9 +30,9 @@ final class ShowProfileMenuControllerTest extends EngineTestCase
         $profile = $this->codexProfile();
 
         $tab = $this->withToken($key)->getJson(self::PROFILES)->assertOk();
-        $addresses = array_column($tab->json('sections.2.items'), 'href', 'key');
+        $actions = array_column($tab->json('sections.2.items'), 'onSelect', 'key');
 
-        $start = $this->withToken($key)->getJson($addresses[$profile->id])->assertOk();
+        $start = $this->withToken($key)->getJson($actions[$profile->id]['values']['address'])->assertOk();
         $lines = array_column($start->json('sections.1.items'), 'line', 'key');
 
         $this->assertSame('start', $start->json('key'));

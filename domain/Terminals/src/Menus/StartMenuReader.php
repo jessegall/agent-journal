@@ -11,7 +11,6 @@ use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Enums\WakeWay;
 use App\Enums\Icon;
-use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Actions\Choose;
 use App\Http\TerminalMenus\Actions\ContinueConversation;
@@ -20,8 +19,10 @@ use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Actions\Move;
 use App\Http\TerminalMenus\Actions\OpenSettings;
+use App\Http\TerminalMenus\Actions\PostChoice;
 use App\Http\TerminalMenus\Actions\Quit;
 use App\Http\TerminalMenus\Actions\Start;
+use App\Http\TerminalMenus\Data\MenuItemData;
 use App\Http\TerminalMenus\Keys\LetterKey;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Dto\StartSelection;
@@ -91,7 +92,8 @@ final readonly class StartMenuReader
     {
         $resolved = $this->resolved($project, $selection);
         $values = $this->valuesOf($project, $resolved);
-        $choiceItems = $this->choiceItemsOf($project, $resolved);
+        $startAddress = route('terminals.menus.choose', [], false);
+        $choiceItems = $this->choiceItemsOf($project, $resolved, $startAddress, 'start');
         $tabItems = $this->tabs->startItemsOf($project, $resolved);
         $notices = $this->noticesOf($selection, $resolved);
 
@@ -112,8 +114,12 @@ final readonly class StartMenuReader
     /**
      * The list an item of the start screen is chosen from, with the current choice marked.
      */
-    public function choiceMenuOf(Project $project, StartSelection $selection, string $item): StartChoiceMenu
-    {
+    public function choiceMenuOf(
+        Project $project,
+        StartSelection $selection,
+        string $item,
+        string $address,
+    ): StartChoiceMenu {
         $resolved = $this->resolved($project, $selection);
         $options = $this->markedOptionsOf($project, $resolved, $item);
         $line = "{$this->journalName} · {$project->name}";
@@ -122,6 +128,7 @@ final readonly class StartMenuReader
         $hint = self::hintOf($item);
 
         return new StartChoiceMenu(
+            $address,
             $item,
             $heading,
             $line,
@@ -218,12 +225,16 @@ final readonly class StartMenuReader
     /**
      * The item of the terminal settings with the way a waiting message reaches the program.
      */
-    public function wakeItemOf(Project $project, StartSelection $selection): ListPageItemData
-    {
-        $resolved = $this->resolved($project, $selection);
-        $wakeWay = WakeWay::from($resolved->wake);
+    public function wakeItemOf(
+        Project $project,
+        StartSelection $selection,
+        string $address,
+        string $screen,
+    ): MenuItemData {
+        $wakeWay = WakeWay::from($this->resolved($project, $selection)->wake);
+        $choice = new PostChoice($address, $screen, 'wake');
 
-        return ListPageItemData::of('wake', __('terminals.menus.start.wake'), Icon::Terminal, '')->withLine($wakeWay->label());
+        return MenuItemData::choosing('wake', __('terminals.menus.start.wake'), $wakeWay->label(), $choice);
     }
 
     /**
@@ -231,20 +242,27 @@ final readonly class StartMenuReader
      *
      * @param  Project  $project
      * @param  StartSelection  $resolved
-     * @return list<ListPageItemData>
+     * @param  string  $address  Where a choice made on a row is sent.
+     * @param  string  $screen  The name of the screen the rows stand on.
+     * @return list<MenuItemData>
      */
-    public function choiceItemsOf(Project $project, StartSelection $resolved): array
+    public function choiceItemsOf(Project $project, StartSelection $resolved, string $address, string $screen): array
     {
         $provider = $this->providers->of($resolved->program);
         $accounts = $this->accountOptionsOf($project, $provider);
         $account = self::labelOfKey($accounts, $resolved->account);
+        $folder = MenuItemData::of('folder', __('terminals.menus.start.folder'), Icon::Terminal, '');
+        $programChoice = new PostChoice($address, $screen, 'program');
+        $accountChoice = new PostChoice($address, $screen, 'account');
+        $modelChoice = new PostChoice($address, $screen, 'model');
+        $effortChoice = new PostChoice($address, $screen, 'effort');
 
         return [
-            ListPageItemData::of('program', __('terminals.menus.start.program'), Icon::Terminal, '')->withLine($provider->label()),
-            ListPageItemData::of('account', __('terminals.menus.start.account'), Icon::Terminal, '')->withLine($account),
-            ListPageItemData::of('model', __('terminals.menus.start.model'), Icon::Terminal, '')->withLine($resolved->model),
-            ListPageItemData::of('effort', __('terminals.menus.start.effort'), Icon::Terminal, '')->withLine($resolved->effort),
-            ListPageItemData::of('folder', __('terminals.menus.start.folder'), Icon::Terminal, '')->withLine(__('terminals.menus.start.this_folder')),
+            MenuItemData::choosing('program', __('terminals.menus.start.program'), $provider->label(), $programChoice),
+            MenuItemData::choosing('account', __('terminals.menus.start.account'), $account, $accountChoice),
+            MenuItemData::choosing('model', __('terminals.menus.start.model'), $resolved->model, $modelChoice),
+            MenuItemData::choosing('effort', __('terminals.menus.start.effort'), $resolved->effort, $effortChoice),
+            $folder->withLine(__('terminals.menus.start.this_folder')),
         ];
     }
 
@@ -284,7 +302,7 @@ final readonly class StartMenuReader
      * @param  Project  $project
      * @param  StartSelection  $resolved
      * @param  string  $item
-     * @return list<ListPageItemData>
+     * @return list<MenuItemData>
      */
     private function optionsOf(Project $project, StartSelection $resolved, string $item): array
     {
@@ -391,7 +409,7 @@ final readonly class StartMenuReader
      * @param  Project  $project
      * @param  StartSelection  $resolved
      * @param  string  $item
-     * @return list<ListPageItemData>
+     * @return list<MenuItemData>
      */
     private function markedOptionsOf(Project $project, StartSelection $resolved, string $item): array
     {
@@ -404,9 +422,9 @@ final readonly class StartMenuReader
     /**
      * Each option marked as the current choice or as one that can be chosen.
      *
-     * @param  list<ListPageItemData>  $options
+     * @param  list<MenuItemData>  $options
      * @param  string  $current
-     * @return list<ListPageItemData>
+     * @return list<MenuItemData>
      */
     private static function markedOptions(array $options, string $current): array
     {
@@ -422,7 +440,7 @@ final readonly class StartMenuReader
     /**
      * The option marked as the current choice or as one that can be chosen.
      */
-    private static function markedOption(ListPageItemData $option, string $current): ListPageItemData
+    private static function markedOption(MenuItemData $option, string $current): MenuItemData
     {
         $isCurrent = $option->key === $current;
 
@@ -436,44 +454,44 @@ final readonly class StartMenuReader
     /**
      * A program as an option: its key and its name.
      */
-    private static function programOption(AccountProvider $provider): ListPageItemData
+    private static function programOption(AccountProvider $provider): MenuItemData
     {
-        return ListPageItemData::of($provider->key(), $provider->label(), Icon::Terminal, '');
+        return MenuItemData::of($provider->key(), $provider->label(), Icon::Terminal, '');
     }
 
     /**
      * An account as an option: its id and its name.
      *
      * @param  array{key: string, label: string}  $account
-     * @return ListPageItemData
+     * @return MenuItemData
      */
-    private static function accountOption(array $account): ListPageItemData
+    private static function accountOption(array $account): MenuItemData
     {
-        return ListPageItemData::of($account['key'], $account['label'], Icon::Terminal, '');
+        return MenuItemData::of($account['key'], $account['label'], Icon::Terminal, '');
     }
 
     /**
      * A model as an option, by its key.
      */
-    private static function modelOption(DriverModel $model): ListPageItemData
+    private static function modelOption(DriverModel $model): MenuItemData
     {
-        return ListPageItemData::of($model->key(), $model->key(), Icon::Terminal, '');
+        return MenuItemData::of($model->key(), $model->key(), Icon::Terminal, '');
     }
 
     /**
      * A way to reach the program as an option: its key and its name.
      */
-    private static function wakeWayOption(WakeWay $wakeWay): ListPageItemData
+    private static function wakeWayOption(WakeWay $wakeWay): MenuItemData
     {
-        return ListPageItemData::of($wakeWay->value, $wakeWay->label(), Icon::Terminal, '');
+        return MenuItemData::of($wakeWay->value, $wakeWay->label(), Icon::Terminal, '');
     }
 
     /**
      * An effort as an option, by its key.
      */
-    private static function effortOption(DriverEffort $effort): ListPageItemData
+    private static function effortOption(DriverEffort $effort): MenuItemData
     {
-        return ListPageItemData::of($effort->key(), $effort->key(), Icon::Terminal, '');
+        return MenuItemData::of($effort->key(), $effort->key(), Icon::Terminal, '');
     }
 
     /**

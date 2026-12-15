@@ -14,7 +14,6 @@ commands/journal-send.md	resources/terminal/commands/journal-send.md
 continue/waiting-for-owner.json	resources/terminal/continue/waiting-for-owner.json
 curl-values.jq	resources/terminal/curl-values.jq
 host/file-list.sh	domain/Projects/resources/file-list/list.sh
-item-address.jq	resources/terminal/item-address.jq
 journal-channel.sh	resources/terminal-programs/claude/journal-channel.sh
 journal-hook.sh	app/Drivers/resources/journal-hook.sh
 launcher.sh	resources/terminal/launcher.sh
