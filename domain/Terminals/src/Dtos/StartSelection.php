@@ -25,6 +25,7 @@ final class StartSelection extends JournalDto
      * @param  string  $account
      * @param  string  $model
      * @param  string  $effort
+     * @param  string  $wake
      * @param  array<string, string>  $tabChoices
      */
     public function __construct(
@@ -32,6 +33,7 @@ final class StartSelection extends JournalDto
         public readonly string $account,
         public readonly string $model,
         public readonly string $effort,
+        public readonly string $wake = '',
         public readonly array $tabChoices = [],
     ) {}
 
@@ -81,6 +83,7 @@ final class StartSelection extends JournalDto
             'account' => $this->account,
             'model' => $this->model,
             'effort' => $this->effort,
+            'wake' => $this->wake,
         ];
 
         foreach ($this->tabChoices as $tab => $choice) {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Routes;
 
+use App\Engine\Drivers\Enums\WakeWay;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\Http\Controllers\ChooseSettingsMenuController;
@@ -41,6 +42,60 @@ final class ChooseSettingsMenuControllerTest extends EngineTestCase
         $again = $this->withToken('first-token')->getJson(self::SETTINGS)->assertOk();
 
         $this->assertSame('gpt-6.1-terra', $again->json('values.model'));
+    }
+
+    public function test_a_chosen_way_to_wake_the_program_is_kept_on_the_owners_local_account(): void
+    {
+        $this->actor();
+
+        $this->startedChat('first-token', 'first');
+
+        $settings = $this->withToken('first-token')->getJson(self::SETTINGS)->assertOk();
+
+        $this->assertSame(WakeWay::Queue->value, $settings->json('values.wake'));
+
+        $list = $this->withToken('first-token')->postJson(self::SETTINGS, [
+            'version' => '1',
+            'screen' => 'settings',
+            'button' => 'wake',
+            'values' => $settings->json('values'),
+        ])->assertSuccessful();
+
+        $this->withToken('first-token')->postJson(self::SETTINGS, [
+            'version' => '1',
+            'screen' => 'start-choice',
+            'button' => WakeWay::Typing->value,
+            'values' => $list->json('values'),
+        ])->assertSuccessful();
+
+        $again = $this->withToken('first-token')->getJson(self::SETTINGS)->assertOk();
+
+        $this->assertSame(WakeWay::Typing->value, $again->json('values.wake'));
+        $this->assertDatabaseHas('accounts', ['wake_way' => WakeWay::Typing->value]);
+    }
+
+    public function test_a_way_the_program_cannot_be_woken_is_refused(): void
+    {
+        $this->actor();
+
+        $this->startedChat('first-token', 'first');
+
+        $settings = $this->withToken('first-token')->getJson(self::SETTINGS)->assertOk();
+        $list = $this->withToken('first-token')->postJson(self::SETTINGS, [
+            'version' => '1',
+            'screen' => 'settings',
+            'button' => 'wake',
+            'values' => $settings->json('values'),
+        ])->assertSuccessful();
+
+        $this->withExceptionHandling();
+
+        $this->withToken('first-token')->postJson(self::SETTINGS, [
+            'version' => '1',
+            'screen' => 'start-choice',
+            'button' => WakeWay::Channel->value,
+            'values' => $list->json('values'),
+        ])->assertUnprocessable();
     }
 
     public function test_a_change_is_kept_only_for_the_conversation_of_the_run(): void

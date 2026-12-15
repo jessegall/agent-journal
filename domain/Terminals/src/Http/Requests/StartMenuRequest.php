@@ -30,6 +30,7 @@ final class StartMenuRequest extends TerminalRequest
             'account' => $this->optionalString('account')->getOrElse(''),
             'model' => $this->optionalString('model')->getOrElse(''),
             'effort' => $this->optionalString('effort')->getOrElse(''),
+            'wake' => $this->optionalString('wake')->getOrElse(''),
             'tabChoices' => StartSelection::tabChoicesIn($this->all()),
         ]);
     }

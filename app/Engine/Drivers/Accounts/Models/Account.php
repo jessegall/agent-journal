@@ -17,6 +17,7 @@ use App\Engine\Drivers\Accounts\Events\AccountUpdated;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
+use App\Engine\Drivers\Enums\WakeWay;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -34,6 +35,7 @@ use PhpOption\Some;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Option<string> $actor_id
+ * @property Option<WakeWay> $wake_way
  *
  * @method static \App\Engine\Domains\ModelQuery<static> held()
  * @method static \App\Engine\Domains\ModelQuery<static> heldFor(\App\Engine\Drivers\Accounts\Providers\AccountProvider $provider)
@@ -52,6 +54,8 @@ final class Account extends RootModel
 {
     /**
      * {@inheritDoc}
+     *
+     * @column wake_way \PhpOption\Option<\App\Engine\Drivers\Enums\WakeWay>
      */
     #[Override]
     protected function casts(): array
@@ -59,6 +63,7 @@ final class Account extends RootModel
         return [
             'provider' => AccountProvider::class,
             'actor_id' => OptionCast::class,
+            'wake_way' => OptionCast::class.':'.WakeWay::class,
         ];
     }
 
@@ -135,11 +140,11 @@ final class Account extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Gives the account the name it shows under.
+     * Gives the account the name it shows under, and a local account the way a waiting message reaches its owner's program.
      */
     public function updateWith(UpdateAccountData $data): void
     {
-        $this->fillFromData($data);
+        $this->fillFromData($data, $this->offeredValue(...));
 
         $this->save();
 
@@ -183,6 +188,18 @@ final class Account extends RootModel
     }
 
     /**
+     * Refused when the provider's terminal driver does not offer the way to reach its program.
+     */
+    private function assertWakeWayOffered(WakeWay $wakeWay): void
+    {
+        $isOffered = in_array($wakeWay, $this->provider->wakeWays(), true);
+
+        if (! $isOffered) {
+            throw AccountRefused::wakeWayNotOffered($this->id);
+        }
+    }
+
+    /**
      * Refuses an account whose folder holds no login of its provider.
      */
     private static function assertLoginHeld(string $id, AccountProvider $provider, LoginFilePresence $login): void
@@ -193,6 +210,20 @@ final class Account extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The value as given; refused for a way to reach the program that the provider's terminal driver does not offer.
+     */
+    private function offeredValue(mixed $value, string $property): mixed
+    {
+        $isWakeWay = $property === 'wakeWay';
+
+        if ($isWakeWay) {
+            $this->assertWakeWayOffered($value);
+        }
+
+        return $value;
+    }
 
     /**
      * '<Provider> account', with the next number when an account already has that name.

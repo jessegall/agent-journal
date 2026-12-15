@@ -4,20 +4,21 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
-use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\FileWatcher;
 use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\RunningDriver;
+use App\Engine\Drivers\Contracts\TerminalProgram;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
+use App\Engine\Drivers\Enums\WakeWay;
 use Override;
 
 /**
  * Claude as its own program in a terminal: its hooks report what it does, and its Stop hook ends each turn.
  */
-final readonly class TerminalDriver implements Driver
+final readonly class TerminalDriver implements TerminalProgram
 {
     public function __construct(private ProgramLauncher $launcher, private HookLog $hookLog) {}
 
@@ -49,5 +50,15 @@ final readonly class TerminalDriver implements Driver
     public function fileWatcher(): FileWatcher
     {
         return new ClaudeHookWatcher();
+    }
+
+    #[Override]
+    public static function wakeWays(): array
+    {
+        return [
+            WakeWay::BackgroundHook,
+            WakeWay::Channel,
+            WakeWay::Typing,
+        ];
     }
 }

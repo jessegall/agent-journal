@@ -64,7 +64,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
     }
 
     /**
-     * Creates the user's local account when they have none and no other was chosen, the agent's actor, the agent on the
+     * Creates the user's local account when they have none, which keeps how a waiting message reaches their program, the agent's actor, the agent on the
      * chosen account or else the local one, the inbox of the user and the agent, the driver run of that actor working in the
      * project, and the chat that holds them.
      *
@@ -82,7 +82,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         Option $local,
         Option $chosen,
     ): Generator {
-        $isLocalNeeded = $chosen->isEmpty() && $local->isEmpty();
+        $isLocalNeeded = $local->isEmpty();
 
         if ($isLocalNeeded) {
             $data = CreateLocalAccountData::from(['provider' => $command->provider]);

@@ -6,17 +6,20 @@ namespace App\Engine\Drivers\Accounts\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
+use App\Engine\Drivers\Enums\WakeWay;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Optional;
 
 /**
- * The name an account shows under.
+ * The name an account shows under, and for a local account the way a waiting message reaches its owner's program.
  */
 final class UpdateAccountData extends JournalData
 {
     public function __construct(
         #[Trimmed]
         #[Filled, Max(120)]
-        public readonly string $label,
+        public readonly string|Optional $label = new Optional(),
+        public readonly WakeWay|Optional $wakeWay = new Optional(),
     ) {}
 }

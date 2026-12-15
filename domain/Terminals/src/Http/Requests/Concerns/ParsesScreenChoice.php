@@ -118,6 +118,7 @@ trait ParsesScreenChoice
             'account' => $this->string('values.account')->value(),
             'model' => $this->string('values.model')->value(),
             'effort' => $this->string('values.effort')->value(),
+            'wake' => $this->string('values.wake')->value(),
             'tabChoices' => StartSelection::tabChoicesIn($this->array('values')),
         ]);
     }

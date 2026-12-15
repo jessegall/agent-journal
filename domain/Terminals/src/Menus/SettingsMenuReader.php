@@ -50,7 +50,8 @@ final readonly class SettingsMenuReader
         $items = $this->settingsItemsOf($project, $selection);
         $program = $this->providers->of($selection->program)->label();
         $line = "{$project->name} · {$agent->name}";
-        $chosen = $this->start->valuesOf($project, $selection);
+        $resolved = $this->start->resolved($project, $selection);
+        $chosen = $this->start->valuesOf($project, $resolved);
 
         return new SettingsMenu($line, $program, $items, $chosen, $switchKey);
     }
@@ -96,6 +97,16 @@ final readonly class SettingsMenuReader
     }
 
     /**
+     * The owner's local account of the chosen program, which keeps how a waiting message reaches it.
+     */
+    public function localAccountOf(Project $project, StartSelection $chosen): Account
+    {
+        $provider = $this->providers->of($chosen->program);
+
+        return Account::query()->localOf($project->actor_id, $provider)->firstOrFail();
+    }
+
+    /**
      * The start screen's items the settings show.
      *
      * @param  Project  $project
@@ -105,8 +116,13 @@ final readonly class SettingsMenuReader
     private function settingsItemsOf(Project $project, StartSelection $selection): array
     {
         $items = $this->start->choiceItemsOf($project, $selection);
+        $settingsItems = array_values(array_filter($items, self::isSettingsItem(...)));
+        $wakeItem = $this->start->wakeItemOf($project, $selection);
 
-        return array_values(array_filter($items, self::isSettingsItem(...)));
+        return [
+            ...$settingsItems,
+            $wakeItem,
+        ];
     }
 
     /**

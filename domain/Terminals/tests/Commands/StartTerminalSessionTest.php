@@ -137,7 +137,7 @@ final class StartTerminalSessionTest extends EngineTestCase
         return CreateTerminalChatData::from(['startCode' => self::START]);
     }
 
-    public function test_the_chat_runs_on_the_account_chosen_of_two_of_one_program(): void
+    public function test_the_chat_runs_on_the_account_chosen_of_two_and_the_owner_still_gets_a_local_account(): void
     {
         $this->actor();
 
@@ -158,7 +158,7 @@ final class StartTerminalSessionTest extends EngineTestCase
         $agent = $this->domain(AgentsApi::class)->forActor($this->domain(ActorsApi::class)->findOrFail($run->actorId))->get();
 
         $this->assertSame($chosen, $agent->account_id);
-        $this->assertDatabaseMissing('accounts', ['id' => self::LOCAL_ACCOUNT]);
+        $this->assertDatabaseHas('accounts', ['id' => self::LOCAL_ACCOUNT]);
     }
 
     public function test_an_account_of_another_program_is_refused(): void

@@ -7,7 +7,9 @@ namespace Tests\Engine;
 use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\UpdateAccountData;
 use App\Engine\Drivers\Accounts\Events\AccountUpdated;
+use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Enums\WakeWay;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -29,5 +31,27 @@ final class UpdateAccountTest extends EngineTestCase
 
         $this->assertSame('Home', Account::query()->findOrFail($accountId)->label);
         $this->assertRaised(AccountUpdated::class);
+    }
+
+    public function test_an_account_keeps_a_way_to_wake_its_program_that_the_program_offers(): void
+    {
+        $this->actor();
+
+        $accountId = $this->codexAccount('Work');
+
+        $this->dispatch(new UpdateAccountCommand($accountId, UpdateAccountData::from(['wakeWay' => WakeWay::Typing])));
+
+        $this->assertSame(WakeWay::Typing, Account::query()->findOrFail($accountId)->wake_way->get());
+    }
+
+    public function test_a_way_to_wake_that_the_program_does_not_offer_is_refused(): void
+    {
+        $this->actor();
+
+        $accountId = $this->codexAccount('Work');
+
+        $this->expectException(AccountRefused::class);
+
+        $this->dispatch(new UpdateAccountCommand($accountId, UpdateAccountData::from(['wakeWay' => WakeWay::Channel])));
     }
 }

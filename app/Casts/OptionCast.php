@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Casts;
 
+use App\Engine\Reflection\Reflector;
+use BackedEnum;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
 use Override;
@@ -46,6 +48,12 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
             return $option;
         }
 
+        $isEnum = Reflector::matchesType($this->dataClass, BackedEnum::class);
+
+        if ($isEnum) {
+            return $option->map($this->dataClass::from(...));
+        }
+
         return $option->map(fn (string $stored): mixed => new DataEloquentCast($this->dataClass)->get($model, $key, $stored, $attributes));
     }
 
@@ -63,6 +71,10 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
 
         if ($plain instanceof Data) {
             return $plain->toJson();
+        }
+
+        if ($plain instanceof BackedEnum) {
+            return $plain->value;
         }
 
         return $plain;

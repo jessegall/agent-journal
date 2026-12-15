@@ -6,6 +6,7 @@ return [
     // ----------[ Menus ]----------
 
     'menus.start.effort' => 'Effort',
+    'menus.start.wake' => 'Wake',
     'menus.start.enter' => 'Enter',
     'menus.start.model' => 'Model',
     'menus.start.program' => 'Program',
@@ -35,6 +36,8 @@ return [
     'menus.choice.model.hint' => 'The effort you can choose depends on the model.',
     'menus.choice.effort.title' => 'Choose an effort',
     'menus.choice.effort.hint' => 'More effort thinks longer before it answers.',
+    'menus.choice.wake.title' => 'Choose how to wake the program',
+    'menus.choice.wake.hint' => 'The journal wakes the program this way when a message waits, in every chat of the program.',
     'menus.choice.current' => 'Current',
     'menus.choice.available' => 'Available',
     'menus.choice.move_keys' => '↑ ↓',

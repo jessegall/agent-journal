@@ -13,7 +13,9 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
+use App\Engine\Drivers\Contracts\TerminalProgram;
 use App\Engine\Drivers\Data\DriverMarkData;
+use App\Engine\Drivers\Enums\WakeWay;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Database\Eloquent\Castable;
 use Override;
@@ -103,9 +105,19 @@ abstract readonly class AccountProvider implements Castable
     /**
      * The driver an agent in a terminal on the user's machine runs on.
      *
-     * @return class-string<Driver>
+     * @return class-string<TerminalProgram>
      */
     abstract public function terminalDriver(): string;
+
+    /**
+     * The ways a waiting message can reach the provider's program in a terminal, the default first.
+     *
+     * @return non-empty-list<WakeWay>
+     */
+    public function wakeWays(): array
+    {
+        return $this->terminalDriver()::wakeWays();
+    }
 
     /**
      * The models an agent on the provider may run, the default first.

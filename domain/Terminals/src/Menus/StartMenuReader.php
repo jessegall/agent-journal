@@ -9,6 +9,7 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Drivers\Enums\WakeWay;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
@@ -18,6 +19,7 @@ use Domain\Terminals\Dtos\StartSelection;
 use Domain\Terminals\Dtos\StartSettings;
 use Domain\Terminals\Http\Requests\StartMenuRequest;
 use Illuminate\Container\Attributes\Config;
+use PhpOption\Option;
 
 /**
  * Reads the start screen of a linked folder's project and the lists its items are chosen from: the programs the providers
@@ -34,6 +36,7 @@ final readonly class StartMenuReader
         'account',
         'model',
         'effort',
+        'wake',
     ];
 
     /**
@@ -157,7 +160,7 @@ final readonly class StartMenuReader
     /**
      * The choices with every one that is not offered replaced by the first that is.
      */
-    private function resolved(Project $project, StartSelection $selection): StartSelection
+    public function resolved(Project $project, StartSelection $selection): StartSelection
     {
         $provider = $this->providerOf($selection->program);
         $accounts = array_column($this->accountOptionsOf($project, $provider), 'key');
@@ -169,6 +172,7 @@ final readonly class StartMenuReader
             'account' => self::offeredOrFirst($selection->account, $accounts),
             'model' => self::offeredOrFirst($selection->model, $models),
             'effort' => self::offeredOrFirst($selection->effort, $efforts),
+            'wake' => $this->wakeWayOf($project, $provider, $selection),
             'tabChoices' => $selection->tabChoices,
         ]);
     }
@@ -200,6 +204,17 @@ final readonly class StartMenuReader
             ...$resolved->values(),
             'revision' => $this->revisionOf($project, $resolved),
         ];
+    }
+
+    /**
+     * The item of the terminal settings with the way a waiting message reaches the program.
+     */
+    public function wakeItemOf(Project $project, StartSelection $selection): ListPageItemData
+    {
+        $resolved = $this->resolved($project, $selection);
+        $wakeWay = WakeWay::from($resolved->wake);
+
+        return ListPageItemData::of('wake', __('terminals.menus.start.wake'), Icon::Terminal, '')->withLine($wakeWay->label());
     }
 
     /**
@@ -270,6 +285,7 @@ final readonly class StartMenuReader
             'program' => array_map(self::programOption(...), $this->providers->all()),
             'account' => array_map(self::accountOption(...), $this->accountOptionsOf($project, $provider)),
             'model' => array_map(self::modelOption(...), $provider->models()),
+            'wake' => array_map(self::wakeWayOption(...), $provider->wakeWays()),
             default => array_map(self::effortOption(...), $provider->efforts()),
         };
     }
@@ -324,6 +340,22 @@ final readonly class StartMenuReader
         $labels = array_column($options, 'label', 'key');
 
         return $labels[$key];
+    }
+
+    /**
+     * The way to reach the program: the one chosen when it is offered, else the one the owner's local account keeps, else
+     * the program's default.
+     */
+    private function wakeWayOf(Project $project, AccountProvider $provider, StartSelection $selection): string
+    {
+        $offered = array_map(static fn (WakeWay $wakeWay): string => $wakeWay->value, $provider->wakeWays());
+        $local = Account::query()->localOf($project->actor_id, $provider)->option();
+        $keptWakeWay = $local->flatMap(static fn (Account $account): Option => $account->wake_way);
+        $kept = $keptWakeWay->map(static fn (WakeWay $wakeWay): string => $wakeWay->value);
+        $given = Option::fromValue($selection->wake)->filter(static fn (string $wake): bool => $wake !== '');
+        $wake = $given->orElse($kept)->getOrElse($offered[0]);
+
+        return self::offeredOrFirst($wake, $offered);
     }
 
     /**
@@ -420,6 +452,14 @@ final readonly class StartMenuReader
     }
 
     /**
+     * A way to reach the program as an option: its key and its name.
+     */
+    private static function wakeWayOption(WakeWay $wakeWay): ListPageItemData
+    {
+        return ListPageItemData::of($wakeWay->value, $wakeWay->label(), Icon::Terminal, '');
+    }
+
+    /**
      * An effort as an option, by its key.
      */
     private static function effortOption(DriverEffort $effort): ListPageItemData
@@ -436,6 +476,7 @@ final readonly class StartMenuReader
             'program' => __('terminals.menus.choice.program.title'),
             'account' => __('terminals.menus.choice.account.title'),
             'model' => __('terminals.menus.choice.model.title'),
+            'wake' => __('terminals.menus.choice.wake.title'),
             default => __('terminals.menus.choice.effort.title'),
         };
     }
@@ -449,6 +490,7 @@ final readonly class StartMenuReader
             'program' => __('terminals.menus.choice.program.hint'),
             'account' => __('terminals.menus.choice.account.hint'),
             'model' => __('terminals.menus.choice.model.hint'),
+            'wake' => __('terminals.menus.choice.wake.hint'),
             default => __('terminals.menus.choice.effort.hint'),
         };
     }

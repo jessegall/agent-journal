@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Controllers;
 
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
+use App\Engine\Drivers\Accounts\Data\UpdateAccountData;
 use App\Http\Middleware\ActAsDriverRun;
 use App\Http\TerminalMenus\Data\MenuResponseData;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Projects\Models\Project;
 use Domain\Terminals\Dtos\StartSelection;
 use Domain\Terminals\Exceptions\StartChoiceRefused;
 use Domain\Terminals\Http\Requests\ChooseSettingsMenuRequest;
@@ -27,6 +31,7 @@ final readonly class ChooseSettingsMenuController
         private SettingsMenuReader $settings,
         private StartMenuReader $start,
         private AgentsApi $agents,
+        private CommandBus $commands,
     ) {}
 
     /**
@@ -92,8 +97,15 @@ final readonly class ChooseSettingsMenuController
 
         $chosen = $this->start->chosen($project, $selection, $item, $option);
         $agent = $this->settings->agentOfRun($run);
+        $isWakeWay = $item === 'wake';
 
-        $this->keep($agent, $chosen);
+        if ($isWakeWay) {
+            $this->keepWakeWay($project, $chosen);
+        }
+
+        if (! $isWakeWay) {
+            $this->keep($agent, $chosen);
+        }
 
         return $this->settings->settingsMenuOf($run, $request->switchKey())->toMenuResponse();
     }
@@ -116,5 +128,16 @@ final readonly class ChooseSettingsMenuController
         $update = UpdateAgentData::from(['model' => $chosen->model, 'effort' => $chosen->effort]);
 
         $this->agents->update($agent->id, $update);
+    }
+
+    /**
+     * Keeps the chosen way to reach the program on the owner's local account of it.
+     */
+    private function keepWakeWay(Project $project, StartSelection $chosen): void
+    {
+        $local = $this->settings->localAccountOf($project, $chosen);
+        $data = UpdateAccountData::from(['wakeWay' => $chosen->wake]);
+
+        $this->commands->dispatch(new UpdateAccountCommand($local->id, $data));
     }
 }
