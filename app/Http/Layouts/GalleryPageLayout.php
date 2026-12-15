@@ -39,10 +39,10 @@ abstract class GalleryPageLayout extends ListPageLayout
     }
 
     /**
-     * The grid and the list to choose between, then the groups of every list page.
+     * The grid and the list to choose between.
      */
     #[Override]
-    public function menuGroups(): array
+    protected function layoutMenuGroups(): array
     {
         $grid = StoredChoiceMenuActionData::from(['name' => self::VIEW_CHOICE, 'choice' => 'grid']);
         $list = StoredChoiceMenuActionData::from(['name' => self::VIEW_CHOICE, 'choice' => 'list']);
@@ -54,7 +54,6 @@ abstract class GalleryPageLayout extends ListPageLayout
 
         return [
             $views,
-            ...parent::menuGroups(),
         ];
     }
 

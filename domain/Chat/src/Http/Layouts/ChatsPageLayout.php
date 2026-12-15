@@ -128,4 +128,13 @@ abstract class ChatsPageLayout extends ListPageLayout
 
         return PageActionSetData::withPrimary($create);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function isSearchable(): bool
+    {
+        return true;
+    }
 }

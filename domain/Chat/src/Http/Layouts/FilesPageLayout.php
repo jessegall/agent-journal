@@ -173,4 +173,13 @@ abstract class FilesPageLayout extends GalleryPageLayout
     {
         return route('files.index');
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function isSearchable(): bool
+    {
+        return true;
+    }
 }

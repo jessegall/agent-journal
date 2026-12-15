@@ -56,6 +56,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> ofActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> outsideIds(list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumbers(list<int> $numbers)
@@ -305,6 +306,18 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     protected function ofActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
+    }
+
+    /**
+     * Leaves out the memories of the ids.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function outsideIds(Builder $query, array $ids): void
+    {
+        $query->whereNotIn('id', $ids);
     }
 
     /**

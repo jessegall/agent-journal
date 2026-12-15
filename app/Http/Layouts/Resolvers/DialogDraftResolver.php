@@ -39,12 +39,16 @@ final readonly class DialogDraftResolver implements PageResolver
     ) {}
 
     /**
-     * The draft the page's address names, or none.
+     * The draft the page's address names, or none; an address that names no draft reads nothing.
      */
     #[Override]
     public function resolve(): DialogDraftData|null
     {
         $id = $this->request->string(self::DRAFT)->toString();
+
+        if ($id === '') {
+            return null;
+        }
 
         return $this->reader()
             ->flatMap(fn (DialogDraftReader $reader): Option => $reader->find($this->current->actor(), $id))

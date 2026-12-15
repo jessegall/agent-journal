@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Menus;
 
 use App\Http\Controllers\RenderPageController;
+use App\Http\Data\CreationFormData;
 use App\Http\Menus\Actions\OpenSearchMenuActionData;
 use App\Http\Menus\Contracts\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
@@ -49,12 +50,25 @@ final readonly class PageMenu implements ContextMenu, LazyMenu
      */
     public static function of(PageObject $page, string $address): MenuData
     {
+        return self::from($page->menuGroups(), $page->menuForms(), $address);
+    }
+
+    /**
+     * The menu of the page at the address from the groups and forms the page already made, then the search.
+     *
+     * @param  list<MenuGroupData>  $groups
+     * @param  list<CreationFormData>  $forms
+     * @param  string  $address
+     * @return MenuData
+     */
+    public static function from(array $groups, array $forms, string $address): MenuData
+    {
         $search = MenuItemData::action('search', __('core.http.menus.page_menu.search'), OpenSearchMenuActionData::from([]));
 
         return MenuData::forSubject(self::KEY, $address, [
-            ...$page->menuGroups(),
+            ...$groups,
             MenuGroupData::items('search', [$search]),
-        ], $page->menuForms());
+        ], $forms);
     }
 
     /**

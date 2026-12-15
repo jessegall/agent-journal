@@ -48,14 +48,15 @@ final readonly class TasksApi implements DomainApi
     }
 
     /**
-     * The first few tasks that have not ended, lowest number first.
+     * The first few tasks that have not ended and are not among the excluded ids, lowest number first.
      *
      * @param  int  $count
+     * @param  list<string>  $excludedIds
      * @return list<TaskSummary>
      */
-    public function firstOpen(int $count): array
+    public function firstOpen(int $count, array $excludedIds): array
     {
-        $tasks = Task::query()->notEnded()->lowestNumbersFirst($count)->get();
+        $tasks = Task::query()->notEnded()->outsideIds($excludedIds)->lowestNumbersFirst($count)->get();
 
         return $tasks->map(TaskSummary::fromTask(...))->values()->all();
     }

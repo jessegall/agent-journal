@@ -205,6 +205,7 @@ final class InstallDockerScriptTest extends TestCase
         $folder = "{$docker->home}/download";
 
         mkdir($folder);
+
         file_put_contents("{$folder}/Docker.dmg", $text);
 
         return hash('sha256', $text);

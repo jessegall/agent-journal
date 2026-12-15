@@ -7,6 +7,7 @@ namespace Domain\Documents\Tests\Pages;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Documents\Data\CreateDocumentData;
+use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\DocumentsApi;
 use Domain\Documents\Http\Pages\DocumentShowPage;
 use Domain\Documents\Resources\DocumentResource;
@@ -96,5 +97,22 @@ final class DocumentShowPageTest extends EngineTestCase
             ->where('reader.textBlocks.1.code.code', $code)
             ->where('reader.textBlocks.1.code.menu.groups.0.items.0.action.text', $code)
             ->where('reader.factSections.0.lines.0.text', 'Revision 1'));
+    }
+
+    public function test_the_history_lists_the_newest_revision_first(): void
+    {
+        $this->actor();
+
+        $document = $this->domain(DocumentsApi::class)->create(CreateDocumentData::from([
+            'title' => 'Plan',
+            'abstract' => 'What we do next.',
+            'body' => 'First text.',
+        ]));
+
+        $this->domain(DocumentsApi::class)->update($document->id, UpdateDocumentData::from(['body' => 'Second text.']));
+
+        $this->get("/documents/{$document->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('reader.factSections.0.lines', 2)
+            ->where('reader.factSections.0.lines.0.text', 'Revision 2'));
     }
 }

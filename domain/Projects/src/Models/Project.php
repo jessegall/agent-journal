@@ -128,6 +128,7 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> withActiveCheckoutOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> withFoldersAwaitingAccess()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withReadySource()
  * @method static \App\Engine\Domains\ModelQuery<static> withRunningOperations()
  *
  * @mixin \Eloquent
@@ -1661,6 +1662,17 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the projects an agent can work in: those with a ready copy of their files.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withReadySource(Builder $query): void
+    {
+        $query->whereHas('readySources');
+    }
 
     /**
      * Keeps the project whose linked folder holds the key of the digest.

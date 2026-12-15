@@ -48,7 +48,10 @@ final class FolderAccessScriptTest extends TestCase
         $this->assertContains(self::RESTART, $this->docker()->calls());
         $this->assertStringContainsString("\"{$project}\"", $this->file('project-exports/compose.folders.yaml'));
         $this->assertStringContainsString(self::SAMPLE_NO_HOST_PATH, $this->file('project-exports/compose.folders.yaml'));
-        $this->assertSame("COMPOSE_PROJECT_NAME=journal-journal\nCOMPOSE_FILE=compose.yaml:project-exports/compose.folders.yaml\n", $this->file('.env'));
+
+        $settings = explode("\n", trim($this->file('.env')));
+
+        $this->assertSame(['COMPOSE_PROJECT_NAME=journal-journal', 'COMPOSE_FILE=compose.yaml:project-exports/compose.folders.yaml'], $settings);
         $this->assertStringStartsWith(self::GRANT.' ', $this->file('project-exports/bound.list'));
         $this->assertSame('', $this->file('project-exports/asked.list'));
     }

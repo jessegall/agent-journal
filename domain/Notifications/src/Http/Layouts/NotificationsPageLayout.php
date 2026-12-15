@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Http\Layouts;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
 use App\Http\Data\CreationFormData;
@@ -16,14 +17,19 @@ use Domain\Notifications\Models\Notification;
 use Override;
 use PhpOption\Option;
 use PhpOption\Some;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
- * Every notification, newest number first: the list every notification page shows.
+ * Every notification of the signed-in actor, newest number first: the list every notification page shows.
  *
  * @extends ListPageLayout<Notification>
  */
 abstract class NotificationsPageLayout extends ListPageLayout
 {
+    #[Hidden, FromContainer(CurrentActor::class)]
+    public CurrentActor $current;
+
     /**
      * The dialog of the Mark all read action.
      */
@@ -38,7 +44,7 @@ abstract class NotificationsPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListQuery
     {
-        return new ListQuery(Notification::query()->newestNumberFirst());
+        return new ListQuery(Notification::query()->addressedTo($this->current->actor()->getKey())->newestNumberFirst());
     }
 
     #[Override]
@@ -74,7 +80,7 @@ abstract class NotificationsPageLayout extends ListPageLayout
     #[Override]
     final protected function landingLine(): Option
     {
-        $count = Notification::query()->unread()->count();
+        $count = Notification::query()->unreadFor($this->current->actor()->getKey())->count();
 
         return new Some(trans_choice('notifications.landing.line', $count, ['count' => $count]));
     }

@@ -32,6 +32,7 @@ use PhpOption\Option;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> heldByOthersThan(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> heldNear(string $location, \PhpOption\Option<string> $identity)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -185,6 +186,18 @@ final class StorageLock extends RootModel
     protected function ofActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
+    }
+
+    /**
+     * Keeps the locks other actors hold.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function heldByOthersThan(Builder $query, string $actorId): void
+    {
+        $query->where('actor_id', '!=', $actorId);
     }
 
     /**

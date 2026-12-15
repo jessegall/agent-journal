@@ -7,6 +7,7 @@ namespace Domain\Plans\Http\Resolvers;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Plans\Data\PlanPhasesData;
 use Domain\Plans\Http\Requests\PlanRequest;
+use Domain\Plans\Models\Phase;
 use Domain\Tasks\TasksApi;
 use Override;
 
@@ -31,11 +32,30 @@ final readonly class PlanPhasesResolver implements PageResolver
     public function resolve(): PlanPhasesData
     {
         $plan = $this->request->record();
-        $phases = $plan->phases()->inOrder()->get()->load('phaseTasks')->all();
-        $taskIds = $plan->allPhaseTasks()->pluck('task_id')->map(strval(...))->values()->all();
+        $phases = array_values($plan->phases()->inOrder()->get()->load('phaseTasks')->all());
+        $taskIds = $this->taskIdsOf($phases);
         $summaries = $this->tasks->summariesOf($taskIds);
-        $openTasks = $this->tasks->firstOpen(self::OFFERED_TASK_MAXIMUM);
+        $openTasks = $this->tasks->firstOpen(self::OFFERED_TASK_MAXIMUM, $taskIds);
 
-        return PlanPhasesData::fromPhases(array_values($phases), $openTasks, $summaries);
+        return PlanPhasesData::fromPhases($phases, $openTasks, $summaries);
+    }
+
+    /**
+     * The ids of the tasks the phases hold.
+     *
+     * @param  list<Phase>  $phases
+     * @return list<string>
+     */
+    private function taskIdsOf(array $phases): array
+    {
+        $taskIds = [];
+
+        foreach ($phases as $phase) {
+            foreach ($phase->phaseTasks as $phaseTask) {
+                $taskIds[] = (string) $phaseTask->task_id;
+            }
+        }
+
+        return $taskIds;
     }
 }

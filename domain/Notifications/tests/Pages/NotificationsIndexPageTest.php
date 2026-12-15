@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Tests\Pages;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Notifications\Data\CreateNotificationData;
@@ -17,9 +18,11 @@ final class NotificationsIndexPageTest extends EngineTestCase
 {
     public function test_the_notifications_show_newest_number_first(): void
     {
-        $this->notification();
+        $actor = $this->actor();
 
-        $newest = $this->notification();
+        $this->notification($actor);
+
+        $newest = $this->notification($actor);
 
         $this->get('/notifications')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
@@ -30,7 +33,7 @@ final class NotificationsIndexPageTest extends EngineTestCase
 
     public function test_the_landing_counts_the_unread_and_leaves_mark_all_as_read_to_the_header(): void
     {
-        $this->notification();
+        $this->notification($this->actor());
 
         $this->get('/notifications')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.label', __('notifications.actions.label'))
@@ -38,14 +41,29 @@ final class NotificationsIndexPageTest extends EngineTestCase
             ->where('landing.line', trans_choice('notifications.landing.line', 1, ['count' => 1])));
     }
 
-    private function notification(): NotificationResource
+    public function test_another_actor_s_notification_is_not_listed_or_counted(): void
     {
         $this->actor();
 
+        $other = $this->newActor();
+
+        $this->domain(NotificationsApi::class)->create(CreateNotificationData::from([
+            'title' => 'Task 12 is done',
+            'text' => 'The worker finished it.',
+            'recipient' => $other->getKey(),
+        ]));
+
+        $this->get('/notifications')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 0)
+            ->where('landing.line', trans_choice('notifications.landing.line', 0, ['count' => 0])));
+    }
+
+    private function notification(Actor $actor): NotificationResource
+    {
         return $this->domain(NotificationsApi::class)->create(CreateNotificationData::from([
             'title' => 'Task 12 is done',
             'text' => 'The worker finished it.',
-            'recipient' => '01JAAAAAAAAAAAAAAAAAAAAAAA',
+            'recipient' => $actor->getKey(),
         ]));
     }
 }

@@ -145,7 +145,7 @@ export type DiskReservation = {
 readonly freeBytes: number,
 readonly keptBytes: number,
 };
-export type FolderAccessOutcomes = {
+export type FolderAccessReading = {
 readonly givenIds: string[],
 readonly refusals: Record<string, string>,
 readonly isWaitingForAgents: boolean,
@@ -374,7 +374,7 @@ readonly actorId: string,
 readonly number: number,
 readonly name: string,
 };
-export type ProjectRunPlace = {
+export type ProjectRunLocation = {
 readonly subject: string,
 readonly workingFolder: string | null,
 };

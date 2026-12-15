@@ -74,6 +74,11 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
     protected const string WORDS_COLUMN = 'title';
 
     /**
+     * The most revisions the history of the reader lists.
+     */
+    private const int HISTORY_LINE_MAXIMUM = 50;
+
+    /**
      * The columns that hold a document's text; a save that changes one makes a revision.
      */
     private const array TEXT_COLUMNS = [
@@ -206,13 +211,13 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
     }
 
     /**
-     * The revisions of the document, the newest first.
+     * The newest revisions of the document, the newest first, with only what its history line shows.
      *
      * @return HasMany<DocumentRevision, $this>
      */
     public function newestRevisions(): HasMany
     {
-        return $this->revisions()->newestNumberFirst();
+        return $this->revisions()->newestNumberFirst()->select(['id', 'document_id', 'number', 'created_at'])->limit(self::HISTORY_LINE_MAXIMUM);
     }
 
     /**

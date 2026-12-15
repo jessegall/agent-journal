@@ -67,4 +67,23 @@ final readonly class ProjectChoiceReader
 
         return $busy;
     }
+
+    /**
+     * Whether any domain that offers projects lets the actor choose the project.
+     */
+    public function offers(Actor $actor, string $projectId): bool
+    {
+        foreach ($this->domains->providing(ProjectChoiceSourceProvider::class) as $domain) {
+            /**
+             * @var ProjectChoiceSource $source
+             */
+            $source = $this->container->make($domain->projectChoiceSource());
+
+            if ($source->offers($actor, $projectId)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

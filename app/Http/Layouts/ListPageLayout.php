@@ -105,6 +105,13 @@ abstract class ListPageLayout extends PageObject implements Screen
     public CurrentActor $menuViewer;
 
     /**
+     * The records the page gave when it was first asked; none before.
+     *
+     * @var ListQuery<TModel>|null
+     */
+    private ListQuery|null $fetchedQuery = null;
+
+    /**
      * One page of the list's items, with its pager, read again after each event that changes the records.
      */
     #[Computed]
@@ -203,14 +210,7 @@ abstract class ListPageLayout extends PageObject implements Screen
     #[Override]
     public function menuGroups(): array
     {
-        $views = array_map(self::actionOf(...), $this->views());
-        $filters = array_map(self::actionOf(...), $this->filterChoices());
-
-        return [
-            ...$this->actions()->menuGroups(),
-            MenuGroupData::ofActions('views', $views),
-            MenuGroupData::ofActions('filters', $filters),
-        ];
+        return $this->menuGroupsOf($this->actions(), $this->views());
     }
 
     /**
@@ -242,7 +242,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     protected function resultEvents(): array
     {
-        return $this->query()->invalidatedBy();
+        return $this->listQuery()->invalidatedBy();
     }
 
     /**
@@ -524,7 +524,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function readResults(): ListResultsData
     {
-        $paginator = $this->query()->paginate(self::PAGE_SIZE, $this->filter(...))->withQueryString();
+        $paginator = $this->listQuery()->paginate(self::PAGE_SIZE, $this->filter(...))->withQueryString();
         $items = $this->itemsOf(array_values($paginator->items()));
         $pager = ListPagePagerData::fromPaginator($paginator);
         $total = $paginator->total();
@@ -601,6 +601,36 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
+     * The menu's groups from the page's actions and views, with its filters.
+     *
+     * @param  PageActionSetData  $actions
+     * @param  list<PageLinkData>  $views
+     * @return list<MenuGroupData>
+     */
+    private function menuGroupsOf(PageActionSetData $actions, array $views): array
+    {
+        $viewActions = array_map(self::actionOf(...), $views);
+        $filters = array_map(self::actionOf(...), $this->filterChoices());
+
+        return [
+            ...$this->layoutMenuGroups(),
+            ...$actions->menuGroups(),
+            MenuGroupData::ofActions('views', $viewActions),
+            MenuGroupData::ofActions('filters', $filters),
+        ];
+    }
+
+    /**
+     * The menu groups a kind of list page puts first, such as a gallery's grid and list; none for a plain list.
+     *
+     * @return list<MenuGroupData>
+     */
+    protected function layoutMenuGroups(): array
+    {
+        return [];
+    }
+
+    /**
      * The page's forms, each with the address an agent drafts it at.
      *
      * @return list<CreationFormData>
@@ -642,12 +672,14 @@ abstract class ListPageLayout extends PageObject implements Screen
         $itemComponent = $this->itemComponent()->getOrCall(Optional::create(...));
         $forms = $this->draftedForms();
         $actions = $this->actions();
-        $pageMenu = PageMenu::of($this, $this->listHref());
+        $views = $this->views();
+        $menuGroups = $this->menuGroupsOf($actions, $views);
+        $pageMenu = PageMenu::from($menuGroups, $forms, $this->listHref());
 
         return ListFrameData::builder()
             ->title($this->title())
             ->actions($actions)
-            ->views($this->views())
+            ->views($views)
             ->note($this->note()->getOrElse(null))
             ->empty($this->emptyNotice())
             ->itemComponent($itemComponent)
@@ -809,11 +841,22 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * Whether the list can be searched by words.
+     * Whether the list can be searched by words; a page whose records come from another domain's paged read says so
+     * itself, so asking costs no read.
      */
-    private function isSearchable(): bool
+    protected function isSearchable(): bool
     {
-        return $this->query()->isSearchable();
+        return $this->listQuery()->isSearchable();
+    }
+
+    /**
+     * The page's records, asked of the page once for all that the page sends.
+     *
+     * @return ListQuery<TModel>
+     */
+    private function listQuery(): ListQuery
+    {
+        return $this->fetchedQuery ??= $this->query();
     }
 
     /**

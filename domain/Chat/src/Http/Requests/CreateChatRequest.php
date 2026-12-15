@@ -8,6 +8,7 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Http\ProjectChoices\ProjectChoiceReader;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
+use Closure;
 use Domain\Chat\Data\CreateChatData;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -25,7 +26,7 @@ final class CreateChatRequest extends FormRequest
     /**
      * The rules the new chat's choices follow.
      *
-     * @return array<string, list<string|In|Enum>>
+     * @return array<string, list<string|Enum|Closure>>
      */
     public function rules(): array
     {
@@ -56,7 +57,7 @@ final class CreateChatRequest extends FormRequest
             'project' => [
                 'nullable',
                 'string',
-                Rule::in($this->projectChoiceIds()),
+                $this->offeredProject(...),
             ],
             'profile' => [
                 'nullable',
@@ -107,14 +108,15 @@ final class CreateChatRequest extends FormRequest
     }
 
     /**
-     * The ids of the projects the actor can choose; none while no domain offers projects.
-     *
-     * @return list<string>
+     * Refuses a project the actor cannot choose, asking about that one project only.
      */
-    private function projectChoiceIds(): array
+    private function offeredProject(string $attribute, mixed $value, Closure $fail): void
     {
-        $choices = $this->container->make(ProjectChoiceReader::class)->choicesFor($this->container->make(CurrentActor::class)->actor());
+        $actor = $this->container->make(CurrentActor::class)->actor();
+        $isOffered = is_string($value) && $this->container->make(ProjectChoiceReader::class)->offers($actor, $value);
 
-        return array_column($choices, 'value');
+        if (! $isOffered) {
+            $fail(__('validation.in', ['attribute' => $attribute]));
+        }
     }
 }

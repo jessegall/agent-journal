@@ -67,6 +67,21 @@ final class PlanShowPageTest extends EngineTestCase
             ->where('phases.phases.0.total', 1));
     }
 
+    public function test_a_phase_does_not_offer_a_task_the_plan_already_holds(): void
+    {
+        $plan = $this->plan();
+        $phase = $this->phaseOf($plan);
+        $planned = $this->task();
+        $free = $this->task();
+        $address = ReaderActionAddress::of(AddPhaseTaskCommand::class, $plan->id, ['phase' => $phase->id]);
+
+        $this->post($address, ['task' => $planned->id]);
+
+        $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('phases.forms.0.fields.0.options', 1)
+            ->where('phases.forms.0.fields.0.options.0.value', $free->id));
+    }
+
     private function plan(): PlanResource
     {
         $this->actor();

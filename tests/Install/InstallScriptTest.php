@@ -331,6 +331,7 @@ final class InstallScriptTest extends TestCase
     public function test_under_rootless_docker_the_agents_docker_runs_as_plain_docker_in_docker(): void
     {
         $docker = RecordedDocker::fromFile($this->recording('rootless'));
+
         $this->docker = $docker;
 
         $run = $this->install($docker, []);
@@ -350,6 +351,7 @@ final class InstallScriptTest extends TestCase
         $run = $this->install($docker, []);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
+
         $settings = $this->settings($docker);
 
         $this->assertSame('docker:28-dind-rootless', $settings['AGENT_DAEMON_IMAGE']);

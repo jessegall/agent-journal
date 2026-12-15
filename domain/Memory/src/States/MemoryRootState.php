@@ -52,6 +52,13 @@ final class MemoryRootState extends ActorState
      */
     public bool $isWeighingDue = false;
 
+    /**
+     * The memories the agent weighed since the weighing became due.
+     *
+     * @var list<string>
+     */
+    public array $weighedIds = [];
+
     public function __construct(private readonly Settings $settings) {}
 
     // ----------[ Hooks ]----------
@@ -151,10 +158,15 @@ final class MemoryRootState extends ActorState
      */
     public function onMemoriesWeighed(MemoriesWeighed $event): iterable
     {
-        $isEveryMemory = count($event->memoryIds) >= Memory::query()->ofActor($event->actorId)->active()->count();
+        if ($this->isActingActor($event->actorId)) {
+            $weighed = array_unique([...$this->weighedIds, ...$event->memoryIds]);
 
-        if ($this->isFullWeighing($event, $isEveryMemory)) {
+            $this->weighedIds = array_values($weighed);
+        }
+
+        if ($this->isFullWeighing($event)) {
             $this->isWeighingDue = false;
+            $this->weighedIds = [];
         }
 
         return $this->startCountAgainFor($event->actorId);
@@ -202,6 +214,7 @@ final class MemoryRootState extends ActorState
             if ($this->isNewMark($mark)) {
                 $this->highestPercentPassed = $mark;
                 $this->isWeighingDue = true;
+                $this->weighedIds = [];
 
                 yield new ContextLine(__('memory.states.root.review_at_mark.text', ['percent' => $percent]));
             }
@@ -256,11 +269,22 @@ final class MemoryRootState extends ActorState
     }
 
     /**
-     * Whether the event is the actor's and covers every memory.
+     * Whether the event is the actor's and, with what it weighed before since the weighing became due, covers every
+     * memory.
      */
-    private function isFullWeighing(MemoriesWeighed $event, bool $isEveryMemory): bool
+    private function isFullWeighing(MemoriesWeighed $event): bool
     {
-        return $event->actorId === $this->actorId && $isEveryMemory;
+        return $this->isActingActor($event->actorId) && ! $this->hasActiveMemoryOutside($this->weighedIds);
+    }
+
+    /**
+     * Whether the actor has an active memory that is not among the ids.
+     *
+     * @param  list<string>  $memoryIds
+     */
+    private function hasActiveMemoryOutside(array $memoryIds): bool
+    {
+        return Memory::query()->ofActor($this->actorId)->active()->outsideIds($memoryIds)->exists();
     }
 
     /**
@@ -276,7 +300,7 @@ final class MemoryRootState extends ActorState
      */
     private function isNewMark(int $mark): bool
     {
-        return $mark > $this->highestPercentPassed && Memory::query()->ofActor($this->actorId)->active()->count() > 0;
+        return $mark > $this->highestPercentPassed && Memory::query()->ofActor($this->actorId)->active()->exists();
     }
 
     /**

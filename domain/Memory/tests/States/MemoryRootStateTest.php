@@ -159,6 +159,26 @@ final class MemoryRootStateTest extends EngineTestCase
         $this->assertNotSame(HookDecision::Deny, $afterWeighing);
     }
 
+    public function test_weighing_only_some_active_memories_keeps_the_hold_until_the_rest_are_weighed(): void
+    {
+        $agent = $this->agent();
+        $first = $this->remember($agent, 'First one.', 5);
+        $second = $this->remember($agent, 'Second one.', 5);
+
+        $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55]);
+
+        $this->asActor($agent, fn () => $this->dispatch(new WeighMemoriesCommand([$first->id], WeighMemoriesData::from(['weights' => [$first->number => 4]]))));
+
+        $afterPartial = $this->hook($agent, 'Stop')->decision;
+
+        $this->asActor($agent, fn () => $this->dispatch(new WeighMemoriesCommand([$second->id], WeighMemoriesData::from(['weights' => [$second->number => 4]]))));
+
+        $afterRest = $this->hook($agent, 'Stop')->decision;
+
+        $this->assertSame(HookDecision::Deny, $afterPartial);
+        $this->assertNotSame(HookDecision::Deny, $afterRest);
+    }
+
     /**
      * @return Actor
      */
