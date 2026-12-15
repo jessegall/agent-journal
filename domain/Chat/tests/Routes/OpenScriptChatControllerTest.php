@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Routes;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\OpenScriptChatController;
-use Domain\Chat\Tests\Support\SeedsAccount;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Chat\Tests\Support\SeedsScript;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Queue;
@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Queue;
 #[Tests(OpenScriptChatController::class)]
 final class OpenScriptChatControllerTest extends EngineTestCase
 {
-    use SeedsAccount;
+    use SeedsAccounts;
     use SeedsScript;
 
     public function test_a_script_without_a_chat_opens_the_box_that_starts_one(): void
@@ -33,7 +33,7 @@ final class OpenScriptChatControllerTest extends EngineTestCase
 
         $actor = $this->actor();
 
-        $this->codexAccount();
+        $this->codexAccount('Work');
 
         $script = $this->script();
 

@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Routes;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Controllers\StartScriptChatController;
-use Domain\Chat\Tests\Support\SeedsAccount;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Chat\Tests\Support\SeedsScript;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Queue;
@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Queue;
 #[Tests(StartScriptChatController::class)]
 final class StartScriptChatControllerTest extends EngineTestCase
 {
-    use SeedsAccount;
+    use SeedsAccounts;
     use SeedsScript;
 
     private const string MESSAGE = 'Refuse a stop without tests.';
@@ -26,7 +26,7 @@ final class StartScriptChatControllerTest extends EngineTestCase
 
         $actor = $this->actor();
 
-        $this->codexAccount();
+        $this->codexAccount('Work');
 
         $script = $this->script();
 
@@ -49,7 +49,7 @@ final class StartScriptChatControllerTest extends EngineTestCase
     public function test_a_message_without_a_word_starts_nothing(): void
     {
         $this->actor();
-        $this->codexAccount();
+        $this->codexAccount('Work');
 
         $this->withExceptionHandling()->post(route('scripts.chat.store', $this->script()->id), ['body' => ''])->assertSessionHasErrors('body');
 

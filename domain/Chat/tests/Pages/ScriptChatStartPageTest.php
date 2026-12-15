@@ -7,14 +7,14 @@ namespace Domain\Chat\Tests\Pages;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ScriptChatStartPage;
-use Domain\Chat\Tests\Support\SeedsAccount;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Chat\Tests\Support\SeedsScript;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(ScriptChatStartPage::class)]
 final class ScriptChatStartPageTest extends EngineTestCase
 {
-    use SeedsAccount;
+    use SeedsAccounts;
     use SeedsScript;
 
     public function test_the_box_that_starts_a_chat_needs_an_account(): void
@@ -30,7 +30,7 @@ final class ScriptChatStartPageTest extends EngineTestCase
             ->where('start.addAccountHref', route('accounts.index'))
             ->etc());
 
-        $this->codexAccount();
+        $this->codexAccount('Work');
 
         $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('start.hasAccount', true)

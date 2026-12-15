@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Pages;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ScriptChatPage;
-use Domain\Chat\Tests\Support\SeedsAccount;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Chat\Tests\Support\SeedsScript;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Queue;
@@ -16,7 +16,7 @@ use Inertia\Testing\AssertableInertia;
 #[Tests(ScriptChatPage::class)]
 final class ScriptChatPageTest extends EngineTestCase
 {
-    use SeedsAccount;
+    use SeedsAccounts;
     use SeedsScript;
 
     public function test_the_conversation_shows_beside_the_editor(): void
@@ -25,7 +25,7 @@ final class ScriptChatPageTest extends EngineTestCase
 
         $actor = $this->actor();
 
-        $this->codexAccount();
+        $this->codexAccount('Work');
 
         $script = $this->script();
 

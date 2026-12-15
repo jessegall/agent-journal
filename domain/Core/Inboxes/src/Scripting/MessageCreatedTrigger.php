@@ -76,9 +76,10 @@ final readonly class MessageCreatedTrigger implements ScriptTrigger
      */
     private function messageShownTo(MessageCreated $occurrence, Actor $actor): Option
     {
-        $inbox = Inbox::query()->withMember($actor)->whereKey($occurrence->inboxId)->option();
+        $inbox = Inbox::query()->whereKey($occurrence->inboxId)->option();
 
-        return $inbox->filter(static fn (Inbox $found): bool => $found->hasMessage($occurrence->messageId))
-            ->map(static fn (Inbox $found): Message => $found->getMessage($occurrence->messageId));
+        $messageId = $occurrence->messageId;
+
+        return $inbox->flatMap(static fn (Inbox $found): Option => $found->messageShownTo($actor, $messageId));
     }
 }

@@ -42,7 +42,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Carbon;
 use Override;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * A place its members write messages in: the root of the Inboxes domain.
@@ -232,6 +234,24 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The message of the inbox the actor may see as one of its members; none for an outsider or a message elsewhere.
+     *
+     * @param  Actor  $actor
+     * @param  string  $messageId
+     * @return Option<Message>
+     */
+    public function messageShownTo(Actor $actor, string $messageId): Option
+    {
+        $isShown = $this->hasMember($actor) && $this->hasMessage($messageId);
+
+        if (! $isShown) {
+            return None::create();
+        }
+
+        return new Some($this->getMessage($messageId));
+    }
 
     /**
      * The folder of the uploads volume that holds the files given in the inbox.

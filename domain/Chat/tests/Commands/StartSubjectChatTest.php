@@ -10,7 +10,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\StartSubjectChat\StartSubjectChatCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Support\ScriptEditorProfile;
-use Domain\Chat\Tests\Support\SeedsAccount;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Chat\Tests\Support\SeedsScript;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Queue;
 #[Tests(StartSubjectChatCommand::class)]
 final class StartSubjectChatTest extends EngineTestCase
 {
-    use SeedsAccount;
+    use SeedsAccounts;
     use SeedsScript;
 
     public function test_two_chats_share_the_hidden_profile_and_each_agent_reads_the_subject(): void
@@ -30,7 +30,7 @@ final class StartSubjectChatTest extends EngineTestCase
 
         $this->actor();
 
-        $accountId = $this->codexAccount();
+        $accountId = $this->codexAccount('Work');
         $script = $this->script();
 
         $this->dispatch($this->commandFor($script->id, $accountId));
