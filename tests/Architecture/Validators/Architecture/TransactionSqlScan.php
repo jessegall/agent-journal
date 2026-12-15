@@ -25,9 +25,13 @@ final readonly class TransactionSqlScan extends CodeValidator
     private const string WORDS = '/\b(SET\s+TRANSACTION|SET\s+LOCAL|lock_timeout|statement_timeout|transaction_isolation|pg_advisory\w*|pg_try_advisory\w*)\b/i';
 
     /**
-     * The one lock that is no part of a transaction: an agent's, which its worker holds for a whole turn.
+     * The two locks on an actor: the one of an agent's turn, which is no part of a transaction, and the one of an actor's
+     * stack, which a command holds until it commits.
      */
-    private const string TURN_LOCK = 'app/Engine/Sessions/TurnLock.php';
+    private const array ACTOR_LOCKS = [
+        'app/Engine/Sessions/TurnLock.php',
+        'app/Engine/States/StackLock.php',
+    ];
 
     // ----------[ Rule ]----------
 
@@ -37,7 +41,7 @@ final readonly class TransactionSqlScan extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'transaction-sql-2';
+        return 'transaction-sql-3';
     }
 
     /**
@@ -48,7 +52,7 @@ final readonly class TransactionSqlScan extends CodeValidator
     {
         $found = [];
 
-        if (str_ends_with($file->path, self::TURN_LOCK)) {
+        if (array_any(self::ACTOR_LOCKS, static fn (string $lock): bool => str_ends_with($file->path, $lock))) {
             return $found;
         }
 

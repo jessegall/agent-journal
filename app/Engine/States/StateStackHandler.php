@@ -27,6 +27,7 @@ abstract readonly class StateStackHandler extends CommandHandler
         protected StateBuilder $builder,
         protected StackWalk $walk,
         protected KnownFrameReader $knownFrames,
+        private StackLock $lock,
     ) {}
 
     /**
@@ -39,6 +40,8 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     protected function walkStack(Actor $actor, string|HookType $handler, object $input): Generator
     {
+        $this->lock->acquire($actor);
+
         $frames = $this->knownFrames->framesOf($actor);
         $states = array_map($this->stateOf(...), $frames);
         $result = $this->walk->requestStates($states, $handler, $input);
@@ -68,6 +71,8 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     protected function push(Actor $actor, ActorState $state): Generator
     {
+        $this->lock->acquire($actor);
+
         yield from $this->pushFrom($actor, $state, None::create());
     }
 
@@ -80,6 +85,8 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     protected function pushMissingRootStates(Actor $actor): Generator
     {
+        $this->lock->acquire($actor);
+
         $held = array_map(static fn (ActorFrame $frame): string => $frame->type, $this->knownFrames->framesOf($actor));
 
         foreach (array_reverse($this->types->rootsOf($actor)) as $class) {

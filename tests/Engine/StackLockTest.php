@@ -1,0 +1,131 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
+use App\Engine\States\StackLock;
+use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Actors\ActorsApi;
+use Illuminate\Database\Connection;
+use Illuminate\Database\DatabaseManager;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Str;
+
+#[EngineTest(StackLock::class)]
+final class StackLockTest extends EngineTestCase
+{
+    /**
+     * What Postgres gives when a lock was not free in time.
+     */
+    private const string LOCK_NOT_AVAILABLE = '55P03';
+
+    public function test_another_process_waits_while_a_command_on_the_stack_has_not_committed(): void
+    {
+        $this->actor();
+
+        $actor = $this->newRecordActor();
+
+        $this->dispatch(new PushRootStatesCommand($actor->getKey()));
+
+        $other = $this->secondConnection();
+
+        $other->beginTransaction();
+        $other->statement("SET LOCAL lock_timeout = '50ms'");
+
+        try {
+            new StackLock($other)->acquire($actor);
+
+            $this->fail();
+        } catch (QueryException $refused) {
+            $this->assertSame(self::LOCK_NOT_AVAILABLE, $refused->getCode());
+        } finally {
+            $other->rollBack();
+        }
+    }
+
+    public function test_the_stack_of_another_actor_is_free(): void
+    {
+        $this->actor();
+
+        $actor = $this->newRecordActor();
+        $other = $this->secondConnection();
+
+        $this->connection()->statement("SET LOCAL lock_timeout = '50ms'");
+
+        $other->beginTransaction();
+
+        new StackLock($other)->acquire($this->strangerActor());
+
+        $this->dispatch(new PushRootStatesCommand($actor->getKey()));
+
+        $other->rollBack();
+
+        $this->assertDatabaseHas('actor_frames', ['actor_id' => $actor->getKey()]);
+    }
+
+    /**
+     * A new actor of the Actors domain, which has a stack of states.
+     */
+    private function newRecordActor(): Actor
+    {
+        $actors = $this->domain(ActorsApi::class);
+
+        return $actors->findOrFail($actors->create()->id);
+    }
+
+    /**
+     * An actor whose stack no command of this test touched.
+     */
+    private function strangerActor(): Actor
+    {
+        return new class implements Actor
+        {
+            private string $id;
+
+            public function __construct()
+            {
+                $this->id = (string) Str::ulid();
+            }
+
+            public function getKey(): string
+            {
+                return $this->id;
+            }
+
+            public function name(): string
+            {
+                return 'Stranger';
+            }
+        };
+    }
+
+    /**
+     * The connection the test and its commands work on.
+     */
+    private function connection(): Connection
+    {
+        return $this->app->make(DatabaseManager::class)->connection();
+    }
+
+    /**
+     * A connection of its own to the same database, as another process has.
+     */
+    private function secondConnection(): Connection
+    {
+        $databases = $this->app->make(DatabaseManager::class);
+        $config = [
+            ...$this->connection()->getConfig(),
+            'name' => 'another-process',
+        ];
+
+        $second = $databases->build($config);
+
+        $this->beforeApplicationDestroyed(static fn () => $second->disconnect());
+
+        return $second;
+    }
+}
