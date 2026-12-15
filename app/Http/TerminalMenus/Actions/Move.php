@@ -20,7 +20,7 @@ final readonly class Move extends MenuAction
     }
 
     #[Override]
-    public function verb(): string
+    public function label(): string
     {
         return __('core.terminal_menus.actions.move');
     }

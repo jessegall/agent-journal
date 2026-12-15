@@ -8,7 +8,7 @@ use App\Http\TerminalMenus\Data\MenuKeyData;
 use App\Http\TerminalMenus\Keys\MenuKey;
 
 /**
- * What a key does on a terminal screen: its name, which the shell runs, its verb in the key line and the key it is
+ * What a key does on a terminal screen: its name, which the shell runs, its label in the key line and the key it is
  * usually on. A new action is a new class.
  */
 abstract readonly class MenuAction
@@ -19,9 +19,9 @@ abstract readonly class MenuAction
     abstract public function name(): string;
 
     /**
-     * The verb the key line shows beside the key.
+     * The word the key line shows beside the key.
      */
-    abstract public function verb(): string;
+    abstract public function label(): string;
 
     /**
      * The key the action is usually on.
@@ -66,7 +66,7 @@ abstract readonly class MenuAction
     {
         return MenuKeyData::from([
             'key' => $this->key()->name(),
-            'label' => $this->verb(),
+            'label' => $this->label(),
             'input' => $this->key()->input(),
             'onSelect' => $this->selection(),
         ]);

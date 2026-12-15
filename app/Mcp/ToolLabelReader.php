@@ -133,8 +133,8 @@ final readonly class ToolLabelReader
      */
     private static function wordsOf(string $name): string
     {
-        $verb = Str::afterLast($name, '_');
-        $past = Option::fromArraysValue(self::PAST_TENSES, $verb);
+        $action = Str::afterLast($name, '_');
+        $past = Option::fromArraysValue(self::PAST_TENSES, $action);
 
         return $past->map(static fn (string $done): string => self::doneWordsOf($name, $done))
             ->getOrElse(__('core.mcp.tool_label.unknown_journal_tool'));

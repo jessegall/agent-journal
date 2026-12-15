@@ -21,9 +21,9 @@ final readonly class KeyedAction extends MenuAction
     }
 
     #[Override]
-    public function verb(): string
+    public function label(): string
     {
-        return $this->action->verb();
+        return $this->action->label();
     }
 
     #[Override]

@@ -20,7 +20,7 @@ final readonly class ToggleLog extends MenuAction
     }
 
     #[Override]
-    public function verb(): string
+    public function label(): string
     {
         return '{state.details_label}';
     }

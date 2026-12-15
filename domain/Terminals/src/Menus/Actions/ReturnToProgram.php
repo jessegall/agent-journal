@@ -23,7 +23,7 @@ final readonly class ReturnToProgram extends MenuAction
     }
 
     #[Override]
-    public function verb(): string
+    public function label(): string
     {
         return __('terminals.menus.settings.back_to', ['program' => $this->program]);
     }
