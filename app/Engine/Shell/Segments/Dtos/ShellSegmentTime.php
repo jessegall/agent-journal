@@ -48,6 +48,6 @@ final class ShellSegmentTime extends JournalDto implements Awaitable
     #[Override]
     public function allowsAwait(): bool
     {
-        return $this->stoppedAt->isEmpty();
+        return $this->startedAt->isDefined() && $this->stoppedAt->isEmpty();
     }
 }

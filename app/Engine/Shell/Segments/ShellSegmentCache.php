@@ -93,7 +93,8 @@ final readonly class ShellSegmentCache
     public function awaitableSegmentOf(string $actorId, string $command): Option
     {
         $recentIds = $this->cache->get($this->actorKey($actorId), []);
-        $ids = array_reverse($recentIds);
+        $runningIds = $this->cache->get($this->runningKey($actorId), []);
+        $ids = array_values(array_unique([...array_reverse($runningIds), ...array_reverse($recentIds)]));
         $times = array_map($this->timeOf(...), $ids);
         $kept = array_filter($times);
 
@@ -176,6 +177,12 @@ final readonly class ShellSegmentCache
     public function start(string $segmentId, float $at): void
     {
         $this->change($segmentId, ['startedAt' => $at]);
+
+        foreach ($this->actorOf($segmentId) as $actorId) {
+            $running = $this->cache->get($this->runningKey($actorId), []);
+
+            $this->cache->put($this->runningKey($actorId), [...$running, $segmentId], self::KEPT_SECONDS_LIMIT);
+        }
     }
 
     /**
@@ -184,6 +191,13 @@ final readonly class ShellSegmentCache
     public function stop(string $segmentId, float $at, int $exitCode): void
     {
         $this->change($segmentId, ['stoppedAt' => $at, 'exitCode' => $exitCode]);
+
+        foreach ($this->actorOf($segmentId) as $actorId) {
+            $running = $this->cache->get($this->runningKey($actorId), []);
+            $left = array_values(array_diff($running, [$segmentId]));
+
+            $this->cache->put($this->runningKey($actorId), $left, self::KEPT_SECONDS_LIMIT);
+        }
     }
 
     /**
@@ -261,6 +275,14 @@ final readonly class ShellSegmentCache
     private function actorKey(string $actorId): string
     {
         return "shell-actor-segments:{$actorId}";
+    }
+
+    /**
+     * The cache key of the ids of an actor's segments that started and did not stop, however many came after them.
+     */
+    private function runningKey(string $actorId): string
+    {
+        return "shell-actor-running:{$actorId}";
     }
 
     /**

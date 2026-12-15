@@ -87,6 +87,42 @@ final class StartAgentWaitTest extends EngineTestCase
         ]), None::create())));
     }
 
+    public function test_a_command_that_never_started_is_refused(): void
+    {
+        $actorId = $this->agentOn($this->codexAccount('Skips'))->actorId;
+        $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => self::COMMAND])];
+
+        $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', self::COMMAND, self::COMMAND, $segments));
+
+        $this->expectExceptionObject(AgentRefused::commandNotRunning(self::COMMAND));
+
+        $this->asActor($actorId, fn () => $this->dispatch(new StartAgentWaitCommand(StartAgentWaitData::from([
+            'command' => self::COMMAND,
+            'title' => self::TITLE,
+        ]), None::create())));
+    }
+
+    public function test_a_running_command_can_be_waited_for_after_fifty_newer_ones(): void
+    {
+        $actorId = $this->runningCommandOf();
+
+        foreach (range(1, 51) as $index) {
+            $id = sprintf('01JSEGMENTB%015d', $index);
+            $segments = [WrappedSegmentData::from(['id' => $id, 'text' => "ls {$index}"])];
+
+            $this->dispatch(new RecordShellSegmentsCommand($actorId, "toolu_{$index}", 'ls', 'ls', $segments));
+        }
+
+        $this->recordEvents();
+
+        $this->asActor($actorId, fn () => $this->dispatch(new StartAgentWaitCommand(StartAgentWaitData::from([
+            'command' => self::COMMAND,
+            'title' => self::TITLE,
+        ]), None::create())));
+
+        $this->assertRaised(AgentWaitStarted::class, fn (AgentWaitStarted $created): bool => $created->segmentId === self::SEGMENT);
+    }
+
     public function test_another_agents_command_is_refused(): void
     {
         $this->runningCommandOf();
