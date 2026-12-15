@@ -11,6 +11,7 @@ use App\Http\Controllers\Hooks\ShellLineController;
 use App\Http\Controllers\Hooks\ShellSegmentController;
 use App\Http\Controllers\Publishing\PublishAgentFilesController;
 use App\Http\Controllers\RunReaderActionController;
+use App\Http\Controllers\Settings\RequestUpdateController;
 use App\Http\Controllers\Settings\ResetSettingController;
 use App\Http\Controllers\Settings\UpdateSettingController;
 use App\Http\Controllers\Setup\ConfirmTwoStepController;
@@ -40,6 +41,7 @@ Route::post('/login/code', ConfirmSignInCodeController::class)->middleware([
 
 Route::post('/logout', SignOutController::class)->middleware('auth')->name('logout');
 Route::post('/actions/{command}/{target?}', RunReaderActionController::class)->middleware('auth')->name('actions.run');
+Route::post('/settings/updates/request', RequestUpdateController::class)->middleware('auth')->name('settings.updates.request');
 Route::post('/settings/{setting}', UpdateSettingController::class)->middleware('auth')->name('settings.update');
 Route::post('/settings/{setting}/reset', ResetSettingController::class)->middleware('auth')->name('settings.reset');
 Route::post('/publications', PublishAgentFilesController::class)->middleware('auth')->name('publications.store');

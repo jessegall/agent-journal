@@ -9,6 +9,7 @@ use App\Http\Pages\Login\BackupCodeChallengePage;
 use App\Http\Pages\Login\LoginPage;
 use App\Http\Pages\Settings\SettingsPage;
 use App\Http\Pages\Settings\SetupsIndexPage;
+use App\Http\Pages\Settings\VersionPage;
 use App\Http\Pages\Setups\FirstAccount\BackupCodesSetupPage;
 use App\Http\Pages\Setups\FirstAccount\DoneSetupPage;
 use App\Http\Pages\Setups\FirstAccount\EmailSetupPage;
@@ -35,6 +36,7 @@ final readonly class CoreScreenProvider implements ScreenProvider
             BackupCodeChallengePage::class,
             SettingsPage::class,
             SetupsIndexPage::class,
+            VersionPage::class,
             WelcomeSetupPage::class,
             NameSetupPage::class,
             EmailSetupPage::class,

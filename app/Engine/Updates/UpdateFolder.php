@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Engine\Updates;
 
 use App\Engine\Settings\Settings;
+use App\Engine\Updates\Dto\UpdateStatus;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
+use PhpOption\Option;
 
 /**
  * The folder the journal shares with the host updater (scripts/updater.sh): the journal writes whether it updates by
- * itself and asks for an update there.
+ * itself and asks for an update there, and reads the status the updater writes.
  */
 final readonly class UpdateFolder
 {
@@ -36,5 +38,46 @@ final readonly class UpdateFolder
         $switch = $this->settings->switchOf(self::AUTOMATIC) ? 'on' : 'off';
 
         $this->files->put($this->folder.'/auto', $switch.PHP_EOL);
+    }
+
+    /**
+     * The status the updater last wrote; before it wrote one, only the commit the installer wrote down.
+     */
+    public function status(): UpdateStatus
+    {
+        $statusFile = Option::fromValue($this->folder.'/status')->filter($this->files->exists(...))->map($this->files->get(...));
+
+        return $statusFile->map(UpdateStatus::ofStatusFile(...))->getOrCall($this->installedStatus(...));
+    }
+
+    /**
+     * Asks the updater to install the newest version of the branch the next time it looks.
+     */
+    public function requestUpdate(): void
+    {
+        $this->files->ensureDirectoryExists($this->folder);
+
+        $this->files->put($this->folder.'/request', 'yes'.PHP_EOL);
+    }
+
+    /**
+     * The commit the installer wrote down; none when it wrote none.
+     *
+     * @return Option<string>
+     */
+    private function installedCommit(): Option
+    {
+        return Option::fromValue(base_path('.installed-commit'))
+            ->filter($this->files->exists(...))
+            ->map($this->files->get(...))
+            ->map(trim(...));
+    }
+
+    /**
+     * The status before the updater wrote one: only the commit the installer wrote down.
+     */
+    private function installedStatus(): UpdateStatus
+    {
+        return UpdateStatus::ofInstalled($this->installedCommit());
     }
 }

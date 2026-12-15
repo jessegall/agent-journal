@@ -51,7 +51,6 @@ final readonly class ShellScriptValidator extends CodeValidator
             base_path('scripts'),
             base_path('tests'),
             base_path('tools'),
-            base_path('enable-updates.sh'),
             base_path('install.sh'),
         ];
     }

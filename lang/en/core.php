@@ -78,6 +78,7 @@ return [
     // ----------[ Controllers ]----------
 
     'controllers.publishing.published' => 'Publishing to the agents. Each reads the new files from its next turn.',
+    'controllers.settings.request_update' => 'The update starts within a minute. The journal is away for a moment while it restarts.',
     'controllers.settings.reset' => 'Setting reset to its default.',
     'controllers.settings.update.saved' => 'Setting saved.',
     'controllers.setup.confirm_two_step.wrong_code' => 'That code didn\'t work. Try the newest one from the app.',
@@ -235,6 +236,10 @@ return [
     'engine.states.response.words_are_kept' => 'The user gets what you just wrote, so do not repeat it. Do not write about this request; add only what is new for the user.',
     'engine.system_bridge.folder_refused.for_path' => 'The system bridge did not show this folder. :path is outside the folders it may show.',
     'engine.system_bridge.unreachable.create' => 'We couldn\'t connect to the system bridge.',
+    'engine.updates.update_state.label.failed' => 'The last update failed',
+    'engine.updates.update_state.label.newer_ready' => 'A newer version is ready',
+    'engine.updates.update_state.label.up_to_date' => 'Up to date',
+    'engine.updates.update_state.label.updating' => 'Updating',
 
     // ----------[ File Preview ]----------
 
@@ -463,6 +468,13 @@ return [
     'pages.settings.setups_index.title' => 'Setups',
     'pages.settings.setups_label' => 'Setups',
     'pages.settings.title' => 'Settings',
+    'pages.settings.updates.label' => 'Updates',
+    'pages.settings.updates_panel.installed_label' => 'Installed version',
+    'pages.settings.updates_panel.newest_label' => 'Newest version',
+    'pages.settings.updates_panel.state_label' => 'Status',
+    'pages.settings.updates_panel.title' => 'Updates',
+    'pages.settings.updates_panel.unknown_commit' => 'Not known yet',
+    'pages.settings.updates_panel.update_label' => 'Update now',
     'pages.setups.action.back.label' => 'Back',
     'pages.setups.action.skip.label' => 'Skip',
     'pages.setups.first_account.backup_codes.copied_label' => 'Copied',

@@ -364,6 +364,10 @@ readonly inboxLabel: string,
 export type DockItemVersionData = {
 readonly version: number,
 };
+export type DockRestriction = {
+readonly isLimitedToMarks: boolean,
+readonly markInboxIds: string[],
+};
 export type FileActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],

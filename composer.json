@@ -215,10 +215,6 @@
             "Composer\\Config::disableProcessTimeout",
             "@php tests/bin/run-tests.php"
         ],
-        "installation-suite": [
-            "Composer\\Config::disableProcessTimeout",
-            "sh scripts/installation-suite.sh"
-        ],
         "test:affected": [
             "Composer\\Config::disableProcessTimeout",
             "@php tests/bin/in-docker.php test:affected-inside"

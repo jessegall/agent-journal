@@ -1241,7 +1241,7 @@ readonly defaultText: string,
 readonly unit: string | null,
 readonly isChanged: boolean,
 };
-export type SettingGroup = 'agents_at_work' | 'memory' | 'instructions_and_skills' | 'storage';
+export type SettingGroup = 'agents_at_work' | 'memory' | 'instructions_and_skills' | 'storage' | 'updates';
 export type SettingGroupData = {
 readonly key: string,
 readonly title: string,
@@ -1465,10 +1465,39 @@ export type UpdateAgentPublicationData = {
 readonly requestNumber: number,
 readonly deliveryFailure: string,
 };
+export type UpdateResult = 'updated' | 'failed' | 'running';
+export type UpdateStatus = {
+readonly installed: string | null,
+readonly newest: string | null,
+readonly isRunning: boolean,
+readonly result: UpdateResult | null,
+};
 export type UsageData = {
 readonly fraction: number,
 readonly label: string,
 };
+export type VersionPage = {
+updates?: VersionPanelData,
+title: string,
+groups: SettingGroupData[],
+saveLabel: string,
+resetLabel: string,
+changedLine: string,
+changedLabel: string,
+defaultLabel: string,
+cancelLabel: string,
+searchLabel: string,
+noMatchText: string,
+setupsLabel: string,
+setupsHref: string,
+panel?: PagePanelData,
+};
+export type VersionPanelData = {
+readonly title: string,
+readonly fields: ReaderFieldData[],
+readonly updateAction: PageActionData,
+};
+export type VersionStatus = 'up_to_date' | 'newer_ready' | 'updating' | 'failed';
 export type ViewerData = {
 readonly type: string,
 readonly id: string,
