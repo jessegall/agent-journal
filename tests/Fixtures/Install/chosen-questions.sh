@@ -44,6 +44,7 @@ screen_run() {
     case "$choice" in
         esc) return 1 ;;
         place) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"localhost:1"}}\n' "$CHOSEN_FOLDER" ;;
+        place-other-host) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"example.com:1"}}\n' "$CHOSEN_FOLDER" ;;
         place-elsewhere) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"localhost:1"}}\n' "$HOME/elsewhere" ;;
         change-and-replace) mkdir -p "$CHOSEN_FOLDER/projects/new"; printf '{"action":"choose","key":"replace"}\n' ;;
         *) printf '{"action":"choose","key":"%s"}\n' "$choice" ;;

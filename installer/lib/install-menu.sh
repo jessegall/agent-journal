@@ -18,7 +18,9 @@ choose_install_place() {
         status=0
         place=$(ask_install_place "$release" "$folder" "$address") || quit_install
         chosen=$(absolute_folder "$(place_value "$place" folder)")
-        check_port "$(place_value "$place" address | sed 's/.*://')"
+        if ! keep_address_error "$(place_value "$place" address)"; then
+            continue
+        fi
         clear_chosen_folder "$release" "$chosen" || status=$?
         [ "$status" -ne 0 ] || break
         [ "$status" -ne 2 ] || fail "Docker does not answer: start Docker, then run the install line again."
@@ -36,6 +38,38 @@ ask_install_place() {
     write_install_place "$release" "$saved" "$folder" "$address" "${answer:-null}"
     [ "$status" -eq 0 ] || return 1
     jq -r '"folder=" + (.folder | tojson), "address=" + (.address | tojson)' "$saved"
+}
+
+# Checks the address typed and keeps what is wrong with it for the next showing of the screen, beside what was typed;
+# ends with 1 when something is wrong.
+keep_address_error() {
+    local error saved found
+    error=$(address_error_of "$1")
+    [ -n "$error" ] || return 0
+    saved=$(install_place_file)
+    found=$(jq -c --arg error "$error" '. + {screen: "install-location", address_error: $error}' "$saved")
+    write_findings "$saved" "$found"
+    return 1
+}
+
+# What is wrong with the address typed; nothing when the journal can listen there. It answers only on this machine.
+address_error_of() {
+    local host port
+    port=${1##*:}
+    host=${1%:*}
+    [ "$host" = "$1" ] && host=localhost
+    case "$host" in
+        localhost | 127.0.0.1) ;;
+        *)
+            printf '%s\n' "The journal answers only on this machine: keep localhost and change the port."
+            return
+            ;;
+    esac
+    if ! is_port_number "$port"; then
+        printf '%s\n' "Type a port number from 1 to 65535."
+    elif is_port_taken "$port"; then
+        printf 'Port %s is in use: type another.\n' "$port"
+    fi
 }
 
 # The value of that name among the name=value lines of the chosen place.

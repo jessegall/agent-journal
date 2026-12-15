@@ -78,6 +78,6 @@ final class InstallLocationMenu extends TerminalMenu
             'value' => "{state.{$name}}",
         ]);
 
-        return Menu::field($field);
+        return Menu::fieldWithError($field, "{state.{$name}_error}");
     }
 }

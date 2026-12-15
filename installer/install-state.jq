@@ -4,5 +4,5 @@
 
 ($saved // {screen: "install-location", folder: $folder, address: $address}) as $place
 | if $answer == null then $place
-  elif $answer.action == "choose" then $place + $answer.values + {screen: "installing"}
+  elif $answer.action == "choose" then $place + $answer.values + {screen: "installing", folder_error: "", address_error: ""}
   else $place + ($answer.values // {}) end

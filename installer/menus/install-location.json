@@ -23,7 +23,7 @@
                 "addLabel": "",
                 "parentName": null
             },
-            "error": null
+            "error": "{state.folder_error}"
         },
         {
             "type": "field",
@@ -41,7 +41,7 @@
                 "addLabel": "",
                 "parentName": null
             },
-            "error": null
+            "error": "{state.address_error}"
         },
         {
             "type": "button",
@@ -62,7 +62,7 @@
                 },
                 {
                     "key": "Esc",
-                    "label": "back"
+                    "label": "quit"
                 }
             ]
         }

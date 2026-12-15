@@ -585,7 +585,7 @@ return [
     'terminal_menus.offline.install_guide_menu.then' => 'Choose Go on once Docker runs, or run the install line again later.',
     'terminal_menus.offline.install_guide_menu.title' => 'Install Docker yourself',
     'terminal_menus.offline.install_location_menu.address' => 'Web address',
-    'terminal_menus.offline.install_location_menu.back' => 'back',
+    'terminal_menus.offline.install_location_menu.back' => 'quit',
     'terminal_menus.offline.install_location_menu.continue' => 'Continue',
     'terminal_menus.offline.install_location_menu.continue_key' => 'continue',
     'terminal_menus.offline.install_location_menu.enter' => 'Enter',

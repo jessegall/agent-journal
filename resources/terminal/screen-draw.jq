@@ -124,6 +124,7 @@ def keys_row($section):
 # A field: its label, its value or its placeholder with the caret while typing, the line under it, and its error.
 def field_rows($section; $state):
     $section.field as $field
+    | (($section.error // "") != "") as $errored
     | ($state.focus == $field.name) as $editing
     | ($state.values[$field.name] // $field.value // "") as $value
     | (if $colors == "no" then "_" else "▏" end) as $caret
@@ -132,9 +133,9 @@ def field_rows($section; $state):
             (if $value == "" and ($editing | not) then [piece($field.placeholder // ""; "muted")]
              else [piece($value | .[-(column - 1):]; "text")] + (if $editing then [piece($caret; "accent")] else [] end) end);
             []; false)]
-      + [row([piece((if $colors == "no" then "-" elif $editing or $section.error then "━" else "─" end) * column;
-            (if $section.error then "danger" elif $editing then "accent" else "line" end))]; []; false)]
-      + (if $section.error then [row([piece($section.error; "danger")]; []; false)] else [] end);
+      + [row([piece((if $colors == "no" then "-" elif $editing or $errored then "━" else "─" end) * column;
+            (if $errored then "danger" elif $editing then "accent" else "line" end))]; []; false)]
+      + (if $errored then [row([piece($section.error; "danger")]; []; false)] else [] end);
 
 # A choice: one row for each option, ● for the chosen one of a single choice and [✓] for those of a choice of several.
 def choice_rows($section; $state):

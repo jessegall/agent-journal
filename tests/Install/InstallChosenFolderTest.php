@@ -200,6 +200,18 @@ final class InstallChosenFolderTest extends TestCase
         ]);
     }
 
+    public function test_an_address_on_another_host_shows_the_location_screen_again_with_its_error(): void
+    {
+        $docker = $this->recordedDocker();
+
+        $run = $this->runChosen($docker, 'choose', "{$docker->home}/absent", ['place-other-host', 'place']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame(['install-location', 'install-location'], $this->shownScreens($docker));
+        $this->assertNotSame('', $this->valuesOfScreen($docker, 2)['address_error']);
+        $this->assertSame('example.com:1', $this->valuesOfScreen($docker, 2)['address']);
+    }
+
     /**
      * A folder the installer put a journal in.
      */
