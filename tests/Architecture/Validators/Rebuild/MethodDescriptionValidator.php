@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Rebuild;
 
 use Override;
+use PhpOption\Option;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Enum_;
+use PhpParser\Node\Stmt\Interface_;
 use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
@@ -21,9 +24,10 @@ use Tests\Support\ScanCache\ParsedFile;
  * vendor's method needs none either. Each finding is "path:line<TAB>Class::method<TAB>what it needs".
  *
  * @phpstan-type RebuiltDomain array{fact: 'domain', folder: string}
- * @phpstan-type Undescribed array{fact: 'undescribed', path: string, line: int, method: string}
+ * @phpstan-type DeclaredClass array{fact: 'class', class: string, parents: list<string>, described: list<string>}
+ * @phpstan-type Undescribed array{fact: 'undescribed', path: string, line: int, method: string, class: string, name: string}
  *
- * @extends CodeValidator<RebuiltDomain|Undescribed>
+ * @extends CodeValidator<RebuiltDomain|DeclaredClass|Undescribed>
  */
 final readonly class MethodDescriptionValidator extends CodeValidator
 {
@@ -48,7 +52,7 @@ final readonly class MethodDescriptionValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'method-description:2';
+        return 'method-description:3';
     }
 
     /**
@@ -70,17 +74,24 @@ final readonly class MethodDescriptionValidator extends CodeValidator
 
             $class = $type->namespacedName?->toString() ?? '';
 
-            foreach ($type->getMethods() as $method) {
-                $need = self::needOf($file, $class, $method);
+            $facts[] = [
+                'fact' => 'class',
+                'class' => $class,
+                'parents' => self::parentsOf($type),
+                'described' => self::describedMethodsOf($type),
+            ];
 
-                if ($need !== '') {
+            foreach ($type->getMethods() as $method) {
+                if (self::needsDescription($file, $class, $method)) {
                     $name = ($type->name?->toString() ?? 'class@anonymous').'::'.$method->name->toString();
 
                     $facts[] = [
                         'fact' => 'undescribed',
                         'path' => $relative,
                         'line' => $method->getStartLine(),
-                        'method' => "{$name}\t{$need}",
+                        'method' => "{$name}\tdescription",
+                        'class' => $class,
+                        'name' => $method->name->toString(),
                     ];
                 }
             }
@@ -90,9 +101,9 @@ final readonly class MethodDescriptionValidator extends CodeValidator
     }
 
     /**
-     * Each method without a description in the rebuilt code.
+     * Each method without a description in the rebuilt code that inherits none from a method of the project it fills in.
      *
-     * @param  array<string, list<RebuiltDomain|Undescribed>>  $facts
+     * @param  array<string, list<RebuiltDomain|DeclaredClass|Undescribed>>  $facts
      * @return list<string>
      */
     #[Override]
@@ -107,10 +118,18 @@ final readonly class MethodDescriptionValidator extends CodeValidator
             }
         }
 
+        $classes = [];
+
+        foreach ($all as $fact) {
+            if ($fact['fact'] === 'class') {
+                $classes[$fact['class']] = $fact;
+            }
+        }
+
         $findings = [];
 
         foreach ($all as $fact) {
-            if ($fact['fact'] !== 'undescribed') {
+            if ($fact['fact'] !== 'undescribed' || self::inheritsDescription($classes, $fact['class'], $fact['name'])) {
                 continue;
             }
 
@@ -134,24 +153,82 @@ final readonly class MethodDescriptionValidator extends CodeValidator
     }
 
     /**
-     * What the method still needs: "description" for one of the project's own that fills in no contract; nothing when it has what
-     * it needs.
+     * Whether the method has no description of its own and fills in no method of the vendor's, such as Laravel's or PHP's.
      */
-    private static function needOf(ParsedFile $file, string $class, ClassMethod $method): string
+    private static function needsDescription(ParsedFile $file, string $class, ClassMethod $method): bool
     {
         if (self::isExempt($method) || self::isDescribed($method)) {
-            return '';
+            return false;
         }
 
-        $name = $method->name->toString();
+        return ! self::implementsVendorMethod($file, $class, $method->name->toString());
+    }
 
-        $fillsContract = self::inheritsDescription($file, $class, $name) || self::implementsVendorMethod($file, $class, $name);
+    /**
+     * The classes and interfaces the class extends or implements, by their full names.
+     *
+     * @return list<string>
+     */
+    private static function parentsOf(ClassLike $type): array
+    {
+        $names = match (true) {
+            $type instanceof Class_ => [
+                ...Option::fromValue($type->extends),
+                ...$type->implements,
+            ],
+            $type instanceof Interface_ => $type->extends,
+            $type instanceof Enum_ => $type->implements,
+            default => [],
+        };
 
-        if ($fillsContract) {
-            return '';
+        return array_values(array_map(static fn (Name $name): string => $name->toString(), $names));
+    }
+
+    /**
+     * The names of the class's methods that carry a description.
+     *
+     * @return list<string>
+     */
+    private static function describedMethodsOf(ClassLike $type): array
+    {
+        $described = array_filter($type->getMethods(), self::isDescribed(...));
+
+        return array_values(array_map(static fn (ClassMethod $method): string => $method->name->toString(), $described));
+    }
+
+    /**
+     * Whether a class or interface of the walk that the class extends or implements, at any depth, describes the method.
+     *
+     * @param  array<string, DeclaredClass>  $classes
+     * @param  string  $class
+     * @param  string  $method
+     * @return bool
+     */
+    private static function inheritsDescription(array $classes, string $class, string $method): bool
+    {
+        $waiting = $classes[$class]['parents'] ?? [];
+        $seen = [];
+
+        while ($waiting !== []) {
+            $ancestor = array_shift($waiting);
+
+            if (isset($seen[$ancestor]) || ! isset($classes[$ancestor])) {
+                continue;
+            }
+
+            $seen[$ancestor] = true;
+
+            if (in_array($method, $classes[$ancestor]['described'], true)) {
+                return true;
+            }
+
+            $waiting = [
+                ...$waiting,
+                ...$classes[$ancestor]['parents'],
+            ];
         }
 
-        return 'description';
+        return false;
     }
 
     /**
@@ -217,32 +294,6 @@ final readonly class MethodDescriptionValidator extends CodeValidator
     }
 
     /**
-     * Whether a method the class overrides or implements, up its parents and interfaces, carries a description.
-     */
-    private static function inheritsDescription(ParsedFile $file, string $class, string $method): bool
-    {
-        $reflector = $file->reflectorOf($class);
-
-        if ($reflector->isEmpty() || ! $reflector->get()->hasMethod($method)) {
-            return false;
-        }
-
-        $prototype = $reflector->get()->method($method)->prototype();
-
-        while ($prototype->isDefined()) {
-            $comment = $prototype->get()->documentationComment()->getOrElse('');
-
-            if (self::hasDescriptionLine($comment)) {
-                return true;
-            }
-
-            $prototype = $prototype->get()->prototype();
-        }
-
-        return false;
-    }
-
-    /**
      * @param  ClassLike  $type
      * @return bool
      */
@@ -295,10 +346,12 @@ final readonly class MethodDescriptionValidator extends CodeValidator
                         'a rebuilt domain\'s own method needs a description, and one that fills in a contract needs none',
                         [
                             'tests/Fixtures/MethodDescriptions',
+                            'app/Engine/Domains/Contracts/Domain.php',
                         ],
                         [
                             "tests/Fixtures/MethodDescriptions/Shelf.php:30\tShelf::label\tdescription",
                             "tests/Fixtures/MethodDescriptions/Shelf.php:38\tShelf::books\tdescription",
+                            "tests/Fixtures/MethodDescriptions/WallCupboard.php:20\tWallCupboard::doors\tdescription",
                         ],
                     ),
                 ];
