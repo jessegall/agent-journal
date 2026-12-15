@@ -9,6 +9,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Http\Middleware\ActAsDriverRun;
+use Domain\Terminals\Menus\SettingsMenuReader;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -18,7 +19,12 @@ use Illuminate\Http\Response;
  */
 final readonly class WakeTerminalProgramController
 {
-    public function __construct(private CommandBus $commands) {}
+    /**
+     * The header that names how the program is reached, as its owner chose in the terminal settings.
+     */
+    public const string WAKE_WAY_HEADER = 'Journal-Wake-Way';
+
+    public function __construct(private CommandBus $commands, private SettingsMenuReader $settings) {}
 
     /**
      * The line for the program, or no content.
@@ -33,6 +39,12 @@ final readonly class WakeTerminalProgramController
             return new Response(status: Response::HTTP_NO_CONTENT);
         }
 
-        return new Response($reply->context, Response::HTTP_OK, ['Content-Type' => 'text/plain; charset=utf-8']);
+        $response = new Response($reply->context, Response::HTTP_OK, ['Content-Type' => 'text/plain; charset=utf-8']);
+
+        foreach ($this->settings->wakeWayOf($run) as $wakeWay) {
+            $response->headers->set(self::WAKE_WAY_HEADER, $wakeWay);
+        }
+
+        return $response;
     }
 }

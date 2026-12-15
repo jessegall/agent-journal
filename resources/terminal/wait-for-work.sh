@@ -1,6 +1,6 @@
 #!/bin/sh
-# Waits beside a program in a terminal until work waits for its agent, then wakes the program: Claude through the exit
-# of its background hook, Codex by queueing the line for its conversation. One waiter lives for each chat.
+# Waits beside a program in a terminal until work waits for its agent, then reaches the program the way its owner chose:
+# through the exit of Claude's background hook, or a line queued for Codex's conversation. One waiter lives for each chat.
 # Usage: wait-for-work.sh <claude|codex> <chat folder>
 set -u
 
@@ -19,7 +19,7 @@ main() {
         asked=$(sign_now_and_then "$origin" "$asked")
         status=$(ask_wake "$origin" "$answer")
         case "$status" in
-            200) wake_program "$program" "$folder" "$answer"; delay=2 ;;
+            200) wake_program "$(chosen_way "$program" "$answer.headers")" "$folder" "$answer"; delay=2 ;;
             204) delay=2 ;;
             401|403|404) exit 0 ;;
             *) delay=$(longer_delay "$delay") ;;
@@ -51,7 +51,7 @@ take_lock() {
 }
 
 release_lock() {
-    rm -rf "$1/wake.lock" "$1/wake.answer"
+    rm -rf "$1/wake.lock" "$1/wake.answer" "$1/wake.answer.headers"
 }
 
 program_lives() {
@@ -59,14 +59,14 @@ program_lives() {
 }
 
 ask_wake() {
-    post_with_token "$1/hooks/journal/terminal-wake" "$2" || printf '000'
+    post_with_token "$1/hooks/journal/terminal-wake" "$2" "$2.headers" || printf '000'
 }
 
 # The bearer reaches curl on its standard input, so no process listing shows it; -q skips every .curlrc.
 post_with_token() {
     printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent \
         --max-time 30 --connect-timeout 10 --max-redirs 0 --request POST \
-        --output "$2" --write-out '%{http_code}' "$1"
+        --dump-header "${3:-/dev/null}" --output "$2" --write-out '%{http_code}' "$1"
 }
 
 # Every fifteenth question the waiter also signs, so the chat stays connected while its program runs.
@@ -75,10 +75,27 @@ sign_now_and_then() {
     printf '%s\n' $(( $2 + 1 ))
 }
 
+# The way the journal's answer names; the program's own way when it names none or one this waiter cannot take yet.
+chosen_way() {
+    local way
+    way=$(tr -d '\r' < "$2" 2> /dev/null | sed -n 's/^[Jj]ournal-[Ww]ake-[Ww]ay: *//p' | head -n 1)
+    case "$way" in
+        background_hook | queue) printf '%s\n' "$way" ;;
+        *) own_way "$1" ;;
+    esac
+}
+
+own_way() {
+    case "$1" in
+        claude) printf 'background_hook\n' ;;
+        *) printf 'queue\n' ;;
+    esac
+}
+
 wake_program() {
     case "$1" in
-        claude) wake_claude "$3" ;;
-        codex) wake_codex "$2" "$3" ;;
+        background_hook) wake_claude "$3" ;;
+        queue) wake_codex "$2" "$3" ;;
     esac
 }
 

@@ -15,6 +15,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Dtos\StartSelection;
 use Domain\Terminals\Models\TerminalChat;
+use PhpOption\Option;
 
 /**
  * Reads the settings of the conversation a run belongs to: its agent's account, model and effort, offered from the same
@@ -50,8 +51,7 @@ final readonly class SettingsMenuReader
         $items = $this->settingsItemsOf($project, $selection);
         $program = $this->providers->of($selection->program)->label();
         $line = "{$project->name} · {$agent->name}";
-        $resolved = $this->start->resolved($project, $selection);
-        $chosen = $this->start->valuesOf($project, $resolved);
+        $chosen = $this->start->valuesOf($project, $this->start->resolved($project, $selection));
 
         return new SettingsMenu($line, $program, $items, $chosen, $switchKey);
     }
@@ -104,6 +104,27 @@ final readonly class SettingsMenuReader
         $provider = $this->providers->of($chosen->program);
 
         return Account::query()->localOf($project->actor_id, $provider)->firstOrFail();
+    }
+
+    /**
+     * The way a waiting message reaches the program of the run's chat; none for a run of no terminal chat.
+     *
+     * @return Option<string>
+     */
+    public function wakeWayOf(DriverRun $run): Option
+    {
+        return TerminalChat::query()->ofRun($run->id)->option()->map($this->wakeWayOfChat(...));
+    }
+
+    /**
+     * The way a waiting message reaches the program of the chat, as its owner chose it or else the program's default.
+     */
+    private function wakeWayOfChat(TerminalChat $chat): string
+    {
+        $project = $this->projects->findOrFail($chat->project_id);
+        $selection = self::selectionOf($this->agentOfChat($chat));
+
+        return $this->start->resolved($project, $selection)->wake;
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Routes;
 
 use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Drivers\Enums\WakeWay;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
@@ -13,12 +14,14 @@ use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Terminals\Http\Controllers\WakeTerminalProgramController;
+use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use PhpOption\None;
 
 #[Tests(WakeTerminalProgramController::class)]
 final class WakeTerminalProgramControllerTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use StartsTerminalChats;
 
     private const string TOKEN = 'a-token-the-waiter-beside-the-program-has';
 
@@ -30,15 +33,27 @@ final class WakeTerminalProgramControllerTest extends EngineTestCase
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertNoContent();
 
-        $notice = HoldAgentNoticeData::from(['source' => 'message:7', 'text' => 'Message 7 waits for you.']);
+        $data = HoldAgentNoticeData::from(['source' => 'message:7', 'text' => 'Message 7 waits for you.']);
 
-        $this->dispatch(new HoldAgentNoticeCommand($actorId, $notice));
+        $this->dispatch(new HoldAgentNoticeCommand($actorId, $data));
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))
             ->assertOk()
             ->assertContent(__('agents.states.root.wake'));
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertNoContent();
+    }
+
+    public function test_the_waiting_line_of_a_terminal_chat_comes_with_the_way_its_owner_chose(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $data = HoldAgentNoticeData::from(['source' => 'message:7', 'text' => 'Message 7 waits for you.']);
+
+        $this->dispatch(new HoldAgentNoticeCommand($run->actorId, $data));
+
+        $this->withToken(self::TOKEN)->post(route('terminals.wake'))
+            ->assertOk()
+            ->assertHeader(WakeTerminalProgramController::WAKE_WAY_HEADER, WakeWay::Queue->value);
     }
 
     public function test_a_waiter_without_a_live_run_is_refused(): void

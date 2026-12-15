@@ -6,12 +6,13 @@ namespace Domain\Terminals\Tests\Files;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\StandInServer;
+use App\Engine\Testing\MockServer;
 use Domain\Terminals\Files\ClientFilesFile;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use Override;
 
 #[Tests(ClientFilesFile::class)]
 final class ClientFilesFileTest extends EngineTestCase
@@ -21,6 +22,20 @@ final class ClientFilesFileTest extends EngineTestCase
     private const string SAMPLE_COMMIT = '0123456789abcdef0123456789abcdef01234567';
 
     private const string SAMPLE_BEARER = 'Bearer ';
+
+    private const string WAKE_LINE = 'Message 7 waits for you.';
+
+    private const string QUEUED_FOR_THREAD = 'queue --thread thread-1 --message ';
+
+    private string $waiterFolder = '';
+
+    #[Override]
+    protected function tearDown(): void
+    {
+        File::deleteDirectory($this->waiterFolder);
+
+        parent::tearDown();
+    }
 
     public function test_the_journal_command_runs_the_installed_client_registers_the_chat_and_starts_the_program(): void
     {
@@ -188,6 +203,24 @@ final class ClientFilesFileTest extends EngineTestCase
         $this->assertStringContainsString('typedmore', $result->output());
     }
 
+    public function test_the_waiter_ends_claudes_background_hook_with_the_line_when_that_way_is_chosen(): void
+    {
+        $result = $this->runWaiter('claude', 'background_hook');
+
+        $this->assertSame(2, $result->exitCode());
+        $this->assertSame(self::WAKE_LINE, $result->errorOutput());
+    }
+
+    public function test_the_waiter_queues_the_line_for_codex_when_that_way_is_chosen(): void
+    {
+        $result = $this->runWaiter('codex', 'queue');
+
+        $queued = File::get("{$this->waiterFolder}/codex.log");
+
+        $this->assertSame(0, $result->exitCode(), $result->errorOutput());
+        $this->assertStringContainsString(self::QUEUED_FOR_THREAD.self::WAKE_LINE, $queued);
+    }
+
     /**
      * Runs a program behind the terminal display with the keys none, switch, paste or around, and gives what the terminal showed.
      */
@@ -223,7 +256,7 @@ final class ClientFilesFileTest extends EngineTestCase
         $project = "{$home}/project";
         $router = base_path('tests/Fixtures/Terminals/terminal-journal.php');
 
-        $journal = StandInServer::start($router, ['REPORT_FILE' => "{$home}/report.json"]);
+        $journal = MockServer::start($router, ['REPORT_FILE' => "{$home}/report.json"]);
 
         $server = "{$project}/.journal/stand-in";
 
@@ -276,5 +309,37 @@ final class ClientFilesFileTest extends EngineTestCase
         $journal->stop();
 
         return $result;
+    }
+
+    /**
+     * Runs the waiter beside the program against a mock journal that names the way once, with a codex that writes what
+     * it was asked into codex.log of the waiter's folder.
+     */
+    private function runWaiter(string $program, string $wakeWay): ProcessResult
+    {
+        $folder = $this->waiterFolder = sys_get_temp_dir().'/waiter-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$folder}/bin");
+        File::put("{$folder}/session", 'thread-1');
+        File::put("{$folder}/bin/codex", "#!/bin/sh\necho \"\$*\" >> {$folder}/codex.log\n");
+
+        chmod("{$folder}/bin/codex", 0755);
+
+        $router = base_path('tests/Fixtures/TerminalWake/wake-journal.php');
+        $journal = MockServer::start($router, ['WAKE_WAY' => $wakeWay, 'ASKED_FILE' => "{$folder}/asked"]);
+
+        File::put("{$folder}/origin", $journal->address()."\n");
+
+        $environment = [
+            'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
+            'JOURNAL_TOKEN' => 'a-token',
+            'PATH' => "{$folder}/bin:/usr/bin:/bin",
+        ];
+
+        try {
+            return Process::timeout(20)->env($environment)->run(['sh', base_path('resources/terminal/wait-for-work.sh'), $program, $folder]);
+        } finally {
+            $journal->stop();
+        }
     }
 }
