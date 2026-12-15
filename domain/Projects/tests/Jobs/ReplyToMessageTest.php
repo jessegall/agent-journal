@@ -19,10 +19,12 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
+use Domain\Projects\Exceptions\FolderPreparing;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
+use Illuminate\Support\Facades\Queue;
 
 #[Tests(ReplyToMessage::class)]
 final class ReplyToMessageTest extends EngineTestCase
@@ -47,11 +49,32 @@ final class ReplyToMessageTest extends EngineTestCase
         $this->assertDatabaseHas('messages', [
             'inbox_id' => $inbox->id,
             'actor_id' => $agentActor->getKey(),
-            'body' => ProjectRefused::folderPreparing()->getMessage(),
+            'body' => FolderPreparing::refusal()->getMessage(),
         ]);
 
         $this->assertSame([$message->id], $inboxes->unreadMessageIdsOf($inbox->id, $agentActor));
         $this->assertDatabaseMissing('agent_sessions', ['actor_id' => $agentActor->getKey()]);
+    }
+
+    public function test_a_reply_refused_while_the_folder_is_prepared_is_tried_again_and_says_so_once(): void
+    {
+        Queue::fake();
+
+        $user = $this->actor();
+        $project = $this->readyProject();
+        $agentActor = $this->agentWithCopyOf($project);
+
+        $inboxes = $this->domain(InboxesApi::class);
+        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agentActor]);
+        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Run the tests']));
+
+        $this->app->call([new ReplyToMessage($agentActor->getKey(), $inbox->id, $message->id), 'handle']);
+        $this->app->call([new ReplyToMessage($agentActor->getKey(), $inbox->id, $message->id, 1), 'handle']);
+
+        Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $job): bool => $job->attempt === 2);
+
+        $this->assertDatabaseCount('messages', 2);
+        $this->assertSame([$message->id], $inboxes->unreadMessageIdsOf($inbox->id, $agentActor));
     }
 
     public function test_an_agent_whose_copy_failed_replies_with_why_it_failed(): void

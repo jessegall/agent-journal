@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Actors\ActorResolver;
+use App\Engine\Bus\Contracts\PassingRefusal;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\AgentRunnerResolver;
 use App\Engine\Sessions\TurnQueue;
 use Domain\Core\Agents\Dto\InboxMessageNotice;
@@ -12,6 +14,7 @@ use Domain\Core\Agents\InboxTurnRunner;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Message;
+use Illuminate\Contracts\Queue\Factory;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
 use Illuminate\Queue\Attributes\Tries;
@@ -22,7 +25,22 @@ use Illuminate\Queue\Attributes\Tries;
 #[Connection(TurnQueue::CONNECTION), Tries(1)]
 final readonly class ReplyToMessage implements ShouldQueue
 {
-    public function __construct(public string $actorId, public string $inboxId, public string $messageId) {}
+    /**
+     * How many times a reply refused for a while is tried again, a minute in all.
+     */
+    private const int ATTEMPTS = 12;
+
+    /**
+     * The seconds between two tries of a reply refused for a while.
+     */
+    private const int RETRY_SECONDS = 5;
+
+    public function __construct(
+        public string $actorId,
+        public string $inboxId,
+        public string $messageId,
+        public int $attempt = 0,
+    ) {}
 
     /**
      * Runs the agent's turn once it has no other; nothing when the agent read the message in an earlier turn, whose
@@ -35,6 +53,7 @@ final readonly class ReplyToMessage implements ShouldQueue
         MessageTextWriter $writer,
         InboxTurnRunner $runner,
         AgentRunnerResolver $runners,
+        Factory $queues,
     ): void {
         foreach ($runners->claimingRunnerOf($this->actorId) as $claimingRunner) {
             $claimingRunner->deliver(InboxMessageNotice::of($this->actorId, $this->inboxId, $this->messageId));
@@ -42,7 +61,7 @@ final readonly class ReplyToMessage implements ShouldQueue
             return;
         }
 
-        $turns->run($this->actorId, $this, fn () => $this->reply($inboxes, $actors, $writer, $runner));
+        $turns->run($this->actorId, $this, fn () => $this->reply($inboxes, $actors, $writer, $runner, $queues));
     }
 
     /**
@@ -54,6 +73,7 @@ final readonly class ReplyToMessage implements ShouldQueue
         ActorResolver $actors,
         MessageTextWriter $writer,
         InboxTurnRunner $runner,
+        Factory $queues,
     ): void {
         $actor = $actors->actorOf($this->actorId);
         $waitingIds = $inboxes->waitingMessageIdsOf($this->inboxId, $actor);
@@ -62,11 +82,42 @@ final readonly class ReplyToMessage implements ShouldQueue
             return;
         }
 
-        foreach ($runner->settingsOf($this->actorId, $this->inboxId) as $settings) {
-            $prompt = $this->promptOf($waitingIds, $inboxes, $writer);
+        try {
+            $settings = $runner->settingsOf($this->actorId, $this->inboxId);
+        } catch (DomainRefusal $refusal) {
+            $this->refuseOrRetry($runner, $queues, $refusal);
 
-            $runner->run($this->actorId, $this->inboxId, $settings, $prompt, $waitingIds);
+            return;
         }
+
+        $prompt = $this->promptOf($waitingIds, $inboxes, $writer);
+
+        $runner->run($this->actorId, $this->inboxId, $settings, $prompt, $waitingIds);
+    }
+
+    /**
+     * Writes why the turn cannot start, once, and tries the reply again a little later while the refusal is one that
+     * lifts by itself, such as a folder still being prepared.
+     */
+    private function refuseOrRetry(InboxTurnRunner $runner, Factory $queues, DomainRefusal $refusal): void
+    {
+        if ($this->attempt === 0) {
+            $runner->refuse($this->inboxId, $refusal);
+        }
+
+        $isTriedAgain = $refusal instanceof PassingRefusal && $this->attempt < self::ATTEMPTS;
+
+        if ($isTriedAgain) {
+            $queues->connection(TurnQueue::CONNECTION)->later(self::RETRY_SECONDS, $this->nextAttempt());
+        }
+    }
+
+    /**
+     * The same reply, tried once more.
+     */
+    private function nextAttempt(): self
+    {
+        return clone ($this, ['attempt' => $this->attempt + 1]);
     }
 
     /**

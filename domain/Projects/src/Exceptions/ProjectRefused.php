@@ -95,14 +95,6 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
-     * The refusal to start an agent in its project folder while that folder is still being prepared.
-     */
-    public static function folderPreparing(): self
-    {
-        return new self('project.folder_preparing', __('projects.refused.folder_preparing'));
-    }
-
-    /**
      * The refusal to change an agent's folder while it runs a turn.
      */
     public static function agentWorking(): self

@@ -17,7 +17,6 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Runs an agent's turn in an inbox and writes the reply the turn ends with there.
@@ -33,27 +32,28 @@ final readonly class InboxTurnRunner
     ) {}
 
     /**
-     * How the agent runs its turn in the inbox: in the folder it works in, with that folder and its uploads mounted. None
-     * when the turn cannot start now; the refusal is then written in the inbox as the agent's reply.
+     * How the agent runs its turn in the inbox: in the folder it works in, with that folder and its uploads mounted.
      *
      * @param  string  $actorId
      * @param  string  $inboxId
-     * @return Option<SessionSettings>
+     * @return SessionSettings
+     *
+     * @throws DomainRefusal when the agent's folder cannot be used now or its start would cut off a running command
      */
-    public function settingsOf(string $actorId, string $inboxId): Option
+    public function settingsOf(string $actorId, string $inboxId): SessionSettings
     {
         $actor = $this->actors->actorOf($actorId);
         $agent = Agent::query()->ofActorIds([$actorId])->firstOrFail();
 
-        try {
-            $settings = $this->startableSettingsOf($actor, $agent, $inboxId);
-        } catch (DomainRefusal $refusal) {
-            $this->reply($inboxId, $refusal->getMessage(), None::create());
+        return $this->startableSettingsOf($actor, $agent, $inboxId);
+    }
 
-            return None::create();
-        }
-
-        return new Some($settings);
+    /**
+     * Writes why the turn cannot start as the agent's reply in the inbox.
+     */
+    public function refuse(string $inboxId, DomainRefusal $refusal): void
+    {
+        $this->reply($inboxId, $refusal->getMessage(), None::create());
     }
 
     /**

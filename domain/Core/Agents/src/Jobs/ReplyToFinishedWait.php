@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\AgentRunnerResolver;
 use App\Engine\Sessions\TurnQueue;
 use Domain\Core\Agents\Dto\FinishedWaitNotice;
@@ -41,8 +42,14 @@ final readonly class ReplyToFinishedWait implements BusMessage, ShouldQueue
      */
     private function reply(InboxTurnRunner $runner): void
     {
-        foreach ($runner->settingsOf($this->actorId, $this->inboxId) as $settings) {
-            $runner->run($this->actorId, $this->inboxId, $settings, $this->notice, []);
+        try {
+            $settings = $runner->settingsOf($this->actorId, $this->inboxId);
+        } catch (DomainRefusal $refusal) {
+            $runner->refuse($this->inboxId, $refusal);
+
+            return;
         }
+
+        $runner->run($this->actorId, $this->inboxId, $settings, $this->notice, []);
     }
 }

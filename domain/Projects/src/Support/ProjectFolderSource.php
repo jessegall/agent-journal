@@ -19,6 +19,7 @@ use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageType;
+use Domain\Projects\Exceptions\FolderPreparing;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectStorage;
@@ -197,7 +198,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     {
         match ($checkout->status) {
             ProjectCheckoutStatus::Ready, ProjectCheckoutStatus::Ended => null,
-            ProjectCheckoutStatus::Preparing => throw ProjectRefused::folderPreparing(),
+            ProjectCheckoutStatus::Preparing => throw FolderPreparing::refusal(),
             ProjectCheckoutStatus::Failed => throw ProjectRefused::checkoutFailed($checkout->failureReason()),
         };
     }

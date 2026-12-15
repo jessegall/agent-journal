@@ -18,6 +18,7 @@ use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Exceptions\FolderPreparing;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\Project;
@@ -88,7 +89,7 @@ final class WorkingFolderReaderTest extends EngineTestCase
 
         $this->checkoutOf(FolderMode::SeparateCopy);
 
-        $this->expectExceptionObject(ProjectRefused::folderPreparing());
+        $this->expectExceptionObject(FolderPreparing::refusal());
 
         $this->app->make(WorkingFolderReader::class)->folderOf($actor);
     }
