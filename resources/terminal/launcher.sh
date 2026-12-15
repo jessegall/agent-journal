@@ -327,7 +327,7 @@ refresh_screen() {
         [ -n "$path" ] || return 0
         wait=2
         status=0
-        fetch_screen "$origin" "$key" "$path" "$folder/fresh.json" 5 || status=$?
+        fetch_screen "$origin" "$key" "$path" "$folder/fresh.json" 5 automatic || status=$?
         reads=$((reads + 1))
         case "$status" in
             0)

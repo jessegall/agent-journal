@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { reloadAutomatically } from "@shared/automaticRequests";
 import { computed, nextTick, ref, watch } from "vue";
-import { router, usePage } from "@inertiajs/vue3";
+import { usePage } from "@inertiajs/vue3";
 import type { WindowPosition } from "@components/layout/FloatingWindow.vue";
 import FloatingDockCard from "./FloatingDockCard.vue";
 import { useFloatingDockItems } from "../../composables/useFloatingDockItems";
@@ -50,7 +51,7 @@ watch(shownItems, focusUndocked);
 function readItems(named: string): void {
     if (!named) return;
 
-    router.reload({ only: ["floatingDockItems"], headers: { [ITEMS_HEADER]: named }, onSuccess: dropGone });
+    reloadAutomatically({ only: ["floatingDockItems"], headers: { [ITEMS_HEADER]: named }, onSuccess: dropGone });
 }
 
 function dropGone(): void {

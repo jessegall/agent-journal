@@ -1,8 +1,9 @@
 import Echo from "laravel-echo";
+import { reloadAutomatically } from "@shared/automaticRequests";
 import Pusher from "pusher-js";
 import type { AuthorizerCallback } from "pusher-js";
 import type { ConnectionStatus } from "laravel-echo";
-import { router, usePage } from "@inertiajs/vue3";
+import { usePage } from "@inertiajs/vue3";
 import { ref } from "vue";
 import { translate } from "@shared/translate";
 
@@ -164,7 +165,7 @@ function reloadLiveProps(): void {
     const names = Object.keys(usePage().liveProps ?? {});
 
     if (names.length > 0) {
-        router.reload({ only: names });
+        reloadAutomatically({ only: names });
     }
 }
 

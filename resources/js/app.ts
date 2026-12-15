@@ -3,6 +3,7 @@ import type { DefineComponent } from "vue";
 import { echoLive } from "@inertiajs/core/echo";
 import { journalEcho } from "@shared/echo";
 import { ignoreMissingReloads } from "@/framework/missingPages";
+import { markLiveReloadsAutomatic } from "@shared/automaticRequests";
 import { watchRequestBursts } from "@/framework/requestBursts";
 import { watchBrowserErrors } from "@/framework/browserErrors";
 import AppSidebarLayout from "@layouts/AppSidebarLayout.vue";
@@ -28,6 +29,7 @@ import.meta.hot?.dispose(browserErrors.stop);
 if (import.meta.env.DEV) watchRequestBursts();
 
 ignoreMissingReloads();
+markLiveReloadsAutomatic();
 
 function layoutOf(name: string): DefineComponent | null {
     if (PAGE_PREFIXES_WITHOUT_FRAME.some((prefix) => name.startsWith(prefix))) return null;

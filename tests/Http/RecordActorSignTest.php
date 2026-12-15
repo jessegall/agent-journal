@@ -29,11 +29,11 @@ final class RecordActorSignTest extends EngineTestCase
         $this->assertDatabaseHas('actor_presences', ['actor_id' => $user->getKey(), 'is_online' => true]);
     }
 
-    public function test_a_partial_reload_a_page_sends_by_itself_is_no_sign(): void
+    public function test_a_partial_reload_a_person_causes_is_a_sign(): void
     {
         $user = $this->actor();
         $response = $this->get(route('agents.index'));
-        $firstSign = ActorPresence::query()->ofActor($user->getKey())->firstOrFail()->last_sign_at;
+        $firstSign = $this->lastSignOf($user->getKey());
 
         $this->travel(2)->minutes();
 
@@ -41,9 +41,24 @@ final class RecordActorSignTest extends EngineTestCase
 
         $response->assertInertia(fn (AssertableInertia $page) => $page->reloadOnly('results', fn (AssertableInertia $reload) => $reload->has('results')));
 
-        $lastSign = ActorPresence::query()->ofActor($user->getKey())->firstOrFail()->last_sign_at;
+        $this->assertGreaterThan($firstSign, $this->lastSignOf($user->getKey()));
+    }
 
-        $this->assertSame($firstSign->getTimestamp(), $lastSign->getTimestamp());
+    public function test_a_request_no_person_made_is_no_sign(): void
+    {
+        $user = $this->actor();
+
+        $this->get(route('agents.index'));
+
+        $firstSign = $this->lastSignOf($user->getKey());
+
+        $this->travel(2)->minutes();
+
+        Cache::flush();
+
+        $this->withHeader('Journal-Request-Cause', 'automatic')->get(route('agents.index'))->assertOk();
+
+        $this->assertSame($firstSign, $this->lastSignOf($user->getKey()));
     }
 
     public function test_an_agents_hook_call_brings_its_actor_online(): void
@@ -59,5 +74,13 @@ final class RecordActorSignTest extends EngineTestCase
         $this->withToken(self::TOKEN)->postJson('/hooks/claude', $recording['payloads']['shell command'])->assertOk();
 
         $this->assertDatabaseHas('actor_presences', ['actor_id' => $actorId, 'is_online' => true]);
+    }
+
+    /**
+     * When the actor last gave a sign, in seconds since the epoch.
+     */
+    private function lastSignOf(string $actorId): int
+    {
+        return ActorPresence::query()->ofActor($actorId)->firstOrFail()->last_sign_at->getTimestamp();
     }
 }

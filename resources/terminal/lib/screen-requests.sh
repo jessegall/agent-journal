@@ -4,11 +4,11 @@
 # The section types this command draws, which it names to the journal with each screen it asks for.
 DRAWN_SECTIONS=header,text,list,button,notice,field,tabs,progress,keys
 
-# Reads a screen of at most 64 KiB of JSON into the file, checked by screen-check.jq. Ends with 0 when read, 2 for a
-# refused key, 3 for a screen that is gone, 4 for one this version cannot draw, 5 when asked to wait (seconds in the
-# file's .wait), 6 for an address it does not follow and 1 for no usable answer.
+# Reads a screen of at most 64 KiB of JSON into the file, checked by screen-check.jq; a sixth argument of automatic
+# says no person asked for it. Ends with 0 when read, 2 for a refused key, 3 for a screen that is gone, 4 for one it
+# cannot draw, 5 when asked to wait (seconds in the file's .wait), 6 for an address it does not follow, else 1.
 fetch_screen() {
-    local origin=$1 key=$2 path=$3 file=$4 deadline=$5 status
+    local origin=$1 key=$2 path=$3 file=$4 deadline=$5 cause=${6:-person} status
     case "$path" in
         /[!/]* | /) ;;
         *) return 6 ;;
@@ -19,6 +19,7 @@ fetch_screen() {
     status=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --max-time "$deadline" \
         --max-filesize 65536 --header 'Accept: application/json' --header "Journal-Screen-Sections: $DRAWN_SECTIONS" \
         --header "Journal-Switch-Key: ${JOURNAL_SWITCH_KEY:-F12}" --header "Journal-Time-Zone: $(time_zone)" \
+        --header "Journal-Request-Cause: $cause" \
         --dump-header "$file.headers" --output "$file.raw" --write-out '%{http_code} %{content_type}' "$origin$path") ||
         status='000 none'
     case "$status" in
