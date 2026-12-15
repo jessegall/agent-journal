@@ -29,6 +29,8 @@ load_installer() {
     for library in settings random ports networks lock installation; do
         . "$RELEASE/scripts/lib/$library.sh"
     done
+    . "$RELEASE/resources/terminal/lib/texts.sh"
+    JOURNAL_TEXTS="$RELEASE/resources/terminal/texts.tsv"
     . "$RELEASE/installer/lib/install-menu.sh"
     . "$RELEASE/installer/lib/install-existing.sh"
 }

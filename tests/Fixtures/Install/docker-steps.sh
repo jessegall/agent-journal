@@ -5,11 +5,14 @@ set -eu
 
 # The steps come first, so the stand-ins below take the place of the commands they would run.
 # shellcheck disable=SC1091
+. "$RELEASE/resources/terminal/lib/texts.sh"
+# shellcheck disable=SC1091
 . "$RELEASE/installer/lib/install-docker.sh"
 # shellcheck disable=SC1091
 . "$RELEASE/installer/lib/agents-docker.sh"
 
 main() {
+    JOURNAL_TEXTS="$RELEASE/resources/terminal/texts.tsv"
     local status=0
     # The password is typed on the terminal, so the step runs in one of its own, and what it prints goes through files.
     if [ "${IN_TERMINAL:-no}" = no ]; then

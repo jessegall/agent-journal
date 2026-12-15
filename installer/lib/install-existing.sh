@@ -20,7 +20,7 @@ clear_chosen_folder() {
             remember_replacement "$folder" "$facts"
             return 0
         fi
-        notice='The journal in this folder changed. Look at it again.'
+        notice=$(text_of existing.changed)
     done
 }
 
@@ -55,7 +55,7 @@ agent_work() {
     if [ -n "$projects" ]; then
         printf 'Projects: %s\n' "$projects"
     elif [ -n "$(list_agent_storage "$1")" ]; then
-        printf 'Files that agents made\n'
+        text_of existing.agent_files
     fi
 }
 
@@ -103,8 +103,8 @@ replace_confirmed_journal() {
     folder=$(replacement_folder)
     [ "$(cat "$folder/replaced-folder" 2> /dev/null)" = "$1" ] || return 1
     [ "$(journal_facts "$1")" = "$(cat "$folder/replaced-facts")" ] ||
-        fail "The journal in $1 changed after you confirmed replacing it, so nothing was deleted: run the install line again."
-    remove_journal "$1" || fail "The journal in $1 could not be deleted: check that Docker is running, then run the install line again."
+        fail "$(text_of existing.changed_after folder "$1")"
+    remove_journal "$1" || fail "$(text_of existing.undeleted folder "$1")"
 }
 
 replacement_folder() {

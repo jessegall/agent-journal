@@ -27,7 +27,7 @@ choose_install_place() {
         fi
         clear_chosen_folder "$release" "$chosen" || status=$?
         [ "$status" -ne 0 ] || break
-        [ "$status" -ne 2 ] || fail "Docker does not answer: start Docker, then run the install line again."
+        [ "$status" -ne 2 ] || fail "$(text_of menu.docker_silent)"
     done
     printf '%s\n' "$place"
 }
@@ -65,14 +65,14 @@ address_error_of() {
     case "$host" in
         localhost | 127.0.0.1) ;;
         *)
-            printf '%s\n' "The journal answers only on this machine: keep localhost and change the port."
+            text_of menu.address_elsewhere
             return
             ;;
     esac
     if ! is_port_number "$port"; then
-        printf '%s\n' "Type a port number from 1 to 65535."
+        text_of menu.port_number
     elif is_port_taken "$port"; then
-        printf 'Port %s is in use: type another.\n' "$port"
+        text_of menu.port_in_use port "$port"
     fi
 }
 
@@ -88,7 +88,7 @@ install_until_done() {
     failed=$(install_with_progress "$release" "$folder")
     while [ -n "$failed" ]; do
         # Esc on the progress screen stops the install; the installer ends with a line that says so.
-        [ "$failed" != quit ] || fail "The install was stopped. Run the install line again to go on."
+        [ "$failed" != quit ] || fail "$(text_of menu.stopped)"
         offer_try_again "$release" "$failed" || return 1
         keep_port_free "$folder"
         failed=$(install_with_progress "$release" "$folder")
@@ -214,15 +214,15 @@ offer_try_again() {
 # The screen's values for the step that stopped: its name, the reason the step gave, and what to do.
 failure_values() {
     case "$1" in
-        preparing) failure_of "Preparing stopped" "$2" "Check that you may write in the folder, then try again." ;;
-        downloading) failure_of "Downloading stopped" "$2" "Check your internet connection, then try again." ;;
-        database) failure_of "Setting up the database stopped" "$2" "Check that Docker is running, then try again." ;;
-        *) failure_of "Installing stopped" "$2" "Check that Docker is running, then try again." ;;
+        preparing) failure_of "$(text_of menu.preparing_stopped)" "$2" "$(text_of menu.preparing_hint)" ;;
+        downloading) failure_of "$(text_of menu.downloading_stopped)" "$2" "$(text_of menu.downloading_hint)" ;;
+        database) failure_of "$(text_of menu.database_stopped)" "$2" "$(text_of menu.docker_hint)" ;;
+        *) failure_of "$(text_of menu.installing_stopped)" "$2" "$(text_of menu.docker_hint)" ;;
     esac
 }
 
 failure_of() {
-    jq -n --arg title "$1" --arg text "${2:-Press D to see the details.}" --arg hint "$3" \
+    jq -n --arg title "$1" --arg text "${2:-$(text_of menu.see_details)}" --arg hint "$3" \
         '{failed_title: $title, failed_text: $text, failed_hint: $hint}'
 }
 
@@ -278,7 +278,7 @@ remote_reach_line() {
     [ -n "${SSH_CONNECTION:-}" ] || return 0
     port=${1##*:}
     server=$(printf '%s\n' "$SSH_CONNECTION" | cut -d ' ' -f 3)
-    printf 'Over SSH, first run on your own machine: ssh -L %s:localhost:%s %s@%s\n' "$port" "$port" "$(id -un)" "$server"
+    text_of menu.ssh_tunnel port "$port" user "$(id -un)" server "$server"
 }
 
 open_address() {
@@ -332,7 +332,7 @@ mark_install_amount() {
 }
 
 quit_install() {
-    printf 'Nothing was installed. What you typed is kept for the next time you run the line.\n' >&2
+    text_of menu.quit >&2
     exit 1
 }
 
@@ -372,7 +372,7 @@ inspect_requirements() {
     found=$(with_finding "$found" docker_running running "Checking")
     write_findings "$results" "$found"
     until docker info --format '{{.ServerVersion}}' > /dev/null 2>&1; do
-        found=$(with_finding "$found" docker_running running "Waiting for Docker")
+        found=$(with_finding "$found" docker_running running "$(text_of menu.waiting_for_docker)")
         write_findings "$results" "$found"
         sleep 2
     done
@@ -418,7 +418,7 @@ system_name() {
     local name
     name="$(uname -s), $(uname -m)"
     if grep -qi microsoft /proc/version 2> /dev/null; then
-        name="$name, Windows Subsystem for Linux"
+        name=$(text_of menu.wsl_name name "$name")
     fi
     printf '%s\n' "$name"
 }

@@ -43,13 +43,13 @@ offer_compose_install() {
     esac
     distribution=$(linux_distribution "$system")
     folder=$(docker_work_folder) || return 1
-    gain_admin_rights "$release" "Installing Docker Compose needs your password." ||
+    gain_admin_rights "$release" "$(text_of docker.compose_password)" ||
         return 1
     remember_installed_docker "$system-compose"
-    run_while_waiting "$release" "$folder/compose.json" "Installing Docker Compose" \
-        "Installing Docker Compose from Docker's package repository." "Installing" \
+    run_while_waiting "$release" "$folder/compose.json" "$(text_of docker.compose_title)" \
+        "$(text_of docker.compose_text)" "$(text_of docker.installing)" \
         set_up_compose "$system" "$distribution" "$folder/compose.log" ||
-        fail "Docker Compose could not be installed: $(last_lines_of "$folder/compose.log")"
+        fail "$(text_of docker.compose_failed reason "$(last_lines_of "$folder/compose.log")")"
 }
 
 # Adds Docker's package source and installs Compose from it, writing what they print to the log.
@@ -149,15 +149,15 @@ install_docker_desktop() {
     local release=$1 folder download
     folder=$(docker_work_folder) || return 1
     gain_admin_rights "$release" \
-        "Installing Docker Desktop needs your password." ||
+        "$(text_of docker.desktop_password)" ||
         return 3
     remember_installed_docker mac
     download="$folder/download"
     mkdir -p "$download" || return 1
-    run_while_waiting "$release" "$folder/desktop.json" "Installing Docker Desktop" \
-        "Downloading Docker Desktop (about 600 MB) and installing it in Applications." \
-        "Installing" set_up_docker_desktop "$download" "$folder/desktop.log" ||
-        fail "Docker Desktop was not installed: $(last_lines_of "$folder/desktop.log")"
+    run_while_waiting "$release" "$folder/desktop.json" "$(text_of docker.desktop_title)" \
+        "$(text_of docker.desktop_text)" \
+        "$(text_of docker.installing)" set_up_docker_desktop "$download" "$folder/desktop.log" ||
+        fail "$(text_of docker.desktop_failed reason "$(last_lines_of "$folder/desktop.log")")"
     rm -rf -- "$download"
     start_docker mac
     wait_for_docker "$release" mac
@@ -168,13 +168,13 @@ install_docker_engine() {
     local release=$1 system=$2 distribution folder
     distribution=$(linux_distribution "$system")
     folder=$(docker_work_folder) || return 1
-    gain_admin_rights "$release" "Installing Docker needs your password." ||
+    gain_admin_rights "$release" "$(text_of docker.engine_password)" ||
         return 3
     remember_installed_docker "$system"
-    run_while_waiting "$release" "$folder/engine.json" "Installing Docker" \
-        "Installing Docker Engine and Docker Compose from Docker's package repository." \
-        "Installing" set_up_docker_engine "$system" "$distribution" "$folder/engine.log" ||
-        fail "Docker could not be installed: $(last_lines_of "$folder/engine.log")"
+    run_while_waiting "$release" "$folder/engine.json" "$(text_of docker.engine_title)" \
+        "$(text_of docker.engine_text)" \
+        "$(text_of docker.installing)" set_up_docker_engine "$system" "$distribution" "$folder/engine.log" ||
+        fail "$(text_of docker.engine_failed reason "$(last_lines_of "$folder/engine.log")")"
     docker_refuses_user && {
         show_docker_access_guide "$release"
         return
@@ -210,12 +210,12 @@ remove_installed_docker() {
     installed=$(cat "$INSTALL_WORK/docker-installed" 2> /dev/null) || return 0
     keep_installed_docker
     if [ "$(id -u)" -ne 0 ] && ! sudo -n true 2> /dev/null; then
-        printf 'The installer installed Docker, which stays: remove it with %s\n' "$(docker_removal_command "$installed")"
+        text_of docker.removal_kept command "$(docker_removal_command "$installed")"
         return 0
     fi
-    printf 'Removing the Docker the installer installed.\n'
+    text_of docker.removing
     "remove_$(printf '%s' "$installed" | tr '-' '_')_docker" > "$INSTALL_WORK/removal.log" 2>&1 ||
-        printf 'Docker could not be removed: %s\n' "$(last_lines_of "$INSTALL_WORK/removal.log")"
+        text_of docker.removal_failed reason "$(last_lines_of "$INSTALL_WORK/removal.log")"
 }
 
 remove_apt_docker() {
@@ -250,11 +250,11 @@ remove_docker_files() {
 # The command that removes what this run installed of Docker, for a person to run.
 docker_removal_command() {
     case "$1" in
-        apt) printf 'sudo apt-get purge docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin\n' ;;
-        dnf) printf 'sudo dnf remove docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin\n' ;;
-        apt-compose) printf 'sudo apt-get purge docker-compose-plugin\n' ;;
-        dnf-compose) printf 'sudo dnf remove docker-compose-plugin\n' ;;
-        *) printf 'Docker Desktop'"'"'s own uninstaller\n' ;;
+        apt) text_of docker.removal_apt ;;
+        dnf) text_of docker.removal_dnf ;;
+        apt-compose) text_of docker.removal_apt_compose ;;
+        dnf-compose) text_of docker.removal_dnf_compose ;;
+        *) text_of docker.desktop_uninstaller ;;
     esac
 }
 
@@ -277,10 +277,10 @@ set_up_docker_engine() {
 gain_admin_rights() {
     [ "$(id -u)" -eq 0 ] && return 0
     command -v sudo > /dev/null 2>&1 ||
-        fail "This step needs administrator rights and this machine has no sudo: run the install line as root."
+        fail "$(text_of docker.no_sudo)"
     sudo -n true 2> /dev/null && return 0
     ask_permission "$1" "$2" || return 1
-    sudo -v < /dev/tty || fail "The password was not accepted, so nothing was changed: run the install line again to try once more."
+    sudo -v < /dev/tty || fail "$(text_of docker.password_refused)"
 }
 
 # Asks before a step that needs the user's password; Back, the first choice, ends with 1.
@@ -330,12 +330,12 @@ install_dnf_docker_packages() {
 show_docker_access_guide() {
     local folder values choice
     folder=$(docker_work_folder) || return 1
-    values=$(docker_values "$folder/access.json" guide_title "Docker does not let you in yet" \
-        guide_text "Docker is installed, but your user is not in its group. Add it with: sudo usermod -aG docker $(id -un). Then log out and in again, and run the install line once more." \
+    values=$(docker_values "$folder/access.json" guide_title "$(text_of docker.access_title)" \
+        guide_text "$(text_of docker.access_text user "$(id -un)")" \
         guide_address "https://docs.docker.com/engine/install/linux-postinstall/")
     choice=$(screen_choice "$1/installer/menus/install-guide.json" "$values") || choice=
     [ "$choice" = go_on ] && docker_answers && return 0
-    fail "Docker is installed, but it does not let $(id -un) in yet: run sudo usermod -aG docker $(id -un), log out and in again, then run the install line once more."
+    fail "$(text_of docker.access_refused user "$(id -un)")"
 }
 
 # The folder of the Docker steps' screens, logs and downloads: inside the installer's temporary folder, so nothing of it
@@ -381,7 +381,7 @@ run_docker_desktop_installer() {
     hdiutil attach -nobrowse -readonly -mountpoint "$mount" "$folder/Docker.dmg" > /dev/null || return 1
     # shellcheck disable=SC2064
     trap "hdiutil detach '$mount' > /dev/null 2>&1" INT TERM HUP
-    printf 'Your Mac asks for your password to copy Docker Desktop into Applications.\n'
+    text_of docker.mac_password
     sudo "$mount/Docker.app/Contents/MacOS/install" || status=$?
     hdiutil detach "$mount" > /dev/null 2>&1 || :
     trap - INT TERM HUP
@@ -397,8 +397,8 @@ offer_docker_start() {
     case "$system" in
         mac | wsl) start_docker "$system" ;;
         *)
-            gain_admin_rights "$release" "Docker's service is started, which needs your password." || return 1
-            as_admin systemctl start docker || fail "Docker did not start: read why with systemctl status docker."
+            gain_admin_rights "$release" "$(text_of docker.service_password)" || return 1
+            as_admin systemctl start docker || fail "$(text_of docker.unstarted)"
             ;;
     esac
     if docker_refuses_user; then
@@ -410,9 +410,9 @@ offer_docker_start() {
 
 docker_start_text() {
     if [ "$1" = wsl ] && ! command -v docker > /dev/null 2>&1; then
-        printf 'Docker Desktop is on Windows but does not reach this Linux yet. Start it, then switch this Linux on under Settings, Resources, WSL integration.\n'
+        text_of docker.wsl_unreached
     else
-        printf 'Docker is installed but not running.\n'
+        text_of docker.not_running
     fi
 }
 
@@ -433,16 +433,16 @@ start_orbstack() {
 wait_for_docker() {
     local release=$1 system=$2 folder
     folder=$(docker_work_folder) || return 1
-    run_while_waiting "$release" "$folder/wait.json" "Waiting for Docker" "$(docker_wait_text "$system")" \
-        "Waiting for Docker to answer" wait_until_docker_answers
+    run_while_waiting "$release" "$folder/wait.json" "$(text_of docker.wait_title)" "$(docker_wait_text "$system")" \
+        "$(text_of docker.wait_doing)" wait_until_docker_answers
 }
 
 docker_wait_text() {
     case "$1" in
-        mac) printf 'Docker is starting. If Docker asks you to accept its terms, accept them in its window.\n' ;;
-        wsl) printf 'Docker Desktop is starting on Windows. Turn on this Linux under Settings, Resources, WSL integration.\n' ;;
+        mac) text_of docker.starting_mac ;;
+        wsl) text_of docker.starting_wsl ;;
         apt | dnf) printf 'Docker is starting.\n' ;;
-        *) printf 'Start Docker to continue.\n' ;;
+        *) text_of docker.start_it ;;
     esac
 }
 
@@ -463,14 +463,14 @@ show_docker_guide() {
 
 docker_guide_values() {
     case "$2" in
-        mac) docker_values "$1" guide_title "Install Docker yourself" \
-            guide_text "Download Docker Desktop for Mac and open it once." \
+        mac) docker_values "$1" guide_title "$(text_of docker.guide_title)" \
+            guide_text "$(text_of docker.guide_mac)" \
             guide_address "https://docs.docker.com/desktop/" ;;
-        wsl) docker_values "$1" guide_title "Install Docker yourself" \
-            guide_text "Install Docker Desktop on Windows, then switch this Linux on under Settings, Resources, WSL integration." \
+        wsl) docker_values "$1" guide_title "$(text_of docker.guide_title)" \
+            guide_text "$(text_of docker.guide_wsl)" \
             guide_address "https://docs.docker.com/desktop/features/wsl/" ;;
-        *) docker_values "$1" guide_title "Install Docker yourself" \
-            guide_text "Install Docker Engine with the Compose plugin for your system." \
+        *) docker_values "$1" guide_title "$(text_of docker.guide_title)" \
+            guide_text "$(text_of docker.guide_linux)" \
             guide_address "https://docs.docker.com/engine/install/" ;;
     esac
 }
