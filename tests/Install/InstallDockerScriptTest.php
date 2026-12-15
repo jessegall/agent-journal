@@ -124,7 +124,7 @@ final class InstallDockerScriptTest extends TestCase
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
         $this->assertStringContainsString('docker-ce', $ran);
-        $this->assertStringContainsString('/var/lib/docker', $ran);
+        $this->assertStringContainsString('docker.list', $ran);
         $this->assertFileDoesNotExist("{$docker->home}/work/docker-installed");
     }
 

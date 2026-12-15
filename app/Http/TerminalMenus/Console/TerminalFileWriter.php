@@ -7,8 +7,10 @@ namespace App\Http\TerminalMenus\Console;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Reflection\Reflector;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
+use App\Http\TerminalMenus\Contracts\PregeneratedFile;
 use App\Http\TerminalMenus\Contracts\PregeneratedFileProvider;
 use App\Http\TerminalMenus\Exceptions\MenuNotPregenerated;
+use App\Http\TerminalMenus\Files\TerminalTextsFile;
 use App\Http\TerminalMenus\Offline\ChooseServerMenu;
 use App\Http\TerminalMenus\Offline\ExistingInstallMenu;
 use App\Http\TerminalMenus\Offline\FolderInUseMenu;
@@ -69,6 +71,15 @@ final class TerminalFileWriter extends Command
     ];
 
     /**
+     * The other files written ahead of time, such as the texts the scripts print.
+     *
+     * @var list<class-string<PregeneratedFile>>
+     */
+    private const array FILES = [
+        TerminalTextsFile::class,
+    ];
+
+    /**
      * {@inheritDoc}
      */
     protected $name = 'terminal:files';
@@ -121,6 +132,12 @@ final class TerminalFileWriter extends Command
 
         foreach (self::MENUS as $menu) {
             $contents[self::pathOf($menu)] = self::jsonOf($menu);
+        }
+
+        foreach (self::FILES as $class) {
+            $file = $container->make($class);
+
+            $contents[$file->path()] = $file->contents();
         }
 
         foreach ($domains->providing(PregeneratedFileProvider::class) as $domain) {

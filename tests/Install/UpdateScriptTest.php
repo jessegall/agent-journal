@@ -452,7 +452,14 @@ final class UpdateScriptTest extends TestCase
         $this->repository = new ReleaseRepository($this->docker->home);
 
         $this->repository
-            ->addProjectFiles(['.env.example', 'scripts/lib', 'installer', 'update.sh'])
+            ->addProjectFiles([
+                '.env.example',
+                'scripts/lib',
+                'installer',
+                'resources/terminal/lib/texts.sh',
+                'resources/terminal/texts.tsv',
+                'update.sh',
+            ])
             ->addFixture('compose.yaml', 'compose.yaml')
             ->addFixture('services', 'services')
             ->write('services/web/old.txt', "old\n");

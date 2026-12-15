@@ -41,6 +41,11 @@ final readonly class TranslationKeyValidator extends CodeValidator
     /**
      * A lookup in a Vue or TypeScript file, with its key.
      */
+    /**
+     * A script's look-up of a text by its key, which stands under terminal_texts in the core language file.
+     */
+    private const string SCRIPT_TRANSLATION = '/\btext_of ([a-z][a-z0-9_.]*)/';
+
     private const string FRONTEND_TRANSLATION = '/\btranslate\(\s*["\']([\w.]+)["\']/';
 
     /**
@@ -61,7 +66,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'translation-keys:2';
+        return 'translation-keys:3';
     }
 
     /**
@@ -74,6 +79,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
             '*.php',
             '*.vue',
             '*.ts',
+            '*.sh',
         ];
     }
 
@@ -88,6 +94,11 @@ final readonly class TranslationKeyValidator extends CodeValidator
             base_path('app'),
             base_path('domain'),
             base_path('resources/js'),
+            base_path('install.sh'),
+            base_path('installer'),
+            base_path('resources/terminal'),
+            base_path('resources/host-scripts'),
+            base_path('scripts'),
         ];
     }
 
@@ -101,6 +112,12 @@ final readonly class TranslationKeyValidator extends CodeValidator
 
         if (str_ends_with($path, '.test.ts')) {
             return [];
+        }
+
+        if (str_ends_with($path, '.sh')) {
+            preg_match_all(self::SCRIPT_TRANSLATION, $file->code, $translations);
+
+            return array_map(static fn (string $key): array => self::factOf(self::TRANSLATED, "core.terminal_texts.{$key}", $path), $translations[1]);
         }
 
         if (! str_ends_with($path, '.php')) {

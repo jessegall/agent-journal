@@ -4,7 +4,7 @@
 set -eu
 
 main() {
-    local repository branch private folder port answers commit tools shown=no JOURNAL_BUNDLE INSTALL_FAILURE INSTALL_WORK
+    local repository branch private folder port answers commit tools shown=no JOURNAL_BUNDLE JOURNAL_TEXTS INSTALL_FAILURE INSTALL_WORK
     umask 077
     branch=${JOURNAL_BRANCH:-version-6}
     repository=${JOURNAL_REPOSITORY:-https://github.com/jessegall/agent-journal}
@@ -23,12 +23,13 @@ main() {
     download_branch "$repository" "$branch" "$private/branch.tar.gz"
     unpack_branch "$private/branch.tar.gz" "$private/release"
     load_libraries "$private/release"
+    JOURNAL_TEXTS=$private/release/resources/terminal/texts.tsv
     PATH=$(docker_search_path)
     commit=$(commit_of_release "$private/branch.tar.gz")
-    [ -n "$commit" ] || fail "The download holds no commit: it is not a branch tarball from GitHub."
+    [ -n "$commit" ] || fail "$(text_of install.no_commit)"
     if can_show_menu; then
         command -v jq > /dev/null 2>&1 ||
-            fail "The installer's screens need jq, which could not be fetched for this machine. Install jq (for example: sudo apt install jq), then run the install line again."
+            fail "$(text_of install.no_jq)"
         JOURNAL_BUNDLE=$private/release/resources/terminal
         export JOURNAL_BUNDLE
         load_screen_library "$JOURNAL_BUNDLE"
@@ -53,7 +54,7 @@ main() {
     allow_agents_docker "$private/release" "$shown"
     offer_replacement "$folder"
     if [ "$shown" = yes ]; then
-        install_until_done "$private/release" "$folder" || fail "Nothing more was done. Run the install line again to go on."
+        install_until_done "$private/release" "$folder" || fail "$(text_of install.nothing_more)"
         cd "$folder"
     else
         run_install_steps
@@ -126,9 +127,9 @@ sha256_of() {
 
 # Without a user at the screen Docker is checked here; with one, the check screen shows each check as it runs.
 require_docker() {
-    command -v docker >/dev/null 2>&1 || fail "Docker is needed: install Docker Desktop or Docker Engine first."
-    docker info --format '{{.ServerVersion}}' >/dev/null 2>&1 || fail "Docker does not answer: start Docker, then run this again."
-    docker compose version --short >/dev/null 2>&1 || fail "Docker Compose is needed: install the compose plugin first."
+    command -v docker >/dev/null 2>&1 || fail "$(text_of install.docker_needed)"
+    docker info --format '{{.ServerVersion}}' >/dev/null 2>&1 || fail "$(text_of install.docker_silent)"
+    docker compose version --short >/dev/null 2>&1 || fail "$(text_of install.compose_needed)"
 }
 
 # A folder only the installing user reads, for the download; it is removed on every exit.
@@ -155,6 +156,8 @@ load_libraries() {
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
     done
+    # shellcheck disable=SC1091
+    . "$1/resources/terminal/lib/texts.sh"
     # shellcheck disable=SC1091
     . "$1/installer/lib/install-menu.sh"
     # shellcheck disable=SC1091
@@ -194,7 +197,7 @@ show_install_menu() {
 }
 
 choose_port() {
-    find_free_port "${JOURNAL_FIRST_PORT:-54700}" || fail "No free port from 54700 to 54799: name one with APP_PORT=<port>."
+    find_free_port "${JOURNAL_FIRST_PORT:-54700}" || fail "$(text_of install.no_free_port)"
 }
 
 # The installation goes into a folder named by its whole path.
@@ -206,17 +209,17 @@ absolute_folder() {
 }
 
 check_port() {
-    is_port_number "$1" || fail "$1 is no port number: name one from 1 to 65535."
-    ! is_port_taken "$1" || fail "Port $1 is taken: name another with APP_PORT=<port>."
+    is_port_number "$1" || fail "$(text_of install.no_port_number port "$1")"
+    ! is_port_taken "$1" || fail "$(text_of install.port_taken port "$1")"
 }
 
 # An installation already in the folder is removed, with its containers and volumes, only when JOURNAL_REPLACE=yes.
 offer_replacement() {
     [ -e "$1" ] || [ -L "$1" ] || return 0
     ! replace_confirmed_journal "$1" || return 0
-    [ "${JOURNAL_REPLACE:-}" = yes ] || fail "$1 exists already. Name another folder with JOURNAL_FOLDER=<folder>, or replace it, with its containers and volumes, with JOURNAL_REPLACE=yes."
-    [ ! -L "$1" ] || fail "$1 is a link: name a real folder."
-    holds_journal "$1" || fail "$1 is not a journal this installer made, so it is left as it is: name another folder."
+    [ "${JOURNAL_REPLACE:-}" = yes ] || fail "$(text_of install.folder_exists folder "$1")"
+    [ ! -L "$1" ] || fail "$(text_of install.folder_link folder "$1")"
+    holds_journal "$1" || fail "$(text_of install.folder_foreign folder "$1")"
     confirm_storage_loss "$1"
     [ ! -f "$1/compose.yaml" ] || (cd "$1" && docker compose down --volumes --remove-orphans)
     rm -rf "$1"
@@ -227,12 +230,12 @@ confirm_storage_loss() {
     local storage answer
     storage=$(list_agent_storage "$1")
     [ -n "$storage" ] || return 0
-    printf '%s\n' "Replacing $1 deletes everything agents made there, also work that was never pushed or backed up:" "$storage" >&2
+    printf '%s\n' "$(text_of install.replace_deletes folder "$1")" "$storage" >&2
     [ "${JOURNAL_REPLACE_STORAGE:-}" != yes ] || return 0
-    (: </dev/tty) 2>/dev/null || fail "Nothing was changed. Delete it too with JOURNAL_REPLACE_STORAGE=yes."
-    printf 'Delete all of it? Type yes: ' >/dev/tty
+    (: </dev/tty) 2>/dev/null || fail "$(text_of install.replace_unasked)"
+    printf '%s ' "$(text_of install.replace_question)" >/dev/tty
     read -r answer </dev/tty || answer=
-    [ "$answer" = yes ] || fail "Nothing was changed."
+    [ "$answer" = yes ] || fail "$(text_of install.nothing_changed)"
 }
 
 place_release() {
@@ -244,16 +247,17 @@ place_release() {
 # Prepares the folder, downloads, installs and sets up the database, saying each step as it begins. The steps work with
 # main's values: the release, the folder, the port, the branch and the commit.
 run_install_steps() {
-    report_step preparing "Preparing"
+    report_step preparing "$(text_of install.step_preparing)"
     prepare_folder
-    report_step downloading "Downloading"
+    report_step downloading "$(text_of install.step_downloading)"
     download_services
-    report_step installing "Installing"
+    report_step installing "$(text_of install.step_installing)"
     start_services
     finish_install
-    report_step database "Setting up the database"
+    report_step database "$(text_of install.step_database)"
     migrate_database
     wait_for_install "http://127.0.0.1:$(read_setting APP_PORT)"
+    keep_installed_docker
     report_step finished ""
 }
 
@@ -261,25 +265,24 @@ run_install_steps() {
 prepare_folder() {
     if [ ! -f "$folder/.env" ]; then
         place_release "$private/release" "$folder"
-        cd "$folder" || fail "The folder $folder could not be opened."
+        cd "$folder" || fail "$(text_of install.folder_unopened folder "$folder")"
         write_environment "$folder" "$port"
         name_agent_profile
         remember_release "$repository" "$branch"
         write_credentials_key
     fi
-    cd "$folder" || fail "The folder $folder could not be opened."
+    cd "$folder" || fail "$(text_of install.folder_unopened folder "$folder")"
 }
 
 # Writes the installed commit and sets up the journal command and the updater; what could not be set up is kept for the
 # last lines.
 finish_install() {
-    keep_installed_docker
     write_installed_commit "$commit"
     install_client "$private/release" "$commit" "$repository" "$branch" ||
-        keep_warning "The journal command could not be installed on this machine; linking a folder installs it."
-    keep_client_jq "$tools" || keep_warning "The jq this installer brought could not be kept for the journal command."
+        keep_warning "$(text_of install.no_command)"
+    keep_client_jq "$tools" || keep_warning "$(text_of install.jq_not_kept)"
     install_updater "$folder" ||
-        keep_warning "The journal cannot update itself on this machine yet: run ./update.sh in $folder to update."
+        keep_warning "$(text_of install.no_updater folder "$folder")"
 }
 
 keep_warning() {
@@ -330,14 +333,14 @@ print_warnings() {
 
 # What the journal downloads and builds once.
 download_services() {
-    prepare_backups_folder || fail "The backups folder could not be made: check that you may write in this folder."
-    report_while fetch_images || fail "The download did not finish: press D to see why."
+    prepare_backups_folder || fail "$(text_of install.no_backups_folder)"
+    report_while fetch_images || fail "$(text_of install.download_unfinished)"
 }
 
 # The journal starts in steps: its database until it is healthy, then the rest.
 start_services() {
-    docker compose up -d --wait postgres || fail "The database did not start: read why with docker compose logs postgres."
-    docker compose up -d --no-build || fail "The journal did not start: read why with docker compose logs."
+    docker compose up -d --wait postgres || fail "$(text_of install.database_unstarted)"
+    docker compose up -d --no-build || fail "$(text_of install.journal_unstarted)"
 }
 
 # A step that begins is said on its own line, or marked on the progress screen when one shows the steps.
@@ -356,19 +359,19 @@ report_step() {
 
 # A fresh database gets its tables before the first page is asked for.
 migrate_database() {
-    docker compose exec -T app php artisan migrate --force || fail "The database could not be prepared: read why with docker compose logs app."
+    docker compose exec -T app php artisan migrate --force || fail "$(text_of install.database_unprepared)"
 }
 
 wait_for_install() {
-    wait_for_up "$1" 600 || fail "The journal does not answer at $1 yet: read why with docker compose logs."
+    wait_for_up "$1" 600 || fail "$(text_of install.journal_silent address "$1")"
 }
 
 print_address() {
     echo
-    echo "Agent Journal is running at $1"
+    text_of install.running address "$1"
     remote_reach_line "$1"
-    echo "Open $1/setup to make the first user."
-    echo "The folder is $2."
+    text_of install.open_setup address "$1"
+    text_of install.folder_is folder "$2"
 }
 
 fail() {

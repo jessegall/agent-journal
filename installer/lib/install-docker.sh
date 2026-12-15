@@ -203,7 +203,8 @@ keep_installed_docker() {
 }
 
 # Removes the Docker this run installed when it stops before the install is done, with the rights it was given; when
-# they are no longer there, it says which command removes it. A Docker that was there before is never touched.
+# they are no longer there, it says which command removes it. A Docker that was there before is never touched, and
+# Docker's data folders stay, as a Docker of an earlier time may have left its images and volumes there.
 remove_installed_docker() {
     local installed
     installed=$(cat "$INSTALL_WORK/docker-installed" 2> /dev/null) || return 0
@@ -220,13 +221,13 @@ remove_installed_docker() {
 remove_apt_docker() {
     as_admin apt-get purge -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
         docker-ce-rootless-extras &&
-        remove_docker_files /etc/apt/sources.list.d/docker.list /etc/apt/keyrings/docker.asc /var/lib/docker /var/lib/containerd
+        remove_docker_files /etc/apt/sources.list.d/docker.list /etc/apt/keyrings/docker.asc
 }
 
 remove_dnf_docker() {
     as_admin dnf remove -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
         docker-ce-rootless-extras &&
-        remove_docker_files /etc/yum.repos.d/docker-ce.repo /var/lib/docker /var/lib/containerd
+        remove_docker_files /etc/yum.repos.d/docker-ce.repo
 }
 
 remove_apt_compose_docker() {

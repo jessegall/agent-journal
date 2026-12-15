@@ -29,6 +29,7 @@ lib/screen-requests.sh	resources/terminal/lib/screen-requests.sh
 lib/switch-key.sh	resources/terminal/lib/switch-key.sh
 lib/terminal-display.sh	resources/terminal/lib/terminal-display.sh
 lib/terminal-tmux.sh	resources/terminal/lib/terminal-tmux.sh
+lib/texts.sh	resources/terminal/lib/texts.sh
 lib/transfer-files.sh	resources/terminal/lib/transfer-files.sh
 lib/unsent-text.awk	resources/terminal/lib/unsent-text.awk
 menu-state.jq	resources/terminal/menu-state.jq
@@ -49,6 +50,7 @@ screen-plain-input.jq	resources/terminal/screen-plain-input.jq
 screen-plain.jq	resources/terminal/screen-plain.jq
 settings-screen.sh	resources/terminal/settings-screen.sh
 switch-key.sh	resources/terminal/switch-key.sh
+texts.tsv	resources/terminal/texts.tsv
 transfer/comparing.json	resources/terminal/transfer/comparing.json
 transfer/confirm-get.json	resources/terminal/transfer/confirm-get.json
 transfer/confirm-send.json	resources/terminal/transfer/confirm-send.json

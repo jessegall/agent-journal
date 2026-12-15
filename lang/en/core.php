@@ -546,6 +546,42 @@ return [
 
     'setups.step.header_title' => 'Journal setup',
 
+    // ----------[ Terminal Texts ]----------
+
+    'terminal_texts.install.no_commit' => 'The download holds no commit: it is not a branch tarball from GitHub.',
+    'terminal_texts.install.no_jq' => 'The installer\'s screens need jq, which could not be fetched for this machine. Install jq (for example: sudo apt install jq), then run the install line again.',
+    'terminal_texts.install.nothing_more' => 'Nothing more was done. Run the install line again to go on.',
+    'terminal_texts.install.docker_needed' => 'Docker is needed: install Docker Desktop or Docker Engine first.',
+    'terminal_texts.install.docker_silent' => 'Docker does not answer: start Docker, then run this again.',
+    'terminal_texts.install.compose_needed' => 'Docker Compose is needed: install the compose plugin first.',
+    'terminal_texts.install.no_free_port' => 'No free port from 54700 to 54799: name one with APP_PORT=<port>.',
+    'terminal_texts.install.no_port_number' => ':port is no port number: name one from 1 to 65535.',
+    'terminal_texts.install.port_taken' => 'Port :port is taken: name another with APP_PORT=<port>.',
+    'terminal_texts.install.folder_exists' => ':folder exists already. Name another folder with JOURNAL_FOLDER=<folder>, or replace it, with its containers and volumes, with JOURNAL_REPLACE=yes.',
+    'terminal_texts.install.folder_link' => ':folder is a link: name a real folder.',
+    'terminal_texts.install.folder_foreign' => ':folder is not a journal this installer made, so it is left as it is: name another folder.',
+    'terminal_texts.install.replace_deletes' => 'Replacing :folder deletes everything agents made there, also work that was never pushed or backed up:',
+    'terminal_texts.install.replace_unasked' => 'Nothing was changed. Delete it too with JOURNAL_REPLACE_STORAGE=yes.',
+    'terminal_texts.install.replace_question' => 'Delete all of it? Type yes:',
+    'terminal_texts.install.nothing_changed' => 'Nothing was changed.',
+    'terminal_texts.install.step_preparing' => 'Preparing',
+    'terminal_texts.install.step_downloading' => 'Downloading',
+    'terminal_texts.install.step_installing' => 'Installing',
+    'terminal_texts.install.step_database' => 'Setting up the database',
+    'terminal_texts.install.folder_unopened' => 'The folder :folder could not be opened.',
+    'terminal_texts.install.no_command' => 'The journal command could not be installed on this machine; linking a folder installs it.',
+    'terminal_texts.install.jq_not_kept' => 'The jq this installer brought could not be kept for the journal command.',
+    'terminal_texts.install.no_updater' => 'The journal cannot update itself on this machine yet: run ./update.sh in :folder to update.',
+    'terminal_texts.install.no_backups_folder' => 'The backups folder could not be made: check that you may write in this folder.',
+    'terminal_texts.install.download_unfinished' => 'The download did not finish: press D to see why.',
+    'terminal_texts.install.database_unstarted' => 'The database did not start: read why with docker compose logs postgres.',
+    'terminal_texts.install.journal_unstarted' => 'The journal did not start: read why with docker compose logs.',
+    'terminal_texts.install.database_unprepared' => 'The database could not be prepared: read why with docker compose logs app.',
+    'terminal_texts.install.journal_silent' => 'The journal does not answer at :address yet: read why with docker compose logs.',
+    'terminal_texts.install.running' => 'Agent Journal is running at :address',
+    'terminal_texts.install.open_setup' => 'Open :address/setup to make the first user.',
+    'terminal_texts.install.folder_is' => 'The folder is :folder.',
+
     // ----------[ Terminal Menus ]----------
 
     'terminal_menus.console.terminal_file_writer.check' => 'List the files that differ, and write nothing',

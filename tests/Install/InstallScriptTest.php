@@ -539,6 +539,8 @@ final class InstallScriptTest extends TestCase
             'compose.yaml',
             'scripts/lib',
             'installer',
+            'resources/terminal/lib/texts.sh',
+            'resources/terminal/texts.tsv',
             'update.sh',
         ])->publish();
 
