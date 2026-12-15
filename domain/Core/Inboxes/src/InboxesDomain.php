@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes;
 
-use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\CoreDomain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Scripting\Contracts\ScriptCommandProvider;
@@ -56,7 +56,7 @@ use Override;
 /**
  * The Inboxes domain: inboxes, their members and their messages.
  */
-final readonly class InboxesDomain implements Domain, ScreenProvider, ScriptCommandProvider, ScriptTriggerProvider
+final readonly class InboxesDomain implements CoreDomain, ScreenProvider, ScriptCommandProvider, ScriptTriggerProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration

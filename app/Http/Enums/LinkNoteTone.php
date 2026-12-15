@@ -16,4 +16,5 @@ enum LinkNoteTone: string
     use ComparesSelf;
     case Muted = 'muted';
     case Faint = 'faint';
+    case Good = 'good';
 }

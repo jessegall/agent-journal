@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine\States;
+
+use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Models\ActorFrame;
+use App\Engine\Testing\Attributes\CommandTest;
+use PhpOption\None;
+use Tests\Engine\Fixtures\BoxValidationState;
+use Tests\Engine\Fixtures\StockBoxCommand;
+use Tests\Engine\TestDomainTestCase;
+
+#[CommandTest(ListenHookCommand::class)]
+final class ListenHookTest extends TestDomainTestCase
+{
+    public function test_the_first_hook_of_an_actor_puts_its_root_state_on_its_stack(): void
+    {
+        $actorId = $this->actor()->getKey();
+
+        $response = $this->listen($actorId, 'SessionStart');
+
+        $this->assertSame(HookDecision::Neutral, $response->decision);
+        $this->assertSame(['boxes.root'], ActorFrame::query()->ofActor($actorId)->get()->pluck('type')->all());
+    }
+
+    public function test_the_response_of_the_stack_is_given_back(): void
+    {
+        $actorId = $this->actor()->getKey();
+
+        $this->listen($actorId, 'SessionStart');
+
+        $this->dispatch(new StockBoxCommand('First'));
+        $this->dispatch(new StockBoxCommand('Second'));
+
+        $response = $this->listen($actorId, 'PreToolUse', 'Rm');
+
+        $this->assertSame(HookDecision::Deny, $response->decision);
+        $this->assertSame(BoxValidationState::refusalOf('Rm'), $response->reason->get());
+    }
+
+    public function test_a_hook_the_journal_does_not_know_gets_a_neutral_response(): void
+    {
+        $actorId = $this->actor()->getKey();
+
+        $response = $this->listen($actorId, 'NoSuchHook');
+
+        $this->assertSame(HookDecision::Neutral, $response->decision);
+    }
+
+    /**
+     * The answer to a hook call of the actor.
+     */
+    private function listen(string $actorId, string $event, string $toolName = ''): HookResponse
+    {
+        $call = new HookCall($event, $toolName, None::create(), [], ToolType::Other, None::create());
+
+        return $this->dispatch(new ListenHookCommand($actorId, $call));
+    }
+}

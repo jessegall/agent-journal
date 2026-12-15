@@ -7,7 +7,7 @@ import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import { provideSettingLabels } from "./partials/settingLabels";
 import SectionHeader from "./partials/SectionHeader.vue";
-import SectionSettings from "./partials/SectionSettings.vue";
+import SectionContent from "./partials/SectionContent.vue";
 import type { SettingsPageLayout } from "@/generated/types/core";
 
 /**
@@ -49,23 +49,18 @@ provideSettingLabels({
                 </aside>
                 <div class="flex min-h-0 min-w-0 flex-1 flex-col">
                     <SectionHeader :section="section" :tabs="panel.tabs" />
-                    <SearchField v-model="words" :label="searchLabel" data-settings-search />
-                    <div scroll-region class="min-h-0 flex-1 overflow-y-auto" data-settings-scroll>
-                        <template v-if="sectionComponent">
-                            <component :is="pageComponent(sectionComponent)" v-bind="$attrs" />
-                        </template>
-                        <template v-if="section.settings.length > 0">
-                            <p class="px-5.5 pt-3.5 text-small text-text-2" data-settings-changed-line>
-                                {{ changedLine }}
-                            </p>
-                        </template>
-                        <SectionSettings
-                            :section="section"
-                            :words="words"
-                            :no-match-text="noMatchText"
-                            :empty-text="emptyText"
-                        />
-                    </div>
+                    <template v-if="section.settings.length > 0">
+                        <SearchField v-model="words" :label="searchLabel" data-settings-search />
+                    </template>
+                    <SectionContent
+                        v-bind="$attrs"
+                        :section="section"
+                        :section-component="sectionComponent"
+                        :changed-line="changedLine"
+                        :words="words"
+                        :no-match-text="noMatchText"
+                        :empty-text="emptyText"
+                    />
                 </div>
             </div>
         </div>

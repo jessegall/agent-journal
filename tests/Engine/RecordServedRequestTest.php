@@ -8,10 +8,10 @@ use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestComman
 use App\Engine\RequestLog\Data\RecordServedRequestData;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Engine\RequestLog\RequestLogReader;
-use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 
-#[EngineTest(RecordServedRequestCommand::class)]
+#[CommandTest(RecordServedRequestCommand::class)]
 final class RecordServedRequestTest extends EngineTestCase
 {
     private const int ENTRIES_LIMIT = 3;

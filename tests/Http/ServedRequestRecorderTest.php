@@ -19,15 +19,17 @@ final class ServedRequestRecorderTest extends EngineTestCase
         $this->get(route('setup.accounts'))->assertOk();
 
         $this->assertDatabaseCount('request_log_entries', 1);
+
         $this->assertDatabaseHas('request_log_entries', [
             'method' => 'GET',
             'path' => '/setup/accounts',
             'status' => 200,
         ]);
+
         $this->assertGreaterThanOrEqual(0, RequestLogEntry::query()->firstOrFail()->duration_ms);
     }
 
-    public function test_the_health_check_is_not_recorded(): void
+    public function test_the_health_route_is_not_recorded(): void
     {
         $this->get('/up');
 

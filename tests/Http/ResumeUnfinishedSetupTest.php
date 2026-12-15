@@ -14,6 +14,7 @@ final class ResumeUnfinishedSetupTest extends EngineTestCase
     public function test_a_setup_that_stopped_halfway_opens_where_it_stopped(): void
     {
         $this->actor();
+
         $this->get(route('setup.security'));
 
         $this->get(route('home'))->assertRedirect(route('setup.security'));
@@ -22,6 +23,7 @@ final class ResumeUnfinishedSetupTest extends EngineTestCase
     public function test_a_setup_that_reached_its_last_page_lets_the_journal_open(): void
     {
         $this->actor();
+
         $this->get(route('setup.security'));
         $this->get(route('setup.done'));
 
@@ -42,6 +44,7 @@ final class ResumeUnfinishedSetupTest extends EngineTestCase
     public function test_a_setup_page_itself_is_never_sent_elsewhere(): void
     {
         $this->actor();
+
         $this->get(route('setup.security'));
 
         $this->get(route('setup.security'))->assertOk();

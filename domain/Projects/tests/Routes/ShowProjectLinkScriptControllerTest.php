@@ -114,6 +114,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         File::ensureDirectoryExists($folder);
         File::ensureDirectoryExists("{$client}/older");
+
         File::put("{$client}/older/launcher.sh", 'echo older');
         File::put("{$client}/current", "older\n");
 

@@ -37,7 +37,7 @@ final class SettingsPageTest extends TestDomainTestCase
         $this->actor();
 
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('sectionGroups', 2)
+            ->has('sectionGroups', 3)
             ->where('sectionGroups.0.label', __('core.pages.settings.groups.journal'))
             ->has('sectionGroups.0.links', 4)
             ->where('sectionGroups.0.links.0.label', SettingGroup::Agents->label())

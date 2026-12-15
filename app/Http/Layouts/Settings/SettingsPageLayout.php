@@ -208,6 +208,7 @@ abstract class SettingsPageLayout extends PageObject
         $setupsLabel = __('core.pages.settings.setups_label');
         $setupsHref = route('settings.setups');
         $domainLinks = array_map($this->domainLinkOf(...), self::domainSections());
+        $diagnosticLinks = array_map($this->diagnosticLinkOf(...), self::diagnosticSections());
 
         return [
             SectionLinkGroupData::from([
@@ -217,6 +218,10 @@ abstract class SettingsPageLayout extends PageObject
             SectionLinkGroupData::from([
                 'label' => __('core.pages.settings.groups.domains'),
                 'links' => $domainLinks,
+            ]),
+            SectionLinkGroupData::from([
+                'label' => __('core.pages.settings.groups.diagnostics'),
+                'links' => $diagnosticLinks,
             ]),
         ];
     }
@@ -238,6 +243,14 @@ abstract class SettingsPageLayout extends PageObject
     private function domainLinkOf(SettingGroup $group): SectionLinkData
     {
         return $this->sectionLinkOf($group)->withNote(__('core.pages.settings.domain_on_note'), LinkNoteTone::Muted);
+    }
+
+    /**
+     * The link to a diagnostics section, with what it is doing as its note.
+     */
+    private function diagnosticLinkOf(SettingGroup $group): SectionLinkData
+    {
+        return $this->sectionLinkOf($group)->withNote(__('core.pages.settings.recording_note'), LinkNoteTone::Good);
     }
 
     /**
@@ -302,6 +315,16 @@ abstract class SettingsPageLayout extends PageObject
     }
 
     /**
+     * The sections that show what the journal is doing, in the order they show.
+     *
+     * @return list<SettingGroup>
+     */
+    private static function diagnosticSections(): array
+    {
+        return [SettingGroup::RequestLog];
+    }
+
+    /**
      * The address of a section's page.
      */
     private static function hrefOf(SettingGroup $group): string
@@ -313,6 +336,7 @@ abstract class SettingsPageLayout extends PageObject
             SettingGroup::Instructions => route('settings.instructions'),
             SettingGroup::Storage => route('settings.storage'),
             SettingGroup::Updates => route('settings.updates'),
+            SettingGroup::RequestLog => route('settings.request-log'),
         };
     }
 

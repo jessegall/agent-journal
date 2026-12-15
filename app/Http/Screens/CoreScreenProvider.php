@@ -9,6 +9,7 @@ use App\Http\Pages\Login\BackupCodeChallengePage;
 use App\Http\Pages\Login\LoginPage;
 use App\Http\Pages\Settings\InstructionsSettingsPage;
 use App\Http\Pages\Settings\MemorySettingsPage;
+use App\Http\Pages\Settings\RequestLogSettingsPage;
 use App\Http\Pages\Settings\SettingsPage;
 use App\Http\Pages\Settings\SetupsIndexPage;
 use App\Http\Pages\Settings\SkillsSettingsPage;
@@ -44,6 +45,7 @@ final readonly class CoreScreenProvider implements ScreenProvider
             InstructionsSettingsPage::class,
             StorageSettingsPage::class,
             UpdatesSettingsPage::class,
+            RequestLogSettingsPage::class,
             SetupsIndexPage::class,
             WelcomeSetupPage::class,
             NameSetupPage::class,

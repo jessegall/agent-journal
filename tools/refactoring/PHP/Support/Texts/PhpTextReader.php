@@ -258,6 +258,7 @@ final readonly class PhpTextReader
             in_array($callName, self::LOG_CALLS, true) => 'a line of a log',
             preg_match('/^(select|insert|create|update|delete|drop|alter|with|set)\s/', $words) === 1 => 'a query',
             preg_match('/^([\/~#]).*\1[a-zA-Z]*$/s', $words) === 1 => 'a pattern',
+            preg_match('/^\{[a-z_.]+\}$/', $words) === 1 => 'a value the screen fills in',
             $this->memberAround($holder) === 'rules' => 'a rule for a form',
             $this->memberAround($holder) === 'words' => 'a word of the script language',
             in_array($callName, self::CODE_CALLS, true) => 'a value the code compares or looks up',

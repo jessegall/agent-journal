@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Http\TerminalMenus\Offline;
+
+use App\Engine\Testing\Attributes\TerminalMenuTest;
+use App\Engine\Testing\EngineTestCase;
+use App\Http\TerminalMenus\Actions\Choose;
+use App\Http\TerminalMenus\Actions\GoBack;
+use App\Http\TerminalMenus\Actions\Move;
+use App\Http\TerminalMenus\Actions\SetValue;
+use App\Http\TerminalMenus\Offline\InstallWhereMenu;
+
+#[TerminalMenuTest(InstallWhereMenu::class)]
+final class InstallWhereMenuTest extends EngineTestCase
+{
+    public function test_the_screen_is_known_by_its_key(): void
+    {
+        $response = $this->app->make(InstallWhereMenu::class)->toMenuResponse();
+
+        $this->assertSame('install-where', $response->key);
+    }
+
+    public function test_each_choice_sets_the_location(): void
+    {
+        $list = $this->app->make(InstallWhereMenu::class)->toMenuResponse()->sections[1];
+
+        $this->assertSame(
+            [
+                ['machine', new SetValue('place', 'machine')->selection()],
+                ['server', new SetValue('place', 'server')->selection()],
+            ],
+            array_map(static fn ($item): array => [$item->key, $item->onSelect], $list->items),
+        );
+    }
+
+    public function test_the_keys_move_choose_and_go_back(): void
+    {
+        $keys = $this->app->make(InstallWhereMenu::class)->toMenuResponse()->sections[2];
+
+        $this->assertSame(
+            [new Move()->selection(), new Choose()->selection(), new GoBack()->selection()],
+            array_map(static fn ($key): array => $key->onSelect, $keys->keys),
+        );
+    }
+}

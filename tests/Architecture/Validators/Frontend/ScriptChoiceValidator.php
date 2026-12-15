@@ -90,6 +90,7 @@ final readonly class ScriptChoiceValidator extends CodeValidator
 
             if ($readsChoice) {
                 $lineNumber = $index + 1;
+
                 $faults[] = "{$path}:{$lineNumber}";
             }
         }

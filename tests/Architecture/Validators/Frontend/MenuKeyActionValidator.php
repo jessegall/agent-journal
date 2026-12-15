@@ -86,6 +86,7 @@ final readonly class MenuKeyActionValidator extends CodeValidator
 
             if ($isHandMade) {
                 $lineNumber = $index + 1;
+
                 $faults[] = "{$path}:{$lineNumber}";
             }
         }

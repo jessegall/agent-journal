@@ -40,6 +40,7 @@ final readonly class RecordSetupStep
 
         if ($isStepShown) {
             $this->setups->positionOf($request)->forAll($this->recordStage(...));
+
             $this->setups->endedBy($request)->forAll($this->recordEnd(...));
         }
 

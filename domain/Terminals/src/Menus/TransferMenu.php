@@ -108,6 +108,8 @@ final class TransferMenu extends TerminalMenu
      */
     private static function isChoosable(object $section): bool
     {
-        return $section instanceof MenuListData || $section instanceof MenuButtonData;
+        $isChoiceList = $section instanceof MenuListData && $section->isChoosable;
+
+        return $isChoiceList || $section instanceof MenuButtonData;
     }
 }

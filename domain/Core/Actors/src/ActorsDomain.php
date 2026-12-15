@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Actors;
 
 use App\Engine\Actors\Contracts\ActorNameSourceProvider;
-use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\Contracts\CoreDomain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Scripting\Contracts\ScriptScopeProvider;
@@ -23,7 +23,7 @@ use Override;
 /**
  * The Actors domain: who acts.
  */
-final readonly class ActorsDomain implements ActorNameSourceProvider, Domain, ScriptScopeProvider
+final readonly class ActorsDomain implements ActorNameSourceProvider, CoreDomain, ScriptScopeProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration

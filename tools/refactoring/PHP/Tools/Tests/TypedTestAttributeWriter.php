@@ -81,6 +81,7 @@ final class TypedTestAttributeWriter extends RefactorTool
             $short = ClassNameText::shortName($typed);
 
             $file->replace($attribute->name, new Name($short));
+
             $file->import($typed);
         }
     }

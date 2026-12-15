@@ -20,6 +20,7 @@ enum SettingGroup: string
     case Instructions = 'instructions';
     case Storage = 'storage';
     case Updates = 'updates';
+    case RequestLog = 'request-log';
 
     /**
      * The section's name as the user reads it.
@@ -33,6 +34,7 @@ enum SettingGroup: string
             self::Instructions => __('core.engine.settings.group.instructions.label'),
             self::Storage => __('core.engine.settings.group.storage.label'),
             self::Updates => __('core.engine.settings.group.updates.label'),
+            self::RequestLog => __('core.engine.settings.group.request_log.label'),
         };
     }
 
@@ -48,6 +50,7 @@ enum SettingGroup: string
             self::Instructions => __('core.engine.settings.group.instructions.line'),
             self::Storage => __('core.engine.settings.group.storage.line'),
             self::Updates => __('core.engine.settings.group.updates.line'),
+            self::RequestLog => __('core.engine.settings.group.request_log.line'),
         };
     }
 }

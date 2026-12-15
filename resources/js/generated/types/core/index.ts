@@ -672,7 +672,7 @@ readonly segments: SegmentClassification[],
 readonly syntaxActions: Action[],
 };
 export type LineOutcome = 'complete' | 'unsupported' | 'invalid' | 'limit_exceeded';
-export type LinkNoteTone = 'muted' | 'faint';
+export type LinkNoteTone = 'muted' | 'faint' | 'good';
 export type LinkResource = {
 readonly id: string,
 readonly source: string,
@@ -1233,6 +1233,14 @@ readonly command: string[],
 readonly workingFolder: string,
 readonly labels: Record<string, string>,
 };
+export type RequestLogData = {
+readonly entries: RequestLogEntryResource[],
+readonly timeLabel: string,
+readonly requestLabel: string,
+readonly statusLabel: string,
+readonly durationLabel: string,
+readonly emptyText: string,
+};
 export type RequestLogEntryResource = {
 readonly id: string,
 readonly method: string,
@@ -1240,6 +1248,23 @@ readonly path: string,
 readonly status: number,
 readonly durationMs: number,
 readonly createdAt: string,
+};
+export type RequestLogSettingsPage = {
+requestLog?: RequestLogData,
+title: string,
+section?: SettingGroupData,
+sectionGroups: SectionLinkGroupData[],
+sectionComponent: PageComponentData | null,
+saveLabel: string,
+resetLabel: string,
+changedLine: string,
+changedLabel: string,
+defaultLabel: string,
+cancelLabel: string,
+searchLabel: string,
+noMatchText: string,
+emptyText: string,
+panel?: PagePanelData,
 };
 export type ScanSetupPage = {
 keyLine: string,
@@ -1319,7 +1344,7 @@ readonly defaultText: string,
 readonly unit: string | null,
 readonly isChanged: boolean,
 };
-export type SettingGroup = 'agents' | 'memory' | 'skills' | 'instructions' | 'storage' | 'updates';
+export type SettingGroup = 'agents' | 'memory' | 'skills' | 'instructions' | 'storage' | 'updates' | 'request-log';
 export type SettingGroupData = {
 readonly key: string,
 readonly title: string,

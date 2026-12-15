@@ -21,6 +21,7 @@ final class TerminalFileWriterTest extends EngineTestCase
     public function test_a_screen_that_names_a_step_the_release_does_not_hold_is_refused(): void
     {
         $step = base_path('installer/steps/install-docker.sh');
+
         $files = new class($step) extends Filesystem
         {
             public function __construct(private readonly string $missing) {}
