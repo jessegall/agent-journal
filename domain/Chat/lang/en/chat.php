@@ -132,6 +132,9 @@ return [
     'frontend.form.composer.press_escape_again_to' => 'Press Escape again to stop',
     'frontend.form.composer.replying_to' => 'Replying to',
     'frontend.form.composer_files.remove_the_file' => 'Remove file',
+    'frontend.form.refused_message.discard' => 'Discard',
+    'frontend.form.refused_message.not_sent' => 'Not sent',
+    'frontend.form.refused_message.put_back' => 'Put back',
     'frontend.list.shell_segments.exit' => ':time · exit :exit_code',
     'frontend.reader.file_reader.loading' => 'Loading preview',
 

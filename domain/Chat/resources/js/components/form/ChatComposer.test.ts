@@ -64,6 +64,15 @@ it("sends with Enter and with the button, and never stops with Enter", async () 
     expect(view.emitted("send")).toHaveLength(2);
 });
 
+it("sends nothing with Enter while a message is on its way, as the button", async () => {
+    const view = mount(ChatComposer, { props: { ...props, modelValue: "Hello", isSending: true } });
+
+    await view.get("textarea").trigger("keydown", { key: "Enter" });
+    await view.get("[data-chat-action]").trigger("click");
+
+    expect(view.emitted("send")).toBeUndefined();
+});
+
 it("takes no click on Stop in its first half second", async () => {
     vi.useFakeTimers();
     const view = mount(ChatComposer, { props: { ...props, stop } });

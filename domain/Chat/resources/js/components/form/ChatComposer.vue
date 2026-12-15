@@ -4,12 +4,14 @@ import IconButton from "@components/button/IconButton.vue";
 import Input from "@components/form/Input.vue";
 import Textarea from "@components/form/Textarea.vue";
 import ComposerFiles from "./ComposerFiles.vue";
+import ComposerLine from "./ComposerLine.vue";
 import type { ChatReplyData, ChatStopData } from "@generated/types/chat";
 import { translate } from "@shared/translate";
 
 /**
  * The box a chat message is written in. Its one button sends what is written or, with nothing written, stops the turn
- * that runs. Enter sends and never stops; Escape cancels the reply first and, pressed twice, stops the turn.
+ * that runs. Enter sends only when the button would, and never stops; Escape cancels the reply first and, pressed twice,
+ * stops the turn.
  */
 
 // ----------[ Setup ]----------
@@ -109,7 +111,7 @@ function focusField(): void {
 }
 
 function send(): void {
-    if (hasText.value) emit("send");
+    if (action.value === "send") emit("send");
 }
 
 function holdStop(): void {
@@ -160,10 +162,7 @@ defineExpose({
         @submit.prevent="send"
     >
         <template v-if="replyTo">
-            <div
-                class="mb-2 flex min-w-0 items-center gap-1.5 border-l-2 border-line pl-2 text-small text-text-3"
-                data-chat-replying-to
-            >
+            <ComposerLine class="mb-2" data-chat-replying-to>
                 <span class="flex-none">{{ REPLYING_TO_LABEL }}</span>
                 <span class="flex-none font-medium text-text-2">{{ replyTo.authorName }}</span>
                 <span class="min-w-0 flex-1 truncate">{{ replyTo.text }}</span>
@@ -174,7 +173,7 @@ defineExpose({
                     data-chat-cancel-reply
                     @click.stop="emit('cancelReply')"
                 />
-            </div>
+            </ComposerLine>
         </template>
         <template v-if="files.length > 0">
             <ComposerFiles :files="files" @remove-file="removeFile" />

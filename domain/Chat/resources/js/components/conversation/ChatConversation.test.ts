@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { shallowMount } from "@vue/test-utils";
+import { defineComponent, h } from "vue";
 import { expect, it, vi } from "vitest";
-import { reactive } from "vue";
+import { nextTick, reactive } from "vue";
 import type { ChatEntryData, ChatEntryListData } from "@generated/types/chat";
 
 const submit = vi.fn();
@@ -20,6 +21,8 @@ vi.mock("@inertiajs/vue3", () => ({
 
 const { default: ChatConversation } = await import("./ChatConversation.vue");
 const { default: ChatComposer } = await import("../form/ChatComposer.vue");
+const { default: ChatRefusedMessage } = await import("../form/ChatRefusedMessage.vue");
+const { default: ChatTurn } = await import("./ChatTurn.vue");
 const { default: RecordCard } = await import("@components/display/RecordCard.vue");
 
 const conversation = {
@@ -46,7 +49,25 @@ function entry(id: string, type: ChatEntryData["type"], given: Partial<ChatEntry
     return { ...base, ...given } as ChatEntryData;
 }
 
-const global = { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false, ChatTurn: false, SwitchCase: false } };
+function replyingTo(id: string): Partial<ChatEntryData> {
+    return { replyTo: { id } } as Partial<ChatEntryData>;
+}
+
+const COMPOSER = defineComponent({
+    name: "ChatComposer",
+    props: ChatComposer.props,
+    emits: ["update:modelValue", "update:files", "send", "stop", "cancelReply"],
+    setup(_, { expose }) {
+        expose({ focus: () => undefined });
+
+        return () => h("div");
+    },
+});
+
+const global = {
+    renderStubDefaultSlot: true,
+    stubs: { InfiniteScroll: false, ChatTurn: false, SwitchCase: false, ChatComposer: COMPOSER },
+};
 
 it("empties the composer as the message leaves", async () => {
     const page = shallowMount(ChatConversation, {
@@ -59,6 +80,63 @@ it("empties the composer as the message leaves", async () => {
 
     expect(submit).toHaveBeenCalledTimes(1);
     expect(page.findComponent(ChatComposer).props("modelValue")).toBe("");
+});
+
+it("puts a refused message back into the box it left empty", async () => {
+    submit.mockClear();
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list() },
+    });
+    const composer = page.findComponent(ChatComposer);
+
+    await composer.vm.$emit("update:modelValue", "Hello");
+    await composer.vm.$emit("send");
+    submit.mock.calls[0][1].onError();
+    await nextTick();
+
+    expect(page.findComponent(ChatComposer).props("modelValue")).toBe("Hello");
+    expect(page.findComponent(ChatRefusedMessage).exists()).toBe(false);
+});
+
+it("keeps a refused message beside what was typed since, and puts it back after it", async () => {
+    submit.mockClear();
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list() },
+        global,
+    });
+    const composer = page.findComponent(ChatComposer);
+
+    await composer.vm.$emit("update:modelValue", "Hello");
+    await composer.vm.$emit("send");
+    await composer.vm.$emit("update:modelValue", "Meanwhile");
+    submit.mock.calls[0][1].onError();
+    await nextTick();
+
+    expect(page.findComponent(ChatComposer).props("modelValue")).toBe("Meanwhile");
+    expect(page.findComponent(ChatRefusedMessage).props("text")).toBe("Hello");
+
+    await page.findComponent(ChatRefusedMessage).vm.$emit("putBack");
+
+    expect(page.findComponent(ChatComposer).props("modelValue")).toBe("Meanwhile\n\nHello");
+    expect(page.findComponent(ChatRefusedMessage).exists()).toBe(false);
+});
+
+it("shows the reply line of a message only when it replies to another than the message before it", () => {
+    const entries = [
+        entry("m1", "message"),
+        entry("m2", "message", replyingTo("m1")),
+        entry("x1", "mark"),
+        entry("m3", "message", replyingTo("m2")),
+        entry("m4", "message", replyingTo("m1")),
+    ];
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list(entries) },
+        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
+    });
+
+    const shown = page.findAllComponents(ChatTurn).map((turn) => turn.props("turn").showsReplyTo);
+
+    expect(shown).toEqual([true, false, true, false, true]);
 });
 
 it("marks the chat read as it opens and once for each new message, never for a mark", async () => {

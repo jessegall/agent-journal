@@ -6,6 +6,7 @@ import { useChatEntries } from "../../composables/useChatEntries";
 import ChatAgentBar from "../display/ChatAgentBar.vue";
 import ChatDock from "../dock/ChatDock.vue";
 import ChatComposer from "../form/ChatComposer.vue";
+import ChatRefusedMessage from "../form/ChatRefusedMessage.vue";
 import ChatMarkDialog from "../dialog/ChatMarkDialog.vue";
 import ChatPendingMessage from "../list/ChatPendingMessage.vue";
 import FieldNote from "@components/form/FieldNote.vue";
@@ -16,8 +17,24 @@ import type { ChatEntryData, ChatReplyData, ChatShowPage } from "@generated/type
 
 /**
  * The conversation of one chat: its messages and marks in order, following the newest, with the box to write in it and
- * the agent's line under that. It fills the page or the panel that holds it, and knows nothing of either.
+ * the agent's line under that. It fills the page or the panel that holds it, and knows nothing of either. A message
+ * that was not sent comes back into the box only while the box is as it was left; otherwise it waits beside it.
  */
+
+// ----------[ Types ]----------
+
+type SentMessage = {
+    body: string;
+    files: File[];
+    replyTo: ChatReplyData | null;
+};
+
+type Turn = {
+    entry: ChatEntryData;
+    marks: ChatEntryData[];
+    continuesRun: boolean;
+    showsReplyTo: boolean;
+};
 
 // ----------[ Setup ]----------
 
@@ -38,6 +55,7 @@ const REPLY_TEXT_LENGTH = 140;
 const replyingTo = ref<ChatReplyData | null>(null);
 const openMark = ref<ChatEntryData | null>(null);
 const pendingText = ref<string | null>(null);
+const refused = ref<SentMessage | null>(null);
 const messageLog = useTemplateRef<HTMLElement>("messageLog");
 const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
 
@@ -54,24 +72,27 @@ const { entries: shownEntries, generation } = useChatEntries(props);
 // ----------[ Computed ]----------
 
 const turns = computed(() => {
-    const folded: { entry: ChatEntryData; marks: ChatEntryData[]; continuesRun: boolean; showsReplyTo: boolean }[] = [];
+    const folded: Turn[] = [];
+    let previous: ChatEntryData | undefined;
+    let previousMessage: ChatEntryData | undefined;
 
-    shownEntries.value.forEach((entry, index) => {
+    for (const entry of shownEntries.value) {
         const last = folded.at(-1);
 
         if (last !== undefined && isSameTypeMark(last.entry, entry)) {
             last.marks.push(entry);
-
-            return;
+        } else {
+            folded.push({
+                entry,
+                marks: [entry],
+                continuesRun: isSameAuthorMessage(previous, entry),
+                showsReplyTo: !isReplyTo(previousMessage, entry),
+            });
         }
 
-        folded.push({
-            entry,
-            marks: [entry],
-            continuesRun: isSameAuthorMessage(shownEntries.value[index - 1], entry),
-            showsReplyTo: !isReplyToPreviousMessage(index, entry),
-        });
-    });
+        previous = entry;
+        if (entry.type === "message") previousMessage = entry;
+    }
 
     return folded;
 });
@@ -107,16 +128,12 @@ function openPanelOf(key: string): void {
 }
 
 function writeMessage(): void {
-    const sent = { body: form.body, files: form.files, replyTo: replyingTo.value };
+    const sent: SentMessage = { body: form.body, files: form.files, replyTo: replyingTo.value };
     form.repliesToMessageId = sent.replyTo?.id ?? null;
     pendingText.value = sent.body;
     form.submit(writeChatMessage(props.conversation.key), {
         preserveScroll: true,
-        onError: () => {
-            form.body = sent.body;
-            form.files = sent.files;
-            replyingTo.value = sent.replyTo;
-        },
+        onError: () => keepRefused(sent),
         onFinish: () => {
             pendingText.value = null;
         },
@@ -124,6 +141,36 @@ function writeMessage(): void {
     form.body = "";
     form.files = [];
     replyingTo.value = null;
+}
+
+function keepRefused(sent: SentMessage): void {
+    if (isUnchangedSince(sent)) {
+        form.body = sent.body;
+        form.files = sent.files;
+        replyingTo.value = sent.replyTo;
+
+        return;
+    }
+
+    refused.value = sent;
+}
+
+function isUnchangedSince(sent: SentMessage): boolean {
+    const isSameBody = form.body === "" || form.body === sent.body;
+
+    return isSameBody && form.files.length === 0 && replyingTo.value === null;
+}
+
+function putBackRefused(): void {
+    const message = refused.value;
+
+    if (message === null) return;
+
+    form.body = form.body === "" ? message.body : `${form.body}\n\n${message.body}`;
+    form.files = [...form.files, ...message.files];
+    replyingTo.value = replyingTo.value ?? message.replyTo;
+    refused.value = null;
+    void nextTick(() => composer.value?.focus());
 }
 
 function stopTurn(): void {
@@ -179,10 +226,8 @@ function isSameAuthorMessage(previous: ChatEntryData | undefined, entry: ChatEnt
     );
 }
 
-function isReplyToPreviousMessage(index: number, entry: ChatEntryData): boolean {
-    const previous = shownEntries.value.slice(0, index).filter((candidate) => candidate.type === "message");
-
-    return entry.replyTo !== null && previous.at(-1)?.id === entry.replyTo.id;
+function isReplyTo(previousMessage: ChatEntryData | undefined, entry: ChatEntryData): boolean {
+    return entry.replyTo !== null && previousMessage?.id === entry.replyTo.id;
 }
 
 function isContinuedAt(index: number): boolean {
@@ -260,6 +305,9 @@ async function openChat(): Promise<void> {
             </template>
             <template v-if="form.errors.body">
                 <FieldNote tone="error" data-chat-send-refused>{{ form.errors.body }}</FieldNote>
+            </template>
+            <template v-if="refused">
+                <ChatRefusedMessage :text="refused.body" @put-back="putBackRefused" @discard="refused = null" />
             </template>
             <ChatComposer
                 ref="composer"
