@@ -30,7 +30,7 @@ enum TransferStep: string
             ProjectTransferStatus::Previewed => self::Choosing,
             ProjectTransferStatus::Sending, ProjectTransferStatus::Ready => self::Moving,
             ProjectTransferStatus::Completed => self::Completed,
-            ProjectTransferStatus::Failed => self::Failed,
+            ProjectTransferStatus::Failed, ProjectTransferStatus::Incomplete => self::Failed,
         };
     }
 

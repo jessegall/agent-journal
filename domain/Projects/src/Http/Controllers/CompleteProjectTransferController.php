@@ -7,7 +7,7 @@ namespace Domain\Projects\Http\Controllers;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Data\UpdateProjectTransferData;
-use Domain\Projects\Http\Requests\LinkedFolderRequest;
+use Domain\Projects\Http\Requests\PlacedFilesRequest;
 use Illuminate\Http\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -23,7 +23,7 @@ final readonly class CompleteProjectTransferController
     /**
      * Answers the script that the transfer is done.
      */
-    public function __invoke(LinkedFolderRequest $request, string $transfer): Response
+    public function __invoke(PlacedFilesRequest $request, string $transfer): Response
     {
         $project = $request->project();
 
@@ -31,7 +31,8 @@ final readonly class CompleteProjectTransferController
             throw new NotFoundHttpException();
         }
 
-        $data = UpdateProjectTransferData::completed();
+        $leftPaths = $request->leftPaths();
+        $data = UpdateProjectTransferData::placed($leftPaths);
 
         $this->commands->dispatch(new UpdateProjectTransferCommand($project->id, $transfer, $data));
 

@@ -254,6 +254,7 @@ return [
     'transfer_dialog.leave_out' => 'Leave out',
     'transfer_dialog.line.completed' => 'Done. Run this in the project folder on your machine to look again.',
     'transfer_dialog.line.failed' => 'That did not work. Run this in the project folder on your machine to look again.',
+    'transfer_dialog.line.incomplete' => 'These files changed on your machine since you looked, so they were left alone: :paths. Run this in the project folder on your machine to look again.',
     'transfer_dialog.line.none' => 'Run this in the project folder on your machine to see what would change.',
     'transfer_dialog.line.previewed' => 'Choose the files, then run this in the project folder on your machine.',
     'transfer_dialog.line.previewing' => 'The journal is looking at the files.',

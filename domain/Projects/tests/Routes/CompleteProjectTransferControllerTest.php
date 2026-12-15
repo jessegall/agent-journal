@@ -28,4 +28,23 @@ final class CompleteProjectTransferControllerTest extends EngineTestCase
 
         $this->assertSame(ProjectTransferStatus::Completed, $project->fresh()->getTransfer($transfer->id)->status);
     }
+
+    public function test_files_the_machine_left_alone_leave_the_transfer_incomplete_and_named(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $key = $this->linkProject($project);
+        $transfer = $this->transferOf($project, "head\tnone", TransferDirection::Get);
+
+        $this->withToken($key)->post(route('projects.transfers.done', $transfer->id), ['left' => "README\nsrc/app.php\n"])->assertOk();
+
+        $stored = $project->fresh()->getTransfer($transfer->id);
+
+        $this->assertSame(ProjectTransferStatus::Incomplete, $stored->status);
+        $this->assertSame([
+            'README',
+            'src/app.php',
+        ], $stored->left_paths);
+    }
 }

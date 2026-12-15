@@ -210,8 +210,10 @@ get_files() {
     archive=$(mktemp)
     curl -fsS -H "@$header" -o "$archive" "$origin/projects/transfers/$transfer/files" || fail 'The files could not be downloaded. Get them again.'
     place_files "$answer" "$archive" "$keep"
-    curl -fsS -H "@$header" -X POST "$origin/projects/transfers/$transfer/done" > /dev/null || fail 'The journal could not be told the files arrived.'
+    curl -fsS -H "@$header" -F "left=<$keep/left" "$origin/projects/transfers/$transfer/done" > /dev/null ||
+        fail 'The journal could not be told the files arrived.'
     rm -f "$header" "$paths" "$archive"
+    [ -s "$keep/left" ] && fail "Not done: the files above changed here since you looked. Replaced files are kept in $keep. Look again and get."
     printf 'Done. Replaced files are kept in %s.\n' "$keep"
 }
 
@@ -236,12 +238,14 @@ place_files() {
     list=$(env FOLDER="$JOURNAL_PROJECT_ROOT" sh "$JOURNAL_BUNDLE/host/file-list.sh") || fail 'The files of this folder could not be listed.'
     mkdir -p "$keep"
     touch "$keep/log"
+    : > "$keep/left"
     printf '%s\n' "$answer" | awk -F '\t' '$1 == "expect"' | while IFS='	' read -r kind path expected; do
         grep -qxF -- "$path" "$keep/log" && continue
         refuse_unsafe_path "$path"
         current=$(identity_in "$list" "$path")
         if [ "$current" != "$expected" ]; then
             printf 'Left alone, changed here since you looked: %s\n' "$path"
+            printf '%s\n' "$path" >> "$keep/left"
             continue
         fi
         keep_original "$path" "$keep"

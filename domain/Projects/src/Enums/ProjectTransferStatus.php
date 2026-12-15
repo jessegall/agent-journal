@@ -16,6 +16,7 @@ enum ProjectTransferStatus: string
 
     case Completed = 'completed';
     case Failed = 'failed';
+    case Incomplete = 'incomplete';
     case Previewed = 'previewed';
     case Previewing = 'previewing';
     case Ready = 'ready';

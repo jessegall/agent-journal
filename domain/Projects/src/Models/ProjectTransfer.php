@@ -49,6 +49,7 @@ use PhpOption\Option;
  * @property list<string> $chosen_paths
  * @property Option<string> $operation_id
  * @property bool $is_separate_copy
+ * @property list<string> $left_paths
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -69,11 +70,13 @@ final class ProjectTransfer extends ChildModel
         'status' => 'previewing',
         'includes_history' => false,
         'is_separate_copy' => false,
+        'left_paths' => '[]',
     ];
 
     /**
      * @column preview \PhpOption\Option<\Domain\Projects\Data\TransferPreviewData>
      * @column chosen_paths list<string>
+     * @column left_paths list<string>
      *
      * @return array<string, string>
      */
@@ -89,6 +92,7 @@ final class ProjectTransfer extends ChildModel
             'is_separate_copy' => 'boolean',
             'preview' => OptionCast::class.':'.TransferPreviewData::class,
             'chosen_paths' => 'array',
+            'left_paths' => 'array',
             'operation_id' => OptionCast::class,
         ];
     }
@@ -117,11 +121,14 @@ final class ProjectTransfer extends ChildModel
     // ----------[ Mutations ]----------
 
     /**
-     * Takes how far the transfer is and what its preview found.
+     * Takes how far the transfer is and what its preview found; files that arrived with some left behind leave the
+     * transfer incomplete.
      */
     public function updateWith(Project $project, UpdateProjectTransferData $data): void
     {
         $this->fillFromData($data);
+
+        $this->status = $this->statusAfterPlacing();
 
         $this->save();
 
@@ -331,6 +338,16 @@ final class ProjectTransfer extends ChildModel
     private static function idOf(StorageOperation $operation): string
     {
         return $operation->id;
+    }
+
+    /**
+     * The status, incomplete once the machine left a chosen file alone.
+     */
+    private function statusAfterPlacing(): ProjectTransferStatus
+    {
+        $isLeftBehind = $this->status->is(ProjectTransferStatus::Completed) && $this->left_paths !== [];
+
+        return $isLeftBehind ? ProjectTransferStatus::Incomplete : $this->status;
     }
 
     // ----------[ Asserts ]----------

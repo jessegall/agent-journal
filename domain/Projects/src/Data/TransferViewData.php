@@ -97,10 +97,21 @@ final class TransferViewData extends JournalData
                 ProjectTransferStatus::Ready => __('projects.transfer_dialog.line.ready'),
                 ProjectTransferStatus::Completed => __('projects.transfer_dialog.line.completed'),
                 ProjectTransferStatus::Failed => __('projects.transfer_dialog.line.failed'),
+                ProjectTransferStatus::Incomplete => self::incompleteLineOf($transfer),
             };
         }
 
         return __('projects.transfer_dialog.line.none');
+    }
+
+    /**
+     * Which files the machine left alone, and how to look again.
+     */
+    private static function incompleteLineOf(ProjectTransfer $transfer): string
+    {
+        $paths = implode(', ', $transfer->left_paths);
+
+        return __('projects.transfer_dialog.line.incomplete', ['paths' => $paths]);
     }
 
     /**

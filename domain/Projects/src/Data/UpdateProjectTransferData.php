@@ -17,6 +17,13 @@ use Spatie\LaravelData\Optional;
  */
 final class UpdateProjectTransferData extends JournalData
 {
+    /**
+     * @param  ProjectTransferStatus  $status
+     * @param  string|Optional  $serverListDigest
+     * @param  string|Optional  $base
+     * @param  TransferPreviewData|Optional  $preview
+     * @param  list<string>|Optional  $leftPaths
+     */
     public function __construct(
         public readonly ProjectTransferStatus $status,
         #[Filled]
@@ -24,6 +31,7 @@ final class UpdateProjectTransferData extends JournalData
         #[Filled]
         public readonly string|Optional $base = new Optional(),
         public readonly TransferPreviewData|Optional $preview = new Optional(),
+        public readonly array|Optional $leftPaths = new Optional(),
     ) {}
 
     /**
@@ -35,11 +43,17 @@ final class UpdateProjectTransferData extends JournalData
     }
 
     /**
-     * A transfer whose files arrived on the machine.
+     * A transfer whose files arrived on the machine, but for those it left alone because they changed there.
+     *
+     * @param  list<string>  $leftPaths
+     * @return self
      */
-    public static function completed(): self
+    public static function placed(array $leftPaths): self
     {
-        return self::from(['status' => ProjectTransferStatus::Completed]);
+        return self::from([
+            'status' => ProjectTransferStatus::Completed,
+            'leftPaths' => $leftPaths,
+        ]);
     }
 
     /**

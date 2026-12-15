@@ -164,42 +164,8 @@ final class TerminalBundleTest extends EngineTestCase
 
     public function test_the_get_tool_keeps_the_replaced_file_outside_the_project_and_puts_the_journals_version_there(): void
     {
-        $root = sys_get_temp_dir().'/tools-'.Facades\File::name((string) tempnam(sys_get_temp_dir(), 'tools'));
-
-        Facades\File::ensureDirectoryExists("{$root}/server");
-        Facades\File::ensureDirectoryExists("{$root}/project");
-        Facades\File::ensureDirectoryExists("{$root}/journal");
-        Facades\File::ensureDirectoryExists("{$root}/bundle/host");
-
-        Facades\File::put("{$root}/server/origin", "http://journal.test\n");
-        Facades\File::put("{$root}/server/key", str_repeat('a', 64)."\n");
-        Facades\File::put("{$root}/project/README", "mine\n");
-        Facades\File::put("{$root}/journal/README", "journal\n");
-
-        Facades\File::copy(base_path('domain/Projects/resources/file-list/list.sh'), "{$root}/bundle/host/file-list.sh");
-
-        Facades\Process::path("{$root}/journal")->run(['tar', '-cf', "{$root}/files.tar", 'README'])->throw();
-
-        $listed = Facades\Process::env(['FOLDER' => "{$root}/project"])->run([
-            'sh',
-            "{$root}/bundle/host/file-list.sh",
-        ])->throw()->output();
-
-        $lines = explode("\n", trim($listed));
-        $fields = explode("\t", end($lines));
-
-        $environment = [
-            'PATH' => base_path('domain/Terminals/tests/Support/scripts').':'.getenv('PATH'),
-            'CALLS' => "{$root}/calls",
-            'LIST' => "{$root}/list",
-            'DIRECTION' => 'get',
-            'EXPECTED' => "{$fields[2]} {$fields[3]}",
-            'ARCHIVE_FIXTURE' => "{$root}/files.tar",
-            'JOURNAL_SERVER_FOLDER' => "{$root}/server",
-            'JOURNAL_PROJECT_ROOT' => "{$root}/project",
-            'JOURNAL_BUNDLE' => "{$root}/bundle",
-        ];
-
+        $root = $this->preparedToolFolder();
+        $environment = $this->toolEnvironment($root, $this->identityOfReadme($root));
         $script = base_path('resources/terminal/project-tools.sh');
 
         Facades\Process::env($environment)->run(['sh', $script, 'get', '01JTRANSFERAAAAAAAAAAAAAAA'])->throw();
@@ -213,6 +179,27 @@ final class TerminalBundleTest extends EngineTestCase
         $this->assertSame("journal\n", $placed);
         $this->assertSame("mine\n", $kept);
         $this->assertStringContainsString('http://journal.test/projects/transfers/01JTRANSFERAAAAAAAAAAAAAAA/done', $calls);
+    }
+
+    public function test_the_get_tool_leaves_a_file_that_changed_since_the_preview_names_it_and_does_not_say_done(): void
+    {
+        $root = $this->preparedToolFolder();
+        $environment = $this->toolEnvironment($root, '100644 0000000000000000000000000000000000000000');
+        $script = base_path('resources/terminal/project-tools.sh');
+
+        $result = Facades\Process::env($environment)->run(['sh', $script, 'get', '01JTRANSFERAAAAAAAAAAAAAAA']);
+
+        $placed = Facades\File::get("{$root}/project/README");
+        $left = Facades\File::get("{$root}/server/kept/01JTRANSFERAAAAAAAAAAAAAAA/left");
+        $calls = Facades\File::get("{$root}/calls");
+
+        Facades\File::deleteDirectory($root);
+
+        $this->assertTrue($result->failed());
+        $this->assertStringNotContainsString('Done.', $result->output());
+        $this->assertSame("mine\n", $placed);
+        $this->assertSame("README\n", $left);
+        $this->assertStringContainsString("left=<{$root}/server/kept/01JTRANSFERAAAAAAAAAAAAAAA/left", $calls);
     }
 
     #[DataProvider('refusedPaths')]
@@ -378,5 +365,65 @@ final class TerminalBundleTest extends EngineTestCase
     private function hasRoute(array $patterns, string $address): bool
     {
         return array_any($patterns, fn (string $pattern): bool => preg_match($pattern, $address) === 1);
+    }
+
+    /**
+     * A temporary folder with a machine's project holding README, the journal's version of it packed, and the list script.
+     */
+    private function preparedToolFolder(): string
+    {
+        $root = sys_get_temp_dir().'/tools-'.Facades\File::name((string) tempnam(sys_get_temp_dir(), 'tools'));
+
+        Facades\File::ensureDirectoryExists("{$root}/server");
+        Facades\File::ensureDirectoryExists("{$root}/project");
+        Facades\File::ensureDirectoryExists("{$root}/journal");
+        Facades\File::ensureDirectoryExists("{$root}/bundle/host");
+
+        Facades\File::put("{$root}/server/origin", "http://journal.test\n");
+        Facades\File::put("{$root}/server/key", str_repeat('a', 64)."\n");
+        Facades\File::put("{$root}/project/README", "mine\n");
+        Facades\File::put("{$root}/journal/README", "journal\n");
+
+        Facades\File::copy(base_path('domain/Projects/resources/file-list/list.sh'), "{$root}/bundle/host/file-list.sh");
+
+        Facades\Process::path("{$root}/journal")->run(['tar', '-cf', "{$root}/files.tar", 'README'])->throw();
+
+        return $root;
+    }
+
+    /**
+     * README's mode and Git id in the machine's file list, as the preview saw it.
+     */
+    private function identityOfReadme(string $root): string
+    {
+        $listed = Facades\Process::env(['FOLDER' => "{$root}/project"])->run([
+            'sh',
+            "{$root}/bundle/host/file-list.sh",
+        ])->throw()->output();
+
+        $lines = explode("\n", trim($listed));
+        $fields = explode("\t", end($lines));
+
+        return "{$fields[2]} {$fields[3]}";
+    }
+
+    /**
+     * What the get tool runs with: the stand-in curl, and README expected as the identity given.
+     *
+     * @return array<string, string>
+     */
+    private function toolEnvironment(string $root, string $expected): array
+    {
+        return [
+            'PATH' => base_path('domain/Terminals/tests/Support/scripts').':'.getenv('PATH'),
+            'CALLS' => "{$root}/calls",
+            'LIST' => "{$root}/list",
+            'DIRECTION' => 'get',
+            'EXPECTED' => $expected,
+            'ARCHIVE_FIXTURE' => "{$root}/files.tar",
+            'JOURNAL_SERVER_FOLDER' => "{$root}/server",
+            'JOURNAL_PROJECT_ROOT' => "{$root}/project",
+            'JOURNAL_BUNDLE' => "{$root}/bundle",
+        ];
     }
 }
