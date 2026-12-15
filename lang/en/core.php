@@ -548,6 +548,23 @@ return [
 
     // ----------[ Terminal Texts ]----------
 
+    'terminal_texts.access.none_waiting' => 'No folder waits for access.',
+    'terminal_texts.access.given' => 'The agents\' Docker has the folders it was given.',
+    'terminal_texts.access.cancelled' => 'The request was cancelled.',
+    'terminal_texts.access.agents_run' => 'Agents still run: run this again when they are done.',
+    'terminal_texts.access.waiting' => 'Waiting until the running agents are done.',
+    'terminal_texts.access.refused_mac' => 'Docker refused the folder. On a Mac, share it with Docker Desktop under Settings, Resources, File sharing.',
+    'terminal_texts.access.refused' => 'Docker refused the folder: read why in project-exports/refusal.txt.',
+    'terminal_texts.access.file_header' => 'Written by scripts/folder-access.sh: the folders the owner gave the agents\' Docker.',
+    'terminal_texts.access.not_shown' => 'The folder of :grant does not show in the agents\' Docker.',
+    'terminal_texts.access.not_full_path' => 'it is not written as a full path',
+    'terminal_texts.access.odd_name' => 'its name holds characters the journal does not take',
+    'terminal_texts.access.link' => 'it is a link to another place',
+    'terminal_texts.access.missing' => 'there is no such folder',
+    'terminal_texts.access.holds_home' => 'it holds the home folder',
+    'terminal_texts.access.protected' => 'it is or holds :folder',
+    'terminal_texts.installation.no_range' => 'No free address range is left for the agents\' network: remove a Docker network you no longer use.',
+    'terminal_texts.installation.volume' => 'the Docker volume :volume',
     'terminal_texts.tools.path_outside' => 'The journal named a path outside this folder\'s files: :path',
     'terminal_texts.tools.choose_send_get' => 'Choose send or get.',
     'terminal_texts.tools.files_not_listed' => 'The files of this folder could not be listed.',

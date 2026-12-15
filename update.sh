@@ -104,6 +104,8 @@ load_libraries() {
         # shellcheck disable=SC1090
         . "scripts/lib/$library.sh"
     done
+    # shellcheck disable=SC1091
+    . resources/terminal/lib/texts.sh
 }
 
 require_tools() {

@@ -9,15 +9,15 @@ require_shareable_folder() {
     local folder=$1 installation=$2 protected
     case "$folder" in
         /?*) ;;
-        *) echo "it is not written as a full path" && return 1 ;;
+        *) text_of access.not_full_path && return 1 ;;
     esac
-    [ "$(printf '%s' "$folder" | LC_ALL=C tr -d '[:cntrl:]"\\')" = "$folder" ] || { echo "its name holds characters the journal does not take" && return 1; }
-    [ ! -L "$folder" ] || { echo "it is a link to another place" && return 1; }
-    [ -d "$folder" ] || { echo "there is no such folder" && return 1; }
-    case "$HOME/" in "$folder"/*) echo "it holds the home folder" && return 1 ;; esac
+    [ "$(printf '%s' "$folder" | LC_ALL=C tr -d '[:cntrl:]"\\')" = "$folder" ] || { text_of access.odd_name && return 1; }
+    [ ! -L "$folder" ] || { text_of access.link && return 1; }
+    [ -d "$folder" ] || { text_of access.missing && return 1; }
+    case "$HOME/" in "$folder"/*) text_of access.holds_home && return 1 ;; esac
     for protected in "$installation" ${JOURNAL_SYSTEM_FOLDERS:-/etc /var /run /tmp /usr /bin /sbin /System /Library /private /Applications}; do
         if overlap_folders "$folder" "$protected"; then
-            echo "it is or holds $protected" && return 1
+            text_of access.protected folder "$protected" && return 1
         fi
     done
 }

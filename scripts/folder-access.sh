@@ -11,7 +11,7 @@ main() {
     cd "$folder"
     load_libraries
     requests=project-exports/asked.list
-    [ -s "$requests" ] || { echo "No folder waits for access."; exit 0; }
+    [ -s "$requests" ] || { text_of access.none_waiting; exit 0; }
     cp "$requests" project-exports/.handled
     bound=$(read_bound)
     wanted=$(plan_folders "$folder" "$bound")
@@ -20,7 +20,7 @@ main() {
         apply_folders "$wanted"
     fi
     write_receipts "$wanted"
-    echo "The agents' Docker has the folders it was given."
+    text_of access.given
 }
 
 installation_folder() {
@@ -33,6 +33,8 @@ load_libraries() {
         # shellcheck disable=SC1090
         . "scripts/lib/$library.sh"
     done
+    # shellcheck disable=SC1091
+    . resources/terminal/lib/texts.sh
 }
 
 # The folders given so far, one "<grant> <identity> <path>" a line.
@@ -61,10 +63,10 @@ plan_folders() {
 wait_for_idle_agents() {
     local tries=0
     until [ -z "$(docker compose exec -T agent-docker docker ps -q)" ]; do
-        [ -s project-exports/asked.list ] || { rm -f project-exports/status; echo "The request was cancelled."; exit 0; }
-        [ "$tries" -lt "${JOURNAL_FOLDER_WAIT_TRIES:-120}" ] || { echo "Agents still run: run this again when they are done." >&2; exit 3; }
+        [ -s project-exports/asked.list ] || { rm -f project-exports/status; text_of access.cancelled; exit 0; }
+        [ "$tries" -lt "${JOURNAL_FOLDER_WAIT_TRIES:-120}" ] || { text_of access.agents_run >&2; exit 3; }
         printf 'waiting\n' > project-exports/status
-        echo "Waiting until the running agents are done."
+        text_of access.waiting
         sleep "${JOURNAL_FOLDER_WAIT_SECONDS:-5}"
         tries=$((tries + 1))
     done
@@ -78,9 +80,9 @@ apply_folders() {
     use_compose_file
     if ! docker compose up -d --no-deps --wait agent-docker > project-exports/.restart 2>&1; then
         restore_folders
-        refuse_given "Docker refused the folder. On a Mac, share it with Docker Desktop under Settings, Resources, File sharing."
+        refuse_given "$(text_of access.refused_mac)"
         write_refusals
-        echo "Docker refused the folder: read why in project-exports/refusal.txt." >&2
+        text_of access.refused >&2
         exit 1
     fi
     verify_mounts "$1"
@@ -89,7 +91,7 @@ apply_folders() {
 # The compose file that gives the agents' Docker each folder at /srv/journal/project-exports/<grant>, and never makes one.
 write_compose_file() {
     local grant identity path
-    printf '# Written by scripts/folder-access.sh: the folders the owner gave the agents'"'"' Docker.\n'
+    printf '# %s\n' "$(text_of access.file_header)"
     printf 'services:\n    agent-docker:\n'
     if [ -z "$1" ]; then
         printf '        volumes: []\n'
@@ -123,7 +125,7 @@ verify_mounts() {
     local grant identity path
     printf '%s\n' "$1" | sed '/^$/d' | while read -r grant identity path; do
         docker compose exec -T agent-docker test -d "/srv/journal/project-exports/$grant" ||
-            { echo "The folder of $grant does not show in the agents' Docker." >&2; exit 1; }
+            { text_of access.not_shown grant "$grant" >&2; exit 1; }
     done
 }
 

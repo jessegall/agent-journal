@@ -1,3 +1,18 @@
+access.agents_run	Agents still run: run this again when they are done.
+access.cancelled	The request was cancelled.
+access.file_header	Written by scripts/folder-access.sh: the folders the owner gave the agents' Docker.
+access.given	The agents' Docker has the folders it was given.
+access.holds_home	it holds the home folder
+access.link	it is a link to another place
+access.missing	there is no such folder
+access.none_waiting	No folder waits for access.
+access.not_full_path	it is not written as a full path
+access.not_shown	The folder of :grant does not show in the agents' Docker.
+access.odd_name	its name holds characters the journal does not take
+access.protected	it is or holds :folder
+access.refused	Docker refused the folder: read why in project-exports/refusal.txt.
+access.refused_mac	Docker refused the folder. On a Mac, share it with Docker Desktop under Settings, Resources, File sharing.
+access.waiting	Waiting until the running agents are done.
 agents.profile_failed	The rule for agents' Docker could not be added: nothing was installed.
 agents.profile_password	Agents work in a Docker of their own. This system only lets it start once a rule for it is added, which needs your password once.
 agents.profile_refused	Nothing was installed: the Docker that agents work in does not start without that rule.
@@ -85,6 +100,8 @@ install.step_database	Setting up the database
 install.step_downloading	Downloading
 install.step_installing	Installing
 install.step_preparing	Preparing
+installation.no_range	No free address range is left for the agents' network: remove a Docker network you no longer use.
+installation.volume	the Docker volume :volume
 launcher.address_unfollowed	the journal named an address this command does not follow
 launcher.continuation_refused	The journal did not let this terminal go on with that conversation.
 launcher.gone	this is no longer there

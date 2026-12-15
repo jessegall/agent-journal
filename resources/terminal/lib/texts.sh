@@ -1,12 +1,12 @@
 # The texts a person reads, which the journal writes into texts.tsv beside the screens: the file JOURNAL_TEXTS names,
-# or else the one in JOURNAL_BUNDLE. Sourced by the menu library, so every script that draws a screen has it.
+# else the one in JOURNAL_BUNDLE, else the installation's own when a script runs in its folder.
 
 # The text of the key, with each :name mark named after it filled in with the value after the name; the key itself
 # when the file has no such text.
 text_of() {
     local key=$1 text
     shift
-    text=$(awk -F '\t' -v key="$key" '$1 == key { print $2; exit }' "${JOURNAL_TEXTS:-$JOURNAL_BUNDLE/texts.tsv}" 2> /dev/null)
+    text=$(awk -F '\t' -v key="$key" '$1 == key { print $2; exit }' "${JOURNAL_TEXTS:-${JOURNAL_BUNDLE:-resources/terminal}/texts.tsv}" 2> /dev/null)
     [ -n "$text" ] || text=$key
     while [ "$#" -ge 2 ]; do
         text=$(filled_mark "$text" "$1" "$2")
