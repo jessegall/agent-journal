@@ -105,10 +105,6 @@ return [
 
     'message_resource.action_notice' => 'Message :number sent.',
 
-    // ----------[ Navigation ]----------
-
-    'navigation.label' => 'Inboxes',
-
     // ----------[ Scripting ]----------
 
     'scripting.create_message_input.body' => 'The text of the message.',

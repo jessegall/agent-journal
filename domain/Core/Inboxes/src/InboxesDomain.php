@@ -7,11 +7,9 @@ namespace Domain\Core\Inboxes;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
-use App\Engine\Domains\NavigationItem;
 use App\Engine\Scripting\Contracts\ScriptCommandProvider;
 use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
-use App\Enums\Icon;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Actors\ActorsDomain;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
@@ -177,7 +175,7 @@ final readonly class InboxesDomain implements Domain, ScreenProvider, ScriptComm
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::of(new NavigationItem('inboxes.index', __('inboxes.navigation.label'), Icon::Speech));
+        return Navigation::none();
     }
 
     #[Override]
