@@ -33,6 +33,7 @@ return [
     'language.script_name_resolver.problem_with.add_use' => ':name is not known here. Add USE :group.',
     'language.script_name_resolver.problem_with.two_groups' => ':name exists in two groups you use. Write its full name.',
     'language.script_name_resolver.problem_with.unknown' => 'No trigger is named :name.',
+    'language.validator.field.no_field' => ':value has no field :name.',
     'language.validator.field.refuse' => 'This handler reads its values as :values, not as :path.',
     'language.validator.field.unknown_value' => ':values has no value :name.',
     'language.validator.unknown_full_name' => 'Nothing is named :name. Write the full name of a scope or of a value of a fixed set.',

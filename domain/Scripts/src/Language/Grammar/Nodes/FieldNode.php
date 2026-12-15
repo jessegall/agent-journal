@@ -66,6 +66,15 @@ final class FieldNode extends OperandNode
      * {@inheritDoc}
      */
     #[Override]
+    public function itemTypeIn(ScriptValidation $validation): Option
+    {
+        return $validation->itemType($this->path);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function validateWith(ScriptValidation $validation): void
     {
         $validation->field($this->path, $this->position->line);

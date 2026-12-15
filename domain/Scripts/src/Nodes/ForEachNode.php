@@ -12,7 +12,6 @@ use Closure;
 use Domain\Scripts\Keywords\ForEachKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
 use Override;
-use PhpOption\None;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
@@ -98,6 +97,8 @@ final class ForEachNode extends ScriptNode
 
         $validation->validateNewName($this->keyword(), $this->name, $this->line);
 
-        $validation->validateBlock($this->children, [$this->name => None::create()]);
+        $itemType = $this->list->itemTypeIn($validation);
+
+        $validation->validateBlock($this->children, [$this->name => $itemType]);
     }
 }

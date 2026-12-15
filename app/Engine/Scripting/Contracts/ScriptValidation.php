@@ -32,6 +32,14 @@ interface ScriptValidation
     public function valueType(array $path): Option;
 
     /**
+     * The type of each item of the list the field at the path holds; none when it is not known.
+     *
+     * @param  non-empty-list<string>  $path
+     * @return Option<ScriptType>
+     */
+    public function itemType(array $path): Option;
+
+    /**
      * Adds a problem unless the command a script names is registered and takes these values: by their names, or one
      * value without a name, each with the type it has when that is known.
      *

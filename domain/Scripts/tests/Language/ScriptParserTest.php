@@ -187,6 +187,22 @@ final class ScriptParserTest extends EngineTestCase
         $this->assertSame(2, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.closingWords == \"x\"\nEND"));
     }
 
+    public function test_a_field_of_a_value_that_has_none_is_refused_at_its_line(): void
+    {
+        $this->assertSame(3, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  VAR words = hook.event\n  SEND hook.closingWords.first\nEND"));
+        $this->assertSame(3, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  VAR words = hook.event\n  SEND words.first\nEND"));
+    }
+
+    public function test_the_item_of_a_list_value_has_the_type_of_its_items(): void
+    {
+        $source = "ON Journal.Agents.Hooks.StopRequested\n  FOR EACH file IN hook.changedFiles\n    REQUIRE file STARTS WITH \"src/\"\n  END\nEND";
+        $problems = ScriptValidator::problemsOf(ScriptParser::parse($source));
+
+        $this->assertSame([], $problems);
+        $this->assertSame(3, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  FOR EACH file IN hook.changedFiles\n    REQUIRE file > 2\n  END\nEND"));
+        $this->assertSame(3, $this->refusedLineOf("ON Journal.Agents.Hooks.StopRequested\n  FOR EACH file IN hook.changedFiles\n    SEND file.name\n  END\nEND"));
+    }
+
     public function test_null_is_no_value_but_a_field_the_script_does_not_have(): void
     {
         $source = "ON Journal.Agents.Hooks.StopRequested\n  REQUIRE hook.closingWords IS null\nEND";

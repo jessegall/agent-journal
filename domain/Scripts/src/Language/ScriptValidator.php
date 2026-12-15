@@ -6,6 +6,7 @@ namespace Domain\Scripts\Language;
 
 use App\Engine\Bus\Command;
 use App\Engine\Reflection\DeclaredType;
+use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
@@ -102,6 +103,13 @@ final class ScriptValidator implements ScriptValidation
     private array $valueTypes = [];
 
     /**
+     * The declared PHP type of the items of each list value the trigger gives, by the value's name.
+     *
+     * @var array<string, string>
+     */
+    private array $valueItemTypes = [];
+
+    /**
      * The names each block being validated gave, with their types when known, the innermost block last.
      *
      * @var list<array<string, Option<ScriptType>>>
@@ -186,10 +194,36 @@ final class ScriptValidator implements ScriptValidation
         }
 
         if ($this->isDefinedName($path[0])) {
+            $this->refuseFieldsOf(array_slice($path, 0, 1), $path, $line);
+
             return;
         }
 
         $this->validateKnownValue($path, $line);
+    }
+
+    /**
+     * Adds a problem when the path reads a field of the value it names: a text, a number, a yes or no and a list have
+     * none.
+     *
+     * @param  non-empty-list<string>  $value
+     * @param  non-empty-list<string>  $path
+     * @param  int  $line
+     */
+    private function refuseFieldsOf(array $value, array $path, int $line): void
+    {
+        $fields = array_slice($path, count($value));
+
+        $valueName = implode('.', $value);
+
+        foreach (array_slice($fields, 0, 1) as $field) {
+            $reason = __('scripts.language.validator.field.no_field', [
+                'value' => $valueName,
+                'name' => $field,
+            ]);
+
+            $this->refuse($line, $reason);
+        }
     }
 
     /**
@@ -214,6 +248,8 @@ final class ScriptValidator implements ScriptValidation
         }
 
         $this->validateValueName($path, $valueNames, $line);
+
+        $this->refuseFieldsOf(array_slice($path, 0, 2), $path, $line);
     }
 
     /**
@@ -294,6 +330,21 @@ final class ScriptValidator implements ScriptValidation
         }
 
         return $this->typeOfTriggerValue($path);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function itemType(array $path): Option
+    {
+        $isTriggerValue = $path[0] === $this->valuesName && count($path) === 2;
+
+        if (! $isTriggerValue) {
+            return None::create();
+        }
+
+        return Option::fromValue($this->valueItemTypes[$path[1]] ?? null)->flatMap(ScriptType::ofDeclared(...));
     }
 
     /**
@@ -584,6 +635,7 @@ final class ScriptValidator implements ScriptValidation
         $this->isBeforeCommand = Reflector::isStrictSubtype(self::sourceNameOf($trigger), Command::class);
         $this->valueNames = self::valueNamesOf($trigger);
         $this->valueTypes = self::valueTypesOf($trigger);
+        $this->valueItemTypes = self::valueItemTypesOf($trigger);
 
         $handler->validateWith($this);
     }
@@ -638,6 +690,30 @@ final class ScriptValidator implements ScriptValidation
 
         foreach (Reflector::of($trigger->trigger->values())->properties() as $property) {
             $types[$property->name()] = $property->namedType()->getOrElse('mixed');
+        }
+
+        return $types;
+    }
+
+    /**
+     * The declared PHP type of the items of each list value a trigger gives a script, read from the values class's
+     * constructor, such as list<string>.
+     *
+     * @param  RegisteredTrigger  $trigger
+     * @return array<string, string>
+     */
+    private static function valueItemTypesOf(RegisteredTrigger $trigger): array
+    {
+        $comment = Reflector::of($trigger->trigger->values())->constructor()->flatMap(
+            static fn (ReflectedMethod $constructor): Option => $constructor->documentationComment(),
+        );
+
+        preg_match_all('~@param\s+list<(\w+)>\s+\$(\w+)~', $comment->getOrElse(''), $matches, PREG_SET_ORDER);
+
+        $types = [];
+
+        foreach ($matches as [, $itemType, $name]) {
+            $types[$name] = $itemType;
         }
 
         return $types;

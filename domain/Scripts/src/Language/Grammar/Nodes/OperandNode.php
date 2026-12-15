@@ -8,6 +8,7 @@ use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\Enums\ScriptType;
 use Override;
+use PhpOption\None;
 use PhpOption\Option;
 
 /**
@@ -27,6 +28,17 @@ abstract class OperandNode extends ConditionNode implements Node
      * @return Option<ScriptType>
      */
     abstract public function typeIn(ScriptValidation $validation): Option;
+
+    /**
+     * The type of each item when the operand is a list whose items have one known type; none otherwise.
+     *
+     * @param  ScriptValidation  $validation
+     * @return Option<ScriptType>
+     */
+    public function itemTypeIn(ScriptValidation $validation): Option
+    {
+        return None::create();
+    }
 
     /**
      * {@inheritDoc}
