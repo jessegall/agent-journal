@@ -228,7 +228,11 @@ final readonly class ModelWriteRule
             }
         }
 
-        return $missing === [] ? $types : [
+        if ($missing === []) {
+            return $types;
+        }
+
+        return [
             ...$types,
             ...self::typesIn(array_values(array_unique($missing))),
         ];
@@ -400,6 +404,10 @@ final readonly class ModelWriteRule
 
         $ownerNames = implode(', ', $shortOwners);
 
-        return $owners === [] ? null : "calls {$method}, a writing method of {$ownerNames}, on another object";
+        if ($owners === []) {
+            return null;
+        }
+
+        return "calls {$method}, a writing method of {$ownerNames}, on another object";
     }
 }

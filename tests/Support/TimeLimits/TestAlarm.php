@@ -109,7 +109,11 @@ final class TestAlarm
             }
         }
 
-        return UnitTestClass::is($className) ? self::UNIT_SECONDS : self::DEFAULT_SECONDS;
+        if (UnitTestClass::is($className)) {
+            return self::UNIT_SECONDS;
+        }
+
+        return self::DEFAULT_SECONDS;
     }
 
     /**

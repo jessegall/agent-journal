@@ -2,7 +2,7 @@ import { http, router } from "@inertiajs/vue3";
 import type { HttpRequestConfig, ReloadOptions } from "@inertiajs/core";
 
 /**
- * Requests that no person made, such as the reload of a live update, carry this header, so the journal does not take
+ * Requests that no user made, such as the reload of a live update, carry this header, so the journal does not take
  * them as a sign that the viewer is there.
  */
 export const CAUSE_HEADER = "Journal-Request-Cause";

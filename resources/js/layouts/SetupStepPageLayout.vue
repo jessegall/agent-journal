@@ -1,21 +1,16 @@
 <script setup lang="ts">
 import SetupColumn from "@components/layout/SetupColumn.vue";
-import SetupActions from "@components/layout/SetupActions.vue";
-import CenteredState from "@components/layout/CenteredState.vue";
-import { computed } from "vue";
+import SetupStepBody from "@components/layout/SetupStepBody.vue";
 import StepBars from "@components/feedback/StepBars.vue";
-import OutcomeMark from "@components/feedback/OutcomeMark.vue";
-import Icon from "@components/icon/Icon.vue";
-import SetupOptions from "@components/layout/SetupOptions.vue";
 import GhostButton from "@components/button/GhostButton.vue";
-import { router } from "@inertiajs/vue3";
 import { useAppearance } from "@/composables/useAppearance";
 import type { SetupHeaderData, SetupOptionData, SetupStepLayoutData } from "@generated/types/core";
+import { provideSetupSubmission } from "@shared/setupSubmission";
 
 /**
- * The setup frame as the server configures it: the bar with its name, stage dots and header slot, then the page's
- * mark, title, line, option cards, content and buttons, sliding in from their side. Leading buttons sit after Back,
- * action buttons beside the primary one, and a form page makes the column a form that Enter submits.
+ * The setup frame as the server configures it: the bar with its name, stage dots and header slot, then the step sliding
+ * in from its side. The step is drawn from the layout with the page's mark, content and buttons, or by the page's own
+ * step component in the `step` slot, which draws the same step in a dialog too.
  */
 
 // ----------[ Setup ]----------
@@ -42,25 +37,15 @@ const emit = defineEmits<{
     option: [option: SetupOptionData];
 }>();
 
-// ----------[ Computed ]----------
-
-const skip = computed(() => props.header.skip);
-
 // ----------[ Lifecycle ]----------
 
 useAppearance();
 
-// ----------[ Methods ]----------
-
-function choose(option: SetupOptionData): void {
-    if (option.href === null) {
-        emit("option", option);
-
-        return;
-    }
-
-    router.visit(option.href);
-}
+provideSetupSubmission(() => ({
+    isPending: props.isPending,
+    pendingLabel: props.pendingLabel,
+    isDisabled: props.isDisabled,
+}));
 </script>
 
 <template>
@@ -73,48 +58,29 @@ function choose(option: SetupOptionData): void {
             </template>
             <span class="flex-1" />
             <slot name="header" />
-            <template v-if="skip && skip.href">
-                <GhostButton size="small" :href="{ url: skip.href, method: 'post' }" data-setup-skip>
-                    {{ skip.label }}
+            <template v-if="header.skip && header.skip.href">
+                <GhostButton size="small" :href="{ url: header.skip.href, method: 'post' }" data-setup-skip>
+                    {{ header.skip.label }}
                 </GhostButton>
             </template>
         </header>
-        <CenteredState element="main">
-            <SetupColumn :stage="header.stage" :layout="layout" :is-form="isForm" @submit="emit('primary')">
-                <template v-if="layout.isFinished">
-                    <OutcomeMark tone="good" large data-setup-finished-mark>
-                        <Icon name="tick" :size="22" />
-                    </OutcomeMark>
-                </template>
-                <slot name="mark" />
-                <div
-                    class="flex flex-col gap-2"
-                    :class="layout.isCentred ? 'items-center text-center' : ''"
-                    data-setup-heading
-                >
-                    <h1 class="m-0 text-[24px] leading-[1.25] font-semibold tracking-[-0.01em] text-text">
-                        {{ layout.title }}
-                    </h1>
-                    <template v-if="layout.line !== ''">
-                        <p class="max-w-[52ch] text-(length:--text-card) text-text-2">{{ layout.line }}</p>
-                    </template>
-                </div>
-                <template v-if="layout.options.length > 0">
-                    <SetupOptions :options="layout.options" :label="layout.title" @choose="choose" />
-                </template>
-                <slot />
-                <SetupActions
+        <SetupColumn :stage="header.stage" :layout="layout">
+            <template v-if="$slots.step">
+                <slot name="step" />
+            </template>
+            <template v-else>
+                <SetupStepBody
                     :layout="layout"
                     :is-form="isForm"
-                    :is-pending="isPending"
-                    :is-disabled="isDisabled"
-                    :pending-label="pendingLabel"
                     @primary="emit('primary')"
+                    @option="emit('option', $event)"
                 >
+                    <template v-if="$slots.mark" #mark><slot name="mark" /></template>
+                    <slot />
                     <template v-if="$slots.leading" #leading><slot name="leading" /></template>
                     <template v-if="$slots.actions" #actions><slot name="actions" /></template>
-                </SetupActions>
-            </SetupColumn>
-        </CenteredState>
+                </SetupStepBody>
+            </template>
+        </SetupColumn>
     </div>
 </template>

@@ -121,7 +121,11 @@ final readonly class ConstructorThrowScan extends CodeValidator
      */
     private static function calledName(MethodCall|StaticCall $call): string
     {
-        return $call->name instanceof Identifier ? $call->name->toString() : '';
+        if ($call->name instanceof Identifier) {
+            return $call->name->toString();
+        }
+
+        return '';
     }
 
     // ----------[ Tests ]----------

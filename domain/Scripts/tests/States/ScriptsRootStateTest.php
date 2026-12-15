@@ -116,13 +116,13 @@ final class ScriptsRootStateTest extends EngineTestCase
         $given = '';
 
         foreach ($programHooks as $hookType) {
-            $call = new HookCall($hookType->value, 'Bash', None::create(), [], ToolType::Other, None::create());
-            $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+            $callCall = new HookCall($hookType->value, 'Bash', None::create(), [], ToolType::Other, None::create());
+            $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $callCall));
             $given .= $response->context.$response->reason->getOrElse('');
         }
 
-        $nextTool = new HookCall(HookType::ToolRequested->value, 'Bash', None::create(), [], ToolType::Other, None::create());
-        $given .= $this->dispatch(new ListenHookCommand($agent->getKey(), $nextTool))->context;
+        $nextCall = new HookCall(HookType::ToolRequested->value, 'Bash', None::create(), [], ToolType::Other, None::create());
+        $given .= $this->dispatch(new ListenHookCommand($agent->getKey(), $nextCall))->context;
 
         foreach ($programHooks as $hookType) {
             $this->assertStringContainsString($hookType->name, $given, $hookType->name);
@@ -171,9 +171,9 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(InboxesApi::class)->createMessage($inbox->id, CreateMessageData::from(['body' => self::SAMPLE_TASK]));
 
-        $toolCall = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
-        $firstContext = $this->dispatch(new ListenHookCommand($reader->getKey(), $toolCall))->context;
-        $nextContext = $this->dispatch(new ListenHookCommand($reader->getKey(), $toolCall))->context;
+        $call = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
+        $firstContext = $this->dispatch(new ListenHookCommand($reader->getKey(), $call))->context;
+        $nextContext = $this->dispatch(new ListenHookCommand($reader->getKey(), $call))->context;
 
         $this->assertSame(1, substr_count($firstContext, self::SAMPLE_SEEN));
         $this->assertStringNotContainsString(self::SAMPLE_SEEN, $nextContext);
@@ -189,15 +189,15 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Third stop', 'source' => $source]));
 
-        $stop = new HookCall('Stop', '', None::create(), [], ToolType::Other, None::create());
+        $call = new HookCall('Stop', '', None::create(), [], ToolType::Other, None::create());
 
         $firstStops = [
-            $this->dispatch(new ListenHookCommand($first->getKey(), $stop)),
-            $this->dispatch(new ListenHookCommand($first->getKey(), $stop)),
-            $this->dispatch(new ListenHookCommand($first->getKey(), $stop)),
+            $this->dispatch(new ListenHookCommand($first->getKey(), $call)),
+            $this->dispatch(new ListenHookCommand($first->getKey(), $call)),
+            $this->dispatch(new ListenHookCommand($first->getKey(), $call)),
         ];
 
-        $this->dispatch(new ListenHookCommand($second->getKey(), $stop));
+        $this->dispatch(new ListenHookCommand($second->getKey(), $call));
 
         $this->assertNotSame(HookDecision::Deny, $firstStops[1]->decision);
         $this->assertSame(HookDecision::Deny, $firstStops[2]->decision);
@@ -399,8 +399,8 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->domain(PlansApi::class)->update($plan->id, UpdatePlanData::from(['status' => PlanStatus::Completed]));
 
         $done = "Plan {$plan->number} is done.";
-        $toolCall = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
-        $agentContext = $this->dispatch(new ListenHookCommand($agent->getKey(), $toolCall))->context;
+        $call = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
+        $agentContext = $this->dispatch(new ListenHookCommand($agent->getKey(), $call))->context;
 
         $this->assertDatabaseHas('notifications', ['recipient' => $user->getKey(), 'text' => $done]);
         $this->assertDatabaseMissing('notifications', ['recipient' => $user->getKey(), 'text' => self::TIDY_UP]);
@@ -421,8 +421,8 @@ final class ScriptsRootStateTest extends EngineTestCase
             'brief' => 'All of them',
         ])));
 
-        $toolCall = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
-        $agentContext = $this->dispatch(new ListenHookCommand($agent->getKey(), $toolCall))->context;
+        $call = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
+        $agentContext = $this->dispatch(new ListenHookCommand($agent->getKey(), $call))->context;
 
         $authorLine = str_replace([
             '{event.number}',
@@ -578,13 +578,13 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Third stop', 'source' => $source]));
 
-        $stop = new HookCall('Stop', '', None::create(), [], ToolType::Other, None::create());
-        $newReview = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'new review'], ToolType::Other, None::create());
+        $stopCall = new HookCall('Stop', '', None::create(), [], ToolType::Other, None::create());
+        $newCall = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'new review'], ToolType::Other, None::create());
 
-        $this->dispatch(new ListenHookCommand($first->getKey(), $stop));
-        $this->dispatch(new ListenHookCommand($second->getKey(), $stop));
+        $this->dispatch(new ListenHookCommand($first->getKey(), $stopCall));
+        $this->dispatch(new ListenHookCommand($second->getKey(), $stopCall));
 
-        $cleared = $this->dispatch(new ListenHookCommand($first->getKey(), $newReview));
+        $cleared = $this->dispatch(new ListenHookCommand($first->getKey(), $newCall));
 
         $this->assertStringContainsString('stops=0', $cleared->context);
         $this->assertDatabaseMissing('script_store_values', ['actor_id' => $first->getKey(), 'name' => 'stops']);
@@ -605,9 +605,9 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Reviews', 'source' => $source]));
 
-        $tool = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
+        $call = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
 
-        $this->dispatch(new ListenHookCommand($agent->getKey(), $tool));
+        $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
         $this->assertDatabaseHas('script_store_values', [
             'script_id' => '',
@@ -625,11 +625,11 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Count', 'source' => $source]));
 
-        $tool = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
+        $call = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
 
-        $this->dispatch(new ListenHookCommand($agent->getKey(), $tool));
+        $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
-        $second = $this->dispatch(new ListenHookCommand($agent->getKey(), $tool));
+        $second = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
         $this->assertStringContainsString('counted=2', $second->context);
         $this->assertDatabaseHas('script_store_values', ['actor_id' => '', 'name' => 'runs', 'value' => '{"value":2}']);
@@ -645,9 +645,9 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Count', 'source' => $source]));
 
-        $tool = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
+        $call = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
 
-        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $tool));
+        $response = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
         $this->assertStringContainsString('counted=2', $response->context);
         $this->assertDatabaseHas('script_store_values', ['actor_id' => '', 'name' => 'runs', 'value' => '{"value":2}']);
@@ -664,14 +664,14 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Counting', 'source' => $counting]));
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Reading', 'source' => $reading]));
 
-        $prompt = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'a review please'], ToolType::Other, None::create());
+        $promptCall = new HookCall('UserPromptSubmit', '', None::create(), ['prompt' => 'a review please'], ToolType::Other, None::create());
 
-        $this->dispatch(new ListenHookCommand($agent->getKey(), $prompt));
-        $this->dispatch(new ListenHookCommand($agent->getKey(), $prompt));
+        $this->dispatch(new ListenHookCommand($agent->getKey(), $promptCall));
+        $this->dispatch(new ListenHookCommand($agent->getKey(), $promptCall));
 
-        $start = new HookCall('SessionStart', '', None::create(), [], ToolType::Other, None::create());
+        $startCall = new HookCall('SessionStart', '', None::create(), [], ToolType::Other, None::create());
 
-        $this->assertStringContainsString('reviews=2', $this->dispatch(new ListenHookCommand($agent->getKey(), $start))->context);
+        $this->assertStringContainsString('reviews=2', $this->dispatch(new ListenHookCommand($agent->getKey(), $startCall))->context);
         $this->assertDatabaseHas('script_store_values', ['script_id' => '', 'actor_id' => '', 'name' => 'reviews']);
     }
 
@@ -765,9 +765,9 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'Tests', 'source' => $source]));
 
-        $stop = new HookCall('Stop', '', None::create(), [], ToolType::Other, None::create());
-        $first = $this->dispatch(new ListenHookCommand($agent->getKey(), $stop));
-        $second = $this->dispatch(new ListenHookCommand($agent->getKey(), $stop));
+        $call = new HookCall('Stop', '', None::create(), [], ToolType::Other, None::create());
+        $first = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
+        $second = $this->dispatch(new ListenHookCommand($agent->getKey(), $call));
 
         $this->assertSame(HookDecision::Deny, $first->decision);
         $this->assertNotSame(HookDecision::Deny, $second->decision);

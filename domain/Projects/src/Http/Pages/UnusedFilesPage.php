@@ -8,7 +8,7 @@ use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\DeletionsData;
+use App\Http\Data\DeletionData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
@@ -37,10 +37,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class UnusedFilesPage extends ListPageLayout
 {
     /**
-     * What would be lost with the files of each deleted agent, read only when a Delete opens.
+     * What would be lost with the files of the deleted agent whose Delete opened, read only then.
      */
     #[DataResolver(DeletedAgentFilesResolver::class)]
-    public OptionalProp|DeletionsData $deletions;
+    public OptionalProp|DeletionData $deletion;
 
     /**
      * {@inheritDoc}

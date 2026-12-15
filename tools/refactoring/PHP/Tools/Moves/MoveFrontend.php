@@ -241,7 +241,11 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
 
         $rewritten = $this->specifierFor($moves[$target] ?? $target, $destination, $aliases);
 
-        return $isWithoutExtension ? substr($rewritten, 0, -strlen(self::SCRIPT_EXTENSION)) : $rewritten;
+        if ($isWithoutExtension) {
+            return substr($rewritten, 0, -strlen(self::SCRIPT_EXTENSION));
+        }
+
+        return $rewritten;
     }
 
     /**

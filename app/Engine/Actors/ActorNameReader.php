@@ -8,12 +8,13 @@ use App\Engine\Actors\Contracts\ActorNameSource;
 use App\Engine\Actors\Contracts\ActorNameSourceProvider;
 use App\Engine\Domains\DomainRegistry;
 use Illuminate\Contracts\Container\Container;
+use Override;
 use PhpOption\Option;
 
 /**
  * The names of actors, from the users who sign in and from every enabled domain that has some.
  */
-final readonly class ActorNameReader
+final readonly class ActorNameReader implements Contracts\ActorNameReader
 {
     public function __construct(
         private DomainRegistry $domains,
@@ -27,6 +28,7 @@ final readonly class ActorNameReader
      * @param  list<string>  $actorIds
      * @return array<string, string>
      */
+    #[Override]
     public function namesOf(array $actorIds): array
     {
         $names = $this->users->namesOf($actorIds);
@@ -44,6 +46,7 @@ final readonly class ActorNameReader
     /**
      * The name of the actor, or its id when no source has its name.
      */
+    #[Override]
     public function nameOf(string $actorId): string
     {
         $names = $this->namesOf([$actorId]);

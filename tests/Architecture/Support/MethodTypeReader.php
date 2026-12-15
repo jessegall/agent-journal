@@ -259,7 +259,11 @@ final class MethodTypeReader
      */
     private function fileOfClass(): string
     {
-        return Reflector::exists($this->class) ? Reflector::of($this->class)->fileName()->getOrElse('') : '';
+        if (Reflector::exists($this->class)) {
+            return Reflector::of($this->class)->fileName()->getOrElse('');
+        }
+
+        return '';
     }
 
     /**
@@ -413,7 +417,11 @@ final class MethodTypeReader
             return null;
         }
 
-        return $isFlat || self::isList($mapped) ? $mapped : "{$mapped}[]";
+        if ($isFlat || self::isList($mapped)) {
+            return $mapped;
+        }
+
+        return "{$mapped}[]";
     }
 
     /**
@@ -429,7 +437,11 @@ final class MethodTypeReader
 
         $related = self::relationTypeOf($found->get()->method($method));
 
-        return $related === null || self::isList($related) ? $related : "{$related}[]";
+        if ($related === null || self::isList($related)) {
+            return $related;
+        }
+
+        return "{$related}[]";
     }
 
     /**
@@ -491,7 +503,11 @@ final class MethodTypeReader
         $template = preg_match('/@return\s+(\w+)\s*$/m', $comment, $match) === 1 ? $match[1] : null;
         $isHandedClass = $template !== null && str_contains($comment, "class-string<{$template}>");
 
-        return $isHandedClass ? $this->classNameOf($first->class) : null;
+        if ($isHandedClass) {
+            return $this->classNameOf($first->class);
+        }
+
+        return null;
     }
 
     /**
@@ -513,7 +529,11 @@ final class MethodTypeReader
     {
         $type = $this->typeOf($value, $depth);
 
-        return $type === null || self::isList($type) ? null : "{$type}[]";
+        if ($type === null || self::isList($type)) {
+            return null;
+        }
+
+        return "{$type}[]";
     }
 
     /**
@@ -528,7 +548,11 @@ final class MethodTypeReader
 
         $name = $class->toString();
 
-        return in_array(strtolower($name), ['self', 'static'], true) ? $this->class : $name;
+        if (in_array(strtolower($name), ['self', 'static'], true)) {
+            return $this->class;
+        }
+
+        return $name;
     }
 
     /**
@@ -617,7 +641,11 @@ final class MethodTypeReader
 
         $isSingle = self::matchesAnyType($relation, self::SINGLE_RELATIONS);
 
-        return $isSingle ? $related : "{$related}[]";
+        if ($isSingle) {
+            return $related;
+        }
+
+        return "{$related}[]";
     }
 
     /**
@@ -733,7 +761,11 @@ final class MethodTypeReader
         $item = self::itemArgumentOf($arguments);
         $class = $method->declaringClass()->name();
 
-        return $item === null ? null : self::fullNameOf($item, $class, $method->fileName()->getOrElse(''));
+        if ($item === null) {
+            return null;
+        }
+
+        return self::fullNameOf($item, $class, $method->fileName()->getOrElse(''));
     }
 
     /**
@@ -753,7 +785,11 @@ final class MethodTypeReader
             ...array_values($selves),
         ];
 
-        return $found === [] ? null : ltrim($found[0], '\\\\');
+        if ($found === []) {
+            return null;
+        }
+
+        return ltrim($found[0], '\\\\');
     }
 
     /**
@@ -782,7 +818,11 @@ final class MethodTypeReader
         $namespace = substr($class, 0, (int) strrpos($class, '\\'));
         $candidate = $imports[$short] ?? "{$namespace}\\{$short}";
 
-        return Reflector::exists($candidate) ? $candidate : null;
+        if (Reflector::exists($candidate)) {
+            return $candidate;
+        }
+
+        return null;
     }
 
     /**

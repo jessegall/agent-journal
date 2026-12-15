@@ -231,6 +231,7 @@ final class SkillFileSourceTest extends EngineTestCase
     /**
      * The files the source gives the actor, keyed by their path in the program's home folder.
      *
+     * @param  Actor  $actor
      * @return array<string, string>
      */
     private function filesFor(Actor $actor): array

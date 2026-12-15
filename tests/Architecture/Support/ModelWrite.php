@@ -35,7 +35,15 @@ final readonly class ModelWrite
     {
         $domainFolder = DomainFileReader::domainFolderOf($this->path);
 
-        return str_starts_with($this->path, 'app/') ? 'Core' : ($domainFolder === '' ? $this->path : $domainFolder);
+        if (str_starts_with($this->path, 'app/')) {
+            return 'Core';
+        }
+
+        if ($domainFolder === '') {
+            return $this->path;
+        }
+
+        return $domainFolder;
     }
 
     /**

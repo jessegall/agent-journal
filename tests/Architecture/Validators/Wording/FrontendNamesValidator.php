@@ -588,10 +588,14 @@ final readonly class FrontendNamesValidator extends CodeValidator
             }
 
             if ($c === '=' && ($clean[$j + 1] ?? '') === '>') {
-                return $angle === 0 ? [
-                    'kind' => 'arrow',
-                    'body' => self::bodyAfter($clean, $j + 2),
-                ] : $none;
+                if ($angle === 0) {
+                    return [
+                        'kind' => 'arrow',
+                        'body' => self::bodyAfter($clean, $j + 2),
+                    ];
+                }
+
+                return $none;
             }
 
             if ($c === '(' || $c === '[') {
@@ -671,7 +675,11 @@ final readonly class FrontendNamesValidator extends CodeValidator
     {
         $i = self::skipSpace($clean, $from);
 
-        return ($clean[$i] ?? '') === '{' ? $i : null;
+        if (($clean[$i] ?? '') === '{') {
+            return $i;
+        }
+
+        return null;
     }
 
     /**
@@ -729,7 +737,13 @@ final readonly class FrontendNamesValidator extends CodeValidator
             return self::patternNames(self::balancedGroup($text));
         }
 
-        return self::regexMatch('/^[\w$]+/', $text, $word) === 1 ? [$word[0]] : [];
+        if (self::regexMatch('/^[\w$]+/', $text, $word) === 1) {
+            return [
+                $word[0],
+            ];
+        }
+
+        return [];
     }
 
     /**
@@ -1154,13 +1168,21 @@ final readonly class FrontendNamesValidator extends CodeValidator
         if ($c === '/' && $next === '/') {
             $end = strpos($text, "\n", $i);
 
-            return $end === false ? $length : $end;
+            if ($end === false) {
+                return $length;
+            }
+
+            return $end;
         }
 
         if ($c === '/' && $next === '*') {
             $end = strpos($text, '*/', $i + 2);
 
-            return $end === false ? $length : $end + 2;
+            if ($end === false) {
+                return $length;
+            }
+
+            return $end + 2;
         }
 
         if ($c === '"' || $c === "'") {

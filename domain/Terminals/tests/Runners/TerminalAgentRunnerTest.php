@@ -68,9 +68,9 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
 
-        $toolCall = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
-        $firstContext = $this->dispatch(new ListenHookCommand($run->actorId, $toolCall))->context;
-        $nextContext = $this->dispatch(new ListenHookCommand($run->actorId, $toolCall))->context;
+        $call = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
+        $firstContext = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context;
+        $nextContext = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context;
 
         $this->assertSame([$message->id], $inboxes->unreadMessageIdsOf($chat->inbox_id, $agent));
         $this->assertSame(1, DriverRun::query()->count());
@@ -81,9 +81,9 @@ final class TerminalAgentRunnerTest extends EngineTestCase
     public function test_a_terminal_agent_is_given_the_journals_text_when_its_session_starts(): void
     {
         $run = $this->startedChat();
-        $sessionStart = new HookCall('SessionStart', '', None::create(), ['source' => 'startup'], ToolType::Other, None::create());
+        $call = new HookCall('SessionStart', '', None::create(), ['source' => 'startup'], ToolType::Other, None::create());
 
-        $context = $this->dispatch(new ListenHookCommand($run->actorId, $sessionStart))->context;
+        $context = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context;
         $agent = $this->domain(ActorsApi::class)->findOrFail($run->actorId);
         $journalText = $this->app->make(InstructionComposer::class)->textFor($agent);
 
@@ -99,10 +99,10 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $this->app->call([new InstallAgentPublication($run->actorId, 1), 'handle']);
 
-        $sessionStart = new HookCall('SessionStart', '', None::create(), ['source' => 'startup'], ToolType::Other, None::create());
+        $sessionCall = new HookCall('SessionStart', '', None::create(), ['source' => 'startup'], ToolType::Other, None::create());
         $toolCall = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, None::create());
 
-        $this->dispatch(new ListenHookCommand($run->actorId, $sessionStart));
+        $this->dispatch(new ListenHookCommand($run->actorId, $sessionCall));
 
         $unchanged = $this->dispatch(new ListenHookCommand($run->actorId, $toolCall))->context;
 

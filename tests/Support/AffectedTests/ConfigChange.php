@@ -30,6 +30,7 @@ final readonly class ConfigChange
     /**
      * The values of the array by their full keys; a list counts as one value, as its items have no names.
      *
+     * @param  string  $prefix
      * @param  array<mixed>  $values
      * @return array<string, mixed>
      */

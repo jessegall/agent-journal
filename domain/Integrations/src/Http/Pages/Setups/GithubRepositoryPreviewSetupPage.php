@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Pages\Setups;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
-use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\RepositoryPreviewData;
 use Domain\Integrations\Http\Resolvers\RepositoryPreviewResolver;
@@ -20,21 +19,17 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The setup's step that shows the branch and commit of the chosen repository before it is cloned.
+ * The setup's preview of the chosen repository: its branch and commit, cloned when you confirm.
  */
 #[TypeScript]
 #[Route('/setup/github/repositories/preview', 'setup.connect.github.repositories.preview')]
 final class GithubRepositoryPreviewSetupPage extends SetupStepPageLayout
 {
-    private const int SHORT_COMMIT_LENGTH = 7;
-
     #[Hidden, FromContainer(RepositoryPreviewResolver::class)]
     public RepositoryPreviewResolver $previews;
 
     /**
-     * What the clone copies: the repository, its branch and the commit at its tip.
-     *
-     * @var ClosureLazy|RepositoryPreviewData
+     * The repository, its branch and the commit at its tip.
      */
     #[Computed]
     public ClosureLazy|RepositoryPreviewData $preview {
@@ -42,46 +37,63 @@ final class GithubRepositoryPreviewSetupPage extends SetupStepPageLayout
     }
 
     /**
-     * Where Clone posts the preview.
+     * Where the confirmed repository is posted to be cloned.
      */
     #[Computed]
     public string $confirmHref {
         get => route('setup.connect.github.repositories.store');
     }
 
+    /**
+     * Where the step goes once the clone started.
+     */
+    #[Computed]
+    public string $connectingHref {
+        get => route('setup.connect.github.connecting', absolute: false);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function component(): string
     {
         return 'setups/GithubRepositoryPreview';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function title(): string
     {
-        return __('integrations.pages.setups.github_repository_preview.title', ['repository' => $this->previews->preview()->repository]);
+        return $this->previews->preview()->title();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function line(): string
     {
-        $preview = $this->previews->preview();
-        $commit = substr($preview->commit, 0, self::SHORT_COMMIT_LENGTH);
-
-        return __('integrations.pages.setups.github_repository_preview.line', [
-            'branch' => $preview->branch,
-            'commit' => $commit,
-        ]);
+        return $this->previews->preview()->line();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function back(): Option
     {
         return new Some(route('setup.connect.github.repositories'));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function primary(): Option
     {
-        return new Some(SetupActionData::from(['label' => __('integrations.pages.setups.github_repository_preview.primary.label')]));
+        return new Some(RepositoryPreviewData::confirmAction());
     }
 }

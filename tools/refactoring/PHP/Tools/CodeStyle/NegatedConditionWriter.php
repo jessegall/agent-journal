@@ -116,6 +116,8 @@ final class NegatedConditionWriter extends RefactorTool
     /**
      * Whether the condition is an is(), isNot(), isOneOf() or isNotOneOf() call.
      *
+     * @param  Expr  $condition
+     *
      * @phpstan-assert-if-true MethodCall $condition
      *
      * @return bool

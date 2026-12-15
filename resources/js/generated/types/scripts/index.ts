@@ -1,4 +1,4 @@
-import { RecordReaderData, DeletionsData, PagePanelData, AccountLoginResource, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, ScriptNode, PublicationReviewData, InstructionPreviewData, ListPageItemData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, SettingGroupData } from '../core';
+import { RecordReaderData, DeletionData, PagePanelData, AccountLoginResource, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, ScriptNode, PublicationReviewData, InstructionPreviewData, ListPageItemData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, SettingGroupData } from '../core';
 import { AddAccountDialogData } from '../agents';
 export type ActorPayload = {
 readonly id: string,
@@ -15,7 +15,7 @@ type: string,
 export type AgentStorePage = {
 store?: ScriptStorePanelData,
 reader?: RecordReaderData,
-deletions?: DeletionsData,
+deletion?: DeletionData,
 panel?: PagePanelData,
 accountLogins: AccountLoginResource[],
 addAccount?: AddAccountDialogData,
@@ -27,6 +27,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type AndNode = {
@@ -198,6 +199,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type ProfileScriptsPanelData = {
@@ -252,6 +254,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type ScriptFixData = {
@@ -281,6 +284,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type ScriptFlowStepData = {
@@ -319,6 +323,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type ScriptPanelPageLayout = {
@@ -335,6 +340,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type ScriptPieceType = 'import' | 'global_scope' | 'store' | 'local_scope' | 'block' | 'other';
@@ -407,6 +413,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type ScriptStorePanelData = {
@@ -459,6 +466,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type ScriptTestPanelData = {
@@ -521,6 +529,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type ScriptVersionsPanelData = {
@@ -556,6 +565,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type ScriptsPageLayout = {
@@ -567,6 +577,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type SendNode = {

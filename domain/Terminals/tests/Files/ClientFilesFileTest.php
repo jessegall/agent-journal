@@ -23,14 +23,17 @@ final class ClientFilesFileTest extends EngineTestCase
 
     private const string SAMPLE_BEARER = 'Bearer ';
 
-    private const string WAKE_LINE = 'Message 7 waits for you.';
+    private const string WAKE_LINE = 'A message waits for you.';
 
     private const string QUEUED_FOR_THREAD = 'queue --thread thread-1 --message ';
 
-    private const string TYPED_AROUND_UNSENT = 'half<<<<Message 7 waits.|half';
+    private const string TYPED_AROUND_UNSENT = 'half<<<<A message waits.|half';
 
     private string $waiterFolder = '';
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function tearDown(): void
     {

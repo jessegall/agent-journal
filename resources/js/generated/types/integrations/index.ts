@@ -1,4 +1,117 @@
-import { SetupHeaderData, SetupStepLayoutData, PageActionData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData } from '../core';
+import { SetupStepLayoutData, PageComponentData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, SetupHeaderData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData } from '../core';
+import { AddProjectDialogData } from '../projects';
+export type AddGithubCommandPage = {
+githubCommand?: GithubCommandData,
+isConnected?: boolean,
+nextHref: string,
+layout?: SetupStepLayoutData,
+stepComponent?: PageComponentData,
+addProject?: AddProjectDialogData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+};
+export type AddGithubConnectingPage = {
+progress?: CloneProgressData,
+importStatus?: string,
+nextHref: string,
+retryHref: string,
+layout?: SetupStepLayoutData,
+stepComponent?: PageComponentData,
+addProject?: AddProjectDialogData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+};
+export type AddGithubProjectPage = {
+commandHref: string,
+commandStepHref: string,
+tokenHref: string,
+layout?: SetupStepLayoutData,
+stepComponent?: PageComponentData,
+addProject?: AddProjectDialogData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+};
+export type AddGithubRepositoriesPage = {
+picker?: RepositoryPickerData,
+listing?: {
+repositories: GithubRepositoryData[],
+failure: string | null,
+},
+previewHref: string,
+layout?: SetupStepLayoutData,
+stepComponent?: PageComponentData,
+addProject?: AddProjectDialogData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+};
+export type AddGithubRepositoryPreviewPage = {
+preview?: RepositoryPreviewData,
+confirmHref: string,
+connectingHref: string,
+layout?: SetupStepLayoutData,
+stepComponent?: PageComponentData,
+addProject?: AddProjectDialogData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+};
+export type AddGithubTokenPage = {
+token?: GithubTokenData,
+connectHref: string,
+repositoriesHref: string,
+layout?: SetupStepLayoutData,
+stepComponent?: PageComponentData,
+addProject?: AddProjectDialogData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+};
 export type CloneAttempt = {
 readonly containerName: string,
 readonly repository: string,
@@ -6,6 +119,11 @@ readonly branch: string,
 readonly commit: string,
 readonly volume: string,
 readonly cloneToken: string,
+};
+export type CloneProgressData = {
+continueLabel: string,
+failedText: string,
+tryAgainLabel: string,
 };
 export type CreateIntegrationAccountData = {
 readonly provider: IntegrationProvider,
@@ -16,24 +134,25 @@ readonly repository: string,
 readonly branch: string,
 readonly commit: string,
 };
-export type GithubCommandSetupPage = {
+export type GithubCommandData = {
 continueLabel: string,
 commandLine: string,
 copyLabel: string,
 copiedLabel: string,
 waitingLabel: string,
 expiresLabel: string,
-command: string,
-expiresAt: string,
+readonly command: string,
+readonly expiresAt: string,
+};
+export type GithubCommandSetupPage = {
+githubCommand?: GithubCommandData,
 isConnected?: boolean,
 nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
 export type GithubConnectingSetupPage = {
-continueLabel: string,
-failedText: string,
-tryAgainLabel: string,
+progress?: CloneProgressData,
 importStatus?: string,
 nextHref: string,
 retryHref: string,
@@ -45,10 +164,7 @@ readonly remoteId: string,
 readonly login: string,
 };
 export type GithubRepositoriesSetupPage = {
-searchLabel: string,
-loadingText: string,
-noMatchText: string,
-tryAgainLabel: string,
+picker?: RepositoryPickerData,
 listing?: {
 repositories: GithubRepositoryData[],
 failure: string | null,
@@ -64,20 +180,26 @@ readonly line: string,
 export type GithubRepositoryPreviewSetupPage = {
 preview?: RepositoryPreviewData,
 confirmHref: string,
+connectingHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
 export type GithubSetupPage = {
 commandHref: string,
+commandStepHref: string,
 tokenHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
-export type GithubTokenSetupPage = {
+export type GithubTokenData = {
 tokenLabel: string,
 tokenHint: string,
 connectingLabel: string,
+};
+export type GithubTokenSetupPage = {
+token?: GithubTokenData,
 connectHref: string,
+repositoriesHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
@@ -138,6 +260,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type IntegrationsIndexPage = {
@@ -149,6 +272,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type IntegrationsPageLayout = {
@@ -160,6 +284,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type RepositoryImportResource = {
@@ -176,6 +301,12 @@ readonly attempt: number,
 readonly projectId: string | null,
 };
 export type RepositoryImportStatus = 'waiting' | 'cloned' | 'failed';
+export type RepositoryPickerData = {
+searchLabel: string,
+loadingText: string,
+noMatchText: string,
+tryAgainLabel: string,
+};
 export type RepositoryPreviewData = {
 readonly repository: string,
 readonly branch: string,

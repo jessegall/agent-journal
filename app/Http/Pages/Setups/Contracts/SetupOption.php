@@ -15,4 +15,9 @@ interface SetupOption
      * The card, with the address it goes to.
      */
     public function option(): SetupOptionData;
+
+    /**
+     * The card in the add project dialog, with the address of the way's first step there.
+     */
+    public function dialogOption(): SetupOptionData;
 }

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs one segment of a shell line the journal rewrote; a sender beside it tells the journal when it started and stopped.
+# Runs one segment of a shell line the journal rewrote; a sender beside it notifies the journal when it started and stopped.
 #   journal-segment <segment id> <program> [arguments...]   (JOURNAL_TOKEN in the environment)
 set -u
 

@@ -96,7 +96,11 @@ final class DriverKeyReader
         $return = $method?->stmts[0] ?? null;
         $isLiteral = $return instanceof Return_ && $return->expr instanceof String_;
 
-        return $isLiteral ? $return->expr->value : '';
+        if ($isLiteral) {
+            return $return->expr->value;
+        }
+
+        return '';
     }
 
     /**

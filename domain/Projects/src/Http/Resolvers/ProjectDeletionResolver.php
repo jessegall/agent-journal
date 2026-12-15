@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Resolvers;
 
-use App\Engine\Actors\ActorNameReader;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Http\Data\DeletionData;
-use App\Http\Data\DeletionsData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSectionData;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Requests\DialogRecordRequest;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Data\StorageContentsData;
@@ -20,75 +20,43 @@ use Domain\Projects\Http\Requests\ProjectRequest;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectStorage;
-use Domain\Projects\Support\CheckoutGitRunner;
-use Domain\Projects\Support\FolderSourceResolver;
+use Domain\Projects\Support\StorageContentsReader;
 use Illuminate\Support\Number;
 use Override;
 
 /**
- * What would be lost with the project the address names and with each of its copies, read with Git in each volume.
+ * What would be lost with the project the address names, or with the one copy the dialog shows, read with Git in each
+ * volume it needs.
  *
- * @implements PageResolver<DeletionsData>
+ * @implements PageResolver<DeletionData>
  */
-final readonly class ProjectDeletionsResolver implements PageResolver
+final readonly class ProjectDeletionResolver implements PageResolver
 {
     public function __construct(
         private ProjectRequest $request,
-        private CheckoutGitRunner $git,
-        private FolderSourceResolver $folderSources,
+        private DialogRecordRequest $dialog,
+        private StorageContentsReader $storageContents,
         private ActorNameReader $actorNames,
     ) {}
 
     /**
-     * The deletion of every copy that can be deleted, then the project's own.
+     * The project's own deletion when the dialog shows the project, else the deletion of the copy it shows.
      */
     #[Override]
-    public function resolve(): DeletionsData
+    public function resolve(): DeletionData
     {
         $project = $this->request->record();
-        $contents = $this->contentsOf($project);
+        $recordId = $this->dialog->recordId();
+        $isProjectShown = $recordId === $project->id;
 
-        $deletions = [
-            ...self::storageDeletionsOf($project, $contents),
-            $this->projectDeletionOf($project, $contents),
-        ];
-
-        return DeletionsData::from(['deletions' => $deletions]);
-    }
-
-    /**
-     * What only each volume of the project holds, by the id of its storage.
-     *
-     * @param  Project  $project
-     * @return array<string, StorageContentsData>
-     */
-    private function contentsOf(Project $project): array
-    {
-        $contents = [];
-
-        foreach ($project->allVolumeStorages() as $storage) {
-            $contents[$storage->id] = $this->git->contentsOf($this->folderSources->sourceOf($storage));
+        if ($isProjectShown) {
+            return $this->projectDeletionOf($project, $this->storageContents->volumeContentsOf($project));
         }
 
-        return $contents;
-    }
+        $storage = $project->deletableStorage($project->getStorage($recordId));
+        $contents = $this->storageContents->contentsOf($storage);
 
-    /**
-     * The deletion of every copy of the project that can be deleted.
-     *
-     * @param  Project  $project
-     * @param  array<string, StorageContentsData>  $contents
-     * @return list<DeletionData>
-     */
-    private static function storageDeletionsOf(Project $project, array $contents): array
-    {
-        $deletions = [];
-
-        foreach ($project->allStorages()->filter->isDeletable() as $storage) {
-            $deletions[] = self::storageDeletionOf($project, $storage, $contents[$storage->id]);
-        }
-
-        return $deletions;
+        return self::storageDeletionOf($project, $storage, $contents);
     }
 
     /**

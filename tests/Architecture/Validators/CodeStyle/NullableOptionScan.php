@@ -171,7 +171,11 @@ final readonly class NullableOptionScan extends CodeValidator
     {
         $statement = reset($statements);
 
-        return count($statements) === 1 && $statement instanceof Return_ ? $statement->expr : null;
+        if (count($statements) === 1 && $statement instanceof Return_) {
+            return $statement->expr;
+        }
+
+        return null;
     }
 
     /**
@@ -193,7 +197,11 @@ final readonly class NullableOptionScan extends CodeValidator
         $position = array_search($choice, $statements, true);
         $next = $position === false ? null : ($statements[$position + 1] ?? null);
 
-        return $next instanceof Return_ ? $next->expr : null;
+        if ($next instanceof Return_) {
+            return $next->expr;
+        }
+
+        return null;
     }
 
     // ----------[ Tests ]----------

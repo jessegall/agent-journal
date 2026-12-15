@@ -148,7 +148,11 @@ final readonly class RecordVerbValidator extends CodeValidator
     {
         $isFound = self::regexMatch(self::SUBJECT, $class, $found);
 
-        return $isFound === 1 ? Str::singular($found[1]) : '';
+        if ($isFound === 1) {
+            return Str::singular($found[1]);
+        }
+
+        return '';
     }
 
     // ----------[ Tests ]----------

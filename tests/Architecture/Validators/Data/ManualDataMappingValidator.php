@@ -175,7 +175,11 @@ final readonly class ManualDataMappingValidator extends CodeValidator
         if ($callback instanceof StaticCall && $callback->isFirstClassCallable()) {
             $isLocalFunction = self::isProjectClass($callback->class) && ! self::givesBackSameClass($class, $callback);
 
-            return $isLocalFunction ? null : self::dataClassNamed($callback->class, $className);
+            if ($isLocalFunction) {
+                return null;
+            }
+
+            return self::dataClassNamed($callback->class, $className);
         }
 
         if (! $callback instanceof ArrowFunction && ! $callback instanceof Closure) {
@@ -191,7 +195,11 @@ final readonly class ManualDataMappingValidator extends CodeValidator
             }
         }
 
-        return $body === null ? null : self::dataClassMadeFrom($body, $parameterNames, $className);
+        if ($body === null) {
+            return null;
+        }
+
+        return self::dataClassMadeFrom($body, $parameterNames, $className);
     }
 
     /**
@@ -224,7 +232,11 @@ final readonly class ManualDataMappingValidator extends CodeValidator
         $assign = $statements[0]->expr;
         $isAppend = $assign instanceof Assign && $assign->var instanceof ArrayDimFetch && $assign->var->dim === null;
 
-        return $isAppend ? $assign->expr : null;
+        if ($isAppend) {
+            return $assign->expr;
+        }
+
+        return null;
     }
 
     /**
@@ -289,7 +301,11 @@ final readonly class ManualDataMappingValidator extends CodeValidator
 
         $name = in_array($class->toLowerString(), self::PROJECT_CLASS_NAMES, true) ? $className : $class->getLast();
 
-        return self::regexMatch(self::DATA_CLASS_NAME, $name) === 1 ? $name : null;
+        if (self::regexMatch(self::DATA_CLASS_NAME, $name) === 1) {
+            return $name;
+        }
+
+        return null;
     }
 
     /**

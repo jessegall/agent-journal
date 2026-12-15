@@ -20,16 +20,16 @@ final class DeleteScriptStoreValuesTest extends EngineTestCase
     public function test_clear_store_empties_the_script_while_another_script_keeps_its_values(): void
     {
         $actor = $this->actor();
-        $cleared = $this->createScript('Cleared');
+        $scriptId = $this->createScript('Cleared');
         $kept = $this->createScript('Kept');
 
-        $this->dispatch(new SetScriptStoreValueCommand(new Some($cleared), new Some($actor->getKey()), None::create(), self::valueOf('stops')));
-        $this->dispatch(new SetScriptStoreValueCommand(new Some($cleared), None::create(), None::create(), self::valueOf('runs')));
+        $this->dispatch(new SetScriptStoreValueCommand(new Some($scriptId), new Some($actor->getKey()), None::create(), self::valueOf('stops')));
+        $this->dispatch(new SetScriptStoreValueCommand(new Some($scriptId), None::create(), None::create(), self::valueOf('runs')));
         $this->dispatch(new SetScriptStoreValueCommand(new Some($kept), None::create(), None::create(), self::valueOf('runs')));
 
-        $this->dispatch(new DeleteScriptStoreValuesCommand($cleared));
+        $this->dispatch(new DeleteScriptStoreValuesCommand($scriptId));
 
-        $this->assertDatabaseMissing('script_store_values', ['script_id' => $cleared]);
+        $this->assertDatabaseMissing('script_store_values', ['script_id' => $scriptId]);
         $this->assertDatabaseHas('script_store_values', ['script_id' => $kept]);
     }
 

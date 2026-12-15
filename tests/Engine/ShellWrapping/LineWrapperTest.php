@@ -136,8 +136,8 @@ final class LineWrapperTest extends EngineTestCase
         $calls = File::get("{$folder}/curl.log");
 
         $this->assertSame(2, substr_count($calls, 'http://journal.test/shell-segments/seg_1'));
-        $this->assertStringContainsString('{"signal":"started"}', $calls);
-        $this->assertStringContainsString('{"signal":"stopped","exitCode":3}', $calls);
+        $this->assertStringContainsString('{"signal":"started","at":', $calls);
+        $this->assertStringContainsString('{"signal":"stopped","exitCode":3,"at":', $calls);
         $this->assertStringContainsString(self::BEARER_HEADER, $calls);
     }
 

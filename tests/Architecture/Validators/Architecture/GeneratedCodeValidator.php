@@ -167,7 +167,11 @@ final readonly class GeneratedCodeValidator extends CodeValidator
         $returned = $statements[0] ?? null;
         $value = $returned instanceof Return_ ? $returned->expr : null;
 
-        return $value instanceof String_ ? $value->value : null;
+        if ($value instanceof String_) {
+            return $value->value;
+        }
+
+        return null;
     }
 
     /**
@@ -177,7 +181,11 @@ final readonly class GeneratedCodeValidator extends CodeValidator
     {
         $resolved = $name->getAttribute('resolvedName', $name);
 
-        return $resolved instanceof Name ? $resolved->toString() : $name->toString();
+        if ($resolved instanceof Name) {
+            return $resolved->toString();
+        }
+
+        return $name->toString();
     }
 
     // ----------[ Tests ]----------

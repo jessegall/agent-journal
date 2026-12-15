@@ -342,9 +342,9 @@ final class ChatShowPageTest extends EngineTestCase
             'Bash',
             'Frobnicate',
         ] as $tool) {
-            $createChatMarkData = CreateChatMarkData::from(['type' => ChatMarkType::Using, 'subject' => $tool]);
+            $data = CreateChatMarkData::from(['type' => ChatMarkType::Using, 'subject' => $tool]);
 
-            $this->dispatch(new CreateChatMarkCommand($chat->id, $createChatMarkData, None::create()));
+            $this->dispatch(new CreateChatMarkCommand($chat->id, $data, None::create()));
         }
 
         $labels = $this->domain(ToolLabelReader::class);

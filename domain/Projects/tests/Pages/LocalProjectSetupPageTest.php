@@ -16,12 +16,12 @@ final class LocalProjectSetupPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->post('/setup/local');
+        $this->post('/setup/local', ['next' => '/setup/local']);
 
         $this->get('/setup/local')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('setups/LocalProject')
             ->where('header.stage', 2)
-            ->where('command', fn (string $command): bool => str_contains($command, '/projects/link/'))
+            ->where('linkCommand.command', fn (string $command): bool => str_contains($command, '/projects/link/'))
             ->where('isLinked', false));
     }
 }

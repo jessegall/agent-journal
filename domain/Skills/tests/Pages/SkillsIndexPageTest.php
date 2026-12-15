@@ -43,6 +43,7 @@ final class SkillsIndexPageTest extends EngineTestCase
         $actor = $this->actor();
 
         $this->app->make(AgentFileInstaller::class)->install($actor, 0);
+
         $this->dispatch(new RecordActorPresenceCommand($actor->getKey()));
 
         $this->get('/skills')->assertInertia(fn (AssertableInertia $page) => $page->where('pendingAction', null));

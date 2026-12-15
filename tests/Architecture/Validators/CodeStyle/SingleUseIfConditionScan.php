@@ -201,7 +201,11 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
             || $question instanceof Expr\NullsafeMethodCall
             || $question instanceof Expr\StaticCall;
 
-        return $isCall ? '! '.self::textOf($code, $question) : null;
+        if ($isCall) {
+            return '! '.self::textOf($code, $question);
+        }
+
+        return null;
     }
 
     /**
@@ -287,7 +291,11 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
     {
         $lineBefore = strrpos(substr($code, 0, $position), "\n");
 
-        return $lineBefore === false ? 0 : $lineBefore + 1;
+        if ($lineBefore === false) {
+            return 0;
+        }
+
+        return $lineBefore + 1;
     }
 
     // ----------[ Tests ]----------

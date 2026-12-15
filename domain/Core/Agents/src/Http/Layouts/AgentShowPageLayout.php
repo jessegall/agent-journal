@@ -7,7 +7,7 @@ namespace Domain\Core\Agents\Http\Layouts;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
-use App\Http\Data\DeletionsData;
+use App\Http\Data\DeletionData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
@@ -48,7 +48,7 @@ abstract class AgentShowPageLayout extends AgentsPageLayout
      * What would be lost with the agent's own files, read only when their Delete opens.
      */
     #[DataResolver(AgentFilesDeletionResolver::class)]
-    public OptionalProp|DeletionsData $deletions;
+    public OptionalProp|DeletionData $deletion;
 
     /**
      * The panel beside the agent, with the child screens of an agent as its tabs.

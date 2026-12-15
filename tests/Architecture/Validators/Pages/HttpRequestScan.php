@@ -279,7 +279,11 @@ final readonly class HttpRequestScan extends CodeValidator
             return null;
         }
 
-        return is_string($parent->var->name) ? $parent->var->name : null;
+        if (is_string($parent->var->name)) {
+            return $parent->var->name;
+        }
+
+        return null;
     }
 
     // ----------[ Tests ]----------

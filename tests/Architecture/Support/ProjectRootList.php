@@ -56,6 +56,10 @@ final readonly class ProjectRootList
      */
     public static function withoutLeadingBackslash(string $value): string
     {
-        return str_starts_with($value, '\\') ? substr($value, 1) : $value;
+        if (str_starts_with($value, '\\')) {
+            return substr($value, 1);
+        }
+
+        return $value;
     }
 }

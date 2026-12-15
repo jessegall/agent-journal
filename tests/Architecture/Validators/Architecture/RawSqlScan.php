@@ -216,7 +216,11 @@ final readonly class RawSqlScan extends CodeValidator
             {
                 $root = base_path().'/';
 
-                return str_starts_with($path, $root) ? substr($path, strlen($root)) : $path;
+                if (str_starts_with($path, $root)) {
+                    return substr($path, strlen($root));
+                }
+
+                return $path;
             }
         };
     }

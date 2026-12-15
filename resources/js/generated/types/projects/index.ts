@@ -1,9 +1,75 @@
-import { SetupOptionData, SetupHeaderData, SetupStepLayoutData, FolderMode, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionsData } from '../core';
+import { SetupStepLayoutData, PageComponentData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, SetupOptionData, SetupHeaderData, FolderMode, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, DeletionData } from '../core';
+export type AddFolderProjectPage = {
+folder?: FolderPickerData,
+connectHref: string,
+commandHref: string,
+connectedHref: string,
+commandStepHref: string,
+layout?: SetupStepLayoutData,
+stepComponent?: PageComponentData,
+addProject?: AddProjectDialogData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+};
+export type AddLocalProjectPage = {
+linkCommand?: LinkCommandData,
+isLinked?: boolean,
+nextHref: string,
+layout?: SetupStepLayoutData,
+stepComponent?: PageComponentData,
+addProject?: AddProjectDialogData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+};
 export type AddProjectDialogData = {
 readonly title: string,
 readonly line: string,
 readonly options: SetupOptionData[],
 readonly cancelLabel: string,
+};
+export type AddProjectPage = {
+addProject?: AddProjectDialogData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
+};
+export type AddProjectStepPageLayout = {
+layout?: SetupStepLayoutData,
+stepComponent?: PageComponentData,
+addProject?: AddProjectDialogData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
 };
 export type ApplyProjectTransferData = {
 readonly machineListDigest: string,
@@ -72,6 +138,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type DiskReservation = {
@@ -83,7 +150,7 @@ readonly identity: string,
 readonly faults: string[],
 readonly isFinished: boolean,
 };
-export type FolderSetupPage = {
+export type FolderPickerData = {
 bridgeNote: string,
 pickerTitle: string,
 searchLabel: string,
@@ -93,13 +160,18 @@ noChosenText: string,
 selectLabel: string,
 cancelLabel: string,
 tryAgainLabel: string,
+rootLabel: string,
+readonly isBridgeOn: boolean,
+readonly homeFolder: string,
+};
+export type FolderSetupPage = {
+folder?: FolderPickerData,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
-isBridgeOn: boolean,
-homeFolder: string,
-rootLabel: string,
 connectHref: string,
 commandHref: string,
+connectedHref: string,
+commandStepHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
@@ -114,6 +186,18 @@ readonly madeAt: string,
 export type LeftoverVolumeData = {
 readonly volume: VolumeInspectionData,
 readonly agreedFingerprint: string,
+};
+export type LinkCommandData = {
+steps: string[],
+continueLabel: string,
+commandLine: string,
+copyLabel: string,
+copiedLabel: string,
+waitingLabel: string,
+bridgeNote: string,
+expiresLabel: string,
+readonly command: string,
+readonly expiresAt: string,
 };
 export type LinkProjectFolderData = {
 readonly code: string,
@@ -135,16 +219,7 @@ readonly base: Record<string, ListedFile> | null,
 readonly digest: string,
 };
 export type LocalProjectSetupPage = {
-steps?: string[],
-continueLabel: string,
-commandLine: string,
-copyLabel: string,
-copiedLabel: string,
-waitingLabel: string,
-bridgeNote: string,
-expiresLabel: string,
-command: string,
-expiresAt: string,
+linkCommand?: LinkCommandData,
 isLinked?: boolean,
 nextHref: string,
 header?: SetupHeaderData,
@@ -159,6 +234,25 @@ readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
+};
+export type ProjectAddedPage = {
+anotherLabel: string,
+projectNames?: string[],
+anotherHref: string,
+nextHref: string,
+layout?: SetupStepLayoutData,
+stepComponent?: PageComponentData,
+addProject?: AddProjectDialogData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+openedDialog: string | null,
+selectedKey: string | null,
 };
 export type ProjectBackupReport = {
 readonly values: Record<string, string>,
@@ -182,9 +276,6 @@ readonly status: RecordCardStatus,
 readonly href: string,
 readonly body?: PageComponentData,
 readonly contextMenu: string | null,
-};
-export type ProjectChangesData = {
-readonly checkouts: CheckoutChangesData[],
 };
 export type ProjectCheckoutCardData = {
 readonly label: string,
@@ -266,8 +357,8 @@ readonly name: string,
 };
 export type ProjectShowPage = {
 reader?: RecordReaderData,
-changes?: ProjectChangesData,
-deletions?: DeletionsData,
+changes?: CheckoutChangesData,
+deletion?: DeletionData,
 transfers?: ProjectTransfersData,
 addProject?: AddProjectDialogData,
 results?: ListResultsData,
@@ -278,6 +369,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type ProjectStorageResource = {
@@ -317,6 +409,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type ProjectsPageLayout = {
@@ -329,6 +422,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type ReadySetupPage = {
@@ -438,7 +532,7 @@ readonly unsupported: string[],
 };
 export type UnusedFilesFilter = '' | 'lost' | 'remakeable' | 'unrecognised';
 export type UnusedFilesPage = {
-deletions?: DeletionsData,
+deletion?: DeletionData,
 results?: ListResultsData,
 frame?: ListFrameData,
 landing?: ListLandingData | null,
@@ -447,6 +541,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type UnusedVolumeData = {

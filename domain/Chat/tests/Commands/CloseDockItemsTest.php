@@ -32,49 +32,52 @@ final class CloseDockItemsTest extends EngineTestCase
 
     public function test_the_card_of_a_record_closes_in_two_chats_also_when_pinned(): void
     {
-        $firstChatId = $this->dockChat();
-        $secondChatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Second']), [$this->current()->actor()])->id;
+        $firstInboxId = $this->dockChat();
+        $secondInboxId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Second']), [$this->current()->actor()])->id;
         $record = $this->taskRecord();
         $data = CreateDockItemData::from(['record' => $record]);
-        $pinned = $this->dispatch(new CreateDockItemCommand($firstChatId, $data));
+        $pinned = $this->dispatch(new CreateDockItemCommand($firstInboxId, $data));
 
-        $this->dispatch(new CreateDockItemCommand($secondChatId, $data));
-        $this->dispatch(new UpdateDockItemCommand($firstChatId, $pinned->id, UpdateDockItemData::from([
+        $this->dispatch(new CreateDockItemCommand($secondInboxId, $data));
+
+        $this->dispatch(new UpdateDockItemCommand($firstInboxId, $pinned->id, UpdateDockItemData::from([
             'version' => 1,
             'isPinned' => true,
         ])));
+
         $this->dispatch(new CloseDockItemsCommand($record, CloseDockItemsData::now()));
 
-        $this->assertSame(0, DockItem::query()->openIn($firstChatId)->count());
-        $this->assertSame(0, DockItem::query()->openIn($secondChatId)->count());
+        $this->assertSame(0, DockItem::query()->openIn($firstInboxId)->count());
+        $this->assertSame(0, DockItem::query()->openIn($secondInboxId)->count());
     }
 
     public function test_a_late_close_leaves_a_pinned_card_and_one_that_changed(): void
     {
-        $firstChatId = $this->dockChat();
-        $secondChatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Second']), [$this->current()->actor()])->id;
-        $thirdChatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Third']), [$this->current()->actor()])->id;
+        $firstInboxId = $this->dockChat();
+        $secondInboxId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Second']), [$this->current()->actor()])->id;
+        $thirdInboxId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Third']), [$this->current()->actor()])->id;
         $record = $this->taskRecord();
         $data = CreateDockItemData::from(['record' => $record]);
-        $pinned = $this->dispatch(new CreateDockItemCommand($firstChatId, $data));
-        $unpinned = $this->dispatch(new CreateDockItemCommand($secondChatId, $data));
-        $changed = $this->dispatch(new CreateDockItemCommand($thirdChatId, $data));
+        $pinned = $this->dispatch(new CreateDockItemCommand($firstInboxId, $data));
+        $unpinned = $this->dispatch(new CreateDockItemCommand($secondInboxId, $data));
+        $changed = $this->dispatch(new CreateDockItemCommand($thirdInboxId, $data));
         $versions = DockItem::query()->openOfRecord(RecordReference::fromText($record))->pluck('version', 'id')->all();
 
-        $this->dispatch(new UpdateDockItemCommand($firstChatId, $pinned->id, UpdateDockItemData::from([
+        $this->dispatch(new UpdateDockItemCommand($firstInboxId, $pinned->id, UpdateDockItemData::from([
             'version' => 1,
             'isPinned' => true,
         ])));
-        $this->dispatch(new UpdateDockItemCommand($thirdChatId, $changed->id, UpdateDockItemData::from([
+
+        $this->dispatch(new UpdateDockItemCommand($thirdInboxId, $changed->id, UpdateDockItemData::from([
             'version' => 1,
             'isPinned' => false,
         ])));
 
         $this->app->call([new CloseRecordDockLater($record, $versions, 5), 'handle']);
 
-        $this->assertSame(1, DockItem::query()->openIn($firstChatId)->count());
-        $this->assertSame(0, DockItem::query()->openIn($secondChatId)->count());
-        $this->assertSame(1, DockItem::query()->openIn($thirdChatId)->count());
+        $this->assertSame(1, DockItem::query()->openIn($firstInboxId)->count());
+        $this->assertSame(0, DockItem::query()->openIn($secondInboxId)->count());
+        $this->assertSame(1, DockItem::query()->openIn($thirdInboxId)->count());
         $this->assertNotSame('', $unpinned->id);
     }
 
@@ -82,12 +85,12 @@ final class CloseDockItemsTest extends EngineTestCase
     {
         Queue::fake();
 
-        $chatId = $this->dockChat();
-        $processId = $this->commandIn($chatId, 'call-1');
+        $inboxId = $this->dockChat();
+        $processId = $this->commandIn($inboxId, 'call-1');
 
         DB::table('processes')->where('id', $processId)->update(['name' => 'server']);
 
-        $this->dispatch(new DockRecordCommand($chatId, new DockableProcess($processId)));
+        $this->dispatch(new DockRecordCommand($inboxId, new DockableProcess($processId)));
 
         $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::from([
             'output' => '',
@@ -101,10 +104,10 @@ final class CloseDockItemsTest extends EngineTestCase
     {
         Queue::fake();
 
-        $chatId = $this->dockChat();
-        $processId = $this->commandIn($chatId, 'call-2');
+        $inboxId = $this->dockChat();
+        $processId = $this->commandIn($inboxId, 'call-2');
 
-        $this->dispatch(new DockRecordCommand($chatId, new DockableProcess($processId)));
+        $this->dispatch(new DockRecordCommand($inboxId, new DockableProcess($processId)));
 
         $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::from([
             'output' => '',

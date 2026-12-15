@@ -72,6 +72,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type SkillsIndexPage = {
@@ -84,6 +85,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type SkillsPageLayout = {
@@ -96,6 +98,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type UpdateSkillData = {

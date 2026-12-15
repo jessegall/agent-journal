@@ -24,6 +24,7 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ChildPageRouteValidator extends CodeValidator
 {
+
     // ----------[ Rule ]----------
 
     /**

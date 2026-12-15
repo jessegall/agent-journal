@@ -1,13 +1,9 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
-import { computed, onMounted } from "vue";
-import GhostButton from "@components/button/GhostButton.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
-import Dialog from "@components/dialog/Dialog.vue";
+import ReadingDialog from "@components/dialog/ReadingDialog.vue";
 import TitledSection from "@components/display/TitledSection.vue";
-import LoadingText from "@components/feedback/LoadingText.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
-import type { DeletionsData } from "@/generated/types/core";
+import type { DeletionData } from "@/generated/types/core";
 import { translate } from "@shared/translate";
 
 /**
@@ -17,9 +13,9 @@ import { translate } from "@shared/translate";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
+defineProps<{
     recordId: string;
-    deletions?: DeletionsData;
+    deletion?: DeletionData;
 }>();
 
 const emit = defineEmits<{
@@ -28,35 +24,31 @@ const emit = defineEmits<{
 
 const READING = translate("core.frontend.deletion.delete_dialog.reading");
 const CANCEL = translate("core.frontend.deletion.delete_dialog.cancel");
-
-// ----------[ Computed ]----------
-
-const deletion = computed(() => props.deletions?.deletions.find((candidate) => candidate.recordId === props.recordId));
-const title = computed(() => deletion.value?.title ?? READING);
-
-// ----------[ Lifecycle ]----------
-
-onMounted(() => router.reload({ only: ["deletions"], preserveErrors: true }));
 </script>
 
 <template>
-    <Dialog open :title="title" @close="emit('close')">
-        <div class="space-y-4 px-5 py-4" data-deletion>
-            <template v-if="deletion">
+    <ReadingDialog
+        :title="deletion?.title ?? READING"
+        only="deletion"
+        :values="{ record: recordId }"
+        :waiting-text="READING"
+        :close-label="CANCEL"
+        @close="emit('close')"
+    >
+        <template v-if="deletion">
+            <div class="space-y-4 px-5 py-4" data-deletion>
                 <p class="text-body text-text-3" v-text="deletion.line" />
                 <template v-for="section in deletion.sections" :key="section.title">
                     <TitledSection :title="section.title" :level="3" compact>
                         <ReaderLines :lines="section.lines" />
                     </TitledSection>
                 </template>
-            </template>
-            <template v-else><LoadingText :text="READING" /></template>
-        </div>
-        <template #footer>
-            <GhostButton @click="emit('close')">{{ CANCEL }}</GhostButton>
+            </div>
+        </template>
+        <template #actions>
             <template v-if="deletion">
                 <PageActionButton :action="deletion.deleteAction" is-primary @click="emit('close')" />
             </template>
         </template>
-    </Dialog>
+    </ReadingDialog>
 </template>

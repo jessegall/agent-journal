@@ -13,7 +13,7 @@ use Domain\Projects\Tests\Support\ChoosesLinkActions;
 use Domain\Projects\Tests\Support\SeedsLinks;
 
 #[Tests(UpdateProjectLinkCommand::class)]
-final class KeepProjectLinkFilesTest extends EngineTestCase
+final class UpdateProjectLinkCommandTest extends EngineTestCase
 {
     use ChoosesLinkActions;
     use SeedsLinks;

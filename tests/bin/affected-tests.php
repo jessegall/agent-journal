@@ -147,6 +147,7 @@ foreach ($selection->filters() as $filter) {
         $root,
         false,
     );
+
     $exitCode = max($exitCode, $groupExitCode);
 }
 
@@ -187,6 +188,7 @@ function withChangedPackages(array $files, string $root, string $base): array
     if (in_array('composer.json', $files, true)) {
         $was = requiredConstraintsOf(committedTextOf($root, $base, 'composer.json'));
         $now = requiredConstraintsOf((string) @file_get_contents($root.'/composer.json'));
+
         $packages = [
             ...$packages,
             ...PackageChange::namesBetween($was, $now),
@@ -216,6 +218,7 @@ function withChangedConfig(array $files, string $root, string $base): array
         $before = configValuesOf(committedTextOf($root, $base, $file));
         $after = configValuesOf((string) @file_get_contents("{$root}/{$file}"));
         $changed = ConfigChange::keysBetween($name, $before ?? [], $after ?? []);
+
         $keys = [
             ...$keys,
             ...($before === null || $after === null ? [$name] : $changed),
@@ -251,7 +254,11 @@ function configValuesOf(string $text): array|null
         @unlink($path);
     }
 
-    return is_array($values) ? $values : null;
+    if (is_array($values)) {
+        return $values;
+    }
+
+    return null;
 }
 
 /**

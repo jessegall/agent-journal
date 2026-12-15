@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Http;
 
-use App\Http\Pages\ModelRecordCard;
+use App\Http\RecordCards\ModelRecordCard;
 use Domain\Questions\Data\QuestionCardData;
 use Domain\Questions\Events\QuestionEvent;
 use Domain\Questions\Models\Question;

@@ -657,7 +657,11 @@ final class ScanCache
 
         $digests = array_map(fn (string $path) => $path.':'.FileFingerprint::ofFile($path), $paths);
 
-        return $digests === [] ? '' : FileFingerprint::combined($digests);
+        if ($digests === []) {
+            return '';
+        }
+
+        return FileFingerprint::combined($digests);
     }
 
     /**

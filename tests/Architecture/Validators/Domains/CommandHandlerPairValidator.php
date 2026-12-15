@@ -133,7 +133,11 @@ final readonly class CommandHandlerPairValidator extends CodeValidator
                 if ($isHandles && $argument instanceof ClassConstFetch && $argument->class instanceof Name) {
                     $resolved = $argument->class->getAttribute('resolvedName', $argument->class);
 
-                    return $resolved instanceof Name ? $resolved->toString() : '';
+                    if ($resolved instanceof Name) {
+                        return $resolved->toString();
+                    }
+
+                    return '';
                 }
             }
         }

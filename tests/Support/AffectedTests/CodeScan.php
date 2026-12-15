@@ -193,6 +193,7 @@ final class CodeScan
      * @param  array<Node>  $statements
      * @param  class-string<Node>  $type
      * @param  list<string>  $callNames
+     * @param  int  $position
      * @return list<string>
      */
     private function stringArgumentsOf(array $statements, string $type, array $callNames, int $position): array
@@ -229,7 +230,11 @@ final class CodeScan
             return $name->getLast();
         }
 
-        return $name instanceof Identifier ? $name->toString() : '';
+        if ($name instanceof Identifier) {
+            return $name->toString();
+        }
+
+        return '';
     }
 
     /**
@@ -292,6 +297,7 @@ final class CodeScan
     /**
      * The table an Eloquent model maps: its $table property, or the plural snake case of its name.
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private function modelTablesOf(Class_ $class): array
@@ -327,6 +333,9 @@ final class CodeScan
      * The text each attribute of the name on the class gives at the position, such as the table of Table or the route
      * name of Route.
      *
+     * @param  Class_  $class
+     * @param  string  $attribute
+     * @param  int  $position
      * @return list<string>
      */
     private function attributeArgumentsOf(Class_ $class, string $attribute, int $position): array
@@ -350,6 +359,7 @@ final class CodeScan
     /**
      * The PHPUnit groups a class carries through its Group attributes.
      *
+     * @param  Class_  $class
      * @return list<string>
      */
     private function groupsOf(Class_ $class): array
@@ -372,6 +382,7 @@ final class CodeScan
     /**
      * The classes a handle or __invoke method takes, which its class serves.
      *
+     * @param  ClassMethod  $method
      * @return list<string>
      */
     private function handledTypesOf(ClassMethod $method): array

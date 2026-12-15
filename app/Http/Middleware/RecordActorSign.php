@@ -24,13 +24,13 @@ final readonly class RecordActorSign
     private const int SIGN_SECONDS_LIMIT = 60;
 
     /**
-     * The header a page or a terminal sends when no person acted: a live update, a reconnect or a screen read again on
+     * The header a page or a terminal sends when no user acted: a live update, a reconnect or a screen read again on
      * a timer.
      */
     private const string CAUSE_HEADER = 'Journal-Request-Cause';
 
     /**
-     * The cause of a request no person made.
+     * The cause of a request no user made.
      */
     private const string AUTOMATIC = 'automatic';
 

@@ -226,7 +226,11 @@ final readonly class AccessorReadValidator extends CodeValidator
         $variable = $node->var instanceof Variable ? $node->var->name : null;
         $isNamed = is_string($variable) && $node->name instanceof Node\Identifier;
 
-        return $isNamed ? new Some([$variable, $node->name->toString()]) : None::create();
+        if ($isNamed) {
+            return new Some([$variable, $node->name->toString()]);
+        }
+
+        return None::create();
     }
 
     // ----------[ Tests ]----------

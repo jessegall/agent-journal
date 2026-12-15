@@ -120,19 +120,20 @@ final class ProfileShowPageTest extends EngineTestCase
     public function test_publish_reaches_only_the_agents_of_the_profile_and_is_gone_while_they_are_offline(): void
     {
         $profile = $this->profile();
-        $member = $this->behindActor();
+        $actorId = $this->behindActor();
 
         $this->behindActor();
-        $this->domain(ProfilesApi::class)->addAgent($profile->id, $member);
+
+        $this->domain(ProfilesApi::class)->addAgent($profile->id, $actorId);
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('pendingAction.label', trans_choice('core.publishing.review.publish', 1, ['count' => 1]))
             ->reloadOnly('review', fn (AssertableInertia $reload) => $reload
                 ->has('review.agents', 1)
-                ->where('review.agents.0.actorId', $member)
+                ->where('review.agents.0.actorId', $actorId)
                 ->where('review.agents.0.note', null)));
 
-        $this->dispatch(new MarkActorOfflineCommand($member));
+        $this->dispatch(new MarkActorOfflineCommand($actorId));
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('pendingAction', null));
@@ -142,11 +143,12 @@ final class ProfileShowPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $member = $this->behindActor();
+        $actorId = $this->behindActor();
         $hidden = $this->dispatch(new CreateHiddenProfileCommand('checker', $this->values()));
 
-        $this->domain(ProfilesApi::class)->addAgent($hidden->id, $member);
-        $this->dispatch(new UpdateAgentPublicationCommand($member, UpdateAgentPublicationData::from([
+        $this->domain(ProfilesApi::class)->addAgent($hidden->id, $actorId);
+
+        $this->dispatch(new UpdateAgentPublicationCommand($actorId, UpdateAgentPublicationData::from([
             'requestNumber' => 0,
             'deliveryFailure' => 'The disk is full.',
         ])));
@@ -167,6 +169,9 @@ final class ProfileShowPageTest extends EngineTestCase
         $this->get('/profiles/01JABCDEFGHJKMNPQRSTVWXYZ0')->assertNotFound();
     }
 
+    /**
+     * @return ProfileResource
+     */
     private function profile(): ProfileResource
     {
         $this->actor();

@@ -138,7 +138,11 @@ final class FactCache
     {
         $root = self::checkoutFolder().'/';
 
-        return str_starts_with($path, $root) ? substr($path, strlen($root)) : $path;
+        if (str_starts_with($path, $root)) {
+            return substr($path, strlen($root));
+        }
+
+        return $path;
     }
 
     /**
@@ -191,7 +195,11 @@ final class FactCache
         $serialized = self::withFolderOf($stored, self::CHECKOUT_MARK, self::checkoutFolder());
         $facts = unserialize($serialized);
 
-        return is_array($facts) ? array_values($facts) : null;
+        if (is_array($facts)) {
+            return array_values($facts);
+        }
+
+        return null;
     }
 
     /**

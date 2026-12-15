@@ -35,10 +35,10 @@ final class ConstantRenamer extends RefactorTool
 
         foreach ($files->paths() as $path) {
             $code = $files->codeOf($path);
-            $renames = ConstantName::renamesIn($code);
+            $names = ConstantName::renamesIn($code);
 
-            if ($renames !== []) {
-                $files->write($path, new ScriptRenamer($renames)->renamed($code));
+            if ($names !== []) {
+                $files->write($path, new ScriptRenamer($names)->renamed($code));
             }
         }
     }

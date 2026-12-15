@@ -68,14 +68,12 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingMessage(string $messageId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingUpload(string $uploadId)
- * @method static \App\Engine\Domains\ModelQuery<static> inboxFirst(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> lastOpenedFirst(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> shownTo(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> shownToOrWithKey(\App\Engine\Actors\Contracts\Actor $actor, string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> withMember(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withUnreadCount(\App\Engine\Actors\Contracts\Actor $actor)
  *
@@ -582,19 +580,6 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
-     * Limits the query to the inboxes shown to the actor and the inbox with the id, whether the actor hid it or not.
-     *
-     * @param  Builder<self>  $query
-     * @param  Actor  $actor
-     * @param  string  $inboxId
-     */
-    #[Scope]
-    protected function shownToOrWithKey(Builder $query, Actor $actor, string $inboxId): void
-    {
-        $query->whereKey($inboxId)->orWhere(static fn (Builder $inboxes) => $inboxes->shownTo($actor));
-    }
-
-    /**
      * Limits the query to the inbox that holds the upload.
      *
      * @param  Builder<self>  $query
@@ -627,18 +612,6 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     protected function newestFirst(Builder $query): void
     {
         $query->orderByDesc('created_at')->orderByDesc('id');
-    }
-
-    /**
-     * Orders the inbox with the id before every other.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $inboxId
-     */
-    #[Scope]
-    protected function inboxFirst(Builder $query, string $inboxId): void
-    {
-        $query->orderByRaw('inboxes.id = ? desc', [$inboxId]);
     }
 
     /**

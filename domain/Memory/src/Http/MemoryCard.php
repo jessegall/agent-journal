@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Http;
 
-use App\Http\Pages\ModelRecordCard;
+use App\Http\RecordCards\ModelRecordCard;
 use Domain\Memory\Data\MemoryCardData;
 use Domain\Memory\Events\MemoryEvent;
 use Domain\Memory\Models\Memory;

@@ -5,34 +5,31 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Resolvers;
 
 use App\Engine\Projects\Models\ScratchVolume;
-use App\Http\Data\DeletionsData;
+use App\Http\Data\DeletionData;
 use App\Http\Pages\Contracts\PageResolver;
-use App\Http\Support\AgentFilesDeletionReader;
+use App\Http\Requests\DialogRecordRequest;
+use App\Http\Support\Contracts\AgentFilesDeletionReader;
 use Domain\Projects\Models\UnusedVolume;
 use Override;
 
 /**
- * What would be lost with the files of each deleted agent that left its own folder behind.
+ * What would be lost with the files of the deleted agent the dialog shows, a folder it left behind.
  *
- * @implements PageResolver<DeletionsData>
+ * @implements PageResolver<DeletionData>
  */
 final readonly class DeletedAgentFilesResolver implements PageResolver
 {
-    public function __construct(private AgentFilesDeletionReader $files) {}
+    public function __construct(private DialogRecordRequest $dialog, private AgentFilesDeletionReader $files) {}
 
     /**
-     * The deletion of each such folder.
+     * The deletion of the folder the dialog shows; not found unless a deleted agent left it.
      */
     #[Override]
-    public function resolve(): DeletionsData
+    public function resolve(): DeletionData
     {
-        $deletions = [];
+        $scratch = ScratchVolume::query()->whereKey($this->scratchVolumeIds())->findOrFail($this->dialog->recordId());
 
-        foreach (ScratchVolume::query()->findMany($this->scratchVolumeIds()) as $scratch) {
-            $deletions[] = $this->files->deletionOf($scratch);
-        }
-
-        return DeletionsData::from(['deletions' => $deletions]);
+        return $this->files->deletionOf($scratch);
     }
 
     /**

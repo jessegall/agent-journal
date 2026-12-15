@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
+import { nextTick } from "vue";
 import { describe, expect, it, vi } from "vitest";
 import { hosted } from "@shared/testing/pageActionHost";
 
@@ -42,48 +43,45 @@ function buttonLabels(): string[] {
     return buttons.map((button) => button.textContent?.trim() ?? "").filter((label) => label !== "");
 }
 
-describe("DeleteDialog", () => {
-    it("reads what would be lost when it opens, lists its own record's sections and offers Delete only then", async () => {
-        const view = mount(hosted(DeleteDialog), { attachTo: document.body, props: { recordId } });
+const deletion = {
+    recordId,
+    title: "Delete this copy?",
+    line: "Everything below is lost with it.",
+    sections: [{ title: "New files", lines: [{ text: "notes.txt", note: "12 B" }] }],
+    deleteAction,
+};
 
-        expect(reload).toHaveBeenCalledWith({ only: ["deletions"], preserveErrors: true });
+describe("DeleteDialog", () => {
+    it("reads what would be lost with its record alone when it opens and offers Delete only then", async () => {
+        reload.mockClear();
+
+        const view = mount(hosted(DeleteDialog), { attachTo: document.body, props: { recordId } });
+        const read = reload.mock.calls[0]?.[0];
+
+        expect(read).toMatchObject({ only: ["deletion"], data: { record: recordId } });
         expect(buttonLabels()).toEqual(["Cancel"]);
 
-        await view.setProps({
-            recordId,
-            deletions: {
-                deletions: [
-                    {
-                        recordId,
-                        title: "Delete this copy?",
-                        line: "Everything below is lost with it.",
-                        sections: [{ title: "New files", lines: [{ text: "notes.txt", note: "12 B" }] }],
-                        deleteAction,
-                    },
-                    {
-                        recordId: "01JBBBBBBBBBBBBBBBBBBBBBBB",
-                        title: "Delete this project?",
-                        line: "The project and its records go.",
-                        sections: [{ title: "Stash", lines: [{ text: "stash@{0}", note: "" }] }],
-                        deleteAction,
-                    },
-                ],
-            },
-        });
+        await view.setProps({ recordId, deletion });
+        read.onSuccess();
+        await nextTick();
 
         const contents = document.body.querySelector("[data-deletion]")?.textContent ?? "";
 
         expect(contents).toContain("notes.txt");
-        expect(contents).not.toContain("stash@{0}");
         expect(buttonLabels()).toEqual(["Cancel", "Delete"]);
         view.unmount();
     });
 
-    it("closes once Delete is pressed, so a refusal is not hidden behind it", () => {
+    it("closes once Delete is pressed, so a refusal is not hidden behind it", async () => {
+        reload.mockClear();
+
         const onClose = vi.fn();
-        const deletion = { recordId, title: "Delete this copy?", line: "", sections: [], deleteAction };
-        const props = { recordId, deletions: { deletions: [deletion] }, onClose };
+        const props = { recordId, deletion: { ...deletion, line: "", sections: [] }, onClose };
         const view = mount(hosted(DeleteDialog), { attachTo: document.body, props });
+
+        reload.mock.calls[0]?.[0].onSuccess();
+        await nextTick();
+
         const buttons = [...document.body.querySelectorAll<HTMLElement>("[role=dialog] button")];
 
         buttons.find((button) => button.textContent?.trim() === "Delete")?.click();

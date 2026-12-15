@@ -213,15 +213,15 @@ abstract class SetupStepPageLayout extends PageObject
     {
         $primary = $this->primary()->getOrElse(Optional::create());
 
-        return SetupStepLayoutData::from([
-            'title' => $this->title(),
-            'line' => $this->line(),
-            'back' => $this->backButton(),
-            'primary' => $primary,
-            'options' => $this->options(),
-            'isCentred' => $this->isCentred(),
-            'isWide' => $this->isWide(),
-            'isFinished' => $this->isFinished(),
-        ]);
+        return SetupStepLayoutData::ofStep(
+            $this->title(),
+            $this->line(),
+            $this->backButton(),
+            $primary,
+            $this->options(),
+            $this->isCentred(),
+            $this->isWide(),
+            $this->isFinished(),
+        );
     }
 }

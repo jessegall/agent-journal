@@ -25,6 +25,7 @@ use Inertia\LiveProp;
 use Inertia\ScrollProp;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -42,6 +43,7 @@ final class ScriptChatPage extends ScriptPanelPageLayout
     /**
      * The id of the chat, found only when the chat is about the script the address names.
      */
+    #[Ulid]
     #[DataResolver(ScriptChatIdResolver::class)]
     public string $chatId;
 

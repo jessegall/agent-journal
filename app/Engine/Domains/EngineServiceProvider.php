@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Engine\Actors\ActorNameReader;
 use App\Engine\Actors\Contracts;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus;
@@ -262,6 +263,7 @@ final class EngineServiceProvider extends ServiceProvider
         $this->app->scoped(CurrentActor::class);
 
         $this->app->alias(CurrentActor::class, Contracts\CurrentActor::class);
+        $this->app->bind(Contracts\ActorNameReader::class, ActorNameReader::class);
         $this->app->scoped(CommandBus::class);
         $this->app->alias(CommandBus::class, Bus\Contracts\CommandBus::class);
     }

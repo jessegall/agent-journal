@@ -66,7 +66,11 @@ final readonly class VariadicIdParameter
     {
         $variable = $parameter->var;
 
-        return $variable instanceof Variable && is_string($variable->name) ? $variable->name : '';
+        if ($variable instanceof Variable && is_string($variable->name)) {
+            return $variable->name;
+        }
+
+        return '';
     }
 
     /**
@@ -120,6 +124,10 @@ final readonly class VariadicIdParameter
      */
     private static function nameOfType(Node $type): string
     {
-        return $type instanceof Node\Identifier || $type instanceof Node\Name ? $type->toString() : '';
+        if ($type instanceof Node\Identifier || $type instanceof Node\Name) {
+            return $type->toString();
+        }
+
+        return '';
     }
 }

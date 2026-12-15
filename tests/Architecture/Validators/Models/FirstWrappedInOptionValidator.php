@@ -130,7 +130,11 @@ final readonly class FirstWrappedInOptionValidator extends CodeValidator
 
         $isQueryRead = $wrapped instanceof MethodCall && self::isFirstOfQuery($wrapped, $class);
 
-        return $isQueryRead ? $wrapped : null;
+        if ($isQueryRead) {
+            return $wrapped;
+        }
+
+        return null;
     }
 
     /**
@@ -150,7 +154,11 @@ final readonly class FirstWrappedInOptionValidator extends CodeValidator
             && $assign->var instanceof Variable
             && $assign->var->name === $local->name;
 
-        return $isAssignToLocal && self::usesOf($parent, $local) === 2 ? $assign : null;
+        if ($isAssignToLocal && self::usesOf($parent, $local) === 2) {
+            return $assign;
+        }
+
+        return null;
     }
 
     /**
@@ -221,7 +229,11 @@ final readonly class FirstWrappedInOptionValidator extends CodeValidator
             $current = $current->getAttribute('parent');
         }
 
-        return $current instanceof Node ? $current : null;
+        if ($current instanceof Node) {
+            return $current;
+        }
+
+        return null;
     }
 
     /**

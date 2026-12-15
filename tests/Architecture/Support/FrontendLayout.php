@@ -169,7 +169,13 @@ final readonly class FrontendLayout
         $pages = array_unique(array_map(fn (string $importer) => $this->pageOf($importer), $codeImporters));
         $isUsedByOnePage = $isShared && count($pages) === 1 && current($pages) !== null;
 
-        return $isUsedByOnePage ? ["{$file} is used by ".current($pages).' alone: make it a partial of that page'] : [];
+        if ($isUsedByOnePage) {
+            return [
+                "{$file} is used by ".current($pages).' alone: make it a partial of that page',
+            ];
+        }
+
+        return [];
     }
 
     /**
@@ -179,7 +185,11 @@ final readonly class FrontendLayout
     {
         $matched = preg_match('#^pages/[^/]+/#', $this->locationOf($file), $page);
 
-        return $matched === 1 ? $this->rootOf($file).'/'.$page[0] : null;
+        if ($matched === 1) {
+            return $this->rootOf($file).'/'.$page[0];
+        }
+
+        return null;
     }
 
     /**

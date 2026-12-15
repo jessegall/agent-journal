@@ -6,7 +6,7 @@ namespace Domain\Projects\Tests\Routes;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\StandInServer;
+use App\Engine\Testing\MockServer;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Controllers\ShowProjectLinkScriptController;
 use Domain\Projects\Models\Project;
@@ -67,7 +67,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
             ->throw();
 
         $router = base_path('tests/Fixtures/Projects/link-journal.php');
-        $journal = StandInServer::start($router, ['REPORT_FILE' => "{$home}/report.json"]);
+        $journal = MockServer::start($router, ['REPORT_FILE' => "{$home}/report.json"]);
 
         $commit = $this->releaseIn($home);
 
@@ -122,7 +122,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         File::put("{$home}/.local/share/journal/current", self::SAMPLE_COMMIT."\n");
 
         $router = base_path('tests/Fixtures/Projects/link-journal.php');
-        $journal = StandInServer::start($router, ['REPORT_FILE' => "{$home}/report.json"]);
+        $journal = MockServer::start($router, ['REPORT_FILE' => "{$home}/report.json"]);
 
         File::put("{$home}/link.sh", $this->scriptFor($journal->address('/link'), $journal->address('/status'), 'http://journal.test'));
 
@@ -148,10 +148,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         $router = base_path('tests/Fixtures/Projects/link-journal.php');
 
-        $journal = StandInServer::start($router, [
-            'REPORT_FILE' => "{$home}/report.json",
-            'LINK_OUTCOME' => 'cancelled',
-        ]);
+        $journal = MockServer::start($router, ['REPORT_FILE' => "{$home}/report.json", 'LINK_OUTCOME' => 'cancelled']);
 
         File::put("{$home}/link.sh", $this->scriptFor($journal->address('/link'), $journal->address('/status'), 'http://journal.test'));
 
@@ -175,7 +172,7 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         $router = base_path('tests/Fixtures/Projects/link-journal.php');
 
-        $journal = StandInServer::start($router, ['REPORT_FILE' => "{$home}/report.json", 'LINK_OUTCOME' => 'waiting']);
+        $journal = MockServer::start($router, ['REPORT_FILE' => "{$home}/report.json", 'LINK_OUTCOME' => 'waiting']);
 
         File::put("{$home}/link.sh", $this->scriptFor($journal->address('/link'), $journal->address('/status'), 'http://journal.test'));
 

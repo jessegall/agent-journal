@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Pages;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Docker\Dtos\ContainerStart;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -55,6 +56,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
+use Tests\Drivers\SeenDocker;
 
 #[Tests(ProjectShowPage::class)]
 final class ProjectShowPageTest extends EngineTestCase
@@ -172,7 +174,7 @@ final class ProjectShowPageTest extends EngineTestCase
             ->where('reader.menu.groups', fn (Collection $groups): bool => $groups->flatten()->containsStrict(__('projects.actions.back_up'))));
     }
 
-    public function test_a_copy_offers_delete_whose_dialog_reads_what_would_be_lost_only_when_it_opens(): void
+    public function test_a_copy_offers_delete_whose_dialog_reads_what_would_be_lost_with_that_copy_only_when_it_opens(): void
     {
         $this->actor();
 
@@ -183,17 +185,20 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $docker->output = "new 12 notes.txt\nfingerprint of-the-notes";
 
-        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get("/projects/{$project->id}?record={$copy->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.0.lines', fn (Collection $lines): bool => $lines->contains(static fn (array $line): bool => $line['text'] === $copy->label()
                 && $line['action']['dialog'] === "projects.delete.{$copy->id}"))
             ->where('frame.dialogs', fn (Collection $dialogs): bool => $dialogs->contains('name', "projects.delete.{$copy->id}"))
-            ->missing('deletions')
-            ->reloadOnly('deletions', fn (AssertableInertia $reload) => $reload
-                ->where('deletions.deletions.0.recordId', $copy->id)
-                ->where('deletions.deletions.0.sections.0.lines.0.text', 'notes.txt')
-                ->where('deletions.deletions.0.deleteAction.href', fn (string $href): bool => str_contains($href, $digest))
-                ->where('deletions.deletions.1.recordId', $project->id)
-                ->where('deletions.deletions.1.title', __('projects.actions.delete_question'))));
+            ->missing('deletion')
+            ->reloadOnly('deletion', fn (AssertableInertia $reload) => $reload
+                ->where('deletion.recordId', $copy->id)
+                ->where('deletion.sections.0.lines.0.text', 'notes.txt')
+                ->where('deletion.deleteAction.href', fn (string $href): bool => str_contains($href, $digest))));
+
+        $this->get("/projects/{$project->id}?record={$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->reloadOnly('deletion', fn (AssertableInertia $reload) => $reload
+                ->where('deletion.recordId', $project->id)
+                ->where('deletion.title', __('projects.actions.delete_question'))));
     }
 
     public function test_deleting_a_copy_stays_on_the_project_and_deleting_the_project_goes_to_the_list(): void
@@ -383,24 +388,24 @@ final class ProjectShowPageTest extends EngineTestCase
         $operation = Project::query()->findOrFail($project->id)->getRunningBackup();
         $reason = ProjectRefused::backupLfs('video.mp4')->getMessage();
 
-        $failure = UpdateStorageOperationData::from([
+        $data = UpdateStorageOperationData::from([
             'status' => StorageOperationStatus::Failed,
             'progress' => 1,
             'outcome' => $reason,
             'result' => StorageStepResultData::nothing(),
         ]);
 
-        $this->dispatch(new UpdateStorageOperationCommand($project->id, $operation->id, $failure));
+        $this->dispatch(new UpdateStorageOperationCommand($project->id, $operation->id, $data));
 
         $noBackup = trans_choice('projects.project_delete_dialog.backups', 0);
 
         $isFailure = static fn (array $line): bool => $line['text'] === StorageOperationType::Backup->failedLabel()
             && $line['line'] === $reason;
 
-        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get("/projects/{$project->id}?record={$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.1.lines', fn (Collection $lines): bool => $lines->contains($isFailure))
-            ->reloadOnly('deletions', fn (AssertableInertia $reload) => $reload
-                ->where('deletions.deletions', fn (Collection $deletions): bool => $deletions->flatten()->containsStrict($noBackup))));
+            ->reloadOnly('deletion', fn (AssertableInertia $reload) => $reload
+                ->where('deletion.sections', fn (Collection $sections): bool => $sections->flatten()->containsStrict($noBackup))));
 
         $this->dispatch(new CreateProjectBackupCommand($project->id));
 
@@ -408,23 +413,28 @@ final class ProjectShowPageTest extends EngineTestCase
             ->where('reader.sections.1.lines', fn (Collection $lines): bool => $lines->doesntContain($isFailure)));
     }
 
-    public function test_the_agents_working_here_show_their_folder_and_whether_they_write_and_review_reads_their_changes(): void
+    public function test_the_agents_working_here_show_their_folder_and_whether_they_write_and_review_reads_the_changes_of_one(): void
     {
         $this->actor();
 
         $project = $this->readyProject();
         $actors = $this->domain(ActorsApi::class);
         $writer = $actors->findOrFail($actors->create()->id);
+        $reader = $actors->findOrFail($actors->create()->id);
 
         $actors->update($writer->getKey(), UpdateActorData::from(['name' => 'Ada']));
+        $actors->update($reader->getKey(), UpdateActorData::from(['name' => 'Grace']));
 
         $checkoutData = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
         $checkout = $this->asActor($writer, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $checkoutData)));
+        $readerCheckout = $this->asActor($reader, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $checkoutData)));
         $stored = ProjectCheckout::query()->findOrFail($checkout->id);
+        $readerStored = ProjectCheckout::query()->findOrFail($readerCheckout->id);
         $confirmData = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
         $lockData = CreateStorageLockData::from(['holderName' => 'Ada']);
 
         $this->confirmCheckout($stored, $confirmData);
+        $this->confirmCheckout($readerStored, $confirmData);
 
         $this->dispatch(new CreateStorageLockCommand($project->id, $stored->storage_id, $writer->getKey(), $lockData));
 
@@ -438,17 +448,25 @@ final class ProjectShowPageTest extends EngineTestCase
             'state' => __('projects.agents_reader_extension.writing'),
         ]);
 
-        $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.factSections', fn (Collection $sections): bool => $sections->contains(static fn (array $section): bool => $section['title'] === __('projects.agents_reader_extension.section')
-                && $section['lines'][0]['text'] === 'Ada'
-                && $section['lines'][0]['note'] === $note
-                && $section['lines'][0]['action']['dialog'] === "projects.changes.{$stored->id}"))
-            ->where('frame.dialogs.0.name', "projects.changes.{$stored->id}")
-            ->where('frame.dialogs.0.values.checkoutId', $stored->id)
+        $isWriterLine = static fn (array $line): bool => $line['text'] === 'Ada'
+            && $line['note'] === $note
+            && $line['action']['dialog'] === "projects.changes.{$stored->id}";
+
+        $isAgentSection = static fn (array $section): bool => $section['title'] === __('projects.agents_reader_extension.section')
+            && collect($section['lines'])->contains($isWriterLine);
+
+        $isWriterDialog = static fn (array $dialog): bool => $dialog['name'] === "projects.changes.{$stored->id}"
+            && $dialog['values']['checkoutId'] === $stored->id;
+
+        $this->get("/projects/{$project->id}?record={$stored->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.factSections', fn (Collection $sections): bool => $sections->contains($isAgentSection))
+            ->where('frame.dialogs', fn (Collection $dialogs): bool => $dialogs->contains($isWriterDialog))
             ->missing('changes')
             ->reloadOnly('changes', fn (AssertableInertia $reload) => $reload
-                ->where('changes.checkouts.0.checkoutId', $stored->id)
-                ->where('changes.checkouts.0.files', ['src/A.php', 'README.md'])));
+                ->where('changes.checkoutId', $stored->id)
+                ->where('changes.files', ['src/A.php', 'README.md'])));
+
+        $this->assertSame(1, self::statusReadsOf($docker));
     }
 
     public function test_the_checkout_script_lists_the_changed_and_new_files_of_a_folder(): void
@@ -467,6 +485,25 @@ final class ProjectShowPageTest extends EngineTestCase
         $this->assertSame(['changed', 'new.txt'], explode(' ', trim($result->output())));
     }
 
+    /**
+     * How many times Git read the changed files of a folder.
+     */
+    private static function statusReadsOf(SeenDocker $docker): int
+    {
+        return count(array_filter($docker->startedContainers, self::isStatusRead(...)));
+    }
+
+    /**
+     * Whether the container ran Git to read the changed files of a folder.
+     */
+    private static function isStatusRead(ContainerStart $start): bool
+    {
+        return ($start->environment['MODE'] ?? null) === 'status';
+    }
+
+    /**
+     * A project in a folder on the user's machine, created by a signed-in user.
+     */
     private function project(): ProjectResource
     {
         config(['journal.projects.host_folder' => '/Users/someone/projects']);

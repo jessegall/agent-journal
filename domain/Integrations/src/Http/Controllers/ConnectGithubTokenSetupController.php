@@ -16,8 +16,8 @@ use Illuminate\Routing\Redirector;
 use PhpOption\Option;
 
 /**
- * Makes the setup's GitHub account: connected at once with a pasted token, then the repositories; or waiting for the
- * command, then the command.
+ * Makes the GitHub account the setup or the add project dialog connects: at once with a pasted token, or waiting for the
+ * command; then goes on to the address the form names.
  */
 final readonly class ConnectGithubTokenSetupController
 {
@@ -35,7 +35,7 @@ final readonly class ConnectGithubTokenSetupController
 
         SetupGithubData::from(['accountId' => $account->id])->keepIn($request->session());
 
-        return $this->redirect->to($this->nextHrefOf($request->token()));
+        return $this->redirect->to($request->nextAddress());
     }
 
     /**
@@ -49,20 +49,5 @@ final readonly class ConnectGithubTokenSetupController
         $data = new CreateIntegrationAccountData(IntegrationProvider::Github, $token);
 
         return $this->commands->dispatch(new CreateIntegrationAccountCommand($data));
-    }
-
-    /**
-     * The repositories once a token connected the account, the command while it waits for one.
-     *
-     * @param  Option<string>  $token
-     * @return string
-     */
-    private function nextHrefOf(Option $token): string
-    {
-        if ($token->isDefined()) {
-            return route('setup.connect.github.repositories');
-        }
-
-        return route('setup.connect.github.command');
     }
 }

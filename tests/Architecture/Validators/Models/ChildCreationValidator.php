@@ -137,7 +137,11 @@ final readonly class ChildCreationValidator extends CodeValidator
     {
         $resolved = $name->getAttribute('resolvedName', $name);
 
-        return $resolved instanceof Name ? $resolved->toString() : $name->toString();
+        if ($resolved instanceof Name) {
+            return $resolved->toString();
+        }
+
+        return $name->toString();
     }
 
     // ----------[ Tests ]----------

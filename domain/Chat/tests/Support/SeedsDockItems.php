@@ -102,9 +102,9 @@ trait SeedsDockItems
         $run = $this->workInRun($actor, InboxSubject::of($chatId));
         $call = ShellCall::requested($toolCallId, 'make');
         $process = $this->runShellCommand($run->id, $call);
-        $markData = CreateChatMarkData::from(['type' => ChatMarkType::Using, 'subject' => 'Bash']);
+        $data = CreateChatMarkData::from(['type' => ChatMarkType::Using, 'subject' => 'Bash']);
 
-        $this->dispatch(new CreateChatMarkCommand($chatId, $markData, new Some($toolCallId)));
+        $this->dispatch(new CreateChatMarkCommand($chatId, $data, new Some($toolCallId)));
 
         return $process->id;
     }

@@ -4,26 +4,27 @@ declare(strict_types=1);
 
 namespace App\Http\Menus;
 
-use App\Http\Data\CreationFormData;
-use App\Http\Data\PageActionData;
-use App\Http\Data\PageActionSetData;
-use App\Http\Data\PageMenuData;
+use App\Http\Controllers\RenderPageController;
+use App\Http\Menus\Actions\OpenSearchMenuActionData;
 use App\Http\Menus\Contracts\ContextMenu;
+use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
+use App\Http\Menus\Data\MenuItemData;
+use App\Http\Pages\PageObject;
+use Illuminate\Http\Request;
 use Override;
-use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
-use Spatie\LaravelData\Optional;
 
 /**
- * The menu of a list page itself, sent with its frame: the page's leading action with its options, its other actions and
- * those of its menu, with the forms they open.
+ * The menu of the open page, for a place on it that has no menu of its own: what the page has itself, such as its new
+ * records, views and filters, then the search every page offers.
  */
-final readonly class PageMenu implements ContextMenu
+final readonly class PageMenu implements ContextMenu, LazyMenu
 {
     public const string KEY = 'page';
+
+    public function __construct(private Request $request) {}
 
     /**
      * {@inheritDoc}
@@ -35,60 +36,47 @@ final readonly class PageMenu implements ContextMenu
     }
 
     /**
-     * The menu of the page at the address; none for a page without actions.
-     *
-     * @param  string  $address
-     * @param  PageActionSetData  $actions
-     * @param  list<CreationFormData>  $forms
-     * @return Option<MenuData>
+     * The menu of the page the request is on, under the address it names; none for a route that draws no page.
      */
-    public static function ofActions(string $address, PageActionSetData $actions, array $forms): Option
+    #[Override]
+    public function open(MenuRequest $request): Option
     {
-        $groups = [
-            MenuGroupData::ofActions('primary', self::primaryOf($actions)),
-            MenuGroupData::ofActions('secondary', $actions->secondary),
-            MenuGroupData::ofActions('menu', self::menuActionsOf($actions)),
-        ];
-
-        $hasItems = array_any($groups, static fn (MenuGroupData $group): bool => $group->items !== []);
-
-        if (! $hasItems) {
-            return None::create();
-        }
-
-        return new Some(MenuData::forSubject(self::KEY, $address, $groups, $forms));
+        return $this->openPage()->map(static fn (PageObject $page): MenuData => self::of($page, $request->subject));
     }
 
     /**
-     * The page's leading action and the options behind its caret.
-     *
-     * @param  PageActionSetData  $actions
-     * @return list<PageActionData>
+     * The menu of the page at the address: the groups the page adds, then the search.
      */
-    private static function primaryOf(PageActionSetData $actions): array
+    public static function of(PageObject $page, string $address): MenuData
     {
-        if ($actions->primary instanceof Optional) {
-            return [];
-        }
+        $search = MenuItemData::action('search', __('core.http.menus.page_menu.search'), OpenSearchMenuActionData::from([]));
 
-        return [
-            $actions->primary,
-            ...$actions->primary->options,
-        ];
+        return MenuData::forSubject(self::KEY, $address, [
+            ...$page->menuGroups(),
+            MenuGroupData::items('search', [$search]),
+        ], $page->menuForms());
     }
 
     /**
-     * The actions of the page's menu behind its ellipsis.
+     * The page object of the route the request is on; none for a route that draws no page.
      *
-     * @param  PageActionSetData  $actions
-     * @return list<PageActionData>
+     * @return Option<PageObject>
      */
-    private static function menuActionsOf(PageActionSetData $actions): array
+    private function openPage(): Option
     {
-        if ($actions->menu instanceof PageMenuData) {
-            return $actions->menu->actions;
-        }
+        $defaults = $this->request->route()->defaults;
 
-        return [];
+        return Option::fromValue($defaults[RenderPageController::PAGE] ?? null)->map(self::pageOf(...));
+    }
+
+    /**
+     * The page object of the class, made for the request.
+     *
+     * @param  class-string<PageObject>  $class
+     * @return PageObject
+     */
+    private static function pageOf(string $class): PageObject
+    {
+        return $class::from([]);
     }
 }

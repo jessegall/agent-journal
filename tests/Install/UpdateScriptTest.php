@@ -395,9 +395,12 @@ final class UpdateScriptTest extends TestCase
         $work = $this->folder().'/.update/work';
 
         mkdir($work.'/previous/services/web', 0777, true);
+
         file_put_contents($work.'/previous/services/web/old.txt', "old\n");
         file_put_contents($work.'/target', $tip."\n");
+
         mkdir($this->folder().'/.update/lock', 0777, true);
+
         file_put_contents($this->folder().'/.update/lock/pid', (string) $this->deadProcessId());
         file_put_contents($this->folder().'/.update/lock/phase', "start {$tip}");
 

@@ -315,12 +315,10 @@ final class ProjectActionsData extends RecordActionsData
         string $label,
         string $notice,
     ): PageActionData {
-        $values = [
+        return PageActionData::ofCommand($label, UpdateProjectLinkCommand::class, $project->id, [
             'choice' => $choice->value,
             'codeExpiresAt' => $project->linkCodeExpiresAt(),
             'notice' => $notice,
-        ];
-
-        return PageActionData::ofCommand($label, UpdateProjectLinkCommand::class, $project->id, $values);
+        ]);
     }
 }

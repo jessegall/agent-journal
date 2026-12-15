@@ -145,9 +145,9 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $processes->shouldReceive('canStartFor')->andReturnTrue();
         $processes->shouldReceive('start')->andReturnTrue();
 
-        $processData = CreateBackgroundProcessData::from(['name' => 'server', 'command' => 'npm start']);
+        $data = CreateBackgroundProcessData::from(['name' => 'server', 'command' => 'npm start']);
 
-        $this->dispatch(new CreateBackgroundProcessCommand($processData));
+        $this->dispatch(new CreateBackgroundProcessCommand($data));
 
         $siteStart = new ProgramStartOptions($actor->getKey(), 'claude', ['--print'], '/projects/site', None::create());
 
@@ -237,6 +237,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
         $unpack = $docker->execs[1];
 
         $this->assertSame('container-1', $pack['containerId']);
+
         $this->assertSame([
             'tar',
             '-C',
@@ -245,12 +246,15 @@ final class DockerProgramLauncherTest extends EngineTestCase
             '/run/journal-driver/scratch.tar.packing',
             '.',
         ], $pack['start']->command);
+
         $this->assertSame('container-2', $unpack['containerId']);
+
         $this->assertSame([
             'journal-scratch-unpack',
             '/run/journal-driver/scratch.tar',
             '/projects/scratch',
         ], $unpack['start']->command);
+
         $this->assertFileExists("{$shared}/scratch.tar");
     }
 

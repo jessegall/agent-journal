@@ -158,6 +158,8 @@ final readonly class ForeignUseValidator extends CodeValidator
     /**
      * The classes of other domains the class uses that those domains keep to themselves.
      *
+     * @param  ClassLike  $class
+     * @param  string  $domain
      * @return list<Fact>
      */
     private static function usesOf(ClassLike $class, string $domain): array
@@ -184,6 +186,8 @@ final readonly class ForeignUseValidator extends CodeValidator
     /**
      * The relations from a model of the domain to one of another domain.
      *
+     * @param  ClassLike  $class
+     * @param  string  $domain
      * @return list<Fact>
      */
     private static function relationsOf(ClassLike $class, string $domain): array
@@ -213,6 +217,8 @@ final readonly class ForeignUseValidator extends CodeValidator
     /**
      * What the class reads from the records of other domains it is handed, by their parameters and properties.
      *
+     * @param  ClassLike  $class
+     * @param  string  $domain
      * @return list<Fact>
      */
     private static function recordReadsOf(ClassLike $class, string $domain): array
@@ -265,12 +271,17 @@ final readonly class ForeignUseValidator extends CodeValidator
 
         $isClassProperty = $node instanceof PropertyFetch && $node->var instanceof Variable && $node->var->name === 'this';
 
-        return $isClassProperty && $node->name instanceof Identifier ? $node->name->name : '';
+        if ($isClassProperty && $node->name instanceof Identifier) {
+            return $node->name->name;
+        }
+
+        return '';
     }
 
     /**
      * The relations the model declares.
      *
+     * @param  ClassLike  $class
      * @return list<string>
      */
     private static function relationNamesOf(ClassLike $class): array
@@ -310,6 +321,7 @@ final readonly class ForeignUseValidator extends CodeValidator
     /**
      * The domain of a full class name and its path inside that domain, both empty outside every domain.
      *
+     * @param  string  $class
      * @return array{string, string}
      */
     private static function pathOf(string $class): array

@@ -114,7 +114,11 @@ final readonly class AttributeOrderValidator extends CodeValidator
             || $holder instanceof Node\Stmt\Function_ || $holder instanceof Node\Stmt\EnumCase
             || $holder instanceof Node\Expr\Closure || $holder instanceof Node\Expr\ArrowFunction;
 
-        return $holdsGroups ? array_values($holder->attrGroups) : [];
+        if ($holdsGroups) {
+            return array_values($holder->attrGroups);
+        }
+
+        return [];
     }
 
     /**

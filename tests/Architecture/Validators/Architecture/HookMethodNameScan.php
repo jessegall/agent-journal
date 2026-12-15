@@ -84,13 +84,17 @@ final readonly class HookMethodNameScan extends CodeValidator
 
         $expected = 'on'.$parameter->type->getLast();
 
-        return $method->name->toString() === $expected
-            ? []
-            : [[
+        if ($method->name->toString() === $expected) {
+            return [];
+        }
+
+        return [
+            [
                 'line' => $method->getStartLine(),
                 'name' => $method->name->toString(),
                 'expected' => $expected,
-            ]];
+            ],
+        ];
     }
 
     /**

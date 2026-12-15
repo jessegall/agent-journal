@@ -28,6 +28,7 @@ readonly program: string,
 readonly account: string,
 readonly model: string,
 readonly effort: string,
+readonly wake: string,
 readonly tabChoices: Record<string, string>,
 };
 export type StartSettings = {

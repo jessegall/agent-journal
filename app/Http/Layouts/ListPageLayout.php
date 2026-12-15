@@ -35,6 +35,7 @@ use App\Http\Layouts\Resolvers\FolderListingResolver;
 use App\Http\Layouts\Resolvers\FolderMatchesResolver;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
+use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\PageMenu;
 use App\Http\Menus\RecordMenu;
@@ -171,6 +172,14 @@ abstract class ListPageLayout extends PageObject
     }
 
     /**
+     * The name of the dialog the page opens with, one of its dialogs; none for a page that opens none.
+     */
+    #[Computed]
+    public string|null $openedDialog {
+        get => $this->shownDialog()->getOrElse(null);
+    }
+
+    /**
      * The key of the item shown beside the list; none on the list alone.
      */
     #[Computed]
@@ -185,6 +194,31 @@ abstract class ListPageLayout extends PageObject
     public function component(): string
     {
         return self::COMPONENT;
+    }
+
+    /**
+     * The page's actions, then its views and its filters, as groups of its menu.
+     */
+    #[Override]
+    public function menuGroups(): array
+    {
+        $views = array_map(self::actionOf(...), $this->views());
+        $filters = array_map(self::actionOf(...), $this->filterChoices());
+
+        return [
+            ...$this->actions()->menuGroups(),
+            MenuGroupData::ofActions('views', $views),
+            MenuGroupData::ofActions('filters', $filters),
+        ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function menuForms(): array
+    {
+        return $this->draftedForms();
     }
 
     /**
@@ -384,6 +418,17 @@ abstract class ListPageLayout extends PageObject
     protected function dialogs(): array
     {
         return [];
+    }
+
+    /**
+     * The name of the dialog the page opens with, such as a step of a dialog that has an address of its own; none unless
+     * the page names one of its dialogs.
+     *
+     * @return Option<string>
+     */
+    protected function shownDialog(): Option
+    {
+        return None::create();
     }
 
     /**
@@ -600,7 +645,7 @@ abstract class ListPageLayout extends PageObject
         $itemComponent = $this->itemComponent()->getOrCall(Optional::create(...));
         $forms = $this->draftedForms();
         $actions = $this->actions();
-        $menu = PageMenu::ofActions($this->listHref(), $actions, $forms)->map($this->withMenuExtensions(...));
+        $pageMenu = PageMenu::of($this, $this->listHref());
 
         return ListFrameData::builder()
             ->title($this->title())
@@ -614,7 +659,7 @@ abstract class ListPageLayout extends PageObject
             ->forms($forms)
             ->dialogs($this->dialogs())
             ->isListHidden($this->isListHidden())
-            ->menu($menu->getOrElse(null))
+            ->menu($this->withMenuExtensions($pageMenu))
             ->build();
     }
 
@@ -659,8 +704,7 @@ abstract class ListPageLayout extends PageObject
             'noMatch' => __('core.list.list_search.no_match', ['lower_title' => $this->lowerTitle()]),
             'clearLabel' => __('core.list.list_search.clear_label'),
             'parameter' => self::SEARCH_PARAMETER,
-            'href' => $href,
-        ]);
+            'href' => $href, ]);
 
         return new Some($search);
     }
@@ -686,6 +730,14 @@ abstract class ListPageLayout extends PageObject
     private static function casesOf(string $type): array
     {
         return $type::cases();
+    }
+
+    /**
+     * The action that follows a link of the page, for its menu.
+     */
+    private static function actionOf(PageLinkData $link): PageActionData
+    {
+        return $link->asAction();
     }
 
     /**

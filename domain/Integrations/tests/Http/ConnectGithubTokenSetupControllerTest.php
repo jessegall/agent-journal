@@ -25,7 +25,10 @@ final class ConnectGithubTokenSetupControllerTest extends EngineTestCase
 
         $this->actor();
 
-        $this->post(route('setup.connect.github.account.store'), ['token' => self::PASTED_TOKEN])->assertRedirect(route('setup.connect.github.repositories'));
+        $this->post(route('setup.connect.github.account.store'), [
+            'token' => self::PASTED_TOKEN,
+            'next' => '/setup/github/repositories',
+        ])->assertRedirect(route('setup.connect.github.repositories'));
 
         $this->assertDatabaseHas('integration_accounts', ['login' => self::FAKE_LOGIN]);
     }
@@ -34,7 +37,7 @@ final class ConnectGithubTokenSetupControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->post(route('setup.connect.github.account.store'))->assertRedirect(route('setup.connect.github.command'));
+        $this->post(route('setup.connect.github.account.store'), ['next' => '/setup/github/command'])->assertRedirect(route('setup.connect.github.command'));
 
         $this->assertDatabaseHas('integration_accounts', ['status' => IntegrationAccountStatus::Waiting->value]);
     }
@@ -48,7 +51,10 @@ final class ConnectGithubTokenSetupControllerTest extends EngineTestCase
 
         $this->actor();
 
-        $this->from(route('setup.connect.github.token'))->post(route('setup.connect.github.account.store'), ['token' => self::PASTED_TOKEN])
+        $this->from(route('setup.connect.github.token'))->post(route('setup.connect.github.account.store'), [
+            'token' => self::PASTED_TOKEN,
+            'next' => '/setup/github/repositories',
+        ])
             ->assertRedirect(route('setup.connect.github.token'))
             ->assertSessionHasErrors('token');
 

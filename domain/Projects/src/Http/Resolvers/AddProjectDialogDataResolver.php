@@ -24,6 +24,6 @@ final readonly class AddProjectDialogDataResolver implements PageResolver
     #[Override]
     public function resolve(): AddProjectDialogData
     {
-        return AddProjectDialogData::ofOptions($this->ways->options());
+        return AddProjectDialogData::ofOptions($this->ways->dialogOptions());
     }
 }

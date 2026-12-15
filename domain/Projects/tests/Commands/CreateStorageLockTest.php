@@ -70,8 +70,8 @@ final class CreateStorageLockTest extends EngineTestCase
     private function lock(Project $project, string $actorId, string $holderName): StorageLockResource
     {
         $data = CreateStorageLockData::from(['holderName' => $holderName]);
-        $folderId = $project->getFolderStorage()->id;
+        $storageId = $project->getFolderStorage()->id;
 
-        return $this->dispatch(new CreateStorageLockCommand($project->id, $folderId, $actorId, $data));
+        return $this->dispatch(new CreateStorageLockCommand($project->id, $storageId, $actorId, $data));
     }
 }

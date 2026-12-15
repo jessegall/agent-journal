@@ -114,5 +114,11 @@ function affectedArgumentsFromHost(string $checkout, array $arguments): array
         ]
         : $git('diff --name-only '.escapeshellarg($since));
 
-    return $files === [] ? ['--none'] : array_values(array_unique($files));
+    if ($files === []) {
+        return [
+            '--none',
+        ];
+    }
+
+    return array_values(array_unique($files));
 }

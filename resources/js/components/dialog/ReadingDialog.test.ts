@@ -1,0 +1,112 @@
+// @vitest-environment happy-dom
+import { mount } from "@vue/test-utils";
+import { nextTick } from "vue";
+import { describe, expect, it, vi } from "vitest";
+
+type ReloadOptions = {
+    only: string[];
+    data: Record<string, string>;
+    onSuccess: () => void;
+    onError: (errors: Record<string, string>) => void;
+    onHttpException: () => boolean;
+};
+
+const reload = vi.fn<(options: ReloadOptions) => void>();
+
+vi.mock("@inertiajs/vue3", () => ({
+    router: { reload: (options: ReloadOptions) => reload(options) },
+}));
+
+const { default: ReadingDialog } = await import("./ReadingDialog.vue");
+
+const props = {
+    title: "Changes",
+    only: "changes",
+    values: { record: "01JAAAAAAAAAAAAAAAAAAAAAAA" },
+    waitingText: "Reading the changes",
+    closeLabel: "Close",
+};
+
+const slots = {
+    default: "<p data-read-content>src/A.php</p>",
+    actions: "<span data-read-action>Publish</span>",
+};
+
+/** The options of the newest read. */
+function lastRead(): ReloadOptions {
+    const options = reload.mock.calls.at(-1)?.[0];
+
+    if (options === undefined) throw new Error("Nothing was read.");
+
+    return options;
+}
+
+describe("ReadingDialog", () => {
+    it("reads its value with its record when it opens and waits until the read ends", async () => {
+        reload.mockClear();
+
+        const view = mount(ReadingDialog, { attachTo: document.body, props, slots });
+
+        expect(lastRead()).toMatchObject({ only: ["changes"], data: { record: props.values.record } });
+        expect(document.body.querySelector("[data-reading-wait]")?.textContent).toContain(props.waitingText);
+        expect(document.body.querySelector("[data-read-content]")).toBeNull();
+        expect(document.body.querySelector("[data-read-action]")).toBeNull();
+
+        lastRead().onSuccess();
+        await nextTick();
+
+        expect(document.body.querySelector("[data-reading-wait]")).toBeNull();
+        expect(document.body.querySelector("[data-read-content]")).not.toBeNull();
+        expect(document.body.querySelector("[data-read-action]")).not.toBeNull();
+        view.unmount();
+    });
+
+    it("says what went wrong and reads again on Try again", async () => {
+        reload.mockClear();
+
+        const view = mount(ReadingDialog, { attachTo: document.body, props, slots });
+
+        expect(lastRead().onHttpException()).toBe(false);
+        await nextTick();
+
+        expect(document.body.querySelector("[data-reading-failure]")).not.toBeNull();
+        expect(document.body.querySelector("[data-read-content]")).toBeNull();
+
+        document.body.querySelector<HTMLElement>("[data-reading-retry]")?.click();
+        await nextTick();
+
+        expect(reload).toHaveBeenCalledTimes(2);
+        expect(document.body.querySelector("[data-reading-wait]")).not.toBeNull();
+
+        lastRead().onSuccess();
+        await nextTick();
+
+        expect(document.body.querySelector("[data-read-content]")).not.toBeNull();
+        view.unmount();
+    });
+
+    it("shows the refusal the read came back with", async () => {
+        reload.mockClear();
+
+        const view = mount(ReadingDialog, { attachTo: document.body, props, slots });
+
+        lastRead().onError({ form: "Git could not read the folder." });
+        await nextTick();
+
+        expect(document.body.querySelector("[data-reading-failure]")?.textContent).toContain("Git could not read the folder.");
+        view.unmount();
+    });
+
+    it("reads again with the new values while the read content stays", async () => {
+        reload.mockClear();
+
+        const view = mount(ReadingDialog, { attachTo: document.body, props, slots });
+
+        lastRead().onSuccess();
+        await view.setProps({ values: { agent: "01JB" } });
+
+        expect(lastRead()).toMatchObject({ only: ["changes"], data: { agent: "01JB" } });
+        expect(document.body.querySelector("[data-read-content]")).not.toBeNull();
+        view.unmount();
+    });
+});

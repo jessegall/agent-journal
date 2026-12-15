@@ -76,17 +76,18 @@ final class AgentShowPageTest extends EngineTestCase
 
         $this->app->make(ScratchVolumeResolver::class)->volumeOf($participant->getKey());
 
-        $dialog = 'agents.files.'.ScratchVolume::query()->sole()->id;
+        $scratchVolumeId = ScratchVolume::query()->sole()->id;
+        $dialog = "agents.files.{$scratchVolumeId}";
 
-        $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get("/agents/{$agent->id}?record={$scratchVolumeId}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.0.title', __('agents.reader.files'))
             ->where('reader.sections.0.lines.0.action.dialog', $dialog)
             ->where('frame.dialogs.1.name', $dialog)
-            ->missing('deletions')
-            ->reloadOnly('deletions', fn (AssertableInertia $reload) => $reload
-                ->where('deletions.deletions.0.sections.0.lines.0.text', 'notes.txt')
-                ->where('deletions.deletions.0.sections.0.lines.0.note', '2 KB')
-                ->where('deletions.deletions.0.line', __('core.agent_files_dialog.line'))));
+            ->missing('deletion')
+            ->reloadOnly('deletion', fn (AssertableInertia $reload) => $reload
+                ->where('deletion.sections.0.lines.0.text', 'notes.txt')
+                ->where('deletion.sections.0.lines.0.note', '2 KB')
+                ->where('deletion.line', __('core.agent_files_dialog.line'))));
     }
 
     public function test_the_agent_shows_the_version_of_its_instructions_and_skills_in_use(): void

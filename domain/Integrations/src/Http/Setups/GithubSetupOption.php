@@ -5,20 +5,65 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Setups;
 
 use App\Enums\Icon;
-use App\Http\Pages\Setups\Contracts\SetupOption;
-use App\Http\Pages\Setups\Data\SetupOptionData;
+use App\Http\Support\RoutedSetupOption;
 use Override;
 
 /**
  * Connecting a project by cloning its GitHub repository.
  */
-final readonly class GithubSetupOption implements SetupOption
+final readonly class GithubSetupOption extends RoutedSetupOption
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
-    public function option(): SetupOptionData
+    protected function choice(): string
     {
-        $href = route('setup.connect.github');
+        return 'github';
+    }
 
-        return SetupOptionData::linkTo($href, 'github', Icon::Github, __('integrations.setups.github_option.option.title'), __('integrations.setups.github_option.option.line'));
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function icon(): Icon
+    {
+        return Icon::Github;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setupRoute(): string
+    {
+        return 'setup.connect.github';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function dialogRoute(): string
+    {
+        return 'projects.add.github';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function title(): string
+    {
+        return __('integrations.setups.github_option.option.title');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function line(): string
+    {
+        return __('integrations.setups.github_option.option.line');
     }
 }

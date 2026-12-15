@@ -63,6 +63,10 @@ use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Http\Menus\ProjectCheckoutMenuExtension;
+use Domain\Projects\Http\Pages\AddProject\AddFolderProjectPage;
+use Domain\Projects\Http\Pages\AddProject\AddLocalProjectPage;
+use Domain\Projects\Http\Pages\AddProject\AddProjectPage;
+use Domain\Projects\Http\Pages\AddProject\ProjectAddedPage;
 use Domain\Projects\Http\Pages\DeletedProjectsPage;
 use Domain\Projects\Http\Pages\ProjectShowPage;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
@@ -218,6 +222,10 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
             ProjectsConnectedSetupPage::class,
             ReadySetupPage::class,
             ProjectsIndexPage::class,
+            AddProjectPage::class,
+            AddFolderProjectPage::class,
+            AddLocalProjectPage::class,
+            ProjectAddedPage::class,
             UnusedFilesPage::class,
             DeletedProjectsPage::class,
             ProjectShowPage::class,

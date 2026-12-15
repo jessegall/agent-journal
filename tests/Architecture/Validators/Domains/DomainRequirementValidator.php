@@ -238,6 +238,8 @@ final readonly class DomainRequirementValidator extends CodeValidator
     /**
      * The facts of the id columns a migration declares, held by the domain whose folder it is in, or by the engine.
      *
+     * @param  ParsedFile  $file
+     * @param  string  $relative
      * @return list<Fact>
      */
     private static function columnFactsOf(ParsedFile $file, string $relative): array
@@ -268,12 +270,19 @@ final readonly class DomainRequirementValidator extends CodeValidator
         $isTable = $call->var instanceof Variable && $call->var->name === 'table';
         $first = $call->args[0] ?? null;
 
-        return $isTable && $first instanceof Arg && $first->value instanceof String_ ? $first->value->value : '';
+        if ($isTable && $first instanceof Arg && $first->value instanceof String_) {
+            return $first->value->value;
+        }
+
+        return '';
     }
 
     /**
      * The facts of the id properties an engine class declares; a contract, which a domain fills in, is left out.
      *
+     * @param  ClassLike  $class
+     * @param  string  $className
+     * @param  string  $relative
      * @return list<Fact>
      */
     private static function engineFactsOf(ClassLike $class, string $className, string $relative): array
@@ -298,7 +307,10 @@ final readonly class DomainRequirementValidator extends CodeValidator
     /**
      * The facts of the id properties a class declares: its properties and its promoted constructor values.
      *
+     * @param  ClassLike  $class
+     * @param  string  $holder
      * @param  list<string>  $marks
+     * @param  string  $relative
      * @return list<Fact>
      */
     private static function propertyFactsOf(ClassLike $class, string $holder, array $marks, string $relative): array
@@ -319,6 +331,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
     /**
      * The names of a class's properties and promoted constructor values, by their line.
      *
+     * @param  ClassLike  $class
      * @return array<int, list<string>>
      */
     private static function propertyNamesOf(ClassLike $class): array
@@ -343,6 +356,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
     /**
      * The model whose id the record name holds: the longest model name it ends with, empty when it names no model.
      *
+     * @param  string  $record
      * @param  array<string, string>  $models
      */
     private static function modelHeldBy(string $record, array $models): string

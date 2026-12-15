@@ -6,8 +6,6 @@ namespace Domain\Chat\Commands\CreateChat;
 
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\Target;
-use App\Engine\Bus\Concerns\HasAuthenticatedActor;
-use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\ChatCommand;
@@ -19,10 +17,8 @@ use PhpOption\Option;
  * that agent.
  */
 #[Atomic]
-final readonly class CreateChatCommand extends ChatCommand implements AuthenticatedCommand
+final readonly class CreateChatCommand extends ChatCommand
 {
-    use HasAuthenticatedActor;
-
     /**
      * @param  string  $accountId
      * @param  CreateChatData  $data

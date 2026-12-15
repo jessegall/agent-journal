@@ -22,17 +22,17 @@ final class DeleteStorageLocksTest extends EngineTestCase
 
         $atlas = $this->readyProject();
         $beacon = $this->readyProject('/projects/beacon');
-        $writerId = $this->newActor()->getKey();
-        $secondWriterId = $this->newActor()->getKey();
+        $writerActorId = $this->newActor()->getKey();
+        $secondActorId = $this->newActor()->getKey();
         $data = CreateStorageLockData::from(['holderName' => 'Ada']);
 
-        $this->dispatch(new CreateStorageLockCommand($atlas->id, $atlas->getFolderStorage()->id, $writerId, $data));
-        $this->dispatch(new CreateStorageLockCommand($beacon->id, $beacon->getFolderStorage()->id, $secondWriterId, $data));
+        $this->dispatch(new CreateStorageLockCommand($atlas->id, $atlas->getFolderStorage()->id, $writerActorId, $data));
+        $this->dispatch(new CreateStorageLockCommand($beacon->id, $beacon->getFolderStorage()->id, $secondActorId, $data));
 
-        $deleted = $this->dispatch(new DeleteStorageLocksCommand($writerId));
+        $deleted = $this->dispatch(new DeleteStorageLocksCommand($writerActorId));
 
         $this->assertCount(1, $deleted);
-        $this->assertDatabaseMissing('storage_locks', ['actor_id' => $writerId]);
-        $this->assertDatabaseHas('storage_locks', ['actor_id' => $secondWriterId]);
+        $this->assertDatabaseMissing('storage_locks', ['actor_id' => $writerActorId]);
+        $this->assertDatabaseHas('storage_locks', ['actor_id' => $secondActorId]);
     }
 }

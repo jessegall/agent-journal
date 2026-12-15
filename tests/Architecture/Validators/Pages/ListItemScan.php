@@ -100,7 +100,11 @@ final readonly class ListItemScan extends CodeValidator
 
         $isNamed = $holder->var instanceof Variable && is_string($holder->var->name);
 
-        return $isNamed ? $holder->var->name : '';
+        if ($isNamed) {
+            return $holder->var->name;
+        }
+
+        return '';
     }
 
     /**

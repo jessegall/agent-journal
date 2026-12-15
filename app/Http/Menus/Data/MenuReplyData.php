@@ -31,6 +31,30 @@ final class MenuReplyData extends JournalData
     }
 
     /**
+     * The reply with the groups of the page's menu below the menu's own; a menu that cannot be shown stays so.
+     */
+    public function withPageMenu(MenuData $page): self
+    {
+        if ($this->menu === null) {
+            return $this;
+        }
+
+        $groups = [
+            ...$this->menu->groups,
+            ...$page->groups,
+        ];
+
+        $forms = [
+            ...$this->menu->forms,
+            ...$page->forms,
+        ];
+
+        $menu = MenuData::forSubject($this->menu->key, $this->menu->subject, $groups, $forms);
+
+        return clone ($this, ['menu' => $menu]);
+    }
+
+    /**
      * A menu that cannot be shown.
      */
     public static function unavailable(string $opening, string $key, string $subject): self

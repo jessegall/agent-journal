@@ -724,7 +724,11 @@ final readonly class DataExitScan extends CodeValidator
         $isMade = ($value instanceof New_ || $value instanceof StaticCall) && $value->class instanceof Name
             && ! in_array(strtolower($value->class->toString()), ['self', 'static', 'parent'], true);
 
-        return $isMade ? $value->class->toString() : null;
+        if ($isMade) {
+            return $value->class->toString();
+        }
+
+        return null;
     }
 
     /**

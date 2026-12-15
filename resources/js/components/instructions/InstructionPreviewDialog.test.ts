@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
+import { nextTick } from "vue";
 import { describe, expect, it, vi } from "vitest";
 
 const reload = vi.fn();
@@ -36,11 +37,14 @@ const preview = {
 describe("InstructionPreviewDialog", () => {
     it("reads the preview when it opens and draws it once it arrived", async () => {
         const view = mount(InstructionPreviewDialog, { attachTo: document.body });
+        const read = reload.mock.calls[0]?.[0];
 
-        expect(reload.mock.calls[0]?.[0]).toMatchObject({ only: ["preview"], data: {} });
+        expect(read).toMatchObject({ only: ["preview"], data: {} });
         expect(document.body.querySelector("[data-instruction-preview]")).toBeNull();
 
         await view.setProps({ preview });
+        read.onSuccess();
+        await nextTick();
 
         expect(document.body.querySelectorAll("[data-instruction-piece]")).toHaveLength(1);
         view.unmount();

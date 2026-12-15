@@ -102,7 +102,11 @@ final readonly class FormattedDateArgumentScan extends CodeValidator
     {
         $name = $build->class instanceof Name ? $build->class->toString() : '';
 
-        return in_array($name, ['self', 'static'], true) ? $className : $name;
+        if (in_array($name, ['self', 'static'], true)) {
+            return $className;
+        }
+
+        return $name;
     }
 
     // ----------[ Tests ]----------

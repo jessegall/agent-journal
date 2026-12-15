@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Data;
+
+use App\Engine\Data\JournalData;
+use Domain\Integrations\Models\IntegrationAccount;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The step that chooses the repository to clone, in the setup and in the add project dialog: the texts of its search and
+ * its list.
+ */
+#[TypeScript]
+final class RepositoryPickerData extends JournalData
+{
+    #[Computed]
+    public string $searchLabel {
+        get => __('integrations.pages.setups.github_repositories.search_label');
+    }
+
+    #[Computed]
+    public string $loadingText {
+        get => __('integrations.pages.setups.github_repositories.loading_text');
+    }
+
+    #[Computed]
+    public string $noMatchText {
+        get => __('integrations.pages.setups.github_repositories.no_match_text');
+    }
+
+    #[Computed]
+    public string $tryAgainLabel {
+        get => __('integrations.pages.setups.github_repositories.try_again_label');
+    }
+
+    /**
+     * The step's title.
+     */
+    public static function title(): string
+    {
+        return __('integrations.pages.setups.github_repositories.title');
+    }
+
+    /**
+     * The line under the step's title: who the account is signed in as.
+     */
+    public static function lineOf(IntegrationAccount $account): string
+    {
+        $login = $account->login->getOrElse('');
+
+        return __('integrations.pages.setups.github_repositories.line', ['login' => $login]);
+    }
+}

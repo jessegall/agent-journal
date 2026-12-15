@@ -95,7 +95,11 @@ final class DomainFileReader
             return '';
         }
 
-        return ($pieces[1] ?? '') === 'Core' ? 'Core/'.($pieces[2] ?? '') : ($pieces[1] ?? '');
+        if (($pieces[1] ?? '') === 'Core') {
+            return 'Core/'.($pieces[2] ?? '');
+        }
+
+        return $pieces[1] ?? '';
     }
 
     /**

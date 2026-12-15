@@ -50,13 +50,13 @@ final class AllowTerminalChatContinuationTest extends EngineTestCase
     {
         $chat = $this->requestedChat();
 
-        $second = RequestTerminalChatContinuationData::from([
+        $data = RequestTerminalChatContinuationData::from([
             'continueCode' => 'XYZ789',
             'continueSecretDigest' => hash('sha256', 'another-secret'),
             'continueMachine' => 'desktop',
         ]);
 
-        $this->dispatch(new RequestTerminalChatContinuationCommand($chat->id, $second));
+        $this->dispatch(new RequestTerminalChatContinuationCommand($chat->id, $data));
 
         $this->expectExceptionObject(TerminalChatContinuationRefused::anotherRequest());
 

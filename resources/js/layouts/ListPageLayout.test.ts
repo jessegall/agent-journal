@@ -19,6 +19,7 @@ vi.mock("@inertiajs/vue3", () => ({
             visits.push(url);
             visitOptions.push(options);
         },
+        visit: (url: string) => visits.push(url),
         on: () => () => undefined,
     },
 }));
@@ -140,7 +141,7 @@ describe("ListPageLayout", () => {
         });
 
         const drawn = view.findAll("[data-list-page-row]");
-        expect(drawn.map((row) => row.attributes("href"))).toEqual(["/agents/first", "/agents/second"]);
+        expect(drawn.map((row) => row.attributes("href"))).toEqual(["/agents/first", "/rows"]);
         expect(drawn[0]?.text()).toContain("Talks with you");
         expect(drawn[1]?.get("[data-row-mark]").attributes("aria-label")).toBe("Failed");
         expect(view.get("[data-list-landing]").text()).toContain("Working now");
@@ -155,6 +156,35 @@ describe("ListPageLayout", () => {
         expect(view.get("[data-page-views] [aria-current='page']").text()).toBe("Agents");
         await view.get("[data-page-filters] button").trigger("click");
         expect(visits).toContain("/agents?filter=mine");
+        view.unmount();
+    });
+
+    it("opens with the dialog the page names, and goes back to the list when it closes", async () => {
+        const props = listPageLayout({
+            items: [...rows],
+            listHref: "/projects",
+            dialogs: [
+                {
+                    name: "projects.add.step",
+                    component: { owner: null, path: "components/feedback/EmptyState" },
+                    values: {},
+                },
+            ],
+        });
+        const view = mount(hosted(ListPage), {
+            attachTo: document.body,
+            props: { ...props, openedDialog: "projects.add.step", pageProps: { title: "Choose a folder" } },
+        });
+
+        await vi.dynamicImportSettled();
+        await flushPromises();
+
+        expect(view.text()).toContain("Choose a folder");
+
+        view.findComponent({ name: "EmptyState" }).vm.$emit("close");
+        await flushPromises();
+
+        expect(visits).toContain("/projects");
         view.unmount();
     });
 

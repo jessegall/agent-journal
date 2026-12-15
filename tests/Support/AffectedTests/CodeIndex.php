@@ -97,6 +97,7 @@ final readonly class CodeIndex
      * Whether a test or a class it inherits from carries a group the affected run leaves out: end-to-end runs only when
      * asked for.
      *
+     * @param  FileSummary  $test
      * @param  array<string, FileSummary>  $facts
      */
     private static function isInLeftOutGroup(FileSummary $test, array $facts): bool
@@ -169,6 +170,7 @@ final readonly class CodeIndex
      *
      * @param  list<string>  $changedFiles
      * @param  list<string>  $existing  the changed files the index holds
+     * @param  string  $root
      * @return list<string>
      */
     public function startingClassesOf(array $changedFiles, array $existing, string $root): array
@@ -189,6 +191,7 @@ final readonly class CodeIndex
     /**
      * What a file declares to the walk: its classes, the route names it defines and, for a migration, its tables.
      *
+     * @param  FileSummary  $fact
      * @return list<string>
      */
     private static function declaredBy(FileSummary $fact): array
@@ -205,6 +208,7 @@ final readonly class CodeIndex
     /**
      * What a file names to the walk: its classes, the route names it asks for and, for a model, the table it maps.
      *
+     * @param  FileSummary  $fact
      * @return list<string>
      */
     private static function namedBy(FileSummary $fact): array

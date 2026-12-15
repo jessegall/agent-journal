@@ -113,7 +113,11 @@ final readonly class GatewayProgramsImageValidator extends CodeValidator
                 $hasCode = $hasCode || self::regexMatch(self::WHOLE_CHECKOUT_COPY, $line) === 1;
 
                 if (str_starts_with($line, 'COPY --from=') && str_ends_with($line, " {$program}")) {
-                    return $hasCode ? "{$target}: {$program} is copied after the code" : null;
+                    if ($hasCode) {
+                        return "{$target}: {$program} is copied after the code";
+                    }
+
+                    return null;
                 }
             }
 

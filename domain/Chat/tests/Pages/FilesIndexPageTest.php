@@ -6,6 +6,8 @@ namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Menus\Actions\StoredChoiceMenuActionData;
+use App\Http\Menus\PageMenu;
 use Domain\Chat\Http\Pages\FilesIndexPage;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
@@ -114,5 +116,18 @@ final class FilesIndexPageTest extends EngineTestCase
         $this->get(route('files.index', ['search' => 'nothing']))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 0)
             ->etc());
+    }
+
+    public function test_the_page_menu_offers_the_grid_and_the_list(): void
+    {
+        $this->actor();
+
+        $this->get(route('files.index'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('frame.menu.key', PageMenu::KEY)
+            ->where('frame.menu.groups.0.items.0.label', __('core.http.layouts.gallery_page_layout.grid'))
+            ->where('frame.menu.groups.0.items.0.action.type', StoredChoiceMenuActionData::TYPENAME)
+            ->where('frame.menu.groups.0.items.0.action.choice', 'grid')
+            ->where('frame.menu.groups.0.items.1.label', __('core.http.layouts.gallery_page_layout.list'))
+            ->where('frame.menu.groups.0.items.1.action.choice', 'list'));
     }
 }

@@ -178,7 +178,11 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     {
         $prefix = base_path().'/';
 
-        return str_starts_with($path, $prefix) ? substr($path, strlen($prefix)) : $path;
+        if (str_starts_with($path, $prefix)) {
+            return substr($path, strlen($prefix));
+        }
+
+        return $path;
     }
 
     /**
@@ -283,7 +287,11 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
     {
         $isString = ($found[1] ?? '') !== '';
 
-        return $isString ? $found[0] : self::regexReplace('~[^\n]~', ' ', $found[0]);
+        if ($isString) {
+            return $found[0];
+        }
+
+        return self::regexReplace('~[^\n]~', ' ', $found[0]);
     }
 
     /**
@@ -382,7 +390,13 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
         $binding = trim($binding);
 
         if ($binding === '' || ! in_array($binding[0], ['{', '['], true)) {
-            return $binding === '' ? [] : [$binding];
+            if ($binding === '') {
+                return [];
+            }
+
+            return [
+                $binding,
+            ];
         }
 
         $names = [];
@@ -598,7 +612,11 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
             };
 
             if ($depth === 0) {
-                return in_array($text[$at], ['{', '['], true) ? $at : null;
+                if (in_array($text[$at], ['{', '['], true)) {
+                    return $at;
+                }
+
+                return null;
             }
         }
 
@@ -650,7 +668,6 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
             fn (string $segment) => self::buildsGenerated($segment, $arrays - 1),
         );
     }
-
     // ----------[ Tests ]----------
 
     /**

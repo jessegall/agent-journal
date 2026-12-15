@@ -68,6 +68,7 @@ final class UpdateDraftTest extends EngineTestCase
         $draft = $this->draftIn($this->chatIdOf($this->actor()));
 
         $this->dispatch(new UpdateDraftCommand($draft->id, self::titled('title')));
+
         $late = $this->dispatch(new UpdateDraftCommand($draft->id, self::unfilled()));
 
         $this->assertSame(DialogDraftStatus::Filled, $late->status);

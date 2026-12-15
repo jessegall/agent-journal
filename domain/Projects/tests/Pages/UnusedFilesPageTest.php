@@ -146,13 +146,15 @@ final class UnusedFilesPageTest extends EngineTestCase
 
         $dialog = "agents.files.{$scratch->id}";
 
-        $this->get(route('projects.unused-files', ['filter' => 'lost']))->assertInertia(static fn (AssertableInertia $page) => $page
+        $address = route('projects.unused-files', ['filter' => 'lost', 'record' => $scratch->id]);
+
+        $this->get($address)->assertInertia(static fn (AssertableInertia $page) => $page
             ->where('results.items.0.label', __('projects.unknown_volume.agent_label', ['name' => 'Ada']))
             ->where('results.items.0.actions.0.dialog', $dialog)
             ->where('frame.dialogs.0.name', $dialog)
-            ->missing('deletions')
-            ->reloadOnly('deletions', static fn (AssertableInertia $reload) => $reload
-                ->where('deletions.deletions.0.recordId', $scratch->id)));
+            ->missing('deletion')
+            ->reloadOnly('deletion', static fn (AssertableInertia $reload) => $reload
+                ->where('deletion.recordId', $scratch->id)));
 
         $scratch->delete();
 

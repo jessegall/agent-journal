@@ -28,6 +28,8 @@ final readonly class AffectedTestSelection
      * The nearest ranked tests up to the method limit; a test is taken whole or cut at the limit.
      *
      * @param  list<RankedTest>  $ranked  nearest first
+     * @param  int  $mostMethods
+     * @param  int  $farthestStep
      */
     public static function nearestOf(array $ranked, int $mostMethods, int $farthestStep): self
     {
@@ -118,9 +120,7 @@ final readonly class AffectedTestSelection
     {
         $files = [
             ...array_map(fn (RankedTest $test): string => $test->file, $this->tests),
-            ...array_keys($this->alwaysRun),
-        ];
-
+            ...array_keys($this->alwaysRun), ];
         sort($files);
 
         return array_values(array_unique($files));
@@ -156,6 +156,7 @@ final readonly class AffectedTestSelection
 
             if ($isFull) {
                 $groups[] = $group;
+
                 $group = [];
             }
 
@@ -172,6 +173,7 @@ final readonly class AffectedTestSelection
     /**
      * A pattern for each test method of the class, matching that method alone.
      *
+     * @param  RankedTest  $test
      * @return list<string>
      */
     private static function methodPatternsOf(RankedTest $test): array

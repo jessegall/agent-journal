@@ -58,12 +58,14 @@ final class AddProfileAgentTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
+
         $data = CreateProfileData::from([
             'name' => 'Editor',
             'program' => 'claude',
             'model' => 'sonnet',
             'brief' => 'Edit the script.',
         ]);
+
         $hidden = $this->dispatch(new CreateHiddenProfileCommand('editor', $data));
 
         $this->dispatch(new AddProfileAgentCommand($hidden->id, $agent->getKey()));

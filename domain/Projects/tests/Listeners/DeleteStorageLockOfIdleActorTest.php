@@ -47,8 +47,8 @@ final class DeleteStorageLockOfIdleActorTest extends EngineTestCase
 
         $launcher->shouldReceive('start')->andReturnTrue();
 
-        $processData = CreateBackgroundProcessData::from(['name' => 'server', 'command' => 'npm start']);
-        $process = $this->dispatch(new CreateBackgroundProcessCommand($processData));
+        $data = CreateBackgroundProcessData::from(['name' => 'server', 'command' => 'npm start']);
+        $process = $this->dispatch(new CreateBackgroundProcessCommand($data));
 
         $this->dispatch(new EndDriverRunCommand($run->id));
 

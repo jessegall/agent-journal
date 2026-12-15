@@ -27,7 +27,7 @@ final readonly class RecordShellCall
         $hookType = HookType::tryFrom($call->event);
 
         foreach ($call->shell as $shell) {
-            if ($hookType === HookType::ToolFinished) {
+            if ($hookType->is(HookType::ToolFinished)) {
                 $this->finish($call, $shell);
             }
         }

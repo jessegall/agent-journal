@@ -272,7 +272,11 @@ final readonly class ScriptShapeValidator extends CodeValidator
     {
         $prefix = base_path().'/';
 
-        return str_starts_with($path, $prefix) ? substr($path, strlen($prefix)) : $path;
+        if (str_starts_with($path, $prefix)) {
+            return substr($path, strlen($prefix));
+        }
+
+        return $path;
     }
 
     /**
@@ -397,7 +401,11 @@ final readonly class ScriptShapeValidator extends CodeValidator
      */
     private static function identifierWord(string $raw): string
     {
-        return in_array($raw, self::KEYWORDS, true) ? $raw : 'I';
+        if (in_array($raw, self::KEYWORDS, true)) {
+            return $raw;
+        }
+
+        return 'I';
     }
 
     /**

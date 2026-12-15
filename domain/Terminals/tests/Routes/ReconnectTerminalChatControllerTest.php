@@ -59,9 +59,9 @@ final class ReconnectTerminalChatControllerTest extends EngineTestCase
         $continueAddress = route('terminals.chats.continue', $chat->id);
         $secret = $this->withToken($key)->postJson($continueAddress, ['machine' => 'laptop'])->json('secret');
 
-        $shown = AllowTerminalChatContinuationData::from(['continueCode' => $chat->fresh()->continue_code->get()]);
+        $data = AllowTerminalChatContinuationData::from(['continueCode' => $chat->fresh()->continue_code->get()]);
 
-        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, $shown));
+        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, $data));
 
         $reconnect = [
             'secret' => $secret,

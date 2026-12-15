@@ -24,11 +24,11 @@ final class FloatingDockItemsResolverTest extends EngineTestCase
 
     public function test_any_page_reads_the_open_floating_cards_of_the_viewers_chats_only_on_request(): void
     {
-        $chatId = $this->dockChat();
-        $shown = $this->dockTask($chatId);
-        $closed = $this->dockTask($chatId);
+        $inboxId = $this->dockChat();
+        $shown = $this->dockTask($inboxId);
+        $closed = $this->dockTask($inboxId);
 
-        $this->dispatch(new CloseDockItemCommand($chatId, $closed->id, DockItemCloser::User, DockItemVersionData::from(['version' => 1])));
+        $this->dispatch(new CloseDockItemCommand($inboxId, $closed->id, DockItemCloser::User, DockItemVersionData::from(['version' => 1])));
 
         $foreignId = $this->foreignDockItem();
         $named = implode(',', [$shown->id, $closed->id, $foreignId]);

@@ -5,71 +5,89 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Pages\Setups;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
-use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Screens\Attributes\Route;
+use Domain\Integrations\Data\GithubTokenData;
 use Override;
 use PhpOption\Option;
 use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The setup's step that connects GitHub with a personal access token pasted from GitHub.
+ * The setup's personal access token form: Connect checks the token with GitHub and goes on to the repositories.
  */
 #[TypeScript]
 #[Route('/setup/github/token', 'setup.connect.github.token')]
 final class GithubTokenSetupPage extends SetupStepPageLayout
 {
+    /**
+     * The texts of the token's field.
+     */
     #[Computed]
-    public string $tokenLabel {
-        get => __('integrations.pages.setups.github_token.token_label');
-    }
-
-    #[Computed]
-    public string $tokenHint {
-        get => __('integrations.pages.setups.github_token.token_hint');
-    }
-
-    #[Computed]
-    public string $connectingLabel {
-        get => __('integrations.pages.setups.github_token.connecting_label');
+    public ClosureLazy|GithubTokenData $token {
+        get => Lazy::closure(static fn (): GithubTokenData => GithubTokenData::from([]));
     }
 
     /**
-     * Where the token is posted.
+     * Where the token is posted to make the account.
      */
     #[Computed]
     public string $connectHref {
         get => route('setup.connect.github.account.store');
     }
 
+    /**
+     * Where the step goes once the token connected the account.
+     */
+    #[Computed]
+    public string $repositoriesHref {
+        get => route('setup.connect.github.repositories', absolute: false);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function component(): string
     {
         return 'setups/GithubToken';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function title(): string
     {
-        return __('integrations.pages.setups.github_token.title');
+        return GithubTokenData::title();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function line(): string
     {
-        return __('integrations.pages.setups.github_token.line');
+        return GithubTokenData::line();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function back(): Option
     {
         return new Some(route('setup.connect.github'));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function primary(): Option
     {
-        return new Some(SetupActionData::from(['label' => __('integrations.pages.setups.github_token.primary.label')]));
+        return new Some(GithubTokenData::primary());
     }
 }

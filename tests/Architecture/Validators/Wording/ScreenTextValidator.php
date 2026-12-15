@@ -274,10 +274,14 @@ final readonly class ScreenTextValidator extends CodeValidator
         $leading = strlen($text) - strlen(ltrim($text));
         $line = substr_count(substr($source, 0, $offset + $leading), "\n") + 1;
 
-        return FrontendTextScan::isReadable($text) ? [
-            $line,
-            FrontendTextScan::oneLine($text),
-        ] : null;
+        if (FrontendTextScan::isReadable($text)) {
+            return [
+                $line,
+                FrontendTextScan::oneLine($text),
+            ];
+        }
+
+        return null;
     }
 
     // ----------[ Tests ]----------

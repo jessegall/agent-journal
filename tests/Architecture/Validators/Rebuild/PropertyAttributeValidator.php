@@ -83,7 +83,11 @@ final readonly class PropertyAttributeValidator extends CodeValidator
         $call = NodeIndex::findFirst($loop->expr, self::isAttributesCall(...));
         $owner = $call instanceof MethodCall ? $call->var : null;
 
-        return $owner instanceof Variable && is_string($owner->name) ? $owner->name : null;
+        if ($owner instanceof Variable && is_string($owner->name)) {
+            return $owner->name;
+        }
+
+        return null;
     }
 
     /**

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, reactive } from "vue";
 import { shell } from "@shared/testing/shellTesting";
 
-type ReloadOptions = { data: { menuTarget: string; menuOpening: string }; onFinish: () => void };
+type ReloadOptions = { data: { menuTarget: string; menuOpening: string; menuPage?: string }; onFinish: () => void };
 
 const page = reactive<{ props: Record<string, unknown> }>({ props: {} });
 const reloads: ReloadOptions[] = [];
@@ -42,8 +42,9 @@ const DELETE = {
     key: "/projects/p1",
 };
 
-/** The reply of the server to one reload, for the subject the reload asked about. */
+/** The reply of the server to one reload, for the key and subject the reload asked about. */
 function replyTo(sent: ReloadOptions, label = "Delete") {
+    const key = sent.data.menuTarget.split("/")[0] ?? "";
     const subject = decodeURIComponent(sent.data.menuTarget.split("/")[1] ?? "");
     const item = {
         key: label,
@@ -58,10 +59,32 @@ function replyTo(sent: ReloadOptions, label = "Delete") {
 
     return {
         opening: sent.data.menuOpening,
-        key: "record",
+        key,
         subject,
         status: "ready",
-        menu: { key: "record", subject, forms: [], groups: [{ key: "delete", items: [item] }] },
+        menu: { key, subject, forms: [], groups: [{ key: "delete", items: [item] }] },
+    };
+}
+
+/** The reply of the server to the read of a text field's menu: Select all. */
+function textReplyTo(sent: ReloadOptions) {
+    const item = {
+        key: "select-all",
+        label: "Select all",
+        icon: null,
+        action: { type: "text-edit", edit: "select-all" },
+        items: [],
+        disabledReason: null,
+        dangerous: false,
+        shortcut: null,
+    };
+
+    return {
+        opening: sent.data.menuOpening,
+        key: "text",
+        subject: "field",
+        status: "ready",
+        menu: { key: "text", subject: "field", forms: [], groups: [{ key: "clipboard", items: [item] }] },
     };
 }
 
@@ -84,6 +107,7 @@ const Shell = defineComponent({
                     ]),
                     h("div", { "data-context-menu": "record/project:p2", id: "second" }, [h("span", "Borealis")]),
                     h("button", { id: "plain" }, "Plain"),
+                    h("input", { id: "field", value: "Atlas notes" }),
                     h(ContextMenu),
                 ],
             });
@@ -92,7 +116,7 @@ const Shell = defineComponent({
 
 const drawn: ReturnType<typeof mount>[] = [];
 
-/** The shell with its menu and three elements: two marked records and an unmarked button. */
+/** The shell with its menu and four elements: two marked records, an unmarked button and a text field. */
 function drawShell(): ReturnType<typeof mount> {
     const view = mount(Shell, { attachTo: document.body });
     drawn.push(view);
@@ -119,22 +143,47 @@ afterEach(() => {
 });
 
 describe("ContextMenu", () => {
-    it("reads the menu of the marked record a right click falls in", async () => {
+    it("reads the menu of the marked record a right click falls in, with the page's menu below it", async () => {
         drawShell();
         const event = rightClick("first");
         await answer(reloads[0], replyTo(reloads[0]!));
 
         expect(event.defaultPrevented).toBe(true);
         expect(reloads[0]?.data.menuTarget).toBe("record/project%3Ap1");
+        expect(reloads[0]?.data.menuPage).toBe(window.location.pathname);
         expect(document.body.textContent).toContain("Delete…");
     });
 
-    it("leaves the browser's menu on an unmarked button and with Shift held", () => {
+    it("opens the page's menu in place of the browser's where nothing is marked, also with Shift held", async () => {
         drawShell();
+        const event = rightClick("plain", true);
+        await answer(reloads[0], replyTo(reloads[0]!, "Search"));
 
-        expect(rightClick("plain").defaultPrevented).toBe(false);
-        expect(rightClick("first", true).defaultPrevented).toBe(false);
-        expect(reloads).toHaveLength(0);
+        expect(event.defaultPrevented).toBe(true);
+        expect(reloads[0]?.data.menuTarget).toBe(`page/${encodeURIComponent(window.location.pathname)}`);
+        expect(reloads[0]?.data.menuPage).toBeUndefined();
+        expect(document.body.textContent).toContain("Search");
+    });
+
+    it("offers a text field's own menu, whose Select all selects the field's text", async () => {
+        drawShell();
+        const field = document.querySelector<HTMLInputElement>("#field")!;
+        const event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
+
+        field.dispatchEvent(event);
+        await answer(reloads[0], textReplyTo(reloads[0]!));
+
+        expect(event.defaultPrevented).toBe(true);
+        expect(reloads[0]?.data.menuTarget).toBe("text/field");
+
+        const item = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find((found) =>
+            found.textContent?.includes("Select all"),
+        );
+        item?.click();
+        await flushPromises();
+
+        expect(field.selectionStart).toBe(0);
+        expect(field.selectionEnd).toBe(field.value.length);
     });
 
     it("drops the late reply of a record opened before, from A to B and back to A", async () => {

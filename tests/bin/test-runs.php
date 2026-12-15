@@ -48,7 +48,11 @@ function run(array $command, array $environment, string $root, bool $shouldKeepO
     $output = $shouldKeepOutput ? (string) stream_get_contents($pipes[1]) : '';
     $exitCode = proc_close($process);
 
-    return $shouldKeepOutput ? $output : (string) $exitCode;
+    if ($shouldKeepOutput) {
+        return $output;
+    }
+
+    return (string) $exitCode;
 }
 
 /**

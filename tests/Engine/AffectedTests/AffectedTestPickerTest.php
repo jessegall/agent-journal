@@ -205,6 +205,7 @@ final class AffectedTestPickerTest extends TestCase
             ],
             1,
         ], $byFile['tests/Unit/PriceCalculatorTest.php']);
+
         self::assertSame([
             'Tests\Feature\InvoiceControllerTest',
             [
@@ -285,11 +286,7 @@ final class AffectedTestPickerTest extends TestCase
             'acme/added' => '0.1.0',
         ];
 
-        self::assertSame([
-            'acme/moved',
-            'acme/removed',
-            'acme/added',
-        ], PackageChange::namesBetween($before, $after));
+        self::assertSame(['acme/moved', 'acme/removed', 'acme/added'], PackageChange::namesBetween($before, $after));
     }
 
     /**
@@ -308,6 +305,7 @@ final class AffectedTestPickerTest extends TestCase
             ],
             'gone' => true,
         ];
+
         $after = [
             'tax' => [
                 'rate' => 9,

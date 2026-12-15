@@ -41,7 +41,7 @@ trait StartsTerminalChats
             'effort' => 'low',
         ]);
 
-        $chatData = CreateTerminalChatData::from(['startCode' => $startCode]);
+        $chat = CreateTerminalChatData::from(['startCode' => $startCode]);
         $tokenHash = DriverRun::hashOf($token);
         $localAccountId = (string) Str::ulid();
 
@@ -51,7 +51,7 @@ trait StartsTerminalChats
             $tokenHash,
             new CodexAccountProvider(),
             $localAccountId,
-            $chatData,
+            $chat,
             None::create(),
         ));
     }

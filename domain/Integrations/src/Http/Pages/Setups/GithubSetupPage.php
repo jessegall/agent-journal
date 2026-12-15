@@ -15,25 +15,18 @@ use Spatie\LaravelData\Attributes\Computed;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The setup's step that chooses how to connect to GitHub: run one command where the GitHub CLI is signed in, or paste
- * a personal access token.
+ * The setup's step that chooses how to connect to GitHub: the command for the GitHub CLI, or a personal access token.
  */
 #[TypeScript]
 #[Route('/setup/github', 'setup.connect.github', [RecordSetupStep::class])]
 final class GithubSetupPage extends SetupStepPageLayout
 {
-    /**
-     * The card that shows the command for the GitHub CLI.
-     */
     public const string COMMAND = 'command';
 
-    /**
-     * The card that takes a personal access token.
-     */
     public const string TOKEN = 'token';
 
     /**
-     * Where the command card starts the account that waits for the command.
+     * Where the command way makes the account that waits for the command.
      */
     #[Computed]
     public string $commandHref {
@@ -41,53 +34,97 @@ final class GithubSetupPage extends SetupStepPageLayout
     }
 
     /**
-     * Where the token card goes.
+     * Where the command way shows the command, once the account is made.
+     */
+    #[Computed]
+    public string $commandStepHref {
+        get => route('setup.connect.github.command', absolute: false);
+    }
+
+    /**
+     * Where the token way asks for the token.
      */
     #[Computed]
     public string $tokenHref {
         get => route('setup.connect.github.token');
     }
 
+    /**
+     * The card of each way to connect: the command, and the token.
+     *
+     * @return list<SetupOptionData>
+     */
+    public static function wayOptions(): array
+    {
+        $commandTitle = __('integrations.pages.setups.github.options.title.github_cli_on');
+        $commandLine = __('integrations.pages.setups.github.options.line.run_one_command');
+        $tokenTitle = __('integrations.pages.setups.github.options.title.personal_access_token');
+        $tokenLine = __('integrations.pages.setups.github.options.line.paste_a_token');
+
+        return [
+            SetupOptionData::forChoice(self::COMMAND, Icon::Terminal, $commandTitle, $commandLine),
+            SetupOptionData::forChoice(self::TOKEN, Icon::Github, $tokenTitle, $tokenLine),
+        ];
+    }
+
+    /**
+     * The step's title.
+     */
+    public static function stepTitle(): string
+    {
+        return __('integrations.pages.setups.github.title');
+    }
+
+    /**
+     * The line under the step's title.
+     */
+    public static function stepLine(): string
+    {
+        return __('integrations.pages.setups.github.line');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function component(): string
     {
         return 'setups/Github';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function title(): string
     {
-        return __('integrations.pages.setups.github.title');
+        return self::stepTitle();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function line(): string
     {
-        return __('integrations.pages.setups.github.line');
+        return self::stepLine();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function back(): Option
     {
         return $this->stageBefore();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function options(): array
     {
-        return [
-            SetupOptionData::from([
-                'choice' => self::COMMAND,
-                'icon' => Icon::Terminal,
-                'title' => __('integrations.pages.setups.github.options.title.github_cli_on'),
-                'line' => __('integrations.pages.setups.github.options.line.run_one_command'),
-            ]),
-            SetupOptionData::from([
-                'choice' => self::TOKEN,
-                'icon' => Icon::Github,
-                'title' => __('integrations.pages.setups.github.options.title.personal_access_token'),
-                'line' => __('integrations.pages.setups.github.options.line.paste_a_token'),
-            ]),
-        ];
+        return self::wayOptions();
     }
 }

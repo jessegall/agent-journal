@@ -86,6 +86,7 @@ final class DeleteScratchVolumeTest extends EngineTestCase
             $removal,
             'handle',
         ]));
+
         $this->assertSame([], $docker->removedVolumes);
     }
 

@@ -17,6 +17,7 @@ use Domain\Scripts\Models\Script;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
 /**
@@ -45,18 +46,14 @@ final class CompileScriptsAgain implements ShouldQueue
         $vocabulary = ScriptVocabulary::of($registry);
         $digest = $vocabulary->digest();
 
-        if ($cache->get(self::DIGEST_KEY) === $digest) {
+        if (self::isCompiledFor($cache, $digest)) {
             return;
         }
 
         $cache->forever(self::DIGEST_KEY, $digest);
 
-        $scripts = Script::query()->newestFirst()->get()->load('newestRevision');
-        $changed = $scripts->filter(static fn (Script $script): bool => self::hasChanged($script, $vocabulary));
-
-        foreach ($changed as $script) {
-            $writer = $actors->actorOf($script->actor_id);
-            $command = new CompileScriptCommand($script->id, self::typeOf($registry, $writer));
+        foreach (self::changedScripts($vocabulary) as $script) {
+            $command = self::commandFor($script, $registry, $actors);
 
             $current->actingAs($script->actor_id, static fn (): mixed => $commands->dispatch($command));
         }
@@ -89,5 +86,39 @@ final class CompileScriptsAgain implements ShouldQueue
         );
 
         return Option::fromValue($recipient)->map(static fn (ScriptRecipient $found): string => $found::key());
+    }
+
+    /**
+     * Whether every script was last compiled for the vocabulary of this digest.
+     */
+    private static function isCompiledFor(Repository $cache, string $digest): bool
+    {
+        return $cache->get(self::DIGEST_KEY) === $digest;
+    }
+
+    /**
+     * The scripts whose newest compilation was made for another vocabulary, newest first.
+     *
+     * @param  ScriptVocabulary  $vocabulary
+     * @return Collection<int, Script>
+     */
+    private static function changedScripts(ScriptVocabulary $vocabulary): Collection
+    {
+        $scripts = Script::query()->newestFirst()->get()->load('newestRevision');
+
+        return $scripts->filter(static fn (Script $script): bool => self::hasChanged($script, $vocabulary));
+    }
+
+    /**
+     * The command that compiles the script again with the types its writer may use.
+     */
+    private static function commandFor(
+        Script $script,
+        ScriptRegistry $registry,
+        ActorResolver $actors,
+    ): CompileScriptCommand {
+        $writer = $actors->actorOf($script->actor_id);
+
+        return new CompileScriptCommand($script->id, self::typeOf($registry, $writer));
     }
 }

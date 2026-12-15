@@ -136,7 +136,11 @@ final readonly class ModelCreateThenReadScan extends CodeValidator
             $parent = $parent->getAttribute('parent');
         }
 
-        return $parent instanceof Stmt ? $parent : null;
+        if ($parent instanceof Stmt) {
+            return $parent;
+        }
+
+        return null;
     }
 
     // ----------[ Tests ]----------

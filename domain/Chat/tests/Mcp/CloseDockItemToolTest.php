@@ -32,20 +32,20 @@ final class CloseDockItemToolTest extends EngineTestCase
 
     public function test_a_pinned_card_stays_and_the_tool_says_why(): void
     {
-        $chatId = $this->workingChat();
+        $inboxId = $this->workingChat();
         $record = $this->memoryRecord();
 
         JournalServer::tool(CreateDockItemTool::class, ['record' => $record]);
 
-        $item = DockItem::query()->openIn($chatId)->option()->get();
+        $item = DockItem::query()->openIn($inboxId)->option()->get();
 
-        $this->dispatch(new UpdateDockItemCommand($chatId, $item->id, UpdateDockItemData::from([
+        $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
             'version' => 1,
             'isPinned' => true,
         ])));
 
         JournalServer::tool(CloseDockItemTool::class, ['record' => $record])->assertHasErrors([__('chat.dock_item_refused.pinned')]);
 
-        $this->assertSame(1, DockItem::query()->openIn($chatId)->count());
+        $this->assertSame(1, DockItem::query()->openIn($inboxId)->count());
     }
 }

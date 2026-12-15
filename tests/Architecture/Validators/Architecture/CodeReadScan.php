@@ -245,7 +245,11 @@ final readonly class CodeReadScan extends CodeValidator
      */
     private static function functionName(FuncCall $call): string
     {
-        return $call->name instanceof Name ? $call->name->getLast() : '';
+        if ($call->name instanceof Name) {
+            return $call->name->getLast();
+        }
+
+        return '';
     }
 
     /**
@@ -254,7 +258,11 @@ final readonly class CodeReadScan extends CodeValidator
      */
     private static function className(New_|StaticCall $use): string
     {
-        return $use->class instanceof Name ? $use->class->toString() : '';
+        if ($use->class instanceof Name) {
+            return $use->class->toString();
+        }
+
+        return '';
     }
 
     /**

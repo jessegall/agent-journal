@@ -353,9 +353,6 @@ readonly line: string,
 readonly sections: ReaderSectionData[],
 readonly deleteAction: PageActionData,
 };
-export type DeletionsData = {
-readonly deletions: DeletionData[],
-};
 export type Diagnostic = {
 readonly position: number,
 readonly reason: string,
@@ -521,6 +518,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type GalleryTileData = {
@@ -707,6 +705,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type ListPagePagerData = {
@@ -912,6 +911,9 @@ readonly group: string,
 export type NodeSequence = {
 readonly nodes: unknown[],
 readonly joins: Join[],
+};
+export type OpenSearchMenuActionData = {
+type: string,
 };
 export type OperandRuleData = {
 readonly slots: number,
@@ -1340,6 +1342,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type ShellData = {
@@ -1409,11 +1412,21 @@ export type StartAccountLoginData = {
 readonly provider: string,
 };
 export type StateTone = 'good' | 'warn' | 'danger' | 'busy' | 'quiet' | 'waiting';
+export type StoredChoiceMenuActionData = {
+readonly name: string,
+readonly choice: string,
+type: string,
+};
 export type StreamJsonEventType = 'assistant' | 'result' | 'control_response';
 export type SyntaxPieceType = 'text' | 'value' | 'condition' | 'name' | 'arguments' | 'else' | 'new_name' | 'assigned_value' | 'list' | 'alias' | 'choice';
 export type TextBlockData = {
 readonly html: string | null,
 readonly code: CodeBlockData | null,
+};
+export type TextEdit = 'cut' | 'copy' | 'paste' | 'select-all';
+export type TextEditMenuActionData = {
+readonly edit: TextEdit,
+type: string,
 };
 export type TimelineData = {
 readonly title: string,
@@ -1441,7 +1454,8 @@ readonly span: undefined,
 };
 export type UnsupportedConstructType = 'loop' | 'conditional' | 'case' | 'arithmetic_command' | 'function';
 export type UpdateAccountData = {
-readonly label: string,
+readonly label?: string,
+readonly wakeWay?: WakeWay,
 };
 export type UpdateAgentPublicationData = {
 readonly requestNumber: number,
@@ -1482,6 +1496,7 @@ export type WaitingHereDocument = {
 readonly hereDocument: HereDocument,
 readonly redirectPosition: number,
 };
+export type WakeWay = 'typing' | 'channel' | 'background_hook' | 'queue';
 export type WayData = {
 readonly icon: Icon,
 readonly title: string,

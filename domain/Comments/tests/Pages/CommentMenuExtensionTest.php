@@ -53,10 +53,7 @@ final class CommentMenuExtensionTest extends EngineTestCase
 
         $this->from('/documents')->post($form->url, ['text' => self::COMMENT])->assertRedirect('/documents');
 
-        $this->assertDatabaseHas('comments', [
-            'record' => $subject,
-            'text' => self::COMMENT,
-        ]);
+        $this->assertDatabaseHas('comments', ['record' => $subject, 'text' => self::COMMENT]);
     }
 
     public function test_a_comment_offers_no_comment_on_itself(): void

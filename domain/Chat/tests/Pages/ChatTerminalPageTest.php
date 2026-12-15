@@ -59,9 +59,9 @@ final class ChatTerminalPageTest extends EngineTestCase
         $this->finishTool($runId, 'toolu-1', ['command' => 'ls'], ['stdout' => "a.txt\n", 'stderr' => '']);
 
         $call = new HookCall('PreToolUse', 'Bash', None::create(), [], ToolType::Shell, new Some('rm -rf /'));
-        $refusal = new HookResponse(HookDecision::Deny, new Some('Not allowed.'), '', None::create());
+        $response = new HookResponse(HookDecision::Deny, new Some('Not allowed.'), '', None::create());
 
-        $this->dispatch(new RecordHookCallCommand($runId, $call, $refusal));
+        $this->dispatch(new RecordHookCallCommand($runId, $call, $response));
 
         $this->get(route('chats.terminal', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('items.0.output', 'a.txt')

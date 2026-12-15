@@ -14,7 +14,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
 /**
- * Starts the import of the repository the setup's preview showed, and shows it connecting.
+ * Starts the import of the repository the preview showed, and goes on to the address the form names to show it
+ * connecting.
  */
 final readonly class CreateRepositoryImportSetupController
 {
@@ -34,7 +35,7 @@ final readonly class CreateRepositoryImportSetupController
 
         $setupGithub->withImport($import->id)->keepIn($request->session());
 
-        return $this->redirect->route('setup.connect.github.connecting');
+        return $this->redirect->to($request->nextAddress());
     }
 
     /**

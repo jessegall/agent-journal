@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
+import { nextTick } from "vue";
 import { describe, expect, it, vi } from "vitest";
 
 const reload = vi.fn();
@@ -10,25 +11,18 @@ vi.mock("@inertiajs/vue3", () => ({
 
 const { default: CheckoutChangesDialog } = await import("./CheckoutChangesDialog.vue");
 
-const texts = {
-    checkoutId: "01JAAAAAAAAAAAAAAAAAAAAAAA",
-};
+const checkoutId = "01JAAAAAAAAAAAAAAAAAAAAAAA";
 
 describe("CheckoutChangesDialog", () => {
-    it("reads the changes when it opens and lists the files of its own checkout", async () => {
-        const view = mount(CheckoutChangesDialog, { attachTo: document.body, props: texts });
+    it("reads the changes of its checkout alone when it opens and lists their files", async () => {
+        const view = mount(CheckoutChangesDialog, { attachTo: document.body, props: { checkoutId } });
+        const read = reload.mock.calls[0]?.[0];
 
-        expect(reload).toHaveBeenCalledWith({ only: ["changes"], preserveErrors: true });
-        expect(document.body.querySelector("[data-changed-files]")).toBeNull();
+        expect(read).toMatchObject({ only: ["changes"], data: { record: checkoutId } });
 
-        await view.setProps({
-            changes: {
-                checkouts: [
-                    { checkoutId: texts.checkoutId, files: ["src/A.php", "README.md"] },
-                    { checkoutId: "01JBBBBBBBBBBBBBBBBBBBBBBB", files: ["other.txt"] },
-                ],
-            },
-        });
+        await view.setProps({ changes: { checkoutId, files: ["src/A.php", "README.md"] } });
+        read.onSuccess();
+        await nextTick();
 
         const files = [...document.body.querySelectorAll("[data-changed-files] li")].map((line) => line.textContent);
 

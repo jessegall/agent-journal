@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Requests;
 
+use App\Http\Requests\Concerns\HasNextAddress;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Illuminate\Foundation\Http\FormRequest;
 use PhpOption\Option;
 
 /**
- * The setup's GitHub account to make: with a pasted personal access token, or without one to wait for the command.
+ * The GitHub account to make: with a pasted personal access token, or without one to wait for the command; and where the
+ * form goes on to.
  */
 final class GithubTokenRequest extends FormRequest
 {
+    use HasNextAddress;
     use ParsesOptionalInput;
 
     /**
@@ -23,6 +26,7 @@ final class GithubTokenRequest extends FormRequest
     public function rules(): array
     {
         return [
+            ...self::nextAddressRules(),
             'token' => [
                 'nullable',
                 'string',

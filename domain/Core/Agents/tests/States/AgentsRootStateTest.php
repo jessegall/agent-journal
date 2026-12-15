@@ -59,15 +59,15 @@ final class AgentsRootStateTest extends EngineTestCase
     public function test_held_work_wakes_the_program_once_and_comes_at_its_next_tool(): void
     {
         $actorId = $this->agentActor()->getKey();
-        $notice = HoldAgentNoticeData::from(['source' => 'message:7', 'text' => 'Message 7 waits for you.']);
+        $data = HoldAgentNoticeData::from(['source' => 'message:7', 'text' => 'Message 7 waits for you.']);
 
         $this->assertSame('', $this->wakeOf($actorId)->context);
 
-        $this->dispatch(new HoldAgentNoticeCommand($actorId, $notice));
+        $this->dispatch(new HoldAgentNoticeCommand($actorId, $data));
 
         $this->assertSame(__('agents.states.root.wake'), $this->wakeOf($actorId)->context);
         $this->assertSame('', $this->wakeOf($actorId)->context);
-        $this->assertStringContainsString($notice->text, $this->toolRequestOf($actorId)->context);
+        $this->assertStringContainsString($data->text, $this->toolRequestOf($actorId)->context);
         $this->assertSame('', $this->wakeOf($actorId)->context);
     }
 

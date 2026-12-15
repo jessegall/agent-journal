@@ -44,7 +44,7 @@ describe("the setup frame", () => {
         });
 
         expect(view.get("[data-setup-action]").attributes("type")).toBe("submit");
-        await view.get("form[data-setup-column]").trigger("submit");
+        await view.get("form[data-setup-body]").trigger("submit");
 
         expect(view.emitted("primary")).toHaveLength(1);
         expect(view.find("[data-setup-dots]").exists()).toBe(false);

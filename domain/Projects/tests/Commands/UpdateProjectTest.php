@@ -52,6 +52,7 @@ final class UpdateProjectTest extends EngineTestCase
 
         $this->assertSame(self::NEW_FOLDER, $storage->location);
         $this->assertSame(ProjectStorageStatus::WaitingForAccess, $storage->status);
+
         $request = implode(' ', ['give', $storage->id, self::NEW_FOLDER]);
 
         $this->assertStringContainsString($request, file_get_contents("{$exports}/asked.list"));
@@ -61,6 +62,7 @@ final class UpdateProjectTest extends EngineTestCase
     {
         $project = $this->project();
         $before = $this->domain(ProjectsApi::class)->findOrFail($project->id)->getFolderStorage();
+
         $inspection = StorageInspectionData::from([
             'storageId' => $before->id,
             'generation' => $before->generation,
@@ -70,6 +72,7 @@ final class UpdateProjectTest extends EngineTestCase
         ]);
 
         $this->exportsFolder();
+
         $this->dispatch(new UpdateProjectCommand($project->id, UpdateProjectData::from(['folder' => self::NEW_FOLDER])));
 
         $data = RecordStorageInspectionData::from(['inspections' => [$inspection]]);

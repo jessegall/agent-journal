@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
+import { nextTick } from "vue";
 import { describe, expect, it, vi } from "vitest";
 
 const reload = vi.fn();
@@ -21,21 +22,30 @@ const agent = {
 
 describe("PublicationReviewDialog", () => {
     it("reads the review when it opens and draws each agent once it arrived", async () => {
-        const view = mount(PublicationReviewDialog, { attachTo: document.body });
+        reload.mockClear();
 
-        expect(reload.mock.calls[0]?.[0]).toMatchObject({ only: ["review"] });
+        const view = mount(PublicationReviewDialog, { attachTo: document.body });
+        const read = reload.mock.calls[0]?.[0];
+
+        expect(read).toMatchObject({ only: ["review"] });
         expect(document.body.querySelector("[data-agent-changes]")).toBeNull();
 
         await view.setProps({ review: { agents: [agent], publish: null, upToDate: "Every agent is up to date." } });
+        read.onSuccess();
+        await nextTick();
 
         expect(document.body.querySelectorAll("[data-agent-changes]")).toHaveLength(1);
         view.unmount();
     });
 
     it("says every agent is up to date when none would get anything new", async () => {
+        reload.mockClear();
+
         const view = mount(PublicationReviewDialog, { attachTo: document.body });
 
         await view.setProps({ review: { agents: [], publish: null, upToDate: "Every agent is up to date." } });
+        reload.mock.calls[0]?.[0].onSuccess();
+        await nextTick();
 
         expect(document.body.textContent).toContain("Every agent is up to date.");
         view.unmount();

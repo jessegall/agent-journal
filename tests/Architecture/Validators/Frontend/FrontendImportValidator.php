@@ -351,7 +351,11 @@ final readonly class FrontendImportValidator extends CodeValidator
     {
         $matched = self::regexMatch('#^pages/[^/]+/#', self::locationOf($file, $roots), $page);
 
-        return $matched === 1 ? self::rootOf($file, $roots).'/'.$page[0] : null;
+        if ($matched === 1) {
+            return self::rootOf($file, $roots).'/'.$page[0];
+        }
+
+        return null;
     }
 
     /**
@@ -575,7 +579,11 @@ final readonly class FrontendImportValidator extends CodeValidator
     {
         $target = FrontendLayout::joined(dirname($file), $specifier);
 
-        return str_starts_with($target.'/', $owners[$owner].'/') ? null : 'a relative path leaves the domain';
+        if (str_starts_with($target.'/', $owners[$owner].'/')) {
+            return null;
+        }
+
+        return 'a relative path leaves the domain';
     }
 
     /**
@@ -658,7 +666,11 @@ final readonly class FrontendImportValidator extends CodeValidator
             $domains[explode('/', $file)[1]] = true;
         }
 
-        return count($domains) === 1 ? array_key_first($domains) : null;
+        if (count($domains) === 1) {
+            return array_key_first($domains);
+        }
+
+        return null;
     }
 
     /**

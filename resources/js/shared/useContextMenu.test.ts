@@ -3,12 +3,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@inertiajs/vue3", () => ({ router: { reload: vi.fn() }, usePage: () => ({ props: {} }) }));
 
-const { focusedTargetOf, pointerTargetOf, splitMark } = await import("./useContextMenu");
+const { focusedTargetOf, pageMarkOf, pointerTargetOf, splitMark } = await import("./useContextMenu");
 
 /** A right click on the element the selector finds inside the markup. */
-function rightClickOn(markup: string, selector: string, shiftKey = false): MouseEvent {
+function rightClickOn(markup: string, selector: string): MouseEvent {
     document.body.innerHTML = markup;
-    const event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true, shiftKey });
+    const event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
     Object.defineProperty(event, "target", { value: document.querySelector(selector) });
 
     return event;
@@ -26,7 +26,7 @@ describe("which element opens the menu", () => {
             ".dot",
         );
 
-        expect(pointerTargetOf(event)?.mark).toBe("record/project:1");
+        expect(pointerTargetOf(event).mark).toBe("record/project:1");
     });
 
     it.each([
@@ -36,22 +36,17 @@ describe("which element opens the menu", () => {
             ".in",
         ],
         ["a link in a text", '<div data-context-menu="record/a:1"><a href="/b" class="in"><i></i></a></div>', ".in"],
-        ["an input", '<div data-context-menu="record/a:1"><input class="in" /></div>', ".in"],
-        ["an image", '<div data-context-menu="record/a:1"><img class="in" /></div>', ".in"],
-        [
-            "the script editor",
-            '<div data-context-menu="record/a:1"><div data-native-menu><i class="in"></i></div></div>',
-            ".in",
-        ],
-        ["text of its own", '<div data-context-menu="record/a:1"><p class="in">A word</p></div>', ".in"],
-    ])("leaves the browser's menu on %s", (_name, markup, selector) => {
-        expect(pointerTargetOf(rightClickOn(markup, selector))).toBeNull();
+        ["an image outside a record", '<main><img class="in" /></main>', ".in"],
+        ["a place with no mark", '<main><p class="in">A word</p></main>', ".in"],
+    ])("opens the page's menu on %s", (_name, markup, selector) => {
+        expect(pointerTargetOf(rightClickOn(markup, selector)).mark).toBe(pageMarkOf(window.location.pathname));
     });
 
-    it("leaves the browser's menu with Shift held", () => {
-        const event = rightClickOn('<div data-context-menu="record/a:1"><i class="in"></i></div>', ".in", true);
-
-        expect(pointerTargetOf(event)).toBeNull();
+    it.each([
+        ["an input", '<div data-context-menu="record/a:1"><input class="in" /></div>', ".in"],
+        ["the script editor", '<div data-native-menu><i class="in"></i></div>', ".in"],
+    ])("opens the text menu of %s", (_name, markup, selector) => {
+        expect(pointerTargetOf(rightClickOn(markup, selector)).mark).toBe("text/field");
     });
 
     it("opens the focused element's record with the keys, and gives focus back to the focused element", () => {

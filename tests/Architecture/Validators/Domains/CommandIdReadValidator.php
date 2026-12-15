@@ -309,7 +309,11 @@ final readonly class CommandIdReadValidator extends CodeValidator
      */
     public static function nameOf(Param $parameter): string
     {
-        return $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+        if ($parameter->var instanceof Variable && is_string($parameter->var->name)) {
+            return $parameter->var->name;
+        }
+
+        return '';
     }
 
     // ----------[ Tests ]----------

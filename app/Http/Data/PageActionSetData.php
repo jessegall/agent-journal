@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Http\Menus\Data\MenuGroupData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -53,5 +54,50 @@ final class PageActionSetData extends JournalData
     public static function withOptions(PageActionData $primary, array $options): self
     {
         return new self($primary, $options, Optional::create());
+    }
+
+    /**
+     * The actions as groups of a menu: the primary one with its options, the ones beside it, and those of the menu.
+     *
+     * @return list<MenuGroupData>
+     */
+    public function menuGroups(): array
+    {
+        return [
+            MenuGroupData::ofActions('primary', $this->primaryActions()),
+            MenuGroupData::ofActions('secondary', $this->secondary),
+            MenuGroupData::ofActions('menu', $this->menuActions()),
+        ];
+    }
+
+    /**
+     * The primary action and the options behind its caret; none without a primary action.
+     *
+     * @return list<PageActionData>
+     */
+    private function primaryActions(): array
+    {
+        if ($this->primary instanceof Optional) {
+            return [];
+        }
+
+        return [
+            $this->primary,
+            ...$this->primary->options,
+        ];
+    }
+
+    /**
+     * The actions of the menu behind the ellipsis; none without a menu.
+     *
+     * @return list<PageActionData>
+     */
+    private function menuActions(): array
+    {
+        if ($this->menu instanceof PageMenuData) {
+            return $this->menu->actions;
+        }
+
+        return [];
     }
 }

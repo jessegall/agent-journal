@@ -118,6 +118,8 @@ return [
 
     // ----------[ Pages ]----------
 
+    'pages.add_project.another_label' => 'Add another project',
+    'pages.add_project.done_label' => 'Done',
     'pages.deleted_projects.title' => 'Backups of deleted projects',
     'pages.deleted_projects.item' => ':name (project :number)',
     'pages.deleted_projects.backups' => '{0} No backups|{1} 1 backup, :time|[2,*] :count backups, latest :time',

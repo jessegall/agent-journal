@@ -175,6 +175,10 @@ final class LocalArgumentNamer
     {
         $resolved = $name->getAttribute('resolvedName', $name);
 
-        return $resolved instanceof Name ? $resolved->toString() : '';
+        if ($resolved instanceof Name) {
+            return $resolved->toString();
+        }
+
+        return '';
     }
 }

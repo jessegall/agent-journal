@@ -12,12 +12,13 @@ use App\Http\Data\DeletionData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSectionData;
+use Override;
 use PhpOption\Option;
 
 /**
  * Reads what would be lost with the files an agent keeps in its own folder, also after the agent is deleted.
  */
-final readonly class AgentFilesDeletionReader
+final readonly class AgentFilesDeletionReader implements Contracts\AgentFilesDeletionReader
 {
     /**
      * The digest sent for a folder Docker no longer holds, which nothing is compared with.
@@ -27,8 +28,9 @@ final readonly class AgentFilesDeletionReader
     public function __construct(private ScratchFolderReader $folders) {}
 
     /**
-     * Every file and folder in it, and the Delete that agrees to lose exactly those.
+     * {@inheritDoc}
      */
+    #[Override]
     public function deletionOf(ScratchVolume $scratch): DeletionData
     {
         $folder = $this->folders->folderOf($scratch->asResource());

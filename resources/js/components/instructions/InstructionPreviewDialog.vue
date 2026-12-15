@@ -1,9 +1,6 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
-import { onMounted, ref } from "vue";
-import GhostButton from "@components/button/GhostButton.vue";
-import Dialog from "@components/dialog/Dialog.vue";
-import LoadingText from "@components/feedback/LoadingText.vue";
+import { computed, ref } from "vue";
+import ReadingDialog from "@components/dialog/ReadingDialog.vue";
 import Select from "@components/form/Select.vue";
 import InstructionPreview from "@components/instructions/InstructionPreview.vue";
 import type { InstructionPreviewData } from "@/generated/types/core";
@@ -16,7 +13,7 @@ import { translate } from "@shared/translate";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
+defineProps<{
     preview?: InstructionPreviewData;
 }>();
 
@@ -31,46 +28,41 @@ const CLOSE = translate("core.frontend.instructions.instruction_preview_dialog.c
 
 // ----------[ State ]----------
 
-const agentId = ref<string | null>(props.preview?.agentId ?? null);
+const chosenAgentId = ref<string | null>(null);
 
-// ----------[ Lifecycle ]----------
+// ----------[ Computed ]----------
 
-onMounted(() => readPreview(null));
+const values = computed(() => valuesOf(chosenAgentId.value));
 
 // ----------[ Methods ]----------
 
-function readPreview(chosen: string | null): void {
-    const data = chosen === null ? {} : { agent: chosen };
-
-    router.reload({
-        only: ["preview"],
-        data,
-        preserveErrors: true,
-        onSuccess: () => (agentId.value = props.preview?.agentId ?? null),
-    });
+function valuesOf(agentId: string | null): Record<string, string> {
+    return agentId === null ? {} : { agent: agentId };
 }
 </script>
 
 <template>
-    <Dialog open size="lg" :title="TITLE" @close="emit('close')">
-        <div class="space-y-3 px-5 py-4">
-            <template v-if="preview">
+    <ReadingDialog
+        :title="TITLE"
+        only="preview"
+        :values="values"
+        :waiting-text="READING"
+        :close-label="CLOSE"
+        size="lg"
+        @close="emit('close')"
+    >
+        <template v-if="preview">
+            <div class="space-y-3 px-5 py-4">
                 <template v-if="preview.agents.length > 0">
                     <Select
-                        v-model="agentId"
+                        :model-value="chosenAgentId ?? preview.agentId"
                         :options="preview.agents"
                         :placeholder="AGENT"
-                        @update:model-value="readPreview"
+                        @update:model-value="chosenAgentId = $event"
                     />
                 </template>
                 <InstructionPreview :preview="preview" />
-            </template>
-            <template v-else>
-                <LoadingText :text="READING" />
-            </template>
-        </div>
-        <template #footer>
-            <GhostButton @click="emit('close')">{{ CLOSE }}</GhostButton>
+            </div>
         </template>
-    </Dialog>
+    </ReadingDialog>
 </template>

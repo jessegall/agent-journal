@@ -253,9 +253,13 @@ final readonly class RawReflectionScan extends CodeValidator
 
         $function = strtolower(ltrim($node->name->toString(), '\\'));
 
-        return isset(self::TYPE_FUNCTIONS[$function])
-            ? [self::finding($node, "{$function}()", self::TYPE_FUNCTIONS[$function])]
-            : [];
+        if (isset(self::TYPE_FUNCTIONS[$function])) {
+            return [
+                self::finding($node, "{$function}()", self::TYPE_FUNCTIONS[$function]),
+            ];
+        }
+
+        return [];
     }
 
     /**
@@ -265,9 +269,13 @@ final readonly class RawReflectionScan extends CodeValidator
     private function instanceofFindings(Expr\Instanceof_ $node): array
     {
         if ($node->class instanceof Expr) {
-            return in_array('string', $this->types->typesOf($node->class), true)
-                ? [self::finding($node, 'instanceof on a type held as a name', 'Reflector::of($type)->isInstance($value)')]
-                : [];
+            if (in_array('string', $this->types->typesOf($node->class), true)) {
+                return [
+                    self::finding($node, 'instanceof on a type held as a name', 'Reflector::of($type)->isInstance($value)'),
+                ];
+            }
+
+            return [];
         }
 
         $natives = self::natives([$node->class->toString()]);
@@ -303,13 +311,17 @@ final readonly class RawReflectionScan extends CodeValidator
         // Only a receiver the code declares mixed, or leaves untyped, is unknown; one the reader cannot follow is not.
         $isUnknown = in_array('mixed', $receiver, true);
 
-        return $isUnknown && in_array(strtolower($method), self::REFLECTION_METHODS, true)
-            ? [self::finding(
-                $node,
-                "{$method}() on a receiver of unknown type",
-                'an explicit type for the receiver, so the reflection check can decide',
-            )]
-            : [];
+        if ($isUnknown && in_array(strtolower($method), self::REFLECTION_METHODS, true)) {
+            return [
+                self::finding(
+                    $node,
+                    "{$method}() on a receiver of unknown type",
+                    'an explicit type for the receiver, so the reflection check can decide',
+                ),
+            ];
+        }
+
+        return [];
     }
 
     /**

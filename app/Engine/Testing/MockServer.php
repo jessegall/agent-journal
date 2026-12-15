@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Testing;
 
-use App\Engine\Testing\Exceptions\StandInServerUnavailable;
+use App\Engine\Testing\Exceptions\MockServerUnavailable;
 use Symfony\Component\Process\Process;
 
 /**
  * A PHP script served on a free local port, standing in for a server a shell script under test calls.
  */
-final readonly class StandInServer
+final readonly class MockServer
 {
     private const int TRIES = 50;
 
@@ -63,7 +63,7 @@ final readonly class StandInServer
         $socket = stream_socket_server('tcp://127.0.0.1:0');
 
         if ($socket === false) {
-            throw StandInServerUnavailable::noFreePort();
+            throw MockServerUnavailable::noFreePort();
         }
 
         $name = (string) stream_socket_get_name($socket, false);

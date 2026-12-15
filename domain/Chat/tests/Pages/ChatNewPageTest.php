@@ -82,9 +82,9 @@ final class ChatNewPageTest extends EngineTestCase
         $busy = $this->readyProject();
         $free = $this->readyProject('/projects/beacon');
         $data = CreateStorageLockData::from(['holderName' => 'Ada']);
-        $folderId = $busy->getFolderStorage()->id;
+        $storageId = $busy->getFolderStorage()->id;
 
-        $this->dispatch(new CreateStorageLockCommand($busy->id, $folderId, $this->newActor()->getKey(), $data));
+        $this->dispatch(new CreateStorageLockCommand($busy->id, $storageId, $this->newActor()->getKey(), $data));
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('form.busyProjects', [$busy->id])

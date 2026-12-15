@@ -117,6 +117,7 @@ final class CreateProjectStorageTest extends EngineTestCase
         $other = DB::connectUsing('other_request', DB::connection()->getConfig());
 
         $other->beginTransaction();
+
         $other->select('select pg_advisory_xact_lock(hashtextextended(?, 0))', [Project::DISK_CAPACITY_LOCK]);
 
         DB::statement("set lock_timeout = '200ms'");
@@ -129,6 +130,7 @@ final class CreateProjectStorageTest extends EngineTestCase
             $this->assertSame(self::LOCK_NOT_AVAILABLE, $waited->getCode());
         } finally {
             $other->rollBack();
+
             DB::purge('other_request');
         }
     }

@@ -31,19 +31,20 @@ final class StackLockTest extends EngineTestCase
 
         $this->dispatch(new PushRootStatesCommand($actor->getKey()));
 
-        $other = $this->secondConnection();
+        $database = $this->secondConnection();
 
-        $other->beginTransaction();
-        $other->statement("SET LOCAL lock_timeout = '50ms'");
+        $database->beginTransaction();
+
+        $database->statement("SET LOCAL lock_timeout = '50ms'");
 
         try {
-            new StackLock($other)->acquire($actor);
+            new StackLock($database)->acquire($actor);
 
             $this->fail();
         } catch (QueryException $refused) {
             $this->assertSame(self::LOCK_NOT_AVAILABLE, $refused->getCode());
         } finally {
-            $other->rollBack();
+            $database->rollBack();
         }
     }
 
@@ -52,17 +53,17 @@ final class StackLockTest extends EngineTestCase
         $this->actor();
 
         $actor = $this->newRecordActor();
-        $other = $this->secondConnection();
+        $database = $this->secondConnection();
 
         $this->connection()->statement("SET LOCAL lock_timeout = '50ms'");
 
-        $other->beginTransaction();
+        $database->beginTransaction();
 
-        new StackLock($other)->acquire($this->strangerActor());
+        new StackLock($database)->acquire($this->strangerActor());
 
         $this->dispatch(new PushRootStatesCommand($actor->getKey()));
 
-        $other->rollBack();
+        $database->rollBack();
 
         $this->assertDatabaseHas('actor_frames', ['actor_id' => $actor->getKey()]);
     }
@@ -117,6 +118,7 @@ final class StackLockTest extends EngineTestCase
     private function secondConnection(): Connection
     {
         $databases = $this->app->make(DatabaseManager::class);
+
         $config = [
             ...$this->connection()->getConfig(),
             'name' => 'another-process',

@@ -92,7 +92,11 @@ final readonly class ResourceBuildScan extends CodeValidator
     {
         $class = $build instanceof New_ || $build instanceof StaticCall ? $build->class : null;
 
-        return $class instanceof Name ? $class->toString() : '';
+        if ($class instanceof Name) {
+            return $class->toString();
+        }
+
+        return '';
     }
 
     // ----------[ Tests ]----------

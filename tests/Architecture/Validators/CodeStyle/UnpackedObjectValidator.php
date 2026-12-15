@@ -129,7 +129,11 @@ final readonly class UnpackedObjectValidator extends CodeValidator
 
         $isNamed = $root instanceof Variable && is_string($root->name) && $root->name !== 'this';
 
-        return $isNamed ? $root->name : null;
+        if ($isNamed) {
+            return $root->name;
+        }
+
+        return null;
     }
 
     /**

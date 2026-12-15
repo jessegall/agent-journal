@@ -22,8 +22,8 @@ final class UpdateDraftData extends JournalData
      */
     public function __construct(
         public readonly DialogDraftStatus $status,
-        #[RequiredIf('status', DialogDraftStatus::Filled->value)]
         #[DataCollectionOf(DraftValueData::class)]
+        #[RequiredIf('status', DialogDraftStatus::Filled->value)]
         public readonly array $values = [],
     ) {}
 

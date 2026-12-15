@@ -123,6 +123,10 @@ final class FrontendTextScan
         $leading = strlen($text) - strlen(ltrim($text));
         $line = substr_count(substr($source, 0, $offset + $leading), "\n") + 1;
 
-        return self::isReadable($text) ? new ScreenText(self::oneLine($text), $path, $line) : null;
+        if (self::isReadable($text)) {
+            return new ScreenText(self::oneLine($text), $path, $line);
+        }
+
+        return null;
     }
 }

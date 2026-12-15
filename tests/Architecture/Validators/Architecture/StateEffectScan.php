@@ -186,7 +186,11 @@ final readonly class StateEffectScan extends CodeValidator
      */
     private static function identifier(Expr|Node\Identifier $name): string
     {
-        return $name instanceof Node\Identifier ? $name->toString() : '';
+        if ($name instanceof Node\Identifier) {
+            return $name->toString();
+        }
+
+        return '';
     }
 
     // ----------[ Tests ]----------

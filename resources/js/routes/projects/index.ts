@@ -1,6 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 import checkouts from './checkouts'
 import transfers from './transfers'
+import add26698a from './add'
 /**
 * @see \Domain\Projects\Http\Controllers\CreateProjectLinkController::__invoke
 * @route '/projects/{project}/link'
@@ -239,6 +240,46 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/add'
+*/
+export const add = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: add.url(options),
+    method: 'get',
+})
+
+add.definition = {
+    methods: ["get","head"],
+    url: '/projects/add',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/add'
+*/
+add.url = (options?: RouteQueryOptions) => {
+    return add.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/add'
+*/
+add.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: add.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/projects/add'
+*/
+add.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: add.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/projects/unused-files'
 */
 export const unusedFiles = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -383,6 +424,7 @@ const projects = {
     linkFolder: Object.assign(linkFolder, linkFolder),
     transfers: Object.assign(transfers, transfers),
     index: Object.assign(index, index),
+    add: Object.assign(add, add26698a),
     unusedFiles: Object.assign(unusedFiles, unusedFiles),
     deleted: Object.assign(deleted, deleted),
     show: Object.assign(show, show),

@@ -17,6 +17,8 @@ use App\Http\Screens\Contracts\ScreenProvider;
 use App\Http\Screens\Contracts\SharedTab;
 use App\Http\Screens\CoreScreenProvider;
 use App\Http\Screens\PageRouteRegistrar;
+use App\Http\Support\AgentFilesDeletionReader;
+use App\Http\Support\Contracts;
 use App\Http\TerminalMenus\Console\TerminalFileWriter;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\View\Factory;
@@ -39,6 +41,8 @@ final class HttpServiceProvider extends ServiceProvider
     {
         $this->app->singleton(ChildScreenRegistry::class);
         $this->app->singleton(RecordCardRegistry::class);
+
+        $this->app->bind(Contracts\AgentFilesDeletionReader::class, AgentFilesDeletionReader::class);
 
         $this->registerConsoleCommands();
     }

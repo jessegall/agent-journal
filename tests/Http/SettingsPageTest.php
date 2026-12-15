@@ -28,6 +28,9 @@ final class SettingsPageTest extends TestDomainTestCase
             ->where('noMatchText', __('core.pages.settings.no_match_text')));
     }
 
+    /**
+     * @return User
+     */
     private function user(): User
     {
         $user = new User();

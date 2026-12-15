@@ -14,8 +14,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
 /**
- * Connects the folder the picker chose as the setup's project, named after the folder, and shows the projects
- * connected; refuses a folder the system bridge cannot show.
+ * Connects the folder the picker chose as a new project, named after the folder, and goes on to the address the form
+ * names; refuses a folder the system bridge cannot show.
  */
 final readonly class ConnectFolderSetupController
 {
@@ -38,7 +38,7 @@ final readonly class ConnectFolderSetupController
 
         $this->commands->dispatch(new CreateProjectCommand($data));
 
-        return $this->redirect->route('setup.connected');
+        return $this->redirect->to($request->nextAddress());
     }
 
     /**

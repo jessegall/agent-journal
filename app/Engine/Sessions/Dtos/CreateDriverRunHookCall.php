@@ -41,6 +41,13 @@ final class CreateDriverRunHookCall extends JournalDto
 
         $refusal = $response->refusal();
 
-        return new self($call->event, $call->payload, $toolName, $call->toolType, $call->toolSummary, $refusal);
+        return new self(
+            $call->event,
+            $call->payload,
+            $toolName,
+            $call->toolType,
+            $call->toolSummary,
+            $refusal,
+        );
     }
 }

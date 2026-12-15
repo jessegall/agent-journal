@@ -196,7 +196,11 @@ final readonly class DeadCodeValidator extends CodeValidator
     {
         $resolved = $name->getAttribute('resolvedName');
 
-        return $resolved instanceof Name ? $resolved->toString() : $name->toString();
+        if ($resolved instanceof Name) {
+            return $resolved->toString();
+        }
+
+        return $name->toString();
     }
 
     /**

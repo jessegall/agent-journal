@@ -24,6 +24,7 @@ final class SafeMarkdownTest extends EngineTestCase
             $code,
             null,
         ], array_map(static fn (MarkdownBlock $block): string|null => $block->code, $blocks));
+
         $this->assertStringContainsString('Before.', (string) $blocks[0]->html);
         $this->assertStringContainsString('After.', (string) $blocks[2]->html);
     }

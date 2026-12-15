@@ -22,7 +22,7 @@ if [ "${KEYS:-none}" = around ]; then
     printf '\n'
 fi
 if [ "${KEYS:-none}" = typing ]; then
-    printf 'Message 7 waits.' > "$JOURNAL_DISPLAY_FOLDER/wake-line"
+    printf 'A message waits.' > "$JOURNAL_DISPLAY_FOLDER/wake-line"
     sleep 5
     dd bs=4096 count=1 2> /dev/null | tr '\177\r' '<|'
     printf '\n'

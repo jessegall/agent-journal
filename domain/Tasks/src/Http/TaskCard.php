@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http;
 
-use App\Http\Pages\ModelRecordCard;
+use App\Http\RecordCards\ModelRecordCard;
 use Domain\Tasks\Data\TaskCardData;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Models\Task;

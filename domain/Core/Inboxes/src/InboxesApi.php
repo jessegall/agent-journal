@@ -152,14 +152,17 @@ final readonly class InboxesApi implements DomainApi
      */
     public function lastOpenedWithUnreadCounts(Actor $actor, string $openInboxId, int $limit): Collection
     {
-        return Inbox::query()
-            ->shownToOrWithKey($actor, $openInboxId)
-            ->inboxFirst($openInboxId)
+        $open = Inbox::query()->whereKey($openInboxId)->withUnreadCount($actor)->get();
+
+        $others = Inbox::query()
+            ->shownTo($actor)
+            ->whereKeyNot($openInboxId)
             ->lastOpenedFirst($actor)
             ->withUnreadCount($actor)
-            ->limit($limit)
-            ->get()
-            ->load('members');
+            ->limit($limit - 1)
+            ->get();
+
+        return $open->concat($others)->load('members');
     }
 
     /**

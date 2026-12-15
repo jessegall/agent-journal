@@ -19,10 +19,7 @@ final readonly class PackageChange
      */
     public static function namesBetween(array $before, array $after): array
     {
-        $names = array_unique([
-            ...array_keys($before),
-            ...array_keys($after),
-        ]);
+        $names = array_unique([...array_keys($before), ...array_keys($after)]);
 
         return array_values(array_filter($names, fn (string $name): bool => ($before[$name] ?? null) !== ($after[$name] ?? null)));
     }

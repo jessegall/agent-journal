@@ -155,6 +155,8 @@ final readonly class CoreDomainNameValidator extends CodeValidator
     /**
      * The file itself, when it is a file of the shell.
      *
+     * @param  string  $path
+     * @param  string  $relative
      * @return list<array{location: string, word: string, name: string}>
      */
     private static function shellFileOf(string $path, string $relative): array
@@ -175,6 +177,8 @@ final readonly class CoreDomainNameValidator extends CodeValidator
     /**
      * The folders and headers in the file's strings, and the values it sends every page.
      *
+     * @param  ParsedFile  $file
+     * @param  string  $relative
      * @return list<array{location: string, word: string, name: string}>
      */
     private static function namesIn(ParsedFile $file, string $relative): array

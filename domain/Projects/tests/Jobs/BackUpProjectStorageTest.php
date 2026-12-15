@@ -176,10 +176,10 @@ final class BackUpProjectStorageTest extends EngineTestCase
         $this->actor();
 
         $project = $this->readyProject();
-        $folderId = Project::query()->findOrFail($project->id)->getFolderStorage()->id;
-        $lockData = CreateStorageLockData::from(['holderName' => 'Ada']);
+        $storageId = Project::query()->findOrFail($project->id)->getFolderStorage()->id;
+        $data = CreateStorageLockData::from(['holderName' => 'Ada']);
 
-        $this->dispatch(new CreateStorageLockCommand($project->id, $folderId, $this->newActor()->getKey(), $lockData));
+        $this->dispatch(new CreateStorageLockCommand($project->id, $storageId, $this->newActor()->getKey(), $data));
 
         [, $backup] = $this->startedBackupOf($project);
         $docker = $this->agentsDocker();
@@ -198,12 +198,12 @@ final class BackUpProjectStorageTest extends EngineTestCase
         $this->actor();
 
         [$project] = $this->startedBackup();
-        $folderId = Project::query()->findOrFail($project->id)->getFolderStorage()->id;
-        $lockData = CreateStorageLockData::from(['holderName' => 'Ada']);
+        $storageId = Project::query()->findOrFail($project->id)->getFolderStorage()->id;
+        $data = CreateStorageLockData::from(['holderName' => 'Ada']);
 
         $this->expectExceptionObject(ProjectRefused::backupRunning());
 
-        $this->dispatch(new CreateStorageLockCommand($project->id, $folderId, $this->newActor()->getKey(), $lockData));
+        $this->dispatch(new CreateStorageLockCommand($project->id, $storageId, $this->newActor()->getKey(), $data));
     }
 
     public function test_a_backup_that_breaks_off_on_an_unforeseen_error_goes_on_later_and_says_so(): void

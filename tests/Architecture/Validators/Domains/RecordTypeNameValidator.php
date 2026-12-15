@@ -119,6 +119,7 @@ final readonly class RecordTypeNameValidator extends CodeValidator
     /**
      * The names the method registers.
      *
+     * @param  ClassMethod  $method
      * @return list<array{type: string, location: string}>
      */
     private static function registeredIn(ClassMethod $method): array
@@ -141,6 +142,7 @@ final readonly class RecordTypeNameValidator extends CodeValidator
      * The names that may be a record type's, with their lines: before a colon, in a constant of a type, or given to a
      * reference.
      *
+     * @param  Class_  $class
      * @return list<array{string, int}>
      */
     private static function writtenIn(Class_ $class): array

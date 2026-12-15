@@ -6,11 +6,11 @@ namespace Domain\Projects\Http\Pages;
 
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
-use App\Http\Data\DeletionsData;
+use App\Http\Data\DeletionData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Screens\Attributes\Route;
-use Domain\Projects\Data\ProjectChangesData;
+use Domain\Projects\Data\CheckoutChangesData;
 use Domain\Projects\Data\ProjectTransfersData;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Http\CheckoutChangesDialog;
@@ -18,7 +18,7 @@ use Domain\Projects\Http\Layouts\ProjectsPageLayout;
 use Domain\Projects\Http\ProjectDeleteDialog;
 use Domain\Projects\Http\Requests\ProjectRequest;
 use Domain\Projects\Http\Resolvers\ProjectChangesResolver;
-use Domain\Projects\Http\Resolvers\ProjectDeletionsResolver;
+use Domain\Projects\Http\Resolvers\ProjectDeletionResolver;
 use Domain\Projects\Http\Resolvers\ProjectTransfersResolver;
 use Domain\Projects\Http\StorageDeleteDialog;
 use Domain\Projects\Http\TransferDialog;
@@ -45,16 +45,16 @@ final class ProjectShowPage extends ProjectsPageLayout
     public LiveProp|RecordReaderData $reader;
 
     /**
-     * The changed files of each agent that works in the project, read only when Review opens.
+     * The changed files of the one agent whose Review opened, read only then.
      */
     #[DataResolver(ProjectChangesResolver::class)]
-    public OptionalProp|ProjectChangesData $changes;
+    public OptionalProp|CheckoutChangesData $changes;
 
     /**
-     * What would be lost with the project and with each of its copies, read only when a Delete opens.
+     * What would be lost with the project or with the one copy whose Delete opened, read only then.
      */
-    #[DataResolver(ProjectDeletionsResolver::class)]
-    public OptionalProp|DeletionsData $deletions;
+    #[DataResolver(ProjectDeletionResolver::class)]
+    public OptionalProp|DeletionData $deletion;
 
     /**
      * The newest transfer of each direction of a linked project, read only when its dialog opens.

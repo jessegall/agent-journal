@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
+import { nextTick } from "vue";
 import { describe, expect, it, vi } from "vitest";
 import { hosted } from "@shared/testing/pageActionHost";
 
@@ -32,7 +33,9 @@ describe("TransferDialog", () => {
     it("reads the transfers when it opens and shows its own direction's files with their choice", async () => {
         const view = mount(hosted(TransferDialog), { attachTo: document.body, props: { direction: "send" } });
 
-        expect(reload).toHaveBeenCalledWith({ only: ["transfers"], preserveErrors: true });
+        const read = reload.mock.calls[0]?.[0];
+
+        expect(read).toMatchObject({ only: ["transfers"] });
 
         await view.setProps({
             direction: "send",
@@ -57,6 +60,8 @@ describe("TransferDialog", () => {
                 ],
             },
         });
+        read.onSuccess();
+        await nextTick();
 
         const contents = document.body.querySelector("[data-transfer]")?.textContent ?? "";
 

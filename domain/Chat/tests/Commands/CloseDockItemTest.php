@@ -21,15 +21,15 @@ final class CloseDockItemTest extends EngineTestCase
 
     public function test_the_user_closes_a_pinned_card(): void
     {
-        $chatId = $this->dockChat();
-        $item = $this->dockTask($chatId);
+        $inboxId = $this->dockChat();
+        $item = $this->dockTask($inboxId);
 
-        $this->dispatch(new UpdateDockItemCommand($chatId, $item->id, UpdateDockItemData::from([
+        $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
             'version' => 1,
             'isPinned' => true,
         ])));
 
-        $this->dispatch(new CloseDockItemCommand($chatId, $item->id, DockItemCloser::User, DockItemVersionData::from(['version' => 2])));
+        $this->dispatch(new CloseDockItemCommand($inboxId, $item->id, DockItemCloser::User, DockItemVersionData::from(['version' => 2])));
 
         $closed = $this->storedDockItem($item->id);
 
@@ -38,17 +38,17 @@ final class CloseDockItemTest extends EngineTestCase
 
     public function test_an_agent_is_refused_a_pinned_or_waiting_card(): void
     {
-        $chatId = $this->dockChat();
-        $pinned = $this->dockTask($chatId);
-        $waiting = $this->dockTask($chatId, isWaiting: true);
+        $inboxId = $this->dockChat();
+        $pinned = $this->dockTask($inboxId);
+        $waiting = $this->dockTask($inboxId, isWaiting: true);
 
-        $this->dispatch(new UpdateDockItemCommand($chatId, $pinned->id, UpdateDockItemData::from([
+        $this->dispatch(new UpdateDockItemCommand($inboxId, $pinned->id, UpdateDockItemData::from([
             'version' => 1,
             'isPinned' => true,
         ])));
 
-        $closingPinned = fn () => $this->dispatch(new CloseDockItemCommand($chatId, $pinned->id, DockItemCloser::Agent, DockItemVersionData::from(['version' => 2])));
-        $closingWaiting = fn () => $this->dispatch(new CloseDockItemCommand($chatId, $waiting->id, DockItemCloser::Agent, DockItemVersionData::from(['version' => 1])));
+        $closingPinned = fn () => $this->dispatch(new CloseDockItemCommand($inboxId, $pinned->id, DockItemCloser::Agent, DockItemVersionData::from(['version' => 2])));
+        $closingWaiting = fn () => $this->dispatch(new CloseDockItemCommand($inboxId, $waiting->id, DockItemCloser::Agent, DockItemVersionData::from(['version' => 1])));
 
         $this->assertThrows($closingPinned, DockItemRefused::class);
         $this->assertThrows($closingWaiting, DockItemRefused::class);
@@ -56,15 +56,15 @@ final class CloseDockItemTest extends EngineTestCase
 
     public function test_an_old_version_leaves_the_card_open(): void
     {
-        $chatId = $this->dockChat();
-        $item = $this->dockTask($chatId);
+        $inboxId = $this->dockChat();
+        $item = $this->dockTask($inboxId);
 
-        $this->dispatch(new UpdateDockItemCommand($chatId, $item->id, UpdateDockItemData::from([
+        $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
             'version' => 1,
             'isPinned' => true,
         ])));
 
-        $this->dispatch(new CloseDockItemCommand($chatId, $item->id, DockItemCloser::User, DockItemVersionData::from(['version' => 1])));
+        $this->dispatch(new CloseDockItemCommand($inboxId, $item->id, DockItemCloser::User, DockItemVersionData::from(['version' => 1])));
 
         $shown = $this->storedDockItem($item->id);
 

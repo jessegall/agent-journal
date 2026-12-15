@@ -38,10 +38,7 @@ final class CommentShowPageTest extends EngineTestCase
 
         $this->from("/comments/{$comment->id}")->post($reply['url'], ['text' => self::REPLY])->assertRedirect("/comments/{$comment->id}");
 
-        $this->assertDatabaseHas('comments', [
-            'text' => self::REPLY,
-            'replies_to_comment_id' => $comment->id,
-        ]);
+        $this->assertDatabaseHas('comments', ['text' => self::REPLY, 'replies_to_comment_id' => $comment->id]);
     }
 
     public function test_an_unknown_comment_is_not_found(): void

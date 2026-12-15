@@ -168,9 +168,11 @@ final readonly class SilentMutationScan extends CodeValidator
      */
     private function calledName(Node $call): string
     {
-        return ($call instanceof MethodCall || $call instanceof StaticCall) && $call->name instanceof Identifier
-            ? $call->name->toString()
-            : '';
+        if (($call instanceof MethodCall || $call instanceof StaticCall) && $call->name instanceof Identifier) {
+            return $call->name->toString();
+        }
+
+        return '';
     }
 
     // ----------[ Tests ]----------

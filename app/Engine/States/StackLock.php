@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\States;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\TransactionLock;
 use Illuminate\Database\ConnectionInterface;
 
 /**
@@ -20,6 +21,6 @@ final readonly class StackLock
      */
     public function acquire(Actor $actor): void
     {
-        $this->database->select('select pg_advisory_xact_lock(hashtextextended(?, 0))', ["actor-stack:{$actor->getKey()}"]);
+        TransactionLock::named($this->database, "actor-stack:{$actor->getKey()}")->acquire();
     }
 }

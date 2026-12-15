@@ -43,8 +43,8 @@ final class SwitchProjectStorageTest extends EngineTestCase
 
         Bus::fake([PrepareProjectCheckout::class]);
 
-        $checkoutData = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
-        $checkout = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $checkoutData));
+        $data = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
+        $checkout = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
 
         $this->recordEvents();
 
@@ -64,10 +64,10 @@ final class SwitchProjectStorageTest extends EngineTestCase
         $project = $this->readyProject();
         $folder = Project::query()->findOrFail($project->id)->getFolderStorage();
         $restored = $this->restoredStorage($project);
-        $lockData = CreateStorageLockData::from(['holderName' => 'Ada']);
+        $data = CreateStorageLockData::from(['holderName' => 'Ada']);
 
         $this->dispatch(
-            new CreateStorageLockCommand($project->id, $folder->id, $this->newActor()->getKey(), $lockData),
+            new CreateStorageLockCommand($project->id, $folder->id, $this->newActor()->getKey(), $data),
         );
 
         $this->expectExceptionObject(ProjectRefused::folderLockedBy('Ada'));

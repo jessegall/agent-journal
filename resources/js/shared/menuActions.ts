@@ -4,9 +4,15 @@ import type {
     MenuActionData,
     MenuData,
     MenuItemData,
+    OpenSearchMenuActionData,
     PageActionData,
     PageMenuActionData,
+    StoredChoiceMenuActionData,
+    TextEditMenuActionData,
 } from "@/generated/types/core";
+import { useShellOverlays } from "@/composables/useShellOverlays";
+import { editText } from "@shared/textEdits";
+import { chooseStored } from "@shared/useStoredChoice";
 import { useCopy } from "@shared/useCopy";
 
 /** A capability a mounted component lends to its menu, such as a text field; T is what it lends. */
@@ -35,6 +41,7 @@ export type MenuPageActions = {
 /** Everything an action of a menu runs with, taken when it is chosen. */
 export type Execution = {
     element: HTMLElement;
+    selectedText: string;
     binding: MenuBinding;
     forms: readonly CreationFormData[];
     pageActions: MenuPageActions;
@@ -163,7 +170,7 @@ export class MenuExecutorRegistry {
     }
 }
 
-/** The executors core gives: a page action and a text to copy. */
+/** The executors core gives: a page action, a text to copy, an edit of a text, the search and a kept choice. */
 export const coreExecutors = {
     page: {
         execute: (action: PageMenuActionData, context: Execution) =>
@@ -172,10 +179,28 @@ export const coreExecutors = {
     "copy-text": {
         execute: (action: CopyTextMenuActionData) => useCopy().copy(action.text),
     },
+    "text-edit": {
+        execute: (action: TextEditMenuActionData, context: Execution) =>
+            editText(action.edit, context.element, context.selectedText),
+    },
+    "open-search": {
+        execute: (action: OpenSearchMenuActionData) => openSearch(),
+    },
+    "stored-choice": {
+        execute: (action: StoredChoiceMenuActionData) => chooseStored(action.name, action.choice),
+    },
 } satisfies {
     page: Executor<PageMenuActionData>;
     "copy-text": Executor<CopyTextMenuActionData>;
+    "text-edit": Executor<TextEditMenuActionData>;
+    "open-search": Executor<OpenSearchMenuActionData>;
+    "stored-choice": Executor<StoredChoiceMenuActionData>;
 };
+
+/** Opens the search of every command, page and record. */
+function openSearch(): void {
+    useShellOverlays().isSearchOpen.value = true;
+}
 
 type ExecutorModule = { default: ExecutorTable };
 

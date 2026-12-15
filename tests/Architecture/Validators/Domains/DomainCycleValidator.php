@@ -111,6 +111,7 @@ final readonly class DomainCycleValidator extends CodeValidator
     /**
      * The cycles that start at the domain and come back to it, each starting at its first domain by name.
      *
+     * @param  string  $start
      * @param  array<string, list<string>>  $depends
      * @return list<list<string>>
      */

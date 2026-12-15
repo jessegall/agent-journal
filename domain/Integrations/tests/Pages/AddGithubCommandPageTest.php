@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Tests\Pages;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Integrations\Http\Pages\AddProject\AddGithubCommandPage;
+use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Inertia\Testing\AssertableInertia;
+
+#[Tests(AddGithubCommandPage::class)]
+final class AddGithubCommandPageTest extends EngineTestCase
+{
+    use SeedsIntegrations;
+
+    public function test_the_command_shows_in_the_dialog_and_goes_on_to_the_repositories_there(): void
+    {
+        $account = $this->waitingAccount($this->actor());
+
+        $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => null]])
+            ->get(route('projects.add.github.command'))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->component('list/Index')
+                ->where('openedDialog', 'projects.add.step')
+                ->where('stepComponent.path', 'components/setups/GithubCommandStep')
+                ->where('githubCommand.command', fn (string $command): bool => str_contains($command, '/integrations/github/'))
+                ->where('isConnected', false)
+                ->where('nextHref', route('projects.add.github.repositories')));
+    }
+}

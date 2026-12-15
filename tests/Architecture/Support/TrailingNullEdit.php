@@ -74,9 +74,11 @@ final class TrailingNullEdit
 
             $function = $name(...);
 
-            return self::isProjectCode(Reflector::locationOf($function))
-                ? Reflector::closureSignature($function)->parameters
-                : [];
+            if (self::isProjectCode(Reflector::locationOf($function))) {
+                return Reflector::closureSignature($function)->parameters;
+            }
+
+            return [];
         }
 
         if (! Reflector::exists($className)) {
@@ -92,7 +94,11 @@ final class TrailingNullEdit
         $method = $class->method($name);
         $exact = $call['exact'] || $class->isFinal() || $method->isFinal() || $method->isPrivate();
 
-        return $exact && self::isProjectCode($method->fileName()->getOrElse('')) ? $method->parameters() : [];
+        if ($exact && self::isProjectCode($method->fileName()->getOrElse(''))) {
+            return $method->parameters();
+        }
+
+        return [];
     }
 
     /**

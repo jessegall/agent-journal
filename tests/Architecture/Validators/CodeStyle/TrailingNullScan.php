@@ -189,7 +189,11 @@ final readonly class TrailingNullScan extends CodeValidator
 
         $trailing = substr($code, $end, $site->getEndFilePos() - $end);
 
-        return self::regexMatch('/^\s*,/', $trailing, $comma) ? $end + strlen($comma[0]) : $end;
+        if (self::regexMatch('/^\s*,/', $trailing, $comma)) {
+            return $end + strlen($comma[0]);
+        }
+
+        return $end;
     }
 
     /**
@@ -226,7 +230,11 @@ final readonly class TrailingNullScan extends CodeValidator
         if ($site instanceof Expr\New_ && $site->class instanceof Name) {
             $class = self::className($site->class, $site);
 
-            return $class === null ? null : [
+            if ($class === null) {
+                return null;
+            }
+
+            return [
                 'class' => $class,
                 'method' => '__construct',
                 'exact' => $site->class->toLowerString() !== 'static',
@@ -236,7 +244,11 @@ final readonly class TrailingNullScan extends CodeValidator
         if ($site instanceof Expr\StaticCall && $site->class instanceof Name && $site->name instanceof Identifier) {
             $class = self::className($site->class, $site);
 
-            return $class === null ? null : [
+            if ($class === null) {
+                return null;
+            }
+
+            return [
                 'class' => $class,
                 'method' => $site->name->toString(),
                 'exact' => $site->class->toLowerString() !== 'static',
@@ -251,7 +263,11 @@ final readonly class TrailingNullScan extends CodeValidator
         $receiver = $site->var;
         $class = self::receiverClass($receiver);
 
-        return $class === null ? null : [
+        if ($class === null) {
+            return null;
+        }
+
+        return [
             'class' => $class,
             'method' => $site->name->toString(),
             'exact' => $receiver instanceof Expr\New_ && $receiver->class instanceof Name
@@ -278,7 +294,11 @@ final readonly class TrailingNullScan extends CodeValidator
             $types = $reader->typesOf($receiver);
             $classes = array_values(array_diff($types, ['null']));
 
-            return count($classes) === 1 ? $classes[0] : null;
+            if (count($classes) === 1) {
+                return $classes[0];
+            }
+
+            return null;
         }
 
         if ($receiver instanceof Expr\Variable && is_string($receiver->name)) {
@@ -308,18 +328,24 @@ final readonly class TrailingNullScan extends CodeValidator
         if ($assigned !== []) {
             $first = $assigned[0];
 
-            return count($assigned) === 1 && $first->expr instanceof Expr\New_
+            if (count($assigned) === 1 && $first->expr instanceof Expr\New_
                 && $first->getEndFilePos() < $receiver->getStartFilePos()
-                && $first->getAttribute('parent')?->getAttribute('parent') === $function
-                ? self::receiverClass($first->expr)
-                : null;
+                && $first->getAttribute('parent')?->getAttribute('parent') === $function) {
+                return self::receiverClass($first->expr);
+            }
+
+            return null;
         }
 
         foreach ($function->getParams() as $parameter) {
             if ($parameter->var instanceof Expr\Variable && $parameter->var->name === $receiver->name) {
                 $type = $parameter->type instanceof NullableType ? $parameter->type->type : $parameter->type;
 
-                return $type instanceof Name ? self::className($type, $receiver) : null;
+                if ($type instanceof Name) {
+                    return self::className($type, $receiver);
+                }
+
+                return null;
             }
         }
 
@@ -350,7 +376,6 @@ final readonly class TrailingNullScan extends CodeValidator
     {
         return $expression instanceof Expr\Variable && $expression->name === 'this';
     }
-
     // ----------[ Tests ]----------
 
     /**

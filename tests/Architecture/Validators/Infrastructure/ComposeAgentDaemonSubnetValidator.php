@@ -54,7 +54,13 @@ final readonly class ComposeAgentDaemonSubnetValidator extends CodeValidator
         $command = $compose['services']['agent-docker']['command'] ?? [];
         $ranges = array_filter($command, fn (string $piece) => str_starts_with($piece, self::SUBNETS_FLAG));
 
-        return $ranges === [] ? ['agent-docker names no address range of its own'] : [];
+        if ($ranges === []) {
+            return [
+                'agent-docker names no address range of its own',
+            ];
+        }
+
+        return [];
     }
 
     #[Override]

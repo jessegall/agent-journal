@@ -6,6 +6,7 @@ namespace Domain\Terminals\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Http\Middleware\ActAsDriverRun;
@@ -39,7 +40,15 @@ final readonly class WakeTerminalProgramController
             return new Response(status: Response::HTTP_NO_CONTENT);
         }
 
-        $response = new Response($reply->context, Response::HTTP_OK, ['Content-Type' => 'text/plain; charset=utf-8']);
+        return $this->waitingLine($run, $reply->context);
+    }
+
+    /**
+     * The waiting line as text, naming the way to reach the program when the run belongs to a terminal chat.
+     */
+    private function waitingLine(DriverRun $run, string $line): Response
+    {
+        $response = new Response($line, Response::HTTP_OK, ['Content-Type' => 'text/plain; charset=utf-8']);
 
         foreach ($this->settings->wakeWayOf($run) as $wakeWay) {
             $response->headers->set(self::WAKE_WAY_HEADER, $wakeWay);

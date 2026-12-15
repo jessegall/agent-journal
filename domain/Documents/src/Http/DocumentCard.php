@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http;
 
-use App\Http\Pages\ModelRecordCard;
+use App\Http\RecordCards\ModelRecordCard;
 use Domain\Documents\Data\DocumentCardData;
 use Domain\Documents\Events\DocumentEvent;
 use Domain\Documents\Models\Document;

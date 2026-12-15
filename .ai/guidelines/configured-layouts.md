@@ -59,6 +59,22 @@ default slot, Back and the way on.
   (`SetupOptionProvider`); the page that shows them names no domain.
 - A step that waits for something goes on by itself once (`visitWhen`) and keeps a Continue link to the same address.
 
+## A dialog can have an address
+
+- A list page opens with one of its dialogs when it names it in `shownDialog()`; closing that dialog goes back to the
+  list. A dialog of several steps gives each step its own page, so each step keeps an address, a page test and its
+  props, and the list stays behind it.
+- Adding a project is such a dialog: a domain that offers a way to connect a project gives its `SetupOption` a
+  `dialogOption()` card and adds a page per step that extends `AddProjectStepPageLayout`. The setup and the dialog draw a
+  step with the same step component on `SetupStepBody`; the setup page puts it in the `step` slot of its layout. A form of
+  a step sends the address it goes on to as `next` (`HasNextAddress`), so one controller serves both.
+
+## A dialog reads its value when it opens
+
+- A dialog that shows a value read only when it opens is `ReadingDialog`: it reads the page's prop with a partial
+  reload, waits, shows what went wrong with Try again, and then its content. It sends the record it shows as `record`,
+  which the resolver reads through `DialogRecordRequest`, so the server reads only that one record.
+
 ## A list page is a ListPageLayout
 
 `App\Http\Layouts\ListPageLayout` is the page object every list page extends; it sends four computed lazy props that

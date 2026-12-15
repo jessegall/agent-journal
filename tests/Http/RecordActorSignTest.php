@@ -29,7 +29,7 @@ final class RecordActorSignTest extends EngineTestCase
         $this->assertDatabaseHas('actor_presences', ['actor_id' => $user->getKey(), 'is_online' => true]);
     }
 
-    public function test_a_partial_reload_a_person_causes_is_a_sign(): void
+    public function test_a_partial_reload_a_user_causes_is_a_sign(): void
     {
         $user = $this->actor();
         $response = $this->get(route('agents.index'));
@@ -44,7 +44,7 @@ final class RecordActorSignTest extends EngineTestCase
         $this->assertGreaterThan($firstSign, $this->lastSignOf($user->getKey()));
     }
 
-    public function test_a_request_no_person_made_is_no_sign(): void
+    public function test_a_request_no_user_made_is_no_sign(): void
     {
         $user = $this->actor();
 

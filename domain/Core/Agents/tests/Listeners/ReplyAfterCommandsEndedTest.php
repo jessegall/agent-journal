@@ -44,12 +44,12 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
 
         $launcher->shouldReceive('start')->andReturnTrue();
 
-        $processData = CreateBackgroundProcessData::from(['name' => 'server', 'command' => 'npm start']);
+        $data = CreateBackgroundProcessData::from(['name' => 'server', 'command' => 'npm start']);
 
-        $process = $this->asActor($agent, function () use ($agent, $processData) {
+        $process = $this->asActor($agent, function () use ($agent, $data) {
             $this->workInRun($agent, 'box:x');
 
-            return $this->dispatch(new CreateBackgroundProcessCommand($processData));
+            return $this->dispatch(new CreateBackgroundProcessCommand($data));
         });
 
         Queue::fake();

@@ -40,6 +40,7 @@ final class CreateUploadTest extends EngineTestCase
             'name' => 'notes.txt',
             'message_id' => $message->id,
         ]);
+
         $this->assertRaised(UploadCreated::class);
     }
 

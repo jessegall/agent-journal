@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Requests;
 
+use App\Http\Requests\Concerns\HasNextAddress;
 use Override;
 
 /**
@@ -11,6 +12,8 @@ use Override;
  */
 final class ConfirmRepositoryRequest extends SetupRepositoryRequest
 {
+    use HasNextAddress;
+
     /**
      * The repository is owner/name; the commit is a full Git commit.
      *
@@ -20,7 +23,7 @@ final class ConfirmRepositoryRequest extends SetupRepositoryRequest
     public function rules(): array
     {
         return [
-            ...parent::rules(),
+            ...$this->repositoryAndNextRules(),
             'branch' => [
                 'required',
                 'string',
@@ -48,5 +51,18 @@ final class ConfirmRepositoryRequest extends SetupRepositoryRequest
     public function commit(): string
     {
         return (string) $this->validated('commit');
+    }
+
+    /**
+     * The rules of the repository and of the address the form goes on to.
+     *
+     * @return array<string, mixed>
+     */
+    private function repositoryAndNextRules(): array
+    {
+        return [
+            ...parent::rules(),
+            ...self::nextAddressRules(),
+        ];
     }
 }

@@ -261,6 +261,8 @@ return [
     'frontend.dialog.creation.describe_it_in_a' => 'Describe it in a sentence',
     'frontend.dialog.header.close' => 'Close',
     'frontend.dialog.page_action_host.cancel' => 'Cancel',
+    'frontend.dialog.reading.failed' => 'Could not load this.',
+    'frontend.dialog.reading.try_again' => 'Try again',
     'frontend.dialog.root.close_a_dialog_menu' => 'Close a dialog, menu or list and return to where you were',
     'frontend.dialog.sheet.close' => 'Close',
     'frontend.display.agent_state.waiting_on_you' => 'Waiting on you',
@@ -336,7 +338,14 @@ return [
 
     // ----------[ Http ]----------
 
+    'http.layouts.gallery_page_layout.grid' => 'Grid',
+    'http.layouts.gallery_page_layout.list' => 'List',
     'http.menus.code_block_menu.copy' => 'Copy code',
+    'http.menus.page_menu.search' => 'Search',
+    'http.menus.text_menu.copy' => 'Copy',
+    'http.menus.text_menu.cut' => 'Cut',
+    'http.menus.text_menu.paste' => 'Paste',
+    'http.menus.text_menu.select_all' => 'Select all',
 
     // ----------[ Instructions ]----------
 

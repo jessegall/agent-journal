@@ -81,6 +81,7 @@ final class ChooseSettingsMenuControllerTest extends EngineTestCase
         $this->startedChat('first-token', 'first');
 
         $settings = $this->withToken('first-token')->getJson(self::SETTINGS)->assertOk();
+
         $list = $this->withToken('first-token')->postJson(self::SETTINGS, [
             'version' => '1',
             'screen' => 'settings',

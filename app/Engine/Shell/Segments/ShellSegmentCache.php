@@ -60,7 +60,7 @@ final readonly class ShellSegmentCache
     }
 
     /**
-     * Keeps a background process the journal launches as the one segment of a call of its own, started now, with the hash
+     * Keeps a background process the journal starts as the one segment of a call of its own, started now, with the hash
      * of the token it reports with.
      */
     public function registerProcess(string $actorId, string $processId, string $command, string $token): void

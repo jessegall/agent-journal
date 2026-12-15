@@ -13,6 +13,7 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\NumberedRecord;
 use App\Engine\Domains\NumberAllocator;
 use App\Engine\Domains\RootModel;
+use App\Engine\Domains\TransactionLock;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -1012,7 +1013,9 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     private static function holdDiskCapacity(): void
     {
-        self::query()->getConnection()->select('select pg_advisory_xact_lock(hashtextextended(?, 0))', [self::DISK_CAPACITY_LOCK]);
+        $database = self::query()->getConnection();
+
+        TransactionLock::named($database, self::DISK_CAPACITY_LOCK)->acquire();
     }
 
     /**

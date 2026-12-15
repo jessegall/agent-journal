@@ -221,7 +221,11 @@ final class ArchitectureTest extends TestCase
             return $value;
         }
 
-        return is_array($value) ? array_map(self::relative(...), $value) : $value;
+        if (is_array($value)) {
+            return array_map(self::relative(...), $value);
+        }
+
+        return $value;
     }
 
     /**

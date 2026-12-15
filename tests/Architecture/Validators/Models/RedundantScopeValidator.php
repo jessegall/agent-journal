@@ -126,7 +126,11 @@ final readonly class RedundantScopeValidator extends CodeValidator
         $namesColumn = $column === null || self::isColumn($arguments[0] ?? null, $column);
         $hasNoExtra = count($arguments) <= ($column === null ? 1 : 2);
 
-        return $namesColumn && $hasNoExtra ? self::KEY_CALLS[$name] : null;
+        if ($namesColumn && $hasNoExtra) {
+            return self::KEY_CALLS[$name];
+        }
+
+        return null;
     }
 
     /**
@@ -139,7 +143,11 @@ final readonly class RedundantScopeValidator extends CodeValidator
         $only = count($statements) === 1 && $statements[0] instanceof Expression ? $statements[0]->expr : null;
         $isOnQuery = $only instanceof MethodCall && $only->var instanceof Variable && $only->var->name === 'query';
 
-        return $isScope && $isOnQuery ? $only : null;
+        if ($isScope && $isOnQuery) {
+            return $only;
+        }
+
+        return null;
     }
 
     /**

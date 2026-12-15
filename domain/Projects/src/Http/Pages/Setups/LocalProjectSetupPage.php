@@ -8,13 +8,15 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\RecordSetupStep;
 use App\Http\Screens\Attributes\Route;
-use Domain\Projects\Data\SetupProjectData;
+use Domain\Projects\Data\LinkCommandData;
 use Domain\Projects\Events\ProjectEvent;
-use Domain\Projects\Models\Project;
+use Domain\Projects\Http\Resolvers\SetupProjectResolver;
 use Inertia\LiveProp;
 use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -27,69 +29,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[Route('/setup/local', 'setup.connect.local', [RecordSetupStep::class])]
 final class LocalProjectSetupPage extends SetupStepPageLayout
 {
-    /**
-     * What the user should know before running the command, in order.
-     *
-     * @var ClosureLazy|list<string>
-     */
-    #[Computed]
-    public ClosureLazy|array $steps {
-        get => Lazy::closure(static fn (): array => [
-            __('projects.pages.setups.local.step_lines.agents_run_in'),
-            __('projects.pages.setups.local.step_lines.they_use_your'),
-            __('projects.pages.setups.local.step_lines.your_machine_must'),
-        ]);
-    }
-
-    #[Computed]
-    public string $continueLabel {
-        get => __('projects.pages.setups.local.continue_label');
-    }
-
-    #[Computed]
-    public string $commandLine {
-        get => __('projects.pages.setups.local.command_line');
-    }
-
-    #[Computed]
-    public string $copyLabel {
-        get => __('projects.pages.setups.local.copy_label');
-    }
-
-    #[Computed]
-    public string $copiedLabel {
-        get => __('projects.pages.setups.local.copied_label');
-    }
-
-    #[Computed]
-    public string $waitingLabel {
-        get => __('projects.pages.setups.local.waiting_label');
-    }
-
-    #[Computed]
-    public string $bridgeNote {
-        get => __('projects.pages.setups.local.bridge_note');
-    }
-
-    #[Computed]
-    public string $expiresLabel {
-        get => __('projects.pages.setups.local.expires_label');
-    }
+    #[Hidden, FromContainer(SetupProjectResolver::class)]
+    public SetupProjectResolver $setupProject;
 
     /**
-     * The command that links the folder it runs in.
+     * The command that links the folder it runs in, when it stops working, and the step's texts.
      */
     #[Computed]
-    public string $command {
-        get => $this->commandOf($this->project());
-    }
-
-    /**
-     * When the command stops working, as an ISO 8601 time the page shows on the viewer's own clock.
-     */
-    #[Computed]
-    public string $expiresAt {
-        get => $this->expiryOf($this->project());
+    public ClosureLazy|LinkCommandData $linkCommand {
+        get => Lazy::closure(fn (): LinkCommandData => LinkCommandData::from($this->setupProject->project()));
     }
 
     /**
@@ -97,7 +45,7 @@ final class LocalProjectSetupPage extends SetupStepPageLayout
      */
     #[Computed]
     public LiveProp|bool $isLinked {
-        get => DataResolver::liveReadOf($this->isProjectLinked(...), [ProjectEvent::class]);
+        get => DataResolver::liveReadOf($this->setupProject->isLinked(...), [ProjectEvent::class]);
     }
 
     /**
@@ -123,7 +71,7 @@ final class LocalProjectSetupPage extends SetupStepPageLayout
     #[Override]
     protected function title(): string
     {
-        return __('projects.pages.setups.local.title');
+        return LinkCommandData::title();
     }
 
     /**
@@ -132,7 +80,7 @@ final class LocalProjectSetupPage extends SetupStepPageLayout
     #[Override]
     protected function line(): string
     {
-        return __('projects.pages.setups.local.line');
+        return LinkCommandData::line();
     }
 
     /**
@@ -151,48 +99,5 @@ final class LocalProjectSetupPage extends SetupStepPageLayout
     protected function isWide(): bool
     {
         return true;
-    }
-
-    /**
-     * The project the setup is connecting.
-     */
-    private function project(): Project
-    {
-        $setupProject = SetupProjectData::fromSession($this->request->session());
-        $projectId = $setupProject->map(static fn (SetupProjectData $kept): string => $kept->projectId)->getOrElse('');
-
-        return Project::query()->findOrFail($projectId);
-    }
-
-    /**
-     * Whether the setup's project's folder is linked.
-     */
-    private function isProjectLinked(): bool
-    {
-        return $this->isLinked($this->project());
-    }
-
-    /**
-     * Whether the project's folder is linked.
-     */
-    private function isLinked(Project $project): bool
-    {
-        return $project->isLinked();
-    }
-
-    /**
-     * The project's link line; empty once no code waits.
-     */
-    private function commandOf(Project $project): string
-    {
-        return $project->linkCommandLine()->getOrElse('');
-    }
-
-    /**
-     * When the project's link code stops working; empty once no code waits.
-     */
-    private function expiryOf(Project $project): string
-    {
-        return $project->linkCodeExpiry()->getOrElse('');
     }
 }

@@ -8,22 +8,17 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Projects\Data\DeleteProjectData;
-use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Jobs\CloseProjectDock;
 use Domain\Projects\Jobs\RemoveProjectLeftover;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLeftover;
-use Domain\Projects\Support\CheckoutGitRunner;
-use Domain\Projects\Support\FolderSourceResolver;
+use Domain\Projects\Support\StorageContentsReader;
 use Generator;
 
 #[Handles(DeleteProjectCommand::class)]
 final readonly class DeleteProjectHandler extends CommandHandler
 {
-    public function __construct(
-        private CheckoutGitRunner $git,
-        private FolderSourceResolver $folderSources,
-    ) {}
+    public function __construct(private StorageContentsReader $storageContents) {}
 
     /**
      * Deletes the project and writes down what is left of it in the same transaction; its cleanup runs after the commit.
@@ -40,7 +35,7 @@ final readonly class DeleteProjectHandler extends CommandHandler
         Project $project,
         DeleteProjectData $data,
     ): Generator {
-        $contents = $this->contentsOf($project);
+        $contents = $this->storageContents->volumeContentsOf($project);
         $deleted = ProjectLeftover::create($actor, $project, $contents);
 
         $project->deleteAgreed($contents, $data);
@@ -49,22 +44,5 @@ final readonly class DeleteProjectHandler extends CommandHandler
         yield new CloseProjectDock($command->projectId);
 
         return $deleted;
-    }
-
-    /**
-     * What only each volume of the project holds, by the id of its storage.
-     *
-     * @param  Project  $project
-     * @return array<string, StorageContentsData>
-     */
-    private function contentsOf(Project $project): array
-    {
-        $contents = [];
-
-        foreach ($project->allVolumeStorages() as $storage) {
-            $contents[$storage->id] = $this->git->contentsOf($this->folderSources->sourceOf($storage));
-        }
-
-        return $contents;
     }
 }

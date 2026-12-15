@@ -102,10 +102,7 @@ final class HookControllerTest extends EngineTestCase
         $agent = $this->agentActor();
         $source = "GLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON Journal.Agents.Hooks.ToolRequested\n  DENY \"No shell here.\"\nEND\n";
 
-        $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
-            'name' => 'No shell',
-            'source' => $source,
-        ]));
+        $this->domain(ScriptsApi::class)->create(CreateScriptData::from(['name' => 'No shell', 'source' => $source]));
 
         $this->dispatch(new CreateDriverRunCommand($agent->getKey(), 'inbox:01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
 

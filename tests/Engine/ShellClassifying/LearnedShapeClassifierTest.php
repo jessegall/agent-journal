@@ -30,6 +30,7 @@ final class LearnedShapeClassifierTest extends EngineTestCase
         parent::setUp();
 
         $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
+
         $this->actor();
     }
 

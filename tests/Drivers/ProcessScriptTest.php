@@ -43,7 +43,12 @@ final class ProcessScriptTest extends EngineTestCase
 
         $started = hrtime(true);
 
-        Process::env($this->environmentIn($folder))->run(['sh', "{$folder}/bin/journal-segment", 'segment-1', 'true'])->throw();
+        Process::env($this->environmentIn($folder))->run([
+            'sh',
+            "{$folder}/bin/journal-segment",
+            'segment-1',
+            'true',
+        ])->throw();
 
         $seconds = (hrtime(true) - $started) / 1e9;
         $calls = $this->callsOnceStopped($folder);
@@ -154,7 +159,7 @@ final class ProcessScriptTest extends EngineTestCase
     }
 
     /**
-     * What the stand-in curl was sent, once the background sender sent the end of the segment.
+     * What the mock curl was sent, once the background sender sent the end of the segment.
      */
     private function callsOnceStopped(string $folder): string
     {

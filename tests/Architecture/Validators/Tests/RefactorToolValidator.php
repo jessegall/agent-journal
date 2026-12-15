@@ -229,7 +229,11 @@ final readonly class RefactorToolValidator extends CodeValidator
      */
     private function rootOf(): string
     {
-        return $this->root === '' ? base_path() : $this->root;
+        if ($this->root === '') {
+            return base_path();
+        }
+
+        return $this->root;
     }
 
     // ----------[ Tests ]----------

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages;
+namespace App\Http\RecordCards;
 
 use App\Engine\Domains\RootModel;
 use App\Http\Data\RecordCardData;

@@ -84,9 +84,9 @@ final class StoreChangeRecorder
         $key = self::keyOf($store, $scriptId, $actor);
 
         $storeScriptId = $store->scriptIdFor($scriptId);
-        $storeActorId = $store->actorIdFor($actor);
+        $actorId = $store->actorIdFor($actor);
 
-        $this->changes[$key] = new StoreChange($this->kept[$key], $change, $storeScriptId, $storeActorId);
+        $this->changes[$key] = new StoreChange($this->kept[$key], $change, $storeScriptId, $actorId);
     }
 
     /**

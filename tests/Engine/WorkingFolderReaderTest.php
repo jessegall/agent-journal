@@ -109,9 +109,9 @@ final class WorkingFolderReaderTest extends EngineTestCase
             'totalBytes' => None::create(),
         ]);
 
-        $inspections = RecordStorageInspectionData::from(['inspections' => [$inspection]]);
+        $data = RecordStorageInspectionData::from(['inspections' => [$inspection]]);
 
-        $this->dispatch(new RecordStorageInspectionCommand($checkout->project_id, $inspections));
+        $this->dispatch(new RecordStorageInspectionCommand($checkout->project_id, $data));
 
         $this->expectExceptionObject(ProjectRefused::folderChanged());
 

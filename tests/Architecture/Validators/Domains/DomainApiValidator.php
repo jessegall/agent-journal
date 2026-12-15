@@ -134,7 +134,11 @@ final readonly class DomainApiValidator extends CodeValidator
         $return = NodeIndex::findFirstInstanceOf($class->getMethod('api')->stmts ?? [], Return_::class);
         $value = $return?->expr;
 
-        return $value instanceof ClassConstFetch && $value->class instanceof Name ? $value->class->getLast() : '';
+        if ($value instanceof ClassConstFetch && $value->class instanceof Name) {
+            return $value->class->getLast();
+        }
+
+        return '';
     }
 
     // ----------[ Tests ]----------

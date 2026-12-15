@@ -104,6 +104,7 @@ final class DriverRunHookCall extends ChildModel
 
         return $call->shellCall->filter(static fn (): bool => $isAllowedRequest);
     }
+
     // ----------[ Getters ]----------
 
     /**

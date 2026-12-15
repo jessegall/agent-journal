@@ -266,7 +266,11 @@ final class ModelSectionReader
         $call = $statement instanceof Node\Stmt\Expression ? $statement->expr : null;
         $isCall = $call instanceof MethodCall || $call instanceof StaticCall;
 
-        return $isCall && self::isModelAssertion($statement) ? $call->getArgs() : [];
+        if ($isCall && self::isModelAssertion($statement)) {
+            return $call->getArgs();
+        }
+
+        return [];
     }
 
     /**

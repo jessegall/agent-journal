@@ -46,9 +46,9 @@ final class UpdateScriptTest extends EngineTestCase
     public function test_a_changed_source_becomes_the_next_revision(): void
     {
         $script = $this->script();
-        $dataData = UpdateScriptData::from(['source' => self::CHANGED_SOURCE]);
+        $data = UpdateScriptData::from(['source' => self::CHANGED_SOURCE]);
 
-        $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $dataData));
+        $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $data));
 
         $this->assertSame(self::CHANGED_SOURCE, Script::query()->findOrFail($script->id)->source);
 
@@ -83,9 +83,9 @@ final class UpdateScriptTest extends EngineTestCase
             'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
         ]));
 
-        $changed = UpdateScriptData::from(['source' => "GLOBAL STORE reviews = \"none\"\n\nON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n"]);
+        $data = UpdateScriptData::from(['source' => "GLOBAL STORE reviews = \"none\"\n\nON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n"]);
 
-        $this->assertThrows(fn () => $this->dispatch(new UpdateScriptCommand($labelling->id, None::create(), $changed)), ScriptRefused::class);
+        $this->assertThrows(fn () => $this->dispatch(new UpdateScriptCommand($labelling->id, None::create(), $data)), ScriptRefused::class);
     }
 
     public function test_a_source_that_does_not_read_is_refused(): void
@@ -102,13 +102,13 @@ final class UpdateScriptTest extends EngineTestCase
     {
         $script = $this->script();
         $started = $script->source;
-        $firstChange = UpdateScriptData::from(['source' => "ON Journal.Agents.Hooks.StopRequested\n  SEND \"theirs\"\nEND\n"]);
-        $secondChange = UpdateScriptData::from(['source' => "ON Journal.Agents.Hooks.StopRequested\n  SEND \"mine\"\nEND\n"]);
+        $firstData = UpdateScriptData::from(['source' => "ON Journal.Agents.Hooks.StopRequested\n  SEND \"theirs\"\nEND\n"]);
+        $secondData = UpdateScriptData::from(['source' => "ON Journal.Agents.Hooks.StopRequested\n  SEND \"mine\"\nEND\n"]);
 
-        $this->dispatch(new UpdateScriptCommand($script->id, new Some($started), $firstChange));
+        $this->dispatch(new UpdateScriptCommand($script->id, new Some($started), $firstData));
 
-        $this->assertThrows(fn () => $this->dispatch(new UpdateScriptCommand($script->id, new Some($started), $secondChange)), ScriptRefused::class);
-        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => $firstChange->source]);
+        $this->assertThrows(fn () => $this->dispatch(new UpdateScriptCommand($script->id, new Some($started), $secondData)), ScriptRefused::class);
+        $this->assertDatabaseHas('scripts', ['id' => $script->id, 'source' => $firstData->source]);
     }
 
     private function script(): ScriptResource
@@ -127,17 +127,17 @@ final class UpdateScriptTest extends EngineTestCase
     {
         $this->actor();
 
-        $data = CreateScriptData::from([
+        $dataData = CreateScriptData::from([
             'name' => 'Bound',
             'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
         ]);
 
-        $script = $this->dispatch(new CreateScriptCommand(new Some('profile:01ARZ3NDEKTSV4RRFFQ69G5FAV'), $data));
+        $script = $this->dispatch(new CreateScriptCommand(new Some('profile:01ARZ3NDEKTSV4RRFFQ69G5FAV'), $dataData));
 
         $this->actor();
 
-        $changed = UpdateScriptData::from(['name' => 'Taken']);
+        $changedData = UpdateScriptData::from(['name' => 'Taken']);
 
-        $this->assertThrows(fn () => $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $changed)), ScriptRefused::class);
+        $this->assertThrows(fn () => $this->dispatch(new UpdateScriptCommand($script->id, None::create(), $changedData)), ScriptRefused::class);
     }
 }

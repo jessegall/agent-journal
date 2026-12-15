@@ -98,6 +98,7 @@ final class ReplyToNewMessageTest extends EngineTestCase
 
         $this->assertCount(1, $launcher->starts);
         $this->assertSame([], $this->domain(InboxesApi::class)->unreadMessageIdsOf($inboxId, $agent));
+
         $this->assertDatabaseHas('messages', [
             'actor_id' => $agent->getKey(),
             'replies_to_message_id' => $messageIds[1],
@@ -112,9 +113,9 @@ final class ReplyToNewMessageTest extends EngineTestCase
 
         $user = $this->current()->actor();
         $write = fn () => $inboxes->createMessage($inboxId, CreateMessageData::from(['body' => 'Wait']));
-        $later = fn () => $this->asActor($user, $write);
+        $work = fn () => $this->asActor($user, $write);
 
-        $this->app->instance(ProgramLauncher::class, new WorkingLauncher($this->programForTwoMessages(), $later));
+        $this->app->instance(ProgramLauncher::class, new WorkingLauncher($this->programForTwoMessages(), $work));
 
         $this->app->call([new ReplyToMessage($agent->getKey(), $inboxId, $messageIds[0]), 'handle']);
 

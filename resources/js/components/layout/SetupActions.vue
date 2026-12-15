@@ -4,6 +4,7 @@ import Icon from "@components/icon/Icon.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import { setupSlide } from "@/layouts/setupSlide";
+import { useSetupSubmission } from "@shared/setupSubmission";
 import type { SetupStepLayoutData } from "@generated/types/core";
 
 /**
@@ -15,9 +16,6 @@ import type { SetupStepLayoutData } from "@generated/types/core";
 const props = defineProps<{
     layout: SetupStepLayoutData;
     isForm: boolean;
-    isPending: boolean;
-    isDisabled: boolean;
-    pendingLabel?: string;
 }>();
 
 const emit = defineEmits<{
@@ -27,6 +25,7 @@ const emit = defineEmits<{
 // ----------[ Composables ]----------
 
 const slots = useSlots();
+const submission = useSetupSubmission();
 
 // ----------[ Computed ]----------
 
@@ -53,7 +52,7 @@ function pressPrimary(): void {
     <template v-if="hasActions || back">
         <div class="flex items-center gap-2" :class="buttonBarClasses" data-setup-actions>
             <template v-if="back">
-                <GhostButton :disabled="isPending" data-setup-back @click="setupSlide.goBack(back.href ?? '')">
+                <GhostButton :disabled="submission.isPending" data-setup-back @click="setupSlide.goBack(back.href ?? '')">
                     <Icon name="chevron-back" :size="14" />
                     {{ back.label }}
                 </GhostButton>
@@ -66,9 +65,9 @@ function pressPrimary(): void {
             <template v-if="primary">
                 <PrimaryButton
                     :type="isForm ? 'submit' : 'button'"
-                    :pending="isPending"
-                    :disabled="isDisabled"
-                    :aria-label="isPending ? pendingLabel : undefined"
+                    :pending="submission.isPending"
+                    :disabled="submission.isDisabled"
+                    :aria-label="submission.isPending ? submission.pendingLabel : undefined"
                     data-setup-action
                     @click="pressPrimary"
                 >

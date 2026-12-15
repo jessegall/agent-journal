@@ -103,7 +103,11 @@ final class ModelAccessorReader
 
         $isNamespaced = preg_match('/^namespace\s+([^;]+);/m', $source, $namespace) === 1;
 
-        return $isNamespaced ? $namespace[1].'\\'.$name : $name;
+        if ($isNamespaced) {
+            return $namespace[1].'\\'.$name;
+        }
+
+        return $name;
     }
 
     /**

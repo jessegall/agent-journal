@@ -461,7 +461,11 @@ final readonly class DataFeatureScan implements FileScan
 
         $statement = $callback->stmts[0];
 
-        return $statement instanceof Return_ ? $statement->expr : null;
+        if ($statement instanceof Return_) {
+            return $statement->expr;
+        }
+
+        return null;
     }
 
     /**
@@ -503,7 +507,11 @@ final readonly class DataFeatureScan implements FileScan
      */
     private static function argumentsOf(CallLike $call): array
     {
-        return $call->isFirstClassCallable() ? [] : array_values($call->getArgs());
+        if ($call->isFirstClassCallable()) {
+            return [];
+        }
+
+        return array_values($call->getArgs());
     }
 
     /**
@@ -579,7 +587,11 @@ final readonly class DataFeatureScan implements FileScan
     private static function convertedClass(Expr $value): string|null
     {
         if ($value instanceof New_ && $value->class instanceof Name) {
-            return self::isDate($value->class->toString()) ? $value->class->toString() : null;
+            if (self::isDate($value->class->toString())) {
+                return $value->class->toString();
+            }
+
+            return null;
         }
 
         if (! $value instanceof StaticCall || ! $value->class instanceof Name || ! $value->name instanceof Identifier) {
@@ -591,7 +603,11 @@ final readonly class DataFeatureScan implements FileScan
         $isEnumConversion = self::isEnum($class) && in_array($method, self::ENUM_CONVERSIONS, true);
         $isDateConversion = self::isDate($class) && in_array($method, self::DATE_CONVERSIONS, true);
 
-        return $isEnumConversion || $isDateConversion ? $class : null;
+        if ($isEnumConversion || $isDateConversion) {
+            return $class;
+        }
+
+        return null;
     }
 
     /**

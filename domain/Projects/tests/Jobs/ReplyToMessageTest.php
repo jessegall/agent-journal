@@ -39,9 +39,9 @@ final class ReplyToMessageTest extends EngineTestCase
             'effort' => 'low',
         ]));
 
-        $checkoutData = CreateProjectCheckoutData::from(['mode' => FolderMode::SeparateCopy]);
+        $data = CreateProjectCheckoutData::from(['mode' => FolderMode::SeparateCopy]);
 
-        $this->asActor($agentActor, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $checkoutData)));
+        $this->asActor($agentActor, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data)));
 
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$user, $agentActor]);

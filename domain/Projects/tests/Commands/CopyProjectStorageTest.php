@@ -48,10 +48,10 @@ final class CopyProjectStorageTest extends EngineTestCase
 
         $project = $this->readyProject();
         $folder = Project::query()->findOrFail($project->id)->getFolderStorage();
-        $lockData = CreateStorageLockData::from(['holderName' => 'Ada']);
+        $data = CreateStorageLockData::from(['holderName' => 'Ada']);
 
         $this->dispatch(
-            new CreateStorageLockCommand($project->id, $folder->id, $this->newActor()->getKey(), $lockData),
+            new CreateStorageLockCommand($project->id, $folder->id, $this->newActor()->getKey(), $data),
         );
 
         $this->expectExceptionObject(ProjectRefused::folderLockedBy('Ada'));

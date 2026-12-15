@@ -101,7 +101,11 @@ final readonly class StandaloneTernaryValidator extends CodeValidator
      */
     private static function typeOf(Node $node): string
     {
-        return $node instanceof YieldFrom ? 'a yield from' : 'a ternary';
+        if ($node instanceof YieldFrom) {
+            return 'a yield from';
+        }
+
+        return 'a ternary';
     }
 
     // ----------[ Tests ]----------

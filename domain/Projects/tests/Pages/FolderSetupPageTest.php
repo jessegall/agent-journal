@@ -6,6 +6,7 @@ namespace Domain\Projects\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Projects\Enums\FolderLinkWay;
 use Domain\Projects\Http\Pages\Setups\FolderSetupPage;
 use Inertia\Testing\AssertableInertia;
 
@@ -23,9 +24,9 @@ final class FolderSetupPageTest extends EngineTestCase
         $this->get(route('setup.connect.folder'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('setups/Folder')
             ->where('header.stage', 2)
-            ->where('isBridgeOn', false)
+            ->where('folder.isBridgeOn', false)
             ->has('layout.options', 1)
-            ->where('layout.options.0.choice', FolderSetupPage::COMMAND)
+            ->where('layout.options.0.choice', FolderLinkWay::Command->value)
             ->missing('folderListing'));
     }
 
@@ -36,8 +37,8 @@ final class FolderSetupPageTest extends EngineTestCase
         $home = $this->shareHomeFolder();
 
         $this->get(route('setup.connect.folder'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('isBridgeOn', true)
-            ->where('layout.options.0.choice', FolderSetupPage::PICKER)
+            ->where('folder.isBridgeOn', true)
+            ->where('layout.options.0.choice', FolderLinkWay::Picker->value)
             ->missing('folderListing')
             ->reloadOnly('folderListing', fn (AssertableInertia $reload) => $reload
                 ->where('folderListing.path', $home)

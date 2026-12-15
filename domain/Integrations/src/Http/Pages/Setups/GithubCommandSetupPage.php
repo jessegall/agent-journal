@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http\Pages\Setups;
 use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Screens\Attributes\Route;
+use Domain\Integrations\Data\GithubCommandData;
 use Domain\Integrations\Events\IntegrationAccountEvent;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
 use Inertia\LiveProp;
@@ -16,11 +17,13 @@ use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The command that connects the setup's GitHub account where the GitHub CLI is signed in, waiting until it runs and
- * then moving on by itself.
+ * The setup's step with the command that sends the GitHub CLI's token to the journal, waiting until it runs and then
+ * moving on by itself.
  */
 #[TypeScript]
 #[Route('/setup/github/command', 'setup.connect.github.command')]
@@ -29,62 +32,24 @@ final class GithubCommandSetupPage extends SetupStepPageLayout
     #[Hidden, FromContainer(SetupGithubAccountResolver::class)]
     public SetupGithubAccountResolver $setup;
 
-    #[Computed]
-    public string $continueLabel {
-        get => __('integrations.pages.setups.github_command.continue_label');
-    }
-
-    #[Computed]
-    public string $commandLine {
-        get => __('integrations.pages.setups.github_command.command_line');
-    }
-
-    #[Computed]
-    public string $copyLabel {
-        get => __('integrations.pages.setups.github_command.copy_label');
-    }
-
-    #[Computed]
-    public string $copiedLabel {
-        get => __('integrations.pages.setups.github_command.copied_label');
-    }
-
-    #[Computed]
-    public string $waitingLabel {
-        get => __('integrations.pages.setups.github_command.waiting_label');
-    }
-
-    #[Computed]
-    public string $expiresLabel {
-        get => __('integrations.pages.setups.github_command.expires_label');
-    }
-
     /**
-     * The command that sends the CLI's token to the journal; empty once the account no longer waits.
+     * The command, when it stops working, and the step's texts.
      */
     #[Computed]
-    public string $command {
-        get => $this->setup->account()->connect_command->getOrElse('');
+    public ClosureLazy|GithubCommandData $githubCommand {
+        get => Lazy::closure(fn (): GithubCommandData => GithubCommandData::from($this->setup->account()));
     }
 
     /**
-     * When the command stops working, as an ISO 8601 time the page shows on the viewer's own clock.
-     */
-    #[Computed]
-    public string $expiresAt {
-        get => $this->setup->account()->code_expires_at->toIso8601String();
-    }
-
-    /**
-     * Whether the account is connected, so the step moves on; reloaded as the account changes.
+     * Whether the command ran and connected the account, reloaded when an account changes.
      */
     #[Computed]
     public LiveProp|bool $isConnected {
-        get => DataResolver::liveReadOf($this->readIsConnected(...), [IntegrationAccountEvent::class]);
+        get => DataResolver::liveReadOf($this->setup->isConnected(...), [IntegrationAccountEvent::class]);
     }
 
     /**
-     * Where the step goes once the account is connected: the repository picker.
+     * Where the step moves on to once the account is connected.
      */
     #[Computed]
     public string $nextHref {
@@ -92,7 +57,7 @@ final class GithubCommandSetupPage extends SetupStepPageLayout
     }
 
     /**
-     * The step under the Integrations domain's setup pages.
+     * {@inheritDoc}
      */
     #[Override]
     public function component(): string
@@ -106,7 +71,7 @@ final class GithubCommandSetupPage extends SetupStepPageLayout
     #[Override]
     protected function title(): string
     {
-        return __('integrations.pages.setups.github_command.title');
+        return GithubCommandData::title();
     }
 
     /**
@@ -115,7 +80,7 @@ final class GithubCommandSetupPage extends SetupStepPageLayout
     #[Override]
     protected function line(): string
     {
-        return __('integrations.pages.setups.github_command.line');
+        return GithubCommandData::line();
     }
 
     /**
@@ -134,13 +99,5 @@ final class GithubCommandSetupPage extends SetupStepPageLayout
     protected function back(): Option
     {
         return new Some(route('setup.connect.github'));
-    }
-
-    /**
-     * Whether the setup's account is connected.
-     */
-    private function readIsConnected(): bool
-    {
-        return $this->setup->account()->login->isDefined();
     }
 }

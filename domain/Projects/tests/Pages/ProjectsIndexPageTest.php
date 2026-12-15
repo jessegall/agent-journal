@@ -6,6 +6,8 @@ namespace Domain\Projects\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Menus\Actions\OpenSearchMenuActionData;
+use App\Http\Menus\PageMenu;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
 use Domain\Projects\ProjectsApi;
@@ -55,7 +57,7 @@ final class ProjectsIndexPageTest extends EngineTestCase
 
         $this->get('/projects')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('landing.startTitle', __('projects.empty_notice.title'))
-            ->where('landing.ways', fn (Collection $ways): bool => $ways->contains('action.href', route('setup.connect.folder')))
+            ->where('landing.ways', fn (Collection $ways): bool => $ways->contains('action.href', route('projects.add.folder')))
             ->where('landing.sections.0.lines.0.action.href', route('projects.unused-files')));
     }
 
@@ -74,6 +76,35 @@ final class ProjectsIndexPageTest extends EngineTestCase
                 ->where('menuReply.menu.forms.0.dialog', 'projects.connect')
                 ->where('menuReply.menu.groups.1.items.0.label', __('projects.actions.check_files'))
                 ->where('menuReply.menu.groups', fn (Collection $groups): bool => $groups->last()['key'] === 'delete' && $groups->last()['items'][0]['dangerous'])));
+    }
+
+    public function test_the_page_menu_offers_the_new_project_and_search(): void
+    {
+        $this->actor();
+
+        $mark = 'page/'.rawurlencode('/projects');
+
+        $this->get("/projects?menuTarget={$mark}&menuOpening=first")->assertInertia(fn (AssertableInertia $page) => $page
+            ->missing('menuReply')
+            ->reloadOnly('menuReply', fn (AssertableInertia $reload) => $reload
+                ->where('menuReply.status', 'ready')
+                ->where('menuReply.menu.key', PageMenu::KEY)
+                ->where('menuReply.menu.subject', '/projects')
+                ->where('menuReply.menu.groups.0.items.0.label', __('projects.actions.label'))
+                ->where('menuReply.menu.groups', fn (Collection $groups): bool => $groups->last()['items'][0]['action']['type'] === OpenSearchMenuActionData::TYPENAME)));
+    }
+
+    public function test_a_project_s_menu_opened_on_the_page_has_the_page_menu_below_it(): void
+    {
+        $project = $this->project();
+
+        $mark = "record/project:{$project->id}";
+
+        $this->get("/projects?menuTarget={$mark}&menuOpening=first&menuPage=/projects")->assertInertia(fn (AssertableInertia $page) => $page
+            ->reloadOnly('menuReply', fn (AssertableInertia $reload) => $reload
+                ->where('menuReply.menu.key', 'record')
+                ->where('menuReply.menu.groups.1.items.0.label', __('projects.actions.check_files'))
+                ->where('menuReply.menu.groups', fn (Collection $groups): bool => $groups->last()['items'][0]['action']['type'] === OpenSearchMenuActionData::TYPENAME)));
     }
 
     private function project(): ProjectResource

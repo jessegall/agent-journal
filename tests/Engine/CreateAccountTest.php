@@ -49,11 +49,11 @@ final class CreateAccountTest extends EngineTestCase
         $this->accountsRoot();
 
         $provider = new ClaudeAccountProvider();
-        $first = CreateAccountData::from(['provider' => $provider->key(), 'secret' => 'a-setup-token']);
-        $second = CreateAccountData::from(['provider' => $provider->key(), 'secret' => 'another-setup-token']);
+        $firstData = CreateAccountData::from(['provider' => $provider->key(), 'secret' => 'a-setup-token']);
+        $secondData = CreateAccountData::from(['provider' => $provider->key(), 'secret' => 'another-setup-token']);
 
-        $firstAccount = $this->dispatch(new CreateAccountCommand(self::FOLDER, $first));
-        $secondAccount = $this->dispatch(new CreateAccountCommand(self::SECOND_FOLDER, $second));
+        $firstAccount = $this->dispatch(new CreateAccountCommand(self::FOLDER, $firstData));
+        $secondAccount = $this->dispatch(new CreateAccountCommand(self::SECOND_FOLDER, $secondData));
 
         $label = __('core.engine.drivers.accounts.next_default_label.label', ['label' => $provider->label()]);
 

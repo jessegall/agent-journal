@@ -16,7 +16,7 @@ final class ProjectsConnectedSetupPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->post('/setup/local');
+        $this->post('/setup/local', ['next' => '/setup/local']);
 
         $this->get('/setup/connected')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('setups/Connected')

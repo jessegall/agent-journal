@@ -91,7 +91,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
     #[Override]
     final protected function ways(): array
     {
-        $options = array_filter($this->setupOptions->options(), self::hasAddress(...));
+        $options = array_filter($this->setupOptions->dialogOptions(), self::hasAddress(...));
 
         return array_values(array_map(self::wayOf(...), $options));
     }

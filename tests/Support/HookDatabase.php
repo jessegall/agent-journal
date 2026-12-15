@@ -157,7 +157,11 @@ final class HookDatabase
     {
         $base = (string) preg_replace('/_test_[0-9]+$/', '', $selected);
 
-        return self::isBaseName($base) ? $base : self::NAME;
+        if (self::isBaseName($base)) {
+            return $base;
+        }
+
+        return self::NAME;
     }
 
     /**

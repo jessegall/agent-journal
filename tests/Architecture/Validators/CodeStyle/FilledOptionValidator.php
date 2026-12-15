@@ -303,7 +303,11 @@ final readonly class FilledOptionValidator extends CodeValidator
             && self::resolvedOf($value->class) === self::SOME && $value->name instanceof Node\Identifier
             && $value->name->toString() === 'create';
 
-        return $isNewSome || $isSomeCreate ? 'some' : 'other';
+        if ($isNewSome || $isSomeCreate) {
+            return 'some';
+        }
+
+        return 'other';
     }
 
     /**
@@ -346,7 +350,11 @@ final readonly class FilledOptionValidator extends CodeValidator
      */
     private static function nameOf(Param $parameter): string
     {
-        return $parameter->var instanceof Node\Expr\Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+        if ($parameter->var instanceof Node\Expr\Variable && is_string($parameter->var->name)) {
+            return $parameter->var->name;
+        }
+
+        return '';
     }
 
     /**

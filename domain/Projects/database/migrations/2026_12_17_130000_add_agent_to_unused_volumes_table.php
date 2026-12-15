@@ -15,6 +15,7 @@ return new class extends Migration
     {
         Schema::table('unused_volumes', function (Blueprint $table): void {
             $table->ulid('scratch_volume_id')->nullable();
+
             $table->string('agent_name')->nullable();
         });
     }

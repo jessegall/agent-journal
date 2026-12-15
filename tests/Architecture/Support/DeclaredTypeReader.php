@@ -135,7 +135,13 @@ final readonly class DeclaredTypeReader
 
         foreach ($function->getParams() as $parameter) {
             if ($parameter->var instanceof Expr\Variable && $parameter->var->name === $variable->name) {
-                return $parameter->type === null ? ['mixed'] : self::namesIn($parameter->type);
+                if ($parameter->type === null) {
+                    return [
+                        'mixed',
+                    ];
+                }
+
+                return self::namesIn($parameter->type);
             }
         }
 
@@ -170,7 +176,11 @@ final readonly class DeclaredTypeReader
         foreach ($class->getProperties() as $property) {
             foreach ($property->props as $declared) {
                 if ($declared->name->toString() === $fetch->name->toString()) {
-                    return $property->type === null ? [] : self::namesIn($property->type);
+                    if ($property->type === null) {
+                        return [];
+                    }
+
+                    return self::namesIn($property->type);
                 }
             }
         }
@@ -225,9 +235,17 @@ final readonly class DeclaredTypeReader
                 $found,
             ) === 1;
 
-            return $isNativeTag
-                ? [$found[1]]
-                : ($declared->returnType === null ? [] : self::namesIn($declared->returnType));
+            if ($isNativeTag) {
+                return [
+                    $found[1],
+                ];
+            }
+
+            if ($declared->returnType === null) {
+                return [];
+            }
+
+            return self::namesIn($declared->returnType);
         }
 
         return array_merge([], ...array_map(

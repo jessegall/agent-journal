@@ -81,7 +81,11 @@ final readonly class RepeatedRoutePrefixScan extends CodeValidator
         $path = (string) self::regexReplace('#^https?://[^/]+#', '', $address);
         $segment = explode('/', ltrim($path, '/'))[0];
 
-        return $segment === '' || str_contains($segment, '{') ? null : $segment;
+        if ($segment === '' || str_contains($segment, '{')) {
+            return null;
+        }
+
+        return $segment;
     }
 
     /**

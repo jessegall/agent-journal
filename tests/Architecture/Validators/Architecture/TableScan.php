@@ -284,7 +284,11 @@ final readonly class TableScan extends CodeValidator
     {
         $argument = $call->args[$position] ?? null;
 
-        return $argument instanceof Arg ? $argument->value : null;
+        if ($argument instanceof Arg) {
+            return $argument->value;
+        }
+
+        return null;
     }
 
     /**

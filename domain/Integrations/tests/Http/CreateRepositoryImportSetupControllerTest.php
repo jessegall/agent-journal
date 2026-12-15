@@ -28,7 +28,10 @@ final class CreateRepositoryImportSetupControllerTest extends EngineTestCase
         $account = $this->connectedAccount($this->actor());
 
         $this->withSession(['setup.github' => ['accountId' => $account->id, 'importId' => null]])
-            ->post(route('setup.connect.github.repositories.store'), $this->importData()->toArray())
+            ->post(route('setup.connect.github.repositories.store'), [
+                ...$this->importData()->toArray(),
+                'next' => '/setup/github/connecting',
+            ])
             ->assertRedirect(route('setup.connect.github.connecting'));
 
         $this->assertDatabaseHas('repository_imports', ['repository' => self::READABLE_REPOSITORY]);
@@ -49,6 +52,7 @@ final class CreateRepositoryImportSetupControllerTest extends EngineTestCase
                 'repository' => self::UNREADABLE_REPOSITORY,
                 'branch' => self::READABLE_BRANCH,
                 'commit' => self::READABLE_COMMIT,
+                'next' => '/setup/github/connecting',
             ])
             ->assertRedirect(route('setup.connect.github.repositories'))
             ->assertSessionHasErrors('repository');

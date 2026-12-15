@@ -269,7 +269,11 @@ final class PageDeclarationIndex
     {
         $drawing = $this->drawingClassesOf($pages);
 
-        return $drawing === [] ? array_keys($this->rootsByClass) : $drawing;
+        if ($drawing === []) {
+            return array_keys($this->rootsByClass);
+        }
+
+        return $drawing;
     }
 
     /**
@@ -624,7 +628,11 @@ final class PageDeclarationIndex
      */
     private static function nameOf(Param $parameter): string|null
     {
-        return $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : null;
+        if ($parameter->var instanceof Variable && is_string($parameter->var->name)) {
+            return $parameter->var->name;
+        }
+
+        return null;
     }
 
     /**

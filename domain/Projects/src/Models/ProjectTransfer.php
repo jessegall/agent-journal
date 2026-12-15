@@ -347,7 +347,11 @@ final class ProjectTransfer extends ChildModel
     {
         $isLeftBehind = $this->status->is(ProjectTransferStatus::Completed) && $this->left_paths !== [];
 
-        return $isLeftBehind ? ProjectTransferStatus::Incomplete : $this->status;
+        if ($isLeftBehind) {
+            return ProjectTransferStatus::Incomplete;
+        }
+
+        return $this->status;
     }
 
     // ----------[ Asserts ]----------

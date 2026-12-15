@@ -40,31 +40,31 @@ final class DockRecordTest extends EngineTestCase
 
     public function test_a_card_closed_before_is_not_offered_again(): void
     {
-        $chatId = $this->dockChat();
-        $item = $this->dockTask($chatId);
+        $inboxId = $this->dockChat();
+        $item = $this->dockTask($inboxId);
 
-        $this->dispatch(new CloseDockItemCommand($chatId, $item->id, DockItemCloser::User, DockItemVersionData::from(['version' => 1])));
-        $this->offer($chatId, $item->record);
+        $this->dispatch(new CloseDockItemCommand($inboxId, $item->id, DockItemCloser::User, DockItemVersionData::from(['version' => 1])));
+        $this->offer($inboxId, $item->record);
 
-        $this->assertSame(0, DockItem::query()->openIn($chatId)->count());
+        $this->assertSame(0, DockItem::query()->openIn($inboxId)->count());
     }
 
     public function test_an_offer_on_a_dock_of_six_pinned_cards_changes_nothing_and_succeeds(): void
     {
-        $chatId = $this->dockChat();
+        $inboxId = $this->dockChat();
 
         foreach (range(1, 6) as $ignored) {
-            $item = $this->dockTask($chatId);
+            $item = $this->dockTask($inboxId);
 
-            $this->dispatch(new UpdateDockItemCommand($chatId, $item->id, UpdateDockItemData::from([
+            $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
                 'version' => 1,
                 'isPinned' => true,
             ])));
         }
 
-        $this->offer($chatId, $this->taskRecord());
+        $this->offer($inboxId, $this->taskRecord());
 
-        $this->assertSame(6, DockItem::query()->openIn($chatId)->count());
+        $this->assertSame(6, DockItem::query()->openIn($inboxId)->count());
         $this->assertDatabaseCount('chat_dock_items', 6);
     }
 
@@ -72,14 +72,14 @@ final class DockRecordTest extends EngineTestCase
     {
         Queue::fake();
 
-        $chatId = $this->dockChat();
-        $processId = $this->commandIn($chatId, 'call-1');
+        $inboxId = $this->dockChat();
+        $processId = $this->commandIn($inboxId, 'call-1');
 
         DB::table('processes')->where('id', $processId)->update(['name' => 'server']);
 
-        $this->dispatch(new DockRecordCommand($chatId, new DockableProcess($processId)));
+        $this->dispatch(new DockRecordCommand($inboxId, new DockableProcess($processId)));
 
-        $this->assertSame(1, DockItem::query()->openIn($chatId)->count());
+        $this->assertSame(1, DockItem::query()->openIn($inboxId)->count());
     }
 
     public function test_a_command_still_running_after_five_seconds_is_docked(): void

@@ -67,7 +67,11 @@ final readonly class HttpRequestCallScan
      */
     public static function bodyOf(MethodCall $request): Node\Expr|null
     {
-        return in_array(self::verbOf($request), self::BODY_VERBS, true) ? $request->getArgs()[1]->value ?? null : null;
+        if (in_array(self::verbOf($request), self::BODY_VERBS, true)) {
+            return $request->getArgs()[1]->value ?? null;
+        }
+
+        return null;
     }
 
     /**
@@ -76,7 +80,11 @@ final readonly class HttpRequestCallScan
      */
     private static function verbOf(MethodCall $call): string
     {
-        return $call->name instanceof Node\Identifier ? strtolower($call->name->toString()) : '';
+        if ($call->name instanceof Node\Identifier) {
+            return strtolower($call->name->toString());
+        }
+
+        return '';
     }
 
     /**
@@ -172,6 +180,10 @@ final readonly class HttpRequestCallScan
      */
     private static function nameOf(Node $name): string
     {
-        return $name instanceof Node\Identifier ? $name->toString() : '';
+        if ($name instanceof Node\Identifier) {
+            return $name->toString();
+        }
+
+        return '';
     }
 }

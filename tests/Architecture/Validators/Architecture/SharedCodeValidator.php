@@ -106,12 +106,10 @@ final readonly class SharedCodeValidator extends CodeValidator
         $methods = array_values(array_filter($all, static fn (array $shape): bool => str_contains($shape['name'], '::')));
         $classes = array_values(array_filter($all, static fn (array $shape): bool => ! str_contains($shape['name'], '::')));
 
-        $groups = [
+        return array_map(self::namesOf(...), [
             ...AlikeCodeFinder::groupsOf($classes),
             ...AlikeCodeFinder::groupsOf($methods),
-        ];
-
-        return array_map(self::namesOf(...), $groups);
+        ]);
     }
 
     /**
@@ -142,6 +140,7 @@ final readonly class SharedCodeValidator extends CodeValidator
     /**
      * The shape of each method of the class that is long enough.
      *
+     * @param  Class_|Trait_  $class
      * @return list<Shape>
      */
     private static function methodShapesOf(Class_|Trait_ $class): array
@@ -173,6 +172,7 @@ final readonly class SharedCodeValidator extends CodeValidator
     /**
      * The shape of the whole class, when it is long enough and does work of its own.
      *
+     * @param  Class_|Trait_  $class
      * @return list<Shape>
      */
     private static function classShapeOf(Class_|Trait_ $class): array

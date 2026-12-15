@@ -23,17 +23,18 @@ final class ClosePlanDockTest extends EngineTestCase
 
     public function test_a_completed_plan_leaves_the_dock_also_when_pinned(): void
     {
-        $chatId = $this->workingChat();
+        $inboxId = $this->workingChat();
         $planId = $this->startedPlan();
-        $item = DockItem::query()->openIn($chatId)->option()->get();
+        $item = DockItem::query()->openIn($inboxId)->option()->get();
 
-        $this->dispatch(new UpdateDockItemCommand($chatId, $item->id, UpdateDockItemData::from([
+        $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
             'version' => 1,
             'isPinned' => true,
         ])));
+
         $this->domain(PlansApi::class)->update($planId, UpdatePlanData::from(['status' => PlanStatus::Completed]));
 
-        $this->assertSame(0, DockItem::query()->openIn($chatId)->count());
+        $this->assertSame(0, DockItem::query()->openIn($inboxId)->count());
     }
 
     public function test_a_cancelled_plan_leaves_the_dock(): void

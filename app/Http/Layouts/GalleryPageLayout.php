@@ -6,6 +6,9 @@ namespace App\Http\Layouts;
 
 use App\Http\Data\GalleryTileData;
 use App\Http\Data\ListPageItemData;
+use App\Http\Menus\Actions\StoredChoiceMenuActionData;
+use App\Http\Menus\Data\MenuGroupData;
+use App\Http\Menus\Data\MenuItemData;
 use Illuminate\Database\Eloquent\Model;
 use Override;
 
@@ -22,12 +25,37 @@ abstract class GalleryPageLayout extends ListPageLayout
     private const string COMPONENT = 'gallery/Index';
 
     /**
+     * The name the browser keeps the viewer's choice of the grid or the list under, as the gallery page reads it.
+     */
+    private const string VIEW_CHOICE = 'gallery-view';
+
+    /**
      * The one page file every gallery page is drawn by.
      */
     #[Override]
     public function component(): string
     {
         return self::COMPONENT;
+    }
+
+    /**
+     * The grid and the list to choose between, then the groups of every list page.
+     */
+    #[Override]
+    public function menuGroups(): array
+    {
+        $grid = StoredChoiceMenuActionData::from(['name' => self::VIEW_CHOICE, 'choice' => 'grid']);
+        $list = StoredChoiceMenuActionData::from(['name' => self::VIEW_CHOICE, 'choice' => 'list']);
+
+        $views = MenuGroupData::items('gallery-views', [
+            MenuItemData::action('grid', __('core.http.layouts.gallery_page_layout.grid'), $grid),
+            MenuItemData::action('list', __('core.http.layouts.gallery_page_layout.list'), $list),
+        ]);
+
+        return [
+            $views,
+            ...parent::menuGroups(),
+        ];
     }
 
     /**

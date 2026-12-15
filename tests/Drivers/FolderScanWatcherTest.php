@@ -9,7 +9,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Engine\Testing\StandInServer;
+use App\Engine\Testing\MockServer;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
@@ -123,7 +123,7 @@ final class FolderScanWatcherTest extends EngineTestCase
     }
 
     /**
-     * Scans again with a stand-in journal that answers, and gives back the reports it took, in order.
+     * Scans again with a mock journal that answers, and gives back the reports it took, in order.
      *
      * @return list<array<string, mixed>>
      */
@@ -132,13 +132,11 @@ final class FolderScanWatcherTest extends EngineTestCase
         $reports = "{$this->root}/reports";
 
         File::ensureDirectoryExists($reports);
+
         File::cleanDirectory($reports);
 
         $router = base_path('tests/Fixtures/FileScan/file-changes-journal.php');
-        $journal = StandInServer::start($router, [
-            'REPORT_FOLDER' => $reports,
-            'REFUSE_FILE' => "{$this->root}/refuse",
-        ]);
+        $journal = MockServer::start($router, ['REPORT_FOLDER' => $reports, 'REFUSE_FILE' => "{$this->root}/refuse"]);
 
         File::put("{$this->root}/origin", $journal->address()."\n");
 
@@ -156,8 +154,9 @@ final class FolderScanWatcherTest extends EngineTestCase
     }
 
     /**
-     * The report a file the stand-in journal kept holds.
+     * The report a file the mock journal kept holds.
      *
+     * @param  string  $file
      * @return array<string, mixed>
      */
     private static function reportIn(string $file): array

@@ -24,6 +24,14 @@ final class SetupOptionData extends JournalData
     ) {}
 
     /**
+     * A card the page acts on itself, by its choice.
+     */
+    public static function forChoice(string $choice, Icon $icon, string $title, string $line): self
+    {
+        return new self($choice, $icon, $title, $line);
+    }
+
+    /**
      * A card that goes to an address.
      */
     public static function linkTo(string $href, string $choice, Icon $icon, string $title, string $line): self

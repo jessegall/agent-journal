@@ -410,6 +410,8 @@ final class TerminalBundleTest extends EngineTestCase
     /**
      * What the get tool runs with: the stand-in curl, and README expected as the identity given.
      *
+     * @param  string  $root
+     * @param  string  $expected
      * @return array<string, string>
      */
     private function toolEnvironment(string $root, string $expected): array

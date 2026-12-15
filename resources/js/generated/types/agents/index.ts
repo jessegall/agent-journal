@@ -1,4 +1,4 @@
-import { DriverMarkData, AccountSignInData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, AccountLoginResource, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, SetupStepLayoutData, SetupHeaderData, CreationFormData, DeletionsData, PagePanelData } from '../core';
+import { DriverMarkData, AccountSignInData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, RecordReaderData, AccountLoginResource, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, SetupStepLayoutData, SetupHeaderData, CreationFormData, DeletionData, PagePanelData } from '../core';
 export type AccountProviderChoiceData = {
 readonly value: string,
 readonly mark: DriverMarkData,
@@ -34,6 +34,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type AccountsIndexPage = {
@@ -47,6 +48,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type AccountsPageLayout = {
@@ -60,6 +62,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type AccountsSetupPage = {
@@ -121,7 +124,7 @@ readonly actions: PageActionData[],
 };
 export type AgentPanelPageLayout = {
 reader?: RecordReaderData,
-deletions?: DeletionsData,
+deletion?: DeletionData,
 panel?: PagePanelData,
 accountLogins: AccountLoginResource[],
 addAccount?: AddAccountDialogData,
@@ -133,6 +136,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type AgentReaderData = {
@@ -163,7 +167,7 @@ readonly model: string,
 };
 export type AgentShowPage = {
 reader?: RecordReaderData,
-deletions?: DeletionsData,
+deletion?: DeletionData,
 panel?: PagePanelData,
 accountLogins: AccountLoginResource[],
 addAccount?: AddAccountDialogData,
@@ -175,11 +179,12 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type AgentShowPageLayout = {
 reader?: RecordReaderData,
-deletions?: DeletionsData,
+deletion?: DeletionData,
 panel?: PagePanelData,
 accountLogins: AccountLoginResource[],
 addAccount?: AddAccountDialogData,
@@ -191,6 +196,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type AgentsIndexPage = {
@@ -204,6 +210,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type AgentsPageLayout = {
@@ -217,6 +224,7 @@ folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 dialogDraft?: DialogDraftData | null,
 pendingAction?: PageActionData | null,
+openedDialog: string | null,
 selectedKey: string | null,
 };
 export type CreateAgentData = {

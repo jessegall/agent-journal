@@ -8,10 +8,13 @@ use App\Engine\Bus\CommandBus;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\SetupProjectData;
+use Domain\Projects\Http\Requests\StartLocalProjectRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
 
+/**
+ * Makes the project the command way connects and goes on to the address the form names, to show its command.
+ */
 final readonly class StartLocalProjectSetupController
 {
     public function __construct(
@@ -23,7 +26,7 @@ final readonly class StartLocalProjectSetupController
      * Makes the project the setup connects, which waits on a link as it has no folder yet, and shows the command to run
      * in its folder.
      */
-    public function __invoke(Request $request): RedirectResponse
+    public function __invoke(StartLocalProjectRequest $request): RedirectResponse
     {
         $data = CreateProjectData::from([
             'name' => __('projects.controllers.start_local_setup.new_project_name'),
@@ -35,6 +38,6 @@ final readonly class StartLocalProjectSetupController
 
         $setupProject->keepIn($request->session());
 
-        return $this->redirect->route('setup.connect.local');
+        return $this->redirect->to($request->nextAddress());
     }
 }

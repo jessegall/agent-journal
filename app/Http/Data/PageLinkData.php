@@ -18,4 +18,12 @@ final class PageLinkData extends JournalData
         public readonly string $href,
         public readonly bool $isCurrent,
     ) {}
+
+    /**
+     * The action that goes where the link goes, for a menu.
+     */
+    public function asAction(): PageActionData
+    {
+        return PageActionData::visit($this->label, $this->href);
+    }
 }

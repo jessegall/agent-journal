@@ -155,6 +155,7 @@ final class SkillsRootStateTest extends EngineTestCase
     /**
      * The use of a writing tool at which the agent is held, counting from one; none when five uses pass.
      *
+     * @param  Actor  $agent
      * @return Option<int>
      */
     private function usesUntilHeld(Actor $agent): Option

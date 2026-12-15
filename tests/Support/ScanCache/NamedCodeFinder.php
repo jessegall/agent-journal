@@ -36,6 +36,7 @@ final class NamedCodeFinder
             foreach (self::filesNamedIn(array_pop($pending)) as $named) {
                 if (! isset($found[$named])) {
                     $found[$named] = true;
+
                     $pending[] = $named;
                 }
             }

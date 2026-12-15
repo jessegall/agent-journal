@@ -7,7 +7,7 @@ namespace Domain\Projects\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
- * What the user decides about the folder a computer reported for a project's link.
+ * What the user decides about the folder a machine reported for a project's link.
  */
 enum ProjectLinkChoice: string
 {

@@ -33,6 +33,8 @@ export const texts = {
     "core.frontend.dialog.creation.describe_it_in_a": "Describe it in a sentence",
     "core.frontend.dialog.header.close": "Close",
     "core.frontend.dialog.page_action_host.cancel": "Cancel",
+    "core.frontend.dialog.reading.failed": "Could not load this.",
+    "core.frontend.dialog.reading.try_again": "Try again",
     "core.frontend.dialog.root.close_a_dialog_menu": "Close a dialog, menu or list and return to where you were",
     "core.frontend.dialog.sheet.close": "Close",
     "core.frontend.display.agent_state.waiting_on_you": "Waiting on you",

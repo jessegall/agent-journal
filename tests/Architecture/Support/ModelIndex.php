@@ -49,7 +49,15 @@ final readonly class ModelIndex
         $matching = array_filter($this->models, static fn (string $model, string $short) => str_ends_with($short, $subject), ARRAY_FILTER_USE_BOTH);
         $exact = $this->models[$subject] ?? '';
 
-        return $exact !== '' ? $exact : (count($matching) === 1 ? array_values($matching)[0] : '');
+        if ($exact !== '') {
+            return $exact;
+        }
+
+        if (count($matching) === 1) {
+            return array_values($matching)[0];
+        }
+
+        return '';
     }
 
     /**

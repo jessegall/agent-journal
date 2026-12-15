@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Tests\Pages;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Projects\Data\LinkCommandData;
+use Domain\Projects\Http\Pages\AddProject\AddLocalProjectPage;
+use Inertia\Testing\AssertableInertia;
+
+#[Tests(AddLocalProjectPage::class)]
+final class AddLocalProjectPageTest extends EngineTestCase
+{
+    public function test_the_command_way_shows_its_command_in_the_dialog_and_waits_for_the_link(): void
+    {
+        $this->actor();
+
+        $next = route('projects.add.local', absolute: false);
+
+        $this->post(route('setup.connect.local.store'), ['next' => $next])->assertRedirect(route('projects.add.local'));
+
+        $this->get(route('projects.add.local'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('list/Index')
+            ->where('openedDialog', 'projects.add.step')
+            ->where('stepComponent.path', 'components/setups/LocalProjectStep')
+            ->where('layout.title', LinkCommandData::title())
+            ->where('layout.back.href', route('projects.add.folder'))
+            ->where('linkCommand.command', fn (string $command): bool => str_contains($command, '/projects/link/'))
+            ->where('isLinked', false)
+            ->where('nextHref', route('projects.add.connected')));
+    }
+}

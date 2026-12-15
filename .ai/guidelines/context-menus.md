@@ -4,6 +4,14 @@ What a menu offers, its labels, icons, groups and the forms it opens, comes from
 it with the shared parts and runs each item through a registry of executors; no Vue file holds a menu's label or
 decides which command an item runs.
 
+## A right click anywhere opens the journal's menu
+
+- A right click, a long press or the Menu key never shows the browser's menu. A text field, or selected text, opens the
+  core `TextMenu` (cut, copy, paste, select all). A marked element opens its own menu with the open page's menu below it.
+  Anywhere else the open page's menu opens: the core `PageMenu`, read when it opens.
+- A page adds to its own menu by overriding `menuGroups()` and `menuForms()` of its page object, such as its new records,
+  views and filters; the list and gallery layouts already do. Search is added to every page's menu by `PageMenu`.
+
 ## A domain adds a menu
 
 - Write one class that implements `App\Http\Menus\Contracts\ContextMenu` with a `KEY` constant, such as

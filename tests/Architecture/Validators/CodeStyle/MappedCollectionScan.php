@@ -163,7 +163,11 @@ final readonly class MappedCollectionScan extends CodeValidator
 
         $assignment = count($assignments) === 1 ? $assignments[0] : null;
 
-        return $assignment instanceof Assign ? $assignment->expr : $value;
+        if ($assignment instanceof Assign) {
+            return $assignment->expr;
+        }
+
+        return $value;
     }
 
     /**
@@ -251,7 +255,11 @@ final readonly class MappedCollectionScan extends CodeValidator
 
         $statements = $callback->stmts;
 
-        return count($statements) === 1 && $statements[0] instanceof Return_ ? $statements[0]->expr : null;
+        if (count($statements) === 1 && $statements[0] instanceof Return_) {
+            return $statements[0]->expr;
+        }
+
+        return null;
     }
 
     /**
@@ -295,7 +303,11 @@ final readonly class MappedCollectionScan extends CodeValidator
     {
         $name = $build->class instanceof Name ? $build->class->toString() : '';
 
-        return in_array($name, ['self', 'static'], true) ? $className : $name;
+        if (in_array($name, ['self', 'static'], true)) {
+            return $className;
+        }
+
+        return $name;
     }
 
     /**
@@ -304,7 +316,11 @@ final readonly class MappedCollectionScan extends CodeValidator
      */
     private static function parameterName(Node\Param $parameter): string
     {
-        return $parameter->var instanceof Variable && is_string($parameter->var->name) ? $parameter->var->name : '';
+        if ($parameter->var instanceof Variable && is_string($parameter->var->name)) {
+            return $parameter->var->name;
+        }
+
+        return '';
     }
 
     /**
@@ -315,7 +331,11 @@ final readonly class MappedCollectionScan extends CodeValidator
     {
         $value = $argument->value;
 
-        return $value instanceof Variable && is_string($value->name) ? $value->name : '';
+        if ($value instanceof Variable && is_string($value->name)) {
+            return $value->name;
+        }
+
+        return '';
     }
 
     // ----------[ Tests ]----------

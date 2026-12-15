@@ -65,7 +65,11 @@ final class ModelCallList
 
         $class = self::classOf($call, $call->class);
 
-        return $class !== null && Reflector::isStrictSubtype($class, Model::class) ? $class : null;
+        if ($class !== null && Reflector::isStrictSubtype($class, Model::class)) {
+            return $class;
+        }
+
+        return null;
     }
 
     /**

@@ -285,7 +285,11 @@ final readonly class LibraryReuseValidator extends CodeValidator
      */
     private function rootFolder(): string
     {
-        return $this->root === '' ? base_path() : $this->root;
+        if ($this->root === '') {
+            return base_path();
+        }
+
+        return $this->root;
     }
 
     /**

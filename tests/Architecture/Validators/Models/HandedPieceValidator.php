@@ -82,6 +82,8 @@ final readonly class HandedPieceValidator extends CodeValidator
     /**
      * The pieces one method of the handler hands to models.
      *
+     * @param  ClassMethod  $method
+     * @param  string  $handler
      * @return list<string>
      */
     private static function faultsOf(ClassMethod $method, string $handler): array
@@ -179,7 +181,11 @@ final readonly class HandedPieceValidator extends CodeValidator
             default => in_array($read, ['id', 'getKey'], true),
         };
 
-        return $isPiece ? "\${$holder}->{$read}" : '';
+        if ($isPiece) {
+            return "\${$holder}->{$read}";
+        }
+
+        return '';
     }
 
     // ----------[ Tests ]----------

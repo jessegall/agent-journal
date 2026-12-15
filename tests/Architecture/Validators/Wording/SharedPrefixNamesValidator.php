@@ -162,7 +162,11 @@ final readonly class SharedPrefixNamesValidator extends CodeValidator
     {
         $variable = $parameter->var;
 
-        return $variable instanceof Variable && is_string($variable->name) ? $variable->name : '';
+        if ($variable instanceof Variable && is_string($variable->name)) {
+            return $variable->name;
+        }
+
+        return '';
     }
 
     /**

@@ -98,7 +98,11 @@ final readonly class NamedTwiceScan extends CodeValidator
         // A first-class callable such as $this->make(...) holds no arguments to read.
         $first = $call->isFirstClassCallable() ? null : ($call->getArgs()[0] ?? null);
 
-        return $first !== null && $first->value instanceof String_ ? $first->value->value : '';
+        if ($first !== null && $first->value instanceof String_) {
+            return $first->value->value;
+        }
+
+        return '';
     }
 
     // ----------[ Tests ]----------

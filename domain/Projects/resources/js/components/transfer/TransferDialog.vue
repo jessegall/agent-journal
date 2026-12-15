@@ -1,10 +1,7 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
-import { computed, onMounted } from "vue";
-import GhostButton from "@components/button/GhostButton.vue";
-import Dialog from "@components/dialog/Dialog.vue";
+import { computed } from "vue";
+import ReadingDialog from "@components/dialog/ReadingDialog.vue";
 import OneTimeCommand from "@components/display/OneTimeCommand.vue";
-import LoadingText from "@components/feedback/LoadingText.vue";
 import type { ProjectTransfersData } from "@generated/types/projects";
 import { translate } from "@shared/translate";
 import TransferFileList from "./TransferFileList.vue";
@@ -35,26 +32,22 @@ const COPIED = translate("projects.frontend.transfer.transfer_dialog.copied");
 const transfer = computed(() =>
     props.transfers?.transfers.find((candidate) => candidate.direction === props.direction),
 );
-
-const title = computed(() => transfer.value?.title ?? READING);
-
-// ----------[ Lifecycle ]----------
-
-onMounted(() => router.reload({ only: ["transfers"], preserveErrors: true }));
 </script>
 
 <template>
-    <Dialog open :title="title" @close="emit('close')">
-        <div class="space-y-4 px-5 py-4" data-transfer>
-            <template v-if="transfer">
+    <ReadingDialog
+        :title="transfer?.title ?? READING"
+        only="transfers"
+        :waiting-text="READING"
+        :close-label="CLOSE"
+        @close="emit('close')"
+    >
+        <template v-if="transfer">
+            <div class="space-y-4 px-5 py-4" data-transfer>
                 <p class="text-body text-text-3" v-text="transfer.line" />
                 <OneTimeCommand :command="transfer.command" :copy-label="COPY" :copied-label="COPIED" />
                 <TransferFileList :choices="transfer.choices" :unsupported="transfer.unsupported" />
-            </template>
-            <template v-else><LoadingText :text="READING" /></template>
-        </div>
-        <template #footer>
-            <GhostButton @click="emit('close')">{{ CLOSE }}</GhostButton>
+            </div>
         </template>
-    </Dialog>
+    </ReadingDialog>
 </template>

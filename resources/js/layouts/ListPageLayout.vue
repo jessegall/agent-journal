@@ -46,6 +46,7 @@ const props = defineProps<{
     pageProps?: Record<string, unknown>;
     pendingAction?: PageActionData | null;
     landing?: ListLandingData | null;
+    openedDialog?: string | null;
 }>();
 
 defineOptions({
@@ -98,6 +99,8 @@ watch(
     (words) => (searchWords.value = words ?? ""),
 );
 
+watch(() => props.openedDialog, showOpenedDialog, { immediate: true });
+
 // ----------[ Lifecycle ]----------
 
 provideActionScope({ forms: () => props.frame.forms, openOther: openDialog });
@@ -120,8 +123,14 @@ function declaresDialog(action: PageActionData): boolean {
     return props.frame.dialogs.some((dialog) => dialog.name === action.dialog);
 }
 
+function showOpenedDialog(name: string | null | undefined): void {
+    if (name) shownDialog.value = dialogNamed(name);
+}
+
 function closeDialog(): void {
     shownDialog.value = null;
+
+    if (props.openedDialog) router.visit(props.filters.listHref, { preserveScroll: true });
 }
 
 function dialogNamed(name: string | null): ShownDialog {

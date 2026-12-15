@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Pages\Setups;
 
 use App\Engine\SystemBridge\SystemBridge;
-use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\FolderListingData;
 use App\Http\Data\FolderMatchesData;
@@ -13,14 +12,16 @@ use App\Http\Layouts\Resolvers\FolderListingResolver;
 use App\Http\Layouts\Resolvers\FolderMatchesResolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\RecordSetupStep;
-use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Screens\Attributes\Route;
+use Domain\Projects\Data\FolderPickerData;
 use Inertia\OptionalProp;
 use Override;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -31,62 +32,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[Route('/setup/folder', 'setup.connect.folder', [RecordSetupStep::class])]
 final class FolderSetupPage extends SetupStepPageLayout
 {
-    /**
-     * The card that opens the folder picker.
-     */
-    public const string PICKER = 'picker';
-
-    /**
-     * The card that shows the command to run in the folder.
-     */
-    public const string COMMAND = 'command';
-
     #[Hidden, FromContainer(SystemBridge::class)]
     public SystemBridge $bridge;
 
+    /**
+     * The folder picker: whether the bridge shows the machine's folders, where it starts and its texts.
+     */
     #[Computed]
-    public string $bridgeNote {
-        get => __('projects.pages.setups.folder.bridge_note');
-    }
-
-    #[Computed]
-    public string $pickerTitle {
-        get => __('projects.pages.setups.folder.picker_title');
-    }
-
-    #[Computed]
-    public string $searchLabel {
-        get => __('projects.pages.setups.folder.search_label');
-    }
-
-    #[Computed]
-    public string $loadingText {
-        get => __('projects.pages.setups.folder.loading_text');
-    }
-
-    #[Computed]
-    public string $emptyText {
-        get => __('projects.pages.setups.folder.empty_text');
-    }
-
-    #[Computed]
-    public string $noChosenText {
-        get => __('projects.pages.setups.folder.no_chosen_text');
-    }
-
-    #[Computed]
-    public string $selectLabel {
-        get => __('projects.pages.setups.folder.select_label');
-    }
-
-    #[Computed]
-    public string $cancelLabel {
-        get => __('projects.pages.setups.folder.cancel_label');
-    }
-
-    #[Computed]
-    public string $tryAgainLabel {
-        get => __('projects.pages.setups.folder.try_again_label');
+    public ClosureLazy|FolderPickerData $folder {
+        get => Lazy::closure(fn (): FolderPickerData => FolderPickerData::of($this->bridge));
     }
 
     /**
@@ -100,30 +54,6 @@ final class FolderSetupPage extends SetupStepPageLayout
      */
     #[DataResolver(FolderMatchesResolver::class)]
     public OptionalProp|FolderMatchesData $folderMatches;
-
-    /**
-     * Whether the system bridge shares the machine's folders, so the picker can show them.
-     */
-    #[Computed]
-    public bool $isBridgeOn {
-        get => $this->bridge->isOn();
-    }
-
-    /**
-     * The folder the picker starts in, as the machine names it.
-     */
-    #[Computed]
-    public string $homeFolder {
-        get => $this->bridge->homeFolder();
-    }
-
-    /**
-     * The line above the picker's folders.
-     */
-    #[Computed]
-    public string $rootLabel {
-        get => __('projects.pages.setups.folder', ['home_folder' => $this->bridge->homeFolder()]);
-    }
 
     /**
      * Where the chosen folder is posted to become the project.
@@ -141,56 +71,64 @@ final class FolderSetupPage extends SetupStepPageLayout
         get => route('setup.connect.local.store');
     }
 
+    /**
+     * Where the step goes once the chosen folder is the project.
+     */
+    #[Computed]
+    public string $connectedHref {
+        get => route('setup.connected', absolute: false);
+    }
+
+    /**
+     * Where the command way shows the command to run in the folder.
+     */
+    #[Computed]
+    public string $commandStepHref {
+        get => route('setup.connect.local', absolute: false);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function component(): string
     {
         return 'setups/Folder';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function title(): string
     {
-        return __('projects.pages.setups.folder.title');
+        return FolderPickerData::title();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function line(): string
     {
-        return __('projects.pages.setups.folder.line');
+        return FolderPickerData::line();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function back(): Option
     {
         return $this->stageBefore();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function options(): array
     {
-        $command = SetupOptionData::from([
-            'choice' => self::COMMAND,
-            'icon' => Icon::Terminal,
-            'title' => __('projects.pages.setups.folder.options.title.run_one_command'),
-            'line' => __('projects.pages.setups.folder.options.line.run_one_command'),
-        ]);
-
-        if (! $this->bridge->isOn()) {
-            return [
-                $command,
-            ];
-        }
-
-        $picker = SetupOptionData::from([
-            'choice' => self::PICKER,
-            'icon' => Icon::Project,
-            'title' => __('projects.pages.setups.folder.options.title.choose_a_folder'),
-            'line' => __('projects.pages.setups.folder.options.line.pick_your_projects'),
-        ]);
-
-        return [
-            $picker,
-            $command,
-        ];
+        return FolderPickerData::of($this->bridge)->wayOptions();
     }
 }

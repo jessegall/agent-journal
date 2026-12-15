@@ -25,6 +25,12 @@ use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimport
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Http\Menus\RecloneMenuExtension;
+use Domain\Integrations\Http\Pages\AddProject\AddGithubCommandPage;
+use Domain\Integrations\Http\Pages\AddProject\AddGithubConnectingPage;
+use Domain\Integrations\Http\Pages\AddProject\AddGithubProjectPage;
+use Domain\Integrations\Http\Pages\AddProject\AddGithubRepositoriesPage;
+use Domain\Integrations\Http\Pages\AddProject\AddGithubRepositoryPreviewPage;
+use Domain\Integrations\Http\Pages\AddProject\AddGithubTokenPage;
 use Domain\Integrations\Http\Pages\IntegrationShowPage;
 use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
 use Domain\Integrations\Http\Pages\Setups\GithubCommandSetupPage;
@@ -122,6 +128,12 @@ final readonly class IntegrationsDomain implements Domain, MenuExtensionProvider
             GithubRepositoriesSetupPage::class,
             GithubRepositoryPreviewSetupPage::class,
             GithubConnectingSetupPage::class,
+            AddGithubProjectPage::class,
+            AddGithubTokenPage::class,
+            AddGithubCommandPage::class,
+            AddGithubRepositoriesPage::class,
+            AddGithubRepositoryPreviewPage::class,
+            AddGithubConnectingPage::class,
         ];
     }
 

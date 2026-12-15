@@ -147,7 +147,11 @@ final readonly class MethodDescriptionValidator extends CodeValidator
 
         $fillsContract = self::inheritsDescription($file, $class, $name) || self::implementsVendorMethod($file, $class, $name);
 
-        return $fillsContract ? '' : 'description';
+        if ($fillsContract) {
+            return '';
+        }
+
+        return 'description';
     }
 
     /**

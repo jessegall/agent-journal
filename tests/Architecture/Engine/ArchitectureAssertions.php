@@ -132,7 +132,11 @@ trait ArchitectureAssertions
     {
         $file = ParsedFile::fromPath($path);
 
-        return $code === $file->code ? $file : ParsedFile::fromChangedCode($path, $code);
+        if ($code === $file->code) {
+            return $file;
+        }
+
+        return ParsedFile::fromChangedCode($path, $code);
     }
 
     /**
@@ -195,7 +199,11 @@ trait ArchitectureAssertions
     {
         $prefix = base_path().'/';
 
-        return str_starts_with($path, $prefix) ? substr($path, strlen($prefix)) : $path;
+        if (str_starts_with($path, $prefix)) {
+            return substr($path, strlen($prefix));
+        }
+
+        return $path;
     }
 
     /**

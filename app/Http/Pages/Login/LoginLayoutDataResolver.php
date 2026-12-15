@@ -30,6 +30,7 @@ final readonly class LoginLayoutDataResolver implements PageResolver
             'options' => [],
             'isCentred' => false,
             'isWide' => false,
+            'isFinished' => false,
         ]);
     }
 }

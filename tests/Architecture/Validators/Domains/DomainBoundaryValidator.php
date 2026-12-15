@@ -152,7 +152,11 @@ final readonly class DomainBoundaryValidator extends CodeValidator
      */
     private static function domainOf(string $name): string
     {
-        return self::regexMatch(self::DOMAIN_NAMESPACE, $name, $matches) === 1 ? $matches[1] : '';
+        if (self::regexMatch(self::DOMAIN_NAMESPACE, $name, $matches) === 1) {
+            return $matches[1];
+        }
+
+        return '';
     }
 
     /**
@@ -162,7 +166,11 @@ final readonly class DomainBoundaryValidator extends CodeValidator
     {
         $resolved = $name->getAttribute('resolvedName', $name);
 
-        return $resolved instanceof Name ? $resolved->toString() : '';
+        if ($resolved instanceof Name) {
+            return $resolved->toString();
+        }
+
+        return '';
     }
 
     // ----------[ Tests ]----------

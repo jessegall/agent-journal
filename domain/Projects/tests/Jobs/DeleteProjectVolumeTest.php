@@ -62,10 +62,10 @@ final class DeleteProjectVolumeTest extends EngineTestCase
         $project = $this->readyProject();
         $docker = $this->agentsDocker();
         $copy = $this->readyCopy($project, $docker);
-        $lockData = CreateStorageLockData::from(['holderName' => 'Ada']);
-        $writer = $this->newActor()->getKey();
+        $data = CreateStorageLockData::from(['holderName' => 'Ada']);
+        $actorId = $this->newActor()->getKey();
 
-        $this->dispatch(new CreateStorageLockCommand($project->id, $copy->id, $writer, $lockData));
+        $this->dispatch(new CreateStorageLockCommand($project->id, $copy->id, $actorId, $data));
 
         $operation = $this->agreedDelete($project, $copy, $docker);
 
@@ -133,6 +133,7 @@ final class DeleteProjectVolumeTest extends EngineTestCase
 
         File::put("{$folder}/.gitignore", "build/\n");
         File::ensureDirectoryExists("{$folder}/build");
+
         File::put("{$folder}/build/out.txt", 'abc');
         File::put($folder.'/'.self::SPACED_NAME, 'four');
 
@@ -161,6 +162,7 @@ final class DeleteProjectVolumeTest extends EngineTestCase
         $copy = "{$folder}-copy";
 
         $this->inFolder($folder, 'git commit -q --allow-empty -m second');
+
         $this->script([
             'MODE' => 'copy',
             'SOURCE' => $folder,
@@ -176,6 +178,7 @@ final class DeleteProjectVolumeTest extends EngineTestCase
         $made = $this->contentsOf($copy)->entries;
 
         $this->assertCount(1, $made);
+
         $this->assertSame([
             StorageEntryType::BranchCommits,
             'work',

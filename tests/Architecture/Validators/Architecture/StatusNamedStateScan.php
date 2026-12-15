@@ -40,7 +40,13 @@ final readonly class StatusNamedStateScan extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        return self::namesStatusState($file) ? [$file->path] : [];
+        if (self::namesStatusState($file)) {
+            return [
+                $file->path,
+            ];
+        }
+
+        return [];
     }
 
     /**

@@ -125,7 +125,11 @@ final readonly class TestedFallbackValidator extends CodeValidator
         $only = $test->stmts[0];
         $throw = $only instanceof Expression ? $only->expr : null;
 
-        return $throw instanceof Throw_ ? $throw->expr : null;
+        if ($throw instanceof Throw_) {
+            return $throw->expr;
+        }
+
+        return null;
     }
 
     /**

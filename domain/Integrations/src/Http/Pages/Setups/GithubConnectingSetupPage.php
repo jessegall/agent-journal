@@ -7,7 +7,7 @@ namespace Domain\Integrations\Http\Pages\Setups;
 use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Screens\Attributes\Route;
-use Domain\Integrations\Enums\RepositoryImportStatus;
+use Domain\Integrations\Data\CloneProgressData;
 use Domain\Integrations\Events\RepositoryImportEvent;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
 use Inertia\LiveProp;
@@ -15,10 +15,13 @@ use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The setup's step that waits while the chosen repository is copied, and moves on once it is a project.
+ * The setup's step that waits while the chosen repository is copied, and moves on once it is a project; a failed copy
+ * offers Try again.
  */
 #[TypeScript]
 #[Route('/setup/github/connecting', 'setup.connect.github.connecting')]
@@ -27,27 +30,20 @@ final class GithubConnectingSetupPage extends SetupStepPageLayout
     #[Hidden, FromContainer(SetupGithubAccountResolver::class)]
     public SetupGithubAccountResolver $setup;
 
+    /**
+     * The step's texts.
+     */
     #[Computed]
-    public string $continueLabel {
-        get => __('integrations.pages.setups.github_connecting.continue_label');
-    }
-
-    #[Computed]
-    public string $failedText {
-        get => __('integrations.pages.setups.github_connecting.failed_text');
-    }
-
-    #[Computed]
-    public string $tryAgainLabel {
-        get => __('integrations.pages.setups.github_connecting.try_again_label');
+    public ClosureLazy|CloneProgressData $progress {
+        get => Lazy::closure(static fn (): CloneProgressData => CloneProgressData::from([]));
     }
 
     /**
-     * How far the import came: cloning, cloned or failed; reloaded as the import changes.
+     * How far the clone came, reloaded when an import changes.
      */
     #[Computed]
     public LiveProp|string $importStatus {
-        get => DataResolver::liveReadOf($this->readImportStatus(...), [RepositoryImportEvent::class]);
+        get => DataResolver::liveReadOf($this->setup->importStatus(...), [RepositoryImportEvent::class]);
     }
 
     /**
@@ -59,7 +55,7 @@ final class GithubConnectingSetupPage extends SetupStepPageLayout
     }
 
     /**
-     * Where Try again goes: the repository picker.
+     * Where Try again goes: the repositories.
      */
     #[Computed]
     public string $retryHref {
@@ -67,7 +63,7 @@ final class GithubConnectingSetupPage extends SetupStepPageLayout
     }
 
     /**
-     * The step under the Integrations domain's setup pages.
+     * {@inheritDoc}
      */
     #[Override]
     public function component(): string
@@ -81,7 +77,7 @@ final class GithubConnectingSetupPage extends SetupStepPageLayout
     #[Override]
     protected function title(): string
     {
-        return __('integrations.pages.setups.github_connecting.title');
+        return CloneProgressData::title();
     }
 
     /**
@@ -100,19 +96,5 @@ final class GithubConnectingSetupPage extends SetupStepPageLayout
     protected function isCentred(): bool
     {
         return true;
-    }
-
-    /**
-     * The import's status as the page reads it.
-     */
-    private function readImportStatus(): string
-    {
-        $status = $this->setup->import()->status;
-
-        if ($status->is(RepositoryImportStatus::Waiting)) {
-            return 'cloning';
-        }
-
-        return $status->value;
     }
 }

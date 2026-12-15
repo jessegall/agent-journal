@@ -42,23 +42,13 @@ final readonly class AgentEditReader
      */
     public function textsGiven(array $current, Closure $published): array
     {
-        $given = [];
+        $edited = $this->editedTextsGiven($current, $published);
+        $removed = $this->removedTextsGiven($current, $published);
 
-        foreach ($current as $key => $edited) {
-            $text = $this->textOf($edited, $published($key));
-
-            foreach ($text as $kept) {
-                $given[$key] = $kept;
-            }
-        }
-
-        foreach (array_diff($this->removedKeys(), array_keys($current)) as $key) {
-            foreach ($published($key) as $kept) {
-                $given[$key] = $kept;
-            }
-        }
-
-        return $given;
+        return [
+            ...$edited,
+            ...$removed,
+        ];
     }
 
     /**
@@ -103,5 +93,58 @@ final readonly class AgentEditReader
     private function isNoUser(Actor $actor): bool
     {
         return ! $this->users->includes($actor);
+    }
+
+    /**
+     * The keys of the texts an agent removed last, other than the keys of the texts given.
+     *
+     * @param  array<string, EditedText>  $current
+     * @return list<string>
+     */
+    private function removedKeysBesides(array $current): array
+    {
+        $currentKeys = array_keys($current);
+
+        return array_values(array_diff($this->removedKeys(), $currentKeys));
+    }
+
+    /**
+     * The text given for each edited key, by key; a key whose text is gone is left out.
+     *
+     * @param  array<string, EditedText>  $current
+     * @param  Closure(string): Option<string>  $published
+     * @return array<string, string>
+     */
+    private function editedTextsGiven(array $current, Closure $published): array
+    {
+        $given = [];
+
+        foreach ($current as $key => $edited) {
+            foreach ($this->textOf($edited, $published($key)) as $kept) {
+                $given[$key] = $kept;
+            }
+        }
+
+        return $given;
+    }
+
+    /**
+     * The published text of each key an agent removed last and that is not edited now, by key.
+     *
+     * @param  array<string, EditedText>  $current
+     * @param  Closure(string): Option<string>  $published
+     * @return array<string, string>
+     */
+    private function removedTextsGiven(array $current, Closure $published): array
+    {
+        $given = [];
+
+        foreach ($this->removedKeysBesides($current) as $key) {
+            foreach ($published($key) as $kept) {
+                $given[$key] = $kept;
+            }
+        }
+
+        return $given;
     }
 }

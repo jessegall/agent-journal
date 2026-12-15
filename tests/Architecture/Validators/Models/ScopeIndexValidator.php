@@ -660,7 +660,11 @@ final readonly class ScopeIndexValidator extends CodeValidator
             return $named;
         }
 
-        return $first instanceof Node\Scalar\String_ ? $first->value : null;
+        if ($first instanceof Node\Scalar\String_) {
+            return $first->value;
+        }
+
+        return null;
     }
 
     /**
@@ -757,7 +761,11 @@ final readonly class ScopeIndexValidator extends CodeValidator
 
         $class = $root->class->toString();
 
-        return in_array($class, ['self', 'static'], true) ? $sameClass : ltrim($class, '\\');
+        if (in_array($class, ['self', 'static'], true)) {
+            return $sameClass;
+        }
+
+        return ltrim($class, '\\');
     }
 
     /**
@@ -802,7 +810,13 @@ final readonly class ScopeIndexValidator extends CodeValidator
             ];
         }
 
-        return $name === 'id' && $call->var instanceof Node\Expr\Variable ? ['id'] : [];
+        if ($name === 'id' && $call->var instanceof Node\Expr\Variable) {
+            return [
+                'id',
+            ];
+        }
+
+        return [];
     }
 
     /**
@@ -838,7 +852,13 @@ final readonly class ScopeIndexValidator extends CodeValidator
 
         $named = $column instanceof MethodCall ? ($column->getArgs()[0]->value ?? null) : null;
 
-        return $named instanceof Node\Scalar\String_ ? [$named->value] : [];
+        if ($named instanceof Node\Scalar\String_) {
+            return [
+                $named->value,
+            ];
+        }
+
+        return [];
     }
 
     // ----------[ Tests ]----------

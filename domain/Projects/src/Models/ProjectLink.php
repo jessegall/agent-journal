@@ -147,7 +147,7 @@ final class ProjectLink extends ChildModel
     }
 
     /**
-     * Whether the choice was made on a page that showed this link, the one whose code ends when the page said.
+     * Whether the choice was made on a page that showed this link, the one whose code ends at the time the page showed.
      */
     public function isShownAs(UpdateProjectLinkData $data): bool
     {

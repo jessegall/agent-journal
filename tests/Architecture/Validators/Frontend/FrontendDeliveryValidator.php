@@ -204,7 +204,11 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     {
         $prefix = base_path().'/';
 
-        return str_starts_with($path, $prefix) ? substr($path, strlen($prefix)) : $path;
+        if (str_starts_with($path, $prefix)) {
+            return substr($path, strlen($prefix));
+        }
+
+        return $path;
     }
 
     /**

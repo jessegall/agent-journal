@@ -95,7 +95,13 @@ final readonly class NamedTypeScan extends CodeValidator
             default => null,
         };
 
-        return $type === null ? [] : [$type];
+        if ($type === null) {
+            return [];
+        }
+
+        return [
+            $type,
+        ];
     }
 
     // ----------[ Tests ]----------

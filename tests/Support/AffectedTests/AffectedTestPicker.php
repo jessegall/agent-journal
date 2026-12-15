@@ -58,6 +58,7 @@ final readonly class AffectedTestPicker
 
     /**
      * @param  string  $root  the project root the changed files are relative to
+     * @param  CodeScan  $scan
      */
     public function __construct(private string $root, private CodeScan $scan = new CodeScan()) {}
 
@@ -71,15 +72,19 @@ final readonly class AffectedTestPicker
     {
         $index = CodeIndex::of($this->factsByFile());
         $packages = array_map(fn (string $file): string => substr($file, strlen(self::PACKAGE)), array_filter($changedFiles, fn (string $file): bool => str_starts_with($file, self::PACKAGE)));
+
         $changedFiles = [
             ...array_diff($changedFiles, array_map(fn (string $package): string => self::PACKAGE.$package, $packages)),
             ...$this->filesUsingPackages($index, $packages),
         ];
+
         $configKeys = array_map(fn (string $file): string => substr($file, strlen(self::CONFIG)), array_filter($changedFiles, fn (string $file): bool => str_starts_with($file, self::CONFIG)));
+
         $changedFiles = [
             ...array_diff($changedFiles, array_map(fn (string $key): string => self::CONFIG.$key, $configKeys)),
             ...$this->filesReadingConfig($index, $configKeys),
         ];
+
         $alwaysRun = array_filter($index->tests, fn (string $path): bool => $this->isAlwaysRun($path), ARRAY_FILTER_USE_KEY);
         $tests = array_diff_key($index->tests, $alwaysRun);
         $reached = array_values(array_filter($changedFiles, fn (string $file): bool => isset($index->facts[$file])));
@@ -100,6 +105,7 @@ final readonly class AffectedTestPicker
         while ($step < self::FARTHEST_REACH && $this->methodCountOf($ranked) < $mostMethods) {
             $step++;
             $users = array_values(array_diff($index->usersOf($classes), $reached));
+
             $reached = [
                 ...$reached,
                 ...$users,
@@ -122,6 +128,7 @@ final readonly class AffectedTestPicker
                 ...$ranked,
                 ...$this->rankedAmong($users, $step, $classes, $tests),
             ];
+
             $classes = $index->classesReachedThrough($users);
         }
 
@@ -132,6 +139,7 @@ final readonly class AffectedTestPicker
      * The code files that read a changed config key, a key inside it or the key around it: a read of journal.accounts
      * reads a change of journal.accounts.root, and so does a read of journal.accounts.root.path.
      *
+     * @param  CodeIndex  $index
      * @param  list<string>  $keys
      * @return list<string>
      */
@@ -156,6 +164,7 @@ final readonly class AffectedTestPicker
     /**
      * The code files that name a class of the packages, by the namespaces the lock file's autoload gives each package.
      *
+     * @param  CodeIndex  $index
      * @param  list<string>  $packages
      * @return list<string>
      */
@@ -247,6 +256,7 @@ final readonly class AffectedTestPicker
      * The test files among the files one step reached, the file naming more of the step's classes first, then by path.
      *
      * @param  list<string>  $paths
+     * @param  int  $step
      * @param  list<string>  $classes  the classes whose users this step reached
      * @param  array<string, FileSummary>  $tests
      * @return list<RankedTest>
@@ -282,8 +292,7 @@ final readonly class AffectedTestPicker
     /**
      * The number of test methods the ranked tests hold.
      *
-     * @param  list<RankedTest>  $ranked
-     */
+     * * @param  list<RankedTest>  $ranked */
     private function methodCountOf(array $ranked): int
     {
         return array_sum(array_map(fn (RankedTest $test): int => count($test->methods), $ranked));

@@ -5,10 +5,10 @@
 DRAWN_SECTIONS=header,text,list,button,notice,field,tabs,progress,keys
 
 # Reads a screen of at most 64 KiB of JSON into the file, checked by screen-check.jq; a sixth argument of automatic
-# says no person asked for it. Ends with 0 when read, 2 for a refused key, 3 for a screen that is gone, 4 for one it
+# says no user asked for it. Ends with 0 when read, 2 for a refused key, 3 for a screen that is gone, 4 for one it
 # cannot draw, 5 when asked to wait (seconds in the file's .wait), 6 for an address it does not follow, else 1.
 fetch_screen() {
-    local origin=$1 key=$2 path=$3 file=$4 deadline=$5 cause=${6:-person} status
+    local origin=$1 key=$2 path=$3 file=$4 deadline=$5 cause=${6:-user} status
     case "$path" in
         /[!/]* | /) ;;
         *) return 6 ;;

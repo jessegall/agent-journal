@@ -26,4 +26,4 @@ touch($asked);
 
 header('Journal-Wake-Way: '.getenv('WAKE_WAY'));
 
-echo 'Message 7 waits for you.';
+echo 'A message waits for you.';

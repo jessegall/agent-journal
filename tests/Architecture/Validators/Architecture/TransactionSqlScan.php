@@ -25,12 +25,12 @@ final readonly class TransactionSqlScan extends CodeValidator
     private const string WORDS = '/\b(SET\s+TRANSACTION|SET\s+LOCAL|lock_timeout|statement_timeout|transaction_isolation|pg_advisory\w*|pg_try_advisory\w*)\b/i';
 
     /**
-     * The two locks on an actor: the one of an agent's turn, which is no part of a transaction, and the one of an actor's
-     * stack, which a command holds until it commits.
+     * The lock of an agent's turn, which is no part of a transaction, and the lock by name a transaction holds until it
+     * commits.
      */
-    private const array ACTOR_LOCKS = [
+    private const array LOCK_FILES = [
         'app/Engine/Sessions/TurnLock.php',
-        'app/Engine/States/StackLock.php',
+        'app/Engine/Domains/TransactionLock.php',
     ];
 
     // ----------[ Rule ]----------
@@ -52,7 +52,7 @@ final readonly class TransactionSqlScan extends CodeValidator
     {
         $found = [];
 
-        if (array_any(self::ACTOR_LOCKS, static fn (string $lock): bool => str_ends_with($file->path, $lock))) {
+        if (array_any(self::LOCK_FILES, static fn (string $lock): bool => str_ends_with($file->path, $lock))) {
             return $found;
         }
 
@@ -83,7 +83,15 @@ final readonly class TransactionSqlScan extends CodeValidator
      */
     private static function textOf(Node $text): string
     {
-        return $text instanceof String_ ? $text->value : ($text instanceof InterpolatedStringPart ? $text->value : '');
+        if ($text instanceof String_) {
+            return $text->value;
+        }
+
+        if ($text instanceof InterpolatedStringPart) {
+            return $text->value;
+        }
+
+        return '';
     }
 
     // ----------[ Tests ]----------

@@ -18,10 +18,10 @@ final class UpdateDockItemTest extends EngineTestCase
 
     public function test_a_card_is_pinned_and_its_version_goes_up(): void
     {
-        $chatId = $this->dockChat();
-        $item = $this->dockTask($chatId);
+        $inboxId = $this->dockChat();
+        $item = $this->dockTask($inboxId);
 
-        $this->dispatch(new UpdateDockItemCommand($chatId, $item->id, UpdateDockItemData::from([
+        $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
             'version' => 1,
             'isPinned' => true,
         ])));
@@ -34,14 +34,15 @@ final class UpdateDockItemTest extends EngineTestCase
 
     public function test_a_pinned_card_is_unpinned(): void
     {
-        $chatId = $this->dockChat();
-        $item = $this->dockTask($chatId);
+        $inboxId = $this->dockChat();
+        $item = $this->dockTask($inboxId);
 
-        $this->dispatch(new UpdateDockItemCommand($chatId, $item->id, UpdateDockItemData::from([
+        $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
             'version' => 1,
             'isPinned' => true,
         ])));
-        $this->dispatch(new UpdateDockItemCommand($chatId, $item->id, UpdateDockItemData::from([
+
+        $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
             'version' => 2,
             'isPinned' => false,
         ])));
@@ -72,19 +73,20 @@ final class UpdateDockItemTest extends EngineTestCase
 
     public function test_an_old_version_changes_nothing_and_gives_the_card_as_it_is(): void
     {
-        $chatId = $this->dockChat();
-        $item = $this->dockTask($chatId);
+        $inboxId = $this->dockChat();
+        $item = $this->dockTask($inboxId);
 
-        $this->dispatch(new UpdateDockItemCommand($chatId, $item->id, UpdateDockItemData::from([
+        $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
             'version' => 1,
             'isPinned' => true,
         ])));
-        $this->dispatch(new UpdateDockItemCommand($chatId, $item->id, UpdateDockItemData::from([
+
+        $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
             'version' => 2,
             'isPinned' => false,
         ])));
 
-        $this->dispatch(new UpdateDockItemCommand($chatId, $item->id, UpdateDockItemData::from([
+        $this->dispatch(new UpdateDockItemCommand($inboxId, $item->id, UpdateDockItemData::from([
             'version' => 1,
             'isPinned' => true,
         ])));

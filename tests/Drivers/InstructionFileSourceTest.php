@@ -99,22 +99,22 @@ final class InstructionFileSourceTest extends EngineTestCase
     {
         $this->actor();
 
-        $byAgent = $this->piece('kept');
-        $byUser = $this->piece('gone');
+        $byAgentInstructionId = $this->piece('kept');
+        $byUserInstructionId = $this->piece('gone');
         $agent = $this->agentWithFiles();
 
-        $this->asActor($agent, fn () => $this->dispatch(new DeleteUserInstructionCommand($byAgent)));
+        $this->asActor($agent, fn () => $this->dispatch(new DeleteUserInstructionCommand($byAgentInstructionId)));
 
-        $this->dispatch(new DeleteUserInstructionCommand($byUser));
+        $this->dispatch(new DeleteUserInstructionCommand($byUserInstructionId));
 
         $this->publish($agent, PublicationMode::Automatically);
 
-        $this->assertStringContainsString('kept', $this->textInUse($agent, $byAgent));
-        $this->assertSame('', $this->textInUse($agent, $byUser));
+        $this->assertStringContainsString('kept', $this->textInUse($agent, $byAgentInstructionId));
+        $this->assertSame('', $this->textInUse($agent, $byUserInstructionId));
 
         $this->publish($agent, PublicationMode::ByHand);
 
-        $this->assertSame('', $this->textInUse($agent, $byAgent));
+        $this->assertSame('', $this->textInUse($agent, $byAgentInstructionId));
     }
 
     /**

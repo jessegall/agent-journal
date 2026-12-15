@@ -9,18 +9,13 @@ import { PHONE_WIDTH } from "@/composables/useSidebar";
 import type { MenuItemData, ShellData } from "@/generated/types/core";
 import { listenForLongPress, type LongPress } from "@shared/longPress";
 import { useShortcuts } from "@shared/shortcuts";
-import {
-    focusedTargetOf,
-    keepsBrowserMenu,
-    markedElementOf,
-    pointerTargetOf,
-    useMenuHost,
-} from "@shared/useContextMenu";
+import { focusedTargetOf, isTargetGone, menuTargetOf, pointerTargetOf, useMenuHost } from "@shared/useContextMenu";
 import { translate } from "@shared/translate";
 
 /**
- * The shell's one context menu: a right click, a long press, Shift+F10 or the Menu key on a marked record opens the
- * menu the server sends for it, in a sheet on a phone. It closes when its target goes away or the page changes.
+ * The shell's one context menu: a right click, a long press, Shift+F10 or the Menu key anywhere opens the menu the
+ * server sends, in place of the browser's: a field's or a selection's text menu, a marked record's menu with the page's
+ * below it, or the page's menu. It shows in a sheet on a phone, and closes when its target goes away or the page changes.
  */
 
 // ----------[ State ]----------
@@ -73,50 +68,41 @@ function showOpened(opened: typeof host.opened.value): void {
     if (opened === null) return menuPanel.value?.close();
 
     isSheet.value = window.matchMedia(PHONE_WIDTH).matches;
-    isRaised.value = opened.target.element.closest('[role="dialog"]') !== null;
+    isRaised.value = opened.target.opener.closest('[role="dialog"]') !== null;
 
     if (!isSheet.value) menuPanel.value?.openAtPoint(opened.point.left, opened.point.top, opened.target.opener);
 }
 
 function openFromPointer(event: MouseEvent): void {
-    const target = pointerTargetOf(event);
-
-    if (target === null) return;
-
     event.preventDefault();
-    host.open(target, { left: event.clientX, top: event.clientY });
+    host.openWithPage(pointerTargetOf(event), { left: event.clientX, top: event.clientY });
 }
 
 function openFromKeys(event: KeyboardEvent): void {
     const isMenuKey = event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey);
-    const target = isMenuKey ? focusedTargetOf(document.activeElement) : null;
 
-    if (target === null) return;
+    if (!isMenuKey) return;
 
     event.preventDefault();
 
-    const box = target.element.getBoundingClientRect();
+    const target = focusedTargetOf(document.activeElement);
+    const box = target.opener.getBoundingClientRect();
 
-    host.open(target, { left: box.left, top: box.bottom });
+    host.openWithPage(target, { left: box.left, top: box.bottom });
 }
 
-function allowsLongPress(element: Element): boolean {
-    return markedElementOf(element) !== null && !keepsBrowserMenu(element);
+function allowsLongPress(): boolean {
+    return true;
 }
 
 function openFromLongPress(press: LongPress): void {
-    const element = markedElementOf(press.element);
-    const mark = element?.dataset.contextMenu;
-
-    if (element && mark) host.open({ mark, element, opener: element }, { left: press.left, top: press.top });
+    host.openWithPage(menuTargetOf(press.element), { left: press.left, top: press.top });
 }
 
 function closeWhenAnchorChanged(): void {
     const target = host.opened.value?.target;
-    const isChanged =
-        target !== undefined && (!target.element.isConnected || target.element.dataset.contextMenu !== target.mark);
 
-    if (isChanged) host.close();
+    if (target !== undefined && isTargetGone(target)) host.close();
 }
 
 function choose(item: MenuItemData): void {

@@ -76,7 +76,11 @@ final readonly class AlikeCodeFinder
         $isCall = $node instanceof MethodCall || $node instanceof StaticCall || $node instanceof FuncCall;
         $name = $isCall ? $node->name : null;
 
-        return $name instanceof Identifier || $name instanceof Name ? $name->toString() : '';
+        if ($name instanceof Identifier || $name instanceof Name) {
+            return $name->toString();
+        }
+
+        return '';
     }
 
     /**

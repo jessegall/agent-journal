@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Resolvers;
 
 use Domain\Integrations\Data\SetupGithubData;
+use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryImport;
 use Illuminate\Http\Request;
@@ -34,6 +35,28 @@ final readonly class SetupGithubAccountResolver
         $importId = (string) $this->kept()->importId;
 
         return $this->account()->getImport($importId);
+    }
+
+    /**
+     * Whether the command ran and connected the setup's account.
+     */
+    public function isConnected(): bool
+    {
+        return $this->account()->login->isDefined();
+    }
+
+    /**
+     * How far the import of the chosen repository came: cloning while it waits, else its status.
+     */
+    public function importStatus(): string
+    {
+        $status = $this->import()->status;
+
+        if ($status->is(RepositoryImportStatus::Waiting)) {
+            return 'cloning';
+        }
+
+        return $status->value;
     }
 
     /**

@@ -30,9 +30,9 @@ final class ReconnectTerminalChatTest extends EngineTestCase
     {
         $chat = $this->requestedChat();
 
-        $shown = AllowTerminalChatContinuationData::from(['continueCode' => $chat->fresh()->continue_code->get()]);
+        $data = AllowTerminalChatContinuationData::from(['continueCode' => $chat->fresh()->continue_code->get()]);
 
-        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, $shown));
+        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, $data));
 
         $run = $this->dispatch(self::reconnectOf($chat, 1));
         $again = $chat->fresh();
@@ -56,9 +56,9 @@ final class ReconnectTerminalChatTest extends EngineTestCase
     {
         $chat = $this->requestedChat();
 
-        $shown = AllowTerminalChatContinuationData::from(['continueCode' => $chat->fresh()->continue_code->get()]);
+        $data = AllowTerminalChatContinuationData::from(['continueCode' => $chat->fresh()->continue_code->get()]);
 
-        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, $shown));
+        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, $data));
         $this->dispatch(self::reconnectOf($chat, 1));
 
         $this->expectException(TerminalChatContinuationRefused::class);

@@ -30,12 +30,12 @@ final readonly class UpdateUnreadNotificationsController
     public function __invoke(): RedirectResponse
     {
         $actorId = $this->current->actor()->getKey();
-        $unreadIds = Notification::query()->unreadFor($actorId)->pluck('id')->map(strval(...))->values()->all();
+        $notificationIds = Notification::query()->unreadFor($actorId)->pluck('id')->map(strval(...))->values()->all();
         $data = UpdateNotificationData::from(['status' => NotificationStatus::Read]);
 
-        $this->commands->dispatch(new UpdateNotificationCommand($unreadIds, $data));
+        $this->commands->dispatch(new UpdateNotificationCommand($notificationIds, $data));
 
-        $count = count($unreadIds);
+        $count = count($notificationIds);
 
         return $this->responder->backWithNotice(__('notifications.controllers.update_unread.invoke.back_with_notice', ['count' => $count]));
     }

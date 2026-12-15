@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import CenteredState from "@components/layout/CenteredState.vue";
 import { setupSlide } from "@/layouts/setupSlide";
 import type { SetupHeaderData, SetupStepLayoutData } from "@generated/types/core";
 
 /**
- * The column of a setup step, sliding in from its side; a form that Enter submits on a page that has one.
+ * The column of a setup step in the middle of the page, sliding in from its side.
  */
 
 // ----------[ Setup ]----------
@@ -11,32 +12,23 @@ import type { SetupHeaderData, SetupStepLayoutData } from "@generated/types/core
 const props = defineProps<{
     stage: SetupHeaderData["stage"];
     layout: SetupStepLayoutData;
-    isForm: boolean;
-}>();
-
-const emit = defineEmits<{
-    submit: [];
 }>();
 
 const SLIDE = setupSlide.transitionTo(props.stage);
 </script>
 
 <template>
-    <Transition appear :name="SLIDE">
-        <component
-            :is="isForm ? 'form' : 'div'"
-            class="relative mt-6 mb-[52px] flex w-[calc(100%-32px)] flex-col gap-5"
-            :class="[
-                layout.isWide ? 'max-w-[560px]' : 'max-w-[520px]',
-                layout.isCentred ? 'items-center text-center' : '',
-            ]"
-            :novalidate="isForm || undefined"
-            data-setup-column
-            @submit.prevent="emit('submit')"
-        >
-            <slot />
-        </component>
-    </Transition>
+    <CenteredState element="main">
+        <Transition appear :name="SLIDE">
+            <div
+                class="relative mt-6 mb-[52px] w-[calc(100%-32px)]"
+                :class="layout.isWide ? 'max-w-[560px]' : 'max-w-[520px]'"
+                data-setup-column
+            >
+                <slot />
+            </div>
+        </Transition>
+    </CenteredState>
 </template>
 
 <style scoped>
