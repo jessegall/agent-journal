@@ -51,7 +51,7 @@ final class WriteQuestionAnswerTest extends EngineTestCase
         $this->assertDatabaseCount('messages', 1);
     }
 
-    public function test_the_answer_of_an_actor_outside_the_chat_is_kept_on_the_question_alone(): void
+    public function test_the_answer_of_an_actor_outside_the_chat_still_reaches_the_agent(): void
     {
         $this->chatOf($this->actor());
 
@@ -60,7 +60,13 @@ final class WriteQuestionAnswerTest extends EngineTestCase
 
         $this->asActor($outsider, fn () => $this->domain(QuestionsApi::class)->answer($question->id, AnswerQuestionData::from(['answer' => 'Postgres'])));
 
-        $this->assertDatabaseCount('messages', 0);
+        $body = __('chat.listeners.write_question_answer.answer_of', [
+            'name' => $outsider->name(),
+            'number' => $question->number,
+            'answer' => 'Postgres',
+        ]);
+
+        $this->assertDatabaseHas('messages', ['body' => $body]);
         $this->assertDatabaseHas('questions', ['id' => $question->id, 'answer' => 'Postgres']);
     }
 

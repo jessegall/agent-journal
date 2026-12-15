@@ -157,6 +157,7 @@ return [
 
     'listeners.mark_tool_use.detail_label' => 'About',
     'listeners.mark_tool_use.result_label' => 'Result',
+    'listeners.write_question_answer.answer_of' => ':name answered question :number: :answer',
     'listeners.write_question_answer.message_of' => 'My answer to question :number: :answer',
 
     // ----------[ Mark ]----------
