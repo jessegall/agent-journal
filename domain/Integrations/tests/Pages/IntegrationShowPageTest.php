@@ -55,6 +55,28 @@ final class IntegrationShowPageTest extends EngineTestCase
             ->where('reader.sections.0.lines.0.note', 'waiting'));
     }
 
+    public function test_the_clone_form_imports_the_repository_it_sends(): void
+    {
+        Bus::fake();
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $this->agentsDisk();
+
+        $actor = $this->actor();
+        $account = $this->connectedAccount($actor);
+        $forms = $this->get("/integrations/{$account->id}")->inertiaProps('reader.menu.forms');
+        $clone = array_find($forms, static fn (array $form): bool => $form['dialog'] === 'integrations.clone');
+        $values = $this->importData()->toArray();
+
+        $this->from("/integrations/{$account->id}")->post($clone['url'], $values)->assertRedirect("/integrations/{$account->id}");
+
+        $this->assertDatabaseHas('repository_imports', [
+            'account_id' => $account->id,
+            'repository' => self::READABLE_REPOSITORY,
+        ]);
+    }
+
     public function test_an_unknown_account_is_not_found(): void
     {
         $this->actor();
