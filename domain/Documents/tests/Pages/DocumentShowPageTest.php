@@ -16,6 +16,8 @@ use Inertia\Testing\AssertableInertia;
 #[Tests(DocumentShowPage::class)]
 final class DocumentShowPageTest extends EngineTestCase
 {
+    private const string TITLE = 'Roadmap';
+
     public function test_the_document_shows_beside_the_list(): void
     {
         $document = $this->document();
@@ -39,6 +41,23 @@ final class DocumentShowPageTest extends EngineTestCase
             ->where('reader.outline.entries.0.text', 'Domain blueprint')
             ->where('reader.outline.entries.0.level', 1)
             ->where('reader.bodyHtml', fn (string $html): bool => str_contains($html, 'id="heading-domain-blueprint"')));
+    }
+
+    public function test_the_edit_form_gives_the_document_the_title_it_sends(): void
+    {
+        $this->actor();
+
+        $document = $this->document();
+        $forms = $this->get("/documents/{$document->id}")->inertiaProps('reader.menu.forms');
+        $edit = array_find($forms, static fn (array $form): bool => $form['dialog'] === 'documents.edit');
+        $values = array_column($edit['fields'], 'value', 'name');
+
+        $this->from("/documents/{$document->id}")->post($edit['url'], [
+            ...$values,
+            'title' => self::TITLE,
+        ])->assertRedirect("/documents/{$document->id}");
+
+        $this->assertSame(self::TITLE, $this->domain(DocumentsApi::class)->findOrFail($document->id)->title);
     }
 
     public function test_an_unknown_document_is_not_found(): void
