@@ -17,4 +17,14 @@ final readonly class CreateRemovedTextCommand extends Command implements Authent
     use HasAuthenticatedActor;
 
     public function __construct(public CreateRemovedTextData $data) {}
+
+    /**
+     * The removal of the text of the key, kept for the actor who deleted it.
+     */
+    public static function ofKey(string $key): self
+    {
+        $data = CreateRemovedTextData::from(['key' => $key]);
+
+        return new self($data);
+    }
 }

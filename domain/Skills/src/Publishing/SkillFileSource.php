@@ -4,21 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Publishing;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Publishing\AgentEditReader;
 use App\Engine\Publishing\Contracts\AgentFileSource;
 use App\Engine\Publishing\Dtos\AgentFile;
+use App\Engine\Publishing\Dtos\EditedText;
 use App\Engine\Publishing\Dtos\PublicationPath;
 use App\Engine\Publishing\Dtos\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\PublishedFileReader;
 use Domain\Skills\Models\Skill;
-use Generator;
-use Illuminate\Support\Collection;
 use Override;
 use PhpOption\Option;
-use PhpOption\Some;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -50,19 +47,25 @@ final readonly class SkillFileSource implements AgentFileSource
     {
         $projectSkills = $this->projectSkills->pathsOf($request->actor);
         $skills = Skill::query()->oldestNumberFirst()->get();
-
-        if ($request->isAutomatic()) {
-            yield from $this->removedByAgents($request->actor, $skills);
-        }
+        $current = [];
 
         foreach ($skills as $skill) {
             if (array_key_exists($skill->folder_name, $projectSkills)) {
                 continue;
             }
 
-            foreach ($this->textGivenTo($request, $skill) as $text) {
-                yield AgentFile::of(self::pathOf($skill), $text, PublicationMode::Automatically);
-            }
+            $current[self::pathOf($skill)->relative] = EditedText::from([
+                'text' => self::textOf($skill),
+                'authorId' => $skill->text_actor_id,
+            ]);
+        }
+
+        $texts = $this->textsGivenTo($request, $current);
+
+        foreach ($texts as $relative => $text) {
+            $path = PublicationPath::of(PublicationRoot::ProgramHome, $relative);
+
+            yield AgentFile::of($path, $text, PublicationMode::Automatically);
         }
     }
 
@@ -86,44 +89,39 @@ final readonly class SkillFileSource implements AgentFileSource
     }
 
     /**
-     * The skill's text the agent gets: as it is now, or, when the version publishes by itself and an agent wrote the
-     * skill last, the text the agent has in use, and none for a skill an agent added.
+     * The skills' texts the agent gets by path: as they are now, or, when the version publishes by itself, as the agent
+     * has them in use where an agent wrote or deleted a skill last.
      *
      * @param  PublicationRequest  $request
-     * @param  Skill  $skill
-     * @return Option<string>
+     * @param  array<string, EditedText>  $current
+     * @return array<string, string>
      */
-    private function textGivenTo(PublicationRequest $request, Skill $skill): Option
+    private function textsGivenTo(PublicationRequest $request, array $current): array
     {
-        $isAgentEdit = $request->isAutomatic() && $this->agentEdits->isAgentEdit($skill->text_actor_id);
-
-        if ($isAgentEdit) {
-            return $this->published->read($request->actor->getKey(), self::pathOf($skill));
+        if (! $request->isAutomatic()) {
+            return array_map(static fn (EditedText $edited): string => $edited->text, $current);
         }
 
-        return new Some(self::textOf($skill));
+        $actorId = $request->actor->getKey();
+
+        return $this->agentEdits->textsGiven(
+            $current,
+            fn (string $key): Option => $this->publishedSkill($actorId, $key),
+        );
     }
 
     /**
-     * The skills an agent deleted, as the agent of the files still has them in use.
+     * The text the agent has in use at a skill's path; none for a key that is no skill's.
      *
-     * @param  Actor  $actor
-     * @param  Collection<int, Skill>  $skills
-     * @return Generator<int, AgentFile>
+     * @param  string  $actorId
+     * @param  string  $key
+     * @return Option<string>
      */
-    private function removedByAgents(Actor $actor, Collection $skills): Generator
+    private function publishedSkill(string $actorId, string $key): Option
     {
-        $currentPaths = $skills->map(static fn (Skill $skill): string => self::pathOf($skill)->relative)->all();
+        $path = PublicationPath::of(PublicationRoot::ProgramHome, $key);
 
-        $removedKeys = array_filter($this->agentEdits->removedKeys(), self::isSkillPath(...));
-
-        foreach (array_diff($removedKeys, $currentPaths) as $path) {
-            $destination = PublicationPath::of(PublicationRoot::ProgramHome, $path);
-
-            foreach ($this->published->read($actor->getKey(), $destination) as $text) {
-                yield AgentFile::of($destination, $text, PublicationMode::Automatically);
-            }
-        }
+        return $this->published->read($actorId, $path)->filter(static fn (): bool => self::isSkillPath($key));
     }
 
     /**

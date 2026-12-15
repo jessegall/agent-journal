@@ -9,6 +9,7 @@ use App\Engine\Instructions\Dtos\PublishedInstructionFile;
 use App\Engine\Publishing\AgentEditReader;
 use App\Engine\Publishing\Contracts\AgentFileSource;
 use App\Engine\Publishing\Dtos\AgentFile;
+use App\Engine\Publishing\Dtos\EditedText;
 use App\Engine\Publishing\Dtos\PublicationPath;
 use App\Engine\Publishing\Dtos\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationMode;
@@ -57,22 +58,24 @@ final readonly class InstructionFileSource implements AgentFileSource
      */
     private function withoutAgentEdits(array $pieces, PublishedInstructionFile $inUse): array
     {
-        $given = [];
+        $current = [];
+        $byKey = [];
 
         foreach ($pieces as $piece) {
-            if ($this->agentEdits->isAgentEdit($piece->authorId)) {
-                array_push($given, ...$inUse->textOf($piece->key)->map($piece->withText(...)));
-            } else {
-                $given[] = $piece;
-            }
+            $current[$piece->key] = EditedText::from([
+                'text' => $piece->text,
+                'authorId' => $piece->authorId,
+            ]);
+
+            $byKey[$piece->key] = $piece;
         }
 
-        $currentKeys = array_map(static fn (Instruction $piece): string => $piece->key, $pieces);
+        $given = [];
 
-        foreach (array_diff($this->agentEdits->removedKeys(), $currentKeys) as $key) {
-            foreach ($inUse->textOf($key) as $text) {
-                $given[] = Instruction::ofUser($key, $text, None::create());
-            }
+        foreach ($this->agentEdits->textsGiven($current, $inUse->textOf(...)) as $key => $text) {
+            $piece = $byKey[$key] ?? Instruction::ofUser($key, $text, None::create());
+
+            $given[] = $piece->withText($text);
         }
 
         return $given;
