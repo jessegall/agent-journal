@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Pages\AddProject;
 
+use App\Engine\SystemBridge\SystemBridge;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Data\LinkCommandData;
@@ -28,13 +29,16 @@ final class AddLocalProjectPage extends AddProjectStepPageLayout
     #[Hidden, FromContainer(SetupProjectResolver::class)]
     public SetupProjectResolver $setupProject;
 
+    #[Hidden, FromContainer(SystemBridge::class)]
+    public SystemBridge $bridge;
+
     /**
      * The command that links the folder it runs in and when it stops working, or the folder that waits for confirmation
      * once the command ran, and the step's texts, reloaded when a project changes.
      */
     #[Computed]
     public LiveProp|LinkCommandData $linkCommand {
-        get => DataResolver::liveReadOf($this->setupProject->linkCommand(...), [ProjectEvent::class]);
+        get => DataResolver::liveReadOf($this->shownLinkCommand(...), [ProjectEvent::class]);
     }
 
     /**
@@ -87,5 +91,13 @@ final class AddLocalProjectPage extends AddProjectStepPageLayout
     protected function stepBack(): string
     {
         return route('projects.add.folder');
+    }
+
+    /**
+     * The command that links the folder, with the note about the system bridge only where it says something.
+     */
+    private function shownLinkCommand(): LinkCommandData
+    {
+        return $this->setupProject->linkCommand()->withBridgeOf($this->bridge);
     }
 }

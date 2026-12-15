@@ -4,7 +4,7 @@
 set -eu
 
 main() {
-    local repository branch private folder port answers commit tools shown=no JOURNAL_BUNDLE JOURNAL_TEXTS JOURNAL_COMMANDS INSTALL_FAILURE INSTALL_WORK
+    local repository branch private folder port answers commit tools host=${JOURNAL_HOST:-localhost} place=machine shown=no JOURNAL_BUNDLE JOURNAL_TEXTS JOURNAL_COMMANDS INSTALL_FAILURE INSTALL_WORK
     umask 077
     branch=${JOURNAL_BRANCH:-version-6}
     repository=${JOURNAL_REPOSITORY:-https://github.com/jessegall/agent-journal}
@@ -47,8 +47,12 @@ main() {
         shown=yes
         folder=$(place_value "$answers" folder)
         port=$(place_value "$answers" address | sed 's/.*://')
+        host=$(place_value "$answers" address | sed 's/:[^:]*$//')
+        place=$(place_value "$answers" place)
     else
         require_docker
+        [ "$host" = localhost ] || place=server
+        [ "$place" = machine ] || host_points_here "$host" || fail "$(text_of menu.address_not_here host "$host")"
         folder=${JOURNAL_FOLDER:-$HOME/agent-journal}
         port=${APP_PORT:-$(choose_port)}
     fi
@@ -65,13 +69,13 @@ main() {
     forget_install_place
     port=$(read_setting APP_PORT)
     if [ "$shown" = yes ]; then
-        show_ready "$private/release" "http://localhost:$port" "$folder"
+        show_ready "$private/release" "$(read_setting APP_URL)" "$folder"
         # A fault a later try got past is no longer one to show.
         rm -f -- "$INSTALL_FAILURE"
         menu_release
     fi
     print_warnings
-    print_address "http://localhost:$port" "$folder"
+    print_address "$(read_setting APP_URL)" "$folder"
 }
 
 # The journal runs in Docker with Compose; nothing is installed without both, nor without the tools that fetch it.
@@ -261,7 +265,7 @@ prepare_folder() {
         place_release "$private/release" "$folder"
         remember_made_folder "$folder"
         cd "$folder" || fail "$(text_of install.folder_unopened folder "$folder")"
-        write_environment "$folder" "$port"
+        write_environment "$folder" "$port" "$host" "$place"
         name_agent_profile
         remember_release "$repository" "$branch"
         write_credentials_key

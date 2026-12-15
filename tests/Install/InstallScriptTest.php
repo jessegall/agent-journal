@@ -217,6 +217,34 @@ final class InstallScriptTest extends TestCase
         $this->assertMatchesRegularExpression('/^[0-9a-f]{40}$/', trim((string) file_get_contents("{$folder}/.installed-commit")));
     }
 
+    public function test_a_server_install_listens_on_the_server_address_without_the_system_bridge(): void
+    {
+        $docker = $this->installedDocker();
+        $host = gethostbyname(gethostname());
+        $port = (string) $this->freePort();
+
+        $run = $this->install($docker, ['APP_PORT' => $port, 'JOURNAL_HOST' => $host, 'JOURNAL_SYSTEM_BRIDGE' => 'on']);
+        $settings = (string) file_get_contents($this->folder($docker).'/.env');
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringContainsString("APP_URL=http://{$host}:{$port}", $settings);
+        $this->assertStringContainsString('APP_BIND=0.0.0.0', $settings);
+        $this->assertStringContainsString('JOURNAL_ON_SERVER=yes', $settings);
+        $this->assertStringContainsString('JOURNAL_SYSTEM_BRIDGE=off', $settings);
+        $this->assertStringContainsString("http://{$host}:{$port}/setup", $run->output);
+    }
+
+    public function test_a_server_address_that_points_elsewhere_is_refused_before_anything_is_written(): void
+    {
+        $docker = $this->installedDocker();
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_HOST' => '203.0.113.9']);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertStringContainsString('203.0.113.9', $run->errorOutput);
+        $this->assertDirectoryDoesNotExist($this->folder($docker));
+    }
+
     public function test_a_folder_of_another_compose_application_is_never_replaced(): void
     {
         $docker = $this->installedDocker();

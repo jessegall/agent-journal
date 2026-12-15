@@ -5,14 +5,15 @@
 
 # Writes .env from .env.example, with this installation's keys, database password, project name, port and address.
 write_environment() {
-    local folder=$1 port=$2 key
+    local folder=$1 port=$2 host=${3:-localhost} place=${4:-machine} key
     cp .env.example .env
     set_setting COMPOSE_PROJECT_NAME "$(name_installation "$folder")"
     set_setting COMPOSE_FILE compose.yaml
     set_setting APP_KEY "base64:$(random_base64 32)"
     set_setting APP_DEBUG false
     set_setting APP_PORT "$port"
-    set_setting APP_URL "http://localhost:$port"
+    set_setting APP_URL "http://$host:$port"
+    write_where_it_runs "$place"
     set_setting DB_PASSWORD "$(random_hex 16)"
     set_setting REVERB_APP_ID "$(random_hex 4)"
     key=$(random_hex 16)
@@ -23,7 +24,11 @@ write_environment() {
     set_setting LOCAL_SIGN_IN_PASSWORD ""
     set_setting JOURNAL_PROJECTS_FOLDER "$folder/projects"
     write_agents_network
-    write_system_bridge "${JOURNAL_SYSTEM_BRIDGE:-off}"
+    if [ "$place" = server ]; then
+        write_system_bridge off
+    else
+        write_system_bridge "${JOURNAL_SYSTEM_BRIDGE:-off}"
+    fi
     chmod 600 .env
 }
 
@@ -39,6 +44,18 @@ write_agents_network() {
 }
 
 # The system bridge shares the home folder with the journal, read only, only when the installer is told on.
+# A journal on a server answers on the server's own addresses and says so in its settings; one on this machine answers
+# on localhost alone.
+write_where_it_runs() {
+    if [ "$1" = server ]; then
+        set_setting JOURNAL_ON_SERVER yes
+        set_setting APP_BIND 0.0.0.0
+        return
+    fi
+    set_setting JOURNAL_ON_SERVER no
+    set_setting APP_BIND 127.0.0.1
+}
+
 write_system_bridge() {
     if [ "$1" = on ]; then
         set_setting JOURNAL_SYSTEM_BRIDGE on

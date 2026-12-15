@@ -26,6 +26,7 @@ use App\Http\TerminalMenus\Offline\InstallProgressMenu;
 use App\Http\TerminalMenus\Offline\InstallReadyMenu;
 use App\Http\TerminalMenus\Offline\InstallRequirementsMenu;
 use App\Http\TerminalMenus\Offline\InstallReviewMenu;
+use App\Http\TerminalMenus\Offline\InstallWhereMenu;
 use App\Http\TerminalMenus\Offline\JournalOfflineMenu;
 use App\Http\TerminalMenus\Offline\ReplaceInstallMenu;
 use App\Http\TerminalMenus\Offline\StartDockerMenu;
@@ -53,6 +54,7 @@ final class TerminalFileWriter extends Command
     private const array MENUS = [
         InstallMenu::class,
         InstallRequirementsMenu::class,
+        InstallWhereMenu::class,
         InstallLocationMenu::class,
         FolderInUseMenu::class,
         UnfinishedInstallMenu::class,

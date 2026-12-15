@@ -55,6 +55,40 @@ final class InstallChosenFolderTest extends TestCase
         $this->assertFileExists("{$folder}/.env");
     }
 
+    public function test_a_server_install_offers_the_server_address_and_keeps_where_it_runs(): void
+    {
+        $docker = $this->recordedDocker();
+
+        $run = $this->runChosen($docker, 'where', "{$docker->home}/agent-journal", ['server', 'offered']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame(['install-where', 'install-location'], $this->shownScreens($docker));
+        $this->assertStringContainsString('place="server"', $run->output);
+        $this->assertStringNotContainsString('address="localhost', $run->output);
+    }
+
+    public function test_a_server_install_refuses_localhost_and_shows_the_location_screen_again(): void
+    {
+        $docker = $this->recordedDocker();
+
+        $run = $this->runChosen($docker, 'where', "{$docker->home}/agent-journal", ['server', 'server-localhost', 'server-address']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame(['install-where', 'install-location', 'install-location'], $this->shownScreens($docker));
+        $this->assertNotSame('', $this->valuesOfScreen($docker, 3)['address_error']);
+    }
+
+    public function test_an_install_on_the_machine_itself_keeps_localhost(): void
+    {
+        $docker = $this->recordedDocker();
+
+        $run = $this->runChosen($docker, 'where', "{$docker->home}/agent-journal", ['machine', 'offered']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertStringContainsString('address="localhost:1"', $run->output);
+        $this->assertStringContainsString('place="machine"', $run->output);
+    }
+
     public function test_starting_over_deletes_the_unfinished_install_after_one_question(): void
     {
         $docker = $this->recordedDocker();

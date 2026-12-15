@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Pages\Setups;
 
+use App\Engine\SystemBridge\SystemBridge;
 use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\RecordSetupStep;
@@ -30,13 +31,16 @@ final class LocalProjectSetupPage extends SetupStepPageLayout
     #[Hidden, FromContainer(SetupProjectResolver::class)]
     public SetupProjectResolver $setupProject;
 
+    #[Hidden, FromContainer(SystemBridge::class)]
+    public SystemBridge $bridge;
+
     /**
      * The command that links the folder it runs in and when it stops working, or the folder that waits for confirmation
      * once the command ran, and the step's texts, reloaded when a project changes.
      */
     #[Computed]
     public LiveProp|LinkCommandData $linkCommand {
-        get => DataResolver::liveReadOf($this->setupProject->linkCommand(...), [ProjectEvent::class]);
+        get => DataResolver::liveReadOf($this->shownLinkCommand(...), [ProjectEvent::class]);
     }
 
     /**
@@ -98,5 +102,13 @@ final class LocalProjectSetupPage extends SetupStepPageLayout
     protected function isWide(): bool
     {
         return true;
+    }
+
+    /**
+     * The command that links the folder, with the note about the system bridge only where it says something.
+     */
+    private function shownLinkCommand(): LinkCommandData
+    {
+        return $this->setupProject->linkCommand()->withBridgeOf($this->bridge);
     }
 }

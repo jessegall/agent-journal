@@ -145,6 +145,7 @@ act_on() {
         go_back | close) return 1 ;;
         quit) return 130 ;;
         run_step) run_step "$action" ;;
+        set_value) set_state_value "$action" "$2" ;;
         show_menu) screen_act "$JOURNAL_COMMANDS/$(action_value "$action" menu)" "$2" ;;
         open_in_browser) open_state_address "$action" "$2" ;;
         open_page) open_page "$action" ;;
@@ -213,6 +214,12 @@ open_page() {
     fi
     rm -f -- "$values"
     return 3
+}
+
+# Keeps the action's value under its name in the screen's state file, and goes on.
+set_state_value() {
+    jq --arg name "$(action_value "$1" name)" --arg value "$(action_value "$1" value)" '. + {($name): $value}' "$2" \
+        > "$2.set" && mv "$2.set" "$2"
 }
 
 # Runs a step of the release, a script found by its path under JOURNAL_COMMANDS, and ends with its status; the step draws

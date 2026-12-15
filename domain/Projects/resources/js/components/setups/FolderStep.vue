@@ -65,7 +65,7 @@ function connect(folder: string): void {
 <template>
     <div class="p-5">
         <SetupStepBody :layout="layout" @option="choose">
-            <template v-if="!folder.isBridgeOn">
+            <template v-if="!folder.isBridgeOn && folder.isBridgeOffered">
                 <NoteBox data-bridge-note>{{ folder.bridgeNote }}</NoteBox>
             </template>
             <template v-if="shownFailure">

@@ -1,0 +1,97 @@
+{
+    "key": "install-where",
+    "title": "Where does the journal run?",
+    "sections": [
+        {
+            "type": "header",
+            "title": "Where does the journal run?",
+            "line": "Installing Agent Journal",
+            "isDone": false
+        },
+        {
+            "type": "list",
+            "key": "where",
+            "items": [
+                {
+                    "onSelect": {
+                        "type": "set_value",
+                        "values": {
+                            "name": "place",
+                            "value": "machine"
+                        }
+                    },
+                    "key": "machine",
+                    "label": "On this machine",
+                    "line": "You open it at localhost, here.",
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "onSelect": {
+                        "type": "set_value",
+                        "values": {
+                            "name": "place",
+                            "value": "server"
+                        }
+                    },
+                    "key": "server",
+                    "label": "On a server",
+                    "line": "You open it at the server's address from anywhere.",
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                }
+            ],
+            "pageSize": 0,
+            "isChoosable": true
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "↑ ↓",
+                    "input": [
+                        "up",
+                        "down"
+                    ],
+                    "label": "move",
+                    "onSelect": {
+                        "type": "move",
+                        "values": []
+                    }
+                },
+                {
+                    "key": "Enter",
+                    "input": [
+                        "enter"
+                    ],
+                    "label": "choose",
+                    "onSelect": {
+                        "type": "choose",
+                        "values": []
+                    }
+                },
+                {
+                    "key": "Esc",
+                    "input": [
+                        "escape"
+                    ],
+                    "label": "back",
+                    "onSelect": {
+                        "type": "go_back",
+                        "values": []
+                    }
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null,
+    "values": []
+}

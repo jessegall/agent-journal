@@ -64,6 +64,8 @@ final readonly class SystemBridge
         private string $hostFolder,
         #[Config('journal.system_bridge.mount')]
         private string $mount,
+        #[Config('journal.on_server')]
+        private bool $isOnServer,
     ) {}
 
     /**
@@ -71,7 +73,15 @@ final readonly class SystemBridge
      */
     public function isOn(): bool
     {
-        return $this->isEnabled && $this->hostFolder !== '';
+        return $this->isEnabled && $this->hostFolder !== '' && $this->isOffered();
+    }
+
+    /**
+     * Whether the bridge can be turned on at all: never for a journal on a server, which shares no machine of a user.
+     */
+    public function isOffered(): bool
+    {
+        return $this->isOnServer === false;
     }
 
     /**

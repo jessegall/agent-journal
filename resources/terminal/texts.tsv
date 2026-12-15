@@ -124,11 +124,14 @@ launcher.unlinked	this folder is no longer linked to the journal; link it again 
 launcher.unreached	journal: the journal at :address could not be reached; nothing was started.
 launcher.unregistered	journal: the journal did not register this chat; nothing was started.
 menu.address_elsewhere	The journal answers only on this machine: keep localhost and change the port.
+menu.address_not_here	:host does not point at this server. Use its address or a name that leads to it.
+menu.address_server	Give the address of this server, not localhost.
 menu.database_stopped	Setting up the database stopped
 menu.docker_hint	Check that Docker is running, then try again.
 menu.docker_silent	Docker does not answer: start Docker, then run the install line again.
 menu.downloading_hint	Check your internet connection, then try again.
 menu.downloading_stopped	Downloading stopped
+menu.installed_in	Installed in :folder
 menu.installing_stopped	Installing stopped
 menu.port_in_use	Port :port is in use: type another.
 menu.port_number	Type a port number from 1 to 65535.

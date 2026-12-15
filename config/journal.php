@@ -33,6 +33,12 @@ return [
     ],
 
     /*
+     * Whether the journal runs on a server, reached at the server's address: the installer writes JOURNAL_ON_SERVER=yes,
+     * and there nothing offers the system bridge.
+     */
+    'on_server' => env('JOURNAL_ON_SERVER', 'no') === 'yes',
+
+    /*
      * The system bridge: a folder of the user's machine the installer shares with the journal, read only, so the
      * folder picker can show the machine's folders. The installer turns it on with JOURNAL_SYSTEM_BRIDGE=on.
      */

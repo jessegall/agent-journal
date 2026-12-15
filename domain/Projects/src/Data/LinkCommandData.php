@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\SystemBridge\SystemBridge;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Models\Project;
 use Spatie\LaravelData\Attributes\Computed;
@@ -59,11 +60,6 @@ final class LinkCommandData extends JournalData
     }
 
     #[Computed]
-    public string $bridgeNote {
-        get => __('projects.pages.setups.local.bridge_note');
-    }
-
-    #[Computed]
     public string $expiresLabel {
         get => __('projects.pages.setups.local.expires_label');
     }
@@ -77,6 +73,7 @@ final class LinkCommandData extends JournalData
         public readonly string|Optional $command,
         public readonly string|Optional $expiresAt,
         public readonly LinkNoticeData|Optional $notice,
+        public readonly string|Optional $bridgeNote,
     ) {}
 
     /**
@@ -87,8 +84,22 @@ final class LinkCommandData extends JournalData
         $command = $project->linkCommandLine()->getOrElse(Optional::create());
         $expiresAt = $project->linkCodeExpiry()->getOrElse(Optional::create());
         $notice = self::noticeOf($project);
+        $bridgeNote = __('projects.pages.setups.local.bridge_note');
 
-        return new self($command, $expiresAt, $notice);
+        return new self($command, $expiresAt, $notice, $bridgeNote);
+    }
+
+    /**
+     * The command without the note about the system bridge where the note says nothing: the bridge is on, or the
+     * journal runs on a server, where it is never offered.
+     */
+    public function withBridgeOf(SystemBridge $bridge): self
+    {
+        if ($bridge->isOn() || $bridge->isOffered() === false) {
+            return clone ($this, ['bridgeNote' => Optional::create()]);
+        }
+
+        return $this;
     }
 
     /**

@@ -73,10 +73,12 @@ final class FolderPickerData extends JournalData
 
     /**
      * @param  bool  $isBridgeOn  whether the system bridge shares the machine's folders, so the picker can show them
+     * @param  bool  $isBridgeOffered  whether the bridge can be turned on, which it never can on a server
      * @param  string  $homeFolder  the folder the picker starts in, as the machine names it
      */
     public function __construct(
         public readonly bool $isBridgeOn,
+        public readonly bool $isBridgeOffered,
         public readonly string $homeFolder,
     ) {}
 
@@ -85,7 +87,11 @@ final class FolderPickerData extends JournalData
      */
     public static function of(SystemBridge $bridge): self
     {
-        return self::from(['isBridgeOn' => $bridge->isOn(), 'homeFolder' => $bridge->homeFolder()]);
+        return self::from([
+            'isBridgeOn' => $bridge->isOn(),
+            'isBridgeOffered' => $bridge->isOffered(),
+            'homeFolder' => $bridge->homeFolder(),
+        ]);
     }
 
     /**

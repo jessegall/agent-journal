@@ -17,6 +17,11 @@ main() {
     case "$STEP" in
         clear) clear_chosen_folder "$RELEASE" "$CHOSEN_FOLDER" ;;
         replace) clear_chosen_folder "$RELEASE" "$CHOSEN_FOLDER" && replace_confirmed_journal "$CHOSEN_FOLDER" ;;
+        where)
+            ask_where_it_runs "$RELEASE" "$CHOSEN_FOLDER" localhost:1 || exit 1
+            place=$(choose_install_place "$RELEASE" "$CHOSEN_FOLDER" "$(jq -r '.address' "$(install_place_file)")")
+            printf '%s\n' "$place"
+            ;;
         stopped)
             INSTALL_WORK=$HOME/work
             remember_made_folder "$CHOSEN_FOLDER"
@@ -55,6 +60,9 @@ fake_screen_run() {
         esc) return 1 ;;
         place) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"localhost:1"}}\n' "$CHOSEN_FOLDER" ;;
         place-other-host) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"example.com:1"}}\n' "$CHOSEN_FOLDER" ;;
+        offered) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"%s"}}\n' "$CHOSEN_FOLDER" "$(jq -r '.address' "$2")" ;;
+        server-address) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"%s:1"}}\n' "$CHOSEN_FOLDER" "$(machine_addresses | head -n 1)" ;;
+        server-localhost) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"localhost:1"}}\n' "$CHOSEN_FOLDER" ;;
         place-elsewhere) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"localhost:1"}}\n' "$HOME/elsewhere" ;;
         change-and-replace) mkdir -p "$CHOSEN_FOLDER/projects/new"; chosen_answer "$1" replace ;;
         *) chosen_answer "$1" "$choice" ;;

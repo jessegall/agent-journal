@@ -53,7 +53,9 @@ defineOptions({
                     </template>
                 </NoticePanel>
             </template>
-            <NoteBox>{{ linkCommand.bridgeNote }}</NoteBox>
+            <template v-if="linkCommand.bridgeNote">
+                <NoteBox data-bridge-note>{{ linkCommand.bridgeNote }}</NoteBox>
+            </template>
             <template v-if="isLinked" #actions>
                 <PrimaryButton :href="nextHref" data-setup-continue>{{ linkCommand.continueLabel }}</PrimaryButton>
             </template>

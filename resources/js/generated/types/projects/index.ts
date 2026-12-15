@@ -163,6 +163,7 @@ cancelLabel: string,
 tryAgainLabel: string,
 rootLabel: string,
 readonly isBridgeOn: boolean,
+readonly isBridgeOffered: boolean,
 readonly homeFolder: string,
 };
 export type FolderSetupPage = {
@@ -195,11 +196,11 @@ commandLine: string,
 copyLabel: string,
 copiedLabel: string,
 waitingLabel: string,
-bridgeNote: string,
 expiresLabel: string,
 readonly command?: string,
 readonly expiresAt?: string,
 readonly notice?: LinkNoticeData,
+readonly bridgeNote?: string,
 };
 export type LinkNoticeData = {
 readonly title: string,

@@ -9,9 +9,63 @@ install_menu_run() {
     offer_docker "$release" || quit_install
     while :; do
         inspect_machine "$release" "${address##*:}" || quit_install
-        place=$(choose_install_place "$release" "$folder" "$address") && break
+        ask_where_it_runs "$release" "$folder" "$address" || continue
+        place=$(choose_install_place "$release" "$folder" "$(jq -r '.address' "$(install_place_file)")") && break
     done
     printf '%s\n' "$place"
+}
+
+# Asks whether the journal runs on this machine or on a server, and keeps the answer with the address it offers: this
+# machine's localhost, or the server's own address; ends with 1 on Esc.
+ask_where_it_runs() {
+    local release=$1 port=${3##*:} saved place
+    saved=$(install_place_file)
+    write_install_place "$release" "$saved" "$2" "$3" null
+    screen_act "$release/installer/menus/install-where.json" "$saved" || return 1
+    place=$(jq -r '.place // "machine"' "$saved")
+    jq --arg address "$(offered_host "$place"):$port" '. + {address: $address}' "$saved" > "$saved.new" &&
+        mv "$saved.new" "$saved"
+}
+
+# The host the address screen offers: localhost on this machine, the server's first address on a server.
+offered_host() {
+    [ "$1" = server ] || { printf 'localhost\n'; return; }
+    machine_addresses | head -n 1
+}
+
+# The addresses this machine is reached at, besides the loopback ones, one a line.
+machine_addresses() {
+    if command -v hostname > /dev/null 2>&1 && hostname -I > /dev/null 2>&1; then
+        hostname -I | tr ' ' '\n' | grep -v '^$' | grep -v '^127\.' | grep -v ':'
+    else
+        ifconfig 2> /dev/null | awk '/inet / && $2 !~ /^127\./ { print $2 }'
+    fi
+}
+
+# The addresses a host name or address leads to, one a line.
+host_addresses() {
+    case "$1" in
+        *[!0-9.]*) ;;
+        *)
+            printf '%s\n' "$1"
+            return
+            ;;
+    esac
+    if command -v getent > /dev/null 2>&1; then
+        getent ahostsv4 "$1" | awk '{ print $1 }' | sort -u
+    else
+        dscacheutil -q host -a name "$1" 2> /dev/null | awk '/ip_address/ { print $2 }'
+    fi
+}
+
+# Whether the host leads to one of this machine's own addresses.
+host_points_here() {
+    local ours found
+    ours=$(machine_addresses)
+    for found in $(host_addresses "$1"); do
+        ! printf '%s\n' "$ours" | grep -qxF "$found" || return 0
+    done
+    return 1
 }
 
 # Asks where the journal goes until the folder chosen is free, and prints the place as name=value lines; ends with 1 on
@@ -41,7 +95,7 @@ ask_install_place() {
     answer=$(screen_run "$release/installer/menus/install-location.json" "$saved" < /dev/tty 2> /dev/tty) || status=$?
     write_install_place "$release" "$saved" "$folder" "$address" "${answer:-null}"
     [ "$status" -eq 0 ] || return 1
-    jq -r '"folder=" + (.folder | tojson), "address=" + (.address | tojson)' "$saved"
+    jq -r '"folder=" + (.folder | tojson), "address=" + (.address | tojson), "place=" + ((.place // "machine") | tojson)' "$saved"
 }
 
 # Checks the address typed and keeps what is wrong with it for the next showing of the screen, beside what was typed;
@@ -58,15 +112,26 @@ keep_address_error() {
 
 # What is wrong with the address typed; nothing when the journal can listen there. It answers only on this machine.
 address_error_of() {
-    local host port
+    local host port place
     port=${1##*:}
     host=${1%:*}
     [ "$host" = "$1" ] && host=localhost
-    case "$host" in
-        localhost | 127.0.0.1) ;;
-        *)
+    place=$(jq -r '.place // "machine"' "$(install_place_file)" 2> /dev/null)
+    case "$place:$host" in
+        machine:localhost | machine:127.0.0.1) ;;
+        machine:*)
             text_of menu.address_elsewhere
             return
+            ;;
+        server:localhost | server:127.0.0.1)
+            text_of menu.address_server
+            return
+            ;;
+        *)
+            if ! host_points_here "$host"; then
+                text_of menu.address_not_here host "$host"
+                return
+            fi
             ;;
     esac
     if ! is_port_number "$port"; then
@@ -262,7 +327,7 @@ keep_port_free() {
 show_ready() {
     local release=$1 values
     values="$(install_progress_file).ready"
-    jq -n --arg address "$2/setup" --arg reach "$(remote_reach_line "$2")" --arg folder "Installed in $3" \
+    jq -n --arg address "$2/setup" --arg reach "$(remote_reach_line "$2")" --arg folder "$(text_of menu.installed_in folder "$3")" \
         '{setup_address: $address, reach: $reach, installed_in: $folder}' > "$values"
     screen_act "$release/installer/menus/install-ready.json" "$values" || :
     rm -f -- "$values"
@@ -273,6 +338,7 @@ show_ready() {
 remote_reach_line() {
     local port server
     [ -n "${SSH_CONNECTION:-}" ] || return 0
+    [ "$(read_setting JOURNAL_ON_SERVER)" != yes ] || return 0
     port=${1##*:}
     server=$(printf '%s\n' "$SSH_CONNECTION" | cut -d ' ' -f 3)
     text_of menu.ssh_tunnel port "$port" user "$(id -un)" server "$server"
