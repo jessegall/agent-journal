@@ -109,6 +109,35 @@ final class CopyFilesIntoVolumeTest extends EngineTestCase
         $this->assertSame('/nowhere', readlink("{$folder}/target/dangling"));
     }
 
+    public function test_the_compare_finds_a_file_that_lost_its_executable_bit(): void
+    {
+        $folder = sys_get_temp_dir().'/compare-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$folder}/source");
+        File::ensureDirectoryExists("{$folder}/target");
+
+        File::put("{$folder}/source/run.sh", 'echo run');
+        File::put("{$folder}/target/run.sh", 'echo run');
+
+        File::chmod("{$folder}/source/run.sh", 0755);
+        File::chmod("{$folder}/target/run.sh", 0644);
+
+        $script = base_path('domain/Projects/resources/folder-copy/copy.sh');
+
+        $environment = [
+            'MODE' => 'compare',
+            'SOURCE' => "{$folder}/source",
+            'TARGET' => "{$folder}/target",
+        ];
+
+        $result = Process::env($environment)->run(['sh', $script]);
+
+        File::deleteDirectory($folder);
+
+        $this->assertSame(1, $result->exitCode());
+        $this->assertStringContainsString('run.sh', $result->output());
+    }
+
     public function test_the_sweep_queues_a_copy_that_stopped_again_and_leaves_a_connected_folder_where_it_is(): void
     {
         $this->actor();

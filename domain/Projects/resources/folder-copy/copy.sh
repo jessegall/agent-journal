@@ -17,7 +17,7 @@ copy_folder() {
     chown -R "$AGENT_OWNER" "$TARGET"
 }
 
-# Both hold the same names, link targets, sizes and SHA-256 digests.
+# Both hold the same names, link targets, modes, sizes and SHA-256 digests.
 compare_folders() {
     list_files "$SOURCE" > /tmp/source.list
     list_files "$TARGET" > /tmp/target.list
@@ -26,11 +26,11 @@ compare_folders() {
     exit 1
 }
 
-# One line per file: its path with its size and digest, or a link with its target, sorted.
+# One line per file: its path with its mode, size and digest, or a link with its target, sorted.
 list_files() {
     (
         cd "$1"
-        find . -type f -exec sh -c 'printf "%s %s %s\n" "$1" "$(stat -c %s "$1")" "$(sha256sum < "$1" | cut -d " " -f 1)"' _ {} \;
+        find . -type f -exec sh -c 'printf "%s %s %s %s\n" "$1" "$(stat -c %a "$1")" "$(stat -c %s "$1")" "$(sha256sum < "$1" | cut -d " " -f 1)"' _ {} \;
         find . -type l -exec sh -c 'printf "%s -> %s\n" "$1" "$(readlink "$1")"' _ {} \;
     ) | sort
 }
