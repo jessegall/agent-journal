@@ -30,6 +30,7 @@ final readonly class AffectedTestSelection
      * @param  list<RankedTest>  $ranked  nearest first
      * @param  int  $mostMethods
      * @param  int  $farthestStep
+     * @return self
      */
     public static function nearestOf(array $ranked, int $mostMethods, int $farthestStep): self
     {
@@ -60,6 +61,7 @@ final readonly class AffectedTestSelection
      * This selection with the test files every affected run takes whole.
      *
      * @param  array<string, FileSummary>  $alwaysRun
+     * @return self
      */
     public function withAlwaysRun(array $alwaysRun): self
     {
@@ -70,6 +72,7 @@ final readonly class AffectedTestSelection
      * This selection with the record of how the walk reached each file.
      *
      * @param  array<string, TrailStep>  $trail
+     * @return self
      */
     public function withTrail(array $trail): self
     {

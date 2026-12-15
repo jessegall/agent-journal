@@ -67,6 +67,7 @@ final readonly class AffectedTestPicker
      *
      * @param  list<string>  $changedFiles  paths relative to the project root
      * @param  int  $mostMethods  the most test methods to take, less than the cap when other tests go first
+     * @return AffectedTestSelection
      */
     public function for(array $changedFiles, int $mostMethods = self::MOST_TEST_METHODS): AffectedTestSelection
     {

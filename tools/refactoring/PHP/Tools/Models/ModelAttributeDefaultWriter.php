@@ -303,6 +303,7 @@ final class ModelAttributeDefaultWriter extends RefactorTool
      * The defaults as entries of the $attributes list, one to a line.
      *
      * @param  list<array{Expression, string, string}>  $defaults
+     * @return string
      */
     private function entriesText(array $defaults): string
     {

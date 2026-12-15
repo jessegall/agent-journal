@@ -16,9 +16,8 @@ use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use App\Http\RecordCards\Contracts\RecordCardReader;
 use App\Http\RecordCards\RecordCardRegistry;
-use Domain\Chat\Dto\DockRestriction;
 use Domain\Chat\Http\DockForm;
-use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Support\ResolvesDock;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Override;
@@ -28,6 +27,8 @@ use Override;
  */
 final readonly class DockMenuExtension implements MenuExtension
 {
+    use ResolvesDock;
+
     public function __construct(
         private RecordTypeRegistry $recordTypes,
         private RecordCardRegistry $recordCards,
@@ -83,8 +84,7 @@ final readonly class DockMenuExtension implements MenuExtension
     private function chatsOf(MenuRequest $request, RecordReference $record): array
     {
         $inboxes = $this->inboxes->forActor($request->actor);
-        $marks = ChatMark::query()->holdingRecord($record)->get();
-        $dockRestriction = DockRestriction::ofMarks($this->cardReader->showsOnlyWhereMarked($record), $marks);
+        $dockRestriction = $this->restrictionOf($this->cardReader, $record);
         $chats = [];
 
         foreach ($inboxes as $inbox) {

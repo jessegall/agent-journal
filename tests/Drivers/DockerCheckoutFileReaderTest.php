@@ -180,6 +180,7 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
      *
      * @param  string  $folder
      * @param  array<string, string>  $values
+     * @return string
      */
     private function readerPrints(string $folder, array $values): string
     {

@@ -99,6 +99,8 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
      * A fault for each section of a screen whose type the library does not draw, and one when the screen does not show
      * that Esc leaves it; nothing for a file that is no screen.
      *
+     * @param  string  $path
+     * @param  string  $code
      * @return list<string>
      */
     private static function unknownSectionsOf(string $path, string $code): array
@@ -146,6 +148,8 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
     /**
      * A fault when a script outside the menu library draws on the terminal itself.
      *
+     * @param  string  $path
+     * @param  string  $code
      * @return list<string>
      */
     private static function drawingOf(string $path, string $code): array

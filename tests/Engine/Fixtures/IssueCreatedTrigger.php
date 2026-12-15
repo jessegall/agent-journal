@@ -55,6 +55,7 @@ final readonly class IssueCreatedTrigger implements ScriptTrigger
 
     /**
      * @param  IssueCreated  $occurrence
+     * @return Option
      */
     #[Override]
     public function valuesFor(object $occurrence, Actor $actor): Option

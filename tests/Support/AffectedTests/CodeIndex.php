@@ -51,6 +51,7 @@ final readonly class CodeIndex
      * The index of the files' facts.
      *
      * @param  array<string, FileSummary>  $facts
+     * @return self
      */
     public static function of(array $facts): self
     {
@@ -99,6 +100,7 @@ final readonly class CodeIndex
      *
      * @param  FileSummary  $test
      * @param  array<string, FileSummary>  $facts
+     * @return bool
      */
     private static function isInLeftOutGroup(FileSummary $test, array $facts): bool
     {

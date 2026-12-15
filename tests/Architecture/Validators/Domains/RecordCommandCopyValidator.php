@@ -115,6 +115,7 @@ final readonly class RecordCommandCopyValidator extends CodeValidator
      * @param  Fact  $command
      * @param  Fact  $generic
      * @param  string  $verb
+     * @return bool
      */
     private static function repeats(array $command, array $generic, string $verb): bool
     {

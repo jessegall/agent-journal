@@ -95,6 +95,7 @@ final class InstructionComposerTest extends EngineTestCase
      * A new agent whose program runs on the driver.
      *
      * @param  class-string<Driver>  $driver
+     * @return Actor
      */
     private function agentOn(string $driver): Actor
     {

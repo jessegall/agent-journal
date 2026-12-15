@@ -191,6 +191,7 @@ final readonly class QueueOnlyCommandValidator extends CodeValidator
      * How many queued jobs the statements yield when they do nothing else; none when they do other work.
      *
      * @param  array<Stmt>  $statements
+     * @return int|null
      */
     private static function queuedJobsOf(array $statements): int|null
     {
@@ -274,6 +275,7 @@ final readonly class QueueOnlyCommandValidator extends CodeValidator
      * The queued jobs of every branch together; none when one does other work.
      *
      * @param  array<array<Stmt>>  $branches
+     * @return int|null
      */
     private static function sumOf(array $branches): int|null
     {

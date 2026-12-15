@@ -358,6 +358,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
      *
      * @param  string  $record
      * @param  array<string, string>  $models
+     * @return string
      */
     private static function modelHeldBy(string $record, array $models): string
     {

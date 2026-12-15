@@ -37,6 +37,14 @@ final class DockRestriction extends JournalDto
     }
 
     /**
+     * A record that may be docked in every chat.
+     */
+    public static function unlimited(): self
+    {
+        return new self(false, []);
+    }
+
+    /**
      * Whether the record may be docked in the chat.
      */
     public function allows(string $inboxId): bool

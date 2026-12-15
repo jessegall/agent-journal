@@ -11,8 +11,8 @@ use App\Http\RecordCards\Contracts\RecordCardReader;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Dto\DockRestriction;
 use Domain\Chat\Jobs\DockRecordWhenReady;
-use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
+use Domain\Chat\Support\ResolvesDock;
 use Domain\Core\Inboxes\Models\Inbox;
 use Generator;
 use PhpOption\None;
@@ -22,6 +22,8 @@ use PhpOption\Some;
 #[Handles(DockRecordCommand::class)]
 final readonly class DockRecordHandler extends CommandHandler
 {
+    use ResolvesDock;
+
     public function __construct(private RecordCardReader $cards) {}
 
     /**
@@ -55,17 +57,9 @@ final readonly class DockRecordHandler extends CommandHandler
     private function dockNow(DockRecordCommand $command, Inbox $inbox): Option
     {
         $record = $command->dockable->record();
-        $existing = DockItem::query()->ofRecordIn($command->inboxId, $record)->option();
-        $cardedTypes = $this->cards->cardedTypes();
-
-        $openItems = DockItem::query()
-            ->openIn($command->inboxId)
-            ->ofCardedTypes($cardedTypes)
-            ->get()
-            ->all();
-
-        $marks = ChatMark::query()->holdingRecord($record)->get();
-        $dockRestriction = DockRestriction::ofMarks($this->cards->showsOnlyWhereMarked($record), $marks);
+        $existing = $this->existingItemIn($command->inboxId, $record);
+        $openItems = $this->openItemsIn($this->cards, $command->inboxId);
+        $dockRestriction = $this->restrictionOf($this->cards, $record);
 
         return self::offeredItem($command, $inbox, $existing, $openItems, $dockRestriction);
     }

@@ -111,6 +111,7 @@ final readonly class ScriptTextValidator extends CodeValidator
     /**
      * The texts the line quotes, in single or double quotes.
      *
+     * @param  string  $line
      * @return list<string>
      */
     private static function quotedTexts(string $line): array

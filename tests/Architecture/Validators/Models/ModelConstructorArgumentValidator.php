@@ -260,6 +260,7 @@ final readonly class ModelConstructorArgumentValidator extends CodeValidator
      *
      * @param  string  $name
      * @param  list<string>  $records
+     * @return bool
      */
     private static function endsWithAny(string $name, array $records): bool
     {
