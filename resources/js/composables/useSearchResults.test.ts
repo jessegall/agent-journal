@@ -3,7 +3,13 @@ import { mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, reactive } from "vue";
 
-type Visit = { data: { search: string }; only: string[]; onSuccess: () => void; onFinish: () => void };
+type Visit = {
+    data: { search: string };
+    only: string[];
+    onSuccess: () => void;
+    onFinish: () => void;
+    onCancelToken: (token: { cancel: () => void }) => void;
+};
 
 const page = reactive<{ props: { searchResults?: { key: string }[] } }>({ props: {} });
 const visits: Visit[] = [];
@@ -106,5 +112,41 @@ describe("the search palette's reads", () => {
 
         expect(search.results.value).toEqual([]);
         expect(search.isLoading.value).toBe(true);
+    });
+
+    it("cancels the read a newer search replaces and keeps the spinner through the debounce", async () => {
+        const search = mountSearch();
+        const cancel = vi.fn();
+        await type(search, "sock");
+        vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
+        visits[0]?.onCancelToken({ cancel });
+
+        await type(search, "socket");
+
+        expect(cancel).toHaveBeenCalledOnce();
+
+        visits[0]?.onFinish();
+
+        expect(search.isLoading.value).toBe(true);
+    });
+
+    it("keeps the answer of its own words when a late page prop of another search lands", async () => {
+        const search = mountSearch();
+        await type(search, "sock");
+        vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
+        page.props = { searchResults: [{ key: "note:1" }] };
+        visits[0]?.onSuccess();
+
+        page.props = { searchResults: [{ key: "note:2" }] };
+
+        expect(search.results.value).toEqual([{ key: "note:1" }]);
+    });
+
+    it("keeps the page errors of the palette reload", async () => {
+        const search = mountSearch();
+        await type(search, "sock");
+        vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
+
+        expect(visits[0]).toMatchObject({ preserveErrors: true });
     });
 });

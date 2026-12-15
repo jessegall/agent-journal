@@ -52,42 +52,6 @@ final readonly class AgentEditReader
     }
 
     /**
-     * The keys of the texts whose last removal was an agent's.
-     *
-     * @return list<string>
-     */
-    public function removedKeys(): array
-    {
-        $lastRemovals = RemovedText::query()->oldestFirst()->get()->keyBy('key');
-
-        return $lastRemovals->filter($this->isAgentRemoval(...))->keys()->map(strval(...))->values()->all();
-    }
-
-    /**
-     * The text as it is now, or the published one when an agent changed it last.
-     *
-     * @param  EditedText  $edited
-     * @param  Option<string>  $published
-     * @return Option<string>
-     */
-    private function textOf(EditedText $edited, Option $published): Option
-    {
-        if ($this->isAgentEdit($edited->authorId)) {
-            return $published;
-        }
-
-        return new Some($edited->text);
-    }
-
-    /**
-     * Whether an agent removed the text.
-     */
-    private function isAgentRemoval(RemovedText $removed): bool
-    {
-        return $this->isAgentEdit(new Some($removed->actor_id));
-    }
-
-    /**
      * Whether the actor is not a user.
      */
     private function isNoUser(Actor $actor): bool
@@ -96,16 +60,24 @@ final readonly class AgentEditReader
     }
 
     /**
-     * The keys of the texts an agent removed last, other than the keys of the texts given.
+     * The keys of the texts an agent removed last, other than the keys of the texts given. A later removal by a user
+     * makes the key a user's.
      *
      * @param  array<string, EditedText>  $current
      * @return list<string>
      */
     private function removedKeysBesides(array $current): array
     {
-        $currentKeys = array_keys($current);
+        $lastRemovals = RemovedText::query()->exceptKeys(array_keys($current))->lastOfEachKey()->get();
+        $isAgentAuthor = [];
 
-        return array_values(array_diff($this->removedKeys(), $currentKeys));
+        foreach ($lastRemovals->pluck('actor_id')->unique() as $authorId) {
+            $isAgentAuthor[$authorId] = $this->isAgentEdit(new Some($authorId));
+        }
+
+        $agentRemovals = $lastRemovals->filter(static fn (RemovedText $removed): bool => $isAgentAuthor[$removed->actor_id]);
+
+        return $agentRemovals->pluck('key')->values()->all();
     }
 
     /**
@@ -120,7 +92,9 @@ final readonly class AgentEditReader
         $given = [];
 
         foreach ($current as $key => $edited) {
-            foreach ($this->textOf($edited, $published($key)) as $kept) {
+            $text = $this->isAgentEdit($edited->authorId) ? $published($key) : new Some($edited->text);
+
+            foreach ($text as $kept) {
                 $given[$key] = $kept;
             }
         }

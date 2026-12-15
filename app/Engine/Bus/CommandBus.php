@@ -81,10 +81,16 @@ final class CommandBus implements Contracts\CommandBus
 
         $result = $this->runInTransaction($command);
 
-        foreach ($this->messages->pullAll() as $message) {
+        $messages = $this->messages->pullAll();
+
+        foreach ($messages as $message) {
             if ($this->domains->loads($message::class)) {
                 $this->send($message);
             }
+        }
+
+        if ($messages !== []) {
+            $this->events->dispatch(new MessagesSent());
         }
 
         return self::receiptOf($result);

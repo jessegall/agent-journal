@@ -36,6 +36,7 @@ defineOptions({
 // ----------[ State ]----------
 
 const query = ref("");
+let cancelSearch: (() => void) | null = null;
 
 // ----------[ Composables ]----------
 
@@ -61,7 +62,15 @@ const choices = computed(() =>
 // ----------[ Methods ]----------
 
 function search(words: string): void {
-    router.reload({ only: ["listing"], data: { words }, preserveUrl: true, preserveErrors: true });
+    cancelSearch?.();
+
+    router.reload({
+        only: ["listing"],
+        data: { words },
+        preserveUrl: true,
+        preserveErrors: true,
+        onCancelToken: (token) => (cancelSearch = token.cancel),
+    });
 }
 
 function retry(): void {

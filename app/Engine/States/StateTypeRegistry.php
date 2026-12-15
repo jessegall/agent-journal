@@ -12,6 +12,7 @@ use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\Reflector;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Exceptions\StateRefused;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Model;
@@ -20,9 +21,19 @@ use Illuminate\Database\Eloquent\Model;
  * Every state the domains register, by the name each is stored under, with the roots of each actor type and the events
  * the states handle.
  */
-final readonly class StateTypeRegistry
+final class StateTypeRegistry
 {
-    public function __construct(private DomainRegistry $domains) {}
+    /**
+     * @var list<class-string<ActorState>>|null
+     */
+    private array|null $states = null;
+
+    /**
+     * @var array<string, class-string<ActorState>>|null
+     */
+    private array|null $classesByName = null;
+
+    public function __construct(private readonly DomainRegistry $domains) {}
 
     /**
      * The state class stored under the name.
@@ -32,13 +43,7 @@ final readonly class StateTypeRegistry
      */
     public function classOf(string $name): string
     {
-        foreach ($this->all() as $class) {
-            if ($this->hasName($class, $name)) {
-                return $class;
-            }
-        }
-
-        throw StateRefused::unknownType($name);
+        return $this->classesByName()[$name] ?? throw StateRefused::unknownType($name);
     }
 
     /**
@@ -47,7 +52,7 @@ final readonly class StateTypeRegistry
      */
     public function knows(string $name): bool
     {
-        return array_any($this->all(), fn (string $class): bool => $this->hasName($class, $name));
+        return isset($this->classesByName()[$name]);
     }
 
     /**
@@ -59,17 +64,22 @@ final readonly class StateTypeRegistry
     }
 
     /**
-     * The roots registered for the actor's type, in domain order.
+     * The roots registered for the actor's type, in domain order; each actor type is checked against the actor once.
      *
      * @param  Actor  $actor
      * @return list<class-string<ActorState>>
      */
     public function rootsOf(Actor $actor): array
     {
+        $isOfType = [];
         $roots = [];
 
         foreach ($this->all() as $class) {
-            if (self::isRootOf($class, $actor)) {
+            foreach (self::actorTypeOf($class) as $type) {
+                $isOfType[$type] ??= self::isOfType($actor, $type);
+            }
+
+            if (array_any(self::actorTypeOf($class), static fn (string $type): bool => $isOfType[$type])) {
                 $roots[] = $class;
             }
         }
@@ -107,6 +117,16 @@ final readonly class StateTypeRegistry
     }
 
     /**
+     * The state classes that answer every event they have no method of their own for.
+     *
+     * @return list<class-string<ActorState>>
+     */
+    public function anyEventClasses(): array
+    {
+        return array_values(array_filter($this->all(), static fn (string $class): bool => Reflector::isStrictSubtype($class, AnyEventReceiver::class)));
+    }
+
+    /**
      * What each state names, gathered once each.
      *
      * @template TName of string
@@ -128,6 +148,16 @@ final readonly class StateTypeRegistry
      */
     private function all(): array
     {
+        return $this->states ??= $this->gatherStates();
+    }
+
+    /**
+     * The state classes of every running domain, each domain's roots checked.
+     *
+     * @return list<class-string<ActorState>>
+     */
+    private function gatherStates(): array
+    {
         $states = [];
 
         foreach ($this->domains->domains() as $domain) {
@@ -142,6 +172,16 @@ final readonly class StateTypeRegistry
         }
 
         return $states;
+    }
+
+    /**
+     * Every state class by the name it is stored under.
+     *
+     * @return array<string, class-string<ActorState>>
+     */
+    private function classesByName(): array
+    {
+        return $this->classesByName ??= array_column(array_map(static fn (string $class): array => [self::nameOfClass($class), $class], $this->all()), 1, 0);
     }
 
     /**
@@ -166,7 +206,7 @@ final readonly class StateTypeRegistry
      * @param  class-string<ActorState>  $class
      * @return string
      */
-    private static function nameOfClass(string $class): string
+    public static function nameOfClass(string $class): string
     {
         $reflector = Reflector::of($class);
 
@@ -175,18 +215,6 @@ final readonly class StateTypeRegistry
         }
 
         return $reflector->attribute(State::class)->name;
-    }
-
-    /**
-     * Whether the state class is a root of the actor's type.
-     *
-     * @param  class-string<ActorState>  $class
-     * @param  Actor  $actor
-     * @return bool
-     */
-    private static function isRootOf(string $class, Actor $actor): bool
-    {
-        return array_any(self::actorTypeOf($class), static fn (string $type): bool => self::isOfType($actor, $type));
     }
 
     /**
@@ -257,8 +285,13 @@ final readonly class StateTypeRegistry
     private static function eventsOf(string $class): array
     {
         $events = [];
+        $isAnyEventReceiver = Reflector::isStrictSubtype($class, AnyEventReceiver::class);
 
         foreach (Reflector::of($class)->methods() as $method) {
+            if ($isAnyEventReceiver && $method->name() === 'onEvent') {
+                continue;
+            }
+
             $events = [
                 ...$events,
                 ...self::eventOf($method),
@@ -294,17 +327,5 @@ final readonly class StateTypeRegistry
     private static function namesEvent(DeclaredType $type): bool
     {
         return $type->namesClass() && Reflector::matchesType($type->className(), BusMessage::class);
-    }
-
-    /**
-     * Whether the state class has the name.
-     *
-     * @param  class-string<ActorState>  $class
-     * @param  string  $name
-     * @return bool
-     */
-    private function hasName(string $class, string $name): bool
-    {
-        return self::nameOfClass($class) === $name;
     }
 }

@@ -290,6 +290,26 @@ final class MenuScreenScriptTest extends TestCase
         return json_decode((string) file_get_contents("{$docker->home}/result"), true, flags: JSON_THROW_ON_ERROR);
     }
 
+    public function test_the_running_chats_screen_repeats_its_item_for_each_running_conversation(): void
+    {
+        $docker = $this->world();
+
+        $running = [
+            ['key' => '/chats/a', 'program' => 'claude', 'started' => '10:15'],
+            ['key' => '/chats/b', 'program' => 'codex', 'started' => '10:40'],
+        ];
+
+        $values = json_encode(['project' => 'atlas', 'running' => $running], JSON_THROW_ON_ERROR);
+
+        $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'STEP' => 'repeat', 'SCREEN' => 'running-chats', 'VALUES' => $values]);
+
+        $items = json_decode((string) file_get_contents("{$docker->home}/result"), true, flags: JSON_THROW_ON_ERROR);
+
+        $this->assertSame(['/chats/a', '/chats/b'], array_column($items, 'key'));
+        $this->assertSame(['claude', 'codex'], array_column($items, 'label'));
+        $this->assertStringContainsString('10:40', $items[1]['line']);
+    }
+
     public function test_open_in_browser_on_a_machine_without_a_browser_says_where_to_open_the_address(): void
     {
         $docker = $this->world();

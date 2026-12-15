@@ -74,7 +74,7 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
     #[Override]
     public function isCounting(): bool
     {
-        return $this->unreadSkills() !== [];
+        return Skill::query()->whereKey($this->unreadSkillIds())->exists();
     }
 
     /**
@@ -129,11 +129,13 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
      */
     public function onSkillRead(SkillRead $event): iterable
     {
-        $isSelfRead = $event->readerId === $this->actorId;
+        $isOutsideReader = $event->readerId !== $this->actorId;
 
-        if ($isSelfRead) {
-            $this->readSkillIds[] = $event->skillId;
+        if ($isOutsideReader) {
+            return [];
         }
+
+        $this->readSkillIds[] = $event->skillId;
 
         if (! $this->isCounting()) {
             $this->toolUses = 0;
@@ -151,8 +153,16 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
      */
     private function unreadSkills(): array
     {
-        $unreadIds = array_values(array_diff($this->requiredSkillIds, $this->readSkillIds));
+        return Skill::query()->whereKey($this->unreadSkillIds())->oldestNumberFirst()->get()->values()->all();
+    }
 
-        return Skill::query()->whereKey($unreadIds)->oldestNumberFirst()->get()->values()->all();
+    /**
+     * The ids of the skills that must be read in this session and are not read yet.
+     *
+     * @return list<string>
+     */
+    private function unreadSkillIds(): array
+    {
+        return array_values(array_diff($this->requiredSkillIds, $this->readSkillIds));
     }
 }

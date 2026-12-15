@@ -1,4 +1,4 @@
-import { router } from "@inertiajs/vue3";
+import { router, usePage } from "@inertiajs/vue3";
 import { inject, nextTick, onBeforeUnmount, onMounted, provide, shallowRef, type InjectionKey } from "vue";
 import type { CreationFormData, PageActionData } from "@/generated/types/core";
 import type { MenuPageActions } from "@shared/menuActions";
@@ -34,6 +34,13 @@ export class DialogOpenerMissing extends Error {
     constructor(dialog: string | null) {
         super(`No part of the page opens the dialog ${dialog ?? "without a name"}.`);
     }
+}
+
+/** Whether an address is the open page's own, ignoring its query and fragment. */
+function isAddressOfOpenPage(href: string): boolean {
+    const origin = window.location.origin;
+
+    return new URL(href, origin).pathname === new URL(usePage().url, origin).pathname;
 }
 
 const NO_SCOPE: ActionScope = {
@@ -109,10 +116,15 @@ export function usePageActions() {
         return true;
     }
 
-    /** Opens a dialog of the open page, or goes first to the page the action names when that page declares it. */
+    /** Opens a dialog on the open page when the page owns the action's record, else goes to the page the action names first. */
     function openPageDialog(action: PageActionData): void {
-        if (openDeclared(action)) return;
-        if (action.href === null) throw new DialogOpenerMissing(action.dialog);
+        if (action.href === null) {
+            if (openDeclared(action)) return;
+
+            throw new DialogOpenerMissing(action.dialog);
+        }
+
+        if (isAddressOfOpenPage(action.href) && openDeclared(action)) return;
 
         router.visit(action.href, { onSuccess: () => void nextTick(() => openDeclared(action)) });
     }

@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Sections;
 
+use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Http\Data\ListPageItemData;
 use App\Http\TerminalMenus\Contracts\MenuSection;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
 /**
  * A list of items, one line each with its detail at the right; a paged list shows one page of them.
@@ -25,13 +30,17 @@ final class MenuListData extends JournalData implements MenuSection
      * @param  list<ListPageItemData>  $items
      * @param  int  $pageSize  the items of one page; 0 for a list that is not paged
      * @param  bool  $isChoosable  whether the cursor can stand on its rows; false for rows that only report
+     * @param  Option<string>  $repeatFor  the screen value whose rows the one item is repeated for, its {row.<name>} marks
+     *                                     filled from each; none for a list of its own items
      */
     public function __construct(
         public readonly string $key,
         #[DataCollectionOf(ListPageItemData::class)]
         public readonly array $items,
         public readonly int $pageSize,
-        public readonly bool $isChoosable = true,
+        public readonly bool $isChoosable,
+        #[WithCastAndTransformer(OptionCast::class)]
+        public readonly Option $repeatFor,
     ) {}
 
     /**
@@ -44,7 +53,16 @@ final class MenuListData extends JournalData implements MenuSection
      */
     public static function of(string $key, array $items, int $pageSize): self
     {
-        return new self($key, $items, $pageSize);
+        return new self($key, $items, $pageSize, true, None::create());
+    }
+
+    /**
+     * A list of one item repeated for each row of the screen value, such as the conversations running in a folder that
+     * only the machine knows.
+     */
+    public static function repeated(string $key, string $valueName, ListPageItemData $item): self
+    {
+        return new self($key, [$item], 0, true, new Some($valueName));
     }
 
     /**
@@ -56,6 +74,6 @@ final class MenuListData extends JournalData implements MenuSection
      */
     public static function reporting(string $key, array $items): self
     {
-        return new self($key, $items, 0, false);
+        return new self($key, $items, 0, false, None::create());
     }
 }

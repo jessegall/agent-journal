@@ -642,15 +642,14 @@ choose_running_chat() {
     printf '%s\n' "$answer" | jq -er '.key | select(. != null and . != "")'
 }
 
-# The screen of the running conversations in the folder, a row for each, with the project's name in its values.
+# The values of the running conversations screen: the project's name and what each conversation is; the screen itself
+# says how a row shows.
 write_running_chats() {
     local config
     for config in $1; do
         jq -c --arg key "$config" '{key: $key, program, started}' "$config/running.json"
-    done | jq -s --arg started "$(text_of launcher.chat_started)" -f "$JOURNAL_BUNDLE/running-chats.jq" > "$2/rows.json" &&
-        jq --slurpfile rows "$2/rows.json" '(.sections[] | select(.key == "running") | .items) = $rows[0]' \
-            "$JOURNAL_BUNDLE/offline/running-chats.json" > "$2/screen.json" &&
-        jq -n --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" '{project: $project}' > "$2/values.json"
+    done | jq -s --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" '{project: $project, running: .}' > "$2/values.json" &&
+        cp "$JOURNAL_BUNDLE/offline/running-chats.json" "$2/screen.json"
 }
 
 # Runs the program where the switch key shows its settings over it: under script, which Linux and macOS both have, and

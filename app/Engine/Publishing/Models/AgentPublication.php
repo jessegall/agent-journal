@@ -204,7 +204,17 @@ final class AgentPublication extends RootModel
      */
     public function filesInUse(): array
     {
-        return $this->allNewestVersion()->filter($this->isInUse(...))->flatMap(self::filesOf(...))->values()->all();
+        return $this->filesOfVersionInUse()->getOrElse([]);
+    }
+
+    /**
+     * The files of the version in use, read once; none before the first delivery.
+     *
+     * @return Option<list<PublishedFileData>>
+     */
+    public function filesOfVersionInUse(): Option
+    {
+        return $this->versionInUse()->map(self::filesOf(...));
     }
 
     /**
@@ -214,20 +224,19 @@ final class AgentPublication extends RootModel
      */
     public function numberInUse(): Option
     {
-        $inUse = $this->allNewestVersion()->first($this->isInUse(...));
-
-        return Option::fromValue($inUse)->map(self::numberOf(...));
+        return $this->versionInUse()->map(self::numberOf(...));
     }
 
     /**
      * The number of a newer version than the one in use, which the agent reads once its files are published; none when
      * the version in use is the newest.
      *
+     * @param  Option<int>  $numberInUse  What numberInUse() gave, so the version in use is read once.
      * @return Option<int>
      */
-    public function waitingNumber(): Option
+    public function waitingNumber(Option $numberInUse): Option
     {
-        $inUse = $this->numberInUse()->getOrElse(0);
+        $inUse = $numberInUse->getOrElse(0);
 
         $newest = $this->firstNewestVersion()->map(self::numberOf(...));
 
@@ -279,13 +288,13 @@ final class AgentPublication extends RootModel
     // ----------[ Internals ]----------
 
     /**
-     * Whether the version is the one in use.
+     * The version the selected digest names; none before the first delivery.
+     *
+     * @return Option<PublicationVersion>
      */
-    private function isInUse(PublicationVersion $version): bool
+    private function versionInUse(): Option
     {
-        $sameDigest = $this->selected_digest->filter(static fn (string $digest): bool => $digest === $version->digest);
-
-        return $sameDigest->isDefined();
+        return $this->selected_digest->flatMap($this->firstVersionOfDigest(...));
     }
 
     /**

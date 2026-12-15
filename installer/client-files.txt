@@ -38,7 +38,6 @@ offline/link-waiting.json	resources/terminal/offline/link-waiting.json
 offline/running-chats.json	resources/terminal/offline/running-chats.json
 project-tools.sh	resources/terminal/project-tools.sh
 run-provider.sh	resources/terminal/run-provider.sh
-running-chats.jq	resources/terminal/running-chats.jq
 screen-address.jq	resources/terminal/screen-address.jq
 screen-check.jq	resources/terminal/screen-check.jq
 screen-draw.jq	resources/terminal/screen-draw.jq

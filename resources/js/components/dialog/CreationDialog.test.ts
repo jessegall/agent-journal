@@ -4,7 +4,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CreationFormData } from "@/generated/types/core";
 
 const posts: { url: string; sent: Record<string, string> }[] = [];
-const draftPosts: { url: string; data: Record<string, unknown> }[] = [];
+type DraftOptions = { onSuccess: (page: { props: Record<string, unknown> }) => void; onNetworkError: () => unknown };
+
+const draftPosts: { url: string; data: Record<string, unknown>; options: DraftOptions }[] = [];
 let refusal: Record<string, string> = {};
 let sentLabels: Record<string, string> = {};
 
@@ -13,7 +15,10 @@ vi.mock("@inertiajs/vue3", async () => {
 
     return {
         Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
-        router: { post: (url: string, data: Record<string, unknown>) => draftPosts.push({ url, data }) },
+        router: {
+            post: (url: string, data: Record<string, unknown>, options: DraftOptions) =>
+                draftPosts.push({ url, data, options }),
+        },
         useForm: (data: Record<string, string>) => {
             const form: Record<string, unknown> = {
                 ...data,
@@ -88,6 +93,8 @@ function buttonLabelled(label: string): HTMLButtonElement {
     ) as HTMLButtonElement;
 }
 
+const waitingDraft = { id: "d1", dialog: "notes.create", status: "waiting", values: {}, refusal: null };
+
 describe("CreationDialog", () => {
     it("draws the form's title, fields and labels from its data", () => {
         mount(CreationDialog, { attachTo: document.body, props: { form } });
@@ -157,15 +164,8 @@ describe("CreationDialog", () => {
             ],
         });
 
-        await view.setProps({
-            draft: {
-                id: "d1",
-                dialog: "notes.create",
-                status: "filled",
-                values: { title: "Fix the socket" },
-                refusal: null,
-            },
-        });
+        draftPosts[0]?.options.onSuccess({ props: { dialogDraft: waitingDraft } });
+        await view.setProps({ draft: { ...waitingDraft, status: "filled", values: { title: "Fix the socket" } } });
         buttonLabelled("Create note").click();
         await flushPromises();
 
@@ -241,5 +241,56 @@ describe("CreationDialog", () => {
 
         expect(model!.props("options")).toEqual([models[1], models[2]]);
         expect(model!.props("modelValue")).toBe("luna");
+    });
+
+    it("keeps a correction typed while the draft was pending and offers the draft's text instead", async () => {
+        const view = mount(CreationDialog, { attachTo: document.body, props: { form, isDrafted: true, draft: null } });
+        const sentence = document.body.querySelector("[data-creation-sentence] input") as HTMLInputElement;
+
+        sentence.value = "Fix the socket";
+        sentence.dispatchEvent(new Event("input"));
+        await flushPromises();
+        buttonLabelled("Draft").click();
+        await flushPromises();
+        draftPosts[0]?.options.onSuccess({ props: { dialogDraft: waitingDraft } });
+
+        const title = document.body.querySelector("[data-creation-form] input") as HTMLInputElement;
+        title.value = "My own title";
+        title.dispatchEvent(new Event("input"));
+        await view.setProps({ draft: { ...waitingDraft, status: "filled", values: { title: "Drafted title" } } });
+
+        expect(title.value).toBe("My own title");
+        expect(document.body.querySelector("[data-creation-draft-conflict]")).not.toBeNull();
+
+        buttonLabelled("Use draft").click();
+        await flushPromises();
+
+        expect(title.value).toBe("Drafted title");
+        expect(document.body.querySelector("[data-creation-draft-conflict]")).toBeNull();
+    });
+
+    it("takes only the answer of the draft it asked for and stops waiting when the request fails", async () => {
+        const view = mount(CreationDialog, { attachTo: document.body, props: { form, isDrafted: true, draft: null } });
+        const sentence = document.body.querySelector("[data-creation-sentence] input") as HTMLInputElement;
+
+        sentence.value = "Fix the socket";
+        sentence.dispatchEvent(new Event("input"));
+        await flushPromises();
+        buttonLabelled("Draft").click();
+        await flushPromises();
+        draftPosts[0]?.options.onSuccess({ props: { dialogDraft: waitingDraft } });
+        await view.setProps({ draft: { ...waitingDraft, id: "other", status: "filled", values: { title: "Not mine" } } });
+
+        const title = document.body.querySelector("[data-creation-form] input") as HTMLInputElement;
+        expect(title.value).not.toBe("Not mine");
+
+        document.body.querySelector<HTMLButtonElement>("[data-creation-draft-send]")?.click();
+        expect(draftPosts).toHaveLength(1);
+
+        expect(draftPosts[0]?.options.onNetworkError()).toBe(false);
+        await flushPromises();
+        document.body.querySelector<HTMLButtonElement>("[data-creation-draft-send]")?.click();
+
+        expect(draftPosts).toHaveLength(2);
     });
 });

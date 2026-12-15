@@ -89,4 +89,34 @@ describe("PathPickerDialog", () => {
         expect(notes?.classList.contains("bg-sel")).toBe(true);
         expect(folderButtons()[0]!.classList.contains("bg-sel")).toBe(false);
     });
+
+    it("clears the chosen folder when it is reopened and when the search starts over", async () => {
+        const view = mount(PathPickerDialog, {
+            attachTo: document.body,
+            props: { ...texts, children: { "/Users/octo": ["/Users/octo/code"] }, loadingPaths: [] },
+        });
+
+        folderButtons()[0]!.click();
+        await flushPromises();
+        expect(document.body.querySelector("[data-path-picker-select]")?.hasAttribute("disabled")).toBe(false);
+
+        await view.setProps({ open: false });
+        await view.setProps({ open: true });
+
+        expect(document.body.querySelector("[data-path-picker-chosen]")?.textContent?.trim()).toBe(texts.noChosenText);
+        expect(document.body.querySelector("[data-path-picker-select]")?.hasAttribute("disabled")).toBe(true);
+    });
+
+    it("cannot select a folder the current matches no longer show", async () => {
+        const view = mount(PathPickerDialog, {
+            attachTo: document.body,
+            props: { ...texts, children: { "/Users/octo": ["/Users/octo/code"] }, loadingPaths: [] },
+        });
+
+        folderButtons()[0]!.click();
+        await flushPromises();
+        await view.setProps({ children: { "/Users/octo": ["/Users/octo/notes"] } });
+
+        expect(document.body.querySelector("[data-path-picker-select]")?.hasAttribute("disabled")).toBe(true);
+    });
 });

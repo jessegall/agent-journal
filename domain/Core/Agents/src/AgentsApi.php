@@ -96,7 +96,7 @@ final readonly class AgentsApi implements DomainApi
      */
     public function actorIds(): array
     {
-        return Agent::query()->get()->pluck('actor_id')->values()->all();
+        return Agent::query()->pluck('actor_id')->values()->all();
     }
 
     /**

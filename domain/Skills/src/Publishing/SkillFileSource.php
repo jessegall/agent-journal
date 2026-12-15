@@ -16,6 +16,7 @@ use App\Engine\Publishing\PublishedFileReader;
 use Domain\Skills\Models\Skill;
 use Generator;
 use Override;
+use PhpOption\None;
 use PhpOption\Option;
 use Symfony\Component\Yaml\Yaml;
 
@@ -132,9 +133,11 @@ final readonly class SkillFileSource implements AgentFileSource
      */
     private function publishedSkill(string $actorId, string $key): Option
     {
-        $path = PublicationPath::of(PublicationRoot::ProgramHome, $key);
+        if (! self::isSkillPath($key)) {
+            return None::create();
+        }
 
-        return $this->published->read($actorId, $path)->filter(static fn (): bool => self::isSkillPath($key));
+        return $this->published->read($actorId, PublicationPath::of(PublicationRoot::ProgramHome, $key));
     }
 
     /**

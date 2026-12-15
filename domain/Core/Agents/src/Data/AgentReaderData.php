@@ -25,8 +25,9 @@ final class AgentReaderData extends RecordReaderData
     public static function fromAgent(Agent $agent): RecordReaderData
     {
         $publication = $agent->findPublication();
-        $inUse = $publication->flatMap(self::numberInUseOf(...))->map(self::versionLabelOf(...));
-        $waiting = $publication->flatMap(self::waitingNumberOf(...))->map(self::versionLabelOf(...));
+        $numberInUse = $publication->flatMap(self::numberInUseOf(...));
+        $inUse = $numberInUse->map(self::versionLabelOf(...));
+        $waiting = $publication->flatMap(static fn (AgentPublication $publication): Option => $publication->waitingNumber($numberInUse))->map(self::versionLabelOf(...));
         $failure = $publication->flatMap(self::deliveryFailureOf(...))->map(self::failureLabel(...));
 
         $reader = self::titled($agent->name)
@@ -67,17 +68,6 @@ final class AgentReaderData extends RecordReaderData
     private static function numberInUseOf(AgentPublication $publication): Option
     {
         return $publication->numberInUse();
-    }
-
-    /**
-     * The number of a newer version that waits to be published.
-     *
-     * @param  AgentPublication  $publication
-     * @return Option<int>
-     */
-    private static function waitingNumberOf(AgentPublication $publication): Option
-    {
-        return $publication->waitingNumber();
     }
 
     /**

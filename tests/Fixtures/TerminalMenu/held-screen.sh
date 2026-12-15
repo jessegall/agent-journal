@@ -7,7 +7,7 @@ set -eu
 main() {
     if [ "${IN_TERMINAL:-no}" = no ] && [ "${STEP:-screens}" != enter ] && [ "${STEP:-screens}" != input ] &&
         [ "${STEP:-screens}" != fill ] && [ "${STEP:-screens}" != draw ] && [ "${STEP:-screens}" != sized ] &&
-        [ "${STEP:-screens}" != press ] && [ "${STEP:-screens}" != browserless ]; then
+        [ "${STEP:-screens}" != press ] && [ "${STEP:-screens}" != browserless ] && [ "${STEP:-screens}" != repeat ]; then
         export IN_TERMINAL=yes
         script -q -e -c "sh '$0'" "$HOME/typescript" < /dev/null
         exit 0
@@ -26,6 +26,8 @@ main() {
         draw) draw_filled "$RELEASE/installer/menus/$SCREEN.json" ;;
         sized) draw_sized ;;
         press) press_keys "$RELEASE/installer/menus/$SCREEN.json" ;;
+        repeat) jq -c --argjson state "$VALUES" -f "$RELEASE/resources/terminal/screen-fill.jq" "$RELEASE/resources/terminal/offline/$SCREEN.json" |
+            jq -c '[.sections[] | select(.type == "list") | .items[] | {key, label, line}]' > "$HOME/result" ;;
         browserless)
             # A server without a display: no opener answers, so the screen's values learn where to open the address.
             uname() { printf 'Linux\n'; }

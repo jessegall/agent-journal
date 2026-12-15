@@ -71,6 +71,15 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
         private readonly ScriptBindingRegistry $bindings,
     ) {}
 
+    /**
+     * Whether a block of a saved script waits for events of the class.
+     */
+    #[Override]
+    public function receivesEvent(string $event): bool
+    {
+        return $this->isWaitedFor($event);
+    }
+
     // ----------[ Hooks ]----------
 
     /**

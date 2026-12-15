@@ -16,4 +16,17 @@ def filled:
     elif type == "string" then gsub("\\{state\\.(?<name>[a-z_]+)\\}"; ($state[.name] // "" | tostring))
     else . end;
 
-filled
+# A list whose item stands for the rows of a screen value: the item once for each row, its {row.<name>} marks filled.
+def row_filled($row):
+    if type == "object" then map_values(row_filled($row))
+    elif type == "array" then map(row_filled($row))
+    elif type == "string" then gsub("\\{row\\.(?<name>[a-z_]+)\\}"; ($row[.name] // "" | tostring))
+    else . end;
+
+def repeated:
+    if type == "object" and (.repeatFor? // null) != null then
+        .repeatFor as $name | .items[0] as $item
+        | . + {items: [($state[$name] // [])[] as $row | $item | row_filled($row)]} | del(.repeatFor)
+    else . end;
+
+(.sections |= map(repeated)) | filled

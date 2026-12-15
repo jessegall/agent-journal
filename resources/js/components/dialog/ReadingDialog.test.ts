@@ -9,6 +9,8 @@ type ReloadOptions = {
     onSuccess: () => void;
     onError: (errors: Record<string, string>) => void;
     onHttpException: () => boolean;
+    onCancelToken: (token: { cancel: () => void }) => void;
+    onFinish: () => void;
 };
 
 const reload = vi.fn<(options: ReloadOptions) => void>();
@@ -109,6 +111,46 @@ describe("ReadingDialog", () => {
 
         expect(lastRead()).toMatchObject({ only: ["changes"], data: { agent: "01JB" } });
         expect(document.body.querySelector("[data-read-content]")).not.toBeNull();
+        view.unmount();
+    });
+
+    it("cancels the read an input change supersedes and ignores its answer", async () => {
+        reload.mockClear();
+
+        const view = mount(ReadingDialog, { attachTo: document.body, props, slots });
+        const first = lastRead();
+        const cancel = vi.fn();
+
+        first.onCancelToken({ cancel });
+        await view.setProps({ values: { agent: "01JB" } });
+
+        expect(cancel).toHaveBeenCalledOnce();
+
+        lastRead().onSuccess();
+        first.onHttpException();
+        await nextTick();
+
+        expect(document.body.querySelector("[data-reading-failure]")).toBeNull();
+        expect(document.body.querySelector("[data-read-content]")).not.toBeNull();
+        view.unmount();
+    });
+
+    it("tells its content while a newer read runs", async () => {
+        reload.mockClear();
+
+        const view = mount(ReadingDialog, {
+            attachTo: document.body,
+            props,
+            slots: { default: `<template #default="{ isReading }"><p :data-reading-now="isReading">x</p></template>` },
+        });
+
+        lastRead().onSuccess();
+        await nextTick();
+        expect(document.body.querySelector("[data-reading-now]")?.getAttribute("data-reading-now")).toBe("true");
+
+        lastRead().onFinish();
+        await nextTick();
+        expect(document.body.querySelector("[data-reading-now]")?.getAttribute("data-reading-now")).toBe("false");
         view.unmount();
     });
 });

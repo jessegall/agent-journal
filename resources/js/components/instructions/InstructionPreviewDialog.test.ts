@@ -49,4 +49,27 @@ describe("InstructionPreviewDialog", () => {
         expect(document.body.querySelectorAll("[data-instruction-piece]")).toHaveLength(1);
         view.unmount();
     });
+
+    it("hides the instructions of agent A while agent B is chosen and only B's answer is not there yet", async () => {
+        reload.mockClear();
+
+        const view = mount(InstructionPreviewDialog, { attachTo: document.body, props: { preview } });
+
+        reload.mock.calls[0]?.[0].onSuccess();
+        reload.mock.calls[0]?.[0].onFinish();
+        await nextTick();
+        expect(document.body.querySelector("[data-loading-fade] .opacity-100")).not.toBeNull();
+
+        await view.findComponent({ name: "Select" }).vm.$emit("update:modelValue", "01JB");
+        await nextTick();
+
+        expect(document.body.querySelector("[data-loading-fade] .opacity-0")).not.toBeNull();
+
+        await view.setProps({ preview: { ...preview, agentId: "01JB" } });
+        reload.mock.calls.at(-1)?.[0].onFinish();
+        await nextTick();
+
+        expect(document.body.querySelector("[data-loading-fade] .opacity-100")).not.toBeNull();
+        view.unmount();
+    });
 });

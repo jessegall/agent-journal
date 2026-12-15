@@ -36,7 +36,7 @@ const props = withDefaults(
 );
 
 defineSlots<{
-    default?: () => unknown;
+    default?: (props: { isReading: boolean }) => unknown;
     actions?: () => unknown;
 }>();
 
@@ -51,6 +51,9 @@ const TRY_AGAIN = translate("core.frontend.dialog.reading.try_again");
 
 const state = ref<ReadState>("waiting");
 const failure = ref(FAILED);
+const isReading = ref(false);
+let newestRead = 0;
+let cancelRead: (() => void) | null = null;
 
 // ----------[ Computed ]----------
 
@@ -67,17 +70,39 @@ onMounted(read);
 // ----------[ Methods ]----------
 
 function read(): void {
+    const requested = ++newestRead;
+
+    cancelRead?.();
+
     if (state.value === "failed") state.value = "waiting";
+
+    isReading.value = true;
 
     router.reload({
         only: [props.only],
         data: props.values,
         preserveErrors: true,
-        onSuccess: showRead,
-        onError: failWithErrors,
-        onHttpException: fail,
-        onNetworkError: fail,
+        onCancelToken: (token) => (cancelRead = token.cancel),
+        onSuccess: () => isNewest(requested) && showRead(),
+        onError: (errors) => isNewest(requested) && failWithErrors(errors),
+        onHttpException: () => failUnlessSuperseded(requested),
+        onNetworkError: () => failUnlessSuperseded(requested),
+        onFinish: () => finishRead(requested),
     });
+}
+
+function isNewest(requested: number): boolean {
+    return requested === newestRead;
+}
+
+function finishRead(requested: number): void {
+    if (isNewest(requested)) isReading.value = false;
+}
+
+function failUnlessSuperseded(requested: number): false {
+    if (isNewest(requested)) fail();
+
+    return false;
 }
 
 function showRead(): void {
@@ -89,11 +114,9 @@ function failWithErrors(errors: Record<string, string>): void {
     state.value = "failed";
 }
 
-function fail(): false {
+function fail(): void {
     failure.value = FAILED;
     state.value = "failed";
-
-    return false;
 }
 </script>
 
@@ -109,7 +132,7 @@ function fail(): false {
                     <SecondaryButton data-reading-retry @click="read">{{ TRY_AGAIN }}</SecondaryButton>
                 </div>
             </template>
-            <template #read><slot /></template>
+            <template #read><slot :is-reading="isReading" /></template>
         </SwitchCase>
         <template #footer>
             <GhostButton @click="emit('close')">{{ closeLabel }}</GhostButton>

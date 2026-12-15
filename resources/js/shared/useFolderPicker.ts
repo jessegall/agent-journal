@@ -14,6 +14,7 @@ export function useFolderPicker() {
     const loadingPaths = ref<string[]>([]);
     const failure = ref<string | null>(null);
     const searchedWords = ref("");
+    let cancelSearch: (() => void) | null = null;
 
     const matches = computed(() => matchedFolders());
 
@@ -23,13 +24,17 @@ export function useFolderPicker() {
     function matchedFolders(): string[] | null {
         const found = page.props.folderMatches;
 
-        return searchedWords.value === "" || found === undefined ? null : found.folders;
+        if (searchedWords.value === "" || found === undefined || found.words !== searchedWords.value) return null;
+
+        return found.folders;
     }
 
     /**
      * Opens the picker at the folder given, or at the machine's home folder when none is given.
      */
     function open(path = ""): void {
+        cancelSearch?.();
+        searchedWords.value = "";
         failure.value = null;
         children.value = {};
         rootPath.value = path;
@@ -74,6 +79,7 @@ export function useFolderPicker() {
      * Searches the machine's folders for the words.
      */
     function search(words: string): void {
+        cancelSearch?.();
         searchedWords.value = words.trim();
         if (searchedWords.value === "") return;
 
@@ -82,6 +88,7 @@ export function useFolderPicker() {
             data: { words: searchedWords.value },
             preserveErrors: true,
             preserveUrl: true,
+            onCancelToken: (token) => (cancelSearch = token.cancel),
         });
     }
 
@@ -92,8 +99,9 @@ export function useFolderPicker() {
         isPicking.value = false;
     }
 
-    const matchesLabel = computed(() => page.props.folderMatches?.label ?? "");
-    const noMatchText = computed(() => page.props.folderMatches?.noMatchText ?? "");
+    const folderMatches = computed(() => (matches.value === null ? undefined : page.props.folderMatches));
+    const matchesLabel = computed(() => folderMatches.value?.label ?? "");
+    const noMatchText = computed(() => folderMatches.value?.failure ?? folderMatches.value?.noMatchText ?? "");
 
     return {
         isPicking,

@@ -1,10 +1,17 @@
 // @vitest-environment happy-dom
 import { router } from "@inertiajs/vue3";
 import { flushPromises, mount } from "@vue/test-utils";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
 import type { PageActionData } from "@/generated/types/core";
 import { offerPageDialogs, providePageActions, useHostedPageActions } from "./usePageActions";
+
+let pageUrl = "/projects/p1";
+
+vi.mock("@inertiajs/vue3", async (original) => ({
+    ...(await original<typeof import("@inertiajs/vue3")>()),
+    usePage: () => ({ url: pageUrl }),
+}));
 
 function actionOf(dialog: string, href: string | null): PageActionData {
     return {
@@ -58,6 +65,10 @@ function shellWith(declared: string[]) {
 }
 
 describe("a dialog of the page opened from the shell's menu", () => {
+    beforeEach(() => {
+        pageUrl = "/projects/p1";
+    });
+
     it("opens when the open page declares it", () => {
         const shell = shellWith(["projects.delete.p1"]);
 
@@ -79,5 +90,16 @@ describe("a dialog of the page opened from the shell's menu", () => {
 
         expect(visit.mock.calls[0]?.[0]).toBe("/projects/p2");
         expect(shell.opened).toEqual(["projects.delete.p2"]);
+    });
+
+    it("goes to the page of another record even when the open page declares a dialog of that name", async () => {
+        const shell = shellWith(["projects.send"]);
+        const visit = vi.spyOn(router, "visit").mockImplementation(() => undefined);
+
+        shell.choose(actionOf("projects.send", "/projects/p2"));
+        await flushPromises();
+
+        expect(shell.opened).toEqual([]);
+        expect(visit.mock.calls.at(-1)?.[0]).toBe("/projects/p2");
     });
 });

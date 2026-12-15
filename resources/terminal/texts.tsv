@@ -112,7 +112,6 @@ install.step_preparing	Preparing
 installation.no_range	No free address range is left for the agents' network: remove a Docker network you no longer use.
 installation.volume	the Docker volume :volume
 launcher.address_unfollowed	the journal named an address this command does not follow
-launcher.chat_started	Started :time
 launcher.continuation_refused	The journal did not let this terminal go on with that conversation.
 launcher.gone	this is no longer there
 launcher.no_program	journal: there is no program called :program. Run journal to choose one.

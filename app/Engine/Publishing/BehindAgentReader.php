@@ -50,9 +50,8 @@ final readonly class BehindAgentReader
      */
     private function behindPublications(Option $among): Collection
     {
-        $behind = AgentPublication::query()->behind()->get();
-
-        return $among->map(static fn (array $ids): Collection => $behind->whereIn('actor_id', $ids))->getOrElse($behind);
+        return $among->map(static fn (array $ids): Collection => AgentPublication::query()->behind()->ofActors($ids)->get())
+            ->getOrCall(static fn (): Collection => AgentPublication::query()->behind()->get());
     }
 
     /**

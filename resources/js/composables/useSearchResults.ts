@@ -27,14 +27,20 @@ export function useSearchResults() {
     const words = ref("");
     const replied = ref("");
     const isLoading = ref(false);
+    const shownResults = ref<SearchResultData[]>(NO_RESULTS);
     let current = 0;
+    let cancelRead: (() => void) | null = null;
     let timer: ReturnType<typeof setTimeout> | null = null;
 
     const typed = computed(() => words.value.trim());
     const isTooShort = computed(() => typed.value.length < MINIMUM_CHARACTERS);
-    const results = computed(() =>
-        replied.value === typed.value ? (page.props.searchResults ?? NO_RESULTS) : NO_RESULTS,
-    );
+    const results = computed(() => (replied.value === typed.value ? shownResults.value : NO_RESULTS));
+
+    function supersede(): void {
+        current += 1;
+        cancelRead?.();
+        cancelRead = null;
+    }
 
     function stopWaiting(): void {
         if (timer !== null) {
@@ -44,7 +50,9 @@ export function useSearchResults() {
     }
 
     function read(searched: string): void {
-        const requested = ++current;
+        supersede();
+
+        const requested = current;
         isLoading.value = true;
 
         router.reload({
@@ -52,8 +60,11 @@ export function useSearchResults() {
             data: { search: searched },
             preserveUrl: true,
             showProgress: false,
+            preserveErrors: true,
+            onCancelToken: (token) => (cancelRead = token.cancel),
             onSuccess: () => {
                 if (requested === current) {
+                    shownResults.value = page.props.searchResults ?? NO_RESULTS;
                     replied.value = searched;
                 }
             },
@@ -70,17 +81,19 @@ export function useSearchResults() {
      */
     function reset(): void {
         stopWaiting();
-        current += 1;
+        supersede();
         words.value = "";
         replied.value = "";
+        shownResults.value = NO_RESULTS;
         isLoading.value = false;
     }
 
     watch(typed, (searched) => {
         stopWaiting();
 
+        supersede();
+
         if (searched.length < MINIMUM_CHARACTERS) {
-            current += 1;
             isLoading.value = false;
 
             return;

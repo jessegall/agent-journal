@@ -30,6 +30,23 @@ export function noteStaleNames(names: string[]): void {
 }
 
 /**
+ * Whether a live update made the prop stale and no reload read it yet.
+ */
+export function isStaleName(name: string): boolean {
+    return STALE_NAMES.has(name);
+}
+
+/**
+ * Whether the visit is a background reload: one a live update caused, or one made automatically.
+ */
+export function isBackgroundReload(visit: { method: string; only: string[]; headers: Record<string, string> }): boolean {
+    const isAutomatic = visit.headers[CAUSE_HEADER] === AUTOMATIC;
+    const isLive = visit.only.length > 0 && visit.only.every(isStaleName);
+
+    return visit.method === "get" && (isAutomatic || isLive);
+}
+
+/**
  * Reloads the props without counting it as the viewer acting.
  */
 export function reloadAutomatically(options: ReloadOptions): void {

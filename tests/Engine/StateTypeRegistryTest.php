@@ -7,6 +7,7 @@ namespace Tests\Engine;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\DomainSwitches\SwitchedOffDomainReader;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\States\Exceptions\StateRefused;
 use App\Engine\States\StateTypeRegistry;
 use App\Engine\Testing\Attributes\EngineTest;
@@ -17,6 +18,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Scripts\States\ScriptsRootState;
 use Domain\Tasks\States\TasksRootState;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Facades\DB;
 use Psr\Log\NullLogger;
 use Tests\Engine\Fixtures\BoxRootState;
 use Tests\Engine\Fixtures\TestDomain;
@@ -61,5 +63,30 @@ final class StateTypeRegistryTest extends EngineTestCase
         $this->assertContains(AgentsRootState::class, $agentRoots);
         $this->assertContains(TasksRootState::class, $agentRoots);
         $this->assertContains(ScriptsRootState::class, $agentRoots);
+    }
+
+    public function test_a_state_that_takes_any_event_is_no_listener_of_every_event(): void
+    {
+        $registry = $this->domain(StateTypeRegistry::class);
+
+        $this->assertContains(ScriptsRootState::class, $registry->anyEventClasses());
+        $this->assertNotContains('scripts.root', $registry->stateNamesListeningTo(DriverRunStarted::class));
+    }
+
+    public function test_the_roots_of_an_agent_read_its_actor_type_once(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentOn($this->codexAccount('Roots'));
+        $actor = $this->domain(ActorsApi::class)->findOrFail($agent->actorId);
+        $registry = $this->domain(StateTypeRegistry::class);
+
+        DB::enableQueryLog();
+
+        $registry->rootsOf($actor);
+
+        $agentReads = array_filter(DB::getQueryLog(), static fn (array $query): bool => str_contains($query['query'], 'from "agents"'));
+
+        $this->assertCount(1, $agentReads);
     }
 }

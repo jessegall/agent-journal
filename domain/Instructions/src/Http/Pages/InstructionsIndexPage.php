@@ -61,11 +61,11 @@ final class InstructionsIndexPage extends InstructionsPageLayout
     protected function landingSections(): array
     {
         $pieces = $this->composer->shippedPieces($this->current->actor());
-        $keysOfAgents = $this->keysOfAgents();
+        $readerCounts = $this->readerCounts();
         $lines = [];
 
         foreach ($pieces as $piece) {
-            $lines[] = self::lineOf($piece, self::readerCountOf($piece, $keysOfAgents));
+            $lines[] = self::lineOf($piece, $readerCounts[$piece->key] ?? 0);
         }
 
         return [
@@ -74,37 +74,21 @@ final class InstructionsIndexPage extends InstructionsPageLayout
     }
 
     /**
-     * The keys of the pieces each agent reads.
+     * How many agents read each piece, by its key.
      *
-     * @return list<list<string>>
+     * @return array<string, int>
      */
-    private function keysOfAgents(): array
+    private function readerCounts(): array
     {
-        $keys = [];
+        $counts = [];
 
-        foreach ($this->agents->actorIds() as $actorId) {
-            $keys[] = $this->composer->keysFor($this->actors->findOrFail($actorId));
+        foreach ($this->actors->findMany($this->agents->actorIds()) as $actor) {
+            foreach (array_unique($this->composer->keysFor($actor)) as $key) {
+                $counts[$key] = ($counts[$key] ?? 0) + 1;
+            }
         }
 
-        return $keys;
-    }
-
-    /**
-     * How many agents read the piece.
-     *
-     * @param  Instruction  $piece
-     * @param  list<list<string>>  $keysOfAgents
-     * @return int
-     */
-    private static function readerCountOf(Instruction $piece, array $keysOfAgents): int
-    {
-        $count = 0;
-
-        foreach ($keysOfAgents as $keys) {
-            $count += (int) in_array($piece->key, $keys, true);
-        }
-
-        return $count;
+        return $counts;
     }
 
     /**

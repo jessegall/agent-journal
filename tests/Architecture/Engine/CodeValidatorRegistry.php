@@ -175,6 +175,7 @@ use Tests\Architecture\Validators\Frontend\PageChangeListenerValidator;
 use Tests\Architecture\Validators\Frontend\PagePollValidator;
 use Tests\Architecture\Validators\Frontend\PageTabsValidator;
 use Tests\Architecture\Validators\Frontend\PreservedTextValidator;
+use Tests\Architecture\Validators\Frontend\ScreenWriteValidator;
 use Tests\Architecture\Validators\Frontend\ScriptChoiceValidator;
 use Tests\Architecture\Validators\Frontend\ScriptKeyValidator;
 use Tests\Architecture\Validators\Frontend\SharedMarkupValidator;
@@ -334,6 +335,11 @@ final class CodeValidatorRegistry
         'test_the_rule_proves_itself',
     ];
 
+    /**
+     * The rules ArchitectureTest judges.
+     *
+     * @var list<class-string<CodeValidator<mixed>>>
+     */
     private const array VALIDATORS = [
         PureValidatorValidator::class,
         AddressQueryReadValidator::class,
@@ -457,6 +463,7 @@ final class CodeValidatorRegistry
         AwkUseValidator::class,
         TerminalMenuComponentValidator::class,
         HandWrittenScreenValidator::class,
+        ScreenWriteValidator::class,
         MenuKeyActionValidator::class,
         ScriptChoiceValidator::class,
         ScriptKeyValidator::class,
@@ -818,7 +825,11 @@ final class CodeValidatorRegistry
      */
     private static function warmAll(): void
     {
+        /**
+         * @var list<class-string<CodeValidator<mixed>>> $classes
+         */
         $classes = array_values(array_filter([...self::VALIDATORS, ...self::FACT_SCANS], self::isRequestedFor(...)));
+
         $validators = array_map(self::validatorOf(...), $classes);
         $filesByValidator = array_map(self::filesOf(...), $validators);
         $fileCount = count(array_unique(array_merge(...$filesByValidator)));

@@ -163,6 +163,15 @@ final class Menu
     }
 
     /**
+     * A list of one item repeated for each row of the screen value of that name, its {row.<name>} marks filled from the
+     * row.
+     */
+    public static function repeatedList(string $key, string $valueName, ListPageItemData $item): MenuListData
+    {
+        return MenuListData::repeated($key, $valueName, $item);
+    }
+
+    /**
      * A list of the items shown one page at a time.
      *
      * @param  string  $key

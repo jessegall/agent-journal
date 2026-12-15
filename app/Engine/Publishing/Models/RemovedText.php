@@ -23,6 +23,8 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> exceptKeys(list<string> $keys)
+ * @method static \App\Engine\Domains\ModelQuery<static> lastOfEachKey()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
@@ -74,5 +76,28 @@ final class RemovedText extends RootModel
     protected function oldestFirst(Builder $query): void
     {
         $query->orderBy('id');
+    }
+
+    /**
+     * The latest removal of each key.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function lastOfEachKey(Builder $query): void
+    {
+        $query->whereIn('id', self::query()->selectRaw('max(id)')->groupBy('key'));
+    }
+
+    /**
+     * The removals of keys other than these.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $keys
+     */
+    #[Scope]
+    protected function exceptKeys(Builder $query, array $keys): void
+    {
+        $query->whereNotIn('key', $keys);
     }
 }

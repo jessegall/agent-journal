@@ -8,6 +8,7 @@ import Field from "@components/form/Field.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
+import DraftConflictNote from "@components/dialog/DraftConflictNote.vue";
 import DraftingOffNote from "@components/dialog/DraftingOffNote.vue";
 import type { CreationFieldData, CreationFormData, DialogDraftData } from "@/generated/types/core";
 import { translate } from "@shared/translate";
@@ -44,30 +45,21 @@ const LABELS = Object.fromEntries(props.form.fields.map((field) => [field.name, 
 const sentence = ref("");
 const isDrafting = ref(false);
 const refusal = ref<string | null>(null);
+const conflicts = ref<Record<string, string>>({});
+let requestedDraftId: string | null = null;
+let submittedValues: Record<string, unknown> = {};
 const values = useForm(Object.fromEntries(props.form.fields.map((field) => [field.name, startValueOf(field)])));
 
 // ----------[ Computed ]----------
 
 const isDraftOffered = computed(() => props.isDrafted && props.form.draftUrl !== null);
+const conflictLabels = computed(() => Object.keys(conflicts.value).map((name) => LABELS[name]).join(", "));
+const hasConflicts = computed(() => Object.keys(conflicts.value).length > 0);
 const isDraftingOff = computed(() => Boolean(props.form.draftingOff));
 
 // ----------[ Watchers ]----------
 
-watch(
-    () => props.draft,
-    (draft) => {
-        const isReply = draft !== null && draft.dialog === props.form.dialog && draft.status !== "waiting";
-
-        if (!isDrafting.value || !isReply) return;
-
-        isDrafting.value = false;
-        refusal.value = draft.refusal;
-
-        for (const [name, value] of Object.entries(draft.values)) {
-            if (name in values) values[name] = value;
-        }
-    },
-);
+watch(() => props.draft, receive);
 
 // ----------[ Lifecycle ]----------
 
@@ -111,20 +103,73 @@ function send(): void {
 }
 
 function requestDraft(): void {
-    if (props.form.draftUrl === null) return;
+    if (props.form.draftUrl === null || isDrafting.value) return;
 
     const fields = props.form.fields.map((field) => ({ name: field.name, label: field.label }));
+    submittedValues = Object.fromEntries(FIELD_NAMES.map(snapshotOf));
+    requestedDraftId = null;
+    conflicts.value = {};
     isDrafting.value = true;
     refusal.value = null;
     router.post(
         props.form.draftUrl,
         { dialog: props.form.dialog, sentence: sentence.value, fields },
-        { preserveState: true, preserveScroll: true, only: ["dialogDraft"], onError: stopDrafting },
+        {
+            preserveState: true,
+            preserveScroll: true,
+            only: ["dialogDraft"],
+            onSuccess: requested,
+            onError: stopDrafting,
+            onHttpException: stopDraftingWithoutModal,
+            onNetworkError: stopDraftingWithoutModal,
+            onCancel: stopDrafting,
+        },
     );
+}
+
+function snapshotOf(name: string): [string, unknown] {
+    return [name, JSON.parse(JSON.stringify(values[name]))];
+}
+
+function requested(page: { props: Record<string, unknown> }): void {
+    const created = page.props.dialogDraft as DialogDraftData | null | undefined;
+
+    requestedDraftId = created?.id ?? null;
+    receive(created ?? null);
+}
+
+function receive(draft: DialogDraftData | null | undefined): void {
+    const isReply = draft?.id === requestedDraftId && draft?.dialog === props.form.dialog && draft?.status !== "waiting";
+
+    if (!isDrafting.value || !draft || !isReply) return;
+
+    isDrafting.value = false;
+    refusal.value = draft.refusal;
+
+    for (const [name, value] of Object.entries(draft.values)) {
+        if (name in values) fillDraftValue(name, value);
+    }
+}
+
+function fillDraftValue(name: string, value: string): void {
+    if (values[name] === submittedValues[name]) values[name] = value;
+    else conflicts.value = { ...conflicts.value, [name]: value };
+}
+
+function useDraft(): void {
+    for (const [name, value] of Object.entries(conflicts.value)) values[name] = value;
+
+    conflicts.value = {};
 }
 
 function stopDrafting(): void {
     isDrafting.value = false;
+}
+
+function stopDraftingWithoutModal(): false {
+    isDrafting.value = false;
+
+    return false;
 }
 </script>
 
@@ -145,7 +190,7 @@ function stopDrafting(): void {
                         />
                         <SecondaryButton
                             :pending="isDrafting"
-                            :disabled="isDraftingOff || sentence.trim() === ''"
+                            :disabled="isDraftingOff || isDrafting || sentence.trim() === ''"
                             data-creation-draft-send
                             @click="requestDraft"
                         >
@@ -154,6 +199,9 @@ function stopDrafting(): void {
                     </form>
                     <template v-if="form.draftingOff">
                         <DraftingOffNote :drafting-off="form.draftingOff" />
+                    </template>
+                    <template v-if="hasConflicts">
+                        <DraftConflictNote :fields="conflictLabels" @use="useDraft" />
                     </template>
                     <template v-if="refusal">
                         <p class="mb-3 text-small text-danger" role="alert" data-creation-draft-refusal>

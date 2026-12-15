@@ -191,7 +191,9 @@ final readonly class InstructionComposer
      */
     private function orderedPiecesFor(Actor $actor): array
     {
-        return $this->sortedPiecesFor($actor, fn (Instruction $piece): bool => ! $this->isRefused($actor, $piece));
+        $refusedKeys = $this->refusedKeysFor($actor);
+
+        return $this->sortedPiecesFor($actor, static fn (Instruction $piece): bool => ! (self::isSwitchable($piece) && in_array($piece->key, $refusedKeys, true)));
     }
 
     /**
@@ -228,13 +230,20 @@ final readonly class InstructionComposer
     }
 
     /**
-     * Whether a filter leaves the piece out for the actor.
+     * The keys of the pieces any filter leaves out for the actor, each filter asked once.
+     *
+     * @return list<string>
      */
-    private function isRefused(Actor $actor, Instruction $piece): bool
+    private function refusedKeysFor(Actor $actor): array
     {
-        $filters = $this->domains->classesOf(InstructionFilterProvider::class, static fn (InstructionFilterProvider $domain): array => $domain->instructionFilters());
+        $classes = $this->domains->classesOf(InstructionFilterProvider::class, static fn (InstructionFilterProvider $domain): array => $domain->instructionFilters());
+        $keys = [];
 
-        return array_any($filters, fn (string $class): bool => $this->filterOf($class)->rejects($actor, $piece));
+        foreach ($classes as $class) {
+            array_push($keys, ...$this->filterOf($class)->refusedKeys($actor));
+        }
+
+        return $keys;
     }
 
     /**

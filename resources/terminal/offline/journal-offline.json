@@ -47,7 +47,8 @@
                 }
             ],
             "pageSize": 0,
-            "isChoosable": true
+            "isChoosable": true,
+            "repeatFor": null
         },
         {
             "type": "keys",

@@ -2,7 +2,7 @@
 import LoadingText from "@components/feedback/LoadingText.vue";
 import type { FolderTreeEntry } from "@components/dialog/folderTree";
 import FolderTreeItem from "@components/dialog/FolderTreeItem.vue";
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import SearchField from "@components/form/SearchField.vue";
 import GhostButton from "@components/button/GhostButton.vue";
@@ -52,9 +52,20 @@ const isSearching = computed(() => query.value.trim() !== "" && props.matches !=
 const tops = computed(() => (isSearching.value ? (props.matches ?? []) : (props.children[props.rootPath] ?? [])));
 const items = computed(() => tops.value.flatMap((path) => itemsOf(path, 0)));
 const isRootLoading = computed(() => !isSearching.value && props.loadingPaths.includes(props.rootPath));
+const isPickedShown = computed(() => items.value.some((item) => item.path === picked.value));
 const isNoMatch = computed(() => isSearching.value && tops.value.length === 0);
 
+// ----------[ Watchers ]----------
+
+watch(() => props.open, startOver);
+
 // ----------[ Methods ]----------
+
+function startOver(): void {
+    query.value = "";
+    expanded.value = new Set();
+    picked.value = null;
+}
 
 function itemsOf(path: string, depth: number): FolderTreeEntry[] {
     const isOpen = expanded.value.has(path);
@@ -90,6 +101,7 @@ function choose(path: string): void {
 
 function search(words: string): void {
     expanded.value = new Set();
+    picked.value = null;
     emit("search", words);
 }
 </script>
@@ -129,9 +141,9 @@ function search(words: string): void {
             </span>
             <GhostButton @click="emit('close')">{{ cancelLabel }}</GhostButton>
             <PrimaryButton
-                :disabled="picked === null"
+                :disabled="!isPickedShown"
                 data-path-picker-select
-                @click="picked !== null && emit('select', picked)"
+                @click="isPickedShown && picked !== null && emit('select', picked)"
             >
                 {{ selectLabel }}
             </PrimaryButton>

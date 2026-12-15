@@ -90,12 +90,11 @@ abstract readonly class StateStackHandler extends CommandHandler
         $held = array_map(static fn (ActorFrame $frame): string => $frame->type, $this->knownFrames->framesOf($actor));
 
         foreach (array_reverse($this->types->rootsOf($actor)) as $class) {
-            $root = $this->builder->build($class, [], $actor->getKey());
-            $name = $this->types->nameOf($root);
-
-            if (in_array($name, $held, true)) {
+            if (in_array(StateTypeRegistry::nameOfClass($class), $held, true)) {
                 continue;
             }
+
+            $root = $this->builder->build($class, [], $actor->getKey());
 
             yield from $this->enterState($actor, $root, ActorFrame::pushUnder(...));
         }

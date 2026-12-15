@@ -14,6 +14,7 @@ import { useShellOverlays } from "@/composables/useShellOverlays";
 import { editText } from "@shared/textEdits";
 import { chooseStored } from "@shared/useStoredChoice";
 import { useCopy } from "@shared/useCopy";
+import { domainOwnerOf } from "@shared/domainOwner";
 
 /** A capability a mounted component lends to its menu, such as a text field; T is what it lends. */
 export type MenuCapability<T> = { readonly name: string; readonly lent?: T };
@@ -210,17 +211,12 @@ const domainTables = {
     ...import.meta.glob<ExecutorModule>("../../../domain/Core/*/resources/js/menuActions.ts", { eager: true }),
 };
 
-/** The domain folder a table's path names, such as Core/Inboxes. */
-function ownerOf(path: string): string {
-    return path.replace("../../../domain/", "").replace("/resources/js/menuActions.ts", "");
-}
-
 /** The executors of core and of the owners that run, in the order of their folders. */
 export function executorsFor(owners: readonly string[]): MenuExecutorRegistry {
     const executors = new MenuExecutorRegistry();
     const running = Object.keys(domainTables)
         .sort()
-        .filter((path) => owners.includes(ownerOf(path)));
+        .filter((path) => owners.includes(domainOwnerOf(path)));
 
     executors.registerTable(coreExecutors as unknown as ExecutorTable);
 

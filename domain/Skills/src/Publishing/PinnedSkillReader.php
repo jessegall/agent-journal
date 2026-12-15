@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Publishing;
 
+use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\PublishedFileReader;
 use Domain\Skills\Models\Skill;
 
@@ -24,12 +25,13 @@ final readonly class PinnedSkillReader
     public function requiredSkillIdsOf(string $actorId): array
     {
         $required = Skill::query()->required()->oldestNumberFirst()->get()->values()->all();
+        $snapshot = $this->files->snapshotInUse($actorId);
 
-        if (! $this->files->hasVersionInUse($actorId)) {
+        if ($snapshot->isEmpty()) {
             return array_map(self::idOf(...), $required);
         }
 
-        return $this->publishedIdsOf($actorId, $required);
+        return $this->publishedIdsOf($snapshot->get(), $required);
     }
 
     /**
@@ -43,20 +45,19 @@ final readonly class PinnedSkillReader
     }
 
     /**
-     * The ids of the skills the agent's version in use holds.
+     * The ids of the skills the version's files hold.
      *
-     * @param  string  $actorId
+     * @param  list<PublishedFileData>  $files
      * @param  list<Skill>  $skills
      * @return list<string>
      */
-    private function publishedIdsOf(string $actorId, array $skills): array
+    private function publishedIdsOf(array $files, array $skills): array
     {
+        $destinations = array_flip(array_map(static fn (PublishedFileData $file): string => $file->destination, $files));
         $publishedIds = [];
 
         foreach ($skills as $skill) {
-            $isPublished = $this->files->read($actorId, SkillFileSource::pathOf($skill))->isDefined();
-
-            if ($isPublished) {
+            if (isset($destinations[SkillFileSource::pathOf($skill)->key()])) {
                 $publishedIds[] = $skill->id;
             }
         }

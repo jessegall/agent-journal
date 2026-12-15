@@ -49,6 +49,17 @@ final readonly class PublishedFileReader
     }
 
     /**
+     * The files of the agent's version in use, read once; none before it has one.
+     *
+     * @param  string  $actorId
+     * @return Option<list<PublishedFileData>>
+     */
+    public function snapshotInUse(string $actorId): Option
+    {
+        return AgentPublication::query()->ofActor($actorId)->option()->flatMap(self::snapshotOf(...));
+    }
+
+    /**
      * The text of the file at the path in the agent's version in use; none without that file or a version in use.
      *
      * @param  string  $actorId
@@ -84,6 +95,17 @@ final readonly class PublishedFileReader
     private static function filesInUseOf(AgentPublication $publication): array
     {
         return $publication->filesInUse();
+    }
+
+    /**
+     * The files of the publication's version in use; none before the first delivery.
+     *
+     * @param  AgentPublication  $publication
+     * @return Option<list<PublishedFileData>>
+     */
+    private static function snapshotOf(AgentPublication $publication): Option
+    {
+        return $publication->filesOfVersionInUse();
     }
 
     /**

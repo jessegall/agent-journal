@@ -11,6 +11,7 @@ use Domain\Core\Actors\Commands\UpdateActor\UpdateActorCommand;
 use Domain\Core\Actors\Data\UpdateActorData;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Actors\Resources\ActorResource;
+use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
 /**
@@ -39,6 +40,17 @@ final readonly class ActorsApi implements DomainApi
     public function findOrFail(string $id): Actor
     {
         return Actor::query()->findOrFail($id);
+    }
+
+    /**
+     * The actors with these ids, fetched together.
+     *
+     * @param  list<string>  $ids
+     * @return Collection<int, Actor>
+     */
+    public function findMany(array $ids): Collection
+    {
+        return Actor::query()->findMany($ids);
     }
 
     // ----------[ Writes ]----------

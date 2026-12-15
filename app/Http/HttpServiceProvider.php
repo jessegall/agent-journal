@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\MessagesSent;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Reflection\Reflector;
 use App\Http\Controllers\RenderPageController;
+use App\Http\Live\LiveGroupCollector;
 use App\Http\Live\RecordChangeBroadcaster;
 use App\Http\Pages\Contracts\RecordCard;
 use App\Http\Pages\Contracts\RecordCardProvider;
@@ -43,6 +45,8 @@ final class HttpServiceProvider extends ServiceProvider
         $this->app->singleton(ChildScreenRegistry::class);
         $this->app->singleton(RecordCardRegistry::class);
 
+        $this->app->scoped(LiveGroupCollector::class);
+
         $this->app->bind(Contracts\AgentFilesDeletionReader::class, AgentFilesDeletionReader::class);
         $this->app->bind(RecordCards\Contracts\RecordCardReader::class, RecordCards\RecordCardReader::class);
 
@@ -64,6 +68,7 @@ final class HttpServiceProvider extends ServiceProvider
         $views->addNamespace('wayfinder', resource_path('views/vendor/wayfinder'));
 
         $events->listen(BusMessage::class, RecordChangeBroadcaster::class);
+        $events->listen(MessagesSent::class, [RecordChangeBroadcaster::class, 'broadcast']);
 
         $this->registerScreens($domains, $childScreens);
         $this->registerCards($domains, $cards);

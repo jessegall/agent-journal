@@ -6,6 +6,7 @@ namespace Domain\Profiles\Publishing;
 
 use App\Engine\Publishing\Contracts\InternalAgentSource;
 use Domain\Profiles\Models\Profile;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -19,8 +20,8 @@ final readonly class HiddenProfileAgentSource implements InternalAgentSource
     #[Override]
     public function internalActorIds(): array
     {
-        $profiles = Profile::query()->hidden()->get();
+        $profiles = Profile::query()->hidden()->get()->load('agents');
 
-        return $profiles->flatMap(static fn (Profile $profile): array => $profile->agentActorIds())->values()->all();
+        return $profiles->flatMap(static fn (Profile $profile): Collection => $profile->agents->pluck('actor_id'))->values()->all();
     }
 }

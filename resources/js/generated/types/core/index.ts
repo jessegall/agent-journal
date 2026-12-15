@@ -917,6 +917,7 @@ readonly key: string,
 readonly items: ListPageItemData[],
 readonly pageSize: number,
 readonly isChoosable: boolean,
+readonly repeatFor: string | null,
 };
 export type MenuMarkData = {
 type: string,

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import LoadingFade from "@components/feedback/LoadingFade.vue";
 import ReadingDialog from "@components/dialog/ReadingDialog.vue";
 import Select from "@components/form/Select.vue";
 import InstructionPreview from "@components/instructions/InstructionPreview.vue";
@@ -13,7 +14,7 @@ import { translate } from "@shared/translate";
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     preview?: InstructionPreviewData;
 }>();
 
@@ -33,6 +34,7 @@ const chosenAgentId = ref<string | null>(null);
 // ----------[ Computed ]----------
 
 const values = computed(() => valuesOf(chosenAgentId.value));
+const isPreviewOfChosenAgent = computed(() => chosenAgentId.value === null || props.preview?.agentId === chosenAgentId.value);
 
 // ----------[ Methods ]----------
 
@@ -51,7 +53,7 @@ function valuesOf(agentId: string | null): Record<string, string> {
         size="lg"
         @close="emit('close')"
     >
-        <template v-if="preview">
+        <template v-if="preview" #default="{ isReading }">
             <div class="space-y-3 px-5 py-4">
                 <template v-if="preview.agents.length > 0">
                     <Select
@@ -61,7 +63,9 @@ function valuesOf(agentId: string | null): Record<string, string> {
                         @update:model-value="chosenAgentId = $event"
                     />
                 </template>
-                <InstructionPreview :preview="preview" />
+                <LoadingFade :loading="isReading || !isPreviewOfChosenAgent">
+                    <InstructionPreview :preview="preview" />
+                </LoadingFade>
             </div>
         </template>
     </ReadingDialog>
