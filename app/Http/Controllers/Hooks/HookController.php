@@ -8,9 +8,8 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ProviderHooksRegistry;
-use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Http\Middleware\ActAsDriverRun;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -45,10 +44,6 @@ final readonly class HookController
      */
     private function responseTo(DriverRun $run, HookCall $call): HookResponse
     {
-        $response = $this->commands->dispatch(new ListenHookCommand($run->actor_id, $call));
-
-        $this->commands->dispatch(new RecordHookCallCommand($run->id, $call, $response));
-
-        return $response;
+        return $this->commands->dispatch(new ReceiveHookCallCommand($run->id, $call));
     }
 }

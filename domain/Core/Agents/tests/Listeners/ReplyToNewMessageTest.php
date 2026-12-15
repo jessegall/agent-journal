@@ -21,6 +21,7 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
+use PhpOption\Some;
 
 #[Tests(ReplyToNewMessage::class)]
 final class ReplyToNewMessageTest extends EngineTestCase
@@ -187,7 +188,7 @@ final class ReplyToNewMessageTest extends EngineTestCase
 
         $reply = CreateMessageData::from(['body' => self::QUESTION]);
 
-        $inboxes->createReply($inbox->id, $replied->id, $reply);
+        $inboxes->createReply($inbox->id, new Some($replied->id), $reply);
 
         $this->assertDatabaseHas('messages', [
             'inbox_id' => $inbox->id,

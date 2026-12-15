@@ -20,6 +20,7 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
+use PhpOption\Some;
 
 #[Tests(TerminalAgentMenuExtension::class)]
 final class TerminalAgentMenuExtensionTest extends EngineTestCase
@@ -43,7 +44,7 @@ final class TerminalAgentMenuExtensionTest extends EngineTestCase
 
         $agent = $this->domain(ActorsApi::class)->findOrFail($chat->agent_actor_id);
 
-        $this->asActor($agent, fn () => $inboxes->createReply($chat->inbox_id, $message->id, CreateMessageData::from(['body' => 'Hi'])));
+        $this->asActor($agent, fn () => $inboxes->createReply($chat->inbox_id, new Some($message->id), CreateMessageData::from(['body' => 'Hi'])));
 
         $this->get("/chats/{$chat->inbox_id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.items.0.delivery.state', MessageDelivery::Replied->value));

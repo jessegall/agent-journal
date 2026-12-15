@@ -128,12 +128,6 @@ final readonly class InboxTurnRunner
     {
         $data = CreateMessageData::from(['body' => $text]);
 
-        foreach ($repliedMessageId as $repliedId) {
-            $this->inboxes->createReply($inboxId, $repliedId, $data);
-
-            return;
-        }
-
-        $this->inboxes->createMessage($inboxId, $data);
+        $this->inboxes->createReply($inboxId, $repliedMessageId, $data);
     }
 }

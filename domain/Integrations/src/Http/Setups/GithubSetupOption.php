@@ -13,6 +13,11 @@ use Override;
  */
 final readonly class GithubSetupOption extends RoutedSetupOption
 {
+    public function __construct()
+    {
+        parent::__construct(Icon::Github);
+    }
+
     /**
      * {@inheritDoc}
      */
@@ -20,15 +25,6 @@ final readonly class GithubSetupOption extends RoutedSetupOption
     protected function choice(): string
     {
         return 'github';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    protected function icon(): Icon
-    {
-        return Icon::Github;
     }
 
     /**

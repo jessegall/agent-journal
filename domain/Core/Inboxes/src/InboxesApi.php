@@ -42,7 +42,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * The reads and writes of the Inboxes domain.
@@ -472,12 +471,16 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
-     * Creates the actor's message in the inbox as the answer to another message, with the files sent with it.
+     * Creates the actor's message in the inbox, in reply to the other message when one is given, with the files sent
+     * with it.
+     *
+     * @param  string  $inboxId
+     * @param  Option<string>  $repliesToMessageId
+     * @param  CreateMessageData  $data
+     * @return MessageResource
      */
-    public function createReply(string $inboxId, string $repliedMessageId, CreateMessageData $data): MessageResource
+    public function createReply(string $inboxId, Option $repliesToMessageId, CreateMessageData $data): MessageResource
     {
-        $repliesToMessageId = new Some($repliedMessageId);
-
         return $this->commands->dispatch(new CreateMessageCommand($inboxId, $data, $repliesToMessageId));
     }
 

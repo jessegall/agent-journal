@@ -13,6 +13,11 @@ use Override;
  */
 final readonly class FolderSetupOption extends RoutedSetupOption
 {
+    public function __construct()
+    {
+        parent::__construct(Icon::Project);
+    }
+
     /**
      * {@inheritDoc}
      */
@@ -20,15 +25,6 @@ final readonly class FolderSetupOption extends RoutedSetupOption
     protected function choice(): string
     {
         return 'folder';
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    protected function icon(): Icon
-    {
-        return Icon::Project;
     }
 
     /**

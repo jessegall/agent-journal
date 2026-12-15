@@ -31,6 +31,7 @@ use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
 use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
@@ -87,6 +88,7 @@ final class HandlerRegistry
         UpdateAgentPublicationCommand::class,
         StopDriverRunCommand::class,
         RecordHookCallCommand::class,
+        ReceiveHookCallCommand::class,
         RecordFileChangesCommand::class,
         FinishProcessCommand::class,
         CreateBackgroundProcessCommand::class,

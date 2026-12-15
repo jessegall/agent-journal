@@ -21,6 +21,7 @@ use Domain\Core\Inboxes\Resources\MessageResource;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use PhpOption\None;
+use PhpOption\Some;
 
 #[Tests(ChatEntriesDataResolver::class)]
 final class ChatEntriesDataResolverTest extends EngineTestCase
@@ -120,7 +121,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE);
 
-        $this->domain(InboxesApi::class)->createReply($chatId, $first->id, CreateMessageData::from(['body' => 'Answer']));
+        $this->domain(InboxesApi::class)->createReply($chatId, new Some($first->id), CreateMessageData::from(['body' => 'Answer']));
 
         $items = $this->entriesOf($chatId)['items'];
 

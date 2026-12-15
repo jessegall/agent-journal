@@ -27,13 +27,7 @@ final readonly class WriteChatMessageController
     {
         $data = CreateMessageData::from(['body' => $request->body(), 'files' => $request->files()]);
 
-        foreach ($request->repliesToMessageId() as $repliedMessageId) {
-            $this->inboxes->createReply($request->inboxId(), $repliedMessageId, $data);
-
-            return $this->redirect->back();
-        }
-
-        $this->inboxes->createMessage($request->inboxId(), $data);
+        $this->inboxes->createReply($request->inboxId(), $request->repliesToMessageId(), $data);
 
         return $this->redirect->back();
     }

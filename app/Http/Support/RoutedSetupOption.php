@@ -15,6 +15,8 @@ use Override;
  */
 abstract readonly class RoutedSetupOption implements SetupOption
 {
+    public function __construct(private Icon $icon) {}
+
     /**
      * {@inheritDoc}
      */
@@ -37,11 +39,6 @@ abstract readonly class RoutedSetupOption implements SetupOption
      * The choice the way's card stands for.
      */
     abstract protected function choice(): string;
-
-    /**
-     * The icon of the way's card.
-     */
-    abstract protected function icon(): Icon;
 
     /**
      * The name of the route of the way's first step in the setup.
@@ -70,6 +67,6 @@ abstract readonly class RoutedSetupOption implements SetupOption
     {
         $href = route($routeName);
 
-        return SetupOptionData::linkTo($href, $this->choice(), $this->icon(), $this->title(), $this->line());
+        return SetupOptionData::linkTo($href, $this->choice(), $this->icon, $this->title(), $this->line());
     }
 }
