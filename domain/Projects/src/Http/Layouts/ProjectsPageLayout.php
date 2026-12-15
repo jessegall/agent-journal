@@ -6,16 +6,16 @@ namespace Domain\Projects\Http\Layouts;
 
 use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
-use App\Http\Actions\ReaderActionAddress;
-use App\Http\Data\CreationFieldData;
-use App\Http\Data\CreationFormData;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
-use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\AddProjectDialogData;
+use Domain\Projects\Http\Resolvers\AddProjectDialogDataResolver;
 use Domain\Projects\Models\Project;
 use Override;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 
 /**
  * Every project, newest number first: the list every project page shows.
@@ -24,6 +24,12 @@ use Override;
  */
 abstract class ProjectsPageLayout extends ListPageLayout
 {
+    /**
+     * The add project dialog the New project action opens.
+     */
+    #[DataResolver(AddProjectDialogDataResolver::class)]
+    public ClosureLazy|AddProjectDialogData $addProject;
+
     /**
      * The heading of the projects page.
      */
@@ -61,7 +67,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::dialog(__('projects.actions.label'), 'projects.create');
+        $primary = AddProjectDialogData::action();
 
         $unusedFiles = PageActionData::visit(__('projects.pages.unused_files.title'), route('projects.unused-files'));
         $deleted = PageActionData::visit(__('projects.pages.deleted_projects.title'), route('projects.deleted'));
@@ -70,21 +76,13 @@ abstract class ProjectsPageLayout extends ListPageLayout
     }
 
     /**
-     * The dialog of a new project.
+     * The dialog that asks where the new project is.
      */
     #[Override]
-    final protected function creationForms(): array
+    protected function dialogs(): array
     {
-        $fields = [
-            CreationFieldData::text('name', __('projects.creation_forms.label.name'), __('projects.creation_forms.placeholder')),
-            CreationFieldData::text('folder', __('projects.creation_forms.label.folder'), '/path/to/the/project'),
-        ];
-
-        $address = ReaderActionAddress::withoutRecord(CreateProjectCommand::class);
-        $form = CreationFormData::of('projects.create', __('projects.creation_forms.title'), $fields, __('projects.creation_forms.submit'), $address);
-
         return [
-            $form,
+            AddProjectDialogData::pageDialog(),
         ];
     }
 

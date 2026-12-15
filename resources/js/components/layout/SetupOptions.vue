@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import ActionCard from "@components/list/ActionCard.vue";
-import type { SetupStepLayoutData, SetupOptionData } from "@generated/types/core";
+import type { SetupOptionData } from "@generated/types/core";
 
 /**
- * The ways on from a setup step, each a card.
+ * The ways on from a setup step or a dialog, each a card.
  */
 
 // ----------[ Setup ]----------
 
 defineProps<{
-    layout: SetupStepLayoutData;
+    options: SetupOptionData[];
+    label: string;
 }>();
 
 const emit = defineEmits<{
@@ -18,8 +19,8 @@ const emit = defineEmits<{
 </script>
 
 <template>
-    <nav class="flex w-full flex-col gap-2.5" :aria-label="layout.title" data-setup-options>
-        <template v-for="option in layout.options" :key="option.choice">
+    <nav class="flex w-full flex-col gap-2.5" :aria-label="label" data-setup-options>
+        <template v-for="option in options" :key="option.choice">
             <ActionCard
                 :icon="option.icon"
                 :title="option.title"

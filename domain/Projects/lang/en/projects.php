@@ -360,13 +360,11 @@ return [
 
     'controllers.start_local_setup.new_project_name' => 'New project',
 
-    // ----------[ Creation Forms ]----------
+    // ----------[ Add Project Dialog ]----------
 
-    'creation_forms.label.folder' => 'Folder',
-    'creation_forms.label.name' => 'Name',
-    'creation_forms.placeholder' => 'Project name',
-    'creation_forms.submit' => 'Create project',
-    'creation_forms.title' => 'New project',
+    'add_project_dialog.cancel_label' => 'Cancel',
+    'add_project_dialog.line' => 'Where is your project?',
+    'add_project_dialog.title' => 'Add project',
 
     // ----------[ Empty Notice ]----------
 
@@ -406,8 +404,8 @@ return [
 
     // ----------[ Setups ]----------
 
-    'setups.folder_option.option.line' => 'Use a folder that is already here.',
-    'setups.folder_option.option.title' => 'Folder on this machine',
+    'setups.folder_option.option.line' => 'Connect a project on your machine.',
+    'setups.folder_option.option.title' => 'Connect your local project',
 
     // ----------[ Title ]----------
 

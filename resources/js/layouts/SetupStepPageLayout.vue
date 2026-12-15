@@ -93,7 +93,7 @@ function choose(option: SetupOptionData): void {
                     </template>
                 </div>
                 <template v-if="layout.options.length > 0">
-                    <SetupOptions :layout="layout" @choose="choose" />
+                    <SetupOptions :options="layout.options" :label="layout.title" @choose="choose" />
                 </template>
                 <slot />
                 <SetupActions

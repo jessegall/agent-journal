@@ -6,8 +6,6 @@ namespace Domain\Projects\Tests\Pages;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use App\Http\Actions\ReaderActionAddress;
-use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Pages\ProjectsIndexPage;
 use Domain\Projects\ProjectsApi;
@@ -37,18 +35,18 @@ final class ProjectsIndexPageTest extends EngineTestCase
 
         $this->get('/projects')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('frame.actions.primary.label', 'New project')
-            ->where('frame.actions.primary.dialog', 'projects.create'));
+            ->where('frame.actions.primary.dialog', 'projects.add'));
     }
 
-    public function test_the_page_sends_its_creation_form(): void
+    public function test_the_new_project_dialog_offers_each_way_to_connect_a_project(): void
     {
         $this->actor();
 
         $this->get('/projects')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('frame.forms.0.dialog', 'projects.create')
-            ->where('frame.forms.0.title', 'New project')
-            ->where('frame.forms.0.url', ReaderActionAddress::withoutRecord(CreateProjectCommand::class))
-            ->where('frame.forms.0.fields.0.name', 'name'));
+            ->where('frame.dialogs.0.name', 'projects.add')
+            ->where('addProject.title', __('projects.add_project_dialog.title'))
+            ->where('addProject.line', __('projects.add_project_dialog.line'))
+            ->where('addProject.options', fn (Collection $options): bool => $options->contains('choice', 'folder')));
     }
 
     public function test_an_item_offers_its_project_s_actions_only_on_its_menu_s_reload(): void

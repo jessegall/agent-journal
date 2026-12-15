@@ -9,7 +9,6 @@ use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
-use App\Http\Data\PageComponentData;
 use App\Http\Data\PageDialogData;
 use Domain\Core\Agents\Data\Builders\AddAccountDialogDataBuilder;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -101,9 +100,7 @@ final class AddAccountDialogData extends JournalData
      */
     public static function pageDialog(): PageDialogData
     {
-        $component = PageComponentData::ofPage(self::class, self::COMPONENT);
-
-        return PageDialogData::from(['name' => self::DIALOG, 'component' => $component]);
+        return PageDialogData::onPage(self::class, self::COMPONENT, self::DIALOG, []);
     }
 
     /**

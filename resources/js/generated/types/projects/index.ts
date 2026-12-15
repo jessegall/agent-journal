@@ -1,4 +1,10 @@
-import { SetupHeaderData, SetupStepLayoutData, FolderMode, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, DeletionsData } from '../core';
+import { SetupOptionData, SetupHeaderData, SetupStepLayoutData, FolderMode, ListResultsData, ListFrameData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, RecordCardStatus, PageComponentData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, RecordReaderData, DeletionsData } from '../core';
+export type AddProjectDialogData = {
+readonly title: string,
+readonly line: string,
+readonly options: SetupOptionData[],
+readonly cancelLabel: string,
+};
 export type ApplyProjectTransferData = {
 readonly machineListDigest: string,
 readonly paths: string[],
@@ -17,16 +23,6 @@ readonly branch: string,
 export type ChooseProjectTransferData = {
 readonly path: string,
 readonly isChosen: boolean,
-};
-export type ConfirmProjectBackupData = {
-readonly location: string,
-readonly digest: string,
-readonly keyReference: string,
-readonly disk: BackupDisk,
-};
-export type ConfirmProjectCheckoutData = {
-readonly commit: string,
-readonly branch: string,
 };
 export type ConnectProjectSetupPage = {
 header?: SetupHeaderData,
@@ -144,6 +140,10 @@ nextHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
+export type PreparedCheckoutData = {
+readonly commit: string,
+readonly branch: string,
+};
 export type ProjectActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
@@ -253,6 +253,7 @@ reader?: RecordReaderData,
 changes?: ProjectChangesData,
 deletions?: DeletionsData,
 transfers?: ProjectTransfersData,
+addProject?: AddProjectDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
@@ -290,6 +291,7 @@ header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
 export type ProjectsIndexPage = {
+addProject?: AddProjectDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
@@ -300,6 +302,7 @@ pendingAction?: PageActionData | null,
 selectedKey: string | null,
 };
 export type ProjectsPageLayout = {
+addProject?: AddProjectDialogData,
 results?: ListResultsData,
 frame?: ListFrameData,
 filters?: ListFiltersData,
@@ -366,7 +369,17 @@ readonly outcome: string,
 };
 export type StorageOperationStatus = 'running' | 'done' | 'failed';
 export type StorageOperationType = 'prepare-volume' | 'prepare-checkout' | 'unlink' | 'fill' | 'backup' | 'restore' | 'delete' | 'copy' | 'transfer' | 'first-transfer';
+export type StorageStepResultData = {
+readonly volume: VolumeInspectionData | null,
+readonly writtenBackup: WrittenBackupData | null,
+readonly testedRestore: TestedRestoreData | null,
+readonly preparedCheckout: PreparedCheckoutData | null,
+};
 export type StorageType = 'folder' | 'volume';
+export type TestedRestoreData = {
+readonly isRestoreTested: boolean,
+readonly restoreFault?: string,
+};
 export type TransferChangeData = {
 readonly path: string,
 readonly type: TransferChangeType,
@@ -434,10 +447,6 @@ readonly name: string,
 readonly fault: VolumeFault,
 readonly madeAt: string,
 };
-export type UpdateProjectBackupData = {
-readonly isRestoreTested: boolean,
-readonly restoreFault?: string,
-};
 export type UpdateProjectData = {
 readonly name?: string,
 readonly folder?: string,
@@ -458,11 +467,17 @@ export type UpdateStorageOperationData = {
 readonly status: StorageOperationStatus,
 readonly progress: number,
 readonly outcome: string,
-readonly volume: VolumeInspectionData | null,
+readonly result: StorageStepResultData,
 };
 export type VolumeFault = 'not-recorded' | 'other-labels' | 'not-current' | 'left-after-work' | 'agent-deleted';
 export type WriteProjectInstructionsData = {
 readonly path: string,
 readonly seenHash: string,
 readonly text: string,
+};
+export type WrittenBackupData = {
+readonly location: string,
+readonly digest: string,
+readonly keyReference: string,
+readonly disk: BackupDisk,
 };
