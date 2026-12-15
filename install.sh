@@ -4,7 +4,7 @@
 set -eu
 
 main() {
-    local repository branch private folder port answers commit tools shown=no JOURNAL_BUNDLE
+    local repository branch private folder port answers commit tools shown=no JOURNAL_BUNDLE INSTALL_FAILURE INSTALL_WORK
     umask 077
     branch=${JOURNAL_BRANCH:-version-6}
     repository=${JOURNAL_REPOSITORY:-https://github.com/jessegall/agent-journal}
@@ -18,9 +18,12 @@ main() {
     trap 'exit 129' HUP
     tools=$(provide_jq "$private")
     [ -z "$tools" ] || PATH=$tools:$PATH
+    INSTALL_WORK=$private/work
+    export INSTALL_WORK
     download_branch "$repository" "$branch" "$private/branch.tar.gz"
     unpack_branch "$private/branch.tar.gz" "$private/release"
     load_libraries "$private/release"
+    PATH=$(docker_search_path)
     commit=$(commit_of_release "$private/branch.tar.gz")
     [ -n "$commit" ] || fail "The download holds no commit: it is not a branch tarball from GitHub."
     if can_show_menu; then
@@ -218,6 +221,7 @@ offer_replacement() {
     [ -e "$1" ] || [ -L "$1" ] || return 0
     [ "${JOURNAL_REPLACE:-}" = yes ] || fail "$1 exists already. Name another folder with JOURNAL_FOLDER=<folder>, or replace it, with its containers and volumes, with JOURNAL_REPLACE=yes."
     [ ! -L "$1" ] || fail "$1 is a link: name a real folder."
+    holds_journal "$1" || fail "$1 is not a journal this installer made, so it is left as it is: name another folder."
     confirm_storage_loss "$1"
     [ ! -f "$1/compose.yaml" ] || (cd "$1" && docker compose down --volumes --remove-orphans)
     rm -rf "$1"

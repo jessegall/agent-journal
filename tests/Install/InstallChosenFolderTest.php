@@ -199,6 +199,7 @@ final class InstallChosenFolderTest extends TestCase
 
         file_put_contents("{$folder}/compose.yaml", "services: {}\n");
         file_put_contents("{$folder}/.env", "COMPOSE_PROJECT_NAME=journal-journal\n");
+        file_put_contents("{$folder}/.installed-commit", str_repeat('a', 40)."\n");
 
         return $folder;
     }

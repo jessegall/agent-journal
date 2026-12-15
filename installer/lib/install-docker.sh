@@ -151,7 +151,8 @@ install_docker_desktop() {
         "Docker Desktop is downloaded from Docker and copied into your Applications folder, which needs your password." ||
         return 3
     # The download lies in a temporary folder of its own, which the system clears when the installer is stopped.
-    download=$(mktemp -d "${TMPDIR:-/tmp}/journal-docker.XXXXXXXX") || return 1
+    download="$folder/download"
+    mkdir -p "$download" || return 1
     run_while_waiting "$release" "$folder/download.json" "Downloading Docker Desktop" \
         "It is about 600 MB, so this takes a few minutes." "Downloading" \
         download_docker_desktop "$download" || fail "Docker Desktop did not download: check your internet connection, then try again."
@@ -195,9 +196,11 @@ set_up_docker_engine() {
 # is asked once, then types the password for sudo, which keeps it for the steps.
 gain_admin_rights() {
     [ "$(id -u)" -eq 0 ] && return 0
+    command -v sudo > /dev/null 2>&1 ||
+        fail "This step needs administrator rights and this machine has no sudo: run the install line as root."
     sudo -n true 2> /dev/null && return 0
     ask_permission "$1" "$2" || return 1
-    sudo -v < /dev/tty
+    sudo -v < /dev/tty || fail "The password was not accepted, so nothing was changed: run the install line again to try once more."
 }
 
 # Asks before a step that needs the user's password; Back, the first choice, ends with 1.
@@ -254,10 +257,17 @@ show_docker_access_guide() {
     [ "$choice" = go_on ] && docker_answers
 }
 
+# The folder of the Docker steps' screens, logs and downloads: inside the installer's temporary folder, so nothing of it
+# stays after the run, also when it fails.
 docker_work_folder() {
     local folder
-    folder="$(dirname "$(install_place_file)")/docker"
+    folder="${INSTALL_WORK:-$(dirname "$(install_place_file)")}/docker"
     mkdir -p "$folder" && chmod 700 "$folder" && printf '%s\n' "$folder"
+}
+
+# The PATH with Docker Desktop's own commands at its end, so every check and Compose call finds the same docker.
+docker_search_path() {
+    printf '%s:%s\n' "$PATH" "$MAC_DOCKER_COMMANDS"
 }
 
 # Docker builds Docker Desktop for each processor.
@@ -288,9 +298,12 @@ run_docker_desktop_installer() {
     mount="$folder/volume"
     mkdir -p "$mount"
     hdiutil attach -nobrowse -readonly -mountpoint "$mount" "$folder/Docker.dmg" > /dev/null || return 1
+    # shellcheck disable=SC2064
+    trap "hdiutil detach '$mount' > /dev/null 2>&1" INT TERM HUP
     printf 'Your Mac asks for your password to copy Docker Desktop into Applications.\n'
     sudo "$mount/Docker.app/Contents/MacOS/install" || status=$?
     hdiutil detach "$mount" > /dev/null 2>&1 || :
+    trap - INT TERM HUP
     return "$status"
 }
 

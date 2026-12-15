@@ -161,6 +161,23 @@ final class InstallScriptTest extends TestCase
         $this->assertContains(self::SAMPLE_COMPOSE_UP_D, $docker->calls());
     }
 
+    public function test_a_folder_of_another_compose_application_is_never_replaced(): void
+    {
+        $docker = $this->installedDocker();
+        $folder = $this->folder($docker);
+
+        mkdir($folder);
+
+        file_put_contents("{$folder}/compose.yaml", "services: {}\n");
+        file_put_contents("{$folder}/.env", "COMPOSE_PROJECT_NAME=shop\n");
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_REPLACE' => 'yes']);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertFileExists("{$folder}/.env");
+        $this->assertNotContains(self::SAMPLE_COMPOSE_DOWN_VOLUMES, $docker->calls());
+    }
+
     public function test_replacing_stops_before_it_deletes_what_agents_made_without_a_second_yes(): void
     {
         $docker = $this->docker = RecordedDocker::fromFiles([
@@ -419,6 +436,8 @@ final class InstallScriptTest extends TestCase
         mkdir($this->folder($docker));
 
         file_put_contents($this->folder($docker).'/compose.yaml', "services: {}\n");
+        file_put_contents($this->folder($docker).'/.env', "COMPOSE_PROJECT_NAME=journal-journal\n");
+        file_put_contents($this->folder($docker).'/.installed-commit', str_repeat('a', 40)."\n");
         file_put_contents($this->folder($docker).'/old.txt', 'old');
     }
 

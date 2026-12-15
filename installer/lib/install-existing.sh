@@ -31,10 +31,12 @@ is_folder_free() {
     [ ! -L "$1" ] && [ -d "$1" ] && rmdir "$1" 2> /dev/null
 }
 
-# A folder the installer made: a journal with settings of its own, and no checkout somebody works in.
+# A folder the installer made: a journal with settings of its own and the commit it installed, and no checkout somebody
+# works in; another Compose application never counts as one.
 holds_journal() {
     [ ! -L "$1" ] && [ -f "$1/compose.yaml" ] && [ ! -e "$1/.git" ] &&
-        grep -q '^COMPOSE_PROJECT_NAME=.' "$1/.env" 2> /dev/null
+        grep -q '^COMPOSE_PROJECT_NAME=.' "$1/.env" 2> /dev/null &&
+        grep -qE '^[0-9a-f]{40}$' "$1/.installed-commit" 2> /dev/null
 }
 
 # What is compared right before the journal is deleted: its name, folder, Docker, version and the work agents have there.
