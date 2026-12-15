@@ -49,6 +49,36 @@ final class CreatePublicationVersionTest extends EngineTestCase
         $this->assertNotEquals($first, $newest);
     }
 
+    public function test_text_that_comes_back_takes_its_version_again(): void
+    {
+        $actorId = $this->actor()->getKey();
+
+        $first = $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, self::filesOf('aaaa')))->selectedDigest;
+
+        $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, self::filesOf('bbbb')));
+
+        $again = $this->dispatch(new CreatePublicationVersionCommand($actorId, 0, self::filesOf('aaaa')))->selectedDigest;
+
+        $this->assertEquals($first, $again);
+        $this->assertDatabaseCount('publication_versions', 2);
+    }
+
+    public function test_two_deliveries_that_end_in_reverse_keep_the_newest_and_make_no_version_for_the_late_one(): void
+    {
+        Bus::fake([InstallAgentPublication::class]);
+
+        $actorId = $this->actor()->getKey();
+
+        $this->dispatch(new PublishAgentFilesCommand([$actorId]));
+        $this->dispatch(new PublishAgentFilesCommand([$actorId]));
+
+        $newest = $this->dispatch(new CreatePublicationVersionCommand($actorId, 2, self::filesOf('cccc')))->selectedDigest;
+        $late = $this->dispatch(new CreatePublicationVersionCommand($actorId, 1, self::filesOf('bbbb')))->selectedDigest;
+
+        $this->assertEquals($newest, $late);
+        $this->assertDatabaseCount('publication_versions', 1);
+    }
+
     /**
      * How many records the table holds.
      */

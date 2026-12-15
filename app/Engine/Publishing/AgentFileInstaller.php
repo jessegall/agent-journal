@@ -12,6 +12,9 @@ use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\Dtos\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationMode;
+use App\Engine\Publishing\Models\AgentPublication;
+use Illuminate\Cache\CacheManager;
+use PhpOption\Option;
 
 /**
  * Builds the files an agent gets now, writes them as a version beside its earlier ones, and points its next turn at the
@@ -19,10 +22,16 @@ use App\Engine\Publishing\Enums\PublicationMode;
  */
 final readonly class AgentFileInstaller
 {
+    /**
+     * How long one delivery may hold, and wait for, the agent's turn to put a version in use, in seconds.
+     */
+    private const int SELECT_LOCK_SECONDS = 10;
+
     public function __construct(
         private AgentFileGatherer $gatherer,
         private CommandBus $commands,
         private FilePublisher $publisher,
+        private CacheManager $cache,
     ) {}
 
     /**
@@ -36,12 +45,31 @@ final readonly class AgentFileInstaller
         $this->publisher->write($agent->getKey(), $data->digest(), $files);
 
         $command = new CreatePublicationVersionCommand($agent->getKey(), $requestNumber, $data, $mode);
-        $publication = $this->commands->dispatch($command);
 
-        foreach ($publication->selectedDigest as $digest) {
-            $this->publisher->select($agent->getKey(), $digest);
-        }
+        $this->commands->dispatch($command);
+
+        $lock = $this->cache->lock("publication-select:{$agent->getKey()}", self::SELECT_LOCK_SECONDS);
+
+        $lock->block(self::SELECT_LOCK_SECONDS, fn (): Option => $this->selectChosenVersion($agent->getKey()));
 
         return $this->publisher->folderOf($agent->getKey());
+    }
+
+    /**
+     * Puts in use the version the agent's publication holds as chosen now, which a newer delivery may have changed, and
+     * gives back its digest; none before any was chosen.
+     *
+     * @return Option<string>
+     */
+    private function selectChosenVersion(string $actorId): Option
+    {
+        $publication = AgentPublication::query()->ofActor($actorId)->option();
+        $chosen = $publication->flatMap(static fn (AgentPublication $found): Option => $found->selectedDigest());
+
+        foreach ($chosen as $digest) {
+            $this->publisher->select($actorId, $digest);
+        }
+
+        return $chosen;
     }
 }

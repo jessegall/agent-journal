@@ -13,4 +13,5 @@ use App\Engine\Attributes\Generated;
 trait AgentPublicationRelationApi
 {
     use AgentPublicationNewestVersionApi;
+    use AgentPublicationVersionOfDigestApi;
 }

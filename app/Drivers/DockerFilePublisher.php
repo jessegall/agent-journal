@@ -9,6 +9,7 @@ use App\Engine\Publishing\Contracts\FilePublisher;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Str;
 use Override;
 use PhpOption\Option;
 
@@ -40,18 +41,26 @@ final readonly class DockerFilePublisher implements FilePublisher
     }
 
     /**
-     * Points the actor's current link at the version in one rename, so a turn reads all of one version or of the other.
+     * Points the actor's current link at the version in one rename, so a turn reads all of one version or of the other;
+     * each delivery makes its own new link, and a link that did not move in is refused.
      */
     #[Override]
     public function select(string $actorId, string $digest): void
     {
         $actorFolder = $this->folderOf($actorId);
-        $next = "{$actorFolder}/".self::CURRENT_LINK.'.next';
+        $target = self::versionFolderOf($digest);
+        $current = "{$actorFolder}/".self::CURRENT_LINK;
+        $next = "{$current}.".Str::random(12);
 
-        $this->files->delete($next);
+        $this->files->link($target, $next);
 
-        $this->files->link(self::versionFolderOf($digest), $next);
-        $this->files->move($next, "{$actorFolder}/".self::CURRENT_LINK);
+        $isMoved = $this->files->move($next, $current) && readlink($current) === $target;
+
+        if (! $isMoved) {
+            $this->files->delete($next);
+
+            throw PublicationRefused::notSelected($digest);
+        }
     }
 
     /**

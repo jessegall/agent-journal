@@ -26,4 +26,12 @@ final class PublicationRefused extends DomainRefusal
     {
         return new self('publication.duplicate', __('core.engine.publishing.publication_refused.duplicate', ['path' => $path]));
     }
+
+    /**
+     * Refused when the agent's files could not be switched to the new version, which stays unused.
+     */
+    public static function notSelected(string $digest): self
+    {
+        return new self('publication.not_selected', __('core.engine.publishing.publication_refused.not_selected', ['version' => $digest]));
+    }
 }

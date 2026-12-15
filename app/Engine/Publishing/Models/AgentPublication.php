@@ -99,21 +99,20 @@ final class AgentPublication extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * The version that holds exactly these files, the newest when it does, else the next one, put in use when it is made
-     * for the delivery asked for last.
+     * Puts in use the version that holds exactly these files, the one there is or else the next, for the delivery asked
+     * for last; a delivery asked for before it changes nothing.
      */
-    public function createVersion(PublicationDelivery $delivery, CreatePublicationVersionData $data): PublicationVersion
+    public function createVersion(PublicationDelivery $delivery, CreatePublicationVersionData $data): void
     {
-        $digest = $data->digest();
-        $newest = $this->firstNewestVersion();
-        $unchanged = $newest->filter(static fn (PublicationVersion $version): bool => $version->digest === $digest);
-        $version = $unchanged->getOrCall(fn (): PublicationVersion => $this->createNewVersion($data));
-
         $isOlderDelivery = $delivery->requestNumber !== $this->requested_number;
 
         if ($isOlderDelivery) {
-            return $version;
+            return;
         }
+
+        $digest = $data->digest();
+        $existing = $this->firstVersionOfDigest($digest);
+        $version = $existing->getOrCall(fn (): PublicationVersion => $this->createNewVersion($data));
 
         $this->selected_digest = new Some($version->digest);
         $this->delivery_failure = None::create();
@@ -126,8 +125,6 @@ final class AgentPublication extends RootModel
         $this->save();
 
         $this->raise(new PublicationVersionSelected($this->actor_id, $version->number));
-
-        return $version;
     }
 
     /**
@@ -266,6 +263,17 @@ final class AgentPublication extends RootModel
     public function newestVersion(): HasMany
     {
         return $this->hasMany(PublicationVersion::class, 'publication_id')->orderByDesc('number');
+    }
+
+    /**
+     * The version that holds the files of the digest; none before such a version was made.
+     *
+     * @param  string  $digest
+     * @return HasMany<PublicationVersion, $this>
+     */
+    public function versionOfDigest(string $digest): HasMany
+    {
+        return $this->hasMany(PublicationVersion::class, 'publication_id')->where('digest', $digest);
     }
 
     // ----------[ Internals ]----------

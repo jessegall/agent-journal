@@ -163,6 +163,7 @@ return [
     'engine.projects.scratch_volume_refused.files_changed_since_looked' => 'The files changed since you looked. Look again before you delete them.',
     'engine.projects.scratch_volume_refused.in_use' => 'This agent is still working. Delete its files once it has stopped.',
     'engine.projects.storage_format_refused.newer' => 'A newer version of the journal made these files, so this version neither uses nor deletes them. Update the journal first.',
+    'engine.publishing.publication_refused.not_selected' => 'The new files could not be put in use. The agent keeps the files it had.',
     'engine.publishing.publication_refused.duplicate' => 'Two files would be published as :path. Give one of them another name.',
     'engine.publishing.publication_refused.path' => ':path cannot be published: it leaves its folder or names a private file.',
     'engine.records.link_refused.already_linked' => ':source and :target are linked already.',
