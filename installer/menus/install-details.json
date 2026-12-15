@@ -5,13 +5,15 @@
         {
             "type": "header",
             "title": "{state.failed_title}",
-            "line": "Details"
+            "line": "Details",
+            "isDone": false
         },
         {
             "type": "text",
             "lines": [
                 "{state.details}"
-            ]
+            ],
+            "look": "plain"
         },
         {
             "type": "keys",

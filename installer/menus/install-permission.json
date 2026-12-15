@@ -5,14 +5,16 @@
         {
             "type": "header",
             "title": "Your password is needed",
-            "line": "Installing Docker"
+            "line": "Installing Docker",
+            "isDone": false
         },
         {
             "type": "text",
             "lines": [
                 "{state.permission_step}",
                 "The installer does not store it."
-            ]
+            ],
+            "look": "plain"
         },
         {
             "type": "list",

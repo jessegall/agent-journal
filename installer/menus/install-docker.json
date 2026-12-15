@@ -5,14 +5,16 @@
         {
             "type": "header",
             "title": "Install Docker?",
-            "line": "Installing Agent Journal"
+            "line": "Installing Agent Journal",
+            "isDone": false
         },
         {
             "type": "text",
             "lines": [
                 "Agent Journal needs Docker to run.",
-                "You are asked before each step."
-            ]
+                "We ask you before every step."
+            ],
+            "look": "lead"
         },
         {
             "type": "list",

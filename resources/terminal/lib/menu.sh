@@ -121,7 +121,7 @@ screen_loop() {
     colors=$(screen_colours)
     theme=$(screen_theme)
     if [ -n "$values" ]; then
-        seen=$(cat "$values")
+        seen=$(values_of "$values")
         tell_finished "$values" && return 0
         filled=$(screen_filled "$screen" "$values" "$scratch") || return 1
         state=$(jq -c --arg key init -f "$JOURNAL_BUNDLE/menu-state.jq" "$filled") || return 1
@@ -153,8 +153,8 @@ screen_loop() {
                 tick=$((tick + 1))
                 [ "$turning" = true ] && dirty=yes
                 # Values another process writes, such as the checks of an installer, show as they change.
-                if [ -n "$values" ] && [ "$(cat "$values")" != "$seen" ]; then
-                    seen=$(cat "$values")
+                if [ -n "$values" ] && [ "$(values_of "$values")" != "$seen" ]; then
+                    seen=$(values_of "$values")
                     tell_finished "$values" && return 0
                     filled=$(screen_filled "$screen" "$values" "$scratch") || return 1
                     state=$(printf '%s\n' "$state" | jq -c --arg key reload --argjson screen "$(cat "$filled")" \
@@ -177,8 +177,18 @@ screen_loop() {
 }
 
 # A copy of the screen with its marks filled, among the loop's scratch files so it goes with them.
+# A screen's values: its values file, with the values of its .more file beside it written by a second writer, such as
+# the lines of the details.
+values_of() {
+    if [ -f "$1.more" ]; then
+        jq -c -s 'add' "$1" "$1.more" 2> /dev/null || cat "$1"
+    else
+        cat "$1"
+    fi
+}
+
 screen_filled() {
-    jq --argjson state "$(cat "$2")" -f "$JOURNAL_BUNDLE/screen-fill.jq" "$1" > "$3/filled.json" || return 1
+    jq --argjson state "$(values_of "$2")" -f "$JOURNAL_BUNDLE/screen-fill.jq" "$1" > "$3/filled.json" || return 1
     printf '%s\n' "$3/filled.json"
 }
 
@@ -237,9 +247,15 @@ FIELDS
 }
 
 # Each row of the screen is a line of the drawing; only the lines that differ from the last drawing are written.
+# Whether the screen shows lines of details, which take the wide column.
+shows_details() {
+    printf '%s\n' "$1" | jq '[.screen.sections[] | select(.type == "details") | .lines | select(type == "array" and length > 0)] | length > 0'
+}
+
 draw_changed_rows() {
     printf '%s\n' "$1" | jq -r --argjson height "${2% *}" --argjson width "${2#* }" --arg colors "$3" --arg theme "$4" \
-        --argjson tick "$6" --argjson now "$(date +%s)" -f "$JOURNAL_BUNDLE/screen-draw.jq" > "$5/drawing" || return 1
+        --argjson tick "$6" --argjson now "$(date +%s)" --argjson wide "$(shows_details "$1")" \
+        -f "$JOURNAL_BUNDLE/screen-draw.jq" > "$5/drawing" || return 1
     awk 'FILENAME == ARGV[1] { drawn[FNR] = $0; next } $0 != drawn[FNR] { printf "%s", $0 }' "$5/drawn" "$5/drawing" > /dev/tty
     mv "$5/drawing" "$5/drawn"
 }

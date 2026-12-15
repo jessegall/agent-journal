@@ -5,15 +5,26 @@
         {
             "type": "header",
             "title": "{state.failed_title}",
-            "line": "Installing Agent Journal"
+            "line": "Installing Agent Journal",
+            "isDone": false
         },
         {
-            "type": "text",
-            "lines": [
-                "{state.failed_text}",
-                "{state.failed_hint}",
-                "Everything done so far is kept."
-            ]
+            "type": "notice",
+            "notice": {
+                "icon": "term",
+                "title": "{state.failed_text}",
+                "text": "{state.failed_hint}"
+            },
+            "role": "danger"
+        },
+        {
+            "type": "notice",
+            "notice": {
+                "icon": "term",
+                "title": "Everything done so far is kept.",
+                "text": ""
+            },
+            "role": "good"
         },
         {
             "type": "list",

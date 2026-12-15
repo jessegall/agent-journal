@@ -22,6 +22,8 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
      * The section types resources/terminal/lib/menu.sh draws, as DRAWN_SECTIONS in lib/screen-requests.sh names them.
      */
     private const array DRAWN_SECTIONS = [
+        'mark',
+        'details',
         'header',
         'text',
         'list',

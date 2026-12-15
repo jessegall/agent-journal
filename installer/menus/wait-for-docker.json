@@ -5,13 +5,15 @@
         {
             "type": "header",
             "title": "{state.wait_title}",
-            "line": "Installing Agent Journal"
+            "line": "Installing Agent Journal",
+            "isDone": false
         },
         {
             "type": "text",
             "lines": [
                 "{state.wait_text}"
-            ]
+            ],
+            "look": "plain"
         },
         {
             "type": "progress",

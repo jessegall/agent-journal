@@ -6,6 +6,7 @@ namespace App\Http\TerminalMenus\Sections;
 
 use App\Engine\Data\JournalData;
 use App\Http\TerminalMenus\Contracts\MenuSection;
+use App\Http\TerminalMenus\Enums\MenuTextLook;
 use Spatie\LaravelData\Attributes\Computed;
 
 /**
@@ -20,17 +21,19 @@ final class MenuTextData extends JournalData implements MenuSection
 
     /**
      * @param  list<string>  $lines
+     * @param  MenuTextLook  $look
      */
-    public function __construct(public readonly array $lines) {}
+    public function __construct(public readonly array $lines, public readonly MenuTextLook $look) {}
 
     /**
-     * The lines, each on a row of its own.
+     * The lines in the look given, each on a row of its own.
      *
      * @param  list<string>  $lines
+     * @param  MenuTextLook  $look
      * @return self
      */
-    public static function of(array $lines): self
+    public static function of(array $lines, MenuTextLook $look): self
     {
-        return new self($lines);
+        return new self($lines, $look);
     }
 }

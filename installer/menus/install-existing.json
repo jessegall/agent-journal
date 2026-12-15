@@ -5,7 +5,8 @@
         {
             "type": "header",
             "title": "A journal is already here",
-            "line": "Installing Agent Journal"
+            "line": "Installing Agent Journal",
+            "isDone": false
         },
         {
             "type": "text",
@@ -13,7 +14,8 @@
                 "{state.existing_name}",
                 "{state.existing_folder}",
                 "{state.existing_notice}"
-            ]
+            ],
+            "look": "plain"
         },
         {
             "type": "list",

@@ -53,7 +53,8 @@ def clean: tostring | gsub("[\u0000-\u001f\u007f-\u009f]"; " ");
 
 # The width of the text column: 52 cells, 46 to 52 from 60 to 79 columns, the width less eight cells under 60.
 def column:
-    if $width >= 80 then 52
+    if ($ARGS.named.wide // false) and $width >= 80 then [100, $width - 20] | min
+    elif $width >= 80 then 52
     elif $width >= 60 then [46 + (($width - 60) * 6 / 19 | floor), 52] | min
     else [$width - 8, 10] | max end;
 
@@ -78,24 +79,42 @@ def strong($text; $role): {text: ($text | clean), role: $role, bold: true};
 def length_of($pieces): [$pieces[].text | length] | add // 0;
 
 # A row of the column: its pieces from the left, its pieces at the right edge, and whether the cursor stands on it.
+def spinner_frame:
+    if $colors == "no" then ["|", "/", "-", "\\"][$tick % 4]
+    else ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"][$tick % 10] end;
+
 def row($left; $right; $cursor): {left: $left, right: $right, cursor: $cursor};
 def gap: row([]; []; false);
 
 # The title in bold and the line under it, both centred.
 def header_rows($section):
-    [row([strong($section.title; "title")]; []; false) + {centred: true}]
+    (if $section.isDone then [piece((if $colors == "no" then "[x]" else "✓" end); "good"), piece(" "; "text")] else [] end) as $sign
+    | [row($sign + [strong($section.title; "title")]; []; false) + {centred: true}]
     + (if $section.line then [$section.line | clean | wrapped | .[] | row([piece(.; "muted")]; []; false) + {centred: true}] else [] end);
+
+# A check's row: its sign, its label two cells after it and its word on the right, coloured by how it stands.
+def check_row($item):
+    {done: ["✓", "[x]", "good", "text", "muted"], running: [spinner_frame, "[>]", "accent", "text", "accent"],
+        waiting: ["·", "[ ]", "disabled", "disabled", "disabled"], failed: ["✕", "[!]", "danger", "text", "danger"]}[$item.mark]
+    as [$sign, $plain, $signRole, $labelRole, $wordRole]
+    | ($item.mark == "running" or $item.mark == "failed") as $strong
+    | row([(if $colors == "no" then strong($plain; $signRole) else piece($sign; $signRole) end), piece(" "; "text"),
+            (if $item.mark == "running" then strong($item.label; $labelRole) else piece($item.label; $labelRole) end)];
+        (if $item.line then [(if $strong then strong($item.line; $wordRole) else piece($item.line; $wordRole) end)] else [] end);
+        false);
+
+def is_check: .mark == "done" or .mark == "running" or .mark == "waiting" or .mark == "failed";
 
 def all_list_rows($section; $focus):
     ([$section.items[].label | length] | max // 0) as $longest
     | [$section.items[]
         | . as $item
-        | row(
+        | if ($item | is_check) then check_row($item) else row(
             [piece($item.label; "text")]
                 + (if $item.line then [piece(" " * ($longest - ($item.label | length) + 3); "text"),
                     piece($item.line; "text")] else [] end);
             (if $item.markLabel then [piece($item.markLabel; "muted")] else [] end);
-            ($focus == $item.key))];
+            ($focus == $item.key)) end];
 
 # A list longer than the room it has shows the rows around the cursor, and how many stand above and below.
 def list_rows($section; $focus; $room):
@@ -112,10 +131,16 @@ def list_rows($section; $focus; $room):
 def button_rows($section; $focus):
     [row([strong($section.label; "text")]; []; ($focus == $section.key))];
 
+# A notice: its sign at the text column and its words two cells after it, a second line under the words in Muted;
+# without colour the sign stands in brackets and the words four cells after it.
 def notice_rows($section):
-    ({info: "i", good: "✓", warning: "!", danger: "✕"}[$section.role] // "i") as $sign
-    | [row([piece($sign; $section.role), piece("  " + $section.notice.title; "text")]; []; false)]
-      + [$section.notice.text // empty | wrapped(column - 3)[] | row([piece("   " + .; "muted")]; []; false)];
+    ({good: "good", warning: "warning", danger: "danger"}[$section.role] // "accent") as $role
+    | (if $colors == "no" then ({good: "[x]", warning: "[!]", danger: "[!]"}[$role] // "[i]")
+       else ({good: "✓", warning: "!", danger: "✕"}[$role] // "i") end) as $sign
+    | (" " * (($sign | length) + 1)) as $indent
+    | ($role == "accent" or $role == "warning" or $colors == "no") as $boldSign
+    | [row([(if $boldSign then strong($sign; $role) else piece($sign; $role) end), piece(" " + $section.notice.title; "text")]; []; false)]
+      + [$section.notice.text // empty | select(. != "") | wrapped(column - ($indent | length))[] | row([piece($indent + .; "muted")]; []; false)];
 
 def keys_row($section):
     [$section.keys[] | [strong(.key; "key"), piece(" " + .label; "verb")]]
@@ -123,20 +148,25 @@ def keys_row($section):
     | row(.; []; false);
 
 # A field: its label, its value or its placeholder with the caret while typing, the line under it, and its error.
+# A text field: its label at the text column, its value where the longest label of the screen ends plus three cells,
+# and under the value its line, Accent while it is edited and Danger when refused with the reason under it.
 def field_rows($section; $state):
     $section.field as $field
     | (($section.error // "") != "") as $errored
     | ($state.focus == $field.name) as $editing
     | ($state.values[$field.name] // $field.value // "") as $value
+    | (($state.label_cells // ($field.label | length)) + 3) as $valueAt
+    | (column - $valueAt) as $valueCells
     | (if $colors == "no" then "_" else "▏" end) as $caret
-    | [row([piece($field.label; "text")]; []; $editing)]
-      + [row(
-            (if $value == "" and ($editing | not) then [piece($field.placeholder // ""; "muted")]
-             else [piece($value | .[-(column - 1):]; "text")] + (if $editing then [piece($caret; "accent")] else [] end) end);
-            []; false)]
-      + [row([piece((if $colors == "no" then "-" elif $editing or $errored then "━" else "─" end) * column;
+    | (" " * ($valueAt - ($field.label | length))) as $between
+    | [row([(if $editing then strong($field.label; "text") else piece($field.label; "muted") end), piece($between; "text")]
+          + (if $value == "" and ($editing | not) then [piece($field.placeholder // ""; "disabled")]
+             else [piece($value | .[-($valueCells - 1):]; "text")] + (if $editing then [piece($caret; "accent")] else [] end) end);
+          []; (if $editing then "bare" else false end))]
+      + [row([piece(" " * $valueAt; "text"), piece((if $colors == "no" then "-" elif $editing or $errored then "━" else "─" end) * $valueCells;
             (if $errored then "danger" elif $editing then "accent" else "line" end))]; []; false)]
-      + (if $errored then [row([piece($section.error; "danger")]; []; false)] else [] end);
+      + (if $errored then [row([piece(" " * $valueAt; "text"), piece((if $colors == "no" then "[!]" else "✕" end); "danger"),
+            piece(" " + $section.error; "text")]; []; false)] else [] end);
 
 # A choice: one row for each option, ● for the chosen one of a single choice and [✓] for those of a choice of several.
 def choice_rows($section; $state):
@@ -189,10 +219,6 @@ def bar($done; $total; $cells):
                 {text: (" " * ($cells - $full - 1)), role: "track", bold: false, track: true}] else [] end)
       end;
 
-def spinner_frame:
-    if $colors == "no" then ["|", "/", "-", "\\"][$tick % 4]
-    else ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"][$tick % 10] end;
-
 # The time since a moment in seconds, such as 12 s, 1 min 12 s or 1 h 4 min.
 def time_since($started):
     ((($ARGS.named.now // 0) - $started) | if . < 0 then 0 else floor end) as $seconds
@@ -221,12 +247,39 @@ def progress_rows($section):
           (if $value == "" then [] elif $value == "100%" then [piece($value; "text")] else [piece($value; "muted")] end); false)]
       + [$lines[1:][] | row([piece(" " * length_of($mark) + .; "text")]; []; false)];
 
+# The journal's mark: an open book in the accent colour, centred; without colour in plain characters.
+def mark_rows:
+    (if $colors == "no" then ["+----+----+", "|    |    |", "+----+----+"] else ["╭────┬────╮", "│    │    │", "╰────┴────╯"] end)
+    | [.[] | row([piece(.; "accent")]; []; false) + {centred: true}];
+
+# Text lines in their look: plain, a lead line over muted ones, a centred greeting, bold, or a muted note; an empty
+# line is left out.
+def text_rows($section):
+    ($section.look // "plain") as $look
+    | [$section.lines | to_entries[] | .key as $at | .value | clean | select(. != "") | wrapped[]
+        | (if $look == "note" or (($look == "lead" or $look == "greeting") and $at > 0) then "muted" else "text" end) as $role
+        | row([(if $look == "strong" then strong(.; $role) else piece(.; $role) end)]; []; false)
+        + (if $look == "greeting" then {centred: true} else {} end)];
+
+# The details: their title in capitals, then each line as its source, muted in a column as wide as the longest source
+# and two cells, and its message; nothing while there are no lines.
+def details_rows($section):
+    (if ($section.lines | type) == "array" then $section.lines else [] end) as $lines
+    | if ($lines | length) == 0 then []
+      else (([$lines[].source // "" | length] | max) + 2) as $sourceCells
+        | [row([strong($section.title | ascii_upcase; "muted")]; []; false)]
+          + [$lines[] | row([piece((.source // "") + (" " * ($sourceCells - ((.source // "") | length))); "muted"),
+                piece((.text // "") | clean | .[:(column - $sourceCells)]; "text")]; []; false)]
+      end;
+
 def section_rows($section; $focus; $state):
-    if $section.type == "header" then header_rows($section)
+    if $section.type == "mark" then mark_rows
+    elif $section.type == "details" then details_rows($section)
+    elif $section.type == "header" then header_rows($section)
     elif $section.type == "list" then list_rows($section; $focus; $state.room)
     elif $section.type == "button" then button_rows($section; $focus)
     elif $section.type == "notice" then notice_rows($section)
-    elif $section.type == "text" then [$section.lines[] | wrapped[] | row([piece(.; "text")]; []; false)]
+    elif $section.type == "text" then text_rows($section)
     elif $section.type == "field" and ($section.field.type == "choice" or $section.field.type == "choices") then choice_rows($section; $state)
     elif $section.type == "field" then field_rows($section; $state)
     elif $section.type == "tabs" then tab_rows($section; $state)
@@ -240,20 +293,27 @@ def narrowed($rows):
     else [$rows[] | if (.right | length) > 0 then (. + {right: []}), row(.right; []; false) else . end] end;
 
 def screen_rows($screen; $focus; $state):
-    [$screen.sections[] | select(.type != "keys") | narrowed(section_rows(.; $focus; $state)) | select(length > 0)] as $groups
-    | ([$groups[0]] + [$groups[1:][] | [gap] + .] | add // [])
+    ([$screen.sections[] | select(.type == "field") | .field.label | length] | max // 0) as $labelCells
+    | ($state + {label_cells: $labelCells}) as $fieldState
+    | [$screen.sections[] | select(.type != "keys") | {field: (.type == "field"), rows: narrowed(section_rows(.; $focus; $fieldState))}
+        | select(.rows | length > 0)] as $groups
+    # Fields follow each other without an empty row: the line under a field is the separation.
+    | ([$groups[0].rows] + [range(1; $groups | length) as $at
+        | (if $groups[$at].field and $groups[$at - 1].field then [] else [gap] end) + $groups[$at].rows] | add // [])
     + ([$screen.sections[] | select(.type == "keys") | [gap, gap, keys_row(.)]] | add // []);
 
 def draw_row($row; $x; $cells; $centred):
     (length_of($row.left)) as $used
     | (if $centred then (($cells - $used) / 2 | floor) else 0 end) as $indent
-    | (if $row.cursor then
+    | (if $row.cursor == "bare" then
+        esc + "\($x - 2)G" + paint("accent"; true; false) + (if $colors == "no" then ">" else "›" end)
+      elif $row.cursor then
         esc + "\($x - 3)G" + paint("text"; false; true) + (" " * ($cells + 6))
         + esc + "\($x - 2)G" + paint("accent"; true; true)
         + (if $row.cursor == "pending" then spinner_frame elif $colors == "no" then ">" else "›" end)
       else "" end)
     + esc + "\($x + $indent)G"
-    + ([$row.left[] | paint(.role; .bold; (if .track then "track" else $row.cursor end)) + (.text | .[:$cells])] | add // "")
+    + ([$row.left[] | paint(.role; .bold; (if .track then "track" elif $row.cursor == "bare" then false else $row.cursor end)) + (.text | .[:$cells])] | add // "")
     + (if ($row.right | length) > 0 then
         (length_of($row.right)) as $size
         | esc + "\($x + $cells - $size)G"

@@ -6,15 +6,7 @@ namespace App\Http\TerminalMenus\Data;
 
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
-use App\Http\TerminalMenus\Sections\MenuButtonData;
-use App\Http\TerminalMenus\Sections\MenuFieldData;
-use App\Http\TerminalMenus\Sections\MenuHeaderData;
-use App\Http\TerminalMenus\Sections\MenuKeysData;
-use App\Http\TerminalMenus\Sections\MenuListData;
-use App\Http\TerminalMenus\Sections\MenuNoticeData;
-use App\Http\TerminalMenus\Sections\MenuProgressData;
-use App\Http\TerminalMenus\Sections\MenuTabsData;
-use App\Http\TerminalMenus\Sections\MenuTextData;
+use App\Http\TerminalMenus\Contracts\MenuSection;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
@@ -27,7 +19,7 @@ final class MenuResponseData extends JournalData
     /**
      * @param  string  $key
      * @param  string  $title
-     * @param  list<MenuButtonData|MenuFieldData|MenuHeaderData|MenuKeysData|MenuListData|MenuNoticeData|MenuProgressData|MenuTabsData|MenuTextData>  $sections
+     * @param  list<MenuSection>  $sections
      * @param  Option<string>  $refreshAddress
      * @param  array<string, string>  $values
      */
@@ -45,7 +37,7 @@ final class MenuResponseData extends JournalData
      *
      * @param  string  $key
      * @param  string  $title
-     * @param  list<MenuButtonData|MenuFieldData|MenuHeaderData|MenuKeysData|MenuListData|MenuNoticeData|MenuProgressData|MenuTabsData|MenuTextData>  $sections
+     * @param  list<MenuSection>  $sections
      * @param  Option<string>  $refreshAddress
      * @param  array<string, string>  $values
      * @return self

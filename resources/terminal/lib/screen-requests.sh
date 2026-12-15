@@ -2,7 +2,7 @@
 # Reads the journal's screens and sends the choices made on them, with a folder's key or a run's token.
 
 # The section types this command draws, which it names to the journal with each screen it asks for.
-DRAWN_SECTIONS=header,text,list,button,notice,field,tabs,progress,keys
+DRAWN_SECTIONS=mark,details,header,text,list,button,notice,field,tabs,progress,keys
 
 # Reads a screen of at most 64 KiB of JSON into the file, checked by screen-check.jq; a sixth argument of automatic
 # says no user asked for it. Ends with 0 when read, 2 for a refused key, 3 for a screen that is gone, 4 for one it

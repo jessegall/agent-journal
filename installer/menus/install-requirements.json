@@ -5,31 +5,21 @@
         {
             "type": "header",
             "title": "Checking this machine",
-            "line": "Installing Agent Journal"
+            "line": "Installing Agent Journal",
+            "isDone": false
         },
         {
             "type": "list",
             "key": "requirements",
             "items": [
                 {
-                    "key": "system",
-                    "label": "This machine",
-                    "line": "{state.found_system}",
-                    "href": "",
-                    "icon": "term",
-                    "mark": null,
-                    "markLabel": null,
-                    "contextMenu": null,
-                    "actions": []
-                },
-                {
                     "key": "docker",
                     "label": "Docker",
                     "line": "{state.found_docker}",
                     "href": "",
                     "icon": "term",
-                    "mark": null,
-                    "markLabel": null,
+                    "mark": "{state.state_docker}",
+                    "markLabel": "",
                     "contextMenu": null,
                     "actions": []
                 },
@@ -39,19 +29,19 @@
                     "line": "{state.found_docker_running}",
                     "href": "",
                     "icon": "term",
-                    "mark": null,
-                    "markLabel": null,
+                    "mark": "{state.state_docker_running}",
+                    "markLabel": "",
                     "contextMenu": null,
                     "actions": []
                 },
                 {
-                    "key": "compose",
-                    "label": "Docker Compose",
-                    "line": "{state.found_compose}",
+                    "key": "version",
+                    "label": "Docker version",
+                    "line": "{state.found_version}",
                     "href": "",
                     "icon": "term",
-                    "mark": null,
-                    "markLabel": null,
+                    "mark": "{state.state_version}",
+                    "markLabel": "",
                     "contextMenu": null,
                     "actions": []
                 },
@@ -61,19 +51,30 @@
                     "line": "{state.found_address}",
                     "href": "",
                     "icon": "term",
-                    "mark": null,
-                    "markLabel": null,
+                    "mark": "{state.state_address}",
+                    "markLabel": "",
                     "contextMenu": null,
                     "actions": []
                 },
                 {
                     "key": "space",
-                    "label": "Free space",
+                    "label": "Disk space",
                     "line": "{state.found_space}",
                     "href": "",
                     "icon": "term",
-                    "mark": null,
-                    "markLabel": null,
+                    "mark": "{state.state_space}",
+                    "markLabel": "",
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "key": "earlier",
+                    "label": "Earlier installation",
+                    "line": "{state.found_earlier}",
+                    "href": "",
+                    "icon": "term",
+                    "mark": "{state.state_earlier}",
+                    "markLabel": "",
                     "contextMenu": null,
                     "actions": []
                 }

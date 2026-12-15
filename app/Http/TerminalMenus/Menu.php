@@ -9,12 +9,15 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Data\MenuKeyData;
 use App\Http\TerminalMenus\Enums\MenuRole;
+use App\Http\TerminalMenus\Enums\MenuTextLook;
 use App\Http\TerminalMenus\Exceptions\MenuSectionRefused;
 use App\Http\TerminalMenus\Sections\MenuButtonData;
+use App\Http\TerminalMenus\Sections\MenuDetailsData;
 use App\Http\TerminalMenus\Sections\MenuFieldData;
 use App\Http\TerminalMenus\Sections\MenuHeaderData;
 use App\Http\TerminalMenus\Sections\MenuKeysData;
 use App\Http\TerminalMenus\Sections\MenuListData;
+use App\Http\TerminalMenus\Sections\MenuMarkData;
 use App\Http\TerminalMenus\Sections\MenuNoticeData;
 use App\Http\TerminalMenus\Sections\MenuProgressData;
 use App\Http\TerminalMenus\Sections\MenuTabsData;
@@ -42,6 +45,14 @@ final class Menu
     }
 
     /**
+     * The header of work that is done: a done sign before its title, and the line under it.
+     */
+    public static function doneHeader(string $title, string $line): MenuHeaderData
+    {
+        return MenuHeaderData::done($title, new Some($line));
+    }
+
+    /**
      * Lines of plain text, each on a row of its own.
      *
      * @param  list<string>  $lines
@@ -49,7 +60,64 @@ final class Menu
      */
     public static function text(array $lines): MenuTextData
     {
-        return MenuTextData::of($lines);
+        return MenuTextData::of($lines, MenuTextLook::Plain);
+    }
+
+    /**
+     * Lines in the text column: the first in the text colour, the rest muted.
+     *
+     * @param  list<string>  $lines
+     * @return MenuTextData
+     */
+    public static function lead(array $lines): MenuTextData
+    {
+        return MenuTextData::of($lines, MenuTextLook::Lead);
+    }
+
+    /**
+     * Lines centred under a first screen's title: the first in the text colour, the rest muted.
+     *
+     * @param  list<string>  $lines
+     * @return MenuTextData
+     */
+    public static function greeting(array $lines): MenuTextData
+    {
+        return MenuTextData::of($lines, MenuTextLook::Greeting);
+    }
+
+    /**
+     * A line in bold, such as an address to open.
+     */
+    public static function strong(string $line): MenuTextData
+    {
+        return MenuTextData::of([$line], MenuTextLook::Strong);
+    }
+
+    /**
+     * Muted lines, a note beside the rest.
+     *
+     * @param  list<string>  $lines
+     * @return MenuTextData
+     */
+    public static function note(array $lines): MenuTextData
+    {
+        return MenuTextData::of($lines, MenuTextLook::Note);
+    }
+
+    /**
+     * The last lines some work printed, shown under it when asked for; the lines are a mark the values fill in.
+     */
+    public static function details(string $key, string $title, string $lines): MenuDetailsData
+    {
+        return MenuDetailsData::from(['key' => $key, 'title' => $title, 'lines' => $lines]);
+    }
+
+    /**
+     * The journal's mark, centred above a first screen's title.
+     */
+    public static function mark(): MenuMarkData
+    {
+        return new MenuMarkData();
     }
 
     /**

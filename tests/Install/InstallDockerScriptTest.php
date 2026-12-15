@@ -114,6 +114,30 @@ final class InstallDockerScriptTest extends TestCase
         $this->assertSame(['profile-added'], file("{$docker->home}/ran", FILE_IGNORE_NEW_LINES));
     }
 
+    public function test_quitting_removes_the_docker_the_installer_installed(): void
+    {
+        $docker = $this->world();
+
+        $run = $this->step($docker, 'remove', ['USER_ID' => '0', 'INSTALL_WORK' => "{$docker->home}/work"]);
+
+        $ran = (string) file_get_contents("{$docker->home}/ran");
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertStringContainsString('docker-ce', $ran);
+        $this->assertStringContainsString('/var/lib/docker', $ran);
+        $this->assertFileDoesNotExist("{$docker->home}/work/docker-installed");
+    }
+
+    public function test_a_finished_install_keeps_the_docker_it_installed(): void
+    {
+        $docker = $this->world();
+
+        $run = $this->step($docker, 'keep', ['USER_ID' => '0', 'INSTALL_WORK' => "{$docker->home}/work"]);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertFileDoesNotExist("{$docker->home}/ran");
+    }
+
     /**
      * Runs one Docker step of the installer in the world, with the given values for its mocks.
      *

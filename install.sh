@@ -37,7 +37,7 @@ main() {
         INSTALL_FAILURE=$private/failure
         export INSTALL_FAILURE
         # shellcheck disable=SC2064
-        trap "stop_install_worker; menu_release; [ ! -f '$private/failure' ] || cat '$private/failure' >&2; rm -rf -- '$private'" EXIT
+        trap "stop_install_worker; menu_release; remove_installed_docker; [ ! -f '$private/failure' ] || cat '$private/failure' >&2; rm -rf -- '$private'" EXIT
         answers=$(show_install_menu "$private/release" "$HOME/agent-journal" "$(find_free_port "${JOURNAL_FIRST_PORT:-54700}")") ||
             exit 1
         shown=yes
@@ -273,6 +273,7 @@ prepare_folder() {
 # Writes the installed commit and sets up the journal command and the updater; what could not be set up is kept for the
 # last lines.
 finish_install() {
+    keep_installed_docker
     write_installed_commit "$commit"
     install_client "$private/release" "$commit" "$repository" "$branch" ||
         keep_warning "The journal command could not be installed on this machine; linking a folder installs it."

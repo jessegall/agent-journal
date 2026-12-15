@@ -5,14 +5,16 @@
         {
             "type": "header",
             "title": "This folder is in use",
-            "line": "Installing Agent Journal"
+            "line": "Installing Agent Journal",
+            "isDone": false
         },
         {
             "type": "text",
             "lines": [
                 "{state.existing_folder}",
                 "It contains other files. The installer does not change them."
-            ]
+            ],
+            "look": "plain"
         },
         {
             "type": "list",

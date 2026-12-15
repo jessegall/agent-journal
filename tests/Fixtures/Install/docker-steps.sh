@@ -24,6 +24,12 @@ main() {
         engine) set_up_docker_engine apt ubuntu "$HOME/engine.log" ;;
         compose) set_up_compose apt ubuntu "$HOME/compose.log" ;;
         profile) allow_agents_docker "$RELEASE" yes ;;
+        remove | keep)
+            as_admin() { keep_admin_command "$@"; }
+            remember_installed_docker apt
+            [ "$STEP" = remove ] || keep_installed_docker
+            remove_installed_docker
+            ;;
     esac
 }
 
@@ -57,6 +63,9 @@ install_apt_docker_packages() {
 }
 
 systemctl() { printf 'docker-%s\n' "$1"; }
+
+# Removing Docker is kept: each command it runs with administrator rights.
+keep_admin_command() { printf '%s\n' "$*" >> "$HOME/ran"; }
 
 install_apt_compose_package() { printf 'compose-installed\n'; }
 

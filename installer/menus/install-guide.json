@@ -5,7 +5,8 @@
         {
             "type": "header",
             "title": "{state.guide_title}",
-            "line": "Installing Agent Journal"
+            "line": "Installing Agent Journal",
+            "isDone": false
         },
         {
             "type": "text",
@@ -13,7 +14,8 @@
                 "{state.guide_text}",
                 "{state.guide_address}",
                 "When Docker is running, choose Go on."
-            ]
+            ],
+            "look": "plain"
         },
         {
             "type": "list",

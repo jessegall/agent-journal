@@ -5,13 +5,15 @@
         {
             "type": "header",
             "title": "{state.journal} is offline",
-            "line": "{state.project}"
+            "line": "{state.project}",
+            "isDone": false
         },
         {
             "type": "text",
             "lines": [
                 "We could not reach your journal."
-            ]
+            ],
+            "look": "plain"
         },
         {
             "type": "list",

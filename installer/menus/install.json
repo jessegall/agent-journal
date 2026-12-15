@@ -3,16 +3,21 @@
     "title": "Install Agent Journal",
     "sections": [
         {
+            "type": "mark"
+        },
+        {
             "type": "header",
             "title": "Install Agent Journal",
-            "line": null
+            "line": null,
+            "isDone": false
         },
         {
             "type": "text",
             "lines": [
                 "Your journal runs on this machine.",
                 "You open it in your browser when it is ready."
-            ]
+            ],
+            "look": "greeting"
         },
         {
             "type": "keys",

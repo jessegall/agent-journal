@@ -45,6 +45,7 @@ offer_compose_install() {
     folder=$(docker_work_folder) || return 1
     gain_admin_rights "$release" "Installing Docker Compose needs your password." ||
         return 1
+    remember_installed_docker "$system-compose"
     run_while_waiting "$release" "$folder/compose.json" "Installing Docker Compose" \
         "Installing Docker Compose from Docker's package repository." "Installing" \
         set_up_compose "$system" "$distribution" "$folder/compose.log" ||
@@ -150,6 +151,7 @@ install_docker_desktop() {
     gain_admin_rights "$release" \
         "Installing Docker Desktop needs your password." ||
         return 3
+    remember_installed_docker mac
     download="$folder/download"
     mkdir -p "$download" || return 1
     run_while_waiting "$release" "$folder/desktop.json" "Installing Docker Desktop" \
@@ -168,6 +170,7 @@ install_docker_engine() {
     folder=$(docker_work_folder) || return 1
     gain_admin_rights "$release" "Installing Docker needs your password." ||
         return 3
+    remember_installed_docker "$system"
     run_while_waiting "$release" "$folder/engine.json" "Installing Docker" \
         "Installing Docker Engine and Docker Compose from Docker's package repository." \
         "Installing" set_up_docker_engine "$system" "$distribution" "$folder/engine.log" ||
@@ -187,6 +190,71 @@ set_up_docker_desktop() {
             check_docker_desktop "$1" &&
             run_docker_desktop_installer "$1"
     } > "$2" 2>&1
+}
+
+# What this run installs of Docker, kept until the install is done, so quitting before then removes it again.
+remember_installed_docker() {
+    mkdir -p "$INSTALL_WORK" && printf '%s\n' "$1" > "$INSTALL_WORK/docker-installed"
+}
+
+# The install is done, so the Docker it installed stays.
+keep_installed_docker() {
+    rm -f -- "$INSTALL_WORK/docker-installed"
+}
+
+# Removes the Docker this run installed when it stops before the install is done, with the rights it was given; when
+# they are no longer there, it says which command removes it. A Docker that was there before is never touched.
+remove_installed_docker() {
+    local installed
+    installed=$(cat "$INSTALL_WORK/docker-installed" 2> /dev/null) || return 0
+    keep_installed_docker
+    if [ "$(id -u)" -ne 0 ] && ! sudo -n true 2> /dev/null; then
+        printf 'The installer installed Docker, which stays: remove it with %s\n' "$(docker_removal_command "$installed")"
+        return 0
+    fi
+    printf 'Removing the Docker the installer installed.\n'
+    "remove_$(printf '%s' "$installed" | tr '-' '_')_docker" > "$INSTALL_WORK/removal.log" 2>&1 ||
+        printf 'Docker could not be removed: %s\n' "$(last_lines_of "$INSTALL_WORK/removal.log")"
+}
+
+remove_apt_docker() {
+    as_admin apt-get purge -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
+        docker-ce-rootless-extras &&
+        remove_docker_files /etc/apt/sources.list.d/docker.list /etc/apt/keyrings/docker.asc /var/lib/docker /var/lib/containerd
+}
+
+remove_dnf_docker() {
+    as_admin dnf remove -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
+        docker-ce-rootless-extras &&
+        remove_docker_files /etc/yum.repos.d/docker-ce.repo /var/lib/docker /var/lib/containerd
+}
+
+remove_apt_compose_docker() {
+    as_admin apt-get purge -y docker-compose-plugin
+}
+
+remove_dnf_compose_docker() {
+    as_admin dnf remove -y docker-compose-plugin
+}
+
+remove_mac_docker() {
+    [ ! -x /Applications/Docker.app/Contents/MacOS/uninstall ] || as_admin /Applications/Docker.app/Contents/MacOS/uninstall
+    remove_docker_files /Applications/Docker.app
+}
+
+remove_docker_files() {
+    as_admin rm -rf -- "$@"
+}
+
+# The command that removes what this run installed of Docker, for a person to run.
+docker_removal_command() {
+    case "$1" in
+        apt) printf 'sudo apt-get purge docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin\n' ;;
+        dnf) printf 'sudo dnf remove docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin\n' ;;
+        apt-compose) printf 'sudo apt-get purge docker-compose-plugin\n' ;;
+        dnf-compose) printf 'sudo dnf remove docker-compose-plugin\n' ;;
+        *) printf 'Docker Desktop'"'"'s own uninstaller\n' ;;
+    esac
 }
 
 # The last lines of a log, on one line, for a message that has to say why something failed.

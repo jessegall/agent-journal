@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\TerminalMenus\Sections;
+
+use App\Engine\Data\JournalData;
+use App\Http\TerminalMenus\Contracts\MenuSection;
+use Spatie\LaravelData\Attributes\Computed;
+
+/**
+ * The last lines some work printed, shown on its own screen when asked for: a title in capitals and each line as its
+ * source and its message. The lines are a {state.name} mark the screen's values fill in.
+ */
+final class MenuDetailsData extends JournalData implements MenuSection
+{
+    #[Computed]
+    public string $type {
+        get => 'details';
+    }
+
+    public function __construct(
+        public readonly string $key,
+        public readonly string $title,
+        public readonly string $lines,
+    ) {}
+}

@@ -43,12 +43,12 @@ final class InstallRequirementsMenu extends TerminalMenu
     protected function sections(): array
     {
         $requirements = [
-            self::requirementOf('system', __('core.terminal_menus.offline.install_requirements_menu.system')),
             self::requirementOf('docker', __('core.terminal_menus.offline.install_requirements_menu.docker')),
             self::requirementOf('docker_running', __('core.terminal_menus.offline.install_requirements_menu.docker_running')),
-            self::requirementOf('compose', __('core.terminal_menus.offline.install_requirements_menu.compose')),
+            self::requirementOf('version', __('core.terminal_menus.offline.install_requirements_menu.version')),
             self::requirementOf('address', __('core.terminal_menus.offline.install_requirements_menu.address')),
             self::requirementOf('space', __('core.terminal_menus.offline.install_requirements_menu.space')),
+            self::requirementOf('earlier', __('core.terminal_menus.offline.install_requirements_menu.earlier')),
         ];
 
         return [
@@ -72,6 +72,8 @@ final class InstallRequirementsMenu extends TerminalMenu
      */
     private static function requirementOf(string $name, string $label): ListPageItemData
     {
-        return ListPageItemData::of($name, $label, Icon::Terminal, '')->withLine("{state.found_{$name}}");
+        return ListPageItemData::of($name, $label, Icon::Terminal, '')
+            ->withLine("{state.found_{$name}}")
+            ->withMark("{state.state_{$name}}", '');
     }
 }

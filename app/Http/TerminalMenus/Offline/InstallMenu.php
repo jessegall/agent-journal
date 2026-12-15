@@ -41,8 +41,9 @@ final class InstallMenu extends TerminalMenu
     protected function sections(): array
     {
         return [
+            Menu::mark(),
             Menu::header($this->title()),
-            Menu::text([
+            Menu::greeting([
                 __('core.terminal_menus.offline.install_menu.where'),
                 __('core.terminal_menus.offline.install_menu.browser'),
             ]),

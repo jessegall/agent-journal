@@ -5,17 +5,9 @@ declare(strict_types=1);
 namespace Domain\Terminals\Menus;
 
 use App\Http\Screens\Contracts\ChildScreen;
+use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Data\MenuKeyData;
 use App\Http\TerminalMenus\Menu;
-use App\Http\TerminalMenus\Sections\MenuButtonData;
-use App\Http\TerminalMenus\Sections\MenuFieldData;
-use App\Http\TerminalMenus\Sections\MenuHeaderData;
-use App\Http\TerminalMenus\Sections\MenuKeysData;
-use App\Http\TerminalMenus\Sections\MenuListData;
-use App\Http\TerminalMenus\Sections\MenuNoticeData;
-use App\Http\TerminalMenus\Sections\MenuProgressData;
-use App\Http\TerminalMenus\Sections\MenuTabsData;
-use App\Http\TerminalMenus\Sections\MenuTextData;
 use App\Http\TerminalMenus\TerminalMenu;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Dto\StartMenuTabFrame;
@@ -55,7 +47,7 @@ abstract class StartMenuTab extends TerminalMenu implements ChildScreen
     /**
      * What the tab shows under the bar of tabs.
      *
-     * @return list<MenuButtonData|MenuFieldData|MenuHeaderData|MenuKeysData|MenuListData|MenuNoticeData|MenuProgressData|MenuTabsData|MenuTextData>
+     * @return list<MenuSection>
      */
     abstract protected function tabSections(): array;
 

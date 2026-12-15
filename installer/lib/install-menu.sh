@@ -1,22 +1,26 @@
 # Asks where the journal goes through the screens written ahead of time, and keeps the place, so running the line again
 # goes on at the screen where it stopped with what was typed. Sourced by install.sh after the terminal's menu library.
 
-# Welcomes the user, looks at what this machine has, and asks where the journal goes until that folder is free. Prints
-# the folder and the address chosen, as name=value lines; ends with 1 when the user quit, keeping what was typed.
+# Welcomes the user, looks at what this machine has, and asks where the journal goes until that folder is free; Esc on
+# the folder screen goes back to the checks. Prints the folder and the address chosen, as name=value lines.
 install_menu_run() {
-    local release=$1 folder=$2 address=$3
+    local release=$1 folder=$2 address=$3 place
     screen_run "$release/installer/menus/install.json" < /dev/tty > /dev/null 2> /dev/tty || quit_install
     offer_docker "$release" || quit_install
-    inspect_machine "$release" "${address##*:}" || quit_install
-    choose_install_place "$release" "$folder" "$address"
+    while :; do
+        inspect_machine "$release" "${address##*:}" || quit_install
+        place=$(choose_install_place "$release" "$folder" "$address") && break
+    done
+    printf '%s\n' "$place"
 }
 
-# Asks where the journal goes until the folder chosen is free, and prints the place as name=value lines.
+# Asks where the journal goes until the folder chosen is free, and prints the place as name=value lines; ends with 1 on
+# Esc.
 choose_install_place() {
     local release=$1 folder=$2 address=$3 place chosen status
     while :; do
         status=0
-        place=$(ask_install_place "$release" "$folder" "$address") || quit_install
+        place=$(ask_install_place "$release" "$folder" "$address") || return 1
         chosen=$(absolute_folder "$(place_value "$place" folder)")
         if ! keep_address_error "$(place_value "$place" address)"; then
             continue
@@ -95,32 +99,73 @@ install_until_done() {
 # when they end. Prints the step that stopped, and keeps what the steps printed for its details; prints nothing when
 # every step finished.
 install_with_progress() {
-    local release=$1 progress worker answer status=0
+    local release=$1 folder=$2 progress worker answer feeder= status=0
     progress=$(install_progress_file)
     write_findings "$progress" "$(jq -n --argjson now "$(date +%s)" '{step_preparing: "Waiting", step_downloading: "Waiting", step_installing: "Waiting", step_database: "Waiting", steps_done: 0, steps_total: 4, current_step: "Preparing", current_done: 0, current_total: null, current_started: $now}')"
+    hide_details "$progress"
     rm -f -- "${INSTALL_FAILURE:-}"
     run_marked_steps "$progress" > "$progress.log" 2>&1 &
     worker=$!
     mkdir -p "$INSTALL_WORK" && printf '%s\n' "$worker" > "$INSTALL_WORK/worker"
-    # Esc and Ctrl+C stop the install and what it runs; D shows its last lines; the screen ends by itself when the steps
-    # end.
+    # Esc and Ctrl+C stop the install and what it runs; D shows or hides its last lines under the bars; the screen ends
+    # by itself when the steps end.
     while :; do
         answer=$(screen_run "$release/installer/menus/install-progress.json" "$progress" < /dev/tty 2> /dev/tty) || {
+            [ -z "$feeder" ] || kill "$feeder" 2> /dev/null
             stop_install_worker
-            rm -f -- "$progress" "$progress.log"
+            rm -f -- "$progress" "$progress.log" "$progress.more"
             printf 'quit\n'
             return 0
         }
         case "$(printf '%s\n' "$answer" | jq -r '.key // ""')" in
-            D | d) show_install_details "$1" "$(jq -r '.title // "Installing Agent Journal"' "$1/installer/menus/install-progress.json")" ;;
+            D | d)
+                if [ -z "$feeder" ]; then
+                    feed_details "$progress" "$folder" &
+                    feeder=$!
+                else
+                    kill "$feeder" 2> /dev/null
+                    feeder=
+                    hide_details "$progress"
+                fi
+                ;;
             *) break ;;
         esac
     done
+    [ -z "$feeder" ] || kill "$feeder" 2> /dev/null
     wait "$worker" || status=$?
-    rm -f -- "$INSTALL_WORK/worker"
+    rm -f -- "$INSTALL_WORK/worker" "$progress.more"
     [ "$status" -eq 0 ] || failed_step "$progress"
     rm -f -- "$progress"
     [ "$status" -ne 0 ] || rm -f -- "$progress.log"
+}
+
+# The details closed: no lines, and the key that shows them.
+hide_details() {
+    write_findings "$1.more" '{"details_label": "show details", "details": []}'
+}
+
+# Keeps the last lines the steps printed beside the screen's values every second, while the details are open.
+feed_details() {
+    local project lines
+    project=$(sed -n 's/^COMPOSE_PROJECT_NAME=//p' "$2/.env" 2> /dev/null)
+    while :; do
+        lines=$(detail_lines "$1.log" "$project")
+        write_findings "$1.more" "$(jq -n -c --argjson lines "${lines:-[]}" '{details_label: "hide details", details: $lines}')"
+        sleep 1
+    done
+}
+
+# The last 13 lines the steps printed, each as its source and its message: an image or container is the source of its
+# own line, a network or volume is Compose's, and any other line stands alone.
+detail_lines() {
+    tail -n 13 "$1" 2> /dev/null | tr -cd '\11\12\40-\176' |
+        jq -R -s -c --arg project "$2" '[split("\n")[] | select(. != "")
+            | (first(capture("^ *(?<kind>Image|Container|Network|Volume) (?<name>[^ ]+) +(?<status>.+)$")) // null) as $found
+            | if $found == null then {source: "", text: .}
+              elif $found.kind == "Network" or $found.kind == "Volume" then
+                {source: "compose", text: ($found.kind + " " + $found.name + " " + ($found.status | ascii_downcase | rtrimstr(" ")))}
+              else {source: ($found.name | sub("^" + $project + "[-_]"; "") | sub(":.*$"; "") | sub("^.*/"; "") | sub("-[0-9]+$"; "")),
+                    text: ($found.kind + " " + ($found.status | ascii_downcase | rtrimstr(" ")))} end]'
 }
 
 # A step still running when the installer is stopped goes with it, and so does every program it started.
@@ -312,29 +357,60 @@ inspect_machine() {
     return "$status"
 }
 
+# Each check in turn: running while it is looked at, then done or failed with what was found; those after it wait.
 inspect_requirements() {
     local results=$1 port=$2 found
-    found=$(jq -n --arg system "$(system_name)" --arg waiting "Waiting" '{
-        found_system: $system, found_docker: $waiting, found_docker_running: $waiting,
-        found_compose: $waiting, found_address: $waiting, found_space: $waiting}')
+    found=$(jq -n '[("docker", "docker_running", "version", "address", "space", "earlier")
+        | {("found_" + .): "Waiting", ("state_" + .): "waiting"}] | add')
     write_findings "$results" "$found"
     until command -v docker > /dev/null 2>&1; do
-        found=$(with_finding "$found" docker "Not installed")
+        found=$(with_finding "$found" docker failed "Not installed")
         write_findings "$results" "$found"
         sleep 2
     done
-    found=$(with_finding "$found" docker "Installed")
+    found=$(with_finding "$found" docker done "Installed")
+    found=$(with_finding "$found" docker_running running "Checking")
     write_findings "$results" "$found"
     until docker info --format '{{.ServerVersion}}' > /dev/null 2>&1; do
-        found=$(with_finding "$found" docker_running "Waiting for Docker")
+        found=$(with_finding "$found" docker_running running "Waiting for Docker")
         write_findings "$results" "$found"
         sleep 2
     done
-    found=$(with_finding "$found" docker_running "Yes")
-    found=$(with_finding "$found" compose "$(docker compose version --short 2> /dev/null || printf 'Not installed')")
-    found=$(with_finding "$found" address "$(address_state "$port")")
-    found=$(with_finding "$found" space "$(free_space)")
+    found=$(with_finding "$found" docker_running done "Yes")
+    found=$(checked "$results" "$found" version "$(version_state)")
+    found=$(checked "$results" "$found" address "$(address_state "$port")")
+    found=$(checked "$results" "$found" space "$(free_space)")
+    found=$(checked "$results" "$found" earlier "$(earlier_state)")
     write_findings "$results" "$(printf '%s\n' "$found" | jq -c '. + {checked: "yes"}')"
+}
+
+# Writes one check's result, done or failed by its word, and prints the findings with it.
+checked() {
+    local found state=done
+    case "$4" in
+        "Not supported" | Taken | "Only "*) state=failed ;;
+    esac
+    found=$(with_finding "$2" "$3" "$state" "$4")
+    write_findings "$1" "$found"
+    printf '%s\n' "$found"
+}
+
+# Whether this Docker can run the journal: it needs Compose.
+version_state() {
+    if docker compose version > /dev/null 2>&1; then
+        printf 'Supported\n'
+    else
+        printf 'Not supported\n'
+    fi
+}
+
+# Whether a journal was installed in the default folder before.
+earlier_state() {
+    if holds_journal "$HOME/agent-journal"; then
+        printf 'Found\n'
+    else
+        printf 'None\n'
+    fi
 }
 
 # The operating system and processor, and whether Linux runs inside Windows.
@@ -348,7 +424,7 @@ system_name() {
 }
 
 with_finding() {
-    printf '%s\n' "$1" | jq -c --arg name "found_$2" --arg value "$3" '.[$name] = $value'
+    printf '%s\n' "$1" | jq -c --arg name "$2" --arg state "$3" --arg value "$4" '.["found_" + $name] = $value | .["state_" + $name] = $state'
 }
 
 # The free space of the disk with the user's home folder, where the journal goes unless they choose otherwise.

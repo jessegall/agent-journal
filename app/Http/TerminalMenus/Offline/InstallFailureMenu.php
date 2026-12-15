@@ -6,8 +6,10 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Data\MenuKeyData;
+use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
@@ -44,11 +46,8 @@ final class InstallFailureMenu extends TerminalMenu
     {
         return [
             Menu::header($this->title(), __('core.terminal_menus.offline.install_failure_menu.line')),
-            Menu::text([
-                '{state.failed_text}',
-                '{state.failed_hint}',
-                __('core.terminal_menus.offline.install_failure_menu.kept'),
-            ]),
+            Menu::notice(PageNoticeData::of(Icon::Terminal, '{state.failed_text}', '{state.failed_hint}'), MenuRole::Danger),
+            Menu::notice(PageNoticeData::of(Icon::Terminal, __('core.terminal_menus.offline.install_failure_menu.kept'), ''), MenuRole::Good),
             Menu::list('failure', [
                 ListPageItemData::of('retry', __('core.terminal_menus.offline.install_failure_menu.retry'), Icon::Terminal, ''),
             ]),

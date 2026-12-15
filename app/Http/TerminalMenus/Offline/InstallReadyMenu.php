@@ -41,13 +41,10 @@ final class InstallReadyMenu extends TerminalMenu
     protected function sections(): array
     {
         return [
-            Menu::header($this->title(), __('core.terminal_menus.offline.install_ready_menu.line')),
-            Menu::text([
-                __('core.terminal_menus.offline.install_ready_menu.open_it'),
-                '{state.setup_address}',
-                '{state.reach}',
-                '{state.installed_in}',
-            ]),
+            Menu::doneHeader($this->title(), __('core.terminal_menus.offline.install_ready_menu.line')),
+            Menu::text([__('core.terminal_menus.offline.install_ready_menu.open_it')]),
+            Menu::strong('{state.setup_address}'),
+            Menu::note(['{state.reach}', '{state.installed_in}']),
             Menu::keys([
                 MenuKeyData::from([
                     'key' => __('core.terminal_menus.offline.install_ready_menu.open_key'),

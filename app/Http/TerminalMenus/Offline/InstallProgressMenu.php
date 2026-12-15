@@ -45,10 +45,11 @@ final class InstallProgressMenu extends TerminalMenu
             Menu::header($this->title(), __('core.terminal_menus.offline.install_progress_menu.line')),
             Menu::progress('steps', __('core.terminal_menus.offline.install_progress_menu.steps'), '{state.steps_done}', '{state.steps_total}'),
             Menu::work('current', '{state.current_step}', '{state.current_done}', '{state.current_total}', '{state.current_started}'),
+            Menu::details('details', __('core.terminal_menus.offline.install_progress_menu.details_title'), '{state.details}'),
             Menu::keys([
                 MenuKeyData::from([
                     'key' => __('core.terminal_menus.offline.install_progress_menu.details_key'),
-                    'label' => __('core.terminal_menus.offline.install_progress_menu.details'),
+                    'label' => '{state.details_label}',
                 ]),
                 MenuKeyData::from([
                     'key' => __('core.terminal_menus.offline.install_progress_menu.escape'),

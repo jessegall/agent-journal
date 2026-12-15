@@ -92,6 +92,13 @@ final class MenuScreenScriptTest extends TestCase
             'current_done' => 43,
             'current_total' => 100,
             'current_started' => 1000,
+            'details_label' => 'hide',
+            'details' => [
+                [
+                    'source' => 'postgres',
+                    'text' => 'Pulled',
+                ],
+            ],
         ];
 
         $docker->run($this->script(), [
@@ -106,6 +113,8 @@ final class MenuScreenScriptTest extends TestCase
         $this->assertStringContainsString('[#########...............]', $drawn);
         $this->assertStringContainsString('[##########..............]', $drawn);
         $this->assertStringContainsString('43%', $drawn);
+        $this->assertStringContainsString('DETAILS', $drawn);
+        $this->assertStringContainsString('Pulled', $drawn);
     }
 
     public function test_a_line_that_marks_a_list_becomes_its_lines_on_the_details_screen(): void

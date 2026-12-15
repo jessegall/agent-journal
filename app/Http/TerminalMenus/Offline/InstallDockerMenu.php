@@ -44,7 +44,7 @@ final class InstallDockerMenu extends TerminalMenu
     {
         return [
             Menu::header($this->title(), __('core.terminal_menus.offline.install_docker_menu.line')),
-            Menu::text([
+            Menu::lead([
                 __('core.terminal_menus.offline.install_docker_menu.needed'),
                 __('core.terminal_menus.offline.install_docker_menu.asked'),
             ]),

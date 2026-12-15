@@ -5,7 +5,8 @@
         {
             "type": "header",
             "title": "Where should it go?",
-            "line": "Installing Agent Journal"
+            "line": "Installing Agent Journal",
+            "isDone": false
         },
         {
             "type": "field",
@@ -44,11 +45,6 @@
             "error": "{state.address_error}"
         },
         {
-            "type": "button",
-            "key": "continue",
-            "label": "Continue"
-        },
-        {
             "type": "keys",
             "keys": [
                 {
@@ -61,7 +57,7 @@
                 },
                 {
                     "key": "Esc",
-                    "label": "quit"
+                    "label": "back"
                 }
             ]
         }

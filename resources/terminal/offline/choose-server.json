@@ -5,7 +5,8 @@
         {
             "type": "header",
             "title": "Which journal?",
-            "line": "{state.project}"
+            "line": "{state.project}",
+            "isDone": false
         },
         {
             "type": "list",

@@ -5,7 +5,8 @@
         {
             "type": "header",
             "title": "Installing Agent Journal",
-            "line": "This can take a few minutes."
+            "line": "This can take a few minutes.",
+            "isDone": false
         },
         {
             "type": "progress",
@@ -26,11 +27,17 @@
             "started": "{state.current_started}"
         },
         {
+            "type": "details",
+            "key": "details",
+            "title": "Details",
+            "lines": "{state.details}"
+        },
+        {
             "type": "keys",
             "keys": [
                 {
                     "key": "D",
-                    "label": "show details"
+                    "label": "{state.details_label}"
                 },
                 {
                     "key": "Esc",

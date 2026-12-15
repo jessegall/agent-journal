@@ -5,14 +5,16 @@
         {
             "type": "header",
             "title": "This folder is not connected",
-            "line": "{state.folder}"
+            "line": "{state.folder}",
+            "isDone": false
         },
         {
             "type": "text",
             "lines": [
                 "Open its project on your journal's Projects page and choose Link folder.",
                 "Then paste the line it gives you here."
-            ]
+            ],
+            "look": "plain"
         },
         {
             "type": "keys",

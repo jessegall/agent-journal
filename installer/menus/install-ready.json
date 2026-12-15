@@ -5,16 +5,30 @@
         {
             "type": "header",
             "title": "Your journal is ready",
-            "line": "Agent Journal"
+            "line": "Agent Journal",
+            "isDone": true
         },
         {
             "type": "text",
             "lines": [
-                "Open it in your browser to create your account.",
-                "{state.setup_address}",
+                "Open it in your browser to create your account."
+            ],
+            "look": "plain"
+        },
+        {
+            "type": "text",
+            "lines": [
+                "{state.setup_address}"
+            ],
+            "look": "strong"
+        },
+        {
+            "type": "text",
+            "lines": [
                 "{state.reach}",
                 "{state.installed_in}"
-            ]
+            ],
+            "look": "note"
         },
         {
             "type": "keys",

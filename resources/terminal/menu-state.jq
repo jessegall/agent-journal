@@ -99,7 +99,7 @@ elif $key == "up" then moved(.; -1)
 elif $key == "down" or $key == "tab" then moved(.; 1)
 elif ($key == "back" or $key == "right") and tabs_at(.) then switched(.; tabs_at(.); (if $key == "back" then -1 else 1 end))
 elif ($key == "enter" or $key == "space") and choice_at(.) then chose(.; choice_at(.))
-elif $key == "enter" and is_field(.) then moved(.; 1)
+elif $key == "enter" and is_field(.) and (offers_enter(.screen) | not) then moved(.; 1)
 elif $key == "enter" and ((.focus // "") != "" or offers_enter(.screen)) then
     . + {result: {action: "choose", key: .focus, values: .values, choices: .choices}}
 elif $key == "space" and is_field(.) then typed(.; " ")

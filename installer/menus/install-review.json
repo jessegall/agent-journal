@@ -5,14 +5,16 @@
         {
             "type": "header",
             "title": "Agents have work here",
-            "line": "Installing Agent Journal"
+            "line": "Installing Agent Journal",
+            "isDone": false
         },
         {
             "type": "text",
             "lines": [
                 "{state.existing_work}",
                 "This work is deleted too, including anything not pushed or backed up."
-            ]
+            ],
+            "look": "plain"
         },
         {
             "type": "list",

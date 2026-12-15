@@ -4,17 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
+use App\Http\TerminalMenus\Contracts\MenuSection;
 use App\Http\TerminalMenus\Data\MenuKeyData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\Sections\MenuButtonData;
-use App\Http\TerminalMenus\Sections\MenuFieldData;
-use App\Http\TerminalMenus\Sections\MenuHeaderData;
-use App\Http\TerminalMenus\Sections\MenuKeysData;
 use App\Http\TerminalMenus\Sections\MenuListData;
-use App\Http\TerminalMenus\Sections\MenuNoticeData;
-use App\Http\TerminalMenus\Sections\MenuProgressData;
-use App\Http\TerminalMenus\Sections\MenuTabsData;
-use App\Http\TerminalMenus\Sections\MenuTextData;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 use PhpOption\Option;
@@ -28,7 +22,7 @@ final class TransferMenu extends TerminalMenu
     /**
      * @param  string  $heading
      * @param  string  $line
-     * @param  list<MenuButtonData|MenuFieldData|MenuHeaderData|MenuKeysData|MenuListData|MenuNoticeData|MenuProgressData|MenuTabsData|MenuTextData>  $steps
+     * @param  list<MenuSection>  $steps
      * @param  Option<string>  $address
      * @param  array<string, string>  $chosen
      */

@@ -47,7 +47,6 @@ final class InstallLocationMenu extends TerminalMenu
             Menu::header($this->title(), __('core.terminal_menus.offline.install_location_menu.line')),
             self::stateField('folder', __('core.terminal_menus.offline.install_location_menu.folder')),
             self::stateField('address', __('core.terminal_menus.offline.install_location_menu.address')),
-            Menu::button('continue', __('core.terminal_menus.offline.install_location_menu.continue')),
             Menu::keys([
                 MenuKeyData::from([
                     'key' => __('core.terminal_menus.offline.install_location_menu.tab'),
