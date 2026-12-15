@@ -26,7 +26,6 @@ export const texts = {
     "chat.frontend.form.refused_message.not_sent": "Not sent",
     "chat.frontend.form.refused_message.put_back": "Put back",
     "chat.frontend.list.shell_segments.exit": ":time · exit :exit_code",
-    "chat.frontend.reader.file_reader.loading": "Loading preview",
     "core.frontend.deletion.delete_dialog.cancel": "Cancel",
     "core.frontend.deletion.delete_dialog.reading": "Checking what would be lost…",
     "core.frontend.dialog.creation.an_agent_fills_the": "An agent fills the fields for you",

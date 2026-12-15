@@ -157,7 +157,6 @@ switch.off	Switching is off: no key is taken from the program. Open the settings
 switch.set	:key now opens the settings over a running program.
 switch.typed	Typed text belongs to the program; choose a function key from F1 to F12.
 switch.unclear	Your terminal sends that key in a way the switch cannot tell apart; choose a function key from F1 to F12.
-tmux.missing	tmux is not installed. Install it, or open the settings with journal settings in another terminal.
 tools.arrival_not_told	The journal could not be told the files arrived.
 tools.choice_not_taken	The journal did not take the choice. Look again and get.
 tools.choose_preview_send_get	Choose preview, send or get.

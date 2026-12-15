@@ -9,11 +9,14 @@ use App\Engine\Domains\DomainRegistry;
 use App\Engine\Settings\Data\SettingData;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Settings;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\SectionLinkData;
 use App\Http\Data\SectionLinkGroupData;
+use App\Http\Data\UpdateBarData;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Settings\SettingGroupData;
+use App\Http\Pages\Settings\UpdateBarDataResolver;
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\Data\PagePanelData;
 use Override;
@@ -85,6 +88,12 @@ abstract class SettingsPageLayout extends PageObject
     public ClosureLazy|array $sectionGroups {
         get => Lazy::closure($this->sectionGroupsOf(...));
     }
+
+    /**
+     * The bar above the settings while the journal updates itself and a few minutes after; none when no update shows.
+     */
+    #[DataResolver(UpdateBarDataResolver::class)]
+    public ClosureLazy|UpdateBarData|null $updateBar;
 
     /**
      * What the open section shows above its settings; none for a section with only its settings.

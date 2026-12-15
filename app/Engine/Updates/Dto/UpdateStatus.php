@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace App\Engine\Updates\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Updates\Enums\UpdateBarStatus;
 use App\Engine\Updates\Enums\UpdateResult;
+use App\Engine\Updates\Enums\UpdateStep;
 use App\Engine\Updates\Enums\VersionStatus;
+use Carbon\CarbonImmutable;
 use PhpOption\None;
 use PhpOption\Option;
 
 /**
  * What the host updater last wrote about the journal's version: the commit that runs, the newest commit of its branch,
- * whether an update runs now and how the last one went.
+ * whether an update runs now, the step it is in, when it started and finished, the commit it goes to and how the last
+ * one went.
  */
 final class UpdateStatus extends JournalDto
 {
@@ -27,16 +31,29 @@ final class UpdateStatus extends JournalDto
     private const string RUNNING = 'yes';
 
     /**
+     * How many minutes after it ended an update still shows as done or failed.
+     */
+    private const int SHOWN_MINUTES = 10;
+
+    /**
      * @param  Option<string>  $installed
      * @param  Option<string>  $newest
      * @param  bool  $isRunning
      * @param  Option<UpdateResult>  $result
+     * @param  Option<UpdateStep>  $step
+     * @param  Option<CarbonImmutable>  $started
+     * @param  Option<CarbonImmutable>  $finished
+     * @param  Option<string>  $target
      */
     public function __construct(
         public readonly Option $installed,
         public readonly Option $newest,
         public readonly bool $isRunning,
         public readonly Option $result,
+        public readonly Option $step,
+        public readonly Option $started,
+        public readonly Option $finished,
+        public readonly Option $target,
     ) {}
 
     /**
@@ -50,7 +67,12 @@ final class UpdateStatus extends JournalDto
         $running = Option::fromArraysValue($values, 'running')->select(self::RUNNING);
         $result = Option::fromArraysValue($values, 'result')->flatMap(self::resultOf(...));
 
-        return new self($installed, $newest, $running->isDefined(), $result);
+        $step = Option::fromArraysValue($values, 'step')->flatMap(self::stepOf(...));
+        $started = Option::fromArraysValue($values, 'started')->flatMap(self::timeOf(...));
+        $finished = Option::fromArraysValue($values, 'finished')->flatMap(self::timeOf(...));
+        $target = self::commitAt($values, 'target');
+
+        return new self($installed, $newest, $running->isDefined(), $result, $step, $started, $finished, $target);
     }
 
     /**
@@ -61,7 +83,7 @@ final class UpdateStatus extends JournalDto
      */
     public static function ofInstalled(Option $installed): self
     {
-        return new self($installed->filter(self::isKnownCommit(...)), None::create(), false, None::create());
+        return new self($installed->filter(self::isKnownCommit(...)), None::create(), false, None::create(), None::create(), None::create(), None::create(), None::create());
     }
 
     /**
@@ -82,6 +104,29 @@ final class UpdateStatus extends JournalDto
         }
 
         return VersionStatus::UpToDate;
+    }
+
+    /**
+     * Which bar the settings show at the time: the update works, ended well or failed within the last minutes; none
+     * otherwise.
+     *
+     * @param  CarbonImmutable  $now
+     * @return Option<UpdateBarStatus>
+     */
+    public function barState(CarbonImmutable $now): Option
+    {
+        if ($this->isRunning) {
+            return Option::fromValue(UpdateBarStatus::Working);
+        }
+
+        $cutoff = $now->subMinutes(self::SHOWN_MINUTES);
+        $isRecent = $this->finished->map($cutoff->isBefore(...))->getOrElse(false);
+
+        if (! $isRecent) {
+            return None::create();
+        }
+
+        return $this->result->map(self::endedBarOf(...))->filter(self::isShown(...));
     }
 
     /**
@@ -136,6 +181,56 @@ final class UpdateStatus extends JournalDto
     private static function resultOf(string $result): Option
     {
         return Option::fromValue(UpdateResult::tryFrom($result));
+    }
+
+    /**
+     * The step the text names; none for an empty one.
+     *
+     * @param  string  $step
+     * @return Option<UpdateStep>
+     */
+    private static function stepOf(string $step): Option
+    {
+        return Option::fromValue(UpdateStep::tryFrom($step));
+    }
+
+    /**
+     * The time of a count of seconds since 1970; none when the text is no count.
+     *
+     * @param  string  $seconds
+     * @return Option<CarbonImmutable>
+     */
+    private static function timeOf(string $seconds): Option
+    {
+        return Option::fromValue($seconds)->filter(ctype_digit(...))->map(self::timestampOf(...));
+    }
+
+    /**
+     * The time of a count of seconds since 1970.
+     */
+    private static function timestampOf(string $seconds): CarbonImmutable
+    {
+        return CarbonImmutable::createFromTimestamp((int) $seconds);
+    }
+
+    /**
+     * The bar of an update that ended with the result: done when it updated, failed when it failed, none otherwise.
+     */
+    private static function endedBarOf(UpdateResult $result): UpdateBarStatus|null
+    {
+        return match (true) {
+            $result->is(UpdateResult::Updated) => UpdateBarStatus::Done,
+            $result->is(UpdateResult::Failed) => UpdateBarStatus::Failed,
+            default => null,
+        };
+    }
+
+    /**
+     * Whether a bar was chosen.
+     */
+    private static function isShown(UpdateBarStatus|null $state): bool
+    {
+        return $state !== null;
     }
 
     /**

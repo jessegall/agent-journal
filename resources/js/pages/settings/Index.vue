@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { usePoll } from "@inertiajs/vue3";
+import { ref, watch } from "vue";
 import PageHeader from "@components/reader/PageHeader.vue";
+import UpdateBar from "@components/feedback/UpdateBar.vue";
 import SearchField from "@components/form/SearchField.vue";
 import SectionNavigation from "@components/navigation/SectionNavigation.vue";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
@@ -24,9 +26,19 @@ defineOptions({
     inheritAttrs: false,
 });
 
+const POLL_INTERVAL = 2000;
+
 // ----------[ State ]----------
 
 const words = ref("");
+
+// ----------[ Composables ]----------
+
+const barPoll = usePoll(POLL_INTERVAL, { only: ["updateBar"] }, { autoStart: false, background: "pause" });
+
+// ----------[ Watchers ]----------
+
+watch(() => props.updateBar?.state === "working", followWorking, { immediate: true });
 
 // ----------[ Lifecycle ]----------
 
@@ -37,11 +49,24 @@ provideSettingLabels({
     changed: props.changedLabel,
     default: props.defaultLabel,
 });
+
+// ----------[ Methods ]----------
+
+function followWorking(isWorking: boolean): void {
+    if (isWorking) {
+        barPoll.start();
+    } else {
+        barPoll.stop();
+    }
+}
 </script>
 
 <template>
     <PagePanelLayout :panel="panel">
         <div class="flex h-full min-h-0 flex-col" data-settings-page>
+            <template v-if="updateBar">
+                <UpdateBar :bar="updateBar" />
+            </template>
             <PageHeader :title="title" />
             <div class="flex min-h-0 flex-1">
                 <aside class="w-75 flex-none overflow-y-auto border-r border-line pb-4" data-settings-sidebar>

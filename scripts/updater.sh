@@ -25,7 +25,8 @@ run_round() {
     installed=$(cat "$folder/.installed-commit" 2> /dev/null || printf 'unknown')
     [ ! -f "$updates/request" ] || requested=yes
     newest=$(newest_commit "$folder" "$updates" "$requested")
-    write_status "$updates" "$installed" "$newest" no "$(last_result "$updates")"
+    write_status "$updates" "$installed" "$newest" no "$(read_status_value "$updates" result)" "$(read_status_value "$updates" step)" \
+        "$(read_status_value "$updates" started)" "$(read_status_value "$updates" target)" "$(read_status_value "$updates" finished)"
     write_services "$folder" "$updates"
     if [ "$requested" = yes ]; then
         rm -f -- "$updates/request"
@@ -71,13 +72,47 @@ is_automatic() {
     [ "$(cat "$1/auto" 2> /dev/null)" = on ]
 }
 
-# Runs update.sh, with what it prints kept for the Updates page and its outcome written to the status.
+# Runs update.sh in the background, with what it prints kept for the Updates page, its step written to the status each
+# second while it runs, and its outcome and finish written when it ends.
 run_update() {
-    local folder=$1 updates=$2 installed=$3 newest=$4 result=updated
-    write_status "$updates" "$installed" "$newest" yes running
-    (cd "$folder" && sh ./update.sh) > "$updates/last.log" 2>&1 || result=failed
+    local folder=$1 updates=$2 installed=$3 newest=$4 result=updated started target=$4 pid phase step
+    started=$(date +%s)
+    write_status "$updates" "$installed" "$newest" yes running "" "$started" "$target"
+    (cd "$folder" && exec sh ./update.sh) > "$updates/last.log" 2>&1 &
+    pid=$!
+    while kill -0 "$pid" 2> /dev/null; do
+        phase=$(read_phase "$folder")
+        step=$(print_step_of_phase "$phase")
+        target=$(tip_of_phase "$phase" "$target")
+        write_status "$updates" "$installed" "$newest" yes running "$step" "$started" "$target"
+        sleep 1
+    done
+    wait "$pid" || result=failed
+    [ "$result" = failed ] || step=
     installed=$(cat "$folder/.installed-commit" 2> /dev/null || printf '%s' "$installed")
-    write_status "$updates" "$installed" "$newest" no "$result"
+    write_status "$updates" "$installed" "$newest" no "$result" "$step" "$started" "$target" "$(date +%s)"
+}
+
+# The phase update.sh marked last, such as "build <commit>"; nothing before it marks one.
+read_phase() {
+    cat "$1/.update/lock/phase" 2> /dev/null || :
+}
+
+# The step the journal shows for a phase: build, install or restart; nothing for the phases before the build.
+print_step_of_phase() {
+    case $1 in
+        swap* | build*) printf 'build\n' ;;
+        backup* | migrate*) printf 'install\n' ;;
+        start*) printf 'restart\n' ;;
+    esac
+}
+
+# The commit a phase names, or the commit given when the phase names none.
+tip_of_phase() {
+    case $1 in
+        *' '*) printf '%s\n' "${1#* }" ;;
+        *) printf '%s\n' "$2" ;;
+    esac
 }
 
 # Writes the state of each container of the installation, one tab-separated line each, and the last lines of its log,
@@ -113,14 +148,26 @@ write_logs() {
     done
 }
 
-last_result() {
-    sed -n 's/^result=//p' "$1/status" 2> /dev/null || :
+# One value of the status written before; nothing when it holds none.
+read_status_value() {
+    sed -n "s/^$2=//p" "$1/status" 2> /dev/null || :
 }
 
-# The status the journal reads: one name=value line each, written whole so a reader never sees half of it.
+# The status the journal reads: one name=value line each, written whole so a reader never sees half of it. The step,
+# the start, the target commit and the finish are written only when given.
 write_status() {
-    printf 'installed=%s\nnewest=%s\nrunning=%s\nresult=%s\n' "$2" "$3" "$4" "$5" > "$1/status.new"
+    {
+        printf 'installed=%s\nnewest=%s\nrunning=%s\nresult=%s\n' "$2" "$3" "$4" "$5"
+        print_value step "${6:-}"
+        print_value started "${7:-}"
+        print_value target "${8:-}"
+        print_value finished "${9:-}"
+    } > "$1/status.new"
     mv -f "$1/status.new" "$1/status"
+}
+
+print_value() {
+    [ -z "$2" ] || printf '%s=%s\n' "$1" "$2"
 }
 
 main "$@"

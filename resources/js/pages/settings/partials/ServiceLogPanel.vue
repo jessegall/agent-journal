@@ -76,7 +76,7 @@ function copyLog(): void {
                 <template v-for="(line, index) in log.lines" :key="index">
                     <div class="flex w-max gap-2.5 px-3.5">
                         <span class="w-16 flex-none text-term-dim tabular-nums">{{ timeOf(line) }}</span>
-                        <span class="whitespace-pre text-term-out">{{ line.text }}</span>
+                        <span class="whitespace-pre text-term-out" v-text="line.text"></span>
                     </div>
                 </template>
             </template>

@@ -51,9 +51,9 @@ show_offline() {
 }
 
 # Whether the terminal can type a waiting message into the program: yes where the display runs it under script, as on
-# Linux; no on macOS, where the program runs in tmux or plainly.
+# Linux and macOS; no where script is missing and the program runs plainly.
 typing_support() {
-    if [ "$(uname -s)" = Linux ] && command -v script > /dev/null 2>&1; then
+    if command -v script > /dev/null 2>&1; then
         printf 'yes'
     else
         printf 'no'

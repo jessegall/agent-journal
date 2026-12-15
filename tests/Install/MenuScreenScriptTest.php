@@ -79,7 +79,7 @@ final class MenuScreenScriptTest extends TestCase
         $this->assertStringNotContainsString($above, $drawn);
     }
 
-    public function test_a_24_row_screen_with_20_log_lines_keeps_its_key_line_and_the_newest_lines(): void
+    public function test_a_screen_24_lines_high_with_20_log_lines_keeps_its_key_line_and_the_newest_lines(): void
     {
         $lines = array_map(static fn (int $at): array => ['source' => 'docker', 'text' => "line {$at}"], range(1, 20));
         $screen = [

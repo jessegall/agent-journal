@@ -27,7 +27,6 @@ lib/project-tools-commands.sh	resources/terminal/lib/project-tools-commands.sh
 lib/screen-requests.sh	resources/terminal/lib/screen-requests.sh
 lib/switch-key.sh	resources/terminal/lib/switch-key.sh
 lib/terminal-display.sh	resources/terminal/lib/terminal-display.sh
-lib/terminal-tmux.sh	resources/terminal/lib/terminal-tmux.sh
 lib/texts.sh	resources/terminal/lib/texts.sh
 lib/transfer-files.sh	resources/terminal/lib/transfer-files.sh
 lib/unsent-text.awk	resources/terminal/lib/unsent-text.awk
@@ -37,7 +36,6 @@ offline/folder-not-connected.json	resources/terminal/offline/folder-not-connecte
 offline/journal-offline.json	resources/terminal/offline/journal-offline.json
 offline/link-waiting.json	resources/terminal/offline/link-waiting.json
 project-tools.sh	resources/terminal/project-tools.sh
-run-in-tmux.sh	resources/terminal/run-in-tmux.sh
 run-provider.sh	resources/terminal/run-provider.sh
 running-chats.jq	resources/terminal/running-chats.jq
 screen-address.jq	resources/terminal/screen-address.jq

@@ -1,0 +1,171 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Settings;
+
+use App\Engine\Updates\Dto\UpdateStatus;
+use App\Engine\Updates\Enums\UpdateBarStatus;
+use App\Engine\Updates\Enums\UpdateStep;
+use App\Engine\Updates\UpdateFolder;
+use App\Http\Data\UpdateBarData;
+use App\Http\Pages\Contracts\PageResolver;
+use Carbon\CarbonImmutable;
+use Override;
+
+/**
+ * The bar above the settings, from the status the host updater last wrote; none when no update works or ended lately.
+ *
+ * @implements PageResolver<UpdateBarData|null>
+ */
+final readonly class UpdateBarDataResolver implements PageResolver
+{
+    public function __construct(private UpdateFolder $folder) {}
+
+    /**
+     * The bar for the update that works or ended lately; none when there is none.
+     */
+    #[Override]
+    public function resolve(): UpdateBarData|null
+    {
+        $status = $this->folder->status();
+        $state = $status->barState(CarbonImmutable::now());
+
+        if ($state->isEmpty()) {
+            return null;
+        }
+
+        return $this->barOf($status, $state->get());
+    }
+
+    /**
+     * The bar of the state, with the texts of the step the update is in.
+     */
+    private function barOf(UpdateStatus $status, UpdateBarStatus $state): UpdateBarData
+    {
+        $step = $status->step->getOrElse(UpdateStep::Build);
+        $isWorking = $state->is(UpdateBarStatus::Working);
+        $stepNumber = $step->number();
+        $workingStepLabel = $this->stepLabelOf($step);
+        $number = $isWorking ? $stepNumber : 0;
+        $stepLabel = $isWorking ? $workingStepLabel : null;
+        $startedAt = $status->started->map(self::isoTimeOf(...))->getOrElse(null);
+        $updatesHref = route('settings.updates');
+        $logHref = $state->is(UpdateBarStatus::Failed) ? $updatesHref : null;
+
+        return UpdateBarData::from([
+            'state' => $state,
+            'headline' => $this->headlineOf($status, $state, $step),
+            'detail' => $this->detailOf($status, $state, $step),
+            'steps' => array_map(self::stepNameOf(...), UpdateStep::cases()),
+            'stepNumber' => $number,
+            'stepLabel' => $stepLabel,
+            'startedAt' => $startedAt,
+            'logHref' => $logHref,
+            'logLabel' => __('core.pages.settings.update_bar.log_label'),
+            'doneNote' => __('core.pages.settings.update_bar.done_note'),
+            'closeLabel' => __('core.pages.settings.update_bar.close_label'),
+        ]);
+    }
+
+    /**
+     * The bold line: what the update does, did, or failed at.
+     */
+    private function headlineOf(UpdateStatus $status, UpdateBarStatus $state, UpdateStep $step): string
+    {
+        $commit = $this->targetText($status);
+
+        if ($state->is(UpdateBarStatus::Done)) {
+            return __('core.pages.settings.update_bar.headline.done', ['commit' => $commit]);
+        }
+
+        if ($state->is(UpdateBarStatus::Failed)) {
+            return $this->failedHeadlineOf($status, $commit);
+        }
+
+        if ($step->is(UpdateStep::Restart)) {
+            return __('core.pages.settings.update_bar.headline.restarting');
+        }
+
+        return __('core.pages.settings.update_bar.headline.working', ['commit' => $commit]);
+    }
+
+    /**
+     * The line of a failed update, with the step it failed in when the updater wrote one.
+     */
+    private function failedHeadlineOf(UpdateStatus $status, string $commit): string
+    {
+        if ($status->step->isEmpty()) {
+            return __('core.pages.settings.update_bar.headline.failed_early', ['commit' => $commit]);
+        }
+
+        $step = $status->step->get()->progressive();
+
+        return __('core.pages.settings.update_bar.headline.failed', ['commit' => $commit, 'step' => $step]);
+    }
+
+    /**
+     * The muted line: what the step does, which version keeps running after a failure, nothing for a finished update.
+     */
+    private function detailOf(UpdateStatus $status, UpdateBarStatus $state, UpdateStep $step): string|null
+    {
+        if ($state->is(UpdateBarStatus::Working)) {
+            return $step->detail();
+        }
+
+        if ($state->is(UpdateBarStatus::Failed)) {
+            return $status->installed
+                ->map(VersionDataResolver::shortCommitOf(...))
+                ->map(self::keepsRunningOf(...))
+                ->getOrElse(null);
+        }
+
+        return null;
+    }
+
+    /**
+     * Where the update stands, such as Step 2 of 3, install.
+     */
+    private function stepLabelOf(UpdateStep $step): string
+    {
+        return __('core.pages.settings.update_bar.step_label', [
+            'number' => $step->number(),
+            'count' => count(UpdateStep::cases()),
+            'step' => $step->label(),
+        ]);
+    }
+
+    /**
+     * The commit the update goes to, shortened; words for one not known.
+     */
+    private function targetText(UpdateStatus $status): string
+    {
+        $unknownText = __('core.pages.settings.update_bar.unknown_commit');
+
+        return $status->target->map(VersionDataResolver::shortCommitOf(...))->getOrElse($unknownText);
+    }
+
+    /**
+     * The line that says which version the journal keeps running.
+     */
+    private static function keepsRunningOf(string $commit): string
+    {
+        return __('core.pages.settings.update_bar.detail.failed', ['commit' => $commit]);
+    }
+
+    /**
+     * The name of a step as the bar names it.
+     */
+    private static function stepNameOf(UpdateStep $step): string
+    {
+        return $step->label();
+    }
+
+    /**
+     * A time as ISO 8601.
+     */
+    private static function isoTimeOf(CarbonImmutable $time): string
+    {
+        return $time->toIso8601String();
+    }
+}

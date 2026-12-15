@@ -25,8 +25,13 @@ apply_window_size() {
     stty rows "$rows" columns "$columns"
 }
 
+# On a Mac the program keeps the terminal it was started on, as its kqueue cannot watch /dev/tty; its output goes to
+# standard error, which is that terminal, so standard output carries only the status.
 run_program() {
-    "$@" < /dev/tty > /dev/tty 2>&1
+    case "$(uname -s)" in
+        Darwin) "$@" >&2 ;;
+        *) "$@" < /dev/tty > /dev/tty 2>&1 ;;
+    esac
     printf '%s' "$?"
 }
 

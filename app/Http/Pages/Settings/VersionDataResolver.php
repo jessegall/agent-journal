@@ -23,6 +23,11 @@ final readonly class VersionDataResolver implements PageResolver
      */
     private const int SHORT_COMMIT_LENGTH = 7;
 
+    /**
+     * How many of the last update's lines the section shows.
+     */
+    private const int LOG_LINES = 200;
+
     public function __construct(private UpdateFolder $folder) {}
 
     /**
@@ -50,7 +55,9 @@ final readonly class VersionDataResolver implements PageResolver
                     'value' => self::commitText($status->newest),
                 ],
             ],
-            'updateAction' => PageActionData::post($updateLabel, $requestHref, ['version']),
+            'updateAction' => PageActionData::post($updateLabel, $requestHref, ['version', 'updateBar']),
+            'lastLog' => $this->folder->lastLog()->map(self::lastLinesOf(...))->getOrElse(null),
+            'lastLogLabel' => __('core.pages.settings.version.last_log_label'),
         ]);
     }
 
@@ -70,8 +77,18 @@ final readonly class VersionDataResolver implements PageResolver
     /**
      * The first characters of the commit.
      */
-    private static function shortCommitOf(string $commit): string
+    public static function shortCommitOf(string $commit): string
     {
         return substr($commit, 0, self::SHORT_COMMIT_LENGTH);
+    }
+
+    /**
+     * The last lines of what an update printed.
+     */
+    private static function lastLinesOf(string $log): string
+    {
+        $lines = explode(PHP_EOL, rtrim($log));
+
+        return implode(PHP_EOL, array_slice($lines, -self::LOG_LINES));
     }
 }

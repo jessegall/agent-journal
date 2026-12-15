@@ -54,6 +54,22 @@ final class UpdatesSettingsPageTest extends EngineTestCase
             ->etc());
     }
 
+    public function test_the_section_shows_what_the_last_update_printed(): void
+    {
+        $this->writeStatus('installed='.self::INSTALLED."\nrunning=no\nresult=failed\n");
+
+        $folder = (string) config('journal.updates.folder');
+        $printed = 'Building the new images';
+
+        file_put_contents("{$folder}/last.log", "{$printed}\n");
+
+        $this->actor();
+
+        $this->get(route('settings.updates'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('version.lastLog', $printed)
+            ->etc());
+    }
+
     public function test_a_failed_update_shows_as_failed_and_a_newest_version_not_read_yet_as_not_known(): void
     {
         $status = 'installed='.self::INSTALLED."\nnewest=\nrunning=no\nresult=failed\n";

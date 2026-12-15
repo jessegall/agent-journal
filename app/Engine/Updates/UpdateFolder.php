@@ -98,6 +98,16 @@ final readonly class UpdateFolder
     }
 
     /**
+     * What the last update printed, as the updater kept it; none before the first update.
+     *
+     * @return Option<string>
+     */
+    public function lastLog(): Option
+    {
+        return $this->fileText('last.log');
+    }
+
+    /**
      * The text of a file of the folder; none when it is not there.
      *
      * @return Option<string>

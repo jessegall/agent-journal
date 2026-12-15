@@ -46,6 +46,32 @@ final class UpdaterScriptTest extends TestCase
         $this->assertStringContainsString('result=updated', (string) file_get_contents("{$folder}/storage/installation/updates/status"));
     }
 
+    public function test_a_running_update_reports_its_step_and_a_finished_one_its_finish(): void
+    {
+        $folder = $this->installation();
+        $updates = "{$folder}/storage/installation/updates";
+        $update = "mkdir -p .update/lock\necho 'build ".self::NEWEST."' > .update/lock/phase\nsleep 2\n"
+            ."cp {$updates}/status seen\necho ".self::NEWEST." > .installed-commit\n";
+
+        file_put_contents("{$folder}/update.sh", $update);
+
+        touch("{$updates}/request");
+
+        $this->round();
+
+        $seen = (string) file_get_contents("{$folder}/seen");
+        $status = (string) file_get_contents("{$updates}/status");
+
+        $this->assertStringContainsString('running=yes', $seen);
+        $this->assertStringContainsString('step=build', $seen);
+        $this->assertStringContainsString('target='.self::NEWEST, $seen);
+        $this->assertMatchesRegularExpression('/^started=\d+$/m', $seen);
+        $this->assertStringContainsString('result=updated', $status);
+        $this->assertMatchesRegularExpression('/^finished=\d+$/m', $status);
+        $this->assertStringNotContainsString('step=', $status);
+        $this->assertStringContainsString('target='.self::NEWEST, $status);
+    }
+
     public function test_a_newer_commit_is_installed_by_itself_when_updating_automatically_is_on(): void
     {
         $folder = $this->installation();

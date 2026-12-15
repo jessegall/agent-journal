@@ -644,9 +644,8 @@ choose_running_chat() {
     printf '%s\n' "$answer" | jq -er '.key | select(. != null and . != "")'
 }
 
-# Runs the program where the switch key shows its settings over it: in the journal's own tmux on macOS, as the trial
-# found script cannot switch there, under script on Linux, and plainly where neither is there, switching is off or no
-# user is at the terminal.
+# Runs the program where the switch key shows its settings over it: under script, which Linux and macOS both have, and
+# plainly where it is missing, switching is off or no user is at the terminal.
 run_shown() {
     local JOURNAL_SWITCH_KEY
     JOURNAL_SWITCH_KEY=$(switch_key)
@@ -655,20 +654,10 @@ run_shown() {
         "$@"
         return
     fi
-    case "$(uname -s)" in
-        Darwin)
-            if tmux -V > /dev/null 2>&1; then
-                sh "$JOURNAL_BUNDLE/lib/terminal-tmux.sh" "$@"
-                return
-            fi
-            ;;
-        Linux)
-            if command -v script > /dev/null 2>&1; then
-                sh "$JOURNAL_BUNDLE/lib/terminal-display.sh" "$@"
-                return
-            fi
-            ;;
-    esac
+    if command -v script > /dev/null 2>&1; then
+        sh "$JOURNAL_BUNDLE/lib/terminal-display.sh" "$@"
+        return
+    fi
     text_of launcher.settings_elsewhere key "$JOURNAL_SWITCH_KEY" >&2
     "$@"
 }

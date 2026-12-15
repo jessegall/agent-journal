@@ -55,7 +55,8 @@ start_program() {
     exec 4<>"$folder/output"
 
     case "$(uname -s)" in
-        Darwin) script -q /dev/null "$wrapper" "$folder" "$@" <&3 >&4 2>&1 & ;;
+        # The Mac's script refuses a named pipe as its input but takes a plain one, so cat hands the keys over.
+        Darwin) cat <&3 | script -q /dev/null "$wrapper" "$folder" "$@" >&4 2>&1 & ;;
         *) script -q -e -f -E never -c "$(quoted_command "$wrapper" "$folder" "$@")" /dev/null <&3 >&4 2>&1 & ;;
     esac
 
