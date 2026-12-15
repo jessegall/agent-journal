@@ -90,7 +90,7 @@ screen_run() (
     local screen=$1 values=${2:-} saved_mode scratch status=0
     menu_has_terminal || return 2
     if [ "${JOURNAL_PLAIN:-}" = yes ] || [ "${TERM:-dumb}" = dumb ]; then
-        screen_ask_plainly "$screen"
+        screen_ask_plainly "$screen" "$values"
         return $?
     fi
     saved_mode=$(stty -g < /dev/tty) || return 1
@@ -176,13 +176,58 @@ screen_filled() {
     printf '%s\n' "$3/filled.json"
 }
 
-# The screen as plain lines: its title, its notices, and its choices numbered; the number typed picks one.
+# The screen as plain lines, its marks filled from the values: a numbered row is chosen by its number, fields are typed
+# one by one, Enter goes on where the screen offers it, and a screen of work waits until the work says it is finished.
 screen_ask_plainly() {
-    local screen=$1 answer
-    jq -r -f "$JOURNAL_BUNDLE/screen-plain.jq" "$screen" > /dev/tty || return 1
-    printf '%s' '> ' > /dev/tty
-    IFS= read -r answer < /dev/tty || return 1
-    jq -c --arg answer "$answer" -f "$JOURNAL_BUNDLE/screen-plain-answer.jq" "$screen"
+    local screen=$1 values=${2:-} shown status=0
+    shown=$(mktemp) || return 1
+    if [ -n "$values" ]; then
+        jq --argjson state "$(cat "$values")" -f "$JOURNAL_BUNDLE/screen-fill.jq" "$screen" > "$shown" || status=1
+    else
+        cp "$screen" "$shown" || status=1
+    fi
+    [ "$status" -ne 0 ] || answer_plainly "$shown" "$values" || status=$?
+    rm -f -- "$shown"
+    return "$status"
+}
+
+answer_plainly() {
+    local answer
+    jq -r -f "$JOURNAL_BUNDLE/screen-plain.jq" "$1" > /dev/tty || return 1
+    case "$(jq -r -f "$JOURNAL_BUNDLE/screen-plain-input.jq" "$1")" in
+        fields) type_fields_plainly "$1" ;;
+        enter)
+            printf '%s' 'Press Enter to go on. ' > /dev/tty
+            IFS= read -r answer < /dev/tty || return 1
+            printf '%s\n' '{"action":"choose","key":"","values":{},"choices":{}}'
+            ;;
+        wait)
+            until [ -n "$2" ] && tell_finished "$2"; do
+                sleep 1
+            done
+            ;;
+        *)
+            printf '%s' '> ' > /dev/tty
+            IFS= read -r answer < /dev/tty || return 1
+            jq -c --arg answer "$answer" -f "$JOURNAL_BUNDLE/screen-plain-answer.jq" "$1"
+            ;;
+    esac
+}
+
+# Asks for each field in turn, offering its value; Enter keeps the value shown. Gives what was typed as the screen's
+# first button would.
+type_fields_plainly() {
+    local typed name label value answer tab
+    tab=$(printf '\t')
+    typed='{}'
+    while IFS=$tab read -r name label value; do
+        printf '%s [%s]: ' "$label" "$value" > /dev/tty
+        IFS= read -r answer < /dev/tty || return 1
+        typed=$(printf '%s' "$typed" | jq -c --arg name "$name" --arg value "${answer:-$value}" '. + {($name): $value}')
+    done << FIELDS
+$(jq -r '.sections[] | select(.type == "field") | [.field.name, .field.label, (.field.value // "")] | @tsv' "$1")
+FIELDS
+    jq -c --argjson values "$typed" '{action: "choose", key: ([.sections[] | select(.type == "button") | .key][0] // ""), values: $values, choices: {}}' "$1"
 }
 
 # Each row of the screen is a line of the drawing; only the lines that differ from the last drawing are written.

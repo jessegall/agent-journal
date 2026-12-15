@@ -70,6 +70,37 @@ final class MenuScreenScriptTest extends TestCase
         $this->assertStringContainsString('choose', $this->enterOn('install'));
     }
 
+    public function test_plain_mode_takes_the_input_each_screen_needs(): void
+    {
+        $this->assertSame([
+            'install' => 'enter',
+            'install-location' => 'fields',
+            'install-docker' => 'choose',
+            'wait-for-docker' => 'wait',
+        ], [
+            'install' => $this->plainInputTypeOf('install'),
+            'install-location' => $this->plainInputTypeOf('install-location'),
+            'install-docker' => $this->plainInputTypeOf('install-docker'),
+            'wait-for-docker' => $this->plainInputTypeOf('wait-for-docker'),
+        ]);
+    }
+
+    /**
+     * How plain mode answers the installer's screen of that name.
+     */
+    private function plainInputTypeOf(string $screen): string
+    {
+        $docker = $this->world();
+
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'input',
+            'SCREEN' => $screen,
+        ]);
+
+        return trim((string) file_get_contents("{$docker->home}/result"));
+    }
+
     /**
      * What pressing Enter on the installer's screen of that name gives back.
      */

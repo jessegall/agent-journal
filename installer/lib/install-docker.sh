@@ -48,7 +48,7 @@ offer_compose_install() {
     run_while_waiting "$release" "$folder/compose.json" "Installing Docker Compose" \
         "Docker Compose is installed from Docker's package source." "Installing" \
         set_up_compose "$system" "$distribution" "$folder/compose.log" ||
-        fail "Docker Compose could not be installed: read why in $folder/compose.log."
+        fail "Docker Compose could not be installed: $(last_lines_of "$folder/compose.log")"
 }
 
 # Adds Docker's package source and installs Compose from it, writing what they print to the log.
@@ -150,16 +150,12 @@ install_docker_desktop() {
     gain_admin_rights "$release" \
         "Docker Desktop is downloaded from Docker and copied into your Applications folder, which needs your password." ||
         return 3
-    # The download lies in a temporary folder of its own, which the system clears when the installer is stopped.
     download="$folder/download"
     mkdir -p "$download" || return 1
-    run_while_waiting "$release" "$folder/download.json" "Downloading Docker Desktop" \
-        "It is about 600 MB, so this takes a few minutes." "Downloading" \
-        download_docker_desktop "$download" || fail "Docker Desktop did not download: check your internet connection, then try again."
-    printf 'Checking the download against Docker'"'"'s checksum\n'
-    check_docker_desktop "$download" || fail "The downloaded Docker Desktop does not match Docker's checksum: run the install line again."
-    printf 'Opening Docker Desktop'"'"'s installer; this takes a moment\n'
-    run_docker_desktop_installer "$download" || fail "Docker Desktop was not installed: nothing else was changed."
+    run_while_waiting "$release" "$folder/desktop.json" "Installing Docker Desktop" \
+        "It is downloaded from Docker (about 600 MB), checked against Docker's checksum and copied into Applications." \
+        "Installing" set_up_docker_desktop "$download" "$folder/desktop.log" ||
+        fail "Docker Desktop was not installed: $(last_lines_of "$folder/desktop.log")"
     rm -rf -- "$download"
     start_docker mac
     wait_for_docker "$release" mac
@@ -175,12 +171,27 @@ install_docker_engine() {
     run_while_waiting "$release" "$folder/engine.json" "Installing Docker" \
         "Docker Engine and Docker Compose are installed from Docker's package source, then started; it starts again with this machine." \
         "Installing" set_up_docker_engine "$system" "$distribution" "$folder/engine.log" ||
-        fail "Docker could not be installed: read why in $folder/engine.log."
+        fail "Docker could not be installed: $(last_lines_of "$folder/engine.log")"
     docker_refuses_user && {
         show_docker_access_guide "$release"
         return
     }
     wait_for_docker "$release" "$system"
+}
+
+# Downloads Docker Desktop, checks it against Docker's checksum and runs its own installer, writing what they print to
+# the log; the password was asked for before, so sudo does not ask again.
+set_up_docker_desktop() {
+    {
+        download_docker_desktop "$1" &&
+            check_docker_desktop "$1" &&
+            run_docker_desktop_installer "$1"
+    } > "$2" 2>&1
+}
+
+# The last lines of a log, on one line, for a message that has to say why something failed.
+last_lines_of() {
+    tail -n 3 "$1" 2> /dev/null | tr '\n' ' '
 }
 
 # Adds Docker's package source, installs its packages and starts Docker, writing what they print to the log.
@@ -251,10 +262,11 @@ show_docker_access_guide() {
     local folder values choice
     folder=$(docker_work_folder) || return 1
     values=$(docker_values "$folder/access.json" guide_title "Docker does not let you in yet" \
-        guide_text "Add yourself to its group with: sudo usermod -aG docker $(id -un). Then log out and in again." \
+        guide_text "Docker is installed, but your user is not in its group. Add it with: sudo usermod -aG docker $(id -un). Then log out and in again, and run the install line once more." \
         guide_address "https://docs.docker.com/engine/install/linux-postinstall/")
-    choice=$(screen_choice "$1/installer/menus/install-guide.json" "$values") || return 1
-    [ "$choice" = go_on ] && docker_answers
+    choice=$(screen_choice "$1/installer/menus/install-guide.json" "$values") || choice=
+    [ "$choice" = go_on ] && docker_answers && return 0
+    fail "Docker is installed, but it does not let $(id -un) in yet: run sudo usermod -aG docker $(id -un), log out and in again, then run the install line once more."
 }
 
 # The folder of the Docker steps' screens, logs and downloads: inside the installer's temporary folder, so nothing of it
@@ -320,6 +332,10 @@ offer_docker_start() {
             as_admin systemctl start docker || fail "Docker did not start: read why with systemctl status docker."
             ;;
     esac
+    if docker_refuses_user; then
+        show_docker_access_guide "$release"
+        return
+    fi
     wait_for_docker "$release" "$system"
 }
 

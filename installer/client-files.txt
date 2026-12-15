@@ -44,6 +44,7 @@ screen-draw.jq	resources/terminal/screen-draw.jq
 screen-fill.jq	resources/terminal/screen-fill.jq
 screen-offline.jq	resources/terminal/screen-offline.jq
 screen-plain-answer.jq	resources/terminal/screen-plain-answer.jq
+screen-plain-input.jq	resources/terminal/screen-plain-input.jq
 screen-plain.jq	resources/terminal/screen-plain.jq
 settings-screen.sh	resources/terminal/settings-screen.sh
 switch-key.sh	resources/terminal/switch-key.sh
