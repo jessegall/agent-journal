@@ -61,6 +61,10 @@ final class RemoveDocumentTag extends RefactorTool implements ArgumentReceiver
     private function removeTags(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {
+            if ($file->committedCode() !== $file->code) {
+                continue;
+            }
+
             $code = $file->committedCode();
             $replacements = $this->replacementsIn($file->statements);
 

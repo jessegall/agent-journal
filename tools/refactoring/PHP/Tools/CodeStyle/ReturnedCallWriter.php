@@ -38,6 +38,10 @@ final class ReturnedCallWriter extends RefactorTool
     private function layOutCalls(CodebaseTree $tree): void
     {
         foreach ($tree->files() as $file) {
+            if ($file->committedCode() !== $file->code) {
+                continue;
+            }
+
             $code = $file->committedCode();
             $changes = ReturnedCallLayout::changesIn($code, $file->statements);
 

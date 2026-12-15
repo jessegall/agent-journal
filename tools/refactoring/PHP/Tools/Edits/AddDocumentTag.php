@@ -76,6 +76,10 @@ final class AddDocumentTag extends RefactorTool implements ArgumentReceiver
                 continue;
             }
 
+            if ($file->committedCode() !== $file->code) {
+                continue;
+            }
+
             $code = $file->committedCode();
             $insertions = $this->insertionsIn($file->statements);
 

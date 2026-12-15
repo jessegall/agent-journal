@@ -62,6 +62,10 @@ final class ReplacePath extends RefactorTool implements ArgumentReceiver
         }
 
         foreach ($tree->files($this->old) as $file) {
+            if ($file->committedCode() !== $file->code) {
+                continue;
+            }
+
             $code = $file->committedCode();
             $spans = $this->spansIn($file->statements);
 

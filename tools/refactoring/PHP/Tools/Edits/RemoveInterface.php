@@ -66,6 +66,10 @@ final class RemoveInterface extends RefactorTool implements ArgumentReceiver
             $short = ClassNameText::shortName($interface);
 
             foreach ($tree->files($short) as $file) {
+                if ($file->committedCode() !== $file->code) {
+                    continue;
+                }
+
                 $code = $file->committedCode();
                 $cuts = self::cutsOf($file->statements, $code, $interface);
 
