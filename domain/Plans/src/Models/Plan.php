@@ -142,7 +142,7 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Nu
     {
         $previousStatus = $this->status;
 
-        $this->fillFromData($data, $this->assertCanSet(...));
+        $this->fillFromData($data, fn (mixed $value) => $this->status->assertGiven($value, $this->endedRefusalOf(...)));
         $this->save();
         $this->raise(new PlanUpdated($this->id, $this->status, $previousStatus));
 
@@ -269,24 +269,6 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Nu
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses a given status the plan cannot change to; any other value is free.
-     */
-    private function assertCanSet(mixed $value): void
-    {
-        if ($value instanceof PlanStatus) {
-            $this->assertCanChangeTo($value);
-        }
-    }
-
-    /**
-     * Fails when the plan has ended and the status differs.
-     */
-    private function assertCanChangeTo(PlanStatus $status): void
-    {
-        $this->status->assertCanChangeTo($status, fn () => PlanRefused::ended($this->number, $status->value));
-    }
-
-    /**
      * Fails unless the plan holds the task.
      */
     private function assertHolds(string $taskId): void
@@ -297,6 +279,14 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Nu
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The model's refusal of a move to the status after it ended.
+     */
+    private function endedRefusalOf(PlanStatus $next): PlanRefused
+    {
+        return PlanRefused::ended($this->number, $next->value);
+    }
 
     /**
      * How far the plan has come, as its row shows it.

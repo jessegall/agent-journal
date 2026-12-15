@@ -115,7 +115,7 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
      */
     public function updateWith(UpdateNotificationData $data): void
     {
-        $this->fillFromData($data, $this->assertCanSet(...));
+        $this->fillFromData($data, fn (mixed $value) => $this->status->assertGiven($value, $this->endedRefusalOf(...)));
         $this->save();
         $this->raise(new NotificationUpdated($this->id, $this->number));
     }
@@ -162,27 +162,15 @@ final class Notification extends RootModel implements ActionableRecord, ListedRe
         return NotificationListItemData::from($this);
     }
 
-    // ----------[ Asserts ]----------
-
-    /**
-     * Refuses a given status the notification cannot change to; any other value is free.
-     */
-    private function assertCanSet(mixed $value): void
-    {
-        if ($value instanceof NotificationStatus) {
-            $this->assertCanChangeTo($value);
-        }
-    }
-
-    /**
-     * Refuses a change of status when the notification has ended.
-     */
-    private function assertCanChangeTo(NotificationStatus $status): void
-    {
-        $this->status->assertCanChangeTo($status, fn () => NotificationRefused::ended($this->number, $status->value));
-    }
-
     // ----------[ Internals ]----------
+
+    /**
+     * The model's refusal of a move to the status after it ended.
+     */
+    private function endedRefusalOf(NotificationStatus $next): NotificationRefused
+    {
+        return NotificationRefused::ended($this->number, $next->value);
+    }
 
     /**
      * Keeps the notifications addressed to the recipient.

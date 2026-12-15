@@ -130,7 +130,7 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
      */
     public function updateWith(Actor $actor, UpdateDocumentData $data): void
     {
-        $this->fillFromData($data, $this->assertCanSet(...));
+        $this->fillFromData($data, fn (mixed $value) => $this->status->assertGiven($value, $this->endedRefusalOf(...)));
 
         $isTextChanged = $this->isDirty(self::TEXT_COLUMNS);
 
@@ -185,27 +185,15 @@ final class Document extends RootModel implements ActionableRecord, ListedRecord
         return DocumentListItemData::from($this);
     }
 
-    // ----------[ Asserts ]----------
-
-    /**
-     * Refuses a given status the document cannot change to; any other value is free.
-     */
-    private function assertCanSet(mixed $value): void
-    {
-        if ($value instanceof DocumentStatus) {
-            $this->assertCanChangeTo($value);
-        }
-    }
-
-    /**
-     * Refuses a change of status when the document has ended.
-     */
-    private function assertCanChangeTo(DocumentStatus $status): void
-    {
-        $this->status->assertCanChangeTo($status, fn () => DocumentRefused::ended($this->number, $status->value));
-    }
-
     // ----------[ Internals ]----------
+
+    /**
+     * The model's refusal of a move to the status after it ended.
+     */
+    private function endedRefusalOf(DocumentStatus $next): DocumentRefused
+    {
+        return DocumentRefused::ended($this->number, $next->value);
+    }
 
     /**
      * The document's saved texts.

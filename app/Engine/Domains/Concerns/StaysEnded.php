@@ -21,12 +21,26 @@ trait StaysEnded
      * Refuses a move to the next status once this one has ended, with the model's own refusal of it.
      *
      * @param  self  $next
-     * @param  Closure(): Throwable  $refusal
+     * @param  Closure(self): Throwable  $refusal
      */
     public function assertCanChangeTo(self $next, Closure $refusal): void
     {
         if ($this->isMoveAfterEnd($next)) {
-            throw $refusal();
+            throw $refusal($next);
+        }
+    }
+
+    /**
+     * Refuses a given value that is a status of this kind and moves on after the end, as the values of a record are
+     * filled in; any other value passes.
+     *
+     * @param  mixed  $value
+     * @param  Closure(self): Throwable  $refusal
+     */
+    public function assertGiven(mixed $value, Closure $refusal): void
+    {
+        if ($value instanceof self) {
+            $this->assertCanChangeTo($value, $refusal);
         }
     }
 

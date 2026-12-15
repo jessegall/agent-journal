@@ -120,7 +120,7 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
      */
     public function updateWith(UpdateMemoryData $data): void
     {
-        $this->fillFromData($data, $this->assertCanSet(...));
+        $this->fillFromData($data, fn (mixed $value) => $this->status->assertGiven($value, $this->endedRefusalOf(...)));
         $this->save();
         $this->raise(new MemoryUpdated($this->id, $this->number, $this->actor_id, $this->text));
     }
@@ -211,24 +211,6 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses a given status the memory cannot change to; any other value is free.
-     */
-    private function assertCanSet(mixed $value): void
-    {
-        if ($value instanceof MemoryStatus) {
-            $this->assertCanChangeTo($value);
-        }
-    }
-
-    /**
-     * Refuses a change of status when the memory has ended.
-     */
-    private function assertCanChangeTo(MemoryStatus $status): void
-    {
-        $this->status->assertCanChangeTo($status, fn () => MemoryRefused::ended($this->number, $status->value));
-    }
-
-    /**
      * Refuses a memory that belongs to another actor.
      */
     private function assertOwnedBy(Actor $actor): void
@@ -239,6 +221,14 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The model's refusal of a move to the status after it ended.
+     */
+    private function endedRefusalOf(MemoryStatus $next): MemoryRefused
+    {
+        return MemoryRefused::ended($this->number, $next->value);
+    }
 
     /**
      * Lowers the memory's weight by one, or fades it once it is at the lowest; gives whether it faded.

@@ -111,7 +111,7 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
      */
     public function updateWith(UpdateReminderData $data): void
     {
-        $this->fillFromData($data, $this->assertCanSet(...));
+        $this->fillFromData($data, fn (mixed $value) => $this->status->assertGiven($value, $this->endedRefusalOf(...)));
         $this->save();
         $this->raise(new ReminderUpdated($this->id, $this->number));
     }
@@ -158,27 +158,15 @@ final class Reminder extends RootModel implements ActionableRecord, ListedRecord
         return ReminderListItemData::from($this);
     }
 
-    // ----------[ Asserts ]----------
-
-    /**
-     * Refuses a given status the reminder cannot change to; any other value is free.
-     */
-    private function assertCanSet(mixed $value): void
-    {
-        if ($value instanceof ReminderStatus) {
-            $this->assertCanChangeTo($value);
-        }
-    }
-
-    /**
-     * Refuses a change of status when the reminder has ended.
-     */
-    private function assertCanChangeTo(ReminderStatus $status): void
-    {
-        $this->status->assertCanChangeTo($status, fn () => ReminderRefused::ended($this->number, $status->value));
-    }
-
     // ----------[ Internals ]----------
+
+    /**
+     * The model's refusal of a move to the status after it ended.
+     */
+    private function endedRefusalOf(ReminderStatus $next): ReminderRefused
+    {
+        return ReminderRefused::ended($this->number, $next->value);
+    }
 
     /**
      * The reminder's actions: deleting it.

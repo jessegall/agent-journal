@@ -112,7 +112,7 @@ final class Rule extends RootModel implements ActionableRecord, ListedRecord, Nu
      */
     public function updateWith(UpdateRuleData $data): void
     {
-        $this->fillFromData($data, $this->assertCanSet(...));
+        $this->fillFromData($data, fn (mixed $value) => $this->status->assertGiven($value, $this->endedRefusalOf(...)));
         $this->save();
         $this->raise(new RuleUpdated($this->id, $this->number));
     }
@@ -167,27 +167,15 @@ final class Rule extends RootModel implements ActionableRecord, ListedRecord, Nu
         return RuleListItemData::from($this);
     }
 
-    // ----------[ Asserts ]----------
-
-    /**
-     * Refuses a given status the rule cannot change to; any other value is free.
-     */
-    private function assertCanSet(mixed $value): void
-    {
-        if ($value instanceof RuleStatus) {
-            $this->assertCanChangeTo($value);
-        }
-    }
-
-    /**
-     * Refuses a change of status when the rule has ended.
-     */
-    private function assertCanChangeTo(RuleStatus $status): void
-    {
-        $this->status->assertCanChangeTo($status, fn () => RuleRefused::ended($this->number, $status->value));
-    }
-
     // ----------[ Internals ]----------
+
+    /**
+     * The model's refusal of a move to the status after it ended.
+     */
+    private function endedRefusalOf(RuleStatus $next): RuleRefused
+    {
+        return RuleRefused::ended($this->number, $next->value);
+    }
 
     /**
      * Keeps the rules that hold, oldest first.
