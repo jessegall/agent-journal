@@ -14,6 +14,7 @@ use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\PublishedFileReader;
 use Domain\Skills\Models\Skill;
+use Generator;
 use Override;
 use PhpOption\Option;
 use Symfony\Component\Yaml\Yaml;
@@ -43,7 +44,7 @@ final readonly class SkillFileSource implements AgentFileSource
      * {@inheritDoc}
      */
     #[Override]
-    public function filesFor(PublicationRequest $request): iterable
+    public function filesFor(PublicationRequest $request): Generator
     {
         $projectSkills = $this->projectSkills->pathsOf($request->actor);
         $skills = Skill::query()->oldestNumberFirst()->get();

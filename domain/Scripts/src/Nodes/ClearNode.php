@@ -9,6 +9,7 @@ use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\ScriptNode;
 use Domain\Scripts\Keywords\ClearKeyword;
 use Domain\Scripts\Runs\StoreClear;
+use Generator;
 use Override;
 
 /**
@@ -41,7 +42,7 @@ final class ClearNode extends ScriptNode
     }
 
     #[Override]
-    public function run(ScriptRun $run): iterable
+    public function run(ScriptRun $run): Generator
     {
         $run->clearStore($this->name);
 

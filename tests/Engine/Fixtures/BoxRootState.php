@@ -7,6 +7,7 @@ namespace Tests\Engine\Fixtures;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\State;
 use App\Models\User;
+use Generator;
 
 /**
  * The test domain's root: it counts the boxes that were stocked and starts a box check on the second.
@@ -18,9 +19,9 @@ final class BoxRootState extends ActorState
 
     /**
      * @param  BoxStocked  $event
-     * @return iterable<BoxValidationState|BoxPackingState>
+     * @return Generator<mixed, BoxValidationState|BoxPackingState>
      */
-    public function onBoxStocked(BoxStocked $event): iterable
+    public function onBoxStocked(BoxStocked $event): Generator
     {
         if ($event->label === BoxPackingState::LABEL) {
             yield new BoxPackingState();

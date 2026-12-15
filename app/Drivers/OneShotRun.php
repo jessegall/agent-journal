@@ -13,6 +13,7 @@ use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverExitReason;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use Generator;
 use Override;
 
 /**
@@ -104,9 +105,9 @@ abstract class OneShotRun implements RunningDriver
      * Reads the lines the program prints, one at a time, until none is left.
      *
      * @param  ProgramConnection  $connection
-     * @return iterable<string>
+     * @return Generator<mixed, string>
      */
-    final protected static function linesOf(ProgramConnection $connection): iterable
+    final protected static function linesOf(ProgramConnection $connection): Generator
     {
         while (($line = $connection->readLine())->isDefined()) {
             yield $line->get();

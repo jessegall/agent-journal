@@ -12,6 +12,7 @@ use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Scripting\AgentRecipient;
 use Domain\Rules\Models\Rule;
+use Generator;
 
 /**
  * Gives every agent the rules that hold, as lines of its context, whenever a session starts, which is also right after
@@ -24,10 +25,10 @@ final class RulesRootState extends ActorState
      * One context line per rule that holds, oldest first.
      *
      * @param  HookCall  $call
-     * @return iterable<ContextLine>
+     * @return Generator<mixed, ContextLine>
      */
     #[Hook(HookType::SessionStarted)]
-    public function onSessionStarted(HookCall $call): iterable
+    public function onSessionStarted(HookCall $call): Generator
     {
         foreach (Rule::query()->activeOldestFirst()->get()->values()->all() as $rule) {
             yield $rule->toContextLine();

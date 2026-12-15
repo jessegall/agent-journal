@@ -10,6 +10,7 @@ use App\Engine\Scripting\ScriptNode;
 use Closure;
 use Domain\Scripts\Keywords\RedirectKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
+use Generator;
 use Override;
 
 /**
@@ -51,7 +52,7 @@ final class RedirectNode extends ScriptNode
     }
 
     #[Override]
-    public function run(ScriptRun $run): iterable
+    public function run(ScriptRun $run): Generator
     {
         $value = $this->value->valueIn($run);
 

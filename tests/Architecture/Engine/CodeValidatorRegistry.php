@@ -51,6 +51,7 @@ use Tests\Architecture\Validators\CodeStyle\FilledOptionValidator;
 use Tests\Architecture\Validators\CodeStyle\FindAttributeValidator;
 use Tests\Architecture\Validators\CodeStyle\FluentChainValidator;
 use Tests\Architecture\Validators\CodeStyle\ForwardingConstantScan;
+use Tests\Architecture\Validators\CodeStyle\GeneratorReturnValidator;
 use Tests\Architecture\Validators\CodeStyle\ImportAliasValidator;
 use Tests\Architecture\Validators\CodeStyle\InlineArgumentScan;
 use Tests\Architecture\Validators\CodeStyle\InlineLocalValidator;
@@ -174,6 +175,7 @@ use Tests\Architecture\Validators\Frontend\PagePollValidator;
 use Tests\Architecture\Validators\Frontend\PageTabsValidator;
 use Tests\Architecture\Validators\Frontend\PreservedTextValidator;
 use Tests\Architecture\Validators\Frontend\ScriptChoiceValidator;
+use Tests\Architecture\Validators\Frontend\ScriptKeyValidator;
 use Tests\Architecture\Validators\Frontend\SharedMarkupValidator;
 use Tests\Architecture\Validators\Frontend\TemplateDepthValidator;
 use Tests\Architecture\Validators\Frontend\TerminalMenuComponentValidator;
@@ -453,6 +455,7 @@ final class CodeValidatorRegistry
         TerminalMenuComponentValidator::class,
         MenuKeyActionValidator::class,
         ScriptChoiceValidator::class,
+        ScriptKeyValidator::class,
         ScriptTextValidator::class,
         SourceShapedValueScan::class,
         StateBehaviourScan::class,
@@ -521,6 +524,7 @@ final class CodeValidatorRegistry
         UnpackedObjectValidator::class,
         AttributeOrderValidator::class,
         OverrideAttributeValidator::class,
+        GeneratorReturnValidator::class,
         StandaloneAttributeValidator::class,
         TernaryReturnValidator::class,
         ArrayLineValidator::class,

@@ -11,6 +11,7 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
+use Generator;
 
 /**
  * A test state that lets every tool through, so the walk stops at it.
@@ -20,10 +21,10 @@ final class BoxNoteState extends ActorState
 {
     /**
      * @param  HookCall  $call
-     * @return iterable<StateResponse>
+     * @return Generator<mixed, StateResponse>
      */
     #[Hook(HookType::ToolRequested)]
-    public function onToolRequested(HookCall $call): iterable
+    public function onToolRequested(HookCall $call): Generator
     {
         yield StateResponse::allow();
     }

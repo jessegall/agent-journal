@@ -17,6 +17,7 @@ use Domain\Memory\Commands\FadeMemories\FadeMemoriesCommand;
 use Domain\Memory\Events\MemoriesWeighed;
 use Domain\Memory\Events\MemoryCreated;
 use Domain\Memory\Models\Memory;
+use Generator;
 
 /**
  * The root state of every agent: it shows the agent its heaviest memories when a session starts, and holds the agent
@@ -54,15 +55,14 @@ final class MemoryRootState extends ActorState
     public function __construct(private readonly Settings $settings) {}
 
     // ----------[ Hooks ]----------
-
     /**
      * Shows the agent its heaviest active memories, at most the injected limit.
      *
      * @param  HookCall  $call
-     * @return iterable<ContextLine|FadeMemoriesCommand>
+     * @return Generator<mixed, ContextLine|FadeMemoriesCommand>
      */
     #[Hook(HookType::SessionStarted)]
-    public function onSessionStarted(HookCall $call): iterable
+    public function onSessionStarted(HookCall $call): Generator
     {
         $isAfterCompaction = $call->isAfterCompaction();
 
@@ -112,10 +112,10 @@ final class MemoryRootState extends ActorState
      * Holds the agent once when it worked long without making or weighing a memory.
      *
      * @param  HookCall  $call
-     * @return iterable<StateResponse>
+     * @return Generator<mixed, StateResponse>
      */
     #[Hook(HookType::StopRequested)]
-    public function onStopRequested(HookCall $call): iterable
+    public function onStopRequested(HookCall $call): Generator
     {
         if ($this->mustDemandWeighing($call)) {
             yield StateResponse::refuseStop(__('memory.states.root.hold_until_weighed'));
@@ -192,9 +192,9 @@ final class MemoryRootState extends ActorState
      * A line asking the agent to weigh its memories, the first time its context passes a mark it had not passed yet.
      *
      * @param  HookCall  $call
-     * @return iterable<ContextLine>
+     * @return Generator<mixed, ContextLine>
      */
-    private function reviewAtMark(HookCall $call): iterable
+    private function reviewAtMark(HookCall $call): Generator
     {
         foreach ($call->contextPercent() as $percent) {
             $mark = $this->markReachedAt($percent);

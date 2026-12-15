@@ -127,10 +127,10 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
      * Runs the scripts that handle the hook when a stop is requested.
      *
      * @param  HookCall  $call
-     * @return iterable<mixed>
+     * @return Generator<mixed, mixed>
      */
     #[Hook(HookType::StopRequested)]
-    public function onStopRequested(HookCall $call): iterable
+    public function onStopRequested(HookCall $call): Generator
     {
         $lines = [];
 
@@ -162,16 +162,15 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
     }
 
     // ----------[ Events ]----------
-
     /**
      * Runs the scripts that wait for the command before it runs; a DENY refuses it, and so does a block that fails, as
      * a guard that breaks must not let the command through.
      *
      * @param  Command  $command
-     * @return iterable<mixed>
+     * @return Generator<mixed, mixed>
      */
     #[Override]
-    public function onCommandRequested(Command $command): iterable
+    public function onCommandRequested(Command $command): Generator
     {
         if (! $this->isWaitedFor($command::class)) {
             return;
@@ -227,9 +226,9 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
      * goes on and reads them; none when every line was sent before.
      *
      * @param  list<string>  $lines
-     * @return iterable<mixed>
+     * @return Generator<mixed, mixed>
      */
-    private function refusalOf(array $lines): iterable
+    private function refusalOf(array $lines): Generator
     {
         $newLines = array_values(array_unique(array_diff($lines, $this->sentAtStop)));
 
@@ -264,9 +263,9 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
      * @param  string|HookType  $source
      * @param  object  $occurrence
      * @param  ScriptDelivery  $delivery
-     * @return iterable<mixed>
+     * @return Generator<mixed, mixed>
      */
-    private function runScripts(string|HookType $source, object $occurrence, ScriptDelivery $delivery): iterable
+    private function runScripts(string|HookType $source, object $occurrence, ScriptDelivery $delivery): Generator
     {
         if ($this->chain->isAtLimit()) {
             yield from $this->chainNotices();
@@ -303,9 +302,9 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
     /**
      * One notice to each writer of a script in a chain that went as deep as a chain may go; none after the first.
      *
-     * @return iterable<mixed>
+     * @return Generator<mixed, mixed>
      */
-    private function chainNotices(): iterable
+    private function chainNotices(): Generator
     {
         if (! $this->chain->isFirstNotice()) {
             return;
@@ -328,9 +327,9 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
      * @param  string  $actorId
      * @param  string  $scriptNames
      * @param  string  $text
-     * @return iterable<mixed>
+     * @return Generator<mixed, mixed>
      */
-    private function noticeTo(string $actorId, string $scriptNames, string $text): iterable
+    private function noticeTo(string $actorId, string $scriptNames, string $text): Generator
     {
         $writer = $this->actors->actorOf($actorId);
         $names = ScriptNameResolver::ofRegistry($this->registry);
@@ -359,7 +358,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
      * @param  RegisteredScope  $type
      * @param  ScriptDelivery  $delivery
      * @param  StoreChangeRecorder  $changes
-     * @return iterable<mixed>
+     * @return Generator<mixed, mixed>
      */
     private function runBlock(
         CachedBlock $cached,
@@ -369,7 +368,7 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
         RegisteredScope $type,
         ScriptDelivery $delivery,
         StoreChangeRecorder $changes,
-    ): iterable {
+    ): Generator {
         $payload = ActorPayload::ofActor($actor, $type);
 
         $recipient = $this->registry->recipientOf($type->key());
@@ -453,9 +452,9 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
      * The command that deletes the value a cleared store kept; none when it kept none.
      *
      * @param  KeptValue  $kept
-     * @return iterable<int, DeleteScriptStoreValueCommand>
+     * @return Generator<int, DeleteScriptStoreValueCommand>
      */
-    private function clearCommandsOf(KeptValue $kept): iterable
+    private function clearCommandsOf(KeptValue $kept): Generator
     {
         foreach ($kept->storeValue as $found) {
             yield new DeleteScriptStoreValueCommand($found->id);

@@ -48,9 +48,9 @@ final readonly class CompileScriptHandler extends CommandHandler
      *
      * @param  CompileScriptCommand  $command
      * @param  Script  $script
-     * @return iterable<mixed>
+     * @return Generator<mixed, mixed>
      */
-    private function noticeTo(CompileScriptCommand $command, Script $script): iterable
+    private function noticeTo(CompileScriptCommand $command, Script $script): Generator
     {
         $text = __('scripts.missing.notice', ['name' => $script->name, 'words' => implode(', ', $script->missing)]);
 

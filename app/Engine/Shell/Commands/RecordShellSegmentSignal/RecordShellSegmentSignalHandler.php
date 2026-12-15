@@ -11,6 +11,7 @@ use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Segments\ShellSegmentCache;
+use Generator;
 
 #[Handles(RecordShellSegmentSignalCommand::class)]
 final readonly class RecordShellSegmentSignalHandler extends CommandHandler
@@ -22,9 +23,9 @@ final readonly class RecordShellSegmentSignalHandler extends CommandHandler
      *
      * @param  RecordShellSegmentSignalCommand  $command
      * @param  RecordShellSegmentSignalData  $data
-     * @return iterable<ShellSegmentStarted|ShellSegmentStopped>
+     * @return Generator<mixed, ShellSegmentStarted|ShellSegmentStopped>
      */
-    public function handle(RecordShellSegmentSignalCommand $command, RecordShellSegmentSignalData $data): iterable
+    public function handle(RecordShellSegmentSignalCommand $command, RecordShellSegmentSignalData $data): Generator
     {
         if ($data->signal->is(ShellSegmentSignal::Started)) {
             $this->segments->start($command->segmentId, $data->at);

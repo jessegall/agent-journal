@@ -21,6 +21,7 @@ use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Notices\FailedRequirementsNotice;
+use Generator;
 use PhpOption\Option;
 
 /**
@@ -101,10 +102,10 @@ final class ProfileRootState extends ActorState
      * owner is notified.
      *
      * @param  HookCall  $call
-     * @return iterable<StateResponse|CreateNotificationCommand>
+     * @return Generator<mixed, StateResponse|CreateNotificationCommand>
      */
     #[Hook(HookType::StopRequested)]
-    public function onStopRequested(HookCall $call): iterable
+    public function onStopRequested(HookCall $call): Generator
     {
         foreach ($this->profile() as $profile) {
             $due = $this->dueRequirements($profile);

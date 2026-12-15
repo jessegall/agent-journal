@@ -17,6 +17,7 @@ use App\Engine\States\StateResponse;
 use Domain\Scripts\Commands\OpenScriptPage\OpenScriptPageCommand;
 use Domain\Scripts\Data\OpenScriptPageData;
 use Domain\Scripts\Exceptions\ScriptValidatorBroken;
+use Generator;
 use Illuminate\Validation\ValidationException;
 use Override;
 use PhpOption\Option;
@@ -236,7 +237,7 @@ final class ScriptEvaluation implements ScriptRun
      * {@inheritDoc}
      */
     #[Override]
-    public function runBlock(array $statements, array $names): iterable
+    public function runBlock(array $statements, array $names): Generator
     {
         $this->frames[] = $names;
 

@@ -7,6 +7,7 @@ namespace Tests\Engine\Fixtures;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\State;
+use Generator;
 use Override;
 
 /**
@@ -21,10 +22,10 @@ final class BoxPackingState extends ActorState
     public const string LABEL = 'Packing';
 
     /**
-     * @return iterable<ActorState>
+     * @return Generator<mixed, ActorState>
      */
     #[Override]
-    public function onEnter(): iterable
+    public function onEnter(): Generator
     {
         yield new BoxNoteState();
         yield new BoxValidationState();

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\PhpStan;
 
+use Generator;
 use PHPStan\Testing\TypeInferenceTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -14,9 +15,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 final class ReflectorTypesTest extends TypeInferenceTestCase
 {
     /**
-     * @return iterable<mixed>
+     * @return Generator<mixed, mixed>
      */
-    public static function inferredTypes(): iterable
+    public static function inferredTypes(): Generator
     {
         yield from self::gatherAssertTypes(dirname(__DIR__, 2).'/Fixtures/PhpStan/ReflectorTypeAssertion.php');
     }

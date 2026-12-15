@@ -11,6 +11,7 @@ use Domain\Scripts\Keywords\SendKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\LiteralNode;
 use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
 use Domain\Scripts\Language\ScriptText;
+use Generator;
 use Override;
 
 /**
@@ -37,7 +38,7 @@ final class SendNode extends ScriptNode
     }
 
     #[Override]
-    public function run(ScriptRun $run): iterable
+    public function run(ScriptRun $run): Generator
     {
         $text = new ScriptText($this->value)->in($run);
 

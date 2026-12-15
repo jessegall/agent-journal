@@ -16,6 +16,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\CollectionValueRewriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\EnumComparisonWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\FilledOptionWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\FindAttribute;
+use Tools\Refactoring\PHP\Tools\CodeStyle\GeneratorReturnWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\GuidelineCode;
 use Tools\Refactoring\PHP\Tools\CodeStyle\IfConditionInliner;
 use Tools\Refactoring\PHP\Tools\CodeStyle\IfConditionNamer;
@@ -127,6 +128,7 @@ final class RefactorToolRegistry
         'break-long-calls' => LongCallBreaker::class,
         'typed-constants' => ClassConstantTypeWriter::class,
         'override-attributes' => OverrideAttributeWriter::class,
+        'generator-returns' => GeneratorReturnWriter::class,
         'compare-enums' => EnumComparisonWriter::class,
         'validation-attribute-lists' => ValidationAttributeListWriter::class,
         'attribute-order' => AttributeOrderWriter::class,

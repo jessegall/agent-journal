@@ -12,6 +12,7 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Scripting\AgentRecipient;
 use Domain\Tasks\Models\Task;
+use Generator;
 
 /**
  * Holds an agent's stop once while it has a task started, asking it to log, close or block the task first; the stop
@@ -20,17 +21,15 @@ use Domain\Tasks\Models\Task;
 #[State(AgentRecipient::class, 'tasks.root', isRoot: true)]
 final class TasksRootState extends ActorState
 {
-
     // ----------[ Hooks ]----------
-
     /**
      * Refuses the stop while the agent has a task started, unless it was refused just before.
      *
      * @param  HookCall  $call
-     * @return iterable<StateResponse>
+     * @return Generator<mixed, StateResponse>
      */
     #[Hook(HookType::StopRequested)]
-    public function onStopRequested(HookCall $call): iterable
+    public function onStopRequested(HookCall $call): Generator
     {
         if ($call->isAfterRefusedStop()) {
             return;

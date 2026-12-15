@@ -10,6 +10,7 @@ use App\Engine\Shell\Segments\ShellSegmentCache;
 use Domain\Core\Agents\Data\StartAgentWaitData;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Exceptions\AgentRefused;
+use Generator;
 
 #[Handles(StartAgentWaitCommand::class)]
 final readonly class StartAgentWaitHandler extends CommandHandler
@@ -21,9 +22,9 @@ final readonly class StartAgentWaitHandler extends CommandHandler
      *
      * @param  StartAgentWaitCommand  $command
      * @param  StartAgentWaitData  $data
-     * @return iterable<AgentWaitStarted>
+     * @return Generator<mixed, AgentWaitStarted>
      */
-    public function handle(StartAgentWaitCommand $command, StartAgentWaitData $data): iterable
+    public function handle(StartAgentWaitCommand $command, StartAgentWaitData $data): Generator
     {
         $refusal = AgentRefused::commandNotRunning($data->command);
         $awaitable = $this->segments->awaitableSegmentOf($command->authenticatedActorId, $data->command);

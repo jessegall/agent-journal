@@ -171,9 +171,6 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         return true;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     #[Override]
     public function skipPermissionsFlag(): string
     {

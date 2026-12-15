@@ -12,6 +12,7 @@ use App\Engine\Reflection\Exceptions\ParameterNotNative;
 use App\Engine\Reflection\Exceptions\PropertyMissing;
 use Closure;
 use Error;
+use Generator;
 use Illuminate\Container\Container;
 use Override;
 use PhpOption\None;
@@ -863,9 +864,9 @@ final class Reflector implements Contracts\Reflector
     /**
      * Streams the class's public instance methods, excluding its constructor, without retaining the descriptors.
      *
-     * @return iterable<ReflectedMethod>
+     * @return Generator<mixed, ReflectedMethod>
      */
-    public function declaredPublicInstanceMethods(): iterable
+    public function declaredPublicInstanceMethods(): Generator
     {
         $class = $this->name();
 

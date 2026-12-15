@@ -17,6 +17,7 @@ use Domain\Core\Agents\Scripting\AgentRecipient;
 use Domain\Skills\Events\SkillRead;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Publishing\PinnedSkillReader;
+use Generator;
 use Override;
 
 /**
@@ -95,16 +96,15 @@ final class SkillsRootState extends ActorState implements ToolUseCounter
     }
 
     // ----------[ Hooks ]----------
-
     /**
      * Takes the required skills of the version the session starts with, forgets what the agent read, and gives one
      * context line per skill it must read.
      *
      * @param  HookCall  $call
-     * @return iterable<ContextLine>
+     * @return Generator<mixed, ContextLine>
      */
     #[Hook(HookType::SessionStarted)]
-    public function onSessionStarted(HookCall $call): iterable
+    public function onSessionStarted(HookCall $call): Generator
     {
         $this->requiredSkillIds = $this->pinnedSkills->requiredSkillIdsOf($this->actorId);
         $this->readSkillIds = [];

@@ -15,6 +15,7 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Events\AgentWaitEnded;
 use Domain\Core\Agents\Jobs\ReplyToFinishedWait;
+use Generator;
 use Override;
 use PhpOption\Option;
 
@@ -75,12 +76,11 @@ final class WaitingState extends ActorState
     }
 
     // ----------[ Lifecycle ]----------
-
     /**
-     * @return iterable<AgentWaitEnded>
+     * @return Generator<mixed, AgentWaitEnded>
      */
     #[Override]
-    public function onExit(): iterable
+    public function onExit(): Generator
     {
         yield new AgentWaitEnded($this->actorId);
     }
@@ -105,10 +105,10 @@ final class WaitingState extends ActorState
      * Adds a notice that the command ended to the next tool the agent uses while it still works.
      *
      * @param  HookCall  $call
-     * @return iterable<ContextLine>
+     * @return Generator<mixed, ContextLine>
      */
     #[Hook(HookType::ToolFinished)]
-    public function onToolFinished(HookCall $call): iterable
+    public function onToolFinished(HookCall $call): Generator
     {
         if (! $this->hasStopped) {
             return;
@@ -123,10 +123,10 @@ final class WaitingState extends ActorState
      * Lets the agent end its turn while the command runs; once it ended, keeps the agent working to read it.
      *
      * @param  HookCall  $call
-     * @return iterable<StateResponse>
+     * @return Generator<mixed, StateResponse>
      */
     #[Hook(HookType::StopRequested)]
-    public function onStopRequested(HookCall $call): iterable
+    public function onStopRequested(HookCall $call): Generator
     {
         if ($this->hasStopped) {
             $this->isDone = true;
@@ -142,14 +142,13 @@ final class WaitingState extends ActorState
     }
 
     // ----------[ Events ]----------
-
     /**
      * Records that the command ended, and starts a new turn in the same inbox when the agent's turn is over.
      *
      * @param  ShellSegmentStopped  $event
-     * @return iterable<ReplyToFinishedWait>
+     * @return Generator<mixed, ReplyToFinishedWait>
      */
-    public function onShellSegmentStopped(ShellSegmentStopped $event): iterable
+    public function onShellSegmentStopped(ShellSegmentStopped $event): Generator
     {
         $isAnotherSegment = $event->segmentId !== $this->segmentId;
 

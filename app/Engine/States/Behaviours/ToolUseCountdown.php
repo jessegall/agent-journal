@@ -10,6 +10,7 @@ use App\Engine\States\Behaviour;
 use App\Engine\States\Contracts\ToolUseCounter;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
+use Generator;
 
 /**
  * While its state counts, lets an agent use a few more tools, then refuses every tool that may change something until
@@ -27,10 +28,10 @@ final class ToolUseCountdown extends Behaviour
      * Counts the tool use, or refuses it once the allowed uses are spent.
      *
      * @param  HookCall  $call
-     * @return iterable<StateResponse>
+     * @return Generator<mixed, StateResponse>
      */
     #[Hook(HookType::ToolRequested)]
-    public function onToolRequested(HookCall $call): iterable
+    public function onToolRequested(HookCall $call): Generator
     {
         if ($this->isAllowedWithoutCounting($call)) {
             return;

@@ -10,6 +10,7 @@ use App\Engine\Scripting\ScriptNode;
 use Closure;
 use Domain\Scripts\Keywords\DispatchKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\ArgumentNode;
+use Generator;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
@@ -58,7 +59,7 @@ final class DispatchNode extends ScriptNode
     }
 
     #[Override]
-    public function run(ScriptRun $run): iterable
+    public function run(ScriptRun $run): Generator
     {
         $values = [];
 

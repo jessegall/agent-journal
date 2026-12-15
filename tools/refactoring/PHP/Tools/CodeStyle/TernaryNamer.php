@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\CodeStyle;
 
+use Generator;
 use Override;
 use PhpParser\Comment\Doc;
 use PhpParser\Modifiers;
@@ -99,9 +100,9 @@ final class TernaryNamer extends RefactorTool implements ArgumentReceiver
      * The files that hold a ternary on a flagged line, each read as the tree holds it.
      *
      * @param  CodebaseTree  $tree
-     * @return iterable<TreeFile>
+     * @return Generator<mixed, TreeFile>
      */
-    private function flaggedFiles(CodebaseTree $tree): iterable
+    private function flaggedFiles(CodebaseTree $tree): Generator
     {
         $lines = array_merge(...array_values($this->locations));
 

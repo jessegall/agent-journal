@@ -10,6 +10,7 @@ use App\Engine\Scripting\ScriptNode;
 use Domain\Scripts\Keywords\SetKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
 use Domain\Scripts\Runs\StoreWrite;
+use Generator;
 use Override;
 
 /**
@@ -36,7 +37,7 @@ final class SetNode extends ScriptNode
     }
 
     #[Override]
-    public function run(ScriptRun $run): iterable
+    public function run(ScriptRun $run): Generator
     {
         $value = $this->value->valueIn($run);
 

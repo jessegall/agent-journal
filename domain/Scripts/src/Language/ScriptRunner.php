@@ -12,6 +12,7 @@ use App\Engine\States\StateResponse;
 use Domain\Scripts\Nodes\BlockNode;
 use Domain\Scripts\Runs\StoreClear;
 use Domain\Scripts\Runs\StoreWrite;
+use Generator;
 use PhpOption\Option;
 
 /**
@@ -29,7 +30,7 @@ final readonly class ScriptRunner
      * @param  Option<ScriptRecipient>  $recipient  the type of actor the run is for; none in a test
      * @param  ScriptDelivery  $delivery  whether the actor reads the run's text in its reply, or later
      * @param  array<string, mixed>  $storeStarts  the first value of each store, by the name the script calls it
-     * @return iterable<int, ContextLine|StateResponse|Command|StoreWrite|StoreClear>
+     * @return Generator<int, ContextLine|StateResponse|Command|StoreWrite|StoreClear>
      */
     public function run(
         array $blocks,
@@ -38,7 +39,7 @@ final readonly class ScriptRunner
         Option $recipient,
         ScriptDelivery $delivery,
         array $storeStarts,
-    ): iterable {
+    ): Generator {
         foreach ($blocks as $block) {
             $evaluation = new ScriptEvaluation($objects, $recipient, $names, $delivery, $storeStarts);
 
@@ -51,9 +52,9 @@ final readonly class ScriptRunner
      *
      * @param  BlockNode  $block
      * @param  ScriptEvaluation  $evaluation
-     * @return iterable<int, ContextLine|StateResponse|Command|StoreWrite|StoreClear>
+     * @return Generator<int, ContextLine|StateResponse|Command|StoreWrite|StoreClear>
      */
-    private function runBlock(BlockNode $block, ScriptEvaluation $evaluation): iterable
+    private function runBlock(BlockNode $block, ScriptEvaluation $evaluation): Generator
     {
         foreach ($block->children as $statement) {
             foreach ($statement->run($evaluation) as $given) {

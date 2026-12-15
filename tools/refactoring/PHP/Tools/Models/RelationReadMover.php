@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Models;
 
+use Generator;
 use Illuminate\Support\Str;
 use Override;
 use PhpParser\Comment\Doc;
@@ -117,9 +118,9 @@ final class RelationReadMover extends RefactorTool
      * Every model of the codebase, with the file it is in.
      *
      * @param  CodebaseTree  $tree
-     * @return iterable<array{TreeFile, Class_}>
+     * @return Generator<array{TreeFile, Class_}>
      */
-    private function models(CodebaseTree $tree): iterable
+    private function models(CodebaseTree $tree): Generator
     {
         foreach ($tree->files(['extends']) as $file) {
             foreach ($file->nodesOf(Class_::class) as $class) {

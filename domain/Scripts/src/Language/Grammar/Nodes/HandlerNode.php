@@ -12,6 +12,7 @@ use Closure;
 use Domain\Scripts\Keywords\OnKeyword;
 use Domain\Scripts\Language\Lexing\SourcePositionData;
 use Domain\Scripts\Nodes\BlockNode;
+use Generator;
 use Override;
 use PhpOption\Option;
 
@@ -88,7 +89,7 @@ final class HandlerNode extends ScriptNode implements Node
      * {@inheritDoc}
      */
     #[Override]
-    public function run(ScriptRun $run): iterable
+    public function run(ScriptRun $run): Generator
     {
         foreach ($this->statements as $statement) {
             yield from $statement->run($run);

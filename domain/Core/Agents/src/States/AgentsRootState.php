@@ -21,6 +21,7 @@ use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Messages\TakeoverTextWriter;
 use Domain\Core\Agents\Scripting\AgentRecipient;
+use Generator;
 use Override;
 use PhpOption\Option;
 
@@ -62,30 +63,28 @@ final class AgentsRootState extends ActorState
     ) {}
 
     // ----------[ Lifecycle ]----------
-
     /**
      * Puts the state that follows the agent's shell lines on the stack, beside this root, for as long as it lives.
      *
-     * @return iterable<ActorState>
+     * @return Generator<mixed, ActorState>
      */
     #[Override]
-    public function onEnter(): iterable
+    public function onEnter(): Generator
     {
         yield $this->states->build(ShellLineState::class, [], $this->actorId);
         yield $this->states->build(MessagesState::class, [], $this->actorId);
     }
 
     // ----------[ Hooks ]----------
-
     /**
      * Starts each turn with no stop asked for, gives an agent that runs in a place of its own the journal's text, and
      * gives an agent back from another program what it missed in the chat.
      *
      * @param  HookCall  $call
-     * @return iterable<ContextLine>
+     * @return Generator<mixed, ContextLine>
      */
     #[Hook(HookType::SessionStarted)]
-    public function onSessionStarted(HookCall $call): iterable
+    public function onSessionStarted(HookCall $call): Generator
     {
         $this->isStopRequested = false;
 
@@ -102,10 +101,10 @@ final class AgentsRootState extends ActorState
      * for.
      *
      * @param  HookCall  $call
-     * @return iterable<ContextLine|StateResponse>
+     * @return Generator<mixed, ContextLine|StateResponse>
      */
     #[Hook(HookType::ToolRequested)]
-    public function onToolRequested(HookCall $call): iterable
+    public function onToolRequested(HookCall $call): Generator
     {
         yield from $this->newerTextLines();
         yield from $this->heldNoticeLines();
@@ -128,10 +127,10 @@ final class AgentsRootState extends ActorState
      * One line that starts a turn of the program in a terminal while work is held for it, once for the work held now.
      *
      * @param  HookCall  $call
-     * @return iterable<ContextLine>
+     * @return Generator<mixed, ContextLine>
      */
     #[Hook(HookType::WakeRequested)]
-    public function onWakeRequested(HookCall $call): iterable
+    public function onWakeRequested(HookCall $call): Generator
     {
         $isWakeDue = $this->heldNotices !== [] && ! $this->isHeldWorkAnnounced;
 
@@ -186,9 +185,9 @@ final class AgentsRootState extends ActorState
      * Puts a waiting state on the stack when the actor says it waits for one of its running commands.
      *
      * @param  AgentWaitStarted  $event
-     * @return iterable<WaitingState>
+     * @return Generator<mixed, WaitingState>
      */
-    public function onAgentWaitStarted(AgentWaitStarted $event): iterable
+    public function onAgentWaitStarted(AgentWaitStarted $event): Generator
     {
         $isAnotherActor = $event->actorId !== $this->actorId;
 

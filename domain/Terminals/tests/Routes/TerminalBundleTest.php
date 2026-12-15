@@ -7,6 +7,7 @@ namespace Domain\Terminals\Tests\Routes;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\TerminalBundle;
+use Generator;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -259,9 +260,9 @@ final class TerminalBundleTest extends EngineTestCase
     /**
      * Each direction with a path that leaves the folder or reaches Git's own files.
      *
-     * @return iterable<string, list<string>>
+     * @return Generator<string, list<string>>
      */
-    public static function refusedPaths(): iterable
+    public static function refusedPaths(): Generator
     {
         foreach ([
             'send',

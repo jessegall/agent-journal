@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\CodeStyle;
 
+use Generator;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
@@ -58,8 +59,8 @@ final readonly class NamedIfScan extends CodeValidator
         return $findings;
     }
 
-    /** @return iterable<Expr> */
-    public static function conditionsIn(ParsedFile $file): iterable
+    /** @return Generator<mixed, Expr> */
+    public static function conditionsIn(ParsedFile $file): Generator
     {
         foreach (NodeIndex::find($file->statements, self::isConditional(...)) as $statement) {
             if (($statement instanceof Stmt\If_ || $statement instanceof Stmt\ElseIf_)

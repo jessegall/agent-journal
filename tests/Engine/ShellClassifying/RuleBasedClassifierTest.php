@@ -15,6 +15,7 @@ use App\Engine\Shell\Parsing\Enums\ShellLimit;
 use App\Engine\Shell\Parsing\ShellLineReader;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
+use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 #[EngineTest(RuleBasedClassifier::class)]
@@ -56,9 +57,9 @@ final class RuleBasedClassifierTest extends EngineTestCase
     /**
      * Lines each program family classifies, with the actions they need; no actions means the line is not known.
      *
-     * @return iterable<string, array{string, list<Action>}>
+     * @return Generator<string, array{string, list<Action>}>
      */
-    public static function familyActions(): iterable
+    public static function familyActions(): Generator
     {
         yield 'mktemp -d writes' => [
             'mktemp -d -t build.XXXX',
@@ -322,9 +323,9 @@ final class RuleBasedClassifierTest extends EngineTestCase
     /**
      * Verifications and test runs.
      *
-     * @return iterable<string, array{string}>
+     * @return Generator<string, array{string}>
      */
-    public static function verifications(): iterable
+    public static function verifications(): Generator
     {
         yield 'artisan test' => [
             'php artisan test --compact --filter Foo',
@@ -419,9 +420,9 @@ final class RuleBasedClassifierTest extends EngineTestCase
     /**
      * Edge cases of the first segment: the line, its program, why it is not known, and the actions of the line.
      *
-     * @return iterable<string, array{string, string|null, list<UnresolvedReason>, list<Action>}>
+     * @return Generator<string, array{string, string|null, list<UnresolvedReason>, list<Action>}>
      */
-    public static function edgeCases(): iterable
+    public static function edgeCases(): Generator
     {
         yield 'env passes a harmless assignment' => [
             'env FOO=1 ls',

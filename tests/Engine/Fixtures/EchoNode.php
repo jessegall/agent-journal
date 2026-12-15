@@ -7,6 +7,7 @@ namespace Tests\Engine\Fixtures;
 use App\Engine\Scripting\Contracts\ScriptRun;
 use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\ScriptNode;
+use Generator;
 use Override;
 
 /**
@@ -29,7 +30,7 @@ final class EchoNode extends ScriptNode
     }
 
     #[Override]
-    public function run(ScriptRun $run): iterable
+    public function run(ScriptRun $run): Generator
     {
         yield $run->lineOf($this->text);
     }

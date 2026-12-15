@@ -9,6 +9,7 @@ use App\Engine\Scripting\Contracts\ScriptValidation;
 use App\Engine\Scripting\ScriptNode;
 use App\Engine\States\StateResponse;
 use Domain\Scripts\Keywords\StopKeyword;
+use Generator;
 use Override;
 
 /**
@@ -31,7 +32,7 @@ final class StopNode extends ScriptNode
     }
 
     #[Override]
-    public function run(ScriptRun $run): iterable
+    public function run(ScriptRun $run): Generator
     {
         yield StateResponse::stop(__('scripts.nodes.stop_node.reason'));
     }

@@ -10,6 +10,7 @@ use App\Engine\Scripting\ScriptNode;
 use Domain\Scripts\Keywords\RequireKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\ConditionNode;
 use Domain\Scripts\Language\HandlerEnd;
+use Generator;
 use Override;
 
 /**
@@ -42,7 +43,7 @@ final class RequireNode extends ScriptNode
     }
 
     #[Override]
-    public function run(ScriptRun $run): iterable
+    public function run(ScriptRun $run): Generator
     {
         if (! $this->condition->holds($run)) {
             yield new HandlerEnd();

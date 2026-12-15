@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use Generator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -158,9 +159,9 @@ final class ArchitectureTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{class-string<RefactorTool>}>
+     * @return Generator<string, array{class-string<RefactorTool>}>
      */
-    public static function tools(): iterable
+    public static function tools(): Generator
     {
         $location = 0;
 
@@ -174,9 +175,9 @@ final class ArchitectureTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{class-string<CodeValidator<mixed>>}>
+     * @return Generator<string, array{class-string<CodeValidator<mixed>>}>
      */
-    public static function validators(): iterable
+    public static function validators(): Generator
     {
         $location = 0;
 

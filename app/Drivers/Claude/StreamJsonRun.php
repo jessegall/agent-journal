@@ -6,6 +6,7 @@ namespace App\Drivers\Claude;
 
 use App\Drivers\JsonLinesRun;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use Generator;
 use Override;
 use PhpOption\Some;
 
@@ -58,9 +59,9 @@ final class StreamJsonRun extends JsonLinesRun
      * Reads the program's events until one of the given type comes, then stops.
      *
      * @param  StreamJsonEventType  $type
-     * @return iterable<StreamJsonEvent>
+     * @return Generator<mixed, StreamJsonEvent>
      */
-    private function eventsUntil(StreamJsonEventType $type): iterable
+    private function eventsUntil(StreamJsonEventType $type): Generator
     {
         while (true) {
             $line = $this->readJson();

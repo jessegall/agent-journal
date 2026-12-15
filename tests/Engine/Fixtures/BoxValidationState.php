@@ -12,6 +12,7 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
+use Generator;
 use Override;
 
 /**
@@ -74,24 +75,22 @@ final class BoxValidationState extends ActorState
     }
 
     // ----------[ Lifecycle ]----------
-
     /**
-     * @return iterable<StockBoxCommand>
+     * @return Generator<mixed, StockBoxCommand>
      */
     #[Override]
-    public function onExit(): iterable
+    public function onExit(): Generator
     {
         yield new StockBoxCommand(self::CHECKED_LABEL);
     }
 
     // ----------[ Hooks ]----------
-
     /**
      * @param  HookCall  $call
-     * @return iterable<ContextLine|StateResponse>
+     * @return Generator<mixed, ContextLine|StateResponse>
      */
     #[Hook(HookType::ToolRequested)]
-    public function onToolRequested(HookCall $call): iterable
+    public function onToolRequested(HookCall $call): Generator
     {
         $this->toolUses++;
 
@@ -104,10 +103,10 @@ final class BoxValidationState extends ActorState
 
     /**
      * @param  HookCall  $call
-     * @return iterable<BoxNoteState>
+     * @return Generator<mixed, BoxNoteState>
      */
     #[Hook(HookType::PromptSubmitted)]
-    public function onPromptSubmitted(HookCall $call): iterable
+    public function onPromptSubmitted(HookCall $call): Generator
     {
         yield new BoxNoteState();
     }

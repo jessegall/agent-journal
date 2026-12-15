@@ -11,6 +11,7 @@ use App\Engine\States\StateResponse;
 use Domain\Scripts\Keywords\DenyKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
 use Domain\Scripts\Language\ScriptText;
+use Generator;
 use Override;
 
 /**
@@ -33,7 +34,7 @@ final class DenyNode extends ScriptNode
     }
 
     #[Override]
-    public function run(ScriptRun $run): iterable
+    public function run(ScriptRun $run): Generator
     {
         $reason = new ScriptText($this->value)->in($run);
 

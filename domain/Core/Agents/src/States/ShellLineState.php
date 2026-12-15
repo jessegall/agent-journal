@@ -28,6 +28,7 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\ShellLineRewrite;
 use App\Mcp\Tools\LearnShellClassificationTool;
 use Domain\Core\Actors\Models\Actor;
+use Generator;
 use Override;
 use PhpOption\Option;
 
@@ -110,16 +111,15 @@ final class ShellLineState extends ActorState implements ToolUseCounter
     }
 
     // ----------[ Hooks ]----------
-
     /**
      * Rewrites a requested shell line so each segment that runs a program runs inside the wrapper, keeps those
      * segments, and keeps each segment the journal could not classify.
      *
      * @param  HookCall  $call
-     * @return iterable<ShellLineRewrite|RecordShellSegmentsCommand>
+     * @return Generator<mixed, ShellLineRewrite|RecordShellSegmentsCommand>
      */
     #[Hook(HookType::ToolRequested)]
-    public function onToolRequested(HookCall $call): iterable
+    public function onToolRequested(HookCall $call): Generator
     {
         foreach ($call->shellCall as $shell) {
             $line = $this->reader->read($shell->command, ShellDialect::Bash);
@@ -134,10 +134,10 @@ final class ShellLineState extends ActorState implements ToolUseCounter
      * Asks the agent to classify each segment of the finished command the journal could not classify.
      *
      * @param  HookCall  $call
-     * @return iterable<ContextLine>
+     * @return Generator<mixed, ContextLine>
      */
     #[Hook(HookType::ToolFinished)]
-    public function onToolFinished(HookCall $call): iterable
+    public function onToolFinished(HookCall $call): Generator
     {
         $limit = $this->settings->numberOf(self::TOOL_USES_BEFORE_CLASSIFYING);
         $tool = LearnShellClassificationTool::NAME;
@@ -200,9 +200,9 @@ final class ShellLineState extends ActorState implements ToolUseCounter
      * @param  ShellCall  $shell
      * @param  ShellLine  $line
      * @param  Option<string>  $folder
-     * @return iterable<ShellLineRewrite|RecordShellSegmentsCommand>
+     * @return Generator<mixed, ShellLineRewrite|RecordShellSegmentsCommand>
      */
-    private function wrapped(ShellCall $shell, ShellLine $line, Option $folder): iterable
+    private function wrapped(ShellCall $shell, ShellLine $line, Option $folder): Generator
     {
         $wrapped = $this->wrapper->wrap($line);
         $segments = [];

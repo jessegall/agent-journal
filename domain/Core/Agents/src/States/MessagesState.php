@@ -20,6 +20,7 @@ use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\InboxesApi;
+use Generator;
 
 /**
  * Gives a working agent the messages written in the inbox its turn is about, so its reply covers them. A message in
@@ -42,15 +43,14 @@ final class MessagesState extends ActorState
     ) {}
 
     // ----------[ Hooks ]----------
-
     /**
      * Gives the agent the messages with the tool it just finished.
      *
      * @param  HookCall  $call
-     * @return iterable<ContextLine|ReadMessageCommand>
+     * @return Generator<mixed, ContextLine|ReadMessageCommand>
      */
     #[Hook(HookType::ToolFinished)]
-    public function onToolFinished(HookCall $call): iterable
+    public function onToolFinished(HookCall $call): Generator
     {
         if ($this->inboxIdsByMessage === []) {
             return;
@@ -65,10 +65,10 @@ final class MessagesState extends ActorState
      * Keeps the agent working on messages that came in after its last tool.
      *
      * @param  HookCall  $call
-     * @return iterable<StateResponse|ReadMessageCommand>
+     * @return Generator<mixed, StateResponse|ReadMessageCommand>
      */
     #[Hook(HookType::StopRequested)]
-    public function onStopRequested(HookCall $call): iterable
+    public function onStopRequested(HookCall $call): Generator
     {
         if ($this->inboxIdsByMessage === []) {
             return;
@@ -181,9 +181,9 @@ final class MessagesState extends ActorState
     /**
      * Records the agent as the reader of each message, so none of them starts a turn.
      *
-     * @return iterable<ReadMessageCommand>
+     * @return Generator<mixed, ReadMessageCommand>
      */
-    private function readMessages(): iterable
+    private function readMessages(): Generator
     {
         foreach ($this->inboxIdsByMessage as $messageId => $inboxId) {
             yield new ReadMessageCommand($inboxId, $messageId);

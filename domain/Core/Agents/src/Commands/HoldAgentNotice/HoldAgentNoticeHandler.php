@@ -8,6 +8,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
+use Generator;
 
 #[Handles(HoldAgentNoticeCommand::class)]
 final readonly class HoldAgentNoticeHandler extends CommandHandler
@@ -17,9 +18,9 @@ final readonly class HoldAgentNoticeHandler extends CommandHandler
      *
      * @param  HoldAgentNoticeCommand  $command
      * @param  HoldAgentNoticeData  $data
-     * @return iterable<AgentNoticeHeld>
+     * @return Generator<mixed, AgentNoticeHeld>
      */
-    public function handle(HoldAgentNoticeCommand $command, HoldAgentNoticeData $data): iterable
+    public function handle(HoldAgentNoticeCommand $command, HoldAgentNoticeData $data): Generator
     {
         yield new AgentNoticeHeld($command->actorId, $data->source, $data->text);
     }

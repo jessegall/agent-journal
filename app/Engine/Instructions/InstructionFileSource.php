@@ -15,6 +15,7 @@ use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\PublishedFileReader;
+use Generator;
 use Override;
 use PhpOption\None;
 
@@ -35,7 +36,7 @@ final readonly class InstructionFileSource implements AgentFileSource
      * {@inheritDoc}
      */
     #[Override]
-    public function filesFor(PublicationRequest $request): iterable
+    public function filesFor(PublicationRequest $request): Generator
     {
         $path = PublicationPath::of(PublicationRoot::ProgramHome, self::FILE_NAME);
         $pieces = $this->composer->readingOrderFor($request->actor);

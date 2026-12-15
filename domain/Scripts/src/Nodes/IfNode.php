@@ -10,6 +10,7 @@ use App\Engine\Scripting\ScriptNode;
 use Closure;
 use Domain\Scripts\Keywords\IfKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\ConditionNode;
+use Generator;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
@@ -93,7 +94,7 @@ final class IfNode extends ScriptNode
      * {@inheritDoc}
      */
     #[Override]
-    public function run(ScriptRun $run): iterable
+    public function run(ScriptRun $run): Generator
     {
         $chosen = $this->condition->holds($run) ? $this->children : $this->otherwise;
 

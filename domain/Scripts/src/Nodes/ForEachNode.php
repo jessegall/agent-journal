@@ -11,6 +11,7 @@ use App\Engine\Scripting\ScriptNode;
 use Closure;
 use Domain\Scripts\Keywords\ForEachKeyword;
 use Domain\Scripts\Language\Grammar\Nodes\OperandNode;
+use Generator;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
@@ -75,7 +76,7 @@ final class ForEachNode extends ScriptNode
     }
 
     #[Override]
-    public function run(ScriptRun $run): iterable
+    public function run(ScriptRun $run): Generator
     {
         $items = $run->itemsOf($this->list->valueIn($run));
 

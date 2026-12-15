@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use Generator;
 use Tests\Support\ScanCache\DomainFileReader;
 
 final readonly class FrontendFileList
@@ -12,9 +13,9 @@ final readonly class FrontendFileList
 
     /**
      * @param  list<string>  $extensions
-     * @return iterable<string>
+     * @return Generator<mixed, string>
      */
-    public function paths(array $extensions): iterable
+    public function paths(array $extensions): Generator
     {
         $roots = [
             $this->root.'/resources/js',
