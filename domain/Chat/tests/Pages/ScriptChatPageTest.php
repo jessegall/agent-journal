@@ -46,7 +46,7 @@ final class ScriptChatPageTest extends EngineTestCase
             ->etc());
     }
 
-    public function test_the_chat_of_another_script_is_not_found_beside_this_one(): void
+    public function test_the_chat_of_one_script_is_not_found_at_the_address_of_a_second_script(): void
     {
         Queue::fake();
 
