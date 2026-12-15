@@ -18,6 +18,7 @@ use App\Http\Pages\Contracts\CreatedNotice;
 use App\Http\Responses\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use PhpOption\Option;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -118,7 +119,8 @@ final readonly class RunReaderActionController
     }
 
     /**
-     * What the action did: the notice of the record it made or changed, the one the action names, or that it is done.
+     * What the action did: the notice of the record it made, the one the action names, the one of the record it changed,
+     * or that it is done.
      */
     private function noticeOf(string $command, mixed $result, Request $request): string
     {
@@ -128,10 +130,20 @@ final readonly class RunReaderActionController
             return $result->createdNotice();
         }
 
+        $named = $request->string('notice')->toString();
+
+        return Option::fromValue($named, '')->getOrCall(static fn (): string => self::changedNoticeOf($result));
+    }
+
+    /**
+     * The notice of the record the action changed, or that it is done.
+     */
+    private static function changedNoticeOf(mixed $result): string
+    {
         if ($result instanceof ActionNotice) {
             return $result->actionNotice();
         }
 
-        return $request->string('notice', self::DONE)->toString();
+        return self::DONE;
     }
 }

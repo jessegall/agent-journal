@@ -51,6 +51,17 @@ final class RunReaderActionControllerTest extends EngineTestCase
         $this->assertSame(TaskStatus::Started, $started->status);
     }
 
+    public function test_the_notice_an_action_names_comes_before_the_notice_of_the_record_it_changed(): void
+    {
+        $this->actor();
+
+        $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', 'It drops.'));
+        $notice = __('core.controllers.settings.update.saved');
+        $address = ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Started, 'notice' => $notice]);
+
+        $this->from("/tasks/{$task->id}")->post($address)->assertInertiaFlash('notice', $notice);
+    }
+
     public function test_a_value_the_command_refuses_comes_back_as_an_error(): void
     {
         $this->actor();
