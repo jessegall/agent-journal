@@ -6,11 +6,13 @@ namespace App\Http\Layouts\Setups;
 
 use App\Engine\Setups\Dto\SetupPosition;
 use App\Engine\Setups\SetupRegistry;
+use App\Http\Pages\Contracts\RedirectingPage;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Data\SetupHeaderData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Pages\Setups\Data\SetupStepLayoutData;
+use App\Http\Pages\Setups\SingleWayRedirection;
 use App\Http\Screens\Contracts\Screen;
 use Illuminate\Http\Request;
 use Override;
@@ -28,7 +30,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  * cards and its buttons, each named by the step's own page. Its stage, the skip and the stages around it come from the
  * list of setups.
  */
-abstract class SetupStepPageLayout extends PageObject implements Screen
+abstract class SetupStepPageLayout extends PageObject implements RedirectingPage, Screen
 {
     #[Hidden, FromContainer(Request::class)]
     public Request $request;
@@ -50,6 +52,20 @@ abstract class SetupStepPageLayout extends PageObject implements Screen
     #[Computed]
     public ClosureLazy|SetupStepLayoutData $layout {
         get => Lazy::closure($this->buildLayout(...));
+    }
+
+    /**
+     * The only way on when the step has no button of its own and one card with an address; going back, the way back.
+     *
+     * @return Option<string>
+     */
+    #[Override]
+    public function redirection(): Option
+    {
+        $isBackVisit = $this->request->boolean(SetupActionData::BACK_PARAMETER);
+        $redirection = new SingleWayRedirection($this->options(), $this->primary(), $this->back(), $isBackVisit);
+
+        return $redirection->address();
     }
 
     /**

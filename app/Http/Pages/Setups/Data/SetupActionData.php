@@ -15,17 +15,22 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class SetupActionData extends JournalData
 {
+    public const string BACK_PARAMETER = 'back';
+
     public function __construct(
         public readonly string $label,
         public readonly string|null $href = null,
     ) {}
 
     /**
-     * The button that goes back to the address.
+     * The button that goes back to the address, marked so that a step with a single way on lets the visitor stay.
      */
     public static function back(string $href): self
     {
-        return new self(__('core.pages.setups.action.back.label'), $href);
+        $separator = str_contains($href, '?') ? '&' : '?';
+        $marked = $href.$separator.self::BACK_PARAMETER.'=1';
+
+        return new self(__('core.pages.setups.action.back.label'), $marked);
     }
 
     /**

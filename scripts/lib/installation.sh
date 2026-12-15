@@ -45,13 +45,13 @@ write_agents_network() {
 }
 
 # The system bridge shares the home folder with the journal, read only, only when the installer is told on.
-# A journal on a server answers on the server's own addresses, takes the browser's live updates from its address, and
-# says so in its settings; one on this machine answers on localhost alone.
+# A journal on a server answers on the server's own addresses, takes the browser's live updates from any address it is
+# reached at, such as a domain in front of it, and says so in its settings; one on this machine answers on localhost alone.
 write_where_it_runs() {
     if [ "$1" = server ]; then
         set_setting JOURNAL_ON_SERVER yes
         set_setting APP_BIND 0.0.0.0
-        set_setting REVERB_ALLOWED_ORIGINS "localhost,127.0.0.1,$2"
+        allow_live_origins
         return
     fi
     set_setting JOURNAL_ON_SERVER no
@@ -199,4 +199,11 @@ prepare_backups_folder() {
     mkdir -p "$folder" || return 1
     [ "$(uname -s)" = Darwin ] && return 0
     chown 1000:1000 "$folder" 2> /dev/null || chmod 0777 "$folder"
+}
+
+# Every channel of the live updates is private and needs the signed-in session, so a journal on a server takes them
+# from any address it is reached at, a domain in front of it included.
+allow_live_origins() {
+    [ "$(read_setting JOURNAL_ON_SERVER)" = yes ] || return 0
+    set_setting REVERB_ALLOWED_ORIGINS '*'
 }

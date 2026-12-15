@@ -39,6 +39,7 @@ main() {
     echo "$tip" > "$work/target"
     mark_phase "$lock" "swap to $tip"
     swap_in_candidate "$work"
+    allow_live_origins
     config=$(docker compose config) || abort_update "$work" "Compose does not accept the new release's compose.yaml."
     rebuilt=$(changed_images "$config" "$work/previous")
     mark_phase "$lock" "build $tip"
@@ -49,6 +50,7 @@ main() {
     migrate_database "$work" "$folder/backups"
     mark_phase "$lock" "start $tip"
     start_services "$work"
+    build_agent_images
     # The one step that decides: from here the new release holds, its files, its images and its mark.
     write_installed_commit "$tip"
     clear_work "$work"
@@ -323,6 +325,11 @@ back_up_database() {
 migrate_database() {
     docker compose run --rm app php artisan migrate --force ||
         abort_update "$1" "The migration failed. The database backup is in $2."
+}
+
+# Has the new release's agent images built in the background; a failed start only means they build when first needed.
+build_agent_images() {
+    docker compose exec -T app php artisan agent-images:build || :
 }
 
 start_services() {

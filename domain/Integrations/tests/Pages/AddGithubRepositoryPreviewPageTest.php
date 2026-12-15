@@ -28,7 +28,7 @@ final class AddGithubRepositoryPreviewPageTest extends EngineTestCase
                 ->component('list/Index')
                 ->where('openedDialog', 'projects.add.step')
                 ->where('preview.repository', self::READABLE_REPOSITORY)
-                ->where('layout.back.href', route('projects.add.github.repositories'))
+                ->where('layout.back.href', route('projects.add.github.repositories').'?back=1')
                 ->where('connectingHref', route('projects.add.github.connecting', absolute: false)));
     }
 }

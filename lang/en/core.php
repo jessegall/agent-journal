@@ -138,6 +138,7 @@ return [
     'engine.domain_switches.refused.core_domain' => 'The journal cannot run without :label, so it stays on.',
     'engine.domain_switches.refused.unknown' => 'The journal has no domain called :key. Choose one in the settings.',
     'engine.domains.running_work_reader.agent' => ':name is working',
+    'engine.drivers.accounts.jobs.run_login.failed' => 'The sign-in could not be started. Try again.',
     'engine.drivers.accounts.jobs.watch_login.no_login' => 'The sign-in was not completed.',
     'engine.drivers.accounts.jobs.watch_login.timed_out' => 'The sign-in took too long.',
     'engine.drivers.accounts.local_label_prefix' => 'Local ',

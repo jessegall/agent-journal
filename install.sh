@@ -221,6 +221,7 @@ run_install_steps() {
     report_step database "$(text_of install.step_database)"
     migrate_database
     wait_for_install "http://127.0.0.1:$(read_setting APP_PORT)"
+    build_agent_images
     keep_installed_docker
     report_step finished ""
 }
@@ -350,6 +351,11 @@ report_step() {
 # A fresh database gets its tables before the first page is asked for.
 migrate_database() {
     docker compose exec -T app php artisan migrate --force || fail "$(text_of install.database_unprepared)"
+}
+
+# The agent images build in the background, so a first sign-in finds them ready; a failed start only means it builds then.
+build_agent_images() {
+    docker compose exec -T app php artisan agent-images:build || :
 }
 
 wait_for_install() {

@@ -6,9 +6,11 @@ namespace Domain\Projects\Http\Layouts;
 
 use App\Http\Data\PageComponentData;
 use App\Http\Data\PageDialogData;
+use App\Http\Pages\Contracts\RedirectingPage;
 use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Pages\Setups\Data\SetupStepLayoutData;
+use App\Http\Pages\Setups\SingleWayRedirection;
 use Override;
 use PhpOption\None;
 use PhpOption\Option;
@@ -23,7 +25,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  * and buttons as a setup step has them, drawn by the step's own component, which the setup draws too. Any domain that
  * offers a way to connect a project adds its steps as pages that extend this one.
  */
-abstract class AddProjectStepPageLayout extends ProjectsPageLayout
+abstract class AddProjectStepPageLayout extends ProjectsPageLayout implements RedirectingPage
 {
     /**
      * The name of the dialog every step shows in.
@@ -46,6 +48,20 @@ abstract class AddProjectStepPageLayout extends ProjectsPageLayout
     #[Computed]
     public ClosureLazy|PageComponentData $stepComponent {
         get => Lazy::closure($this->stepComponentOf(...));
+    }
+
+    /**
+     * The only way on when the step has no button of its own and one card with an address; going back, the step's back address.
+     *
+     * @return Option<string>
+     */
+    #[Override]
+    public function redirection(): Option
+    {
+        $isBackVisit = $this->layoutRequest->boolean(SetupActionData::BACK_PARAMETER);
+        $redirection = new SingleWayRedirection($this->stepOptions(), $this->stepPrimary(), new Some($this->stepBack()), $isBackVisit);
+
+        return $redirection->address();
     }
 
     /**

@@ -26,7 +26,7 @@ final class AddLocalProjectPageTest extends EngineTestCase
             ->where('openedDialog', 'projects.add.step')
             ->where('stepComponent.path', 'components/setups/LocalProjectStep')
             ->where('layout.title', LinkCommandData::title())
-            ->where('layout.back.href', route('projects.add.folder'))
+            ->where('layout.back.href', route('projects.add.folder').'?back=1')
             ->where('linkCommand.command', fn (string $command): bool => str_contains($command, '/projects/link/'))
             ->where('isLinked', false)
             ->where('nextHref', route('projects.add.connected')));

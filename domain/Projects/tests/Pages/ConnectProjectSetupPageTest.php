@@ -40,8 +40,19 @@ final class ConnectProjectSetupPageTest extends EngineTestCase
 
         $this->app->instance(DomainRegistry::class, $domains);
 
-        $this->get('/setup/connect')->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('layout.options', 1)
-            ->where('layout.options.0.href', route('setup.connect.folder')));
+        $this->get('/setup/connect')->assertRedirect(route('setup.connect.folder'));
+    }
+
+    public function test_a_single_way_on_is_not_taken_when_coming_back_to_a_step_with_no_way_back(): void
+    {
+        $this->actor();
+
+        $domains = new DomainRegistry([ProjectsDomain::class], new Filesystem(), base_path('domain/Core'), $this->app->make(ReflectorFactory::class), $this->app->make(SwitchedOffDomainReader::class), new NullLogger());
+
+        $this->app->instance(DomainRegistry::class, $domains);
+
+        $this->get('/setup/connect?back=1')->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('setups/Connect')
+            ->has('layout.options', 1));
     }
 }

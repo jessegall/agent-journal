@@ -35,22 +35,13 @@ const layout: SetupStepLayoutData = {
 describe("a setup step", () => {
     beforeEach(() => visit.mockClear());
 
-    it("takes its single way on at once when it has no button of its own", () => {
-        const view = mount(SetupStepBody, { props: { layout } });
-
-        expect(view.emitted("option")).toEqual([[command]]);
-    });
-
-    it("waits for a choice when it offers more than one way on", () => {
+    it("hands a card without an address to its page when chosen", async () => {
         const view = mount(SetupStepBody, { props: { layout: { ...layout, options: [picker, command] } } });
 
         expect(view.emitted("option")).toBeUndefined();
-    });
 
-    it("waits for its own button beside a single way on", () => {
-        const primary = { label: "Continue", href: null };
-        const view = mount(SetupStepBody, { props: { layout: { ...layout, primary } } });
+        await view.find('[data-setup-option="command"]').trigger("click");
 
-        expect(view.emitted("option")).toBeUndefined();
+        expect(view.emitted("option")).toEqual([[command]]);
     });
 });

@@ -29,6 +29,8 @@ final class UpdateScriptTest extends TestCase
 
     private const string SAMPLE_POSTGRESQL_DATABASE_DUMP = 'PostgreSQL database dump';
 
+    private const string SAMPLE_COMPOSE_BUILD_EVERY_AGENT_IMAGE = 'compose exec -T app php artisan agent-images:build';
+
     private const string SAMPLE_COMPOSE_UP_D = 'compose up -d';
 
     private const string SAMPLE_COMPOSE_RUN_RM = 'compose run --rm app php artisan migrate --force';
@@ -138,6 +140,7 @@ final class UpdateScriptTest extends TestCase
         $this->assertIsInt($dump);
         $this->assertGreaterThan($dump, $migrate);
         $this->assertGreaterThan($migrate, $restart);
+        $this->assertGreaterThan($restart, array_search(self::SAMPLE_COMPOSE_BUILD_EVERY_AGENT_IMAGE, $calls, true));
         $this->assertSame(1, count(array_keys($calls, self::SAMPLE_COMPOSE_RUN_RM, true)));
         $this->assertSame($tip, $this->commitFile());
 
@@ -178,6 +181,25 @@ final class UpdateScriptTest extends TestCase
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertSame("kept\n", file_get_contents($this->folder().'/projects/atlas/notes.txt'));
+    }
+
+    public function test_an_update_lets_a_journal_on_a_server_take_live_updates_from_any_address_it_is_reached_at(): void
+    {
+        $this->installation();
+
+        $settingsFile = $this->folder().'/.env';
+        $settings = (string) file_get_contents($settingsFile);
+        $serverSettings = str_replace('JOURNAL_ON_SERVER=no', 'JOURNAL_ON_SERVER=yes', $settings);
+
+        file_put_contents($settingsFile, $serverSettings);
+
+        $this->publishWebChange();
+
+        $run = $this->update();
+        $updated = (string) file_get_contents($settingsFile);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringContainsString('REVERB_ALLOWED_ORIGINS=*', $updated);
     }
 
     public function test_an_update_makes_the_backups_folder_the_rootless_agent_daemon_writes_in(): void

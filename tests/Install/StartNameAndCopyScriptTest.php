@@ -15,6 +15,11 @@ use PHPUnit\Framework\TestCase;
 final class StartNameAndCopyScriptTest extends TestCase
 {
     /**
+     * The name the fixture's start screen gives the chat.
+     */
+    private const string SAMPLE_CHAT_NAME = 'My chat';
+
+    /**
      * The machine's own git, which a separate copy needs and the world leaves off its PATH.
      */
     private const string GIT_PROGRAM = "#!/bin/sh\nexec /usr/bin/git \"\$@\"\n";
@@ -36,7 +41,7 @@ final class StartNameAndCopyScriptTest extends TestCase
     {
         $home = $this->runFixture();
 
-        $this->assertSame('My chat', trim((string) file_get_contents("{$home}/named")));
+        $this->assertSame(self::SAMPLE_CHAT_NAME, trim((string) file_get_contents("{$home}/named")));
         $this->assertStringStartsWith('project ', trim((string) file_get_contents("{$home}/unnamed")));
     }
 

@@ -21,6 +21,7 @@ use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Contracts;
 use Illuminate\Support\Facades\Queue;
+use RuntimeException;
 use Tests\Drivers\SeenDocker;
 
 #[EngineTest(RunAccountLogin::class)]
@@ -78,6 +79,25 @@ final class RunAccountLoginTest extends EngineTestCase
         $this->assertTrue($login->challenge_code->isEmpty());
         $this->assertStringContainsString(self::CODE_PROMPT, $login->failure->get());
         $this->assertNull(Account::query()->find($login->id));
+    }
+
+    public function test_a_login_whose_job_fails_is_failed_with_a_reason_its_page_shows(): void
+    {
+        $this->accountsRoot();
+
+        $login = $this->startedLogin(new CodexAccountProvider());
+
+        new RunAccountLogin($login->id)->failed(new RuntimeException('Job timed out'));
+
+        $login->refresh();
+
+        $this->assertSame(AccountLoginStatus::Failed, $login->status);
+        $this->assertSame(__('core.engine.drivers.accounts.jobs.run_login.failed'), $login->failure->get());
+    }
+
+    public function test_a_login_job_runs_long_enough_to_build_an_image(): void
+    {
+        $this->assertSame(1800, new RunAccountLogin('login')->timeout);
     }
 
     /**

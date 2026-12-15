@@ -150,5 +150,19 @@
         "output": "\n   INFO  Application is now live.  \n\n",
         "error": "",
         "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
+            "exec",
+            "-T",
+            "app",
+            "php",
+            "artisan",
+            "agent-images:build"
+        ],
+        "output": "",
+        "error": "",
+        "exit": 0
     }
 ]

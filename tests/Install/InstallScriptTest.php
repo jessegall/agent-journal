@@ -26,6 +26,8 @@ final class InstallScriptTest extends TestCase
 
     private const string SAMPLE_COMPOSE_MIGRATE = 'compose exec -T app php artisan migrate --force';
 
+    private const string SAMPLE_COMPOSE_BUILD_EVERY_AGENT_IMAGE = 'compose exec -T app php artisan agent-images:build';
+
     private const string SAMPLE_COMPOSE_DOWN_VOLUMES = 'compose down --volumes --remove-orphans';
 
     private const string SAMPLE_DETAILS_FORMAT_SERVERVERSION = 'info --format {{.ServerVersion}}';
@@ -71,6 +73,7 @@ final class InstallScriptTest extends TestCase
 
         $this->assertIsInt($start);
         $this->assertGreaterThan($start, $migration);
+        $this->assertGreaterThan($migration, array_search(self::SAMPLE_COMPOSE_BUILD_EVERY_AGENT_IMAGE, $docker->calls(), true));
         $this->assertStringContainsString("http://localhost:$port/setup", $run->output);
         $this->assertMatchesRegularExpression('/^[0-9a-f]{40}$/', trim((string) file_get_contents($this->folder($docker).'/.installed-commit')));
     }
@@ -236,7 +239,7 @@ final class InstallScriptTest extends TestCase
         $this->assertStringContainsString('APP_BIND=0.0.0.0', $settings);
         $this->assertStringContainsString('JOURNAL_ON_SERVER=yes', $settings);
         $this->assertStringContainsString('JOURNAL_SYSTEM_BRIDGE=off', $settings);
-        $this->assertStringContainsString("REVERB_ALLOWED_ORIGINS=localhost,127.0.0.1,{$host}", $settings);
+        $this->assertStringContainsString('REVERB_ALLOWED_ORIGINS=*', $settings);
         $this->assertStringContainsString("http://{$host}:{$port}/setup", $run->output);
     }
 

@@ -12,6 +12,11 @@ use Domain\Terminals\Tests\Concerns\LinksFolders;
 #[Tests(ChooseStartMenuController::class)]
 final class ChooseStartMenuControllerTest extends EngineTestCase
 {
+    /**
+     * The name typed into the start screen's Name field.
+     */
+    private const string SAMPLE_CHAT_NAME = 'My chat';
+
     use LinksFolders;
 
     private const string START = '/terminal/menus/v1/start';
@@ -145,7 +150,7 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
     {
         $key = $this->linkedFolderKey($this->actor());
         $start = $this->withToken($key)->getJson(self::START.'?name=Work')->assertOk();
-        $values = [...$start->json('values'), 'name' => 'My chat'];
+        $values = [...$start->json('values'), 'name' => self::SAMPLE_CHAT_NAME];
 
         $action = $this->withToken($key)->postJson(self::START, [
             'version' => '1',
@@ -154,6 +159,6 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
             'values' => $values,
         ])->assertSuccessful();
 
-        $this->assertSame('My chat', $action->json('values.name'));
+        $this->assertSame(self::SAMPLE_CHAT_NAME, $action->json('values.name'));
     }
 }

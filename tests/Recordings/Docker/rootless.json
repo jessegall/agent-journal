@@ -97,5 +97,19 @@
     "output": "[name=seccomp,profile=builtin name=rootless name=cgroupns]\n",
     "error": "",
     "exit": 0
+  },
+  {
+    "arguments": [
+      "compose",
+      "exec",
+      "-T",
+      "app",
+      "php",
+      "artisan",
+      "agent-images:build"
+    ],
+    "output": "",
+    "error": "",
+    "exit": 0
   }
 ]

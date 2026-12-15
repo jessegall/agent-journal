@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Drivers\Console\AgentImageBuildStarter;
 use App\Drivers\Listeners\StopOfflineAgentContainer;
 use App\Drivers\Listeners\StopRequestedTurn;
 use App\Engine\Docker\Contracts;
@@ -76,6 +77,10 @@ final class DriverServiceProvider extends ServiceProvider
      */
     public function boot(Dispatcher $events): void
     {
+        if ($this->app->runningInConsole()) {
+            $this->commands([AgentImageBuildStarter::class]);
+        }
+
         $events->listen(ActorPresenceUpdated::class, RequestContainerListener::for(StopOfflineAgentContainer::class));
         $events->listen(DriverRunStopRequested::class, RequestContainerListener::for(StopRequestedTurn::class));
     }

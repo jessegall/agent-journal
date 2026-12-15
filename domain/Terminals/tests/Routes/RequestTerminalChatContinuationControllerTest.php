@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Routes;
 
+use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -64,6 +65,7 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
         $this->assertSame(1, $response->json('version'));
         $this->assertSame('codex', $response->json('values.program'));
         $this->assertSame('high', $response->json('values.effort'));
+        $this->assertSame(new CodexAccountProvider()->skipPermissionsFlag(), $response->json('values.skipFlag'));
     }
 
     public function test_a_model_changed_while_the_program_ran_is_used_when_the_chat_goes_on(): void

@@ -31,7 +31,7 @@ final class AddFolderProjectPageTest extends EngineTestCase
             ->where('layout.title', FolderPickerData::title())
             ->where('layout.options.0.choice', FolderLinkWay::Picker->value)
             ->where('layout.options.1.choice', FolderLinkWay::Command->value)
-            ->where('layout.back.href', route('projects.add'))
+            ->where('layout.back.href', route('projects.add').'?back=1')
             ->where('folder.isBridgeOn', true)
             ->where('connectedHref', route('projects.add.connected', absolute: false))
             ->where('commandStepHref', route('projects.add.local', absolute: false))
