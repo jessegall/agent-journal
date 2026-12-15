@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Dtos;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\JournalDto;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Models\MessageReaction;
 use Domain\Core\Inboxes\Models\Upload;
@@ -30,4 +32,28 @@ final class MessageWindow extends JournalDto
         public readonly Collection $uploads,
         public readonly Collection $reactions,
     ) {}
+
+    /**
+     * What belongs to the messages of the inbox for the viewer, read at once.
+     *
+     * @param  Inbox  $inbox
+     * @param  Actor  $viewer
+     * @param  list<Message>  $messages
+     * @return self
+     */
+    public static function ofInbox(Inbox $inbox, Actor $viewer, array $messages): self
+    {
+        $window = new Collection($messages);
+        $messageIds = $window->pluck('id')->map(strval(...))->values()->all();
+        $repliedMessageIds = $window->flatMap->repliedMessageIds()->unique()->values()->all();
+        $replies = $inbox->getReceivedReplies($viewer, $messageIds);
+
+        return self::from([
+            'repliedMessages' => $inbox->getMessages($repliedMessageIds),
+            'unreadIds' => $inbox->messagesAwaitingReaderIds($viewer, $messageIds),
+            'repliedIds' => $replies->flatMap->repliedMessageIds()->unique()->values()->all(),
+            'uploads' => $inbox->getUploadsOfMessages($messageIds),
+            'reactions' => $inbox->getReactionsOfMessages($messageIds),
+        ]);
+    }
 }

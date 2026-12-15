@@ -7,6 +7,7 @@ namespace Domain\Chat\Data;
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\JournalData;
 use App\Enums\Icon;
+use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Chat\Enums\ChatMarkType;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Optional;
@@ -30,4 +31,12 @@ final class CreateChatMarkData extends JournalData
         public readonly Icon|Optional $icon = new Optional(),
         public readonly array|Optional $details = new Optional(),
     ) {}
+
+    /**
+     * The mark of the dockable's record.
+     */
+    public static function fromDockable(Dockable $dockable): self
+    {
+        return new self(ChatMarkType::Record, $dockable->record()->toText());
+    }
 }

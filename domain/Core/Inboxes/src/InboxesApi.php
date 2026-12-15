@@ -362,18 +362,8 @@ final readonly class InboxesApi implements DomainApi
     public function windowOf(string $inboxId, Actor $viewer, array $messages): MessageWindow
     {
         $inbox = Inbox::query()->findOrFail($inboxId);
-        $window = new Collection($messages);
-        $messageIds = $window->pluck('id')->map(strval(...))->values()->all();
-        $repliedMessageIds = $window->flatMap->repliedMessageIds()->unique()->values()->all();
-        $replies = $inbox->getReceivedReplies($viewer, $messageIds);
 
-        return MessageWindow::from([
-            'repliedMessages' => $inbox->getMessages($repliedMessageIds),
-            'unreadIds' => $inbox->messagesAwaitingReaderIds($viewer, $messageIds),
-            'repliedIds' => $replies->flatMap->repliedMessageIds()->unique()->values()->all(),
-            'uploads' => $inbox->getUploadsOfMessages($messageIds),
-            'reactions' => $inbox->getReactionsOfMessages($messageIds),
-        ]);
+        return MessageWindow::ofInbox($inbox, $viewer, $messages);
     }
 
     /**

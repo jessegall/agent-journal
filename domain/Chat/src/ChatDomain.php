@@ -38,6 +38,7 @@ use Domain\Chat\Commands\CreateQuestionAnswerMessage\CreateQuestionAnswerMessage
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\PinDockItem\PinDockItemCommand;
+use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
 use Domain\Chat\Commands\StartSubjectChat\StartSubjectChatCommand;
 use Domain\Chat\Commands\UnpinDockItem\UnpinDockItemCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
@@ -70,7 +71,6 @@ use Domain\Chat\Listeners\CloseDeletedDocument;
 use Domain\Chat\Listeners\CloseDeletedQuestion;
 use Domain\Chat\Listeners\ClosePlanDock;
 use Domain\Chat\Listeners\DockCreatedDocument;
-use Domain\Chat\Listeners\DockCreatedQuestion;
 use Domain\Chat\Listeners\DockPlan;
 use Domain\Chat\Listeners\DockProcessOfChat;
 use Domain\Chat\Listeners\ExpireEndedProcessDock;
@@ -152,6 +152,7 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
             PinDockItemCommand::class,
             UnpinDockItemCommand::class,
             CloseDockItemCommand::class,
+            ShowRecordCommand::class,
             DockRecordCommand::class,
             CloseDockItemsCommand::class,
             CreateQuestionAnswerMessageCommand::class,
@@ -201,7 +202,6 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
             ],
             QuestionCreated::class => [
                 MarkCreatedQuestion::class,
-                DockCreatedQuestion::class,
             ],
             QuestionUpdated::class => [
                 CloseCancelledQuestion::class,

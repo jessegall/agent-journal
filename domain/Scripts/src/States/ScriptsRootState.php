@@ -481,10 +481,12 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
             $actorId = Option::fromValue($changed->actorId)->filter(static fn (string $id): bool => $id !== '');
             $storeValueId = $changed->kept->storeValue->map(static fn (ScriptStoreValue $found): string => $found->id);
 
+            $value = $changed->change->valueAfter($changed->kept->store);
+
             $data = SetScriptStoreValueData::from([
                 'name' => $changed->kept->store->name,
                 'value' => [
-                    'value' => $changed->change->value,
+                    'value' => $value,
                 ],
             ]);
 
