@@ -89,7 +89,7 @@ final class UpdateScriptTest extends TestCase
 
         $before = count($this->docker()->calls());
 
-        mkdir($this->folder().'/storage');
+        is_dir($this->folder().'/storage') || mkdir($this->folder().'/storage');
 
         file_put_contents($this->folder().'/storage/keep.txt', 'mine');
 
@@ -200,7 +200,7 @@ final class UpdateScriptTest extends TestCase
         $this->installation('build-failed');
 
         mkdir($this->folder().'/projects/atlas', 0777, true);
-        mkdir($this->folder().'/backups/projects', 0777, true);
+        is_dir($this->folder().'/backups/projects') || mkdir($this->folder().'/backups/projects', 0777, true);
 
         file_put_contents($this->folder().'/projects/atlas/notes.txt', "kept\n");
         file_put_contents($this->folder().'/backups/projects/b1.tar.age', "kept\n");

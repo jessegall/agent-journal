@@ -217,8 +217,8 @@ run_install_steps() {
 # Copies the release into the folder and writes its settings, once: a try again finds them and goes on in the folder.
 prepare_folder() {
     if [ ! -f "$folder/.env" ]; then
+        remember_made_folder "$folder" "$(first_missing_folder "$folder")"
         place_release "$private/release" "$folder"
-        remember_made_folder "$folder"
         cd "$folder" || fail "$(text_of install.folder_unopened folder "$folder")"
         write_environment "$folder" "$port" "$host" "$place"
         name_agent_profile
@@ -260,7 +260,7 @@ keep_warning() {
 # Runs a Docker step and says, while it runs, which image it is downloading or building, such as Downloading postgres;
 # what the step printed stays in the step's output.
 report_while() {
-    local log worker total done shown= status=0
+    local log worker total done shown= printed=0 status=0
     log=$(mktemp) || return 1
     "$@" > "$log" 2>&1 &
     worker=$!
@@ -271,12 +271,22 @@ report_while() {
             report_amount "$done" "$total"
             shown=$done
         fi
+        printed=$(print_new_lines "$log" "$printed")
         sleep 1
     done
     wait "$worker" || status=$?
-    cat "$log"
+    print_new_lines "$log" "$printed" > /dev/null
     rm -f -- "$log"
     return "$status"
+}
+
+# Prints what the log gained after the first bytes already printed, to standard error so the details show it as it
+# comes, and prints how many bytes are printed now.
+print_new_lines() {
+    local size
+    size=$(wc -c < "$1" | tr -d ' ')
+    tail -c "+$(($2 + 1))" "$1" | head -c "$((size - $2))" >&2
+    printf '%s\n' "$size"
 }
 
 # How many images the journal runs on, each downloaded or built once.

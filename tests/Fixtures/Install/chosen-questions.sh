@@ -24,7 +24,7 @@ main() {
             ;;
         stopped)
             INSTALL_WORK=$HOME/work
-            remember_made_folder "$CHOSEN_FOLDER"
+            remember_made_folder "$CHOSEN_FOLDER" "${MADE_TOP:-$CHOSEN_FOLDER}"
             remove_made_folder
             ;;
         choose)

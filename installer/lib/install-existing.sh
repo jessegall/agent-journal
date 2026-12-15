@@ -42,20 +42,40 @@ holds_journal() {
         grep -qE '^[0-9a-f]{40}$' "$1/.installed-commit" 2> /dev/null
 }
 
-# Keeps that this run made the folder, so an install that is stopped before it finishes takes it away again.
+# Keeps that this run made the folder, and the first of its parents it made too, so an install that is stopped before it
+# finishes takes them away again.
 remember_made_folder() {
-    mkdir -p "$INSTALL_WORK" && printf '%s\n' "$1" > "$INSTALL_WORK/made-folder"
+    mkdir -p "$INSTALL_WORK" && printf '%s\n%s\n' "$1" "$2" > "$INSTALL_WORK/made-folder"
+}
+
+# The highest folder of the path that is not there yet, which the install makes with its parents below it.
+first_missing_folder() {
+    local folder=$1
+    while [ ! -d "$(dirname "$folder")" ]; do
+        folder=$(dirname "$folder")
+    done
+    printf '%s\n' "$folder"
+}
+
+# Deletes the empty folders the install made above its own, up to the first one it made.
+remove_made_parents() {
+    local folder=$1 top=$2
+    while [ "$folder" != "$top" ] && [ "${folder#"$top"/}" != "$folder" ]; do
+        folder=$(dirname "$folder")
+        rmdir -- "$folder" 2> /dev/null || return 0
+    done
 }
 
 # Takes away the folder this run made when its install did not finish, with the containers and volumes it started;
 # a folder the run found, or a finished install, stays as it is.
 remove_made_folder() {
-    local folder
-    folder=$(cat "$INSTALL_WORK/made-folder" 2> /dev/null) || return 0
+    local folder top
+    folder=$(sed -n 1p "$INSTALL_WORK/made-folder" 2> /dev/null) || return 0
+    top=$(sed -n 2p "$INSTALL_WORK/made-folder")
     rm -f -- "$INSTALL_WORK/made-folder"
     holds_unfinished_journal "$folder" || return 0
     text_of existing.removing_unfinished folder "$folder"
-    remove_unfinished_journal "$folder"
+    remove_unfinished_journal "$folder" && remove_made_parents "$folder" "${top:-$folder}"
 }
 
 # Takes the unfinished install in the folder down with its containers and volumes, and deletes the folder.

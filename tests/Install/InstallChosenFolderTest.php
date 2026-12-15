@@ -124,6 +124,28 @@ final class InstallChosenFolderTest extends TestCase
         $this->assertDirectoryDoesNotExist($folder);
     }
 
+    public function test_a_stopped_install_takes_away_the_parent_folders_it_made_and_keeps_the_others(): void
+    {
+        $docker = $this->recordedDocker();
+        $made = "{$docker->home}/made";
+        $folder = "{$made}/deeper/agent-journal";
+
+        mkdir($folder, 0777, true);
+        file_put_contents("{$folder}/compose.yaml", "services: {}\n");
+        file_put_contents("{$folder}/.env", "COMPOSE_PROJECT_NAME=agent-journal\nJOURNAL_REPOSITORY=https://github.com/jessegall/agent-journal\n");
+
+        $run = $docker->run(dirname(__DIR__).'/Fixtures/Install/chosen-questions.sh', [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'stopped',
+            'CHOSEN_FOLDER' => $folder,
+            'MADE_TOP' => $made,
+        ]);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertDirectoryDoesNotExist($made);
+        $this->assertDirectoryExists($docker->home);
+    }
+
     public function test_a_stopped_install_leaves_a_finished_journal_where_it_is(): void
     {
         $docker = $this->recordedDocker();
