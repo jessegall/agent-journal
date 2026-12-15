@@ -7,7 +7,7 @@ namespace Domain\Chat\Listeners;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Parsing\ShellLineReader;
-use App\Engine\Shell\Segments\Dtos\ShellSegmentTime;
+use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Support\AgentActivityFeed;

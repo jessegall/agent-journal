@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Dtos\CreateFirstUser;
+use App\Engine\Actors\Dto\CreateFirstUser;
 use App\Engine\Bus\Concerns\RaisesEvents;
 use App\Engine\Bus\Contracts\EventRaiser;
 use App\Events\UserCreated;

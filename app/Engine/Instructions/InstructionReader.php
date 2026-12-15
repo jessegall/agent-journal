@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Instructions;
 
-use App\Engine\Instructions\Dtos\Instruction;
+use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Instructions\Enums\InstructionSection;
 use Illuminate\Filesystem\Filesystem;
 use Symfony\Component\Finder\SplFileInfo;

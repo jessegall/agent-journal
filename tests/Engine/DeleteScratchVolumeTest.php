@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
-use App\Drivers\Dtos\CheckoutFileOutput;
+use App\Drivers\Dto\CheckoutFileOutput;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Projects\Commands\DeleteScratchVolume\DeleteScratchVolumeCommand;
 use App\Engine\Projects\Data\DeleteScratchVolumeData;
-use App\Engine\Projects\Dtos\FolderSnapshot;
+use App\Engine\Projects\Dto\FolderSnapshot;
 use App\Engine\Projects\Exceptions\ScratchVolumeRefused;
 use App\Engine\Projects\Jobs\RemoveScratchVolume;
 use App\Engine\Projects\Models\ScratchVolume;

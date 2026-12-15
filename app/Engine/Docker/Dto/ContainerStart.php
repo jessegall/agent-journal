@@ -1,0 +1,197 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Docker\Dto;
+
+use App\Engine\Data\JournalDto;
+use App\Engine\Docker\Exceptions\MountsRefused;
+use App\Engine\Docker\Support\ContainerDescriptor;
+use Illuminate\Support\Str;
+
+/**
+ * What a new container is started from: its image, the name it runs under, the command it runs, its environment, the
+ * extra host names it resolves and what is mounted into it.
+ */
+final class ContainerStart extends JournalDto
+{
+    /**
+     * The label of a container started for one piece of work, which removes it at its end.
+     */
+    public const string TEMPORARY_LABEL = 'journal.temporary';
+
+    /**
+     * @param  string  $image
+     * @param  string  $name
+     * @param  list<string>  $command
+     * @param  array<string, string>  $environment
+     * @param  array<string, string>  $hosts  each host name with the address it resolves to
+     * @param  list<Mount>  $mounts
+     * @param  array<string, string>  $labels  what the container is for, so it can be found by it again
+     * @param  string|null  $workingFolder  where the command starts, or the image's own when none is given
+     * @param  ContainerLimit|null  $limit
+     * @param  bool  $isOffline
+     */
+    public function __construct(
+        public readonly string $image,
+        public readonly string $name,
+        public readonly array $command,
+        public readonly array $environment = [],
+        public readonly array $hosts = [],
+        public readonly array $mounts = [],
+        public readonly array $labels = [],
+        public readonly string|null $workingFolder = null,
+        public readonly ContainerLimit|null $limit = null,
+        public readonly bool $isOffline = false,
+    ) {}
+
+    /**
+     * The digest of what the start asks for.
+     */
+    public function digest(): string
+    {
+        return ContainerDescriptor::ofStart($this)->digest();
+    }
+
+    /**
+     * A container that runs its image's own command once, from the root folder, under a name of its own.
+     *
+     * @param  string  $image
+     * @param  array<string, string>  $environment
+     * @param  list<Mount>  $mounts
+     * @return self
+     */
+    public static function shortLived(string $image, array $environment, array $mounts): self
+    {
+        $name = $image.'-'.Str::lower((string) Str::ulid());
+
+        return self::from([
+            'image' => $image,
+            'name' => $name,
+            'command' => [],
+            'environment' => $environment,
+            'mounts' => $mounts,
+            'workingFolder' => '/',
+        ]);
+    }
+
+    /**
+     * The same start, its labels carrying the digest of what it asks for, so a later look at the container shows
+     * whether it is still that.
+     */
+    public function withDigestLabel(): self
+    {
+        $labels = [
+            ...$this->labels,
+            ContainerDescriptor::LABEL => $this->digest(),
+        ];
+
+        return clone ($this, ['labels' => $labels]);
+    }
+
+    /**
+     * The same start with one more environment variable.
+     */
+    public function withEnvironmentEntry(string $name, #[\SensitiveParameter] string $value): self
+    {
+        $environment = [
+            ...$this->environment,
+            $name => $value,
+        ];
+
+        return clone ($this, ['environment' => $environment]);
+    }
+
+    /**
+     * The same start with more labels.
+     *
+     * @param  array<string, string>  $labels
+     * @return self
+     */
+    public function withLabels(array $labels): self
+    {
+        return clone ($this, ['labels' => [...$this->labels, ...$labels]]);
+    }
+
+    /**
+     * The same start for one piece of work that removes the container at its end.
+     */
+    public function asTemporary(): self
+    {
+        $labels = [
+            ...$this->labels,
+            self::TEMPORARY_LABEL => 'yes',
+        ];
+
+        return clone ($this, ['labels' => $labels]);
+    }
+
+    /**
+     * The same start without any network, for work that only reads and writes its own folders.
+     */
+    public function withoutNetwork(): self
+    {
+        return clone ($this, ['isOffline' => true]);
+    }
+
+    /**
+     * The same start with one more mount.
+     */
+    public function withMount(Mount $mount): self
+    {
+        return clone ($this, ['mounts' => [...$this->mounts, $mount]]);
+    }
+
+    /**
+     * Throws when the container's mounts differ from the ones the start asks for.
+     */
+    public function assertMounts(Container $container, ContainerInspection $inspection): void
+    {
+        if (! $this->hasMatchingMounts($inspection)) {
+            throw MountsRefused::forContainer($container->name);
+        }
+    }
+
+    /**
+     * Each environment variable as NAME=value.
+     *
+     * @return list<string>
+     */
+    public function environmentEntries(): array
+    {
+        return self::joined($this->environment, '=');
+    }
+
+    /**
+     * Each extra host as name:address.
+     *
+     * @return list<string>
+     */
+    public function hostEntries(): array
+    {
+        return self::joined($this->hosts, ':');
+    }
+
+    /**
+     * Each name joined to its value by the separator.
+     *
+     * @param  array<string, string>  $values
+     * @param  string  $separator
+     * @return list<string>
+     */
+    private static function joined(array $values, string $separator): array
+    {
+        return array_map(fn (string $name) => $name.$separator.$values[$name], array_keys($values));
+    }
+
+    /**
+     * Whether the container reports exactly the mounts the start asks for.
+     */
+    private function hasMatchingMounts(ContainerInspection $inspection): bool
+    {
+        $reported = $inspection->mounts;
+        $matches = array_all($this->mounts, fn (Mount $mount) => array_any($reported, $mount->isReportedAs(...)));
+
+        return count($reported) === count($this->mounts) && $matches;
+    }
+}

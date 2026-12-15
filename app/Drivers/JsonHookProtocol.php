@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
-use App\Engine\Drivers\Dtos\HookToolUse;
+use App\Engine\Drivers\Dto\HookToolUse;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;

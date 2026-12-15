@@ -7,7 +7,7 @@ namespace Domain\Skills\Mcp\Tools;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Mcp\CommandTool;
 use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
-use Domain\Skills\Dtos\SkillReading;
+use Domain\Skills\Dto\SkillReading;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Publishing\PinnedSkillReader;
 use Domain\Skills\Resources\SkillResource;

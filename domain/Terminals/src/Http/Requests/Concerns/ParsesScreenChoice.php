@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Requests\Concerns;
 
-use Domain\Terminals\Dtos\StartSelection;
+use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Menus\StartMenuReader;
 use Illuminate\Validation\Rule;
 

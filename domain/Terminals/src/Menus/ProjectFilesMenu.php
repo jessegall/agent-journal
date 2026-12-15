@@ -7,9 +7,9 @@ namespace Domain\Terminals\Menus;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\TerminalMenus\Menu;
-use Domain\Projects\Dtos\ProjectConnection;
+use Domain\Projects\Dto\ProjectConnection;
 use Domain\Projects\Models\Project;
-use Domain\Terminals\Dtos\StartMenuTabFrame;
+use Domain\Terminals\Dto\StartMenuTabFrame;
 use Override;
 use PhpOption\Option;
 

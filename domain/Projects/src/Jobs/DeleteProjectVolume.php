@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Jobs;
 
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Dtos\VolumeRemoval;
+use App\Engine\Docker\Dto\VolumeRemoval;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
-use App\Engine\Docker\Dtos\Mount;
+use App\Engine\Docker\Dto\Mount;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;

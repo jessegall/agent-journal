@@ -8,7 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Concerns\TracksText;
 use App\Engine\Domains\RootModel;
-use App\Engine\Instructions\Dtos\Instruction;
+use App\Engine\Instructions\Dto\Instruction;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;

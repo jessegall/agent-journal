@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
-use App\Engine\Docker\Dtos\Container;
-use App\Engine\Docker\Dtos\ContainerStart;
+use App\Engine\Docker\Dto\Container;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\EndedContainerCleaner;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;

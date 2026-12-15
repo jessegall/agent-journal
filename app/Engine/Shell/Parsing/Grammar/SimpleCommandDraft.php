@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Parsing\Grammar;
 
 use App\Engine\Parsing\SourceSpan;
-use App\Engine\Shell\Parsing\Dtos\Argument;
-use App\Engine\Shell\Parsing\Dtos\ArgumentValue;
-use App\Engine\Shell\Parsing\Dtos\CommandSegment;
-use App\Engine\Shell\Parsing\Dtos\Redirect;
+use App\Engine\Shell\Parsing\Dto\Argument;
+use App\Engine\Shell\Parsing\Dto\ArgumentValue;
+use App\Engine\Shell\Parsing\Dto\CommandSegment;
+use App\Engine\Shell\Parsing\Dto\Redirect;
 use App\Engine\Shell\Parsing\Enums\Join;
 use App\Engine\Shell\Parsing\Grammar\Nodes\CommandListNode;
 use App\Engine\Shell\Parsing\Grammar\Nodes\SimpleCommandNode;

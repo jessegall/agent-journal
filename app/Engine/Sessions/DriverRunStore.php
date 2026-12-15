@@ -6,7 +6,7 @@ namespace App\Engine\Sessions;
 
 use App\Engine\Domains\Contracts\ResourceStore;
 use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Sessions\Dtos\DriverRunToolCall;
+use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;

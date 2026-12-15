@@ -11,7 +11,7 @@ use App\Engine\Instructions\Contracts\InstructionFilterProvider;
 use App\Engine\Instructions\Contracts\InstructionPlaceholder;
 use App\Engine\Instructions\Contracts\InstructionPlaceholderProvider;
 use App\Engine\Instructions\Contracts\InstructionSourceProvider;
-use App\Engine\Instructions\Dtos\Instruction;
+use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Instructions\Enums\InstructionSection;
 use App\Engine\Instructions\Placeholders\JournalToolsPlaceholder;
 use App\Engine\Instructions\Sources\JournalInstructionSource;

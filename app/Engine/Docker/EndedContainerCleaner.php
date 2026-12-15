@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Docker;
 
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Dtos\ContainerSummary;
+use App\Engine\Docker\Dto\ContainerSummary;
 use Carbon\CarbonImmutable;
 
 /**

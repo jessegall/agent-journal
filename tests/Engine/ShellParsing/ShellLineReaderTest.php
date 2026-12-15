@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Engine\ShellParsing;
 
-use App\Engine\Shell\Parsing\Dtos\CommandSegment;
-use App\Engine\Shell\Parsing\Dtos\ShellLine;
+use App\Engine\Shell\Parsing\Dto\CommandSegment;
+use App\Engine\Shell\Parsing\Dto\ShellLine;
 use App\Engine\Shell\Parsing\Enums\LineOutcome;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Parsing\ShellLineReader;

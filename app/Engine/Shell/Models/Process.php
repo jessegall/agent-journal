@@ -10,7 +10,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
-use App\Engine\Shell\Dtos\CreateProcess;
+use App\Engine\Shell\Dto\CreateProcess;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Events\ProcessFinished;

@@ -7,7 +7,7 @@ namespace Domain\Scripts\Runs;
 use App\Engine\Records\RecordReference;
 use App\Engine\Scripting\ScriptRegistry;
 use Domain\Scripts\Data\CompiledScriptData;
-use Domain\Scripts\Dtos\ScriptVocabulary;
+use Domain\Scripts\Dto\ScriptVocabulary;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptRevision;
 use Illuminate\Container\Attributes\Singleton;

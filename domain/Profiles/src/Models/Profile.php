@@ -27,7 +27,7 @@ use Domain\Profiles\Data\ProfileListItemData;
 use Domain\Profiles\Data\ProfileReaderData;
 use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\Data\UpdateProfileData;
-use Domain\Profiles\Dtos\CreateHiddenProfile;
+use Domain\Profiles\Dto\CreateHiddenProfile;
 use Domain\Profiles\Events\ProfileAgentAdded;
 use Domain\Profiles\Events\ProfileCreated;
 use Domain\Profiles\Events\ProfileDeleted;

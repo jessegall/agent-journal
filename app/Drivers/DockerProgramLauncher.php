@@ -6,10 +6,10 @@ namespace App\Drivers;
 
 use App\Engine\Docker\Contracts\DockerImage;
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Dtos\ContainerInspection;
-use App\Engine\Docker\Dtos\ContainerStart;
-use App\Engine\Docker\Dtos\ExecStart;
-use App\Engine\Docker\Dtos\Mount;
+use App\Engine\Docker\Dto\ContainerInspection;
+use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Dto\ExecStart;
+use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;

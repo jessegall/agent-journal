@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Engine\Drivers\Accounts\Models\Account;
-use Domain\Chat\Dtos\ChosenAccount;
+use Domain\Chat\Dto\ChosenAccount;
 use Domain\Profiles\Data\CreateProfileData;
 
 /**

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Classifying\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Shell\Classifying\Dtos\SegmentClassification;
+use App\Engine\Shell\Classifying\Dto\SegmentClassification;
 use App\Engine\Shell\Classifying\RuleMatch;
-use App\Engine\Shell\Parsing\Dtos\Argument;
+use App\Engine\Shell\Parsing\Dto\Argument;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**

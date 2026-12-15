@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Classifying;
 
 use App\Engine\Shell\Classifying\Enums\Action;
-use App\Engine\Shell\Parsing\Dtos\Redirect;
-use App\Engine\Shell\Parsing\Dtos\ShellLine;
+use App\Engine\Shell\Parsing\Dto\Redirect;
+use App\Engine\Shell\Parsing\Dto\ShellLine;
 use App\Engine\Shell\Parsing\Enums\Join;
 
 /**

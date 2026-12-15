@@ -6,7 +6,7 @@ namespace Tests\Engine;
 
 use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\DockerService;
-use App\Engine\Docker\Dtos\VolumeRemoval;
+use App\Engine\Docker\Dto\VolumeRemoval;
 use App\Engine\Docker\Exceptions\VolumeRefused;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;

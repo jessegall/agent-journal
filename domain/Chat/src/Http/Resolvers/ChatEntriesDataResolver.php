@@ -11,7 +11,7 @@ use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Entries\ChatEntryCursor;
 use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
-use Domain\Chat\Entries\Dtos\ChatEntryPage;
+use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;

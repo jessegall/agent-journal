@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing;
 
-use App\Engine\Shell\Parsing\Dtos\ShellLine;
+use App\Engine\Shell\Parsing\Dto\ShellLine;
 use App\Engine\Shell\Parsing\Enums\Join;
 use App\Engine\Shell\Parsing\Enums\LineOutcome;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;

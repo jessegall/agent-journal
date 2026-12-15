@@ -10,7 +10,7 @@ use App\Engine\Publishing\AgentFileGatherer;
 use App\Engine\Publishing\Commands\ComparePublication\ComparePublicationCommand;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Data\PublishedFileData;
-use App\Engine\Publishing\Dtos\PublicationRequest;
+use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\PublishedFileReader;
 use Illuminate\Contracts\Queue\ShouldQueue;
 

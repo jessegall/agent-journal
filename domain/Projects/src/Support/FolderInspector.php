@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
-use App\Engine\Docker\Dtos\ContainerResult;
-use App\Engine\Docker\Dtos\Mount;
-use Domain\Projects\Dtos\FolderInspection;
+use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\Mount;
+use Domain\Projects\Dto\FolderInspection;
 use Domain\Projects\Models\ProjectStorage;
 use Illuminate\Http\Client\RequestException;
 

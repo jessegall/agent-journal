@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Instructions\Dtos\Instruction;
+use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Instructions\Enums\InstructionSection;
 use Illuminate\Support\Number;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

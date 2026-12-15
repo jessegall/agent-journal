@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Actors\Commands\CreateFirstUser;
 
-use App\Engine\Actors\Dtos\CreateFirstUser;
+use App\Engine\Actors\Dto\CreateFirstUser;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Models\User;

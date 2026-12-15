@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Dtos\ContainerStart;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\ApplyProjectTransfer\ApplyProjectTransferCommand;
 use Domain\Projects\Data\ApplyProjectTransferData;
-use Domain\Projects\Dtos\ListedFolder;
+use Domain\Projects\Dto\ListedFolder;
 use Domain\Projects\Enums\ProjectTransferStatus;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Jobs\PackProjectTransfer;

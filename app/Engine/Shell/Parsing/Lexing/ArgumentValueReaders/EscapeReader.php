@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Lexing\ArgumentValueReaders;
 
-use App\Engine\Shell\Parsing\Dtos\ArgumentValue;
+use App\Engine\Shell\Parsing\Dto\ArgumentValue;
 use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
 use App\Engine\Shell\Parsing\Lexing\LexingCursor;
 use Override;
@@ -35,12 +35,9 @@ final readonly class EscapeReader implements ArgumentValueReader
         $cursor->advance(2);
 
         $text = $this->textOf($escaped);
+        $span = $cursor->spanFrom($start);
 
-        return ArgumentValue::from([
-            'type' => ArgumentValueType::Escape,
-            'span' => $cursor->spanFrom($start),
-            'text' => $text,
-        ]);
+        return ArgumentValue::of(ArgumentValueType::Escape, $span, $text);
     }
 
     /**

@@ -12,7 +12,7 @@ use Domain\Plans\Events\PhaseTaskAdded;
 use Domain\Plans\Exceptions\PlanRefused;
 use Domain\Plans\Models\Concerns\Api\PhaseRelationApi;
 use Domain\Plans\Resources\PhaseResource;
-use Domain\Tasks\Dtos\TaskSummary;
+use Domain\Tasks\Dto\TaskSummary;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;

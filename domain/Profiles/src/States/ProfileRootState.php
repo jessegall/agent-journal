@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Shell\Events\ShellSegmentStopped;
-use App\Engine\Shell\Segments\Dtos\ShellSegmentTime;
+use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;

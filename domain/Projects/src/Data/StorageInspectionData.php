@@ -6,7 +6,7 @@ namespace Domain\Projects\Data;
 
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
-use App\Engine\Docker\Dtos\DiskSpace;
+use App\Engine\Docker\Dto\DiskSpace;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Models\ProjectStorage;
 use PhpOption\Option;

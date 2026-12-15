@@ -10,7 +10,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\Data\UpdateAgentPublicationData;
-use App\Engine\Publishing\Dtos\PublicationDelivery;
+use App\Engine\Publishing\Dto\PublicationDelivery;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Events\PublicationCompared;
 use App\Engine\Publishing\Events\PublicationDeliveryFailed;

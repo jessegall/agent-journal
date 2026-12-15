@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine\ShellParsing;
 
 use App\Engine\Parsing\Token;
-use App\Engine\Shell\Parsing\Dtos\ArgumentValue;
+use App\Engine\Shell\Parsing\Dto\ArgumentValue;
 use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
 use App\Engine\Shell\Parsing\Enums\LineOutcome;
 use App\Engine\Shell\Parsing\Enums\Operator;
@@ -13,7 +13,7 @@ use App\Engine\Shell\Parsing\Enums\RedirectType;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Parsing\Enums\ShellLimit;
 use App\Engine\Shell\Parsing\Exceptions\LineRefused;
-use App\Engine\Shell\Parsing\Lexing\Dtos\LexedSource;
+use App\Engine\Shell\Parsing\Lexing\Dto\LexedSource;
 use App\Engine\Shell\Parsing\Lexing\ShellLexer;
 use App\Engine\Shell\Parsing\Lexing\Tokens\ArgumentToken;
 use App\Engine\Shell\Parsing\Lexing\Tokens\CommentToken;

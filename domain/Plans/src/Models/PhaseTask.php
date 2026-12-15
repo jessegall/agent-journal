@@ -6,7 +6,7 @@ namespace Domain\Plans\Models;
 
 use App\Engine\Domains\ChildModel;
 use Domain\Plans\Resources\PhaseTaskResource;
-use Domain\Tasks\Dtos\TaskSummary;
+use Domain\Tasks\Dto\TaskSummary;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;

@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
-use App\Engine\Publishing\Dtos\PublicationDelivery;
+use App\Engine\Publishing\Dto\PublicationDelivery;
 use App\Engine\Publishing\Models\AgentPublication;
 
 #[Handles(CreatePublicationVersionCommand::class)]

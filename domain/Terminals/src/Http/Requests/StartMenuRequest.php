@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Requests;
 
 use App\Http\Requests\Concerns\ParsesOptionalInput;
-use Domain\Terminals\Dtos\StartSelection;
+use Domain\Terminals\Dto\StartSelection;
 
 /**
  * The start screen asked for again with what it showed: the program, the account, the model and the effort, each left

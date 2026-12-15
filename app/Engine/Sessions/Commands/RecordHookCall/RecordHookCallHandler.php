@@ -11,7 +11,7 @@ use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
-use App\Engine\Shell\Dtos\CreateProcess;
+use App\Engine\Shell\Dto\CreateProcess;
 use App\Engine\Shell\Models\Process;
 
 #[Handles(RecordHookCallCommand::class)]

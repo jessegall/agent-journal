@@ -6,8 +6,8 @@ namespace Tests\Drivers;
 
 use App\Drivers\DockerFilePublisher;
 use App\Engine\Publishing\Contracts\FilePublisher;
-use App\Engine\Publishing\Dtos\AgentFile;
-use App\Engine\Publishing\Dtos\PublicationPath;
+use App\Engine\Publishing\Dto\AgentFile;
+use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Testing\Attributes\Tests;

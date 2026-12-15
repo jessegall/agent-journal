@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Publishing\Contracts;
 
-use App\Engine\Publishing\Dtos\PublicationPath;
+use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Enums\PublicationMode;
 
 /**

@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Setup;
 
 use App\Engine\Bus\CommandBus;
 use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
-use App\Engine\Setups\Dtos\Setup;
+use App\Engine\Setups\Dto\Setup;
 use App\Engine\Setups\Enums\SetupRunChange;
 use App\Engine\Setups\SetupRegistry;
 use App\Http\Requests\RecordSetupProgressRequest;

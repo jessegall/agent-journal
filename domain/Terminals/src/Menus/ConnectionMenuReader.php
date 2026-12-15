@@ -12,7 +12,7 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Support\SetupOptionReader;
 use Domain\Projects\Models\Project;
-use Domain\Terminals\Dtos\StartSelection;
+use Domain\Terminals\Dto\StartSelection;
 
 /**
  * Reads the connection tab of a folder: what the folder is connected to, how each program signs in, and the ways the

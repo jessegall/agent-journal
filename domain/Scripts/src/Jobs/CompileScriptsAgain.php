@@ -12,7 +12,7 @@ use App\Engine\Scripting\Contracts\ScriptRecipient;
 use App\Engine\Scripting\ScriptRegistry;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
 use Domain\Scripts\Data\CompiledScriptData;
-use Domain\Scripts\Dtos\ScriptVocabulary;
+use Domain\Scripts\Dto\ScriptVocabulary;
 use Domain\Scripts\Models\Script;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Cache\Repository;

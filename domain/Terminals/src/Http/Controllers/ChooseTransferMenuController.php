@@ -7,7 +7,7 @@ namespace Domain\Terminals\Http\Controllers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\TerminalMenus\Data\MenuResponseData;
 use Domain\Projects\Data\TransferChoiceData;
-use Domain\Projects\Dtos\TransferState;
+use Domain\Projects\Dto\TransferState;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Http\Requests\TransferMenuRequest;

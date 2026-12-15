@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Wrapping;
 
-use App\Engine\Shell\Parsing\Dtos\CommandSegment;
-use App\Engine\Shell\Parsing\Dtos\ShellLine;
+use App\Engine\Shell\Parsing\Dto\CommandSegment;
+use App\Engine\Shell\Parsing\Dto\ShellLine;
 use App\Engine\Shell\Parsing\Enums\Join;
 use App\Engine\Shell\Parsing\Enums\LineOutcome;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
-use App\Engine\Shell\Wrapping\Dtos\WrappedLine;
+use App\Engine\Shell\Wrapping\Dto\WrappedLine;
 use Illuminate\Support\Str;
 
 /**

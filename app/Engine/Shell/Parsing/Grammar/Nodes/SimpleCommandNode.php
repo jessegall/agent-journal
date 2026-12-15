@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Parsing\Grammar\Nodes;
 
 use App\Engine\Data\JournalDto;
-use App\Engine\Shell\Parsing\Dtos\CommandSegment;
+use App\Engine\Shell\Parsing\Dto\CommandSegment;
 use App\Engine\Shell\Parsing\Enums\Join;
 use Override;
 

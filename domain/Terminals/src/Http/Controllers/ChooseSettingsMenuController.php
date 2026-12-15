@@ -14,7 +14,7 @@ use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Projects\Models\Project;
-use Domain\Terminals\Dtos\StartSelection;
+use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Exceptions\StartChoiceRefused;
 use Domain\Terminals\Http\Requests\ChooseSettingsMenuRequest;
 use Domain\Terminals\Menus\SettingsMenuReader;

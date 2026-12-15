@@ -12,7 +12,7 @@ use App\Engine\Scripting\ScriptRegistry;
 use Domain\Scripts\Data\CompiledScriptData;
 use Domain\Scripts\Data\ScriptTestCaseData;
 use Domain\Scripts\Data\ScriptTestResultData;
-use Domain\Scripts\Dtos\ActorPayload;
+use Domain\Scripts\Dto\ActorPayload;
 use Domain\Scripts\Runs\StoreClear;
 use Domain\Scripts\Runs\StoreWrite;
 use PhpOption\None;

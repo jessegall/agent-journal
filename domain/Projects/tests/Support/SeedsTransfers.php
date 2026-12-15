@@ -10,7 +10,7 @@ use Domain\Projects\Data\CreateProjectTransferData;
 use Domain\Projects\Data\TransferChangeData;
 use Domain\Projects\Data\TransferPreviewData;
 use Domain\Projects\Data\UpdateProjectTransferData;
-use Domain\Projects\Dtos\ListedFolder;
+use Domain\Projects\Dto\ListedFolder;
 use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\TransferChangeType;
 use Domain\Projects\Enums\TransferDirection;

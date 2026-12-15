@@ -23,7 +23,7 @@ use Domain\Questions\Data\QuestionActionsData;
 use Domain\Questions\Data\QuestionListItemData;
 use Domain\Questions\Data\QuestionReaderData;
 use Domain\Questions\Data\UpdateQuestionData;
-use Domain\Questions\Dtos\QuestionOrigin;
+use Domain\Questions\Dto\QuestionOrigin;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionCreated;

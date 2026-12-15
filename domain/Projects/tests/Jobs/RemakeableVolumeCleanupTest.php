@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Docker\Data\VolumeInspectionData;
-use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\RecordUnusedVolumes\RecordUnusedVolumesCommand;

@@ -6,7 +6,7 @@ namespace Domain\Projects\Tests\Support;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Settings\InstallationId;
 use App\Engine\Testing\FakeSecretStorage;
@@ -21,7 +21,7 @@ use Domain\Projects\Data\RequestFolderAccessData;
 use Domain\Projects\Data\StorageInspectionData;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Data\WrittenBackupData;
-use Domain\Projects\Dtos\CreateProjectStorage;
+use Domain\Projects\Dto\CreateProjectStorage;
 use Domain\Projects\Enums\BackupDisk;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationStatus;

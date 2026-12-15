@@ -6,7 +6,7 @@ namespace Domain\Integrations\Support;
 
 use Domain\Integrations\Data\GithubRepositoryData;
 use Domain\Integrations\Data\RepositoryPreviewData;
-use Domain\Integrations\Dtos\GithubIdentity;
+use Domain\Integrations\Dto\GithubIdentity;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Illuminate\Http\Client\Factory;

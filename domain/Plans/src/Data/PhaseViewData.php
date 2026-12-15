@@ -11,7 +11,7 @@ use App\Http\Data\ReaderLineData;
 use Domain\Plans\Data\Builders\PhaseViewDataBuilder;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
-use Domain\Tasks\Dtos\TaskSummary;
+use Domain\Tasks\Dto\TaskSummary;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

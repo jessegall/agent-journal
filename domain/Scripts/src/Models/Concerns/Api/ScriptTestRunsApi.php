@@ -7,7 +7,7 @@ namespace Domain\Scripts\Models\Concerns\Api;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Attributes\Generated;
 use Domain\Scripts\Data\ScriptTestResultData;
-use Domain\Scripts\Dtos\TestedSource;
+use Domain\Scripts\Dto\TestedSource;
 use Domain\Scripts\Models\ScriptTestRun;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;

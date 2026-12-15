@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Docker;
 
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Dtos\VolumeRemoval;
+use App\Engine\Docker\Dto\VolumeRemoval;
 
 /**
  * Deletes a volume only while Docker still holds the one the journal saw, made at the same time with the same labels; a

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
-use App\Engine\Setups\Dtos\SetupPosition;
+use App\Engine\Setups\Dto\SetupPosition;
 use App\Engine\Setups\SetupRegistry;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;

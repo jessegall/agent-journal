@@ -8,7 +8,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Scripting\ScriptDelivery;
 use App\Engine\Scripting\ScriptRegistry;
-use Domain\Scripts\Dtos\ScriptVocabulary;
+use Domain\Scripts\Dto\ScriptVocabulary;
 use Domain\Scripts\Jobs\RaiseCompiledScriptsVersion;
 use Domain\Scripts\Language\ScriptEvaluation;
 use Domain\Scripts\Language\ScriptNameResolver;

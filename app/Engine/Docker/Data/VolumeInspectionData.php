@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Docker\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Docker\Dto\VolumeInspection;
 
 /**
  * The facts worth keeping about a volume the journal made.

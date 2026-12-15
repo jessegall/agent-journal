@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
-use Domain\Projects\Dtos\CreateProjectStorage;
+use Domain\Projects\Dto\CreateProjectStorage;
 use Domain\Projects\Models\ProjectStorage;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;

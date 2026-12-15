@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Pages;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Docker\Dtos\ContainerStart;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -33,7 +33,7 @@ use Domain\Projects\Data\RequestFolderAccessData;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Data\UpdateStorageOperationData;
-use Domain\Projects\Dtos\ProjectConnection;
+use Domain\Projects\Dto\ProjectConnection;
 use Domain\Projects\Enums\BackupDisk;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Enums\StorageOperationStatus;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
-use Domain\Projects\Dtos\ListedFolder;
+use Domain\Projects\Dto\ListedFolder;
 use Domain\Projects\Enums\ProjectTransferStatus;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Filled;

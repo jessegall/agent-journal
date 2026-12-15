@@ -6,7 +6,7 @@ namespace App\Http\Data;
 
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
-use App\Engine\Instructions\Dtos\Instruction;
+use App\Engine\Instructions\Dto\Instruction;
 use Illuminate\Support\Number;
 use PhpOption\None;
 use PhpOption\Option;

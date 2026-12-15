@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Sessions\DriverRunStore;
-use App\Engine\Sessions\Dtos\DriverRunToolCall;
+use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Shell\ProcessReader;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Http\Pages\Contracts\PageResolver;

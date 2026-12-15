@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Profiles\Data\CreateProfileData;
-use Domain\Profiles\Dtos\CreateHiddenProfile;
+use Domain\Profiles\Dto\CreateHiddenProfile;
 use Domain\Profiles\Models\Profile;
 
 #[Handles(CreateHiddenProfileCommand::class)]

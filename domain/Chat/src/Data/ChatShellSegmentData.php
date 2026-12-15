@@ -6,7 +6,7 @@ namespace Domain\Chat\Data;
 
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
-use App\Engine\Shell\Segments\Dtos\ShellSegmentTime;
+use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;

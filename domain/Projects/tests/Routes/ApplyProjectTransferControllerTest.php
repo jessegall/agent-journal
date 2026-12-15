@@ -6,7 +6,7 @@ namespace Domain\Projects\Tests\Routes;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Projects\Dtos\ListedFolder;
+use Domain\Projects\Dto\ListedFolder;
 use Domain\Projects\Enums\ProjectTransferStatus;
 use Domain\Projects\Http\Controllers\ApplyProjectTransferController;
 use Domain\Projects\Jobs\SendProjectTransfer;

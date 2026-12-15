@@ -6,11 +6,11 @@ namespace App\Engine\Projects;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Data\VolumeInspectionData;
-use App\Engine\Docker\Dtos\VolumeInspection;
-use App\Engine\Docker\Dtos\VolumeReservation;
+use App\Engine\Docker\Dto\VolumeInspection;
+use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Projects\Contracts\FolderSnapshotReader;
-use App\Engine\Projects\Dtos\ScratchFolder;
+use App\Engine\Projects\Dto\ScratchFolder;
 use App\Engine\Projects\Resources\ScratchVolumeResource;
 use App\Engine\Settings\InstallationId;
 use PhpOption\Option;

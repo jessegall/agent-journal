@@ -7,7 +7,7 @@ namespace App\Engine\Publishing;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\UserActorType;
-use App\Engine\Publishing\Dtos\EditedText;
+use App\Engine\Publishing\Dto\EditedText;
 use App\Engine\Publishing\Models\RemovedText;
 use Closure;
 use PhpOption\Option;

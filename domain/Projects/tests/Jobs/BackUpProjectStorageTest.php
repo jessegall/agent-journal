@@ -11,7 +11,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
-use Domain\Projects\Dtos\ProjectBackupReport;
+use Domain\Projects\Dto\ProjectBackupReport;
 use Domain\Projects\Enums\BackupDisk;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Exceptions\ProjectRefused;

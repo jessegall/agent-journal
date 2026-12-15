@@ -8,7 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Domains\ChildModel;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\UpdateStorageOperationData;
-use Domain\Projects\Dtos\CreateStorageOperation;
+use Domain\Projects\Dto\CreateStorageOperation;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Events\StorageOperationUpdated;

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\Projects\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
-use App\Engine\Docker\Dtos\VolumeReservation;
+use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Domains\RootModel;
 use App\Engine\Projects\Data\DeleteScratchVolumeData;
-use App\Engine\Projects\Dtos\ScratchFolder;
+use App\Engine\Projects\Dto\ScratchFolder;
 use App\Engine\Projects\Events\ScratchVolumeDeleted;
 use App\Engine\Projects\Resources\ScratchVolumeResource;
 use App\Engine\Projects\StorageFormat;

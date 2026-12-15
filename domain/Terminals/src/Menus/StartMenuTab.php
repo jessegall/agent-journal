@@ -18,7 +18,7 @@ use App\Http\TerminalMenus\Sections\MenuTabsData;
 use App\Http\TerminalMenus\Sections\MenuTextData;
 use App\Http\TerminalMenus\TerminalMenu;
 use Domain\Projects\Models\Project;
-use Domain\Terminals\Dtos\StartMenuTabFrame;
+use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Http\Middleware\LinkedFolderThrottleMiddleware;
 use Domain\Terminals\Http\Middleware\UndrawableScreenMiddleware;
 use Override;

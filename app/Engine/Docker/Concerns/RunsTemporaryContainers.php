@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Docker\Concerns;
 
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Dtos\Container;
-use App\Engine\Docker\Dtos\ContainerStart;
+use App\Engine\Docker\Dto\Container;
+use App\Engine\Docker\Dto\ContainerStart;
 use Closure;
 
 /**

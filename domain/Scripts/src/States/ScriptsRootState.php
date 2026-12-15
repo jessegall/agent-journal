@@ -27,7 +27,7 @@ use App\Engine\States\StateResponse;
 use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Data\SetScriptStoreValueData;
-use Domain\Scripts\Dtos\ActorPayload;
+use Domain\Scripts\Dto\ActorPayload;
 use Domain\Scripts\Jobs\RunScriptDispatch;
 use Domain\Scripts\Language\ScriptEvaluation;
 use Domain\Scripts\Language\ScriptNameResolver;

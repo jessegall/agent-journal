@@ -6,7 +6,7 @@ namespace Domain\Terminals\Menus;
 
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
-use Domain\Terminals\Dtos\StartSettings;
+use Domain\Terminals\Dto\StartSettings;
 use Override;
 use PhpOption\Option;
 use PhpOption\Some;

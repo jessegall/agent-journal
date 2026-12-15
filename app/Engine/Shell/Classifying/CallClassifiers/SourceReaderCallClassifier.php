@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Classifying\CallClassifiers;
 
 use App\Engine\Shell\Classifying\Contracts\CallClassifier;
-use App\Engine\Shell\Classifying\Dtos\SegmentClassification;
+use App\Engine\Shell\Classifying\Dto\SegmentClassification;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Classifying\ProgramCall;
 use Override;

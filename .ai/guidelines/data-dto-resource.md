@@ -10,7 +10,7 @@ A Spatie value class takes its base only from where its values go. Choose it whe
 - **Resource**: the Data that stands for a model. Only the model makes it, through its own method (`$task->asResource()`, which is `TaskResource::from($this)`); nothing outside the model builds one. It may be sent out of the journal or used inside it, such as handed by a command handler to a class it uses, but it is never stored and read back. A value that stands for a model but is stored stays Data.
 - **Dto**: its values never leave the server and are never stored. Values coming in (a request's or a loader's input, a parsed command output, a Docker answer) may be a Dto.
 - A Dto is never named `...Data`. Name it for what it is (`ProposedPolicyOverride`, `TunlerStatusOutput`), not for its base.
-- Each kind lives in its subject's own folder: `Data/`, `Dtos/` or `Resources/`.
+- Each kind lives in its subject's own folder: `Data/`, `Dto/` or `Resources/`.
 - A loader takes a Dto or Data input and gives a Data or Resource output.
 - Properties: a Dto has every property readonly. A Data or Resource never has a readonly property outside its constructor, because Spatie fills body properties after construction and a readonly one silently stays empty. Promoted constructor parameters may be readonly in both.
 - A collection is typed `array` or `Collection` with `#[DataCollectionOf(X::class)]`, never `DataCollection`.

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Lexing\ArgumentValueReaders;
 
-use App\Engine\Shell\Parsing\Dtos\ArgumentValue;
+use App\Engine\Shell\Parsing\Dto\ArgumentValue;
 use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
 use App\Engine\Shell\Parsing\Lexing\LexingCursor;
 use Override;
@@ -34,7 +34,7 @@ final readonly class SingleQuoteReader implements ArgumentValueReader
         $text = $this->readQuotedText($cursor, $hasEscapes, $start);
         $span = $cursor->spanFrom($start);
 
-        return ArgumentValue::from(['type' => ArgumentValueType::SingleQuoted, 'span' => $span, 'text' => $text]);
+        return ArgumentValue::of(ArgumentValueType::SingleQuoted, $span, $text);
     }
 
     /**

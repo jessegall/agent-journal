@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Classifying\Embedding;
 
-use App\Engine\Shell\Parsing\Dtos\Argument;
-use App\Engine\Shell\Parsing\Dtos\CommandSegment;
+use App\Engine\Shell\Parsing\Dto\Argument;
+use App\Engine\Shell\Parsing\Dto\CommandSegment;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Parsing\ShellLineReader;
 

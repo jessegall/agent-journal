@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Projects\Contracts\WorkingFolderSource;
 use App\Engine\Projects\Contracts\WorkingFolderSourceProvider;
-use App\Engine\Projects\Dtos\WorkingFolder;
+use App\Engine\Projects\Dto\WorkingFolder;
 use Illuminate\Contracts\Container\Container;
 use PhpOption\None;
 use PhpOption\Option;

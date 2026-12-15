@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Projects\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Projects\Dtos\WorkingFolder;
+use App\Engine\Projects\Dto\WorkingFolder;
 use PhpOption\Option;
 
 /**

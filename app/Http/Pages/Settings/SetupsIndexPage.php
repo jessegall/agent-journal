@@ -6,7 +6,7 @@ namespace App\Http\Pages\Settings;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ListQuery;
-use App\Engine\Setups\Dtos\Setup;
+use App\Engine\Setups\Dto\Setup;
 use App\Engine\Setups\Enums\SetupRunStatus;
 use App\Engine\Setups\Events\SetupRunEvent;
 use App\Engine\Setups\Models\SetupRun;

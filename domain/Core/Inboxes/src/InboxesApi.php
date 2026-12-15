@@ -30,7 +30,7 @@ use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Data\UpdateInboxData;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
-use Domain\Core\Inboxes\Dtos\MessageWindow;
+use Domain\Core\Inboxes\Dto\MessageWindow;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;

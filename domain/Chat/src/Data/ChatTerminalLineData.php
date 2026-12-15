@@ -8,7 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Data\Contextual;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Sessions\Dtos\DriverRunToolCall;
+use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Engine\Shell\Support\FolderRemover;
 use Domain\Chat\Enums\ChatTerminalPrompt;

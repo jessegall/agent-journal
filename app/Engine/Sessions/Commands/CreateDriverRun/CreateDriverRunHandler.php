@@ -7,7 +7,7 @@ namespace App\Engine\Sessions\Commands\CreateDriverRun;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Sessions\Dtos\CreateDriverRun;
+use App\Engine\Sessions\Dto\CreateDriverRun;
 use App\Engine\Sessions\Models\DriverRun;
 
 #[Handles(CreateDriverRunCommand::class)]

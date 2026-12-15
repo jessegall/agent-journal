@@ -8,7 +8,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Data\UpdateProjectTransferData;
-use Domain\Projects\Dtos\ListedFolder;
+use Domain\Projects\Dto\ListedFolder;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Support\FileLister;

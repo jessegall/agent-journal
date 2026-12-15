@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Setups\Data\RecordSetupProgressData;
-use App\Engine\Setups\Dtos\CreateSetupRun;
+use App\Engine\Setups\Dto\CreateSetupRun;
 use App\Engine\Setups\Models\SetupRun;
 
 #[Handles(RecordSetupProgressCommand::class)]

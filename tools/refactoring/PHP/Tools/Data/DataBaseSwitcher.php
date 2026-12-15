@@ -21,7 +21,7 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
  * Fixes what DataExitsTest finds: switches each Spatie value class to the base its values need, then moves it into its
- * subject's Data, Dtos or Resources folder, a Dto dropping its Data suffix where the shorter name is free.
+ * subject's Data, Dto or Resources folder, a Dto dropping its Data suffix where the shorter name is free.
  */
 final class DataBaseSwitcher extends RefactorTool
 {
@@ -37,7 +37,7 @@ final class DataBaseSwitcher extends RefactorTool
      */
     private const array FOLDERS = [
         'Data' => 'Data',
-        'Dto' => 'Dtos',
+        'Dto' => 'Dto',
         'Resource' => 'Resources',
     ];
 
@@ -201,7 +201,7 @@ final class DataBaseSwitcher extends RefactorTool
     }
 
     /**
-     * Where the class belongs for the base it needs: a class in a Data, Dtos or Resources folder moves to the folder of
+     * Where the class belongs for the base it needs: a class in a Data, Dto or Resources folder moves to the folder of
      * its base, and a Dto drops a Data suffix unless another class of the project already has that name; any other class
      * stays where it is.
      *

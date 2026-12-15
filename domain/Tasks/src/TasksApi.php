@@ -13,7 +13,7 @@ use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Data\UpdateTaskData;
-use Domain\Tasks\Dtos\TaskSummary;
+use Domain\Tasks\Dto\TaskSummary;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskLogResource;
 use Domain\Tasks\Resources\TaskResource;

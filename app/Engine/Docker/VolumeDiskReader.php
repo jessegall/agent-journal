@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Docker;
 
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Dtos\DiskSpace;
-use App\Engine\Docker\Dtos\VolumeReservation;
+use App\Engine\Docker\Dto\DiskSpace;
+use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Docker\Exceptions\DiskUnreachable;
 use App\Engine\Settings\InstallationId;

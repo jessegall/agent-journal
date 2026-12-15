@@ -12,7 +12,7 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\Models\Project;
-use Domain\Terminals\Dtos\StartMenuTabFrame;
+use Domain\Terminals\Dto\StartMenuTabFrame;
 use Illuminate\Container\Container;
 use Override;
 use PhpOption\Option;

@@ -7,12 +7,12 @@ namespace Domain\Projects\Support;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Data\VolumeInspectionData;
-use App\Engine\Docker\Dtos\Mount;
-use App\Engine\Docker\Dtos\VolumeRemoval;
-use App\Engine\Docker\Dtos\VolumeReservation;
+use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Dto\VolumeRemoval;
+use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Settings\InstallationId;
-use Domain\Projects\Dtos\ProjectBackupReport;
+use Domain\Projects\Dto\ProjectBackupReport;
 use Domain\Projects\Resources\ProjectBackupResource;
 use Illuminate\Container\Attributes\Config;
 

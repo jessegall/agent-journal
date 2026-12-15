@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Menus;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Setups\Dtos\Setup;
+use App\Engine\Setups\Dto\Setup;
 use App\Engine\Setups\Enums\SetupRunStatus;
 use App\Engine\Setups\Models\SetupRun;
 use App\Engine\Setups\SetupRegistry;

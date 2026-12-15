@@ -6,7 +6,7 @@ namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Docker\Data\VolumeInspectionData;
-use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Docker\Dto\VolumeInspection;
 use Domain\Projects\Enums\VolumeFault;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Validation\Ulid;

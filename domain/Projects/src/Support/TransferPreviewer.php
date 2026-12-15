@@ -6,8 +6,8 @@ namespace Domain\Projects\Support;
 
 use Domain\Projects\Data\TransferChangeData;
 use Domain\Projects\Data\TransferPreviewData;
-use Domain\Projects\Dtos\ListedFile;
-use Domain\Projects\Dtos\ListedFolder;
+use Domain\Projects\Dto\ListedFile;
+use Domain\Projects\Dto\ListedFolder;
 use Domain\Projects\Enums\TransferChangeType;
 use PhpOption\None;
 use PhpOption\Option;

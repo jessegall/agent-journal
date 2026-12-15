@@ -10,7 +10,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Records\RecordReference;
 use App\Engine\Scripting\ScriptBindingRegistry;
 use Domain\Scripts\Data\UpdateScriptData;
-use Domain\Scripts\Dtos\ScriptAccess;
+use Domain\Scripts\Dto\ScriptAccess;
 use Domain\Scripts\Jobs\RaiseCompiledScriptsVersion;
 use Domain\Scripts\Models\Script;
 use Generator;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Contracts;
 
-use App\Engine\Drivers\Dtos\HookToolUse;
+use App\Engine\Drivers\Dto\HookToolUse;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use PhpOption\Option;

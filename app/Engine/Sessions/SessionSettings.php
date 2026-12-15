@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
-use App\Engine\Docker\Dtos\Mount;
+use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;

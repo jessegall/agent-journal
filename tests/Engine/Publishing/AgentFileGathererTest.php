@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Engine\Publishing;
 
 use App\Engine\Publishing\AgentFileGatherer;
-use App\Engine\Publishing\Dtos\PublicationPath;
-use App\Engine\Publishing\Dtos\PublicationRequest;
+use App\Engine\Publishing\Dto\PublicationPath;
+use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
 use App\Engine\Testing\Attributes\EngineTest;

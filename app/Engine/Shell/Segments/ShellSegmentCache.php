@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Segments;
 
-use App\Engine\Shell\Segments\Dtos\ShellSegmentTime;
+use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;

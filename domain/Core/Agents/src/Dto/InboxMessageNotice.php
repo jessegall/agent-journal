@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Dto;
+
+use App\Engine\Data\JournalDto;
+use App\Engine\Drivers\Contracts\AgentNotice;
+use Override;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+
+/**
+ * A message that waits for an agent in an inbox.
+ */
+final class InboxMessageNotice extends JournalDto implements AgentNotice
+{
+    private function __construct(
+        #[Ulid]
+        public readonly string $agentActorId,
+        #[Ulid]
+        public readonly string $inboxId,
+        #[Ulid]
+        public readonly string $messageId,
+    ) {}
+
+    /**
+     * The message of the inbox, waiting for the agent.
+     */
+    public static function of(string $agentActorId, string $inboxId, string $messageId): self
+    {
+        return new self($agentActorId, $inboxId, $messageId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function actorId(): string
+    {
+        return $this->agentActorId;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function source(): string
+    {
+        return "message:{$this->messageId}";
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function text(): string
+    {
+        return __('agents.notices.message');
+    }
+}

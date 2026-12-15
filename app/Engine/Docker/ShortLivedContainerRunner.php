@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\Docker;
 
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Dtos\Container;
-use App\Engine\Docker\Dtos\ContainerResult;
-use App\Engine\Docker\Dtos\ContainerStart;
-use App\Engine\Docker\Dtos\DockerImage;
-use App\Engine\Docker\Dtos\Mount;
+use App\Engine\Docker\Dto\Container;
+use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Dto\DockerImage;
+use App\Engine\Docker\Dto\Mount;
 use Closure;
 use Illuminate\Http\Client\ConnectionException;
 use Override;

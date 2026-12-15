@@ -20,7 +20,7 @@ use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateStorageOperationData;
-use Domain\Projects\Dtos\TransferState;
+use Domain\Projects\Dto\TransferState;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;

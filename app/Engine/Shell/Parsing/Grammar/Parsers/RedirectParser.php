@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Grammar\Parsers;
 
-use App\Engine\Shell\Parsing\Dtos\Redirect;
+use App\Engine\Shell\Parsing\Dto\Redirect;
 use App\Engine\Shell\Parsing\Grammar\ParseCursor;
 use App\Engine\Shell\Parsing\Lexing\Tokens\ArgumentToken;
 use App\Engine\Shell\Parsing\Lexing\Tokens\RedirectToken;

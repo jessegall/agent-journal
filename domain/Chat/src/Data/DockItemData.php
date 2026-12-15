@@ -9,7 +9,7 @@ use App\Http\Data\PageActionData;
 use App\Http\Data\RecordCardData;
 use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
-use Domain\Chat\Dtos\DockItemActionPair;
+use Domain\Chat\Dto\DockItemActionPair;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Models\DockItem;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

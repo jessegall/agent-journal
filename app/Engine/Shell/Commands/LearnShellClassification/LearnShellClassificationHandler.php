@@ -9,7 +9,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Shell\Classifying\Embedding\SegmentShape;
 use App\Engine\Shell\Data\LearnShellClassificationData;
-use App\Engine\Shell\Dtos\CreateLearnedClassification;
+use App\Engine\Shell\Dto\CreateLearnedClassification;
 use App\Engine\Shell\Models\LearnedClassification;
 
 #[Handles(LearnShellClassificationCommand::class)]

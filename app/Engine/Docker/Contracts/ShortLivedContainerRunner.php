@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Contracts;
 
-use App\Engine\Docker\Dtos\ContainerResult;
-use App\Engine\Docker\Dtos\Mount;
+use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\Mount;
 
 /**
  * Runs short-lived containers of an image built from its Dockerfile, and removes each once it ended.

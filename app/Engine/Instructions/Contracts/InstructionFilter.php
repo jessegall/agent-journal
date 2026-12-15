@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Instructions\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Instructions\Dtos\Instruction;
+use App\Engine\Instructions\Dto\Instruction;
 
 /**
  * Says which pieces of instructions an actor does not get.

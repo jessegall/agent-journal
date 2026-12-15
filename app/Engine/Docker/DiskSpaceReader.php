@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\Docker;
 
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Dtos\Container;
-use App\Engine\Docker\Dtos\ContainerStart;
-use App\Engine\Docker\Dtos\DiskSpace;
-use App\Engine\Docker\Dtos\DockerImage;
-use App\Engine\Docker\Dtos\Mount;
+use App\Engine\Docker\Dto\Container;
+use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Dto\DiskSpace;
+use App\Engine\Docker\Dto\DockerImage;
+use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Exceptions\DiskUnreachable;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Str;

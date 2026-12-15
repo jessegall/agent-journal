@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Support;
 
-use App\Engine\Docker\Dtos\ContainerInspection;
-use App\Engine\Docker\Dtos\ContainerStart;
-use App\Engine\Docker\Dtos\Mount;
+use App\Engine\Docker\Dto\ContainerInspection;
+use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Enums\MountType;
 use App\Engine\Docker\Exceptions\MountReportInvalid;
 

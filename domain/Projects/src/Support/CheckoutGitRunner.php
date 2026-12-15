@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
-use App\Engine\Docker\Dtos\ContainerResult;
-use App\Engine\Docker\Dtos\Mount;
+use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\Mount;
 use Domain\Projects\Data\StorageContentsData;
-use Domain\Projects\Dtos\CheckoutStart;
+use Domain\Projects\Dto\CheckoutStart;
 use Domain\Projects\Exceptions\ProjectRefused;
 
 /**

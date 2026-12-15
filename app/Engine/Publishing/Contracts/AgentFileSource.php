@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Publishing\Contracts;
 
-use App\Engine\Publishing\Dtos\PublicationRequest;
+use App\Engine\Publishing\Dto\PublicationRequest;
 
 /**
  * Gives the files of one kind for an agent, such as its instructions.

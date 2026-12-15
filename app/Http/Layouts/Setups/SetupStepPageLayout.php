@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Setups;
 
-use App\Engine\Setups\Dtos\SetupPosition;
+use App\Engine\Setups\Dto\SetupPosition;
 use App\Engine\Setups\SetupRegistry;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Setups\Data\SetupActionData;

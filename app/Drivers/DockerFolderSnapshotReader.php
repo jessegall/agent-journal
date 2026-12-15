@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
-use App\Engine\Docker\Dtos\Mount;
+use App\Engine\Docker\Dto\Mount;
 use App\Engine\Projects\Contracts\FolderSnapshotReader;
-use App\Engine\Projects\Dtos\FolderSnapshot;
+use App\Engine\Projects\Dto\FolderSnapshot;
 use Override;
 
 /**

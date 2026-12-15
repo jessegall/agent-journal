@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Classifying\Contracts;
 
-use App\Engine\Shell\Classifying\Dtos\SegmentClassification;
+use App\Engine\Shell\Classifying\Dto\SegmentClassification;
 use App\Engine\Shell\Classifying\ProgramCall;
 
 /**

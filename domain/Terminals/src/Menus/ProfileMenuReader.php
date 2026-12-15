@@ -11,7 +11,7 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\Models\Project;
-use Domain\Terminals\Dtos\StartSelection;
+use Domain\Terminals\Dto\StartSelection;
 
 /**
  * Reads the profiles tab of the start screen: the profiles the Profiles page offers, each with the start screen it leads

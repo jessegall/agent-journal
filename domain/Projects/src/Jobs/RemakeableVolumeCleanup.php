@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Docker\Dtos\VolumeRemoval;
+use App\Engine\Docker\Dto\VolumeRemoval;
 use App\Engine\Docker\UnchangedVolumeRemover;
 use App\Engine\Settings\Settings;
 use Domain\Projects\Enums\VolumeFault;

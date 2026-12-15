@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Classifying;
 
-use App\Engine\Shell\Parsing\Dtos\Argument;
+use App\Engine\Shell\Parsing\Dto\Argument;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;

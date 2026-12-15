@@ -9,7 +9,7 @@ use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderNoticeData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Data\UsageData;
-use Domain\Projects\Dtos\ProjectConnection;
+use Domain\Projects\Dto\ProjectConnection;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Http\StorageDeleteDialog;
 use Domain\Projects\Jobs\BackUpProjectStorage;

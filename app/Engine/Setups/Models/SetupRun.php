@@ -8,7 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Setups\Data\RecordSetupProgressData;
-use App\Engine\Setups\Dtos\CreateSetupRun;
+use App\Engine\Setups\Dto\CreateSetupRun;
 use App\Engine\Setups\Enums\SetupRunChange;
 use App\Engine\Setups\Enums\SetupRunStatus;
 use App\Engine\Setups\Events\SetupRunUpdated;

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
-use App\Engine\Docker\Dtos\ContainerResult;
-use App\Engine\Docker\Dtos\Mount;
+use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\Mount;
 
 /**
  * Copies a folder of the agents' Docker into a volume whole, and compares the two by their files, in short-lived

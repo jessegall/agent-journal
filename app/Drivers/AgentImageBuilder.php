@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Engine\Docker\Contracts;
-use App\Engine\Docker\Dtos\DockerImage;
+use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Illuminate\Filesystem\Filesystem;
 

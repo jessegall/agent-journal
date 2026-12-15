@@ -7,7 +7,7 @@ namespace Domain\Core\Agents\Jobs;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Drivers\AgentRunnerResolver;
 use App\Engine\Sessions\TurnQueue;
-use Domain\Core\Agents\Dtos\InboxMessageNotice;
+use Domain\Core\Agents\Dto\InboxMessageNotice;
 use Domain\Core\Agents\InboxTurnRunner;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Inboxes\InboxesApi;

@@ -8,7 +8,7 @@ use App\Engine\Search\Search;
 use App\Engine\Search\SearchHit;
 use App\Mcp\Contracts\LabelledTool;
 use App\Mcp\Contracts\SummarizedTool;
-use App\Mcp\Dtos\SearchToolHit;
+use App\Mcp\Dto\SearchToolHit;
 use App\Mcp\JournalTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Str;

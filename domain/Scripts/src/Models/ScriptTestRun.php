@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use Domain\Scripts\Data\ScriptTestCaseData;
 use Domain\Scripts\Data\ScriptTestResultData;
-use Domain\Scripts\Dtos\TestedSource;
+use Domain\Scripts\Dto\TestedSource;
 use Domain\Scripts\Events\ScriptTestRunCreated;
 use Domain\Scripts\Resources\ScriptTestRunResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;

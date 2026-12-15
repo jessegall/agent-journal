@@ -8,7 +8,7 @@ use App\Engine\Parsing\Token;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Parsing\Enums\ShellLimit;
 use App\Engine\Shell\Parsing\Exceptions\LineRefused;
-use App\Engine\Shell\Parsing\Lexing\Dtos\LexedSource;
+use App\Engine\Shell\Parsing\Lexing\Dto\LexedSource;
 use App\Engine\Shell\Parsing\Lexing\TokenReaders\ArgumentReader;
 use App\Engine\Shell\Parsing\Lexing\TokenReaders\ArithmeticCommandReader;
 use App\Engine\Shell\Parsing\Lexing\TokenReaders\CommentReader;

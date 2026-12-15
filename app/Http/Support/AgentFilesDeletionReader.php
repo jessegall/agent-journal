@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Engine\Projects\Commands\DeleteScratchVolume\DeleteScratchVolumeCommand;
-use App\Engine\Projects\Dtos\ScratchFolder;
+use App\Engine\Projects\Dto\ScratchFolder;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Projects\ScratchFolderReader;
 use App\Http\Data\DeletionData;

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Classifying;
 
-use App\Engine\Shell\Classifying\Dtos\LineClassification;
-use App\Engine\Shell\Classifying\Dtos\SegmentClassification;
+use App\Engine\Shell\Classifying\Dto\LineClassification;
+use App\Engine\Shell\Classifying\Dto\SegmentClassification;
 use App\Engine\Shell\Classifying\Embedding\SegmentShape;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Models\LearnedClassification;
-use App\Engine\Shell\Parsing\Dtos\CommandSegment;
-use App\Engine\Shell\Parsing\Dtos\ShellLine;
+use App\Engine\Shell\Parsing\Dto\CommandSegment;
+use App\Engine\Shell\Parsing\Dto\ShellLine;
 use Override;
 
 /**

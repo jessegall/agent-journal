@@ -11,7 +11,7 @@ use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
 use App\Engine\Drivers\Accounts\Data\UpdateAccountData;
-use App\Engine\Drivers\Accounts\Dtos\LoginFilePresence;
+use App\Engine\Drivers\Accounts\Dto\LoginFilePresence;
 use App\Engine\Drivers\Accounts\Events\AccountCreated;
 use App\Engine\Drivers\Accounts\Events\AccountDeleted;
 use App\Engine\Drivers\Accounts\Events\AccountUpdated;
@@ -19,6 +19,7 @@ use App\Engine\Drivers\Accounts\Events\AccountUsageRecorded;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
+use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Enums\WakeWay;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -190,6 +191,14 @@ final class Account extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The lowest effort the account's program offers.
+     */
+    public function lowestEffort(): DriverEffort
+    {
+        return $this->provider->lowestEffort();
+    }
 
     /**
      * The tokens the account's turns used this week; none in a week without a turn.

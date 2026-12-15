@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Setups\Dtos\Setup;
+use App\Engine\Setups\Dto\Setup;
 use App\Engine\Setups\Enums\SetupRunChange;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

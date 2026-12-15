@@ -7,7 +7,7 @@ namespace App\Http\Middleware;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
 use App\Engine\Setups\Data\RecordSetupProgressData;
-use App\Engine\Setups\Dtos\SetupPosition;
+use App\Engine\Setups\Dto\SetupPosition;
 use App\Engine\Setups\Enums\SetupRunChange;
 use App\Engine\Setups\SetupRegistry;
 use Closure;

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Http\Resolvers;
 
 use App\Engine\Actors\CurrentActor;
-use App\Engine\Instructions\Dtos\Instruction;
+use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Instructions\InstructionComposer;
 use App\Http\Data\InstructionPreviewData;
 use App\Http\Instructions\InstructionPreviewReader;

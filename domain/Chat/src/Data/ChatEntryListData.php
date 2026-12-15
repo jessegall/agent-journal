@@ -8,7 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Http\Data\Contracts\ScrollMetadataProvider;
 use Domain\Chat\Entries\ChatEntryCursor;
-use Domain\Chat\Entries\Dtos\ChatEntryPage;
+use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Inertia\ProvidesScrollMetadata;
 use Inertia\ScrollMetadata;
 use Override;

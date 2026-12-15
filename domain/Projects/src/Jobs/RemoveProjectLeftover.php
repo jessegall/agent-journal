@@ -7,7 +7,7 @@ namespace Domain\Projects\Jobs;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Dtos\VolumeRemoval;
+use App\Engine\Docker\Dto\VolumeRemoval;
 use App\Engine\Docker\UnchangedVolumeRemover;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Shell\ProcessReader;

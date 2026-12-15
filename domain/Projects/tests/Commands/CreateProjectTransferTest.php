@@ -7,7 +7,7 @@ namespace Domain\Projects\Tests\Commands;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectTransfer\CreateProjectTransferCommand;
-use Domain\Projects\Dtos\ListedFolder;
+use Domain\Projects\Dto\ListedFolder;
 use Domain\Projects\Enums\ProjectTransferStatus;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Jobs\PreviewProjectTransfer;

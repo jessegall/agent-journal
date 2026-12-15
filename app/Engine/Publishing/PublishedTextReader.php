@@ -6,8 +6,8 @@ namespace App\Engine\Publishing;
 
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Publishing\Contracts\AgentFile;
-use App\Engine\Publishing\Dtos\PublicationPath;
-use App\Engine\Publishing\Dtos\PublicationRequest;
+use App\Engine\Publishing\Dto\PublicationPath;
+use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use PhpOption\Option;
 

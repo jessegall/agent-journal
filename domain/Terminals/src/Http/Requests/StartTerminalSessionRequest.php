@@ -9,7 +9,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Terminals\Data\CreateTerminalChatData;
-use Domain\Terminals\Dtos\StartSelection;
+use Domain\Terminals\Dto\StartSelection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use PhpOption\Option;

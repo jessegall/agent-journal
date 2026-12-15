@@ -11,7 +11,7 @@ use App\Engine\Domains\NumberAllocator;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
-use App\Engine\Sessions\Dtos\CreateDriverRunHookCall;
+use App\Engine\Sessions\Dto\CreateDriverRunHookCall;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\States\Enums\HookType;
 use Illuminate\Database\Eloquent\Attributes\Scope;

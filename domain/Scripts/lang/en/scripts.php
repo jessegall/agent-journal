@@ -125,11 +125,11 @@ return [
 
     'data.script_compilation.scope_notice' => 'No actors chosen yet. Add GLOBAL SCOPE Journal.Actors.Scope.Agent to run this script for every agent.',
 
-    // ----------[ Dtos ]----------
+    // ----------[ Dto ]----------
 
-    'dtos.actor_payload.id' => 'The id of the actor the handler runs for.',
-    'dtos.actor_payload.name' => 'The name it goes by.',
-    'dtos.actor_payload.type' => 'The scope of its type, such as Journal.Actors.Scope.Agent.',
+    'dto.actor_payload.id' => 'The id of the actor the handler runs for.',
+    'dto.actor_payload.name' => 'The name it goes by.',
+    'dto.actor_payload.type' => 'The scope of its type, such as Journal.Actors.Scope.Agent.',
 
     // ----------[ Actions ]----------
 

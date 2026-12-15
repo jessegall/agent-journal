@@ -9,7 +9,7 @@ use App\Engine\Instructions\InstructionFileSource;
 use App\Engine\Publishing\Contracts\AgentFile;
 use App\Engine\Publishing\Contracts\AgentFileSource;
 use App\Engine\Publishing\Contracts\AgentFileSourceProvider;
-use App\Engine\Publishing\Dtos\PublicationRequest;
+use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
 use Illuminate\Contracts\Container\Container;
 

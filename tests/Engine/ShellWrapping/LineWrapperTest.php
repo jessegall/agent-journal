@@ -6,7 +6,7 @@ namespace Tests\Engine\ShellWrapping;
 
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Parsing\ShellLineReader;
-use App\Engine\Shell\Wrapping\Dtos\WrappedLine;
+use App\Engine\Shell\Wrapping\Dto\WrappedLine;
 use App\Engine\Shell\Wrapping\LineWrapper;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Instructions;
 
-use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\ActorProgramReader;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Instructions\Dtos\Instruction;
+use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Instructions\InstructionComposer;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\InstructionPreviewData;

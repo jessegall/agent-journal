@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Secrets\Concerns;
 
-use App\Engine\Secrets\Dtos\PendingCode;
+use App\Engine\Secrets\Dto\PendingCode;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;

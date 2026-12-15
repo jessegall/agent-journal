@@ -9,7 +9,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Sessions\CurrentRun;
 use Domain\Questions\Data\CreateQuestionData;
-use Domain\Questions\Dtos\QuestionOrigin;
+use Domain\Questions\Dto\QuestionOrigin;
 use Domain\Questions\Models\Question;
 
 #[Handles(CreateQuestionCommand::class)]

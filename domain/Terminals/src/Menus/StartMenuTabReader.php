@@ -7,8 +7,8 @@ namespace Domain\Terminals\Menus;
 use App\Http\Data\ListPageItemData;
 use App\Http\Screens\ChildScreenRegistry;
 use Domain\Projects\Models\Project;
-use Domain\Terminals\Dtos\StartMenuTabFrame;
-use Domain\Terminals\Dtos\StartSelection;
+use Domain\Terminals\Dto\StartMenuTabFrame;
+use Domain\Terminals\Dto\StartSelection;
 use Illuminate\Container\Attributes\Config;
 
 /**

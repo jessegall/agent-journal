@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
-use Domain\Projects\Dtos\ListedFile;
+use Domain\Projects\Dto\ListedFile;
 use Domain\Projects\Enums\TransferChangeType;
 
 /**

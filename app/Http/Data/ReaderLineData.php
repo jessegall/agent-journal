@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Projects\Dtos\FolderEntry;
+use App\Engine\Projects\Dto\FolderEntry;
 use Illuminate\Support\Number;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;

@@ -11,7 +11,7 @@ use App\Http\Data\CreationFormData;
 use App\Http\Data\CreationOptionData;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Models\Phase;
-use Domain\Tasks\Dtos\TaskSummary;
+use Domain\Tasks\Dto\TaskSummary;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

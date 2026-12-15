@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Dtos\ContainerInspection;
-use App\Engine\Docker\Dtos\ContainerStart;
-use App\Engine\Docker\Dtos\DockerImage;
-use App\Engine\Docker\Dtos\Mount;
-use Domain\Integrations\Dtos\CloneAttempt;
+use App\Engine\Docker\Dto\ContainerInspection;
+use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Dto\DockerImage;
+use App\Engine\Docker\Dto\Mount;
+use Domain\Integrations\Dto\CloneAttempt;
 use Illuminate\Container\Attributes\Config;
 use PhpOption\Option;
 

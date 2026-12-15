@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Docker\DockerClient;
-use App\Engine\Docker\Dtos\ContainerInspection;
+use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Http;

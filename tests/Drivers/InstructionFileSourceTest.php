@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Drivers;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Instructions\Dtos\PublishedInstructionFile;
+use App\Engine\Instructions\Dto\PublishedInstructionFile;
 use App\Engine\Publishing\AgentFileInstaller;
-use App\Engine\Publishing\Dtos\PublicationPath;
+use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\PublishedFileReader;

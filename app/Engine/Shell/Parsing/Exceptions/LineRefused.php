@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Exceptions;
 
-use App\Engine\Shell\Parsing\Dtos\Diagnostic;
+use App\Engine\Shell\Parsing\Dto\Diagnostic;
 use App\Engine\Shell\Parsing\Enums\LineOutcome;
 use App\Engine\Shell\Parsing\Enums\ShellLimit;
 use RuntimeException;

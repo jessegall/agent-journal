@@ -6,7 +6,7 @@ namespace App\Engine\Publishing;
 
 use App\Engine\Publishing\Contracts\FilePublisher;
 use App\Engine\Publishing\Data\PublishedFileData;
-use App\Engine\Publishing\Dtos\PublicationPath;
+use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Models\AgentPublication;
 use PhpOption\Option;
 

@@ -7,7 +7,7 @@ namespace Domain\Core\Agents\Jobs;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Drivers\AgentRunnerResolver;
 use App\Engine\Sessions\TurnQueue;
-use Domain\Core\Agents\Dtos\FinishedWaitNotice;
+use Domain\Core\Agents\Dto\FinishedWaitNotice;
 use Domain\Core\Agents\InboxTurnRunner;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;

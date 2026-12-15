@@ -10,7 +10,7 @@ use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVer
 use App\Engine\Publishing\Contracts\FilePublisher;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Data\PublishedFileData;
-use App\Engine\Publishing\Dtos\PublicationRequest;
+use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Models\AgentPublication;
 use Illuminate\Cache\CacheManager;

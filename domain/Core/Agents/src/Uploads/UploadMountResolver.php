@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Uploads;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Docker\Dtos\Mount;
+use App\Engine\Docker\Dto\Mount;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Upload;
 use Illuminate\Container\Attributes\Config;

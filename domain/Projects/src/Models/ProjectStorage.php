@@ -6,14 +6,14 @@ namespace Domain\Projects\Models;
 
 use App\Casts\OptionCast;
 use App\Engine\Docker\Data\VolumeInspectionData;
-use App\Engine\Docker\Dtos\VolumeInspection;
-use App\Engine\Docker\Dtos\VolumeReservation;
+use App\Engine\Docker\Dto\VolumeInspection;
+use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Projects\StorageFormat;
 use Domain\Projects\Data\StorageInspectionData;
-use Domain\Projects\Dtos\CreateProjectStorage;
+use Domain\Projects\Dto\CreateProjectStorage;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Events\ProjectStorageUnlinked;

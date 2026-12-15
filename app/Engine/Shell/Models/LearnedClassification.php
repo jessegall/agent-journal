@@ -7,7 +7,7 @@ namespace App\Engine\Shell\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Shell\Classifying\Enums\Action;
-use App\Engine\Shell\Dtos\CreateLearnedClassification;
+use App\Engine\Shell\Dto\CreateLearnedClassification;
 use App\Engine\Shell\Events\ShellClassificationCreated;
 use App\Engine\Shell\Events\ShellClassificationUpdated;
 use App\Engine\Shell\Resources\LearnedClassificationResource;

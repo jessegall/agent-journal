@@ -13,7 +13,7 @@ use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
-use Domain\Terminals\Dtos\StartSelection;
+use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Models\TerminalChat;
 use PhpOption\Option;
 

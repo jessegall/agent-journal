@@ -15,7 +15,7 @@ use App\Http\TerminalMenus\Sections\MenuNoticeData;
 use App\Http\TerminalMenus\Sections\MenuProgressData;
 use App\Http\TerminalMenus\Sections\MenuTextData;
 use Domain\Projects\Data\TransferChoiceData;
-use Domain\Projects\Dtos\TransferState;
+use Domain\Projects\Dto\TransferState;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Enums\TransferStep;
 use Domain\Projects\Models\Project;

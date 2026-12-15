@@ -6,9 +6,9 @@ namespace Domain\Integrations\Tests\Jobs;
 
 use App\Engine\Docker\Contracts\DockerImage;
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Dtos\Container;
-use App\Engine\Docker\Dtos\ContainerInspection;
-use App\Engine\Docker\Dtos\ContainerStart;
+use App\Engine\Docker\Dto\Container;
+use App\Engine\Docker\Dto\ContainerInspection;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\FakeSecretStorage;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Fixtures\RefactorTools\DataBases\Dtos;
+namespace Tests\Fixtures\RefactorTools\DataBases\Dto;
 
 use App\Engine\Data\JournalDto;
 

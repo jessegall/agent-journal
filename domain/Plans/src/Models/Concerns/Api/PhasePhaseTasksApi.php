@@ -6,7 +6,7 @@ namespace Domain\Plans\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
 use Domain\Plans\Models\PhaseTask;
-use Domain\Tasks\Dtos\TaskSummary;
+use Domain\Tasks\Dto\TaskSummary;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 

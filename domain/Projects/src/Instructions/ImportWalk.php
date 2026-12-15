@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Instructions;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Drivers\Accounts\Dtos\InstructionFileFormat;
+use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
 
 /**
  * Where an expansion of imports stands: whose folder, the program's format and import prefix, and the files imported on

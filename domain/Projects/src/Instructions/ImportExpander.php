@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Instructions;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Drivers\Accounts\Dtos\InstructionFileFormat;
+use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
 use App\Engine\Instructions\Exceptions\InstructionRefused;
 use App\Engine\Projects\Contracts\CheckoutFileReader;
 use App\Engine\Projects\Exceptions\CheckoutFileRefused;

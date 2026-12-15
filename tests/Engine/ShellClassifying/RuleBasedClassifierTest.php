@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Engine\ShellClassifying;
 
-use App\Engine\Shell\Classifying\Dtos\LineClassification;
-use App\Engine\Shell\Classifying\Dtos\SegmentClassification;
+use App\Engine\Shell\Classifying\Dto\LineClassification;
+use App\Engine\Shell\Classifying\Dto\SegmentClassification;
 use App\Engine\Shell\Classifying\Enums\Action;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Classifying\RuleBasedClassifier;

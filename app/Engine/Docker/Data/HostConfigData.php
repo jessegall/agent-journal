@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Docker\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Docker\Dtos\ContainerStart;
+use App\Engine\Docker\Dto\ContainerStart;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapOutputName;
 use Spatie\LaravelData\Optional;

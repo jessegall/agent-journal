@@ -9,7 +9,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\StorageInspectionData;
-use Domain\Projects\Dtos\FolderInspection;
+use Domain\Projects\Dto\FolderInspection;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;

@@ -7,7 +7,7 @@ namespace App\Engine\Projects\Jobs;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Data\VolumeInspectionData;
-use App\Engine\Docker\Dtos\VolumeRemoval;
+use App\Engine\Docker\Dto\VolumeRemoval;
 use App\Engine\Projects\Contracts\FolderSnapshotReader;
 use Illuminate\Contracts\Queue\ShouldQueue;
 

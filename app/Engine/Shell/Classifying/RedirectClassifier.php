@@ -7,7 +7,7 @@ namespace App\Engine\Shell\Classifying;
 use App\Engine\Shell\Classifying\Enums\Action;
 use App\Engine\Shell\Classifying\Enums\RedirectTarget;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
-use App\Engine\Shell\Parsing\Dtos\Redirect;
+use App\Engine\Shell\Parsing\Dto\Redirect;
 use App\Engine\Shell\Parsing\Enums\RedirectType;
 
 /**

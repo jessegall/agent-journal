@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Entries;
 
 use App\Engine\Domains\ChronologicalPosition;
-use Domain\Chat\Entries\Dtos\ChatEntryPage;
+use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Enums\ChatEntryDirection;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\InboxesApi;

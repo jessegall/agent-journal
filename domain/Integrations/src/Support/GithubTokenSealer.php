@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use App\Engine\Secrets\Contracts\SecretStorage;
-use Domain\Integrations\Dtos\SealedGithubToken;
+use Domain\Integrations\Dto\SealedGithubToken;
 use SensitiveParameter;
 
 /**

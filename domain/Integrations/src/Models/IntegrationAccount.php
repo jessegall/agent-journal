@@ -24,7 +24,7 @@ use Domain\Integrations\Data\IntegrationAccountActionsData;
 use Domain\Integrations\Data\IntegrationAccountListItemData;
 use Domain\Integrations\Data\IntegrationAccountReaderData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
-use Domain\Integrations\Dtos\SealedGithubToken;
+use Domain\Integrations\Dto\SealedGithubToken;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Events\IntegrationAccountCreated;

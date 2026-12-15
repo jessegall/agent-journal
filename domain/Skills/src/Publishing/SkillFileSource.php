@@ -6,10 +6,10 @@ namespace Domain\Skills\Publishing;
 
 use App\Engine\Publishing\AgentEditReader;
 use App\Engine\Publishing\Contracts\AgentFileSource;
-use App\Engine\Publishing\Dtos\AgentFile;
-use App\Engine\Publishing\Dtos\EditedText;
-use App\Engine\Publishing\Dtos\PublicationPath;
-use App\Engine\Publishing\Dtos\PublicationRequest;
+use App\Engine\Publishing\Dto\AgentFile;
+use App\Engine\Publishing\Dto\EditedText;
+use App\Engine\Publishing\Dto\PublicationPath;
+use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\PublishedFileReader;

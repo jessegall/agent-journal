@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex;
 
-use App\Drivers\Codex\Dtos\CodexIdentity;
-use App\Drivers\Codex\Dtos\CodexLogin;
+use App\Drivers\Codex\Dto\CodexIdentity;
+use App\Drivers\Codex\Dto\CodexLogin;
 use App\Drivers\EscapeRemover;
 use App\Engine\Drivers\Accounts\Data\AccountSignInData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
-use App\Engine\Drivers\Accounts\Dtos\InstructionFileFormat;
+use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;

@@ -8,7 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Shell\Classifying\ArgumentCursor;
 use App\Engine\Shell\Classifying\ArgumentReading;
 use App\Engine\Shell\Classifying\Enums\Action;
-use App\Engine\Shell\Parsing\Dtos\Argument;
+use App\Engine\Shell\Parsing\Dto\Argument;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;

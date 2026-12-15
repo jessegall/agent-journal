@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Requests;
 
-use Domain\Projects\Dtos\TransferState;
+use Domain\Projects\Dto\TransferState;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Menus\TransferMenuReader;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;

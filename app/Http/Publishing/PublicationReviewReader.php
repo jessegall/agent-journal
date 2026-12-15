@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Publishing;
 
-use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\ActorResolver;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Publishing\AgentFileGatherer;
 use App\Engine\Publishing\BehindAgentReader;
 use App\Engine\Publishing\Contracts\AgentFile;
 use App\Engine\Publishing\Data\PublishedFileData;
-use App\Engine\Publishing\Dtos\BehindAgent;
-use App\Engine\Publishing\Dtos\PublicationPath;
-use App\Engine\Publishing\Dtos\PublicationRequest;
+use App\Engine\Publishing\Dto\BehindAgent;
+use App\Engine\Publishing\Dto\PublicationPath;
+use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\PublishedFileReader;
 use App\Http\Data\AgentChangesData;
 use App\Http\Data\PageActionData;

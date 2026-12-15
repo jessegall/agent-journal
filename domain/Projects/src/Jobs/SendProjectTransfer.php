@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Jobs;
 
 use Domain\Projects\Data\StorageStepResultData;
-use Domain\Projects\Dtos\ListedFolder;
+use Domain\Projects\Dto\ListedFolder;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectTransfer;

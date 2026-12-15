@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Dtos\ContainerInspection;
-use App\Engine\Docker\Dtos\ExecStart;
-use App\Engine\Docker\Dtos\Mount;
+use App\Engine\Docker\Dto\ContainerInspection;
+use App\Engine\Docker\Dto\ExecStart;
+use App\Engine\Docker\Dto\Mount;
 use Illuminate\Filesystem\Filesystem;
 
 /**

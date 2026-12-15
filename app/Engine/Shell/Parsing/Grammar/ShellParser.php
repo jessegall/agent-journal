@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Parsing\Grammar;
 
-use App\Engine\Shell\Parsing\Dtos\Redirect;
+use App\Engine\Shell\Parsing\Dto\Redirect;
 use App\Engine\Shell\Parsing\Grammar\Nodes\CommandListNode;
 use App\Engine\Shell\Parsing\Grammar\Nodes\Node;
 use App\Engine\Shell\Parsing\Grammar\Parsers\AndOrParser;
@@ -12,7 +12,7 @@ use App\Engine\Shell\Parsing\Grammar\Parsers\CommandListParser;
 use App\Engine\Shell\Parsing\Grammar\Parsers\CommandParser;
 use App\Engine\Shell\Parsing\Grammar\Parsers\PipelineParser;
 use App\Engine\Shell\Parsing\Grammar\Parsers\RedirectParser;
-use App\Engine\Shell\Parsing\Lexing\Dtos\LexedSource;
+use App\Engine\Shell\Parsing\Lexing\Dto\LexedSource;
 
 /**
  * Parses the tokens of a shell line into a tree by recursive descent. Each grammar rule is a parser of its own, and a

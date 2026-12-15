@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Controllers;
 
 use App\Http\TerminalMenus\Data\MenuResponseData;
-use Domain\Projects\Dtos\ProjectConnection;
+use Domain\Projects\Dto\ProjectConnection;
 use Domain\Terminals\Http\Requests\StartMenuRequest;
 use Domain\Terminals\Menus\ProjectFilesMenu;
 use Domain\Terminals\Menus\StartMenuTabReader;

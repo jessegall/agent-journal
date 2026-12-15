@@ -6,9 +6,9 @@ namespace Domain\Projects\Instructions;
 
 use App\Engine\Actors\ActorProgramReader;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Drivers\Accounts\Dtos\InstructionFileFormat;
+use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
 use App\Engine\Instructions\Contracts\InstructionSource;
-use App\Engine\Instructions\Dtos\Instruction;
+use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Instructions\Enums\InstructionSection;
 use App\Engine\Projects\Contracts\CheckoutFileReader;
 use Override;

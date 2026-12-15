@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Setups;
 
-use App\Engine\Setups\Dtos\Setup;
-use App\Engine\Setups\Dtos\SetupPosition;
-use App\Engine\Setups\Dtos\SetupStage;
+use App\Engine\Setups\Dto\Setup;
+use App\Engine\Setups\Dto\SetupPosition;
+use App\Engine\Setups\Dto\SetupStage;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use PhpOption\None;

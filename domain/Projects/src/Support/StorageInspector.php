@@ -6,7 +6,7 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\DiskSpaceReader;
-use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Exceptions\DiskUnreachable;
 use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\StorageInspectionData;

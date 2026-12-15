@@ -6,7 +6,7 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Dtos\VolumeInspection;
+use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Settings\InstallationId;

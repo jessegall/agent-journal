@@ -6,8 +6,8 @@ namespace Tests\Engine;
 
 use App\Engine\Docker\DockerClient;
 use App\Engine\Docker\DockerService;
-use App\Engine\Docker\Dtos\VolumeInspection;
-use App\Engine\Docker\Dtos\VolumeReservation;
+use App\Engine\Docker\Dto\VolumeInspection;
+use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Testing\Attributes\EngineTest;
 use App\Engine\Testing\EngineTestCase;

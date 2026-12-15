@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
-use App\Drivers\Dtos\CheckoutFileOutput;
+use App\Drivers\Dto\CheckoutFileOutput;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Projects\Contracts\CheckoutFileReader;
-use App\Engine\Projects\Dtos\WorkingFolder;
+use App\Engine\Projects\Dto\WorkingFolder;
 use App\Engine\Projects\WorkingFolderReader;
 use Override;
 use PhpOption\None;

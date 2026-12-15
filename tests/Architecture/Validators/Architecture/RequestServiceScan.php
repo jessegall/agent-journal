@@ -41,7 +41,7 @@ final readonly class RequestServiceScan extends CodeValidator
      */
     private const array VALUE_FOLDERS = [
         '/Data/',
-        '/Dtos/',
+        '/Dto/',
         '/Resources/',
     ];
 

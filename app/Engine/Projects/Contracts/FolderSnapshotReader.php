@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Projects\Contracts;
 
-use App\Engine\Projects\Dtos\FolderSnapshot;
+use App\Engine\Projects\Dto\FolderSnapshot;
 
 /**
  * Reads what a folder or volume holds, without changing it.

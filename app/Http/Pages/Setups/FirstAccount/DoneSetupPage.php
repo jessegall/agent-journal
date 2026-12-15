@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Pages\Setups\FirstAccount;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Setups\Dtos\Setup;
+use App\Engine\Setups\Dto\Setup;
 use App\Engine\Setups\SetupRegistry;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;

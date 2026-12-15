@@ -8,7 +8,7 @@ use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\TerminalMenus\Menu;
 use Domain\Projects\Models\Project;
-use Domain\Terminals\Dtos\StartMenuTabFrame;
+use Domain\Terminals\Dto\StartMenuTabFrame;
 use Override;
 use PhpOption\Option;
 

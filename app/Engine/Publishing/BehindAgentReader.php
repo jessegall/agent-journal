@@ -8,7 +8,7 @@ use App\Engine\Domains\DomainRegistry;
 use App\Engine\Presence\PresenceReader;
 use App\Engine\Publishing\Contracts\InternalAgentSource;
 use App\Engine\Publishing\Contracts\InternalAgentSourceProvider;
-use App\Engine\Publishing\Dtos\BehindAgent;
+use App\Engine\Publishing\Dto\BehindAgent;
 use App\Engine\Publishing\Models\AgentPublication;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Database\Eloquent\Collection;
