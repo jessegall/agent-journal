@@ -117,7 +117,7 @@ final class ProfileShowPageTest extends EngineTestCase
                 ->where('preview.agentId', $agent)));
     }
 
-    public function test_publish_reaches_only_the_agents_of_the_profile_and_is_gone_while_they_are_offline(): void
+    public function test_publish_reaches_only_the_agents_of_the_profile_also_while_they_are_offline(): void
     {
         $profile = $this->profile();
         $actorId = $this->behindActor();
@@ -136,7 +136,7 @@ final class ProfileShowPageTest extends EngineTestCase
         $this->dispatch(new MarkActorOfflineCommand($actorId));
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('pendingAction', null));
+            ->where('pendingAction.label', trans_choice('core.publishing.review.publish', 1, ['count' => 1])));
     }
 
     public function test_an_agent_of_a_hidden_profile_is_counted_apart_and_a_failed_delivery_can_be_tried_again(): void

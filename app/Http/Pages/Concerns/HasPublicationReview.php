@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Concerns;
 
-use App\Engine\Presence\Events\PresenceEvent;
 use App\Engine\Publishing\Events\PublicationEvent;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageDialogData;
@@ -56,7 +55,6 @@ trait HasPublicationReview
     {
         return [
             PublicationEvent::class,
-            PresenceEvent::class,
         ];
     }
 

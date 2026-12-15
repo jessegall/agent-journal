@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Publishing;
 
 use App\Engine\Domains\DomainRegistry;
-use App\Engine\Presence\PresenceReader;
 use App\Engine\Publishing\Contracts\InternalAgentSource;
 use App\Engine\Publishing\Contracts\InternalAgentSourceProvider;
 use App\Engine\Publishing\Dto\BehindAgent;
@@ -15,19 +14,18 @@ use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
 /**
- * Reads which online agents would get other files from a publish, from what is kept with their publications; it gathers no
+ * Reads which agents would get other files from a publish, from what is kept with their publications; it gathers no
  * files itself.
  */
 final readonly class BehindAgentReader
 {
     public function __construct(
-        private PresenceReader $presence,
         private DomainRegistry $domains,
         private Container $container,
     ) {}
 
     /**
-     * The online agents that are behind, or whose last delivery failed.
+     * The agents that are behind, or whose last delivery failed.
      *
      * @param  Option<list<string>>  $among  the only agents to look at; every agent without them
      * @return list<BehindAgent>
@@ -35,7 +33,7 @@ final readonly class BehindAgentReader
     public function agents(Option $among): array
     {
         $internalIds = $this->internalActorIds();
-        $publications = $this->onlinePublications($among);
+        $publications = $this->behindPublications($among);
 
         return $publications->map(static function (AgentPublication $publication) use ($internalIds): BehindAgent {
             $isInternal = in_array($publication->actor_id, $internalIds, true);
@@ -45,18 +43,16 @@ final readonly class BehindAgentReader
     }
 
     /**
-     * The publications that are behind, of the agents that are online.
+     * The publications that are behind, of the given agents or of every agent.
      *
      * @param  Option<list<string>>  $among
      * @return Collection<int, AgentPublication>
      */
-    private function onlinePublications(Option $among): Collection
+    private function behindPublications(Option $among): Collection
     {
         $behind = AgentPublication::query()->behind()->get();
-        $considered = $among->map(static fn (array $ids): Collection => $behind->whereIn('actor_id', $ids))->getOrElse($behind);
-        $onlineIds = $this->presence->onlineAmong($considered->pluck('actor_id')->values()->all());
 
-        return $considered->whereIn('actor_id', $onlineIds);
+        return $among->map(static fn (array $ids): Collection => $behind->whereIn('actor_id', $ids))->getOrElse($behind);
     }
 
     /**

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Tests\Pages;
 
-use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Publishing\AgentFileInstaller;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -43,8 +42,6 @@ final class SkillsIndexPageTest extends EngineTestCase
         $actor = $this->actor();
 
         $this->app->make(AgentFileInstaller::class)->install($actor, 0);
-
-        $this->dispatch(new RecordActorPresenceCommand($actor->getKey()));
 
         $this->get('/skills')->assertInertia(fn (AssertableInertia $page) => $page->where('pendingAction', null));
 
