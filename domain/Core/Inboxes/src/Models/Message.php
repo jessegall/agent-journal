@@ -10,7 +10,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\HasChronologicalOrder;
 use App\Engine\Domains\NumberAllocator;
-use App\Http\Data\ReaderLineData;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
@@ -278,22 +277,6 @@ final class Message extends ChildModel
     public function asResource(): MessageResource
     {
         return MessageResource::from($this);
-    }
-
-    /**
-     * The message as a line of its inbox's reader: its text, noted with its number.
-     *
-     * @param  array<string, string>  $authorNames  the names of the members who write, by actor id
-     * @return ReaderLineData
-     */
-    public function toReaderLine(array $authorNames): ReaderLineData
-    {
-        $author = Option::fromArraysValue($authorNames, $this->actor_id)->getOrElse($this->actor_id);
-
-        return ReaderLineData::from([
-            'text' => $this->body,
-            'note' => __('inboxes.message.to_reader_line.note', ['author' => $author, 'number' => $this->number]),
-        ]);
     }
 
     // ----------[ Relations ]----------

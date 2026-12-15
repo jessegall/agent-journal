@@ -40,6 +40,7 @@ return [
     // ----------[ Inbox Messages ]----------
 
     'inbox_messages.title' => 'Messages',
+    'inbox_messages.line_note' => ':author · Message :number',
 
     // ----------[ Inbox Refused ]----------
 
@@ -92,10 +93,6 @@ return [
     'mcp.tools.update_upload.description' => 'Moves a file given in one of your inboxes to the shared folder, where every agent finds it under /uploads/shared.',
     'mcp.tools.update_upload.inbox.description' => 'The id of the inbox the file was given in.',
     'mcp.tools.update_upload.upload.description' => 'The id of the file.',
-
-    // ----------[ Message ]----------
-
-    'message.to_reader_line.note' => ':author · Message :number',
 
     // ----------[ Message Refused ]----------
 

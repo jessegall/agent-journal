@@ -11,6 +11,7 @@ use App\Http\Pages\Contracts\PageResolver;
 use Domain\Core\Inboxes\Http\Requests\InboxRequest;
 use Domain\Core\Inboxes\Models\Message;
 use Override;
+use PhpOption\Option;
 
 /**
  * One page of the messages of the inbox the page shows.
@@ -46,8 +47,23 @@ final readonly class InboxMessagesDataResolver implements PageResolver
 
         $page = $inbox->newestMessages()
             ->simplePaginate(self::PAGE_LIMIT, pageName: self::PAGE_NAME)
-            ->through(static fn (Message $message): ReaderLineData => $message->toReaderLine($authorNames));
+            ->through(static fn (Message $message): ReaderLineData => self::lineOf($message, $authorNames));
 
         return ScrollListData::ofPage(__('inboxes.inbox_messages.title'), $page);
+    }
+
+    /**
+     * The message as a line of its inbox's reader: its text, noted with its author and number.
+     *
+     * @param  Message  $message
+     * @param  array<string, string>  $authorNames  the names of the members who write, by actor id
+     * @return ReaderLineData
+     */
+    private static function lineOf(Message $message, array $authorNames): ReaderLineData
+    {
+        $author = Option::fromArraysValue($authorNames, $message->actor_id)->getOrElse($message->actor_id);
+        $note = __('inboxes.inbox_messages.line_note', ['author' => $author, 'number' => $message->number]);
+
+        return ReaderLineData::withNote($message->body, $note);
     }
 }

@@ -67,6 +67,7 @@ final class ProjectLink extends ChildModel
      */
     protected $attributes = [
         'keeps_files' => false,
+        'status' => 'waiting',
     ];
 
     /**
@@ -101,16 +102,7 @@ final class ProjectLink extends ChildModel
         $link = new self();
 
         $link->project_id = $project->id;
-        $link->status = ProjectLinkStatus::Waiting;
         $link->code_expires_at = now();
-        $link->code_digest = None::create();
-        $link->folder = None::create();
-        $link->remote = None::create();
-        $link->key_digest = None::create();
-        $link->report_machine = None::create();
-        $link->report_folder = None::create();
-        $link->report_remote = None::create();
-        $link->key_issued_at = None::create();
 
         $link->save();
 
