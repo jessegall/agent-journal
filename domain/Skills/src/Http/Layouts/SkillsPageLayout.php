@@ -8,8 +8,6 @@ use App\Engine\Domains\ListQuery;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\CreationFieldData;
-use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
@@ -19,6 +17,7 @@ use App\Http\Pages\Concerns\HasPublicationReview;
 use App\Http\Publishing\PublicationReviewResolver;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Models\Skill;
+use Domain\Skills\Support\SkillFormFactory;
 use Inertia\OptionalProp;
 use Override;
 
@@ -62,7 +61,7 @@ abstract class SkillsPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::dialog(__('skills.actions.label'), 'skills.create');
+        $primary = PageActionData::dialog(__('skills.actions.label'), SkillFormFactory::CREATE_DIALOG);
 
         return PageActionSetData::withPrimary($primary);
     }
@@ -78,17 +77,10 @@ abstract class SkillsPageLayout extends ListPageLayout
     #[Override]
     final protected function creationForms(): array
     {
-        $fields = [
-            CreationFieldData::text('name', __('skills.creation_forms.label.name'), __('skills.creation_forms.placeholder.what_the_skill')),
-            CreationFieldData::text('description', __('skills.creation_forms.label.description'), __('skills.creation_forms.placeholder.when_an_agent')),
-            CreationFieldData::markdown('body', __('skills.creation_forms.label.skill'), __('skills.creation_forms.placeholder.what_the_agent')),
-        ];
-
         $address = ReaderActionAddress::withoutRecord(CreateSkillCommand::class);
-        $form = CreationFormData::of('skills.create', __('skills.creation_forms.title'), $fields, __('skills.creation_forms.submit'), $address);
 
         return [
-            $form,
+            SkillFormFactory::create($address),
         ];
     }
 

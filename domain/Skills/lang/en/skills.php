@@ -7,7 +7,14 @@ return [
 
     'actions.delete_question' => 'Delete this skill?',
     'actions.deleted' => 'Skill deleted.',
+    'actions.edit' => 'Edit',
+    'actions.saved' => 'Skill saved.',
     'actions.label' => 'New skill',
+
+    // ----------[ Form ]----------
+
+    'form.edit_submit' => 'Save',
+    'form.edit_title' => 'Edit skill',
 
     // ----------[ Creation Forms ]----------
 

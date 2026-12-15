@@ -11,6 +11,7 @@ use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Http\Pages\SkillShowPage;
 use Domain\Skills\Resources\SkillResource;
 use Domain\Skills\SkillsApi;
+use Domain\Skills\Support\SkillFormFactory;
 use Inertia\Testing\AssertableInertia;
 
 #[Tests(SkillShowPage::class)]
@@ -33,7 +34,26 @@ final class SkillShowPageTest extends EngineTestCase
             ->where('reader.state.label', 'Optional')
             ->where('reader.fields.0.value', trans_choice('skills.from_skill.agents', 0, ['count' => 0]))
             ->where('reader.bodyHtml', SafeMarkdown::htmlOf('# Messages'))
-            ->where('reader.menu.groups.1.items.0.label', 'Make required'));
+            ->where('reader.menu.groups.1.items.0.label', __('skills.actions.edit'))
+            ->where('reader.menu.groups.1.items.1.label', 'Make required'));
+    }
+
+    public function test_the_edit_form_gives_the_skill_the_text_it_sends(): void
+    {
+        $skill = $this->skill();
+        $forms = $this->get("/skills/{$skill->id}")->inertiaProps('reader.menu.forms');
+        $edit = array_find($forms, static fn (array $form): bool => $form['dialog'] === SkillFormFactory::EDIT_DIALOG);
+        $values = array_column($edit['fields'], 'value', 'name');
+
+        $this->assertSame('Messages', $values['name']);
+
+        $this->from("/skills/{$skill->id}")->post($edit['url'], [
+            ...$values,
+            'body' => '# Replies',
+        ])->assertRedirect("/skills/{$skill->id}");
+
+        $this->get("/skills/{$skill->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.bodyHtml', SafeMarkdown::htmlOf('# Replies')));
     }
 
     public function test_an_unknown_skill_is_not_found(): void
