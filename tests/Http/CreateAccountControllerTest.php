@@ -13,7 +13,7 @@ use App\Http\Controllers\Setup\CreateAccountController;
 #[Tests(CreateAccountController::class)]
 final class CreateAccountControllerTest extends EngineTestCase
 {
-    public function test_a_pasted_api_key_connects_a_codex_account_and_goes_back_with_a_notice(): void
+    public function test_a_pasted_api_key_connects_a_codex_account_under_its_default_name(): void
     {
         $root = storage_path('framework/testing/accounts-'.uniqid());
 
@@ -23,15 +23,17 @@ final class CreateAccountControllerTest extends EngineTestCase
 
         $account = [
             'provider' => 'codex',
-            'label' => 'Work',
             'secret' => ' an-api-key ',
         ];
 
         $response = $this->actingAs($user)->from('/setup/accounts')->post('/setup/accounts', $account);
 
         $created = Account::query()->sole();
+        $providerLabel = $created->provider->label();
+        $defaultLabel = __('core.engine.drivers.accounts.next_default_label.label', ['label' => $providerLabel]);
 
         $response->assertRedirect('/setup/accounts')->assertInertiaFlash('notice', $created->asResource()->connectedNotice());
+        $this->assertSame($defaultLabel, $created->label);
 
         $login = json_decode((string) file_get_contents("{$root}/{$created->id}/auth.json"), true);
 
@@ -46,7 +48,6 @@ final class CreateAccountControllerTest extends EngineTestCase
 
         $account = [
             'provider' => 'gemini',
-            'label' => 'Work',
             'secret' => 'a-key',
         ];
 

@@ -25,8 +25,6 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
         'providerLabel',
         'methodLabel',
         'chooseHint',
-        'nameLabel',
-        'nameHint',
         'continueLabel',
         'backLabel',
         'connectLabel',
@@ -109,28 +107,6 @@ final class AddAccountDialogDataBuilding extends ValueBuilding
     public function chooseHint(string $chooseHint): self
     {
         return $this->with('chooseHint', $chooseHint);
-    }
-
-    /**
-     * The builder with the name label set.
-     *
-     * @param  string  $nameLabel
-     * @return self
-     */
-    public function nameLabel(string $nameLabel): self
-    {
-        return $this->with('nameLabel', $nameLabel);
-    }
-
-    /**
-     * The builder with the name hint set.
-     *
-     * @param  string  $nameHint
-     * @return self
-     */
-    public function nameHint(string $nameHint): self
-    {
-        return $this->with('nameHint', $nameHint);
     }
 
     /**

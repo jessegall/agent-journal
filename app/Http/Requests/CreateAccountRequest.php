@@ -11,12 +11,12 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
- * An account connected from a pasted secret: its provider, a name and the secret.
+ * An account connected from a pasted secret: its provider and the secret; it takes its provider's default name.
  */
 final class CreateAccountRequest extends FormRequest
 {
     /**
-     * The provider is one the journal runs; the name and the secret are short texts.
+     * The provider is one the journal runs; the secret is a short text.
      *
      * @param  AccountProviderRegistry  $providers
      * @return array<string, list<mixed>>
@@ -27,11 +27,6 @@ final class CreateAccountRequest extends FormRequest
             'provider' => [
                 'required',
                 Rule::in($providers->keys()),
-            ],
-            'label' => [
-                'required',
-                'string',
-                'max:120',
             ],
             'secret' => [
                 'required',

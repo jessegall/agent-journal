@@ -66,8 +66,6 @@ return [
     'add_account_dialog.of_providers.done_label' => 'Done',
     'add_account_dialog.of_providers.failed_title' => 'Sign-in failed',
     'add_account_dialog.of_providers.method_label' => 'How to sign in',
-    'add_account_dialog.of_providers.name_hint' => 'A name you will recognise, such as Work.',
-    'add_account_dialog.of_providers.name_label' => 'Name',
     'add_account_dialog.of_providers.open_link_label' => 'Open sign-in page',
     'add_account_dialog.of_providers.provider_label' => 'Provider',
     'add_account_dialog.of_providers.send_code_label' => 'Send code',

@@ -19,7 +19,7 @@ defineProps<{
     provider: Provider;
     signIn: Provider["signIns"][number];
     login: AgentsIndexPage["accountLogins"][number] | undefined;
-    errors: { secret?: string; label?: string };
+    errors: { secret?: string };
     formId: string;
 }>();
 
@@ -28,7 +28,6 @@ const emit = defineEmits<{
 }>();
 
 const secret = defineModel<string>("secret", { required: true });
-const label = defineModel<string>("label", { required: true });
 const isSending = defineModel<boolean>("isSending", { required: true });
 </script>
 
@@ -42,7 +41,6 @@ const isSending = defineModel<boolean>("isSending", { required: true });
     <template v-if="signIn.secretLabel">
         <form :id="formId" class="flex flex-1 flex-col gap-3" @submit.prevent="emit('connect')">
             <Field v-model="secret" :label="signIn.secretLabel" :hint="signIn.line" :error="errors.secret" secret />
-            <Field v-model="label" :label="dialog.nameLabel" :hint="dialog.nameHint" :error="errors.label" />
         </form>
     </template>
     <template v-else>

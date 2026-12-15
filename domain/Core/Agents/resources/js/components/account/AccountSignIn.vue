@@ -41,7 +41,6 @@ const isStarting = ref(false);
 
 const secretForm = useForm({
     provider: provider.value,
-    label: "",
     secret: "",
 });
 
@@ -54,11 +53,6 @@ const loginForm = useForm({
 const chosen = computed(() => props.dialog.providers.find((choice) => choice.value === provider.value));
 const signIn = computed(() => chosen.value?.signIns.find((choice) => choice.value === method.value));
 const login = computed(() => props.logins.find((candidate) => candidate.id === followedLoginId.value));
-
-const connectedLabel = computed(() =>
-    signIn.value?.isLogin === true ? (chosen.value?.mark.label ?? "") : secretForm.label,
-);
-
 const isConnected = computed(() => login.value?.status === "connected" || step.value === "connected");
 const shownStep = computed(() => (isConnected.value ? "connected" : step.value));
 
@@ -80,7 +74,7 @@ watch(
 );
 
 watch(isConnected, (connected) => {
-    if (connected) router.reload({ only: ["results", "accounts"] });
+    if (connected) router.reload({ only: ["accounts"] });
 });
 
 // ----------[ Methods ]----------
@@ -126,9 +120,7 @@ function chooseAgain(): void {
             <SwitchCase :value="shownStep">
                 <template #connected>
                     <OutcomeNotice tone="success" role="status" :title="dialog.connectedTitle">
-                        <b class="font-medium [overflow-wrap:anywhere] text-text">{{ connectedLabel }}</b>
-                        ·
-                        {{ chosen?.mark.label }}
+                        <b class="font-medium [overflow-wrap:anywhere] text-text">{{ chosen?.mark.label }}</b>
                     </OutcomeNotice>
                 </template>
                 <template #choose>
@@ -143,7 +135,6 @@ function chooseAgain(): void {
                     <template v-if="chosen && signIn">
                         <AccountLoginStep
                             v-model:secret="secretForm.secret"
-                            v-model:label="secretForm.label"
                             v-model:is-sending="isSendingCode"
                             :dialog="dialog"
                             :provider="chosen"

@@ -16,6 +16,8 @@ final class CreateAccountTest extends EngineTestCase
 {
     private const string FOLDER = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
+    private const string SECOND_FOLDER = '01JBBBBBBBBBBBBBBBBBBBBBBB';
+
     public function test_a_pasted_setup_token_becomes_a_claude_account_with_its_login(): void
     {
         $root = $this->accountsRoot();
@@ -40,6 +42,22 @@ final class CreateAccountTest extends EngineTestCase
         $login = json_decode((string) file_get_contents("{$root}/".self::FOLDER.'/auth.json'), true);
 
         $this->assertSame(['OPENAI_API_KEY' => 'an-api-key'], $login);
+    }
+
+    public function test_an_account_given_no_label_takes_its_provider_s_next_default_label(): void
+    {
+        $this->accountsRoot();
+
+        $provider = new ClaudeAccountProvider();
+        $first = CreateAccountData::from(['provider' => $provider->key(), 'secret' => 'a-setup-token']);
+        $second = CreateAccountData::from(['provider' => $provider->key(), 'secret' => 'another-setup-token']);
+
+        $firstAccount = $this->dispatch(new CreateAccountCommand(self::FOLDER, $first));
+        $secondAccount = $this->dispatch(new CreateAccountCommand(self::SECOND_FOLDER, $second));
+
+        $label = __('core.engine.drivers.accounts.next_default_label.label', ['label' => $provider->label()]);
+
+        $this->assertSame([$label, "{$label} 2"], [$firstAccount->label, $secondAccount->label]);
     }
 
     private function accountsRoot(): string

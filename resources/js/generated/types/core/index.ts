@@ -247,7 +247,7 @@ type: string,
 };
 export type CreateAccountData = {
 readonly provider: string,
-readonly label: string,
+readonly label?: string,
 readonly secret: string,
 };
 export type CreateBackgroundProcessData = {
@@ -267,6 +267,7 @@ readonly payload: Record<string, any>,
 readonly toolName: string | null,
 readonly toolType: ToolType,
 readonly detail: string | null,
+readonly refusal: string | null,
 };
 export type CreateFirstUser = {
 readonly firstName: string,
@@ -416,6 +417,10 @@ readonly printed: string | null,
 readonly workingFolder: string | null,
 };
 export type DriverRunType = 'turn' | 'terminal';
+export type EditedText = {
+readonly text: string,
+readonly authorId: string | null,
+};
 export type EmailSetupPage = {
 emailLabel: string,
 email: string,
@@ -1435,6 +1440,9 @@ readonly type: UnsupportedConstructType,
 readonly span: undefined,
 };
 export type UnsupportedConstructType = 'loop' | 'conditional' | 'case' | 'arithmetic_command' | 'function';
+export type UpdateAccountData = {
+readonly label: string,
+};
 export type UpdateAgentPublicationData = {
 readonly requestNumber: number,
 readonly deliveryFailure: string,

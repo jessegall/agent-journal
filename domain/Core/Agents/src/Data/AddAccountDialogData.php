@@ -38,8 +38,6 @@ final class AddAccountDialogData extends JournalData
      * @param  string  $providerLabel
      * @param  string  $methodLabel
      * @param  string  $chooseHint
-     * @param  string  $nameLabel
-     * @param  string  $nameHint
      * @param  string  $continueLabel
      * @param  string  $backLabel
      * @param  string  $connectLabel
@@ -65,8 +63,6 @@ final class AddAccountDialogData extends JournalData
         public readonly string $providerLabel,
         public readonly string $methodLabel,
         public readonly string $chooseHint,
-        public readonly string $nameLabel,
-        public readonly string $nameHint,
         public readonly string $continueLabel,
         public readonly string $backLabel,
         public readonly string $connectLabel,
@@ -118,8 +114,6 @@ final class AddAccountDialogData extends JournalData
             ->providerLabel(__('agents.add_account_dialog.of_providers.provider_label'))
             ->methodLabel(__('agents.add_account_dialog.of_providers.method_label'))
             ->chooseHint(__('agents.add_account_dialog.of_providers.choose_hint'))
-            ->nameLabel(__('agents.add_account_dialog.of_providers.name_label'))
-            ->nameHint(__('agents.add_account_dialog.of_providers.name_hint'))
             ->continueLabel(__('agents.add_account_dialog.of_providers.continue_label'))
             ->backLabel(__('agents.add_account_dialog.of_providers.back_label'))
             ->connectLabel(__('agents.add_account_dialog.of_providers.connect_label'))

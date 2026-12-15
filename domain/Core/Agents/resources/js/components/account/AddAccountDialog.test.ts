@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
+import { router } from "@inertiajs/vue3";
 import { describe, expect, it, vi } from "vitest";
 
 const post = vi.fn();
@@ -40,8 +41,6 @@ const dialog = {
     providerLabel: "Provider",
     methodLabel: "How to sign in",
     chooseHint: "Choose a way to sign in to continue.",
-    nameLabel: "Name",
-    nameHint: "A name",
     continueLabel: "Continue",
     backLabel: "Back",
     connectLabel: "Connect",
@@ -78,15 +77,34 @@ async function chooseSignIn(index: number): Promise<void> {
 }
 
 describe("AddAccountDialog", () => {
-    it("posts a pasted login with its name", async () => {
+    it("posts a pasted login, asking no name", async () => {
         post.mockClear();
+        const view = mount(AddAccountDialog, { props: { addAccount: dialog, accountLogins: [] }, attachTo: document.body });
+
+        await chooseSignIn(1);
+        const form = [...document.body.querySelectorAll("form")].at(-1);
+
+        expect(form?.querySelectorAll("input")).toHaveLength(1);
+
+        form?.dispatchEvent(new Event("submit", { cancelable: true }));
+        await flushPromises();
+
+        expect(post).toHaveBeenCalledWith("/setup/accounts", expect.anything());
+        view.unmount();
+    });
+
+    it("reads only the accounts again once the account is connected", async () => {
+        const reload = vi.spyOn(router, "reload").mockImplementation(() => undefined);
+        post.mockImplementation((_url: string, options: { onSuccess?: () => void }) => options.onSuccess?.());
         const view = mount(AddAccountDialog, { props: { addAccount: dialog, accountLogins: [] }, attachTo: document.body });
 
         await chooseSignIn(1);
         [...document.body.querySelectorAll("form")].at(-1)?.dispatchEvent(new Event("submit", { cancelable: true }));
         await flushPromises();
 
-        expect(post).toHaveBeenCalledWith("/setup/accounts", expect.anything());
+        expect(reload).toHaveBeenCalledWith({ only: ["accounts"] });
+        reload.mockRestore();
+        post.mockReset();
         view.unmount();
     });
 

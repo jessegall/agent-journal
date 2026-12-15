@@ -304,6 +304,9 @@ readonly accountId: string,
 readonly model: string,
 readonly effort: string,
 };
+export type CloseDockItemsData = {
+readonly versions: Record<string, number>,
+};
 export type CommandCardData = {
 readonly output: string,
 readonly emptyText: string,
@@ -470,6 +473,7 @@ readonly messageId: string,
 type: string,
 };
 export type ScriptChatPage = {
+chatId: string,
 entries?: ChatEntryListData,
 newestEntries?: ChatEntryListData | null,
 agentActivity: ChatAgentActivityData[],
@@ -525,6 +529,10 @@ type: string,
 export type UpdateChatMarkData = {
 readonly label: string,
 readonly value: string,
+};
+export type UpdateDockItemData = {
+readonly version: number,
+readonly isPinned: boolean,
 };
 export type WindowMenuActionData = {
 readonly cardId: string,

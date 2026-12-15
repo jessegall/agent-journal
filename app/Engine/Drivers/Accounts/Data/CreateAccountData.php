@@ -5,20 +5,28 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Accounts\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Domains\Attributes\ChildValue;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
+use Spatie\LaravelData\Optional;
 
 /**
- * A provider login that becomes an account: its folder's id, its provider, a label and the secret the user pasted, a
- * Claude setup token or a Codex API key.
+ * A provider login that becomes an account: its provider, a label or none for the provider's next default one, and the
+ * secret the user pasted, a Claude setup token or a Codex API key, which the login file keeps.
  */
 final class CreateAccountData extends JournalData
 {
+    /**
+     * @param  AccountProvider  $provider
+     * @param  string|Optional  $label
+     * @param  string  $secret
+     */
     public function __construct(
         public readonly AccountProvider $provider,
         #[Max(120)]
-        public readonly string $label,
+        public readonly string|Optional $label,
+        #[ChildValue]
         #[Min(1), Max(4000)]
         public readonly string $secret,
     ) {}

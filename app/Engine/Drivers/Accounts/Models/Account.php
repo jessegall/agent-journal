@@ -65,7 +65,8 @@ final class Account extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * The login in this folder as an account; refused when the folder holds no login of its provider.
+     * The login in this folder as an account, named after its provider when no label is given; refused when the folder
+     * holds no login of its provider.
      */
     public static function create(string $id, LoginFilePresence $login, CreateAccountData $data): self
     {
@@ -73,9 +74,13 @@ final class Account extends RootModel
 
         $account = new self();
 
+        $account->fillFromData($data);
+
         $account->id = $id;
-        $account->provider = $data->provider;
-        $account->label = $data->label;
+
+        if (! $account->hasAttribute('label')) {
+            $account->label = self::nextDefaultLabel($data->provider);
+        }
 
         $account->save();
 

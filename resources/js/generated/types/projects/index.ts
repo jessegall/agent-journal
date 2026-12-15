@@ -295,7 +295,7 @@ readonly projectId: string,
 readonly direction: TransferDirection,
 readonly status: ProjectTransferStatus,
 };
-export type ProjectTransferStatus = 'completed' | 'failed' | 'previewed' | 'previewing' | 'ready' | 'sending';
+export type ProjectTransferStatus = 'completed' | 'failed' | 'incomplete' | 'previewed' | 'previewing' | 'ready' | 'sending';
 export type ProjectTransfersData = {
 readonly transfers: TransferViewData[],
 };
@@ -488,6 +488,7 @@ readonly status: ProjectTransferStatus,
 readonly serverListDigest?: string,
 readonly base?: string,
 readonly preview?: TransferPreviewData,
+readonly leftPaths?: string[],
 };
 export type UpdateStorageOperationData = {
 readonly status: StorageOperationStatus,
