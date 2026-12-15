@@ -336,6 +336,6 @@ final class ProjectLink extends ChildModel
      */
     public function isWaitingOnCode(): bool
     {
-        return $this->status->is(ProjectLinkStatus::Waiting) && $this->code_expires_at->isFuture();
+        return $this->status->is(ProjectLinkStatus::Waiting) && $this->pendingCode()->isOpen();
     }
 }

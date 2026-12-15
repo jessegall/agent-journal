@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Secrets\Concerns;
 
+use App\Engine\Secrets\Dtos\PendingCode;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -29,6 +30,14 @@ trait HoldsOneTimeCode
     }
 
     /**
+     * The code the record gave out, as one value that says whether it may still be shown and used.
+     */
+    public function pendingCode(): PendingCode
+    {
+        return PendingCode::from(['digest' => $this->code_digest, 'expiresAt' => $this->code_expires_at]);
+    }
+
+    /**
      * The digest kept in place of a code.
      */
     public static function digestOf(string $code): string
@@ -37,7 +46,7 @@ trait HoldsOneTimeCode
     }
 
     /**
-     * Whether the model still waits on its code and the code has not run out.
+     * Whether the model still waits on its code and the code is open.
      */
     abstract protected function isWaitingOnCode(): bool;
 
@@ -52,14 +61,10 @@ trait HoldsOneTimeCode
     }
 
     /**
-     * Whether the kept digest is the digest of the code.
+     * Whether the code is the open code the record gave out.
      */
     private function hasDigestOf(string $code): bool
     {
-        foreach ($this->code_digest as $digest) {
-            return hash_equals($digest, self::digestOf($code));
-        }
-
-        return false;
+        return $this->pendingCode()->accepts($code);
     }
 }

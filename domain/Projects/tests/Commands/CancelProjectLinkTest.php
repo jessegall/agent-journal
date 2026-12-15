@@ -54,4 +54,18 @@ final class CancelProjectLinkTest extends EngineTestCase
         $this->assertTrue($link->folder->isEmpty());
         $this->assertTrue($link->key()->isEmpty());
     }
+
+    public function test_a_cancelled_first_report_shows_no_code_that_would_be_refused(): void
+    {
+        [$project, $code] = $this->waitingProject($this->actor());
+
+        $this->sendReport($project, $code);
+
+        $this->dispatch(new CancelProjectLinkCommand($project->id));
+
+        $link = $this->linkOf($project);
+
+        $this->assertTrue($link->oneTimeCode()->isEmpty());
+        $this->assertFalse($link->pendingCode()->accepts($code));
+    }
 }
