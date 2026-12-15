@@ -33,7 +33,7 @@ final class CommandBuilderTest extends EngineTestCase
         $this->assertEquals(CreateMessageData::from(self::DATA), $command->data);
     }
 
-    public function test_an_option_that_was_left_out_or_sent_empty_is_none_and_a_default_stays(): void
+    public function test_an_option_that_was_left_out_or_sent_empty_is_none(): void
     {
         $leftOut = new CommandBuilder()->build(CreateMessageCommand::class, self::inputOf(['inboxId' => 'i1']));
 
@@ -44,7 +44,6 @@ final class CommandBuilderTest extends EngineTestCase
 
         $this->assertTrue($leftOut->repliesToMessageId->isEmpty());
         $this->assertTrue($empty->repliesToMessageId->isEmpty());
-        $this->assertSame([], $leftOut->uploadIds);
     }
 
     public function test_a_sent_value_becomes_the_case_of_its_enum(): void

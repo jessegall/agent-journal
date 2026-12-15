@@ -8,7 +8,6 @@ use App\Engine\Data\JournalData;
 use App\Engine\Instructions\Dtos\Instruction;
 use App\Engine\Instructions\Enums\InstructionSection;
 use Illuminate\Support\Number;
-use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -24,16 +23,7 @@ final class InstructionPreviewPieceData extends JournalData
         public readonly string $size,
         public readonly string $text,
         public readonly bool $isProjectFile,
-        public readonly PageActionData|Optional $action = new Optional(),
     ) {}
-
-    /**
-     * The same piece with an action on it, such as Edit.
-     */
-    public function withAction(PageActionData $action): self
-    {
-        return clone ($this, ['action' => $action]);
-    }
 
     /**
      * The piece with where it comes from and its size.

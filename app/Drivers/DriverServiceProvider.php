@@ -17,7 +17,6 @@ use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Drivers\ProviderHooksRegistry;
 use App\Engine\Presence\Events\ActorPresenceUpdated;
 use App\Engine\Projects\Contracts\CheckoutFileReader;
-use App\Engine\Projects\Contracts\CheckoutFileWriter;
 use App\Engine\Projects\Contracts\FolderSnapshotReader;
 use App\Engine\Publishing\Contracts\FilePublisher;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
@@ -66,7 +65,6 @@ final class DriverServiceProvider extends ServiceProvider
         $this->app->bind(CheckoutFileReader::class, DockerCheckoutFileReader::class);
         $this->app->bind(FolderSnapshotReader::class, DockerFolderSnapshotReader::class);
         $this->app->bind(FilePublisher::class, DockerFilePublisher::class);
-        $this->app->bind(CheckoutFileWriter::class, DockerCheckoutFileWriter::class);
         $this->app->bind(LoginLauncher::class, DockerLoginLauncher::class);
         $this->app->bind(Contracts\DockerService::class, LoggingDockerService::class);
     }

@@ -36,7 +36,6 @@ final class InstructionPreviewData extends JournalData
      * @param  list<InstructionPreviewPieceData>  $pieces
      * @param  string  $size
      * @param  Option<string>  $tooLongNote
-     * @param  list<CreationFormData>  $forms  the forms the pieces' actions open
      * @param  list<string>  $notes  what a domain says about what the agent reads, above the pieces
      */
     public function __construct(
@@ -50,8 +49,6 @@ final class InstructionPreviewData extends JournalData
         public readonly string $size,
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $tooLongNote,
-        #[DataCollectionOf(CreationFormData::class)]
-        public readonly array $forms = [],
         public readonly array $notes = [],
     ) {}
 
@@ -61,28 +58,6 @@ final class InstructionPreviewData extends JournalData
     public static function openAction(): PageActionData
     {
         return PageActionData::dialog(__('core.instructions.preview.open'), self::DIALOG);
-    }
-
-    /**
-     * The same preview with an action on the piece of the key and the form it opens.
-     */
-    public function withPieceForm(string $key, PageActionData $action, CreationFormData $form): self
-    {
-        $pieces = [];
-
-        foreach ($this->pieces as $piece) {
-            $isEdited = $piece->key === $key;
-
-            if ($isEdited) {
-                $pieces[] = $piece->withAction($action);
-
-                continue;
-            }
-
-            $pieces[] = $piece;
-        }
-
-        return clone ($this, ['pieces' => $pieces, 'forms' => [...$this->forms, $form]]);
     }
 
     /**

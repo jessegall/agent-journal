@@ -8,7 +8,6 @@ import Select from "@components/form/Select.vue";
 import InstructionPreview from "@components/instructions/InstructionPreview.vue";
 import type { InstructionPreviewData } from "@/generated/types/core";
 import { translate } from "@shared/translate";
-import { provideActionScope } from "@/composables/usePageActions";
 
 /**
  * The preview of exactly what an agent reads, with a choice of the agent; read when the dialog opens and again when
@@ -36,7 +35,6 @@ const agentId = ref<string | null>(props.preview?.agentId ?? null);
 
 // ----------[ Lifecycle ]----------
 
-provideActionScope({ forms: () => props.preview?.forms ?? [] });
 onMounted(() => readPreview(null));
 
 // ----------[ Methods ]----------

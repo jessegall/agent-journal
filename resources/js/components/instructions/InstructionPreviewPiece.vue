@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import PageActionButton from "@components/button/PageActionButton.vue";
 import type { InstructionPreviewPieceData } from "@/generated/types/core";
 
 /**
@@ -19,9 +18,6 @@ defineProps<{
             <span class="flex-1 text-text" :class="{ 'font-mono': piece.isProjectFile }" v-text="piece.label" />
             <span class="text-text-3">{{ piece.source }}</span>
             <span class="text-text-3">{{ piece.size }}</span>
-            <template v-if="piece.action">
-                <PageActionButton :action="piece.action" />
-            </template>
         </p>
         <pre class="max-h-64 overflow-auto px-3 py-2 text-small whitespace-pre-wrap text-text-2" v-text="piece.text" />
     </li>

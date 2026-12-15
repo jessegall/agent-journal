@@ -22,7 +22,6 @@ use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
 use App\Http\Menus\Contracts\MenuExtensionProvider;
-use App\Http\Pages\Contracts\InstructionPreviewExtensionProvider;
 use App\Http\Pages\Contracts\ProjectChoiceSourceProvider;
 use App\Http\Pages\Contracts\ReaderExtensionProvider;
 use App\Http\Pages\Contracts\RecordCardProvider;
@@ -64,7 +63,6 @@ use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
-use Domain\Projects\Commands\WriteProjectInstructions\WriteProjectInstructionsCommand;
 use Domain\Projects\Events\ProjectCheckoutCreated;
 use Domain\Projects\Events\ProjectCreated;
 use Domain\Projects\Events\ProjectDeleted;
@@ -85,7 +83,6 @@ use Domain\Projects\Http\Setups\FolderSetupOption;
 use Domain\Projects\Http\StoredProjectChoiceSource;
 use Domain\Projects\Instructions\ProjectFolderPlaceholder;
 use Domain\Projects\Instructions\ProjectInstructionSource;
-use Domain\Projects\Instructions\ProjectInstructionsPreviewExtension;
 use Domain\Projects\Instructions\ProjectNamePlaceholder;
 use Domain\Projects\Jobs\InspectInstallationStorage;
 use Domain\Projects\Jobs\ReadFolderAccess;
@@ -112,7 +109,7 @@ use Override;
 /**
  * The Projects domain: a codebase the journal works in: its name and the folder it lives in on the host.
  */
-final readonly class ProjectsDomain implements Domain, InstructionPlaceholderProvider, InstructionPreviewExtensionProvider, InstructionSourceProvider, MenuExtensionProvider, ProjectChoiceSourceProvider, ReaderExtensionProvider, RecordCardProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider, WorkingFolderSourceProvider
+final readonly class ProjectsDomain implements Domain, InstructionPlaceholderProvider, InstructionSourceProvider, MenuExtensionProvider, ProjectChoiceSourceProvider, ReaderExtensionProvider, RecordCardProvider, RunningWorkSourceProvider, ScheduledJobProvider, ScreenProvider, SetupOptionProvider, WorkingFolderSourceProvider
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
@@ -160,7 +157,6 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
             ReserveImportDestinationCommand::class,
             CreateStorageLockCommand::class,
             DeleteStorageLocksCommand::class,
-            WriteProjectInstructionsCommand::class,
             CreateProjectBackupCommand::class,
             CreateProjectTransferCommand::class,
             ApplyProjectTransferCommand::class,
@@ -302,14 +298,6 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
         return [
             ProjectNamePlaceholder::class,
             ProjectFolderPlaceholder::class,
-        ];
-    }
-
-    #[Override]
-    public function instructionPreviewExtensions(): array
-    {
-        return [
-            ProjectInstructionsPreviewExtension::class,
         ];
     }
 
