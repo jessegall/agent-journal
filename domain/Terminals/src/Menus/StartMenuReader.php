@@ -14,16 +14,13 @@ use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Actions\Choose;
 use App\Http\TerminalMenus\Actions\ContinueConversation;
-use App\Http\TerminalMenus\Actions\Edit;
 use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Actions\Move;
-use App\Http\TerminalMenus\Actions\OpenSettings;
 use App\Http\TerminalMenus\Actions\PostChoice;
 use App\Http\TerminalMenus\Actions\Quit;
 use App\Http\TerminalMenus\Actions\Start;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
-use App\Http\TerminalMenus\Keys\LetterKey;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Dto\StartSettings;
@@ -103,6 +100,9 @@ final readonly class StartMenuReader
             'choiceItems' => [
                 ...$choiceItems,
                 ...$tabItems,
+            ],
+            'folderItems' => [
+                self::folderItem(),
             ],
             'keys' => self::startKeys(),
             'notices' => $notices,
@@ -251,7 +251,6 @@ final readonly class StartMenuReader
         $provider = $this->providers->of($resolved->program);
         $accounts = $this->accountOptionsOf($project, $provider);
         $account = self::labelOfKey($accounts, $resolved->account);
-        $folder = TerminalMenuItemData::of('folder', __('terminals.menus.start.folder'), Icon::Terminal, '');
         $programChoice = new PostChoice($address, $screen, 'program');
         $accountChoice = new PostChoice($address, $screen, 'account');
         $modelChoice = new PostChoice($address, $screen, 'model');
@@ -262,8 +261,17 @@ final readonly class StartMenuReader
             TerminalMenuItemData::choosing('account', __('terminals.menus.start.account'), $account, $accountChoice),
             TerminalMenuItemData::choosing('model', __('terminals.menus.start.model'), $resolved->model, $modelChoice),
             TerminalMenuItemData::choosing('effort', __('terminals.menus.start.effort'), $resolved->effort, $effortChoice),
-            $folder->withLine(__('terminals.menus.start.this_folder')),
         ];
+    }
+
+    /**
+     * The folder the chat starts in, shown beside the choices: the folder the journal command runs in.
+     */
+    private static function folderItem(): TerminalMenuItemData
+    {
+        $folder = TerminalMenuItemData::of('folder', __('terminals.menus.start.folder'), Icon::Terminal, '');
+
+        return $folder->withLine(__('terminals.menus.start.this_folder'));
     }
 
     /**
@@ -543,9 +551,7 @@ final readonly class StartMenuReader
     {
         return [
             new Start(),
-            new Edit()->on(new LetterKey('e')),
             new ContinueConversation(),
-            new OpenSettings(),
             new Quit(),
         ];
     }

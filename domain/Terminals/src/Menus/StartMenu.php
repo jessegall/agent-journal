@@ -56,6 +56,7 @@ final class StartMenu extends TerminalMenu
             Menu::header($this->settings->journalName, $this->settings->projectName),
             ...Menu::notices($this->settings->notices),
             Menu::list('settings', $this->settings->choiceItems),
+            Menu::report('chat-folder', $this->settings->folderItems),
             Menu::button('start', __('terminals.menus.start.start')),
             Menu::keys($this->settings->keys),
         ];
