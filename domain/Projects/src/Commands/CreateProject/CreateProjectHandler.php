@@ -9,6 +9,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Projects\Commands\Concerns\RequestsFolderAccess;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Jobs\DockNewProject;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\FolderAccessGateway;
 use Domain\Projects\Support\SharedProjectsFolder;
@@ -30,6 +31,8 @@ final readonly class CreateProjectHandler extends CommandHandler
     public function handle(Actor $actor, CreateProjectData $data): Generator
     {
         $project = Project::create($actor, $data);
+
+        yield new DockNewProject($project->id);
 
         if ($data->folder !== '') {
             yield from $this->requestFolderAccess($project, $data->folder);

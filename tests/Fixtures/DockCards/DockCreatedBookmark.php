@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\DockCards;
 
+use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatApi;
 use Domain\Chat\ChatDomain;
@@ -13,19 +14,19 @@ use Domain\Core\Agents\CurrentInbox;
  * Offers a new bookmark to the dock of the chat its agent works in; left out while Chat is off.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class DockCreatedBookmark
+final readonly class DockCreatedBookmark implements Job
 {
-    public function __construct(private ChatApi $chat, private CurrentInbox $currentInbox) {}
+    public function __construct(public string $bookmarkId) {}
 
     /**
      * Offers the bookmark; nothing when its writer works in no chat.
      */
-    public function handle(BookmarkCreated $created): void
+    public function handle(ChatApi $chat, CurrentInbox $currentInbox): void
     {
-        $dockable = new BookmarkDockable($created->bookmarkId);
+        $dockable = new BookmarkDockable($this->bookmarkId);
 
-        foreach ($this->currentInbox->id() as $inboxId) {
-            $this->chat->dock($inboxId, $dockable);
+        foreach ($currentInbox->id() as $inboxId) {
+            $chat->dock($inboxId, $dockable);
         }
     }
 }

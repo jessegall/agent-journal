@@ -21,6 +21,7 @@ use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\StartConversationData;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Exceptions\TerminalAccountRefused;
+use Domain\Terminals\Jobs\AddAgentToChosenProfile;
 use Domain\Terminals\Models\TerminalChat;
 use Generator;
 use PhpOption\Option;
@@ -48,7 +49,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
      * @param  StartTerminalSessionCommand  $command
      * @param  Actor  $actor
      * @param  Project  $project
-     * @return Generator<int, PublishAgentFilesCommand, mixed, DriverRun|DriverRunResource>
+     * @return Generator<int, AddAgentToChosenProfile|PublishAgentFilesCommand, mixed, DriverRun|DriverRunResource>
      */
     public function handle(StartTerminalSessionCommand $command, Actor $actor, Project $project): Generator
     {
@@ -75,7 +76,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
      * @param  Project  $project
      * @param  Option<Account>  $local
      * @param  Option<Account>  $chosen
-     * @return Generator<int, PublishAgentFilesCommand, mixed, DriverRunResource>
+     * @return Generator<int, AddAgentToChosenProfile|PublishAgentFilesCommand, mixed, DriverRunResource>
      */
     private function startChat(
         StartTerminalSessionCommand $command,
@@ -116,6 +117,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
 
         TerminalChat::create($actor, $project, $agent, $inboxReference, $runReference, $command->chat);
 
+        yield new AddAgentToChosenProfile($conversation->agentActorId, $command->chat->tabChoices);
         yield new PublishAgentFilesCommand([$conversation->agentActorId]);
 
         return $run;

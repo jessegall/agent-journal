@@ -8,6 +8,8 @@ use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\Model;
 use App\Drivers\Codex\TerminalDriver;
+use App\Engine\Bus\CommandBus;
+use App\Engine\Domains\DomainRegistry;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
@@ -16,10 +18,15 @@ use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\ProfilesApi;
+use Domain\Profiles\ProfilesDomain;
+use Domain\Profiles\Resources\ProfileResource;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
+use Domain\Terminals\Menus\ProfileMenu;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Validation\ValidationException;
 use PhpOption\None;
@@ -184,5 +191,71 @@ final class StartTerminalSessionTest extends EngineTestCase
             'model' => 'gpt-6-luna',
             'effort' => 'low',
         ]);
+    }
+
+    public function test_the_agent_works_on_the_profile_chosen_in_the_terminal(): void
+    {
+        $this->actor();
+
+        $profile = $this->workerProfile();
+        $chat = CreateTerminalChatData::from(['startCode' => self::START, 'tabChoices' => [ProfileMenu::KEY => $profile->id]]);
+
+        $run = $this->dispatch($this->startCommand($chat));
+
+        $this->assertSame($profile->id, $this->domain(ProfilesApi::class)->ofAgent($run->actorId)->get()->id);
+    }
+
+    public function test_without_profiles_the_terminal_starts_on_no_profile(): void
+    {
+        $this->actor();
+
+        $profile = $this->workerProfile();
+        $chat = CreateTerminalChatData::from(['startCode' => self::START, 'tabChoices' => [ProfileMenu::KEY => $profile->id]]);
+        $domains = array_diff(config('journal.domains'), [ProfilesDomain::class]);
+
+        config(['journal.domains' => array_values($domains)]);
+
+        $this->app->forgetInstance(DomainRegistry::class);
+        $this->app->forgetInstance(CommandBus::class);
+
+        $run = $this->dispatch($this->startCommand($chat));
+
+        $this->assertDatabaseHas('driver_runs', ['id' => $run->id]);
+        $this->assertDatabaseCount('agent_profiles', 0);
+    }
+
+    /**
+     * A profile users can choose.
+     */
+    private function workerProfile(): ProfileResource
+    {
+        return $this->domain(ProfilesApi::class)->create(CreateProfileData::from([
+            'name' => 'Worker',
+            'program' => 'codex',
+            'model' => 'gpt-6-luna',
+            'brief' => 'Write the code the task asks for.',
+        ]));
+    }
+
+    /**
+     * The start of a Codex terminal in a new project, with the chat's values.
+     */
+    private function startCommand(CreateTerminalChatData $chat): StartTerminalSessionCommand
+    {
+        $project = $this->domain(ProjectsApi::class)->create(CreateProjectData::from([
+            'name' => 'Journal',
+            'folder' => '/projects/journal',
+        ]));
+
+        $data = CreateAgentData::from([
+            'name' => 'Grace',
+            'driver' => TerminalDriver::class,
+            'model' => 'gpt-6-luna',
+            'effort' => 'low',
+        ]);
+
+        $tokenHash = DriverRun::hashOf(self::TOKEN);
+
+        return new StartTerminalSessionCommand($project->id, $data, $tokenHash, new CodexAccountProvider(), self::LOCAL_ACCOUNT, $chat, None::create());
     }
 }

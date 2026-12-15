@@ -9,7 +9,9 @@ use Override;
 use PhpParser\Node;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\Yield_;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\ClassLike;
@@ -32,6 +34,7 @@ use Tests\Support\ScanCache\ParsedFile;
  *     optional: list<string>,
  *     marks: list<string>,
  *     uses: array<string, int>,
+ *     yielded: array<string, int>,
  *     reads: array<string, int>,
  *     questions: list<int>,
  * }
@@ -160,6 +163,7 @@ final readonly class OptionalDomainValidator extends CodeValidator
                 : [],
             'marks' => $class === null ? [] : DomainDependencyReader::marksOf($class),
             'uses' => self::linesOf(NodeIndex::findInstanceOf($nodes, Name::class)),
+            'yielded' => self::linesOf(self::yieldedClassesIn($nodes)),
             'reads' => self::linesOf([
                 ...array_map(static fn (StaticCall $call): mixed => $call->class, NodeIndex::findInstanceOf($nodes, StaticCall::class)),
                 ...array_map(static fn (ClassConstFetch $fetch): mixed => $fetch->class, array_filter(
@@ -190,6 +194,25 @@ final readonly class OptionalDomainValidator extends CodeValidator
         }
 
         return $lines;
+    }
+
+    /**
+     * The classes the code builds as it yields them: a job a handler yields runs only while its domains are on.
+     *
+     * @param  array<Node>  $nodes
+     * @return list<Node>
+     */
+    private static function yieldedClassesIn(array $nodes): array
+    {
+        $classes = [];
+
+        foreach (NodeIndex::findInstanceOf($nodes, Yield_::class) as $yield) {
+            if ($yield->value instanceof New_) {
+                $classes[] = $yield->value->class;
+            }
+        }
+
+        return $classes;
     }
 
     /**
@@ -246,7 +269,9 @@ final readonly class OptionalDomainValidator extends CodeValidator
         $used = $isRouteFile ? $class['reads'] : $class['uses'];
         $findings = [];
 
-        foreach (array_intersect_key($used, $marked) as $name => $line) {
+        $usedOutsideYields = array_diff_key($used, $class['yielded']);
+
+        foreach (array_intersect_key($usedOutsideYields, $marked) as $name => $line) {
             $isMarkedToo = array_diff($marked[$name], $class['marks']) === [];
 
             if (! $class['isDomain'] && ! $isMarkedToo) {
@@ -301,14 +326,14 @@ final readonly class OptionalDomainValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a wrong mark, an unmarked use, a read in a route file and a question are found, a marked part is fine',
+                        'a wrong mark, an unmarked use, a read in a route file and a question are found, a marked part and a yielded one are fine',
                         [
                             'tests/Fixtures/OptionalDomains',
                         ],
                         [
-                            'tests/Fixtures/OptionalDomains/Domains.php:23: marked for FieldsDomain, which its domain does not name as optional',
-                            'tests/Fixtures/OptionalDomains/Domains.php:39: uses ZebraStallPage, which needs an optional domain',
-                            'tests/Fixtures/OptionalDomains/Domains.php:42: asks whether something is there',
+                            'tests/Fixtures/OptionalDomains/Domains.php:24: marked for FieldsDomain, which its domain does not name as optional',
+                            'tests/Fixtures/OptionalDomains/Domains.php:40: uses ZebraStallPage, which needs an optional domain',
+                            'tests/Fixtures/OptionalDomains/Domains.php:43: asks whether something is there',
                             'tests/Fixtures/OptionalDomains/routes.php:8: reads ZebraStallPage, which needs an optional domain',
                         ],
                     ),

@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators\Domains;
 
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Contracts\Job;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedProperty;
 use Override;
@@ -400,7 +401,7 @@ final readonly class EventGroupValidator extends CodeValidator
     }
 
     /**
-     * Whether the type is an event or a group of events: a bus message that is no command.
+     * Whether the type is an event or a group of events: a bus message that is no command and no job.
      *
      * @param  class-string  $type
      * @return bool
@@ -409,7 +410,9 @@ final readonly class EventGroupValidator extends CodeValidator
     {
         $reflection = ParsedFile::reflectionOf($type);
 
-        return $reflection->isSubclassOf(BusMessage::class) && ! $reflection->isSubclassOf(Command::class);
+        $isJob = $reflection->is(Job::class);
+
+        return $reflection->isSubclassOf(BusMessage::class) && ! $reflection->isSubclassOf(Command::class) && ! $isJob;
     }
 
     /**

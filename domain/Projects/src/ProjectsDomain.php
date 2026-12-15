@@ -30,6 +30,7 @@ use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Projects\Commands\ApplyProjectTransfer\ApplyProjectTransferCommand;
 use Domain\Projects\Commands\CancelFolderAccess\CancelFolderAccessCommand;
 use Domain\Projects\Commands\CancelProjectLink\CancelProjectLinkCommand;
@@ -63,9 +64,6 @@ use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
-use Domain\Projects\Events\ProjectCheckoutCreated;
-use Domain\Projects\Events\ProjectCreated;
-use Domain\Projects\Events\ProjectDeleted;
 use Domain\Projects\Http\Menus\ProjectCheckoutMenuExtension;
 use Domain\Projects\Http\Pages\DeletedProjectsPage;
 use Domain\Projects\Http\Pages\ProjectShowPage;
@@ -88,11 +86,8 @@ use Domain\Projects\Jobs\InspectInstallationStorage;
 use Domain\Projects\Jobs\ReadFolderAccess;
 use Domain\Projects\Jobs\RemakeableVolumeCleanup;
 use Domain\Projects\Jobs\ResumeStorageWork;
-use Domain\Projects\Listeners\CloseProjectDock;
 use Domain\Projects\Listeners\CreateCheckoutOfNewAgent;
 use Domain\Projects\Listeners\DeleteStorageLockOfIdleActor;
-use Domain\Projects\Listeners\DockProject;
-use Domain\Projects\Listeners\DockProjectCheckout;
 use Domain\Projects\Listeners\LockFolderOfTerminal;
 use Domain\Projects\Mcp\Tools\CreateProjectBackupTool;
 use Domain\Projects\Mcp\Tools\CreateProjectCheckoutTool;
@@ -117,6 +112,7 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
         return new DependencyDeclaration(
             required: [
                 AgentsDomain::class,
+                InboxesDomain::class,
             ],
             optional: [
                 ChatDomain::class,
@@ -189,15 +185,6 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
         return [
             ChatStartedInProject::class => [
                 CreateCheckoutOfNewAgent::class,
-            ],
-            ProjectCreated::class => [
-                DockProject::class,
-            ],
-            ProjectCheckoutCreated::class => [
-                DockProjectCheckout::class,
-            ],
-            ProjectDeleted::class => [
-                CloseProjectDock::class,
             ],
             DriverRunStarted::class => [
                 LockFolderOfTerminal::class,

@@ -48,11 +48,7 @@ final readonly class BookmarksDomain implements Domain, RecordCardProvider
     #[Override]
     public function listeners(): array
     {
-        return [
-            BookmarkCreated::class => [
-                DockCreatedBookmark::class,
-            ],
-        ];
+        return [];
     }
 
     #[Override]

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\OptionalDomains\Domain\Zebras;
 
+use Generator;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\DomainRegistry;
@@ -42,5 +43,16 @@ final class ZebraPage
     public function hasStall(DomainRegistry $domains): bool
     {
         return $domains->classes() !== [];
+    }
+}
+
+final class ZebraHandler
+{
+    /**
+     * @return Generator<int, ZebraStallPage, mixed, null>
+     */
+    public function handle(): Generator
+    {
+        yield new ZebraStallPage();
     }
 }

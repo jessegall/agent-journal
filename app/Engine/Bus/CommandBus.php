@@ -9,6 +9,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandMiddleware;
 use App\Engine\Bus\Exceptions\NestedCommandRefused;
 use App\Engine\Domains\DomainModel;
+use App\Engine\Domains\DomainRegistry;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Generator;
 use Illuminate\Contracts\Bus;
@@ -36,6 +37,7 @@ final class CommandBus implements Contracts\CommandBus
      * @param  Events\Dispatcher  $events
      * @param  Bus\Dispatcher  $jobs
      * @param  ReflectorFactory  $reflectors
+     * @param  DomainRegistry  $domains  leaves out a yielded message marked for an optional domain that is off
      * @param  list<class-string<CommandMiddleware>>  $middleware  the steps every command passes, in order; each is
      *                                                             made for the request that runs the command
      */
@@ -47,6 +49,7 @@ final class CommandBus implements Contracts\CommandBus
         private readonly Events\Dispatcher $events,
         private readonly Bus\Dispatcher $jobs,
         private readonly ReflectorFactory $reflectors,
+        private readonly DomainRegistry $domains,
         private readonly array $middleware,
     ) {}
 
@@ -79,7 +82,9 @@ final class CommandBus implements Contracts\CommandBus
         $result = $this->runInTransaction($command);
 
         foreach ($this->messages->pullAll() as $message) {
-            $this->send($message);
+            if ($this->domains->loads($message::class)) {
+                $this->send($message);
+            }
         }
 
         return self::receiptOf($result);
@@ -214,13 +219,13 @@ final class CommandBus implements Contracts\CommandBus
     }
 
     /**
-     * Sends a message on: a command to the bus, a queued one to the jobs, any other as an event.
+     * Sends a message on: a command to the bus, a job to the jobs, any other as an event.
      */
     private function send(BusMessage $message): void
     {
         match (true) {
             $message instanceof Command => $this->dispatch($message),
-            $message instanceof ShouldQueue => $this->jobs->dispatch($message),
+            $message instanceof ShouldQueue, $message instanceof Contracts\Job => $this->jobs->dispatch($message),
             default => $this->events->dispatch($message),
         };
     }

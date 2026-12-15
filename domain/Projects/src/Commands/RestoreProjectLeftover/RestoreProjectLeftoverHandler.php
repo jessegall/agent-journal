@@ -17,6 +17,7 @@ use Domain\Projects\Data\LeftoverBackupData;
 use Domain\Projects\Data\TestedRestoreData;
 use Domain\Projects\Data\WrittenBackupData;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Jobs\DockNewProject;
 use Domain\Projects\Jobs\RestoreBackupIntoVolume;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
@@ -41,7 +42,7 @@ final readonly class RestoreProjectLeftoverHandler extends CommandHandler
      *
      * @param  Actor  $actor
      * @param  ProjectLeftover  $leftover
-     * @return Generator<int, RestoreBackupIntoVolume, mixed, Project>
+     * @return Generator<int, RestoreBackupIntoVolume|DockNewProject, mixed, Project>
      */
     public function handle(Actor $actor, ProjectLeftover $leftover): Generator
     {
@@ -55,6 +56,7 @@ final readonly class RestoreProjectLeftoverHandler extends CommandHandler
         $this->adoptBackup($project, $operation, $facts, $key);
 
         yield new RestoreBackupIntoVolume($project->id, $operation->id);
+        yield new DockNewProject($project->id);
 
         return $project;
     }

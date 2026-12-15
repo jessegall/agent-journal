@@ -10,6 +10,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Docker\VolumeDiskReader;
 use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\CreateProjectCheckoutData;
+use Domain\Projects\Jobs\DockNewCheckout;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
@@ -51,6 +52,7 @@ final readonly class CreateProjectCheckoutHandler extends CommandHandler
         $checkout = ProjectCheckout::create($project, $actor, $source, $operation, $data);
 
         yield new PrepareProjectCheckout($command->projectId, $operation->id);
+        yield new DockNewCheckout($checkout->id, $actorId);
 
         return $checkout;
     }

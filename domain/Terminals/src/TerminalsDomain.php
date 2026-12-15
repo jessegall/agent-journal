@@ -29,13 +29,11 @@ use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
-use Domain\Terminals\Events\TerminalChatCreated;
 use Domain\Terminals\Files\ClientFilesFile;
 use Domain\Terminals\Http\Extensions\ContinuationReaderExtension;
 use Domain\Terminals\Http\Extensions\TerminalAgentMenuExtension;
 use Domain\Terminals\Jobs\EndQuietTerminalRun;
 use Domain\Terminals\Listeners\DisconnectChatOfEndedRun;
-use Domain\Terminals\Listeners\TerminalProfileAssigner;
 use Domain\Terminals\Menus\ConnectionMenu;
 use Domain\Terminals\Menus\ProfileMenu;
 use Domain\Terminals\Menus\ProjectFilesMenu;
@@ -96,9 +94,6 @@ final readonly class TerminalsDomain implements AgentRunnerProvider, Domain, Men
         return [
             DriverRunEnded::class => [
                 DisconnectChatOfEndedRun::class,
-            ],
-            TerminalChatCreated::class => [
-                TerminalProfileAssigner::class,
             ],
         ];
     }
