@@ -251,19 +251,30 @@ run_step() {
 open_state_address() {
     local address
     address=$(jq -r --arg name "$(action_value "$1" value)" '.[$name] // ""' "$2")
-    [ -z "$address" ] || open_address "$address"
+    if [ -n "$address" ] && ! open_address "$address"; then
+        note_missing_browser "$2"
+    fi
     return 3
 }
 
-# Opens an address with the system's own opener; prints nothing and does nothing where there is none.
+# Opens an address with the system's own opener; ends with 1 where there is none, such as a server reached over SSH.
 open_address() {
     if [ "$(uname -s)" = Darwin ]; then
-        open "$1"
+        open "$1" > /dev/null 2>&1 || :
     elif command -v wslview > /dev/null 2>&1; then
-        wslview "$1"
-    elif command -v xdg-open > /dev/null 2>&1; then
-        xdg-open "$1"
-    fi > /dev/null 2>&1 || :
+        wslview "$1" > /dev/null 2>&1 || :
+    elif command -v xdg-open > /dev/null 2>&1 && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+        xdg-open "$1" > /dev/null 2>&1 || :
+    else
+        return 1
+    fi
+}
+
+# Writes into the screen's values that this machine has no browser, so the screen says where to open the address.
+note_missing_browser() {
+    local values=$1
+    jq --arg note "$(text_of menu.no_browser)" '. + {browser_note: $note}' "$values" > "$values.new" &&
+        mv "$values.new" "$values"
 }
 
 # One value of an action.

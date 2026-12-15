@@ -26,7 +26,8 @@
             "type": "text",
             "lines": [
                 "{state.reach}",
-                "{state.installed_in}"
+                "{state.installed_in}",
+                "{state.browser_note}"
             ],
             "look": "note"
         },

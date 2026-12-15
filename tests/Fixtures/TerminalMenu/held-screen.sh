@@ -7,7 +7,7 @@ set -eu
 main() {
     if [ "${IN_TERMINAL:-no}" = no ] && [ "${STEP:-screens}" != enter ] && [ "${STEP:-screens}" != input ] &&
         [ "${STEP:-screens}" != fill ] && [ "${STEP:-screens}" != draw ] && [ "${STEP:-screens}" != sized ] &&
-        [ "${STEP:-screens}" != press ]; then
+        [ "${STEP:-screens}" != press ] && [ "${STEP:-screens}" != browserless ]; then
         export IN_TERMINAL=yes
         script -q -e -c "sh '$0'" "$HOME/typescript" < /dev/null
         exit 0
@@ -26,6 +26,14 @@ main() {
         draw) draw_filled "$RELEASE/installer/menus/$SCREEN.json" ;;
         sized) draw_sized ;;
         press) press_keys "$RELEASE/installer/menus/$SCREEN.json" ;;
+        browserless)
+            # A server without a display: no opener answers, so the screen's values learn where to open the address.
+            uname() { printf 'Linux\n'; }
+            unset DISPLAY WAYLAND_DISPLAY
+            printf '{"setup_address": "http://localhost:54700/setup"}\n' > "$HOME/values.json"
+            open_state_address '{"type": "open_in_browser", "values": {"value": "setup_address"}}' "$HOME/values.json" ||
+                cp "$HOME/values.json" "$HOME/result"
+            ;;
         input) jq -r -f "$RELEASE/resources/terminal/screen-plain-input.jq" "$RELEASE/installer/menus/$SCREEN.json" > "$HOME/result" ;;
     esac
 }

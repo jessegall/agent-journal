@@ -140,6 +140,7 @@ menu.downloading_hint	Check your internet connection, then try again.
 menu.downloading_stopped	Downloading stopped
 menu.installed_in	Installed in :folder
 menu.installing_stopped	Installing stopped
+menu.no_browser	There is no browser on this machine: open the address on your own machine.
 menu.port_in_use	Port :port is in use: type another.
 menu.port_number	Type a port number from 1 to 65535.
 menu.preparing_hint	Check that you may write in the folder, then try again.

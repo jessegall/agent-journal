@@ -706,6 +706,7 @@ return [
     'terminal_texts.connection.logins_out_of_git' => 'Take those out of Git with git rm --cached, and sign in to the program again to replace the login.',
     'terminal_texts.connection.remove_question' => 'Remove the folders of those chats now? [y/N]',
     'terminal_texts.connection.removed' => 'journal: removed. Sign in to the program again to replace the login those folders held.',
+    'terminal_texts.menu.no_browser' => 'There is no browser on this machine: open the address on your own machine.',
     'terminal_texts.menu.installed_in' => 'Installed in :folder',
     'terminal_texts.menu.address_not_here' => ':host does not point at this server. Use its address or a name that leads to it.',
     'terminal_texts.menu.address_server' => 'Give the address of this server, not localhost.',
