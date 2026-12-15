@@ -1,6 +1,6 @@
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import type { ConnectionStatus } from "laravel-echo";
-import { channelsWaiting, journalEcho } from "@/echo";
+import { channelsWaiting, journalEcho } from "@shared/echo";
 
 /**
  * Whether the tab's live connection, the one Inertia's live props listen through, is lost, and a way to ask it to

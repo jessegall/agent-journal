@@ -16,6 +16,7 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Screens\Contracts\ScreenProvider;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Profiles\ProfilesDomain;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
@@ -39,6 +40,7 @@ use Domain\Scripts\Comparisons\MembershipComparison;
 use Domain\Scripts\Comparisons\PrefixComparison;
 use Domain\Scripts\Comparisons\SuffixComparison;
 use Domain\Scripts\Http\Pages\AgentStorePage;
+use Domain\Scripts\Http\Pages\ProfileScriptsPage;
 use Domain\Scripts\Http\Pages\ScriptCompilationPage;
 use Domain\Scripts\Http\Pages\ScriptFlowPage;
 use Domain\Scripts\Http\Pages\ScriptNewPage;
@@ -86,6 +88,9 @@ final readonly class ScriptsDomain implements Domain, ScheduledJobProvider, Scre
         return new DependencyDeclaration(
             required: [
                 AgentsDomain::class,
+            ],
+            optional: [
+                ProfilesDomain::class,
             ],
         );
     }
@@ -191,6 +196,7 @@ final readonly class ScriptsDomain implements Domain, ScheduledJobProvider, Scre
             ScriptStorePage::class,
             ScriptVersionsPage::class,
             AgentStorePage::class,
+            ProfileScriptsPage::class,
             UserStorePage::class,
         ];
     }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Profiles\Data;
+namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
 use App\Http\Data\ListPageItemData;

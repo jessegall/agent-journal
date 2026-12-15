@@ -133,6 +133,13 @@ readonly number: number,
 readonly body: string,
 readonly repliesToMessageId: string | null,
 };
+export type MessageWindow = {
+readonly repliedMessages: undefined[],
+readonly unreadIds: string[],
+readonly repliedIds: string[],
+readonly uploads: undefined[],
+readonly reactions: undefined[],
+};
 export type Reaction = '👍' | '❤️' | '😂' | '🎉' | '👀' | '✅';
 export type ReadMessageInput = {
 readonly messageId: string,

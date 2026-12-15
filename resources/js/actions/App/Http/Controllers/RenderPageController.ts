@@ -3094,64 +3094,6 @@ RenderPageController8b6e1f81889ab3c2709abf8f1ec457dc.head = (args: { profile: st
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/profiles/{profile}/scripts'
-*/
-const RenderPageControllera19a27787125f6aa19005362e1aa5f8b = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageControllera19a27787125f6aa19005362e1aa5f8b.url(args, options),
-    method: 'get',
-})
-
-RenderPageControllera19a27787125f6aa19005362e1aa5f8b.definition = {
-    methods: ["get","head"],
-    url: '/profiles/{profile}/scripts',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/profiles/{profile}/scripts'
-*/
-RenderPageControllera19a27787125f6aa19005362e1aa5f8b.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { profile: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            profile: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        profile: args.profile,
-    }
-
-    return RenderPageControllera19a27787125f6aa19005362e1aa5f8b.definition.url
-            .replace('{profile}', parsedArgs.profile.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/profiles/{profile}/scripts'
-*/
-RenderPageControllera19a27787125f6aa19005362e1aa5f8b.get = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageControllera19a27787125f6aa19005362e1aa5f8b.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/profiles/{profile}/scripts'
-*/
-RenderPageControllera19a27787125f6aa19005362e1aa5f8b.head = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: RenderPageControllera19a27787125f6aa19005362e1aa5f8b.url(args, options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/documents'
 */
 const RenderPageControllerbd5e5e4a143392a0ec6ea16d35860190 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3874,6 +3816,64 @@ RenderPageControllerb39b72642ba3a6fc0287ae4b9b81b155.head = (args: { agent: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/profiles/{profile}/scripts'
+*/
+const RenderPageControllera19a27787125f6aa19005362e1aa5f8b = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllera19a27787125f6aa19005362e1aa5f8b.url(args, options),
+    method: 'get',
+})
+
+RenderPageControllera19a27787125f6aa19005362e1aa5f8b.definition = {
+    methods: ["get","head"],
+    url: '/profiles/{profile}/scripts',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/profiles/{profile}/scripts'
+*/
+RenderPageControllera19a27787125f6aa19005362e1aa5f8b.url = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { profile: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            profile: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        profile: args.profile,
+    }
+
+    return RenderPageControllera19a27787125f6aa19005362e1aa5f8b.definition.url
+            .replace('{profile}', parsedArgs.profile.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/profiles/{profile}/scripts'
+*/
+RenderPageControllera19a27787125f6aa19005362e1aa5f8b.get = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllera19a27787125f6aa19005362e1aa5f8b.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/profiles/{profile}/scripts'
+*/
+RenderPageControllera19a27787125f6aa19005362e1aa5f8b.head = (args: { profile: string | number } | [profile: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllera19a27787125f6aa19005362e1aa5f8b.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/settings/store'
 */
 const RenderPageControllerd487df1f52212598590247a32aefe053 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -3986,7 +3986,6 @@ const RenderPageController = {
     '/instructions/{instruction}': RenderPageController81a1378dc3a02cac03df5e18d5fe8e39,
     '/profiles': RenderPageControllerd65df2d1a7654f6080c3201dacd92be8,
     '/profiles/{profile}': RenderPageController8b6e1f81889ab3c2709abf8f1ec457dc,
-    '/profiles/{profile}/scripts': RenderPageControllera19a27787125f6aa19005362e1aa5f8b,
     '/documents': RenderPageControllerbd5e5e4a143392a0ec6ea16d35860190,
     '/documents/{document}': RenderPageController31fcaabd29cb1f797972cec330c8fe14,
     '/questions': RenderPageControllerbf02e0a3991e89fe8e293a0a7686829b,
@@ -4001,6 +4000,7 @@ const RenderPageController = {
     '/scripts/{script}/store': RenderPageControllerd742a5dc850b54d1fe8ed118aef2e8cc,
     '/scripts/{script}/versions': RenderPageController952c14df68a04b1c7a51bf45f0207de7,
     '/agents/{agent}/store': RenderPageControllerb39b72642ba3a6fc0287ae4b9b81b155,
+    '/profiles/{profile}/scripts': RenderPageControllera19a27787125f6aa19005362e1aa5f8b,
     '/settings/store': RenderPageControllerd487df1f52212598590247a32aefe053,
 }
 

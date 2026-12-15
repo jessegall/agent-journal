@@ -11,7 +11,7 @@ const connect = vi.fn();
 
 const channelsWaiting = ref(0);
 
-vi.mock("@/echo", () => ({
+vi.mock("@shared/echo", () => ({
     channelsWaiting,
     journalEcho: () => ({
         connect,

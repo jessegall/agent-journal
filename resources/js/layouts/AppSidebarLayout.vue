@@ -13,7 +13,6 @@ import ToastRegion from "@components/shell/ToastRegion.vue";
 import { isProtectedViewOpen, useRecoveryGate } from "@/composables/protectedView";
 import { useDocumentTitle } from "@/framework/documentTitle";
 import { useShellShortcuts } from "@/composables/useShellOverlays";
-import { useScriptRedirects } from "@/composables/useScriptRedirects";
 import { provideMenuHost } from "@shared/useContextMenu";
 import type { ListFrameData, ShellData, ViewerData } from "@/generated/types/all";
 
@@ -42,7 +41,6 @@ const title = computed(() => tabTitle.value ?? page.component);
 
 useRecoveryGate();
 useShellShortcuts();
-useScriptRedirects();
 provideMenuHost();
 </script>
 

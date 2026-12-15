@@ -117,10 +117,6 @@ return [
     'notices.failed_requirements.text' => 'Profile: :profile. Checks not passed: :requirements.',
     'notices.failed_requirements.title' => ':agent_name stopped before its checks passed',
 
-    // ----------[ Pages ]----------
-
-    'pages.scripts.label' => 'Scripts',
-
     // ----------[ Panel Of ]----------
 
     'panel_of.label' => 'Profile panels',
@@ -164,14 +160,6 @@ return [
     // ----------[ Resource ]----------
 
     'resource.action_notice' => 'Profile :number saved.',
-
-    // ----------[ Scripts Panel ]----------
-
-    'scripts_panel.create_label' => 'New script',
-    'scripts_panel.empty_line' => 'No script belongs to this profile yet.',
-    'scripts_panel.name_label' => 'Name',
-    'scripts_panel.source_label' => 'Script',
-    'scripts_panel.title' => 'Scripts of this profile',
 
     // ----------[ Start Field ]----------
 

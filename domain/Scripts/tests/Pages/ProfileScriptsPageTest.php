@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Domain\Profiles\Tests\Pages;
+namespace Domain\Scripts\Tests\Pages;
 
 use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Profiles\Http\Pages\ProfileScriptsPage;
+use Domain\Scripts\Http\Pages\ProfileScriptsPage;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Inertia\Testing\AssertableInertia;

@@ -1,4 +1,4 @@
-import { RecordReaderData, DeletionsData, PagePanelData, AccountLoginResource, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, ScriptNode, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, SettingGroupData } from '../core';
+import { RecordReaderData, DeletionsData, PagePanelData, AccountLoginResource, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, ScriptNode, PublicationReviewData, InstructionPreviewData, ListPageItemData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, SettingGroupData } from '../core';
 import { AddAccountDialogData } from '../agents';
 export type ActorPayload = {
 readonly id: string,
@@ -183,6 +183,33 @@ type: string,
 export type PredicateNode = {
 readonly operand: OperandNode,
 type: string,
+};
+export type ProfileScriptsPage = {
+scripts?: ProfileScriptsPanelData,
+reader?: RecordReaderData,
+review?: PublicationReviewData,
+preview?: InstructionPreviewData,
+panel?: PagePanelData,
+results?: ListResultsData,
+frame?: ListFrameData,
+landing?: ListLandingData | null,
+filters?: ListFiltersData,
+folderListing?: FolderListingData,
+folderMatches?: FolderMatchesData,
+dialogDraft?: DialogDraftData | null,
+pendingAction?: PageActionData | null,
+selectedKey: string | null,
+};
+export type ProfileScriptsPanelData = {
+readonly title: string,
+readonly emptyLine: string,
+readonly items: ListPageItemData[],
+readonly canCreate: boolean,
+readonly createHref: string,
+readonly binding: string,
+readonly nameLabel: string,
+readonly sourceLabel: string,
+readonly createLabel: string,
 };
 export type RedirectNode = {
 readonly page: string,

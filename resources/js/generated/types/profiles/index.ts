@@ -1,4 +1,4 @@
-import { ToolType, PageActionData, CreationFormData, Icon, RecordReaderData, PublicationReviewData, InstructionPreviewData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ListPageItemData } from '../core';
+import { ToolType, PageActionData, CreationFormData, Icon, RecordReaderData, PublicationReviewData, InstructionPreviewData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData } from '../core';
 export type AgentProfileResource = {
 readonly id: string,
 readonly profileId: string,
@@ -88,33 +88,6 @@ readonly effort: string,
 readonly brief: string,
 readonly access: ProfileAccessData,
 readonly requirements: ProfileRequirementData[],
-};
-export type ProfileScriptsPage = {
-scripts?: ProfileScriptsPanelData,
-reader?: RecordReaderData,
-review?: PublicationReviewData,
-preview?: InstructionPreviewData,
-panel?: PagePanelData,
-results?: ListResultsData,
-frame?: ListFrameData,
-landing?: ListLandingData | null,
-filters?: ListFiltersData,
-folderListing?: FolderListingData,
-folderMatches?: FolderMatchesData,
-dialogDraft?: DialogDraftData | null,
-pendingAction?: PageActionData | null,
-selectedKey: string | null,
-};
-export type ProfileScriptsPanelData = {
-readonly title: string,
-readonly emptyLine: string,
-readonly items: ListPageItemData[],
-readonly canCreate: boolean,
-readonly createHref: string,
-readonly binding: string,
-readonly nameLabel: string,
-readonly sourceLabel: string,
-readonly createLabel: string,
 };
 export type ProfileShowPage = {
 reader?: RecordReaderData,

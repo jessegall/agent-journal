@@ -83,7 +83,7 @@ final readonly class ActorResolver
     /**
      * The class of the actor records a domain offers; refused when none does.
      *
-     * @return class-string<RootModel&Actor>
+     * @return class-string<RootModel>
      */
     private function actorRecordClass(): string
     {

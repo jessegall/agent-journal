@@ -28,7 +28,6 @@ use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Events\ProfileAgentAdded;
 use Domain\Profiles\Events\ProfileUpdated;
-use Domain\Profiles\Http\Pages\ProfileScriptsPage;
 use Domain\Profiles\Http\Pages\ProfileShowPage;
 use Domain\Profiles\Http\Pages\ProfilesIndexPage;
 use Domain\Profiles\Instructions\ProfileBriefSource;
@@ -44,7 +43,6 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Publishing\HiddenProfileAgentSource;
 use Domain\Profiles\Scripting\ProfileScriptBinding;
 use Domain\Profiles\States\ProfileRootState;
-use Domain\Scripts\ScriptsDomain;
 use Override;
 
 /**
@@ -61,9 +59,6 @@ final readonly class ProfilesDomain implements Domain, InstructionFilterProvider
                 AgentsDomain::class,
                 ActorsDomain::class,
                 NotificationsDomain::class,
-            ],
-            optional: [
-                ScriptsDomain::class,
             ],
         );
     }
@@ -211,7 +206,6 @@ final readonly class ProfilesDomain implements Domain, InstructionFilterProvider
         return [
             ProfilesIndexPage::class,
             ProfileShowPage::class,
-            ProfileScriptsPage::class,
         ];
     }
 }

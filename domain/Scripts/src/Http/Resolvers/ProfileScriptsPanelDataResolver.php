@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Profiles\Http\Resolvers;
+namespace Domain\Scripts\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
@@ -10,22 +10,21 @@ use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Profiles\Data\ProfileScriptsPanelData;
 use Domain\Profiles\Http\Requests\ProfileRequest;
+use Domain\Profiles\ProfilesDomain;
+use Domain\Scripts\Data\ProfileScriptsPanelData;
 use Domain\Scripts\Models\Script;
-use Domain\Scripts\ScriptsApi;
-use Domain\Scripts\ScriptsDomain;
 use Override;
 
 /**
- * The scripts that belong to the profile, asked of Scripts, and whether the viewer may make one.
+ * The scripts that belong to the profile, and whether the viewer may make one.
  *
  * @implements PageResolver<ProfileScriptsPanelData>
  */
-#[RequiresOptionalDomain(ScriptsDomain::class)]
+#[RequiresOptionalDomain(ProfilesDomain::class)]
 final readonly class ProfileScriptsPanelDataResolver implements PageResolver
 {
-    public function __construct(private ProfileRequest $request, private ScriptsApi $scripts, private CurrentActor $current) {}
+    public function __construct(private ProfileRequest $request, private CurrentActor $current) {}
 
     /**
      * The Scripts panel's content.
@@ -35,18 +34,19 @@ final readonly class ProfileScriptsPanelDataResolver implements PageResolver
     {
         $profile = $this->request->record();
         $record = RecordReference::of($profile);
-        $scripts = array_map(self::itemOf(...), $this->scripts->scriptsOf($record));
+        $bound = Script::query()->boundTo($record)->newestFirst()->get()->values()->all();
+        $scripts = array_map(self::itemOf(...), $bound);
 
         return ProfileScriptsPanelData::from([
-            'title' => __('profiles.scripts_panel.title'),
-            'emptyLine' => __('profiles.scripts_panel.empty_line'),
+            'title' => __('scripts.profile_scripts.panel.title'),
+            'emptyLine' => __('scripts.profile_scripts.panel.empty_line'),
             'items' => $scripts,
             'canCreate' => $profile->actor_id === $this->current->actor()->getKey(),
             'createHref' => route('scripts.create'),
             'binding' => "{$record->type}:{$record->id}",
-            'nameLabel' => __('profiles.scripts_panel.name_label'),
-            'sourceLabel' => __('profiles.scripts_panel.source_label'),
-            'createLabel' => __('profiles.scripts_panel.create_label'),
+            'nameLabel' => __('scripts.profile_scripts.panel.name_label'),
+            'sourceLabel' => __('scripts.profile_scripts.panel.source_label'),
+            'createLabel' => __('scripts.profile_scripts.panel.create_label'),
         ]);
     }
 

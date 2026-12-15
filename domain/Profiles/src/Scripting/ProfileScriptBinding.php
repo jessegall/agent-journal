@@ -5,17 +5,14 @@ declare(strict_types=1);
 namespace Domain\Profiles\Scripting;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Domains\Contracts\ScriptBinding;
 use App\Engine\Records\RecordReference;
 use Domain\Profiles\Models\Profile;
-use Domain\Scripts\ScriptsDomain;
 use Override;
 
 /**
  * Scripts that belong to a profile: they run for the agents on it, and only its creator changes them.
  */
-#[RequiresOptionalDomain(ScriptsDomain::class)]
 final readonly class ProfileScriptBinding implements ScriptBinding
 {
     #[Override]

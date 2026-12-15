@@ -4,7 +4,7 @@ import { useForm } from "@inertiajs/vue3";
 import Field from "@components/form/Field.vue";
 import ListPageItem from "@components/list/ListPageItem.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
-import type { ProfileScriptsPanelData } from "@generated/types/profiles";
+import type { ProfileScriptsPanelData } from "@generated/types/scripts";
 
 /**
  * A profile's Scripts tab: the scripts that belong to it, each a way to its editor, and for the profile's creator the

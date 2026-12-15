@@ -64,15 +64,17 @@ final readonly class RecordTypeRegistry
     /**
      * The class of the records that fill the contract; none when no domain offers one.
      *
-     * @template T of object
-     *
-     * @param  class-string<T>  $contract
-     * @return Option<class-string<RootModel&T>>
+     * @param  class-string  $contract
+     * @return Option<class-string<RootModel>>
      */
     public function findClassFilling(string $contract): Option
     {
         foreach (Relation::morphMap() as $class) {
-            if (is_subclass_of($class, RootModel::class) && is_subclass_of($class, $contract)) {
+            if (! Reflector::isStrictSubtype($class, RootModel::class)) {
+                continue;
+            }
+
+            if (Reflector::matchesType($class, $contract)) {
                 return new Some($class);
             }
         }

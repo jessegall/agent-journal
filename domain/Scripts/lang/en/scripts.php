@@ -334,4 +334,13 @@ return [
     'versions_panel.title' => 'Versions of this script',
     'versions_panel.turn_back' => 'Turn back to this',
     'versions_panel.current' => 'Runs now',
+
+    // ----------[ Profile Scripts ]----------
+
+    'profile_scripts.label' => 'Scripts',
+    'profile_scripts.panel.create_label' => 'New script',
+    'profile_scripts.panel.empty_line' => 'No script belongs to this profile yet.',
+    'profile_scripts.panel.name_label' => 'Name',
+    'profile_scripts.panel.source_label' => 'Script',
+    'profile_scripts.panel.title' => 'Scripts of this profile',
 ];

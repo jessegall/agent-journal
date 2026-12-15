@@ -14,7 +14,7 @@ vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: { viewer } }),
 }));
 
-vi.mock("@/echo", () => ({
+vi.mock("@shared/echo", () => ({
     journalEcho: () => ({
         private: (name: string) => {
             channels.push(name);

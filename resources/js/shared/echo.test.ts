@@ -9,7 +9,7 @@ vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ liveProps }),
 }));
 
-const { channelsWaiting, reconnectEverySecond, signInToChannelWithRetries } = await import("./echo");
+const { channelsWaiting, reconnectEverySecond, signInToChannelWithRetries } = await import("@shared/echo");
 
 const fetchMock = vi.fn();
 

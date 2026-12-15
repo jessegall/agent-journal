@@ -1,7 +1,7 @@
 import { createInertiaApp } from "@inertiajs/vue3";
 import type { DefineComponent } from "vue";
 import { echoLive } from "@inertiajs/core/echo";
-import { journalEcho } from "@/echo";
+import { journalEcho } from "@shared/echo";
 import { ignoreMissingReloads } from "@/framework/missingPages";
 import { watchRequestBursts } from "@/framework/requestBursts";
 import { watchBrowserErrors } from "@/framework/browserErrors";
