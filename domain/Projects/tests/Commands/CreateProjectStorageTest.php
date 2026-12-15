@@ -13,12 +13,19 @@ use Domain\Projects\Jobs\PrepareProjectVolume;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Tests\Support\SeedsStorage;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
 use Tests\Drivers\SeenDocker;
 
 #[Tests(CreateProjectStorageCommand::class)]
 final class CreateProjectStorageTest extends EngineTestCase
 {
+    /**
+     * The code Postgres gives a wait for a lock that ran out of time.
+     */
+    private const string LOCK_NOT_AVAILABLE = '55P03';
+
     use SeedsStorage;
 
     private SeenDocker $docker;
@@ -101,6 +108,28 @@ final class CreateProjectStorageTest extends EngineTestCase
             $this->dispatch(new CreateProjectStorageCommand($second->id));
         } finally {
             $this->assertSame(0, $second->countVolumeStorages());
+        }
+    }
+
+    public function test_a_request_waits_while_another_project_reserves_capacity(): void
+    {
+        $project = $this->projectWithoutFolder();
+        $other = DB::connectUsing('other_request', DB::connection()->getConfig());
+
+        $other->beginTransaction();
+        $other->select('select pg_advisory_xact_lock(hashtextextended(?, 0))', [Project::DISK_CAPACITY_LOCK]);
+
+        DB::statement("set lock_timeout = '200ms'");
+
+        try {
+            $this->dispatch(new CreateProjectStorageCommand($project->id));
+
+            $this->fail('The request reserved capacity while another project held the turn.');
+        } catch (QueryException $waited) {
+            $this->assertSame(self::LOCK_NOT_AVAILABLE, $waited->getCode());
+        } finally {
+            $other->rollBack();
+            DB::purge('other_request');
         }
     }
 

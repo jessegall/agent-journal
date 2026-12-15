@@ -127,6 +127,11 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     use MatchesWords;
     use ProjectRelationApi;
 
+    /**
+     * The lock every project takes, one at a time, to reserve capacity on the installation's disk.
+     */
+    public const string DISK_CAPACITY_LOCK = 'projects-disk-capacity';
+
     protected const string WORDS_COLUMN = 'name';
 
     // ----------[ Constructors ]----------
@@ -953,6 +958,8 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     private static function assertCapacityFor(DiskSpace $space, int $neededBytes): void
     {
+        self::holdDiskCapacity();
+
         $kept = (int) self::query()->withSum('runningOperations', 'reserved_bytes')
             ->get()
             ->sum('running_operations_sum_reserved_bytes');
@@ -965,6 +972,14 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Waits until no other project reserves disk capacity, and keeps that turn until this command's work is written down.
+     */
+    private static function holdDiskCapacity(): void
+    {
+        self::query()->getConnection()->select('select pg_advisory_xact_lock(hashtextextended(?, 0))', [self::DISK_CAPACITY_LOCK]);
+    }
 
     /**
      * Whether the link says something: it was reported or linked, or its code still runs while the project waits for files.
