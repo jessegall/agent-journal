@@ -57,7 +57,14 @@ final class StorageInspectionData extends JournalData
         $freeBytes = $space->map(static fn (DiskSpace $disk): int => $disk->freeBytes);
         $totalBytes = $space->map(static fn (DiskSpace $disk): int => $disk->totalBytes);
 
-        return new self($storage->id, $storage->generation, $status, $freeBytes, $totalBytes, $note);
+        return new self(
+            $storage->id,
+            $storage->generation,
+            $status,
+            $freeBytes,
+            $totalBytes,
+            $note,
+        );
     }
 
     /**

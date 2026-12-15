@@ -48,7 +48,15 @@ final readonly class SettingDeclaration
         int $default,
         string $unit,
     ): self {
-        return new self($key, $label, $description, $group, SettingType::Number, $default, new Some($unit));
+        return new self(
+            $key,
+            $label,
+            $description,
+            $group,
+            SettingType::Number,
+            $default,
+            new Some($unit),
+        );
     }
 
     /**
@@ -62,7 +70,15 @@ final readonly class SettingDeclaration
         string $default,
         string $unit,
     ): self {
-        return new self($key, $label, $description, $group, SettingType::Text, $default, new Some($unit));
+        return new self(
+            $key,
+            $label,
+            $description,
+            $group,
+            SettingType::Text,
+            $default,
+            new Some($unit),
+        );
     }
 
     /**
@@ -76,7 +92,16 @@ final readonly class SettingDeclaration
         bool $default,
         bool $isForUsers,
     ): self {
-        return new self($key, $label, $description, $group, SettingType::Switch, $default, None::create(), $isForUsers);
+        return new self(
+            $key,
+            $label,
+            $description,
+            $group,
+            SettingType::Switch,
+            $default,
+            None::create(),
+            $isForUsers,
+        );
     }
 
     /**

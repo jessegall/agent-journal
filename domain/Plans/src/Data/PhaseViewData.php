@@ -19,8 +19,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One phase of a plan as its page shows it: its number, title and goal, how many of its tasks are done, whether it is
  * the phase now or finished, its tasks with their state, and Add task.
  */
-#[TypeScript]
 #[Buildable]
+#[TypeScript]
 final class PhaseViewData extends JournalData
 {
     use PhaseViewDataBuilder;

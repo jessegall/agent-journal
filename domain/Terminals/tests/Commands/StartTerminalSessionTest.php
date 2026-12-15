@@ -256,6 +256,14 @@ final class StartTerminalSessionTest extends EngineTestCase
 
         $tokenHash = DriverRun::hashOf(self::TOKEN);
 
-        return new StartTerminalSessionCommand($project->id, $data, $tokenHash, new CodexAccountProvider(), self::LOCAL_ACCOUNT, $chat, None::create());
+        return new StartTerminalSessionCommand(
+            $project->id,
+            $data,
+            $tokenHash,
+            new CodexAccountProvider(),
+            self::LOCAL_ACCOUNT,
+            $chat,
+            None::create(),
+        );
     }
 }

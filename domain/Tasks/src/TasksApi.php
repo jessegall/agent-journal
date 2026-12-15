@@ -57,7 +57,7 @@ final readonly class TasksApi implements DomainApi
     {
         $tasks = Task::query()->notEnded()->lowestNumbersFirst($count)->get();
 
-        return array_values($tasks->map(TaskSummary::fromTask(...))->all());
+        return $tasks->map(TaskSummary::fromTask(...))->values()->all();
     }
 
     /**
