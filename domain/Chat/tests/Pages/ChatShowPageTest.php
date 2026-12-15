@@ -252,6 +252,21 @@ final class ChatShowPageTest extends EngineTestCase
         $this->assertStringContainsString('.ProcessEvent', $listeners);
     }
 
+    public function test_someone_removed_from_a_chat_can_no_longer_read_it_at_its_address(): void
+    {
+        $viewer = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$viewer, $this->newActor()]);
+
+        $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Hello']));
+        $inboxes->removeMember($chat->id, $viewer);
+
+        $this->withExceptionHandling();
+
+        $this->get("/chats/{$chat->id}")->assertNotFound();
+        $this->post("/chats/{$chat->id}/read")->assertNotFound();
+    }
+
     public function test_the_newest_entries_come_only_when_they_are_read_again(): void
     {
         $actor = $this->actor();

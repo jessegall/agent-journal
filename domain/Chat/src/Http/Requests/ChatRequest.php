@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use App\Http\Requests\RecordRequest;
 use Domain\Chat\Data\ChatEntryListData;
@@ -13,6 +14,7 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Override;
 use PhpOption\Option;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The request of a page about one chat, the chat of the inbox the address names.
@@ -22,12 +24,12 @@ final class ChatRequest extends RecordRequest
     use ParsesOptionalInput;
 
     /**
-     * The inbox the chat is; not found when it does not exist.
+     * The inbox the chat is; not found when it does not exist or the viewer is not its member.
      */
     #[Override]
     public function record(): Inbox
     {
-        return $this->makeApi(InboxesApi::class)->findOrFail($this->recordId());
+        return $this->memberInbox()->getOrThrow(new NotFoundHttpException());
     }
 
     /**
@@ -61,6 +63,27 @@ final class ChatRequest extends RecordRequest
     protected function routeParameter(): string
     {
         return 'inbox';
+    }
+
+    /**
+     * Refuses anyone who is not a member of the chat as not found, before any read of the page or action on it.
+     */
+    #[Override]
+    protected function prepareForValidation(): void
+    {
+        $this->record();
+    }
+
+    /**
+     * The inbox the address names, when the viewer is its member.
+     *
+     * @return Option<Inbox>
+     */
+    private function memberInbox(): Option
+    {
+        $viewer = $this->container->make(CurrentActor::class)->actor();
+
+        return $this->makeApi(InboxesApi::class)->memberInboxOf($viewer, $this->recordId());
     }
 
     /**

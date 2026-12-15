@@ -80,6 +80,18 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
+     * The inbox with the id when the actor is a member of it, or none.
+     *
+     * @param  Actor  $member
+     * @param  string  $id
+     * @return Option<Inbox>
+     */
+    public function memberInboxOf(Actor $member, string $id): Option
+    {
+        return Inbox::query()->withMember($member)->whereKey($id)->option();
+    }
+
+    /**
      * The inboxes the actor is a member of.
      *
      * @param  Actor  $actor
@@ -140,8 +152,8 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
-     * The actor's inboxes it has not hidden that it opened last, at most the limit, and the open inbox whether it is
-     * hidden or not: the open inbox first, then the one opened last; each with its members and how many of its
+     * The actor's inboxes it has not hidden that it opened last, at most the limit, and the open inbox when the actor is
+     * its member, hidden or not: the open inbox first, then the one opened last; each with its members and how many of its
      * messages the actor has not read.
      *
      * @param  Actor  $actor
@@ -151,7 +163,7 @@ final readonly class InboxesApi implements DomainApi
      */
     public function lastOpenedWithUnreadCounts(Actor $actor, string $openInboxId, int $limit): Collection
     {
-        $open = Inbox::query()->whereKey($openInboxId)->withUnreadCount($actor)->get();
+        $open = Inbox::query()->withMember($actor)->whereKey($openInboxId)->withUnreadCount($actor)->get();
 
         $others = Inbox::query()
             ->shownTo($actor)
