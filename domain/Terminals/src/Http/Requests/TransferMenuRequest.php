@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Requests;
 
-use Domain\Projects\Models\ProjectTransfer;
+use Domain\Projects\Dtos\TransferState;
+use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Menus\TransferMenuReader;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -34,18 +35,14 @@ final class TransferMenuRequest extends TerminalRequest
     }
 
     /**
-     * The transfer the address names, among those of the folder's project; not found otherwise.
+     * Where the transfer the address names stands, among those of the folder's project; not found otherwise.
      */
-    public function transfer(): ProjectTransfer
+    public function transfer(): TransferState
     {
-        $project = $this->project();
         $transferId = (string) $this->route('transfer');
+        $state = $this->container->make(ProjectsApi::class)->transferStateOf($this->project()->id, $transferId);
 
-        if (! $project->hasTransfer($transferId)) {
-            throw new NotFoundHttpException();
-        }
-
-        return $project->getTransfer($transferId);
+        return $state->getOrThrow(new NotFoundHttpException());
     }
 
     /**

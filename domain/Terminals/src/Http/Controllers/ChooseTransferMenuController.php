@@ -7,8 +7,8 @@ namespace Domain\Terminals\Http\Controllers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\TerminalMenus\Data\MenuResponseData;
 use Domain\Projects\Data\TransferChoiceData;
+use Domain\Projects\Dtos\TransferState;
 use Domain\Projects\Models\Project;
-use Domain\Projects\Models\ProjectTransfer;
 use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Http\Requests\TransferMenuRequest;
 use Domain\Terminals\Menus\TransferMenuReader;
@@ -44,8 +44,8 @@ final readonly class ChooseTransferMenuController
     /**
      * Leaves a chosen file out of the transfer, and chooses one that was left out.
      */
-    private function turnAround(Project $project, ProjectTransfer $transfer, TransferChoiceData $choice): void
+    private function turnAround(Project $project, TransferState $transfer, TransferChoiceData $choice): void
     {
-        $this->projects->chooseTransferFile($project->id, $transfer->id, $choice->path, ! $choice->isChosen);
+        $this->projects->chooseTransferFile($project->id, $transfer->transferId, $choice->path, ! $choice->isChosen);
     }
 }

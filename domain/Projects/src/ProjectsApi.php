@@ -20,6 +20,7 @@ use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Data\UpdateStorageOperationData;
+use Domain\Projects\Dtos\TransferState;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
@@ -27,7 +28,9 @@ use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Resources\StorageOperationResource;
 use Illuminate\Database\Eloquent\Collection;
+use PhpOption\None;
 use PhpOption\Option;
+use PhpOption\Some;
 
 /**
  * The reads and writes of the Projects domain.
@@ -94,6 +97,24 @@ final readonly class ProjectsApi implements DomainApi
         $storage = $project->getStorage($project->getOperation($operationId)->storage_id);
 
         return Option::fromValue($storage)->filter(self::waitsForFiles(...))->map(self::locationOf(...));
+    }
+
+    /**
+     * Where a transfer of the project stands; none when the project has no transfer of that id.
+     *
+     * @param  string  $projectId
+     * @param  string  $transferId
+     * @return Option<TransferState>
+     */
+    public function transferStateOf(string $projectId, string $transferId): Option
+    {
+        $project = Project::query()->findOrFail($projectId);
+
+        if (! $project->hasTransfer($transferId)) {
+            return None::create();
+        }
+
+        return new Some(TransferState::from($project->getTransfer($transferId)));
     }
 
     // ----------[ Writes ]----------

@@ -15,11 +15,10 @@ use App\Http\TerminalMenus\Sections\MenuNoticeData;
 use App\Http\TerminalMenus\Sections\MenuProgressData;
 use App\Http\TerminalMenus\Sections\MenuTextData;
 use Domain\Projects\Data\TransferChoiceData;
-use Domain\Projects\Data\TransferViewData;
-use Domain\Projects\Enums\ProjectTransferStatus;
+use Domain\Projects\Dtos\TransferState;
 use Domain\Projects\Enums\TransferDirection;
+use Domain\Projects\Enums\TransferStep;
 use Domain\Projects\Models\Project;
-use Domain\Projects\Models\ProjectTransfer;
 use Illuminate\Container\Attributes\Config;
 use PhpOption\None;
 use PhpOption\Option;
@@ -44,7 +43,7 @@ final readonly class TransferMenuReader
     /**
      * The transfer's screen, sending the history along or not.
      */
-    public function transferMenuOf(Project $project, ProjectTransfer $transfer, bool $includesHistory): TransferMenu
+    public function transferMenuOf(Project $project, TransferState $transfer, bool $includesHistory): TransferMenu
     {
         $heading = self::headingOf($transfer->direction);
         $line = "{$this->journalName} · {$project->name}";
@@ -57,13 +56,13 @@ final readonly class TransferMenuReader
     /**
      * The path of the file a row of the screen stands for.
      *
-     * @param  ProjectTransfer  $transfer
+     * @param  TransferState  $transfer
      * @param  string  $key
      * @return Option<TransferChoiceData>
      */
-    public function choiceOf(ProjectTransfer $transfer, string $key): Option
+    public function choiceOf(TransferState $transfer, string $key): Option
     {
-        $choices = self::viewOf($transfer)->choices;
+        $choices = $transfer->view->choices;
 
         $chosen = array_find($choices, static fn (TransferChoiceData $choice): bool => self::keyOf($choice) === $key);
 
@@ -84,37 +83,34 @@ final readonly class TransferMenuReader
     /**
      * Where the screen is read again while the journal works; none while it waits for the user or once it is over.
      *
-     * @param  ProjectTransfer  $transfer
+     * @param  TransferState  $transfer
      * @return Option<string>
      */
-    private static function refreshAddressOf(ProjectTransfer $transfer): Option
+    private static function refreshAddressOf(TransferState $transfer): Option
     {
-        return match ($transfer->status) {
-            ProjectTransferStatus::Previewing,
-            ProjectTransferStatus::Sending,
-            ProjectTransferStatus::Ready => new Some(route('terminals.menus.transfer', $transfer->id, false)),
-            ProjectTransferStatus::Previewed,
-            ProjectTransferStatus::Completed,
-            ProjectTransferStatus::Failed => None::create(),
-        };
+        if ($transfer->step->isWorking()) {
+            return new Some(route('terminals.menus.transfer', $transfer->transferId, false));
+        }
+
+        return None::create();
     }
 
     /**
      * What the screen shows at the transfer's step.
      *
-     * @param  ProjectTransfer  $transfer
+     * @param  TransferState  $transfer
      * @param  bool  $includesHistory
      * @return list<MenuButtonData|MenuListData|MenuNoticeData|MenuProgressData|MenuTextData>
      */
-    private static function stepsOf(ProjectTransfer $transfer, bool $includesHistory): array
+    private static function stepsOf(TransferState $transfer, bool $includesHistory): array
     {
-        return match ($transfer->status) {
-            ProjectTransferStatus::Previewing => [Menu::spinner('comparing', __('terminals.menus.transfer.comparing'))],
-            ProjectTransferStatus::Previewed => self::choosingStepsOf($transfer, $includesHistory),
-            ProjectTransferStatus::Sending, ProjectTransferStatus::Ready => [Menu::spinner('moving', __('terminals.menus.transfer.moving'))],
-            ProjectTransferStatus::Completed => [self::noticeOf($transfer->status)],
-            ProjectTransferStatus::Failed => [
-                self::noticeOf($transfer->status),
+        return match ($transfer->step) {
+            TransferStep::Comparing => [Menu::spinner('comparing', __('terminals.menus.transfer.comparing'))],
+            TransferStep::Choosing => self::choosingStepsOf($transfer, $includesHistory),
+            TransferStep::Moving => [Menu::spinner('moving', __('terminals.menus.transfer.moving'))],
+            TransferStep::Completed => [self::noticeOf($transfer->step)],
+            TransferStep::Failed => [
+                self::noticeOf($transfer->step),
                 self::againList(),
             ],
         };
@@ -123,13 +119,13 @@ final readonly class TransferMenuReader
     /**
      * The files that differ, each chosen or left out, whether the history goes along, and the button that moves them.
      *
-     * @param  ProjectTransfer  $transfer
+     * @param  TransferState  $transfer
      * @param  bool  $includesHistory
      * @return list<MenuButtonData|MenuListData|MenuNoticeData|MenuTextData>
      */
-    private static function choosingStepsOf(ProjectTransfer $transfer, bool $includesHistory): array
+    private static function choosingStepsOf(TransferState $transfer, bool $includesHistory): array
     {
-        $view = self::viewOf($transfer);
+        $view = $transfer->view;
         $unsupportedTexts = self::unsupportedTextsOf($view->unsupported);
 
         if ($view->choices === []) {
@@ -164,14 +160,6 @@ final readonly class TransferMenuReader
         return [
             Menu::text([__('terminals.menus.transfer.unsupported'), ...$unsupported]),
         ];
-    }
-
-    /**
-     * The transfer as the project page shows it: its files with whether each is chosen.
-     */
-    private static function viewOf(ProjectTransfer $transfer): TransferViewData
-    {
-        return TransferViewData::of($transfer->direction, new Some($transfer));
     }
 
     /**
@@ -282,9 +270,9 @@ final readonly class TransferMenuReader
     /**
      * A notice that the transfer is done or failed.
      */
-    private static function noticeOf(ProjectTransferStatus $status): MenuNoticeData
+    private static function noticeOf(TransferStep $step): MenuNoticeData
     {
-        if ($status->is(ProjectTransferStatus::Completed)) {
+        if ($step->is(TransferStep::Completed)) {
             $completed = PageNoticeData::of(
                 Icon::Terminal,
                 __('terminals.menus.transfer.completed.title'),
