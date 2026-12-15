@@ -2,18 +2,19 @@
 
 ## Installing
 
-Install on a Mac or Linux computer with Docker and its Compose plugin. Run this one line:
+Install on a Mac or a Linux machine. Run this one line in a terminal:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/jessegall/agent-journal/version-6/install.sh | sh
 ```
 
-The installer asks where to put the journal and which port it listens on, then builds and starts it. Open the
-address it prints and make the first user on its setup page. Run the line again on a computer that already has a
-journal to replace it or to install another one in a different folder.
+The installer checks the machine first. When Docker or Docker Compose is missing it offers to install them: Docker
+Engine on Debian, Ubuntu and Fedora, Docker Desktop on a Mac. Then it asks where to put the journal and which port it
+listens on, builds and starts it. Open the address it prints and make the first user on its setup page. Run the line
+again on a machine that already has a journal to replace it or to install another one in a different folder.
 
-Without a terminal the installer asks nothing: it uses `~/agent-journal` and the first free port from 54700. Set
-`JOURNAL_FOLDER` or `APP_PORT` to choose another.
+Without a terminal the installer asks nothing, so Docker with its Compose plugin must already run: it uses
+`~/agent-journal` and the first free port from 54700. Set `JOURNAL_FOLDER` or `APP_PORT` to choose another.
 
 ## Terminal chats in a linked project
 

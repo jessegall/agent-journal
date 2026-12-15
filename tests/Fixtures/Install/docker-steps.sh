@@ -6,6 +6,8 @@ set -eu
 # The steps come first, so the stand-ins below take the place of the commands they would run.
 # shellcheck disable=SC1091
 . "$RELEASE/installer/lib/install-docker.sh"
+# shellcheck disable=SC1091
+. "$RELEASE/installer/lib/agents-docker.sh"
 
 main() {
     local status=0
@@ -20,6 +22,8 @@ main() {
     case "$STEP" in
         rights) gain_admin_rights "$RELEASE" "Docker is installed, which needs your password once." ;;
         engine) set_up_docker_engine apt ubuntu "$HOME/engine.log" ;;
+        compose) set_up_compose apt ubuntu "$HOME/compose.log" ;;
+        profile) allow_agents_docker "$RELEASE" yes ;;
     esac
 }
 
@@ -53,5 +57,19 @@ install_apt_docker_packages() {
 }
 
 systemctl() { printf 'docker-%s\n' "$1"; }
+
+install_apt_compose_package() { printf 'compose-installed\n'; }
+
+# The system needs the agents' profile, which it does not hold yet; adding it is kept.
+needs_agent_profile() { return 0; }
+
+has_agent_profile() { return 1; }
+
+add_agent_profile() { printf 'profile-added\n' >> "$HOME/ran"; }
+
+fail() {
+    printf '%s\n' "$1" >&2
+    exit 1
+}
 
 main "$@"

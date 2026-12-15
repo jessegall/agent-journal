@@ -87,6 +87,30 @@ final class InstallDockerScriptTest extends TestCase
         ], file("{$docker->home}/engine.log", FILE_IGNORE_NEW_LINES));
     }
 
+    public function test_compose_is_installed_from_dockers_source_with_what_it_prints_in_the_log(): void
+    {
+        $docker = $this->world();
+
+        $run = $this->step($docker, 'compose', []);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame([
+            'source-added-for-ubuntu',
+            'compose-installed',
+        ], file("{$docker->home}/compose.log", FILE_IGNORE_NEW_LINES));
+    }
+
+    public function test_root_gets_the_agents_profile_added_without_a_password_screen(): void
+    {
+        $docker = $this->world();
+
+        $run = $this->step($docker, 'profile', ['USER_ID' => '0']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertFileDoesNotExist("{$docker->home}/shown");
+        $this->assertSame(['profile-added'], file("{$docker->home}/ran", FILE_IGNORE_NEW_LINES));
+    }
+
     /**
      * Runs one Docker step of the installer in the world, with the given values for its mocks.
      *

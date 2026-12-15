@@ -11,8 +11,12 @@ LINUX_DOCKER_PACKAGES="https://download.docker.com/linux"
 # Ends at once when Docker answers; otherwise offers to start or install it, and ends with 1 when the user stops.
 offer_docker() {
     local release=$1 system
-    docker_answers && return 0
     system=$(docker_system)
+    if docker_answers; then
+        compose_answers && return 0
+        offer_compose_install "$release" "$system"
+        return
+    fi
     if docker_refuses_user; then
         show_docker_access_guide "$release"
     elif docker_installed "$system"; then
@@ -20,6 +24,47 @@ offer_docker() {
     else
         offer_docker_install "$release" "$system"
     fi
+}
+
+compose_answers() {
+    env PATH="$PATH:$MAC_DOCKER_COMMANDS" docker compose version --short > /dev/null 2>&1
+}
+
+# Docker runs without Compose: on Linux Compose is installed from Docker's package source under a waiting screen; a Mac
+# gets the guide, as Docker Desktop brings Compose with it.
+offer_compose_install() {
+    local release=$1 system=$2 distribution folder
+    case "$system" in
+        apt | dnf) ;;
+        *)
+            show_docker_guide "$release" "$system"
+            return
+            ;;
+    esac
+    distribution=$(linux_distribution "$system")
+    folder=$(docker_work_folder) || return 1
+    gain_admin_rights "$release" "Docker Compose is installed from Docker's own package source, which needs your password once." ||
+        return 1
+    run_while_waiting "$release" "$folder/compose.json" "Installing Docker Compose" \
+        "Docker Compose is installed from Docker's package source." "Installing" \
+        set_up_compose "$system" "$distribution" "$folder/compose.log" ||
+        fail "Docker Compose could not be installed: read why in $folder/compose.log."
+}
+
+# Adds Docker's package source and installs Compose from it, writing what they print to the log.
+set_up_compose() {
+    {
+        "add_$1_docker_source" "$2" &&
+            "install_$1_compose_package"
+    } > "$3" 2>&1
+}
+
+install_apt_compose_package() {
+    as_admin apt-get install -y docker-compose-plugin
+}
+
+install_dnf_compose_package() {
+    as_admin dnf install -y docker-compose-plugin
 }
 
 docker_answers() {

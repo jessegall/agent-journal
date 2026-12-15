@@ -13,7 +13,7 @@ allow_agents_docker() {
     needs_agent_profile || return 0
     ! has_agent_profile "$release" || return 0
     if [ "$shown" = yes ]; then
-        ask_permission "$release" "Agents work in a Docker of their own. This system only lets it start once a rule for it is added." ||
+        gain_admin_rights "$release" "Agents work in a Docker of their own. This system only lets it start once a rule for it is added, which needs your password once." ||
             fail "Nothing was installed: the Docker that agents work in does not start without that rule."
     elif ! is_admin_without_password; then
         fail "This system needs a rule for the Docker that agents work in, which takes administrator rights: run the install line in a terminal, or as root."

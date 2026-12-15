@@ -24,6 +24,8 @@ main() {
     commit=$(commit_of_release "$private/branch.tar.gz")
     [ -n "$commit" ] || fail "The download holds no commit: it is not a branch tarball from GitHub."
     if can_show_menu; then
+        command -v jq > /dev/null 2>&1 ||
+            fail "The installer's screens need jq, which could not be fetched for this machine. Install jq (for example: sudo apt install jq), then run the install line again."
         JOURNAL_BUNDLE=$private/release/resources/terminal
         export JOURNAL_BUNDLE
         load_screen_library "$JOURNAL_BUNDLE"
@@ -89,12 +91,14 @@ provide_jq() {
     asset=$(jq_asset) || return 0
     sum=$(jq_sum "$asset")
     mkdir -p "$1/bin"
-    curl -fsSL "https://github.com/jqlang/jq/releases/download/jq-1.7.1/$asset" -o "$1/bin/jq" || return 0
-    if [ "$(sha256_of "$1/bin/jq")" != "$sum" ]; then
+    echo "Getting jq for the installer's screens" >&2
+    curl -fsSL --retry 3 --connect-timeout 15 "https://github.com/jqlang/jq/releases/download/jq-1.7.1/$asset" -o "$1/bin/jq" ||
+        return 0
+    chmod 700 "$1/bin/jq"
+    if [ "$(sha256_of "$1/bin/jq")" != "$sum" ] || ! "$1/bin/jq" --version > /dev/null 2>&1; then
         rm -f "$1/bin/jq"
         return 0
     fi
-    chmod 700 "$1/bin/jq"
     echo "$1/bin"
 }
 
@@ -139,8 +143,9 @@ make_private_folder() {
 
 # The download and unpack steps are the installer's own: they run before the branch's scripts/lib/release.sh exists.
 download_branch() {
-    echo "Downloading $2"
-    curl -fsSL "$1/archive/refs/heads/$2.tar.gz" -o "$3"
+    echo "Downloading Agent Journal ($2)"
+    curl -fL --retry 3 --connect-timeout 15 --progress-bar "$1/archive/refs/heads/$2.tar.gz" -o "$3" ||
+        fail "Agent Journal could not be downloaded: check this machine's internet connection, then run the install line again."
 }
 
 unpack_branch() {
@@ -176,8 +181,7 @@ remember_release() {
 # The menu shows when a person sits at a terminal and names neither folder nor port; a headless install names them.
 can_show_menu() {
     [ -z "${JOURNAL_FOLDER:-}" ] && [ -z "${APP_PORT:-}" ] || return 1
-    (: </dev/tty) 2>/dev/null || return 1
-    command -v jq >/dev/null 2>&1
+    (: </dev/tty) 2>/dev/null
 }
 
 # The screens draw on the terminal, through the library the branch shares with the local terminal, from the screens
