@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Drivers\Dtos\CheckoutFileOutput;
+use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dtos\Mount;
-use App\Engine\Docker\ShortLivedContainerRunner;
 
 /**
  * Runs the checkout-files script in a short-lived container, as the agent's user, and gives what it printed.

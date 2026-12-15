@@ -25,6 +25,7 @@ use App\Engine\Docker\ExecOutput;
 use Carbon\CarbonImmutable;
 use Closure;
 use GuzzleHttp\Psr7;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Str;
@@ -59,6 +60,11 @@ final class SeenDocker implements DockerService
      * How the command of a container ended.
      */
     public int $exitCode = 0;
+
+    /**
+     * Whether a wait for a container runs out of time while the container still runs.
+     */
+    public bool $isStillRunning = false;
 
     /**
      * Every volume this Docker holds.
@@ -364,6 +370,10 @@ final class SeenDocker implements DockerService
     #[Override]
     public function waitForExit(string $containerId, int $seconds): int
     {
+        if ($this->isStillRunning) {
+            throw new ConnectionException('cURL error 28: Operation timed out');
+        }
+
         return $this->exitCode;
     }
 
@@ -373,7 +383,11 @@ final class SeenDocker implements DockerService
     #[Override]
     public function exitCodeOf(string $containerId): int|null
     {
-        throw self::notMade(__FUNCTION__);
+        if ($this->isStillRunning) {
+            return null;
+        }
+
+        return $this->exitCode;
     }
 
     /**

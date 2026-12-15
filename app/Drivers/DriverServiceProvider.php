@@ -8,6 +8,7 @@ use App\Drivers\Listeners\StopOfflineAgentContainer;
 use App\Drivers\Listeners\StopRequestedTurn;
 use App\Engine\Docker\Contracts;
 use App\Engine\Docker\LoggingDockerService;
+use App\Engine\Docker\ShortLivedContainerRunner;
 use App\Engine\Domains\RequestContainerListener;
 use App\Engine\Drivers\Accounts;
 use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
@@ -67,6 +68,7 @@ final class DriverServiceProvider extends ServiceProvider
         $this->app->bind(FilePublisher::class, DockerFilePublisher::class);
         $this->app->bind(LoginLauncher::class, DockerLoginLauncher::class);
         $this->app->bind(Contracts\DockerService::class, LoggingDockerService::class);
+        $this->app->bind(Contracts\ShortLivedContainerRunner::class, ShortLivedContainerRunner::class);
     }
 
     /**

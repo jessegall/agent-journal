@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
-use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Dtos\Container;
+use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dtos\ContainerResult;
 use App\Engine\Docker\Dtos\Mount;
-use App\Engine\Docker\ShortLivedContainerRunner;
 
 /**
  * Copies a folder of the agents' Docker into a volume whole, and compares the two by their files, in short-lived
@@ -25,14 +24,14 @@ final readonly class FolderCopier
 
     private const int SECONDS_LIMIT = 3600;
 
-    public function __construct(private DockerService $docker, private ShortLivedContainerRunner $containers) {}
+    public function __construct(private ShortLivedContainerRunner $containers) {}
 
     /**
      * Copies every file, link and mode of the folder into the volume, and says whether the copy ended well.
      */
     public function copy(string $source, string $volume): bool
     {
-        return $this->run('copy', $source, $volume, false) === 0;
+        return $this->run('copy', $source, $volume, false)->hasExitedWith(0);
     }
 
     /**
@@ -40,25 +39,18 @@ final readonly class FolderCopier
      */
     public function isEqual(string $source, string $volume): bool
     {
-        return $this->run('compare', $source, $volume, true) === 0;
+        return $this->run('compare', $source, $volume, true)->hasExitedWith(0);
     }
 
     /**
-     * Runs the script in the mode with the folder read only and the volume, and gives its exit code.
+     * Runs the script in the mode with the folder read only and the volume, and gives how it ended; a copy that runs
+     * out of time ended badly.
      */
-    private function run(string $mode, string $source, string $volume, bool $isVolumeReadOnly): int
+    private function run(string $mode, string $source, string $volume, bool $isVolumeReadOnly): ContainerResult
     {
-        return $this->containers->run(self::IMAGE, self::DOCKERFILE, ['MODE' => $mode], [
+        return $this->containers->result(self::IMAGE, self::DOCKERFILE, ['MODE' => $mode], [
             Mount::readOnly($source, self::SOURCE_FOLDER),
             Mount::from(['source' => $volume, 'target' => self::TARGET_FOLDER, 'isReadOnly' => $isVolumeReadOnly]),
-        ], $this->exitCodeOf(...));
-    }
-
-    /**
-     * The exit code of the container once it ended.
-     */
-    private function exitCodeOf(Container $container): int
-    {
-        return $this->docker->waitForExit($container->id, self::SECONDS_LIMIT);
+        ], self::SECONDS_LIMIT);
     }
 }
