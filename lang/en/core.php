@@ -920,7 +920,7 @@ return [
     'terminal_menus.offline.install_where_menu.machine' => 'On this machine',
     'terminal_menus.offline.install_where_menu.machine_line' => 'You open it at localhost, here.',
     'terminal_menus.offline.install_where_menu.server' => 'On a server',
-    'terminal_menus.offline.install_where_menu.server_line' => 'You open it at the server\'s address from anywhere.',
+    'terminal_menus.offline.install_where_menu.server_line' => 'You open it from anywhere.',
     'terminal_menus.offline.install_where_menu.title' => 'Where does the journal run?',
     'terminal_menus.offline.journal_offline_menu.quit' => 'Quit',
     'terminal_menus.offline.journal_offline_menu.retry' => 'Try again',
