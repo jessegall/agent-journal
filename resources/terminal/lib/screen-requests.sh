@@ -39,6 +39,17 @@ fetch_screen() {
     rm -f -- "$file.raw" "$file.headers"
 }
 
+# The offline screen of this folder's journal: ends with 0 when Try again is chosen and 1 when it is left.
+show_offline() {
+    local values status=0
+    values=$(mktemp) || return 1
+    jq -n --arg journal "${JOURNAL_SERVER_FOLDER##*/}" --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
+        '{journal: $journal, project: $project}' > "$values"
+    screen_act "$JOURNAL_BUNDLE/offline/journal-offline.json" "$values" > /dev/null || status=$?
+    rm -f -- "$values"
+    return "$status"
+}
+
 # Whether the terminal can type a waiting message into the program: yes where the display runs it under script, as on
 # Linux; no on macOS, where the program runs in tmux or plainly.
 typing_support() {

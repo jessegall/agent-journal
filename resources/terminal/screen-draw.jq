@@ -329,8 +329,8 @@ def text_rows($section):
 
 # The details: their title in capitals, then each line as its source, muted in a column as wide as the longest source
 # and two cells, and its message; nothing while there are no lines.
-def details_rows($section):
-    (if ($section.lines | type) == "array" then $section.lines else [] end) as $lines
+def details_rows($section; $room):
+    (if ($section.lines | type) == "array" then $section.lines else [] end | .[-([$room - 1, 1] | max):]) as $lines
     | if ($lines | length) == 0 then []
       else (([$lines[].source // "" | length] | max) + 2) as $sourceCells
         | [row([strong($section.title | ascii_upcase; "muted")]; []; false)]
@@ -340,7 +340,7 @@ def details_rows($section):
 
 def section_rows($section; $focus; $state):
     if $section.type == "mark" then mark_rows
-    elif $section.type == "details" then details_rows($section)
+    elif $section.type == "details" then details_rows($section; $state.details_room // 1000)
     elif $section.type == "header" then header_rows($section)
     elif $section.type == "list" then list_rows($section; $focus; $state.room; $state.list_label_cells)
     elif $section.type == "button" then button_rows($section; $focus)
@@ -396,15 +396,20 @@ def draw_row($row; $x; $cells; $centred):
 . as $given
 | .screen as $screen
 | ($given + {room: 1000}) as $measure
-| ([$screen.sections[] | select(.type != "list" and .type != "keys") | narrowed(section_rows(.; ($given.focus // ""); $measure)) | length] | add // 0) as $others
+| ([$screen.sections[] | select(.type != "list" and .type != "keys" and .type != "details")
+    | narrowed(section_rows(.; ($given.focus // ""); $measure)) | length] | add // 0) as $others
+| ([$screen.sections[] | select(.type == "details") | details_rows(.; 1000) | length] | add // 0) as $detailRows
 | ([$screen.sections[] | select(.type == "list")] | length) as $lists
 | ([$screen.sections[] | select(.type != "keys")] | length) as $groups
 | ([$screen.sections[] | select(.type == "keys")] | length * 3) as $keyRows
-| ($height - 4 - $others - ($groups - 1) - $keyRows) as $listRoom
+| ($height - 4 - $others - $detailRows - ($groups - 1) - $keyRows) as $listRoom
 | ([$screen.sections[] | select(.type == "list") | narrowed(all_list_rows(.; ""; list_label_cells($screen))) | length] | add // 0)
     as $listRows
-| ($given + {room: (if $lists == 0 or $listRows <= $listRoom then 1000 else ([$listRoom / $lists | floor, 3] | max) end)})
-    as $state
+| (if $lists == 0 or $listRows <= $listRoom then 1000 else ([$listRoom / $lists | floor, 3] | max) end) as $room
+| ([$listRows, $room * $lists] | min) as $listShown
+# A log takes what is left after the title, the other sections and the keys, so the key line never falls off.
+| ([$height - 2 - $others - $listShown - ($groups - 1) - $keyRows, 3] | max) as $detailsRoom
+| ($given + {room: $room, details_room: $detailsRoom}) as $state
 | (.focus // "") as $focus
 | screen_rows($screen; $focus; $state) as $shown
 # After Enter the chosen row waits for the next screen with the progress spinner in front of it.

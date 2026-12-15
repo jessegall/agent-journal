@@ -79,6 +79,27 @@ final class MenuScreenScriptTest extends TestCase
         $this->assertStringNotContainsString($above, $drawn);
     }
 
+    public function test_a_24_row_screen_with_20_log_lines_keeps_its_key_line_and_the_newest_lines(): void
+    {
+        $lines = array_map(static fn (int $at): array => ['source' => 'docker', 'text' => "line {$at}"], range(1, 20));
+        $screen = [
+            'screen' => [
+                'sections' => [
+                    ['type' => 'header', 'title' => 'Installing', 'line' => null],
+                    ['type' => 'details', 'title' => 'Last lines', 'lines' => $lines],
+                    ['type' => 'keys', 'keys' => [['key' => 'Esc', 'label' => 'back']]],
+                ],
+            ],
+            'focus' => null,
+        ];
+
+        $drawn = $this->drawnScreen(80, 24, $screen);
+        $newest = $lines[19]['text'];
+
+        $this->assertStringContainsString('Esc', $drawn);
+        $this->assertStringContainsString($newest, $drawn);
+    }
+
     public function test_screens_that_are_not_held_each_enter_and_leave_the_screen(): void
     {
         $sent = $this->sentFor(['HELD' => 'no']);
@@ -247,6 +268,30 @@ final class MenuScreenScriptTest extends TestCase
         ]);
 
         return explode("\n", (string) file_get_contents("{$docker->home}/result"));
+    }
+
+    /**
+     * A screen drawn without colour at the width and height.
+     *
+     * @param  int  $width
+     * @param  int  $height
+     * @param  array<string, mixed>  $screen
+     * @return string
+     */
+    private function drawnScreen(int $width, int $height, array $screen): string
+    {
+        $docker = $this->world();
+        $screenJson = (string) json_encode($screen);
+
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'sized',
+            'WIDTH' => (string) $width,
+            'HEIGHT' => (string) $height,
+            'SCREEN_JSON' => $screenJson,
+        ]);
+
+        return (string) file_get_contents("{$docker->home}/result");
     }
 
     /**

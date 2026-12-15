@@ -20,7 +20,9 @@ move_files() {
 show_transfer() {
     local origin=$1 key=$2 refresher status=0 TRANSFER_DIRECTION=$3 TRANSFER_ID=$4 TRANSFER_FOLDER=$5 TRANSFER_ADDRESS
     TRANSFER_ADDRESS=/terminal/menus/v1/transfers/$4
-    fetch_screen "$origin" "$key" "$TRANSFER_ADDRESS" "$5/screen.json" 20 || return 1
+    until fetch_screen "$origin" "$key" "$TRANSFER_ADDRESS" "$5/screen.json" 20; do
+        show_offline || return 1
+    done
     cp "$5/screen.json" "$5/good.json"
     printf '{"read":0}\n' > "$5/values.json"
     refresh_screen "$origin" "$key" "$5" &

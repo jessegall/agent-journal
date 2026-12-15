@@ -35,25 +35,12 @@ show_settings() {
     menu_held show_fetched_settings "$origin" "$folder" || :
 }
 
-# Reads the settings screen and shows it, or the offline screen when the journal does not answer.
+# Reads the settings screen and shows it; while the journal does not answer, the offline screen offers to try again.
 show_fetched_settings() {
-    if ! fetch_screen "$1" "$JOURNAL_TOKEN" "$SETTINGS_SCREEN" "$2/screen.json" 20; then
-        tell_unreachable
-        return 0
-    fi
+    until fetch_screen "$1" "$JOURNAL_TOKEN" "$SETTINGS_SCREEN" "$2/screen.json" 20; do
+        show_offline || return 0
+    done
     screen_act "$2/screen.json" || :
-}
-
-
-# Without an answer from the journal the settings cannot be shown: the library's offline screen says so, and any key
-# goes back to the program.
-tell_unreachable() {
-    local values
-    values=$(mktemp) || return 0
-    jq -n --arg journal "${JOURNAL_SERVER_FOLDER##*/}" --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
-        '{journal: $journal, project: $project}' > "$values"
-    screen_run "$JOURNAL_BUNDLE/offline/journal-offline.json" "$values" < /dev/tty > /dev/null 2> /dev/tty || :
-    rm -f -- "$values"
 }
 
 main "$@"
