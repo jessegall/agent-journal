@@ -254,6 +254,11 @@ code. Read it before writing or changing a domain.
   `#[RequiresOptionalDomain(ChatDomain::class)]` that the handler of the record's command yields and that calls
   `ChatApi::dock()` with the domain's own `Dockable`, with Chat among its optional domains. `tests/Fixtures/DockCards` is the worked example.
 
+## Terminal screens
+
+- A domain gives a terminal screen as a `TerminalMenu` built from the menu library's parts, its texts in its language file
+  and its choices naming what they run; the shell only draws it. See "Terminal menus are made by the backend".
+
 ## Pages, tools and tests
 
 - A page is a small class extending a layout (mostly the list layout), reading its own domain's models through their

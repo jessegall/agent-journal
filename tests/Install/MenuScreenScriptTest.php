@@ -82,6 +82,32 @@ final class MenuScreenScriptTest extends TestCase
         ]);
     }
 
+    public function test_the_progress_screen_draws_the_steps_and_the_step_in_hand_with_their_bars(): void
+    {
+        $docker = $this->world();
+        $values = [
+            'steps_done' => 1.43,
+            'steps_total' => 4,
+            'current_step' => 'Downloading',
+            'current_done' => 43,
+            'current_total' => 100,
+            'current_started' => 1000,
+        ];
+
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'draw',
+            'SCREEN' => 'install-progress',
+            'VALUES' => json_encode($values, JSON_THROW_ON_ERROR),
+        ]);
+
+        $drawn = (string) file_get_contents("{$docker->home}/result");
+
+        $this->assertStringContainsString('[#########...............]', $drawn);
+        $this->assertStringContainsString('[##########..............]', $drawn);
+        $this->assertStringContainsString('43%', $drawn);
+    }
+
     public function test_a_line_that_marks_a_list_becomes_its_lines_on_the_details_screen(): void
     {
         $docker = $this->world();

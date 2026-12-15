@@ -5,7 +5,7 @@ set -eu
 
 main() {
     if [ "${IN_TERMINAL:-no}" = no ] && [ "${STEP:-screens}" != enter ] && [ "${STEP:-screens}" != input ] &&
-        [ "${STEP:-screens}" != fill ]; then
+        [ "${STEP:-screens}" != fill ] && [ "${STEP:-screens}" != draw ]; then
         export IN_TERMINAL=yes
         script -q -e -c "sh '$0'" "$HOME/typescript" < /dev/null
         exit 0
@@ -18,6 +18,7 @@ main() {
         enter) press_enter_on "$RELEASE/installer/menus/$SCREEN.json" ;;
         fill) jq -c --argjson state "$VALUES" -f "$RELEASE/resources/terminal/screen-fill.jq" "$RELEASE/installer/menus/$SCREEN.json" |
             jq -c '[.sections[] | select(.type == "text") | .lines[]]' > "$HOME/result" ;;
+        draw) draw_filled "$RELEASE/installer/menus/$SCREEN.json" ;;
         input) jq -r -f "$RELEASE/resources/terminal/screen-plain-input.jq" "$RELEASE/installer/menus/$SCREEN.json" > "$HOME/result" ;;
     esac
 }
@@ -36,6 +37,15 @@ draw_chosen_row() {
     printf '{"screen":{"sections":[{"type":"list","key":"l","items":[{"key":"a","label":"Alpha","line":null}]}]},"focus":"a","pending":true}' |
         jq -r --argjson height 3 --argjson width 40 --arg colors no --arg theme dark --argjson tick 0 \
             -f "$RELEASE/resources/terminal/screen-draw.jq" > "$HOME/drawn"
+}
+
+# The screen with the values filled in, drawn without colour at 80 by 24, with its escape codes left out.
+draw_filled() {
+    jq -c --argjson state "$VALUES" -f "$RELEASE/resources/terminal/screen-fill.jq" "$1" |
+        jq -c '{screen: ., focus: null}' |
+        jq -r --argjson height 24 --argjson width 80 --arg colors no --arg theme dark --argjson tick 0 --argjson now 1072 \
+            -f "$RELEASE/resources/terminal/screen-draw.jq" |
+        sed 's/\x1b\[[0-9;]*[A-Za-z]/ /g' > "$HOME/result"
 }
 
 # What pressing Enter on the screen gives back: a choice, or nothing when the screen does not take Enter.

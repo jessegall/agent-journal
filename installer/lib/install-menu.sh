@@ -269,17 +269,20 @@ mark_install_step() {
           else reduce $running[] as $key (.; .[$key] = "Done")
             | if $step == "finished" then . + {finished: "yes", steps_done: .steps_total}
               else .["step_" + $step] = "Running"
+                | (["preparing", "downloading", "installing", "database"] | index($step) // 0) as $index
                 | . + {current_step: $label, current_done: 0, current_total: null, current_started: $now,
-                    steps_done: (["preparing", "downloading", "installing", "database"] | index($step) // 0)}
+                    steps_index: $index, steps_done: $index}
               end
           end' "$1")
     write_findings "$1" "$found"
 }
 
-# How far the step in hand is: done of its total, which its bar shows as a percent.
+# How far the step in hand is: done of its total, which its bar shows as a percent and the Steps bar adds to the steps
+# done.
 mark_install_amount() {
     local found
-    found=$(jq -c --argjson done "$2" --argjson total "$3" '. + {current_done: $done, current_total: $total}' "$1")
+    found=$(jq -c --argjson done "$2" --argjson total "$3" \
+        '. + {current_done: $done, current_total: $total, steps_done: ((.steps_index // 0) + (if $total > 0 then $done / $total else 0 end))}' "$1")
     write_findings "$1" "$found"
 }
 

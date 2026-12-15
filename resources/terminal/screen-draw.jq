@@ -81,9 +81,10 @@ def length_of($pieces): [$pieces[].text | length] | add // 0;
 def row($left; $right; $cursor): {left: $left, right: $right, cursor: $cursor};
 def gap: row([]; []; false);
 
+# The title in bold and the line under it, both centred.
 def header_rows($section):
-    [row([strong($section.title; "title")]; []; false)]
-    + (if $section.line then [$section.line | clean | wrapped | .[] | row([piece(.; "muted")]; []; false)] else [] end);
+    [row([strong($section.title; "title")]; []; false) + {centred: true}]
+    + (if $section.line then [$section.line | clean | wrapped | .[] | row([piece(.; "muted")]; []; false) + {centred: true}] else [] end);
 
 def all_list_rows($section; $focus):
     ([$section.items[].label | length] | max // 0) as $longest
@@ -176,10 +177,10 @@ def tab_rows($section; $state):
 def bar($done; $total; $cells):
     (if $total > 0 then ([$done / $total, 1] | min) else 0 end) as $part
     | if $colors == "no" then
-        (($cells - 2) * $part | floor) as $full
+        (($cells - 2) * $part + 0.5 | floor) as $full
         | [piece("[" + ("#" * $full) + ("." * ($cells - 2 - $full)) + "]"; "text")]
       else
-        ($cells * 8 * $part | floor) as $eighths
+        ($cells * 8 * $part + 0.5 | floor) as $eighths
         | ($eighths / 8 | floor) as $full
         | ($eighths % 8) as $rest
         | ([" ", "▏", "▎", "▍", "▌", "▋", "▊", "▉"][$rest]) as $partial
@@ -206,17 +207,18 @@ def progress_rows($section):
     | 10 as $valueCells
     | (($section.total | type) == "number") as $known
     | ($section.showsPercent or ($known | not)) as $turning
-    | (if $colors == "no" then "[>]" else spinner_frame end) as $frame
-    | (if $turning then [piece($frame; "accent"), piece(" "; "text")] else [] end) as $mark
+    | (if $colors != "no" then spinner_frame elif $known then ["[|]", "[/]", "[-]", "[\\]"][$tick % 4] else "[>]" end) as $frame
+    | (if $turning then [(if $colors == "no" then strong($frame; "accent") else piece($frame; "accent") end), piece(" "; "text")] else [] end) as $mark
     | ((if ($section.done | type) == "number" then $section.done else 0 end)) as $done
-    | (if $known then (if $section.showsPercent then "\($done * 100 / $section.total | floor)%" else "\($done) of \($section.total)" end)
+    | (if $known then (if $section.showsPercent then "\($done * 100 / $section.total | floor)%"
+         else "\([($done | floor) + 1, $section.total] | min) of \($section.total)" end)
        elif ($section.started | type) == "number" and ($ARGS.named.now // 0) > 0 then time_since($section.started)
        else "" end) as $value
     | (if $known then $labelCells - length_of($mark) else column - length_of($mark) - $valueCells end) as $labelRoom
     | ($section.label | clean | wrapped($labelRoom)) as $lines
     | [row($mark + [piece($lines[0] + (" " * ($labelRoom - ($lines[0] | length))); "text")]
           + (if $known then bar($done; $section.total; column - $labelCells - $valueCells) else [] end);
-          (if $value == "" then [] else [piece($value; "muted")] end); false)]
+          (if $value == "" then [] elif $value == "100%" then [piece($value; "text")] else [piece($value; "muted")] end); false)]
       + [$lines[1:][] | row([piece(" " * length_of($mark) + .; "text")]; []; false)];
 
 def section_rows($section; $focus; $state):
@@ -278,5 +280,5 @@ def draw_row($row; $x; $cells; $centred):
 | ($rows[$y - $top] // null) as $row
 | esc + "\($y);1H" + esc + "2K"
   + (if $row != null and $y >= $top then
-        draw_row($row; $x; $cells; ($row.left | length) > 0 and ($row.left[0].role == "key"))
+        draw_row($row; $x; $cells; ($row.centred // false) or (($row.left | length) > 0 and ($row.left[0].role == "key")))
      else "" end)
