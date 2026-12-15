@@ -6,28 +6,29 @@ namespace Domain\Terminals\Http\Controllers;
 
 use App\Http\TerminalMenus\Data\MenuResponseData;
 use Domain\Terminals\Data\StartChatActionData;
-use Domain\Terminals\Exceptions\StartChoiceRefused;
 use Domain\Terminals\Http\Requests\ChooseStartMenuRequest;
+use Domain\Terminals\Http\Requests\StartMenuRequest;
 use Domain\Terminals\Menus\StartMenuReader;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Takes a choice on the start screen: an item opens its list, an option of a list goes back to the start screen with it
  * chosen, and Start gives the chat to start. A screen made from what has changed since is refused with 409, and an
- * option that is not offered with 422.
+ * option that is not offered with 422, each answered with the start screen and a notice.
  */
 final readonly class ChooseStartMenuController
 {
     public function __construct(private StartMenuReader $reader) {}
 
     /**
-     * The next screen, or the chat to start.
+     * The next screen, the chat to start, or the start screen with a notice as the refusal.
      */
-    public function __invoke(ChooseStartMenuRequest $request): MenuResponseData|StartChatActionData
+    public function __invoke(ChooseStartMenuRequest $request): MenuResponseData|StartChatActionData|Response
     {
         $isMadeFromCurrent = $this->isMadeFromCurrentOptions($request);
 
         if (! $isMadeFromCurrent) {
-            throw StartChoiceRefused::changed();
+            return $this->refusal($request, StartMenuRequest::CHANGED, Response::HTTP_CONFLICT);
         }
 
         $isStart = $request->screen() === 'start';
@@ -72,7 +73,7 @@ final readonly class ChooseStartMenuController
     /**
      * An option of a list goes back to the start screen with it chosen, once it is offered.
      */
-    private function nextOnList(ChooseStartMenuRequest $request): MenuResponseData
+    private function nextOnList(ChooseStartMenuRequest $request): MenuResponseData|Response
     {
         $project = $request->project();
         $selection = $request->selection();
@@ -81,11 +82,23 @@ final readonly class ChooseStartMenuController
         $isOffered = $this->reader->isOffered($project, $selection, $item, $option);
 
         if (! $isOffered) {
-            throw StartChoiceRefused::notOffered($item);
+            return $this->refusal($request, StartMenuRequest::REFUSED, Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         $chosen = $this->reader->chosen($project, $selection, $item, $option);
 
         return $this->reader->startMenuOf($project, $chosen)->toMenuResponse();
+    }
+
+    /**
+     * The start screen as the choices stand now, with the notice, answered with the refusal's status.
+     */
+    private function refusal(ChooseStartMenuRequest $request, string $notice, int $status): Response
+    {
+        $project = $request->project();
+        $selection = $request->selection();
+        $menu = $this->reader->noticedMenuOf($project, $selection, $notice)->toMenuResponse();
+
+        return $menu->toResponse($request)->setStatusCode($status);
     }
 }

@@ -110,7 +110,7 @@ offer_retry() {
 # opens its list, and Start prints the chosen program, account, model and effort as JSON. Without a user at the terminal
 # nothing is shown or printed.
 show_start_screen() {
-    local origin=$1 key=$2 address=$3 folder refresher status=0 START_FOLDER
+    local origin=$1 key=$2 address=$3 folder refresher status posted START_FOLDER
     menu_has_terminal || return 0
     require_safe_origin "$origin"
     folder=$(mktemp -d) || exit 1
@@ -120,18 +120,69 @@ show_start_screen() {
     START_FOLDER=$folder
     refresh_screen "$origin" "$key" "$folder" &
     refresher=$!
-    screen_act "$folder/screen.json" "$folder/values.json" || status=$?
-    [ "$status" -ne 0 ] || status=$(jq -r '.ended // 0' "$folder/values.json")
+    while :; do
+        status=0
+        screen_act "$folder/screen.json" "$folder/values.json" || status=$?
+        [ "$status" -ne 0 ] || status=$(jq -r '.ended // 0' "$folder/values.json")
+        if [ "$status" = 0 ] && is_offline_screen "$folder/screen.json"; then
+            status=130
+        fi
+        if [ "$status" != 0 ] || [ -s "$folder/continued" ]; then
+            break
+        fi
+        posted=0
+        post_start "$origin" "$key" "$folder" || posted=$?
+        case "$posted" in
+            0)
+                jq -c '.values' "$folder/action.json"
+                break
+                ;;
+            7) show_refused_start "$folder" ;;
+            2 | 4) status=$posted && break ;;
+            *) show_offline "$folder" ;;
+        esac
+    done
     kill "$refresher" 2> /dev/null
     if [ -s "$folder/continued" ]; then
         cat "$folder/continued"
         rm -rf -- "$folder"
         return 0
     fi
-    [ "$status" = 0 ] && post_choice "$origin" "$key" "$START_SCREEN" start start "$folder/screen.json" "$folder/action.json" "$folder/values.json.typed"
-    [ "$status" = 0 ] && jq -c '.values' "$folder/action.json"
     rm -rf -- "$folder"
-    [ "$status" = 0 ] || stop_for_screen "$status"
+    [ "$status" = 0 ] || end_start_screen "$status"
+}
+
+# Whether the screen is the offline one, whose Quit leaves the start screen.
+is_offline_screen() {
+    [ "$(jq -r '.key // ""' "$1")" = journal-offline ]
+}
+
+# Sends Start with the values of the screen the person saw, not of one read since.
+post_start() {
+    local folder=$3 saw=$3/values.json.seen made=$3/start.json
+    [ -f "$saw" ] || printf '{}\n' > "$saw"
+    rm -f -- "$folder/action.json"
+    jq --slurpfile seen "$saw" '($seen[0] // {}) as $saw | if $saw | has("revision") then .values = $saw else . end' \
+        "$folder/screen.json" > "$made" || return 1
+    post_choice "$1" "$2" "$START_SCREEN" start start "$made" "$folder/action.json" "$folder/values.json.typed"
+}
+
+# The start screen the journal answered a refused start with, such as the changed choices with their notice, is shown in
+# its place with what was typed kept; without one the screen stays as it was.
+show_refused_start() {
+    [ -f "$1/action.json" ] || return 0
+    menu_keep_typed "$1/action.json" "$1/values.json.typed"
+    replace_screen "$1/action.json" "$1/screen.json"
+    cp "$1/screen.json" "$1/good.json"
+}
+
+
+# A start screen that ends without a start: Esc and leaving it end quietly, any other end says why.
+end_start_screen() {
+    case "$1" in
+        1 | 130) return 130 ;;
+        *) stop_for_screen "$1" ;;
+    esac
 }
 
 # The earlier conversations of this folder; a chosen one goes on here once its owner allows it on the project page.
@@ -337,7 +388,7 @@ start_value() {
 # Reads the open screen again every two seconds, one request at a time: a new screen replaces it and keeps what was typed,
 # no answer shows it offline until the journal is back, and a refused key or a screen that is gone ends it.
 refresh_screen() {
-    local origin=$1 key=$2 folder=$3 path wait=2 reads=0 status
+    local origin=$1 key=$2 folder=$3 path wait=2 reads=0 status counted
     while :; do
         wait_or_retry "$folder" "$wait"
         path=$(jq -r '.refreshAddress // ""' "$folder/screen.json" 2> /dev/null)
@@ -345,12 +396,17 @@ refresh_screen() {
         [ -n "$path" ] || return 0
         wait=2
         status=0
+        counted=$(choices_made "$folder")
         fetch_screen "$origin" "$key" "$path" "$folder/fresh.json" 5 automatic || status=$?
         reads=$((reads + 1))
         case "$status" in
             0)
-                cp "$folder/fresh.json" "$folder/good.json"
-                mv "$folder/fresh.json" "$folder/screen.json"
+                cp "$folder/fresh.json" "$folder/good.new"
+                if replace_screen "$folder/fresh.json" "$folder/screen.json" "$counted"; then
+                    mv "$folder/good.new" "$folder/good.json"
+                else
+                    rm -f -- "$folder/good.new"
+                fi
                 ;;
             5) wait=$(cat "$folder/fresh.json.wait") ;;
             2 | 3 | 4)
@@ -358,7 +414,7 @@ refresh_screen() {
                 mv "$folder/values.json.new" "$folder/values.json"
                 return 0
                 ;;
-            *) show_offline "$folder" ;;
+            *) show_offline "$folder" "$counted" ;;
         esac
         jq -n --argjson read "$reads" '{read: $read}' > "$folder/values.json.new"
         mv "$folder/values.json.new" "$folder/values.json"
@@ -378,7 +434,8 @@ wait_or_retry() {
     done
 }
 
-# The open screen becomes the offline screen, which keeps its progress and offers Try again and Quit.
+# The open screen becomes the offline screen, which keeps its progress and offers Try again and Quit; a count of choices
+# seen before drops it when a choice was made since.
 show_offline() {
     local names offline
     names=$(jq -n --arg journal "${JOURNAL_SERVER_FOLDER##*/}" --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
@@ -386,7 +443,7 @@ show_offline() {
     offline=$(jq --argjson state "$names" -f "$JOURNAL_BUNDLE/screen-fill.jq" "$JOURNAL_BUNDLE/offline/journal-offline.json") ||
         return 0
     jq --argjson offline "$offline" -f "$JOURNAL_BUNDLE/screen-offline.jq" "$1/good.json" > "$1/offline.json" &&
-        mv "$1/offline.json" "$1/screen.json"
+        replace_screen "$1/offline.json" "$1/screen.json" "${2:-}"
 }
 
 # The key goes only to the confirmed journal, over HTTPS or to this machine itself.

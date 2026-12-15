@@ -90,7 +90,7 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
         $this->assertNotSame('retired-model', $start->json('values.model'));
     }
 
-    public function test_a_choice_on_a_screen_made_from_what_changed_since_is_refused(): void
+    public function test_a_start_on_a_screen_made_from_what_changed_since_is_refused_with_the_screen_and_a_notice(): void
     {
         $key = $this->linkedFolderKey($this->actor());
         $start = $this->withToken($key)->getJson(self::START)->assertOk();
@@ -100,15 +100,34 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
 
         $this->withExceptionHandling();
 
-        $this->withToken($key)->postJson(self::START, [
+        $response = $this->withToken($key)->postJson(self::START, [
             'version' => '1',
             'screen' => 'start',
             'button' => 'program',
             'values' => $values,
         ])->assertConflict();
+
+        $this->assertSame('start', $response->json('key'));
+        $this->assertSame('notice', $response->json('sections.1.type'));
+        $this->assertSame(__('terminals.menus.start.changed.title'), $response->json('sections.1.notice.title'));
+        $this->assertSame(
+            'changed',
+            $this->queryValueOf($response->json('refreshAddress'), 'notice'),
+        );
+        $this->assertNotSame($values['revision'], $response->json('values.revision'));
     }
 
-    public function test_an_option_the_list_does_not_offer_is_refused_on_its_field(): void
+    /**
+     * One value of the query of an address.
+     */
+    private function queryValueOf(string $address, string $name): string
+    {
+        parse_str((string) parse_url($address, PHP_URL_QUERY), $query);
+
+        return (string) ($query[$name] ?? '');
+    }
+
+    public function test_an_option_the_list_does_not_offer_is_refused_with_the_screen_and_a_notice(): void
     {
         $key = $this->linkedFolderKey($this->actor());
         $start = $this->withToken($key)->getJson(self::START)->assertOk();
@@ -122,12 +141,15 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
 
         $this->withExceptionHandling();
 
-        $this->withToken($key)->postJson(self::START, [
+        $response = $this->withToken($key)->postJson(self::START, [
             'version' => '1',
             'screen' => 'start-choice',
             'button' => 'retired-model',
             'values' => $list->json('values'),
-        ])->assertUnprocessable()->assertJsonValidationErrors('values.model');
+        ])->assertUnprocessable();
+
+        $this->assertSame('start', $response->json('key'));
+        $this->assertSame(__('terminals.menus.start.refused.title'), $response->json('sections.1.notice.title'));
     }
 
     public function test_start_gives_the_chat_to_start_with_the_choices(): void

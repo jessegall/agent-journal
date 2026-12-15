@@ -11,7 +11,8 @@ main() {
     program_pid=$PPID
     origin=$(read_origin) || exit 0
     take_lock "$folder" || exit 0
-    trap 'release_lock "$folder"' EXIT
+    # shellcheck disable=SC2064
+    trap "release_lock '$folder'" EXIT
     answer="$folder/wake.answer"
     delay=2
     asked=0

@@ -96,7 +96,8 @@ spin_chosen() {
     spin=$(mktemp -d "${TMPDIR:-/tmp}/journal-spin.XXXXXXXX") || return 0
     cp "$5/drawn" "$spin/drawn"
     (
-        trap 'rm -rf -- "$spin"' 0
+        # shellcheck disable=SC2064
+        trap "rm -rf -- '$spin'" 0
         # Stopping the spinner sends TERM, which ends the shell without its exit trap unless it is caught.
         trap 'exit 143' TERM HUP INT
         while :; do
@@ -120,7 +121,8 @@ screen_run() (
     fi
     saved_mode=$(stty -g < /dev/tty) || return 1
     scratch=$(mktemp -d "${TMPDIR:-/tmp}/journal-screen.XXXXXXXX") || return 1
-    trap 'menu_restore "$saved_mode" "$scratch"' 0
+    # shellcheck disable=SC2064
+    trap "menu_restore '$saved_mode' '$scratch'" 0
     trap 'exit 130' INT
     trap 'exit 143' TERM
     trap 'exit 129' HUP
@@ -173,10 +175,12 @@ act_on() {
     esac
 }
 
-# Keeps what was typed into the fields of the screen beside its values file, to be sent with the next choice.
+# Keeps what was typed into the fields of the screen beside its values file, to be sent with the next choice, and the
+# values of the screen as it was drawn when the choice was made.
 keep_typed() {
     [ -n "$2" ] || return 0
     printf '%s\n' "$1" | jq -c '.values | if type == "object" then . else {} end' > "$2.typed" 2> /dev/null || :
+    printf '%s\n' "$1" | jq -c '.seen | if type == "object" then . else {} end' > "$2.seen" 2> /dev/null || :
 }
 
 # Asks the journal for the screen an action names, and shows it where the action's target says: above the open screen,
@@ -205,11 +209,11 @@ place_answer() {
     local status=0
     case "$1" in
         open)
-            mv "$2" "$MENU_OPEN"
+            replace_screen "$2" "$MENU_OPEN"
             return 3
             ;;
         first)
-            mv "$2" "$MENU_FIRST"
+            replace_screen "$2" "$MENU_FIRST"
             return 4
             ;;
         *)
@@ -585,4 +589,12 @@ menu_read_paste() {
         esac
     done
     return 1
+}
+
+# Puts what was typed into the fields of the screen in the file.
+menu_keep_typed() {
+    [ -f "$2" ] || return 0
+    jq --slurpfile typed "$2" '($typed[0] // {}) as $given
+        | .sections |= map(if .type == "field" and ($given | has(.field.name)) then .field.value = $given[.field.name] else . end)' \
+        "$1" > "$1.typed" && mv "$1.typed" "$1"
 }

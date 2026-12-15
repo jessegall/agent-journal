@@ -80,9 +80,46 @@ retry_after() {
     printf '%s\n' "$seconds"
 }
 
-# Sends a choice made on a screen to the address with that screen's values, and writes the journal's answer: a screen,
-# checked as any screen is, or an action. Ends with 7 when what the screen was made from changed, and otherwise as
-# fetch_screen does. A file of what was typed, as an eighth argument, adds the values of the screen's own fields.
+# The one step that writes a screen file. A screen put in its place by a choice moves the choice counter beside the file
+# up; one read again by the refresher names the count it saw when the read began and is dropped, ending with 1, when a
+# choice was made since.
+replace_screen() {
+    local fresh=$1 screen=$2 counted=${3:-} folder
+    folder=$(dirname "$screen")
+    if [ -z "$counted" ]; then
+        count_choice "$folder" || :
+    elif [ "$(choices_made "$folder")" != "$counted" ]; then
+        rm -f -- "$fresh"
+        return 1
+    fi
+    mv -- "$fresh" "$screen"
+}
+
+# How many choices were made on the screen in the folder.
+choices_made() {
+    cat "$1/choices" 2> /dev/null || printf '0\n'
+}
+
+# Counts one more choice made on the screen in the folder.
+count_choice() {
+    local made
+    made=$(choices_made "$1")
+    printf '%s\n' "$((made + 1))" > "$1/choices.new" && mv "$1/choices.new" "$1/choices"
+}
+
+# A refusal that answers with a screen, such as the start screen with a notice, is kept as the answer's file; any other
+# refusal leaves none.
+keep_refused_screen() {
+    rm -f -- "$1"
+    jq --argjson sections "$(printf '%s' "$DRAWN_SECTIONS" | jq -R 'split(",")')" -f "$JOURNAL_BUNDLE/screen-check.jq" \
+        "$1.raw" > "$1.refused" 2> /dev/null && mv "$1.refused" "$1"
+    rm -f -- "$1.raw" "$1.refused"
+    return 0
+}
+
+# Sends a choice with the screen's values, and the typed fields given as an eighth argument, and writes the journal's
+# answer: a screen or an action. Ends with 7 when the journal refused the choice, leaving the screen it answered with,
+# and otherwise as fetch_screen does.
 post_choice() {
     local origin=$1 key=$2 address=$3 screen=$4 button=$5 made=$6 file=$7 typed=${8:-} body status
     [ -f "$typed" ] || typed=/dev/null
@@ -100,7 +137,10 @@ post_choice() {
         --write-out '%{http_code}' "$origin$address") || status=000
     case "$status" in
         200 | 201) ;;
-        409) return 7 ;;
+        409 | 422)
+            keep_refused_screen "$file"
+            return 7
+            ;;
         401) return 2 ;;
         406) return 4 ;;
         *) return 1 ;;

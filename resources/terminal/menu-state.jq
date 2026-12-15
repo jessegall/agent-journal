@@ -112,7 +112,7 @@ def chosen($state; $key):
             | select(.key == $focus)
             | .onSelect // empty
             | select(length > 0)] | first // null) as $selected
-        | $state + {result: ({action: "choose", key: $state.focus, values: $state.values, choices: $state.choices}
+        | $state + {result: ({action: "choose", key: $state.focus, values: $state.values, choices: $state.choices, seen: $state.screen.values}
             + (if $selected then {on_select: $selected} else {} end))}
     else $state end;
 

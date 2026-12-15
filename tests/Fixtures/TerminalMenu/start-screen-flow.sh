@@ -1,0 +1,105 @@
+#!/bin/sh
+# Loads the launcher's functions with the screen drawing and the journal's answers replaced by small stand-ins, runs the
+# part of the start screen that STEP names, and writes what happened to files in the home folder: stale_refresh (a read
+# overtaken by a choice), esc (the person leaves), refused (a start the journal refuses once) and unreachable (a start
+# the journal cannot be reached for).
+set -u
+
+SCREEN_JSON='{"key":"start","title":"Start","refreshAddress":"/terminal/menus/v1/start","sections":[],"values":{"model":"old","revision":"first"}}'
+REFUSED_JSON='{"key":"start","title":"Start","refreshAddress":"/terminal/menus/v1/start","sections":[{"type":"field","field":{"name":"name","label":"Name","value":""}}],"values":{"model":"new","revision":"second"}}'
+
+load_launcher() {
+    local bundle=$HOME/bundle
+    mkdir -p "$bundle" "$HOME/project" "$HOME/server"
+    cp -R "$RELEASE/resources/terminal/." "$bundle/"
+    JOURNAL_BUNDLE=$bundle
+    JOURNAL_SERVER_FOLDER=$HOME/server
+    JOURNAL_PROJECT_ROOT=$HOME/project
+    export JOURNAL_BUNDLE JOURNAL_SERVER_FOLDER JOURNAL_PROJECT_ROOT
+    # The launcher without its last line, which would start it.
+    sed '$d' "$bundle/launcher.sh" > "$HOME/launcher-functions.sh"
+    # shellcheck disable=SC1091
+    . "$HOME/launcher-functions.sh"
+    cd "$HOME/project" || exit 1
+}
+
+# The first read gives the old screen after a choice put a new one in its place; the second ends the loop.
+stale_refresh() {
+    local folder=$HOME/start
+    mkdir -p "$folder"
+    printf '%s\n' "$SCREEN_JSON" > "$folder/screen.json"
+    cp "$folder/screen.json" "$folder/good.json"
+    printf '{"read":0}\n' > "$folder/values.json"
+    FETCHES=0
+    fetch_screen() {
+        FETCHES=$((FETCHES + 1))
+        if [ "$FETCHES" -eq 1 ]; then
+            printf '%s\n' "$SCREEN_JSON" > "$4"
+            printf '%s\n' "$REFUSED_JSON" > "$folder/choice.json"
+            replace_screen "$folder/choice.json" "$folder/screen.json"
+            return 0
+        fi
+        return 2
+    }
+    wait_or_retry() { :; }
+    refresh_screen origin key "$folder"
+    jq -r '.values.model' "$folder/screen.json" > "$HOME/model"
+}
+
+stand_in_screens() {
+    PRESSES=0
+    POSTS=0
+    menu_has_terminal() { return 0; }
+    refresh_screen() { :; }
+    fetch_screen() { printf '%s\n' "$SCREEN_JSON" > "$4"; }
+}
+
+esc() {
+    stand_in_screens
+    screen_act() { return 1; }
+    show_start_screen http://127.0.0.1:1 key /terminal/menus/v1/start > "$HOME/stdout" 2> "$HOME/stderr"
+    printf '%s\n' "$?" > "$HOME/status"
+}
+
+refused() {
+    stand_in_screens
+    screen_act() {
+        PRESSES=$((PRESSES + 1))
+        jq -r '.values.revision' "$1" >> "$HOME/shown-revisions"
+        printf '{"revision":"saw-%s"}\n' "$PRESSES" > "$2.seen"
+        printf '{"name":"typed name"}\n' > "$2.typed"
+        return 0
+    }
+    post_choice() {
+        POSTS=$((POSTS + 1))
+        jq -r '.values.revision' "$6" >> "$HOME/posted-revisions"
+        if [ "$POSTS" -eq 1 ]; then
+            printf '%s\n' "$REFUSED_JSON" > "$7"
+            return 7
+        fi
+        printf '{"action":"start","values":{"model":"new"}}\n' > "$7"
+    }
+    show_start_screen http://127.0.0.1:1 key /terminal/menus/v1/start > "$HOME/stdout" 2> "$HOME/stderr"
+    printf '%s\n' "$?" > "$HOME/status"
+    printf '%s\n' "$POSTS" > "$HOME/posts"
+}
+
+unreachable() {
+    stand_in_screens
+    screen_act() {
+        PRESSES=$((PRESSES + 1))
+        [ "$PRESSES" -gt 1 ] || return 0
+        jq -r '.key' "$1" > "$HOME/second-screen"
+        return 1
+    }
+    post_choice() {
+        POSTS=$((POSTS + 1))
+        return 1
+    }
+    show_start_screen http://127.0.0.1:1 key /terminal/menus/v1/start > "$HOME/stdout" 2> "$HOME/stderr"
+    printf '%s\n' "$?" > "$HOME/status"
+    printf '%s\n' "$POSTS" > "$HOME/posts"
+}
+
+load_launcher
+"$STEP"

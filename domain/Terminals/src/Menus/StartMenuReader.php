@@ -24,7 +24,7 @@ use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Dto\StartSettings;
-use Domain\Terminals\Http\Requests\StartMenuRequest;
+use Domain\Terminals\Enums\StartNotice;
 use Illuminate\Container\Attributes\Config;
 use PhpOption\Option;
 
@@ -77,16 +77,14 @@ final readonly class StartMenuReader
     }
 
     /**
-     * The start screen of the project opened again because the journal did not register the chat, with a notice that says
-     * so.
+     * The start screen of the project with the notice of that name on top, such as the chat that was not registered or the
+     * choices that changed.
      */
-    public function unregisteredMenuOf(Project $project, StartSelection $selection): StartMenu
+    public function noticedMenuOf(Project $project, StartSelection $selection, string $notice): StartMenu
     {
-        $title = __('terminals.menus.start.not_registered.title');
-        $text = __('terminals.menus.start.not_registered.text');
-        $notice = PageNoticeData::of(Icon::Terminal, $title, $text);
+        $shown = StartNotice::from($notice)->notice();
 
-        $settings = $this->settingsOf($project, $selection)->withNotice(StartMenuRequest::NOT_REGISTERED, $notice);
+        $settings = $this->settingsOf($project, $selection)->withNotice($notice, $shown);
 
         return new StartMenu($settings);
     }

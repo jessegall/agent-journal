@@ -23,6 +23,25 @@ final class StartMenuRequest extends TerminalRequest
     public const string NOT_REGISTERED = 'not-registered';
 
     /**
+     * The notice a terminal asks for after its Start was refused because the choices changed.
+     */
+    public const string CHANGED = 'changed';
+
+    /**
+     * The notice a terminal asks for after its Start was refused because a choice is not offered.
+     */
+    public const string REFUSED = 'refused';
+
+    /**
+     * The notices a terminal may ask the screen to show.
+     */
+    private const array NOTICES = [
+        self::NOT_REGISTERED,
+        self::CHANGED,
+        self::REFUSED,
+    ];
+
+    /**
      * What the request names, each empty when it names none.
      */
     public function selection(): StartSelection
@@ -43,10 +62,12 @@ final class StartMenuRequest extends TerminalRequest
     }
 
     /**
-     * Whether the terminal opens the screen again because the journal did not register its chat.
+     * The notice the terminal asks the screen to show, or an empty string when it asks for none.
      */
-    public function isUnregistered(): bool
+    public function notice(): string
     {
-        return $this->optionalString('notice')->getOrElse('') === self::NOT_REGISTERED;
+        $notice = $this->optionalString('notice')->getOrElse('');
+
+        return in_array($notice, self::NOTICES, true) ? $notice : '';
     }
 }
