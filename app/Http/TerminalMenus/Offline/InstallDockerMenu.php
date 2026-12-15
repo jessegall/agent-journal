@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Enums\Icon;
-use App\Http\Data\ListPageItemData;
-use App\Http\TerminalMenus\Actions\Choose;
-use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Actions\Move;
+use App\Http\TerminalMenus\Actions\InstallDocker;
+use App\Http\TerminalMenus\Actions\ShowDockerGuide;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -42,19 +39,28 @@ final class InstallDockerMenu extends TerminalMenu
      * {@inheritDoc}
      */
     #[Override]
+    protected function textPrefix(): string
+    {
+        return 'core.terminal_menus.offline.install_docker_menu';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     protected function sections(): array
     {
         return [
-            Menu::header($this->title(), __('core.terminal_menus.offline.install_docker_menu.line')),
+            $this->header(),
             Menu::lead([
-                __('core.terminal_menus.offline.install_docker_menu.needed'),
-                __('core.terminal_menus.offline.install_docker_menu.asked'),
+                $this->text('needed'),
+                $this->text('asked'),
             ]),
             Menu::list('docker', [
-                ListPageItemData::of('install', __('core.terminal_menus.offline.install_docker_menu.install'), Icon::Terminal, ''),
-                ListPageItemData::of('guide', __('core.terminal_menus.offline.install_docker_menu.guide'), Icon::Terminal, ''),
+                $this->item('install')->onSelect(new InstallDocker()),
+                $this->item('guide')->onSelect(new ShowDockerGuide()),
             ]),
-            Menu::keys([new Move(), new Choose(), new GoBack()]),
+            Menu::choiceKeys(),
         ];
     }
 }

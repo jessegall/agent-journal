@@ -21,6 +21,12 @@
             "key": "docker",
             "items": [
                 {
+                    "onSelect": {
+                        "type": "run_step",
+                        "values": {
+                            "step": "installer/steps/install-docker.sh"
+                        }
+                    },
                     "key": "install",
                     "label": "Yes, install it for me",
                     "line": null,
@@ -32,6 +38,12 @@
                     "actions": []
                 },
                 {
+                    "onSelect": {
+                        "type": "run_step",
+                        "values": {
+                            "step": "installer/steps/docker-guide.sh"
+                        }
+                    },
                     "key": "guide",
                     "label": "No, I will install it myself",
                     "line": null,
@@ -51,18 +63,37 @@
             "keys": [
                 {
                     "key": "↑ ↓",
+                    "input": [
+                        "up",
+                        "down"
+                    ],
                     "label": "move",
-                    "action": "move"
+                    "onSelect": {
+                        "type": "move",
+                        "values": []
+                    }
                 },
                 {
                     "key": "Enter",
+                    "input": [
+                        "enter"
+                    ],
                     "label": "choose",
-                    "action": "choose"
+                    "onSelect": {
+                        "type": "choose",
+                        "values": []
+                    }
                 },
                 {
                     "key": "Esc",
+                    "input": [
+                        "escape"
+                    ],
                     "label": "back",
-                    "action": "go_back"
+                    "onSelect": {
+                        "type": "go_back",
+                        "values": []
+                    }
                 }
             ]
         }

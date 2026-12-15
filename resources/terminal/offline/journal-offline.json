@@ -50,13 +50,25 @@
             "keys": [
                 {
                     "key": "Enter",
+                    "input": [
+                        "enter"
+                    ],
                     "label": "try again",
-                    "action": "try_again"
+                    "onSelect": {
+                        "type": "try_again",
+                        "values": []
+                    }
                 },
                 {
                     "key": "Esc",
+                    "input": [
+                        "escape"
+                    ],
                     "label": "quit",
-                    "action": "quit"
+                    "onSelect": {
+                        "type": "quit",
+                        "values": []
+                    }
                 }
             ]
         }

@@ -87,13 +87,25 @@
             "keys": [
                 {
                     "key": "Enter",
+                    "input": [
+                        "enter"
+                    ],
                     "label": "continue",
-                    "action": "go_on"
+                    "onSelect": {
+                        "type": "go_on",
+                        "values": []
+                    }
                 },
                 {
                     "key": "Esc",
+                    "input": [
+                        "escape"
+                    ],
                     "label": "quit",
-                    "action": "quit"
+                    "onSelect": {
+                        "type": "quit",
+                        "values": []
+                    }
                 }
             ]
         }

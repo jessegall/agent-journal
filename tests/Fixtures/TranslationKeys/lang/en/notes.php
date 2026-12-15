@@ -7,6 +7,11 @@ return [
 
     'left_over' => 'Nobody reads this',
 
+    // ----------[ Screen ]----------
+
+    'screen.line' => 'Your notes',
+    'screen.open' => 'Open',
+
     // ----------[ Title ]----------
 
     'title' => 'Notes',

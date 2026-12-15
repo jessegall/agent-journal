@@ -37,13 +37,25 @@
             "keys": [
                 {
                     "key": "D",
+                    "input": [
+                        "text:d"
+                    ],
                     "label": "{state.details_label}",
-                    "action": "toggle_details"
+                    "onSelect": {
+                        "type": "toggle_details",
+                        "values": []
+                    }
                 },
                 {
                     "key": "Esc",
+                    "input": [
+                        "escape"
+                    ],
                     "label": "quit",
-                    "action": "quit"
+                    "onSelect": {
+                        "type": "quit",
+                        "values": []
+                    }
                 }
             ]
         }

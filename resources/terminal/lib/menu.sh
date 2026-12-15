@@ -113,6 +113,28 @@ screen_run() (
     return "$status"
 )
 
+# Shows the screen and does what its chosen row or key names for on select: another screen of the release, or a step,
+# a script of the release; both are found under JOURNAL_COMMANDS. A step that ends with 3 shows the screen again.
+# Ends with the status of what ran, or the screen's when the choice names nothing.
+screen_act() {
+    local answer status
+    while :; do
+        status=0
+        answer=$(screen_run "$@" < /dev/tty 2> /dev/tty) || return $?
+        act_on "$answer" || status=$?
+        [ "$status" -eq 3 ] || return "$status"
+    done
+}
+
+# Does what a screen's answer names for on select, by its type.
+act_on() {
+    case "$(printf '%s\n' "$1" | jq -r '.on_select.type // ""')" in
+        run_step) sh "$JOURNAL_COMMANDS/$(printf '%s\n' "$1" | jq -r '.on_select.values.step')" ;;
+        show_menu) screen_act "$JOURNAL_COMMANDS/$(printf '%s\n' "$1" | jq -r '.on_select.values.menu')" ;;
+        *) return 0 ;;
+    esac
+}
+
 # Answers that the work a screen shows is done, when the values say so.
 tell_finished() {
     jq -ce 'select(.finished == "yes") | {action: "finished"}' "$1"

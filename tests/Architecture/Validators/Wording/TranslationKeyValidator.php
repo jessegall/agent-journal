@@ -7,7 +7,12 @@ namespace Tests\Architecture\Validators\Wording;
 use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 use PhpParser\Node\Attribute;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Scalar\String_;
+use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node\Stmt\Return_;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
@@ -133,7 +138,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
             return array_map(static fn (string $key): array => self::factOf(self::KNOWN, "{$owner}.{$key}", $path), $keys);
         }
 
-        $facts = [];
+        $facts = self::screenTextsOf($file, $path);
 
         foreach (NodeIndex::findInstanceOf($file->statements, String_::class) as $string) {
             if (preg_match(self::KEY, $string->value) === 1) {
@@ -180,6 +185,66 @@ final readonly class TranslationKeyValidator extends CodeValidator
         sort($findings);
 
         return $findings;
+    }
+
+    /**
+     * The texts a terminal screen looks up by name under the prefix it declares: each text() and item() it calls, and
+     * its line when it draws its header().
+     *
+     * @param  ParsedFile  $file
+     * @param  string  $path
+     * @return list<KeyFact>
+     */
+    private static function screenTextsOf(ParsedFile $file, string $path): array
+    {
+        $prefixes = [];
+
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassMethod::class) as $method) {
+            if ($method->name->toString() === 'textPrefix') {
+                foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Return_::class) as $return) {
+                    if ($return->expr instanceof String_ && $return->expr->value !== '') {
+                        $prefixes[] = $return->expr->value;
+                    }
+                }
+            }
+        }
+
+        if ($prefixes === []) {
+            return [];
+        }
+
+        $facts = [];
+
+        foreach (NodeIndex::findInstanceOf($file->statements, MethodCall::class) as $call) {
+            $name = self::screenTextNameOf($call);
+
+            if ($name !== '') {
+                $facts[] = self::factOf(self::TRANSLATED, "{$prefixes[0]}.{$name}", "{$path}:{$call->getStartLine()}");
+            }
+        }
+
+        return $facts;
+    }
+
+    /**
+     * The name of the screen text a call on the screen itself looks up; empty for any other call.
+     */
+    private static function screenTextNameOf(MethodCall $call): string
+    {
+        $isCallOnScreen = $call->var instanceof Variable && $call->var->name === 'this';
+        $method = $call->name instanceof Identifier ? $call->name->toString() : '';
+
+        if ($isCallOnScreen && $method === 'header') {
+            return 'line';
+        }
+
+        $argument = $call->getArgs()[0]->value ?? null;
+
+        if ($isCallOnScreen && in_array($method, ['text', 'item'], true) && $argument instanceof String_) {
+            return $argument->value;
+        }
+
+        return '';
     }
 
     /**
@@ -246,6 +311,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
                         ],
                         [
                             'tests/Fixtures/TranslationKeys/Notes.php:16: notes.missing stands in no language file',
+                            'tests/Fixtures/TranslationKeys/NotesScreen.php:31: notes.screen.gone stands in no language file',
                             'tests/Fixtures/TranslationKeys/lang/en/notes.php: no code looks notes.left_over up',
                         ],
                     ),

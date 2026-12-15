@@ -120,7 +120,7 @@ docker_installed() {
 
 # A Mac and the Linux systems Docker packages for install Docker here; every other system gets the guide for it.
 offer_docker_install() {
-    local release=$1 system=$2 choice status
+    local release=$1 system=$2
     case "$system" in
         mac | apt | dnf) ;;
         *)
@@ -128,20 +128,16 @@ offer_docker_install() {
             return
             ;;
     esac
-    while :; do
-        choice=$(screen_choice "$release/installer/menus/install-docker.json") || return 1
-        [ "$choice" = install ] || {
-            show_docker_guide "$release" "$system"
-            return
-        }
-        status=0
-        case "$system" in
-            mac) install_docker_desktop "$release" || status=$? ;;
-            *) install_docker_engine "$release" "$system" || status=$? ;;
-        esac
-        # Back on the password question returns to the first question.
-        [ "$status" -eq 3 ] || return "$status"
-    done
+    screen_act "$release/installer/menus/install-docker.json"
+}
+
+# Installs Docker the way the system takes it: Docker Desktop on a Mac, Docker Engine on Linux; ends with 3 on Back at
+# the password question, so the offer shows again.
+install_docker_for_system() {
+    case "$2" in
+        mac) install_docker_desktop "$1" ;;
+        *) install_docker_engine "$1" "$2" ;;
+    esac
 }
 
 # Asks before the step that needs the password, downloads Docker Desktop, checks it, runs its own installer and starts it.

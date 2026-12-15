@@ -12,6 +12,14 @@ use Override;
 final readonly class EnterKey extends MenuKey
 {
     #[Override]
+    public function input(): array
+    {
+        return [
+            'enter',
+        ];
+    }
+
+    #[Override]
     public function name(): string
     {
         return 'Enter';

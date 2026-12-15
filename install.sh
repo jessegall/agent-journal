@@ -4,7 +4,7 @@
 set -eu
 
 main() {
-    local repository branch private folder port answers commit tools shown=no JOURNAL_BUNDLE JOURNAL_TEXTS INSTALL_FAILURE INSTALL_WORK
+    local repository branch private folder port answers commit tools shown=no JOURNAL_BUNDLE JOURNAL_TEXTS JOURNAL_COMMANDS INSTALL_FAILURE INSTALL_WORK
     umask 077
     branch=${JOURNAL_BRANCH:-version-6}
     repository=${JOURNAL_REPOSITORY:-https://github.com/jessegall/agent-journal}
@@ -24,6 +24,9 @@ main() {
     unpack_branch "$private/branch.tar.gz" "$private/release"
     load_libraries "$private/release"
     JOURNAL_TEXTS=$private/release/resources/terminal/texts.tsv
+    # A choice on a screen runs a step or shows a screen of the release, which the steps load their libraries from.
+    JOURNAL_COMMANDS=$private/release
+    export JOURNAL_TEXTS JOURNAL_COMMANDS
     PATH=$(docker_search_path)
     commit=$(commit_of_release "$private/branch.tar.gz")
     [ -n "$commit" ] || fail "$(text_of install.no_commit)"
@@ -156,25 +159,9 @@ unpack_branch() {
 
 # The shell code the installer shares with the rest of the project comes from the downloaded branch.
 load_libraries() {
-    local library
-    for library in settings random ports networks lock installation release templates; do
-        # shellcheck disable=SC1090
-        . "$1/scripts/lib/$library.sh"
-    done
     # shellcheck disable=SC1091
-    . "$1/resources/terminal/lib/texts.sh"
-    # shellcheck disable=SC1091
-    . "$1/installer/lib/install-menu.sh"
-    # shellcheck disable=SC1091
-    . "$1/installer/lib/install-existing.sh"
-    # shellcheck disable=SC1091
-    . "$1/installer/lib/install-docker.sh"
-    # shellcheck disable=SC1091
-    . "$1/installer/lib/agents-docker.sh"
-    # shellcheck disable=SC1091
-    . "$1/installer/lib/client.sh"
-    # shellcheck disable=SC1091
-    . "$1/installer/lib/updater-service.sh"
+    . "$1/installer/lib/libraries.sh"
+    load_installer_libraries "$1"
 }
 
 # The journal keeps where it was installed from, so a machine that links a folder installs its client from there too.

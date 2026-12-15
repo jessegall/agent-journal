@@ -12,6 +12,14 @@ use Override;
 final readonly class EscapeKey extends MenuKey
 {
     #[Override]
+    public function input(): array
+    {
+        return [
+            'escape',
+        ];
+    }
+
+    #[Override]
     public function name(): string
     {
         return 'Esc';

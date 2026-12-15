@@ -29,6 +29,29 @@ abstract readonly class MenuAction
     abstract public function key(): MenuKey;
 
     /**
+     * The action's own values, which the menu library hands to what its type does; none for most actions.
+     *
+     * @return array<string, mixed>
+     */
+    public function values(): array
+    {
+        return [];
+    }
+
+    /**
+     * What the menu library does when the action is chosen: its type and its values, as plain JSON.
+     *
+     * @return array{type: string, values: array<string, mixed>}
+     */
+    final public function selection(): array
+    {
+        return [
+            'type' => $this->name(),
+            'values' => $this->values(),
+        ];
+    }
+
+    /**
      * The same action on another key.
      */
     final public function on(MenuKey $key): MenuAction
@@ -41,6 +64,11 @@ abstract readonly class MenuAction
      */
     final public function hint(): MenuKeyData
     {
-        return MenuKeyData::from(['key' => $this->key()->name(), 'label' => $this->verb(), 'action' => $this->name()]);
+        return MenuKeyData::from([
+            'key' => $this->key()->name(),
+            'label' => $this->verb(),
+            'input' => $this->key()->input(),
+            'onSelect' => $this->selection(),
+        ]);
     }
 }

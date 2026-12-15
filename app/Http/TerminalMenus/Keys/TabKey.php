@@ -12,6 +12,14 @@ use Override;
 final readonly class TabKey extends MenuKey
 {
     #[Override]
+    public function input(): array
+    {
+        return [
+            'tab',
+        ];
+    }
+
+    #[Override]
     public function name(): string
     {
         return 'Tab';

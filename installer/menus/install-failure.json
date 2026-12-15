@@ -50,18 +50,36 @@
             "keys": [
                 {
                     "key": "Enter",
+                    "input": [
+                        "enter"
+                    ],
                     "label": "try again",
-                    "action": "try_again"
+                    "onSelect": {
+                        "type": "try_again",
+                        "values": []
+                    }
                 },
                 {
                     "key": "D",
+                    "input": [
+                        "text:d"
+                    ],
                     "label": "show details",
-                    "action": "show_details"
+                    "onSelect": {
+                        "type": "show_details",
+                        "values": []
+                    }
                 },
                 {
                     "key": "Esc",
+                    "input": [
+                        "escape"
+                    ],
                     "label": "quit",
-                    "action": "quit"
+                    "onSelect": {
+                        "type": "quit",
+                        "values": []
+                    }
                 }
             ]
         }

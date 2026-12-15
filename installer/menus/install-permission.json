@@ -51,18 +51,37 @@
             "keys": [
                 {
                     "key": "↑ ↓",
+                    "input": [
+                        "up",
+                        "down"
+                    ],
                     "label": "move",
-                    "action": "move"
+                    "onSelect": {
+                        "type": "move",
+                        "values": []
+                    }
                 },
                 {
                     "key": "Enter",
+                    "input": [
+                        "enter"
+                    ],
                     "label": "choose",
-                    "action": "choose"
+                    "onSelect": {
+                        "type": "choose",
+                        "values": []
+                    }
                 },
                 {
                     "key": "Esc",
+                    "input": [
+                        "escape"
+                    ],
                     "label": "back",
-                    "action": "go_back"
+                    "onSelect": {
+                        "type": "go_back",
+                        "values": []
+                    }
                 }
             ]
         }

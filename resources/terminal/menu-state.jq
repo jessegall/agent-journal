@@ -101,7 +101,11 @@ elif ($key == "back" or $key == "right") and tabs_at(.) then switched(.; tabs_at
 elif ($key == "enter" or $key == "space") and choice_at(.) then chose(.; choice_at(.))
 elif $key == "enter" and is_field(.) and (offers_enter(.screen) | not) then moved(.; 1)
 elif $key == "enter" and ((.focus // "") != "" or offers_enter(.screen)) then
-    . + {result: {action: "choose", key: .focus, values: .values, choices: .choices}}
+    (.focus) as $focus
+    | ([.screen.sections[] | select(.type == "list") | .items[]? | select(.key == $focus) | .onSelect // empty
+        | select(length > 0)] | first // null) as $selected
+    | . + {result: ({action: "choose", key: .focus, values: .values, choices: .choices}
+        + (if $selected then {on_select: $selected} else {} end))}
 elif $key == "space" and is_field(.) then typed(.; " ")
 elif $key == "backspace" and is_field(.) then . + {values: (.values + {(.focus): (.values[.focus] | .[:-1])})}
 elif ($key | startswith("paste:")) and is_field(.) then typed(.; $key | .[6:])
@@ -109,5 +113,6 @@ elif ($key | startswith("text:")) and is_field(.) then typed(.; $key | .[5:])
 elif ($key | startswith("text:")) then
     ($key | .[5:]) as $letter
     | hinted(.; $letter) as $hint
-    | if $hint then . + {result: {action: "key", key: $hint.key}} else . end
+    | if $hint then . + {result: ({action: "key", key: $hint.key}
+        + (if ($hint.onSelect // {}) | length > 0 then {on_select: $hint.onSelect} else {} end))} else . end
 else . end

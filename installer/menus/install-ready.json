@@ -35,18 +35,36 @@
             "keys": [
                 {
                     "key": "O",
+                    "input": [
+                        "text:o"
+                    ],
                     "label": "open in browser",
-                    "action": "open_in_browser"
+                    "onSelect": {
+                        "type": "open_in_browser",
+                        "values": []
+                    }
                 },
                 {
                     "key": "Enter",
+                    "input": [
+                        "enter"
+                    ],
                     "label": "close",
-                    "action": "close"
+                    "onSelect": {
+                        "type": "close",
+                        "values": []
+                    }
                 },
                 {
                     "key": "Esc",
+                    "input": [
+                        "escape"
+                    ],
                     "label": "quit",
-                    "action": "quit"
+                    "onSelect": {
+                        "type": "quit",
+                        "values": []
+                    }
                 }
             ]
         }

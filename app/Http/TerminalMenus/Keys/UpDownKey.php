@@ -12,6 +12,15 @@ use Override;
 final readonly class UpDownKey extends MenuKey
 {
     #[Override]
+    public function input(): array
+    {
+        return [
+            'up',
+            'down',
+        ];
+    }
+
+    #[Override]
     public function name(): string
     {
         return '↑ ↓';

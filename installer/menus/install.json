@@ -24,13 +24,25 @@
             "keys": [
                 {
                     "key": "Enter",
+                    "input": [
+                        "enter"
+                    ],
                     "label": "start",
-                    "action": "start"
+                    "onSelect": {
+                        "type": "start",
+                        "values": []
+                    }
                 },
                 {
                     "key": "Esc",
+                    "input": [
+                        "escape"
+                    ],
                     "label": "quit",
-                    "action": "quit"
+                    "onSelect": {
+                        "type": "quit",
+                        "values": []
+                    }
                 }
             ]
         }

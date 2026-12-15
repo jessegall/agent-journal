@@ -21,13 +21,25 @@
             "keys": [
                 {
                     "key": "Enter",
+                    "input": [
+                        "enter"
+                    ],
                     "label": "close",
-                    "action": "close"
+                    "onSelect": {
+                        "type": "close",
+                        "values": []
+                    }
                 },
                 {
                     "key": "Esc",
+                    "input": [
+                        "escape"
+                    ],
                     "label": "quit",
-                    "action": "quit"
+                    "onSelect": {
+                        "type": "quit",
+                        "values": []
+                    }
                 }
             ]
         }

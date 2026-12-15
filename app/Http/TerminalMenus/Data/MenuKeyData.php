@@ -11,9 +11,16 @@ use App\Engine\Data\JournalData;
  */
 final class MenuKeyData extends JournalData
 {
+    /**
+     * @param  string  $key
+     * @param  list<string>  $input
+     * @param  string  $label
+     * @param  array{type: string, values: array<string, mixed>}  $onSelect
+     */
     public function __construct(
         public readonly string $key,
+        public readonly array $input,
         public readonly string $label,
-        public readonly string $action,
+        public readonly array $onSelect,
     ) {}
 }

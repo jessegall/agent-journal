@@ -20,13 +20,25 @@
             "keys": [
                 {
                     "key": "Esc",
+                    "input": [
+                        "escape"
+                    ],
                     "label": "back",
-                    "action": "go_back"
+                    "onSelect": {
+                        "type": "go_back",
+                        "values": []
+                    }
                 },
                 {
                     "key": "Esc",
+                    "input": [
+                        "escape"
+                    ],
                     "label": "back",
-                    "action": "go_back"
+                    "onSelect": {
+                        "type": "go_back",
+                        "values": []
+                    }
                 }
             ]
         }

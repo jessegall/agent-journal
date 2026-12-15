@@ -14,6 +14,14 @@ final readonly class NamedKey extends MenuKey
     public function __construct(private string $keyName) {}
 
     #[Override]
+    public function input(): array
+    {
+        return [
+            'named:'.$this->keyName,
+        ];
+    }
+
+    #[Override]
     public function name(): string
     {
         return $this->keyName;

@@ -7,7 +7,10 @@ namespace App\Http\TerminalMenus;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
+use App\Http\TerminalMenus\Actions\Choose;
+use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\MenuAction;
+use App\Http\TerminalMenus\Actions\Move;
 use App\Http\TerminalMenus\Data\MenuKeyData;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Enums\MenuTextLook;
@@ -261,6 +264,18 @@ final class Menu
     public static function button(string $key, string $label): MenuButtonData
     {
         return MenuButtonData::from(['key' => $key, 'label' => $label]);
+    }
+
+    /**
+     * The key line of a screen of choices: move, choose and go back.
+     */
+    public static function choiceKeys(): MenuKeysData
+    {
+        return self::keys([
+            new Move(),
+            new Choose(),
+            new GoBack(),
+        ]);
     }
 
     /**
