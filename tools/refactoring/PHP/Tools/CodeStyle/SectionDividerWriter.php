@@ -33,11 +33,16 @@ final class SectionDividerWriter extends RefactorTool
     }
 
     /**
-     * Writes each divider in its one form with its blank lines, and drops the only one of a class.
+     * Writes each divider in its one form with its blank lines, and drops the only one of a class. A file a step before
+     * changed is left for the next run, as the lines of its tree no longer match its code.
      */
     private function layOutDividers(CodebaseTree $tree): void
     {
         foreach ($tree->files(['class', 'trait', 'enum', 'interface']) as $file) {
+            if ($file->committedCode() !== $file->code) {
+                continue;
+            }
+
             $rewrites = self::rewritesOf(SectionDividerSyntax::dividersIn($file->statements));
             $code = self::withLinesRewritten($file->committedCode(), $rewrites);
 

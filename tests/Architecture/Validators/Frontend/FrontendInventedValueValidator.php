@@ -668,6 +668,7 @@ final readonly class FrontendInventedValueValidator extends CodeValidator
             fn (string $segment) => self::buildsGenerated($segment, $arrays - 1),
         );
     }
+
     // ----------[ Tests ]----------
 
     /**

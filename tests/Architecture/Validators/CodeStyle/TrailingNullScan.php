@@ -376,6 +376,7 @@ final readonly class TrailingNullScan extends CodeValidator
     {
         return $expression instanceof Expr\Variable && $expression->name === 'this';
     }
+
     // ----------[ Tests ]----------
 
     /**
