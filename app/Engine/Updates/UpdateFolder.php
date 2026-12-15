@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Updates;
 
 use App\Engine\Settings\Settings;
+use App\Engine\Updates\Dto\ReportedContainer;
 use App\Engine\Updates\Dto\UpdateStatus;
+use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use PhpOption\Option;
@@ -58,6 +60,59 @@ final readonly class UpdateFolder
         $this->files->ensureDirectoryExists($this->folder);
 
         $this->files->put($this->folder.'/request', 'yes'.PHP_EOL);
+    }
+
+    /**
+     * Every container of the installation as the updater last reported it; none before its first report.
+     *
+     * @return list<ReportedContainer>
+     */
+    public function containers(): array
+    {
+        $report = $this->fileText('services')->getOrElse('');
+        $lines = array_filter(explode(PHP_EOL, $report));
+
+        return array_values(array_map(ReportedContainer::ofLine(...), $lines));
+    }
+
+    /**
+     * When the updater last reported the containers; none before its first report.
+     *
+     * @return Option<CarbonImmutable>
+     */
+    public function reportedAt(): Option
+    {
+        return $this->fileText('reported')->map(trim(...))->map(self::timeOf(...));
+    }
+
+    /**
+     * The last lines of the container's log as the updater last wrote them; none when it wrote none.
+     *
+     * @return Option<string>
+     */
+    public function logOf(string $container): Option
+    {
+        $name = basename($container);
+
+        return $this->fileText("logs/{$name}");
+    }
+
+    /**
+     * The text of a file of the folder; none when it is not there.
+     *
+     * @return Option<string>
+     */
+    private function fileText(string $name): Option
+    {
+        return Option::fromValue("{$this->folder}/{$name}")->filter($this->files->exists(...))->map($this->files->get(...));
+    }
+
+    /**
+     * The time of a count of seconds since 1970.
+     */
+    private static function timeOf(string $seconds): CarbonImmutable
+    {
+        return CarbonImmutable::createFromTimestamp((int) $seconds);
     }
 
     /**

@@ -21,7 +21,7 @@ use PhpOption\Option;
  */
 final readonly class DockerLoginLauncher implements LoginLauncher
 {
-    private const string CONTAINER_PREFIX = 'journal-login-';
+    public const string CONTAINER_PREFIX = 'journal-login-';
 
     /**
      * The folder under the accounts folder each login keeps its own folders in.

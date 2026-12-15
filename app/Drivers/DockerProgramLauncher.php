@@ -71,7 +71,7 @@ final readonly class DockerProgramLauncher implements ProgramLauncher
         'EXEC:/usr/local/bin/journal-provider,pty,setsid,ctty,stderr',
     ];
 
-    private const string CONTAINER_PREFIX = 'journal-run-';
+    public const string CONTAINER_PREFIX = 'journal-run-';
 
     /**
      * The host name the agent image's hook relay reaches the journal at.

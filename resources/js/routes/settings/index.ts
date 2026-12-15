@@ -339,6 +339,46 @@ requestLog.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/services'
+*/
+export const services = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: services.url(options),
+    method: 'get',
+})
+
+services.definition = {
+    methods: ["get","head"],
+    url: '/settings/services',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/services'
+*/
+services.url = (options?: RouteQueryOptions) => {
+    return services.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/services'
+*/
+services.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: services.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/services'
+*/
+services.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: services.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/settings/setups'
 */
 export const setups = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -424,6 +464,7 @@ const settings = {
     storage: Object.assign(storage, storage),
     updates: Object.assign(updates, updates),
     requestLog: Object.assign(requestLog, requestLog),
+    services: Object.assign(services, services),
     setups: Object.assign(setups, setups),
     store: Object.assign(store, store),
 }

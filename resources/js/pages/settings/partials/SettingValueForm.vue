@@ -4,6 +4,7 @@ import { computed } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Input from "@components/form/Input.vue";
+import UnitInput from "@components/form/UnitInput.vue";
 import { update } from "@/routes/settings";
 import type { SettingData } from "@/generated/types/core";
 import { useSettingLabels } from "./settingLabels";
@@ -47,9 +48,11 @@ function cancel(): void {
 <template>
     <form class="flex flex-col items-end gap-1" @submit.prevent="save">
         <div class="flex items-center gap-2">
-            <Input v-model="form.value" :aria-label="setting.label" class="w-24 text-right" />
             <template v-if="setting.unit">
-                <span class="text-small text-text-3" data-setting-unit>{{ setting.unit }}</span>
+                <UnitInput v-model="form.value" :unit="setting.unit" :label="setting.label" />
+            </template>
+            <template v-else>
+                <Input v-model="form.value" :aria-label="setting.label" class="w-36 text-right" />
             </template>
             <template v-if="isEdited">
                 <SecondaryButton type="submit" size="small" :pending="form.processing" data-setting-save>

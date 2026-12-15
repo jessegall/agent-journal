@@ -1,0 +1,225 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Settings;
+
+use App\Drivers\AgentContainer;
+use App\Drivers\DockerLoginLauncher;
+use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dto\ContainerSummary;
+use App\Engine\Updates\Dto\ReportedContainer;
+use App\Engine\Updates\UpdateFolder;
+use App\Http\Data\AgentContainerItemData;
+use App\Http\Data\EngineServiceItemData;
+use App\Http\Data\ServicesData;
+use App\Http\Data\ServicesLabelsData;
+use App\Http\Pages\Contracts\PageResolver;
+use Carbon\CarbonImmutable;
+use Override;
+use PhpOption\Option;
+
+/**
+ * The journal's own services as the updater last reported them and the agent daemon's containers, for the Services
+ * section.
+ *
+ * @implements PageResolver<ServicesData>
+ */
+final readonly class ServicesDataResolver implements PageResolver
+{
+    /**
+     * How long after its last report the updater counts as not reporting; it reports every 10 seconds.
+     */
+    private const int SILENT_AFTER_SECONDS = 60;
+
+    public function __construct(
+        private UpdateFolder $folder,
+        private DockerService $docker,
+        private ActorNameReader $names,
+    ) {}
+
+    /**
+     * The services, the containers, when they were reported and the words of the section.
+     */
+    #[Override]
+    public function resolve(): ServicesData
+    {
+        $reportedAt = $this->folder->reportedAt();
+        $containers = $this->folder->containers();
+        $serviceCounts = array_count_values(array_column($containers, 'service'));
+        $engine = [];
+
+        foreach ($containers as $container) {
+            $engine[] = $this->engineItemOf($container, $serviceCounts);
+        }
+
+        $agents = array_map($this->agentItemOf(...), $this->docker->containers());
+
+        return ServicesData::from([
+            'engine' => $engine,
+            'agents' => $agents,
+            'reportedAt' => $reportedAt->map(self::isoOf(...))->getOrElse(null),
+            'staleNotice' => $this->staleNotice($reportedAt),
+            'labels' => $this->labels(),
+        ]);
+    }
+
+    /**
+     * The item of one of the journal's own containers, numbered when its service runs more than one.
+     *
+     * @param  ReportedContainer  $container
+     * @param  array<string, int>  $serviceCounts
+     * @return EngineServiceItemData
+     */
+    private function engineItemOf(ReportedContainer $container, array $serviceCounts): EngineServiceItemData
+    {
+        $isReplica = $serviceCounts[$container->service] > 1;
+        $name = $isReplica ? "{$container->service} {$container->number}" : $container->service;
+
+        return EngineServiceItemData::from([
+            'container' => $container->name,
+            'name' => $name,
+            'role' => self::roleOf($container->service),
+            'isRunning' => $container->isRunning(),
+            'statusLabel' => $this->stateLabel($container->state),
+            'health' => $container->health,
+            'startedAt' => $container->startedAt,
+            'restarts' => $container->restarts,
+        ]);
+    }
+
+    /**
+     * The item of one of the agent daemon's containers.
+     */
+    private function agentItemOf(ContainerSummary $container): AgentContainerItemData
+    {
+        $name = ltrim($container->names[0] ?? $container->id, '/');
+        $createdAt = CarbonImmutable::createFromTimestamp($container->created)->toIso8601String();
+
+        return AgentContainerItemData::from([
+            'container' => $name,
+            'purpose' => $this->purposeOf($name),
+            'owner' => $this->ownerOf($name),
+            'isRunning' => $container->state === 'running',
+            'statusLabel' => $this->stateLabel($container->state),
+            'createdAt' => $createdAt,
+        ]);
+    }
+
+    /**
+     * What the agent daemon's container is for, read from the start of its name.
+     */
+    private function purposeOf(string $name): string
+    {
+        return match (true) {
+            str_starts_with($name, AgentContainer::NAME_PREFIX) => __('core.pages.settings.services.purposes.agent'),
+            str_starts_with($name, DockerLoginLauncher::CONTAINER_PREFIX) => __('core.pages.settings.services.purposes.sign_in'),
+            default => __('core.pages.settings.services.purposes.program'),
+        };
+    }
+
+    /**
+     * The name of the agent whose container it is; empty for a container of no agent.
+     */
+    private function ownerOf(string $name): string
+    {
+        if (! str_starts_with($name, AgentContainer::NAME_PREFIX)) {
+            return '';
+        }
+
+        $actorId = strtoupper(substr($name, strlen(AgentContainer::NAME_PREFIX)));
+
+        return $this->names->nameOf($actorId);
+    }
+
+    /**
+     * The words for a container's state, or the state as Docker writes it when the journal has none.
+     */
+    private function stateLabel(string $state): string
+    {
+        return match ($state) {
+            'running' => __('core.pages.settings.services.states.running'),
+            'exited', 'dead' => __('core.pages.settings.services.states.exited'),
+            'restarting' => __('core.pages.settings.services.states.restarting'),
+            'created' => __('core.pages.settings.services.states.created'),
+            'paused' => __('core.pages.settings.services.states.paused'),
+            default => $state,
+        };
+    }
+
+    /**
+     * What the service of the journal does; empty for a service the journal does not know.
+     */
+    private static function roleOf(string $service): string
+    {
+        return match ($service) {
+            'app' => __('core.pages.settings.services.roles.app'),
+            'web' => __('core.pages.settings.services.roles.web'),
+            'reverb' => __('core.pages.settings.services.roles.reverb'),
+            'scheduler' => __('core.pages.settings.services.roles.scheduler'),
+            'queue' => __('core.pages.settings.services.roles.queue'),
+            'turns' => __('core.pages.settings.services.roles.turns'),
+            'credentials' => __('core.pages.settings.services.roles.credentials'),
+            'postgres' => __('core.pages.settings.services.roles.postgres'),
+            'redis' => __('core.pages.settings.services.roles.redis'),
+            'agent-docker' => __('core.pages.settings.services.roles.agent_docker'),
+            default => '',
+        };
+    }
+
+    /**
+     * The notice that the updater stopped reporting, or none while it reports.
+     *
+     * @param  Option<CarbonImmutable>  $reportedAt
+     * @return string|null
+     */
+    private function staleNotice(Option $reportedAt): string|null
+    {
+        if ($reportedAt->isEmpty()) {
+            return __('core.pages.settings.services.never_reported');
+        }
+
+        $silentSeconds = (int) $reportedAt->get()->diffInSeconds(CarbonImmutable::now(), true);
+        $silentMinutes = intdiv($silentSeconds, 60);
+
+        if ($silentSeconds < self::SILENT_AFTER_SECONDS) {
+            return null;
+        }
+
+        return trans_choice('core.pages.settings.services.silent', $silentMinutes, ['minutes' => $silentMinutes]);
+    }
+
+    /**
+     * The words of the section.
+     */
+    private function labels(): ServicesLabelsData
+    {
+        return ServicesLabelsData::from([
+            'engineTab' => __('core.pages.settings.services.labels.engine_tab'),
+            'agentsTab' => __('core.pages.settings.services.labels.agents_tab'),
+            'service' => __('core.pages.settings.services.labels.service'),
+            'status' => __('core.pages.settings.services.labels.status'),
+            'health' => __('core.pages.settings.services.labels.health'),
+            'since' => __('core.pages.settings.services.labels.since'),
+            'restarts' => __('core.pages.settings.services.labels.restarts'),
+            'container' => __('core.pages.settings.services.labels.container'),
+            'purpose' => __('core.pages.settings.services.labels.purpose'),
+            'reported' => __('core.pages.settings.services.labels.reported'),
+            'notReported' => __('core.pages.settings.services.labels.not_reported'),
+            'noAgentsTitle' => __('core.pages.settings.services.labels.no_agents_title'),
+            'noAgentsText' => __('core.pages.settings.services.labels.no_agents_text'),
+            'closeLog' => __('core.pages.settings.services.labels.close_log'),
+            'copyLog' => __('core.pages.settings.services.labels.copy_log'),
+            'emptyLog' => __('core.pages.settings.services.labels.empty_log'),
+        ]);
+    }
+
+    /**
+     * The time as the frontend reads it.
+     */
+    private static function isoOf(CarbonImmutable $time): string
+    {
+        return $time->toIso8601String();
+    }
+}

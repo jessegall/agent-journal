@@ -10,7 +10,6 @@ use App\Engine\Settings\Settings;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\SectionLinkData;
 use App\Http\Data\SectionLinkGroupData;
-use App\Http\Enums\LinkNoteTone;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Settings\SettingGroupData;
 use App\Http\Screens\ChildScreenRegistry;
@@ -207,8 +206,8 @@ abstract class SettingsPageLayout extends PageObject
         $journalLinks = array_map($this->sectionLinkOf(...), self::journalSections());
         $setupsLabel = __('core.pages.settings.setups_label');
         $setupsHref = route('settings.setups');
-        $domainLinks = array_map($this->domainLinkOf(...), self::domainSections());
-        $diagnosticLinks = array_map($this->diagnosticLinkOf(...), self::diagnosticSections());
+        $domainLinks = array_map($this->sectionLinkOf(...), self::domainSections());
+        $diagnosticLinks = array_map($this->sectionLinkOf(...), self::diagnosticSections());
 
         return [
             SectionLinkGroupData::from([
@@ -235,22 +234,6 @@ abstract class SettingsPageLayout extends PageObject
         $isCurrent = $group->is(static::section());
 
         return SectionLinkData::of($group->label(), $href, $isCurrent);
-    }
-
-    /**
-     * The link to a domain's section, with the note that the domain is on.
-     */
-    private function domainLinkOf(SettingGroup $group): SectionLinkData
-    {
-        return $this->sectionLinkOf($group)->withNote(__('core.pages.settings.domain_on_note'), LinkNoteTone::Muted);
-    }
-
-    /**
-     * The link to a diagnostics section, with what it is doing as its note.
-     */
-    private function diagnosticLinkOf(SettingGroup $group): SectionLinkData
-    {
-        return $this->sectionLinkOf($group)->withNote(__('core.pages.settings.recording_note'), LinkNoteTone::Good);
     }
 
     /**
@@ -321,7 +304,7 @@ abstract class SettingsPageLayout extends PageObject
      */
     private static function diagnosticSections(): array
     {
-        return [SettingGroup::RequestLog];
+        return [SettingGroup::RequestLog, SettingGroup::Services];
     }
 
     /**
@@ -337,6 +320,7 @@ abstract class SettingsPageLayout extends PageObject
             SettingGroup::Storage => route('settings.storage'),
             SettingGroup::Updates => route('settings.updates'),
             SettingGroup::RequestLog => route('settings.request-log'),
+            SettingGroup::Services => route('settings.services'),
         };
     }
 

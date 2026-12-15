@@ -33,7 +33,7 @@ final class RequestLogSettingsPageTest extends EngineTestCase
             ->etc());
     }
 
-    public function test_the_sidebar_shows_the_request_log_under_diagnostics_as_recording(): void
+    public function test_the_sidebar_shows_the_request_log_under_diagnostics(): void
     {
         $this->actor();
 
@@ -41,8 +41,6 @@ final class RequestLogSettingsPageTest extends EngineTestCase
             ->where('sectionGroups.2.label', __('core.pages.settings.groups.diagnostics'))
             ->where('sectionGroups.2.links.0.href', route('settings.request-log'))
             ->where('sectionGroups.2.links.0.isCurrent', true)
-            ->where('sectionGroups.2.links.0.note', __('core.pages.settings.recording_note'))
-            ->where('sectionGroups.2.links.0.noteTone', 'good')
             ->etc());
     }
 }

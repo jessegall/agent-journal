@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Pages\Settings;
+
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Updates\UpdateFolder;
+use App\Http\Data\LogLineData;
+use App\Http\Data\ServiceLogData;
+use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Requests\ServiceLogRequest;
+use Override;
+
+/**
+ * The last lines of the log of the container a reload names: one of the journal's own, as the updater wrote it, or one
+ * of the agent daemon's, read from the daemon.
+ *
+ * @implements PageResolver<ServiceLogData>
+ */
+final readonly class ServiceLogResolver implements PageResolver
+{
+    /**
+     * The most lines a log shows.
+     */
+    private const int LINE_LIMIT = 1000;
+
+    public function __construct(
+        private ServiceLogRequest $request,
+        private UpdateFolder $folder,
+        private DockerService $docker,
+    ) {}
+
+    /**
+     * The container's last lines, oldest first, with a note when older ones were left out.
+     */
+    #[Override]
+    public function resolve(): ServiceLogData
+    {
+        $container = $this->request->container();
+        $text = $this->logOf($container);
+        $lines = array_values(array_filter(explode("\n", $text)));
+        $cutNote = __('core.pages.settings.services.cut_note', ['count' => self::LINE_LIMIT]);
+        $isCut = count($lines) >= self::LINE_LIMIT;
+
+        return ServiceLogData::from([
+            'container' => $container,
+            'lines' => array_map(self::lineOf(...), $lines),
+            'cutNote' => $isCut ? $cutNote : null,
+        ]);
+    }
+
+    /**
+     * The container's last lines: from the agent daemon for one of its containers, else as the updater wrote them.
+     */
+    private function logOf(string $container): string
+    {
+        if ($this->request->isAgentContainer()) {
+            return $this->docker->recentLogsOf($container, self::LINE_LIMIT);
+        }
+
+        return $this->folder->logOf($container)->getOrElse('');
+    }
+
+    /**
+     * One line, split into the time Docker put before it and its text.
+     */
+    private static function lineOf(string $line): LogLineData
+    {
+        $fields = explode(' ', $line, 2);
+        $hasTime = count($fields) === 2 && preg_match('/^\d{4}-\d{2}-\d{2}T/', $fields[0]) === 1;
+
+        return LogLineData::from([
+            'time' => $hasTime ? $fields[0] : null,
+            'text' => $hasTime ? $fields[1] : $line,
+        ]);
+    }
+}

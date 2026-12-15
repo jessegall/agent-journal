@@ -72,6 +72,52 @@ final class UpdaterScriptTest extends TestCase
         $this->assertStringContainsString('newest='.self::NEWEST, (string) file_get_contents("{$folder}/storage/installation/updates/status"));
     }
 
+    public function test_a_round_reports_each_container_and_the_end_of_its_log(): void
+    {
+        $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/services-reported.json');
+
+        $folder = $this->installation();
+        $updates = "{$folder}/storage/installation/updates";
+
+        $run = $this->round();
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame(['/journal-fake-app-1', '/journal-fake-web-1'], $this->containerNames("{$updates}/services"));
+        $this->assertStringContainsString('/up', (string) file_get_contents("{$updates}/logs/journal-fake-app-1"));
+        $this->assertFileExists("{$updates}/logs/journal-fake-web-1");
+        $this->assertFileExists("{$updates}/reported");
+    }
+
+    public function test_a_round_without_docker_keeps_no_report(): void
+    {
+        $folder = $this->installation();
+
+        $this->round();
+
+        $this->assertFileDoesNotExist("{$folder}/storage/installation/updates/reported");
+    }
+
+    /**
+     * The name of each container the services file holds, in its order.
+     *
+     * @param  string  $path
+     * @return list<string>
+     */
+    private function containerNames(string $path): array
+    {
+        $lines = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+
+        return array_map(self::firstField(...), $lines === false ? [] : $lines);
+    }
+
+    /**
+     * The first tab-separated field of the line.
+     */
+    private static function firstField(string $line): string
+    {
+        return explode("\t", $line)[0];
+    }
+
     /**
      * Runs one round of the updater of the installation.
      */

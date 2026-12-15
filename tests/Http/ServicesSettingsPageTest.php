@@ -1,0 +1,109 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Http;
+
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Settings\Enums\SettingGroup;
+use App\Engine\Testing\Attributes\PageTest;
+use App\Engine\Testing\EngineTestCase;
+use App\Http\Pages\Settings\ServicesSettingsPage;
+use Inertia\Testing\AssertableInertia;
+use Override;
+use Tests\Drivers\SeenDocker;
+
+#[PageTest(ServicesSettingsPage::class)]
+final class ServicesSettingsPageTest extends EngineTestCase
+{
+    private string $folder;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->folder = sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4));
+
+        mkdir("{$this->folder}/logs", 0777, true);
+
+        config(['journal.updates.folder' => $this->folder]);
+
+        $this->app->instance(DockerService::class, new SeenDocker());
+    }
+
+    public function test_the_section_lists_each_service_the_updater_reported(): void
+    {
+        $this->writeReport(time());
+
+        $this->actor();
+
+        $this->get(route('settings.services'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('settings/Index')
+            ->where('section.key', SettingGroup::Services->value)
+            ->where('sectionComponent.path', 'pages/settings/partials/Services')
+            ->has('services.engine', 2)
+            ->where('services.engine.0.container', 'journal-fake-app-1')
+            ->where('services.engine.0.name', 'app')
+            ->where('services.engine.0.role', __('core.pages.settings.services.roles.app'))
+            ->where('services.engine.0.isRunning', true)
+            ->where('services.engine.0.statusLabel', __('core.pages.settings.services.states.running'))
+            ->where('services.engine.1.isRunning', false)
+            ->where('services.engine.1.restarts', 3)
+            ->where('services.staleNotice', null)
+            ->has('services.agents', 0)
+            ->missing('serviceLog')
+            ->etc());
+    }
+
+    public function test_a_silent_updater_is_named_and_one_that_never_reported_too(): void
+    {
+        $this->actor();
+
+        $this->get(route('settings.services'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('services.engine', 0)
+            ->where('services.staleNotice', __('core.pages.settings.services.never_reported'))
+            ->etc());
+
+        $this->writeReport(time() - 300);
+
+        $silentNotice = trans_choice('core.pages.settings.services.silent', 5, ['minutes' => 5]);
+
+        $this->get(route('settings.services'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('services.staleNotice', $silentNotice)
+            ->etc());
+    }
+
+    public function test_a_reload_naming_a_container_reads_its_log(): void
+    {
+        $this->writeReport(time());
+
+        file_put_contents("{$this->folder}/logs/journal-fake-app-1", "2026-12-15T18:19:23.567393182Z   200    GET /up\nstarting\n");
+
+        $this->actor();
+
+        $this->get(route('settings.services', ['container' => 'journal-fake-app-1']))->assertInertia(fn (AssertableInertia $page) => $page
+            ->missing('serviceLog')
+            ->reloadOnly('serviceLog', fn (AssertableInertia $reload) => $reload
+                ->where('serviceLog.container', 'journal-fake-app-1')
+                ->has('serviceLog.lines', 2)
+                ->where('serviceLog.lines.0.time', '2026-12-15T18:19:23.567393182Z')
+                ->where('serviceLog.lines.1.time', null)
+                ->where('serviceLog.cutNote', null)));
+    }
+
+    /**
+     * Writes the updater's report of two containers, the second stopped after three restarts, at the time given.
+     */
+    private function writeReport(int $reportedAt): void
+    {
+        $report = "/journal-fake-app-1\tapp\t1\trunning\thealthy\t2026-12-15T02:33:51.19496546Z\t0\n"
+            ."/journal-fake-web-1\tweb\t1\texited\t\t2026-12-14T21:41:02.071500809Z\t3\n";
+
+        file_put_contents("{$this->folder}/services", $report);
+        file_put_contents("{$this->folder}/reported", "{$reportedAt}\n");
+    }
+}

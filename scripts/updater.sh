@@ -26,6 +26,7 @@ run_round() {
     [ ! -f "$updates/request" ] || requested=yes
     newest=$(newest_commit "$folder" "$updates" "$requested")
     write_status "$updates" "$installed" "$newest" no "$(last_result "$updates")"
+    write_services "$folder" "$updates"
     if [ "$requested" = yes ]; then
         rm -f -- "$updates/request"
         run_update "$folder" "$updates" "$installed" "$newest"
@@ -77,6 +78,39 @@ run_update() {
     (cd "$folder" && sh ./update.sh) > "$updates/last.log" 2>&1 || result=failed
     installed=$(cat "$folder/.installed-commit" 2> /dev/null || printf '%s' "$installed")
     write_status "$updates" "$installed" "$newest" no "$result"
+}
+
+# Writes the state of each container of the installation, one tab-separated line each, and the last lines of its log,
+# for the Services page; leaves what it wrote before when Docker does not answer.
+write_services() {
+    local folder=$1 updates=$2 containers
+    containers=$(cd "$folder" && docker compose ps --all --quiet 2> /dev/null) || return 0
+    [ -n "$containers" ] || return 0
+    # The container ids are words of their own.
+    # shellcheck disable=SC2086
+    docker inspect --format "$(print_container_format)" $containers > "$updates/services.new" 2> /dev/null || return 0
+    mv -f "$updates/services.new" "$updates/services"
+    write_logs "$updates"
+    date +%s > "$updates/reported"
+}
+
+# The container's name, service, number, state, health, start and restarts, as docker inspect writes them.
+print_container_format() {
+    local tab
+    tab=$(printf '\t')
+    printf '%s' "{{.Name}}${tab}{{index .Config.Labels \"com.docker.compose.service\"}}${tab}"
+    printf '%s' "{{index .Config.Labels \"com.docker.compose.container-number\"}}${tab}{{.State.Status}}${tab}"
+    printf '%s' "{{if .State.Health}}{{.State.Health.Status}}{{end}}${tab}{{.State.StartedAt}}${tab}{{.RestartCount}}"
+}
+
+# The last thousand lines of each container's log, one file each, named after the container.
+write_logs() {
+    local updates=$1 name
+    mkdir -p "$updates/logs"
+    for name in $(cut -f1 "$updates/services" | sed 's#^/##'); do
+        docker logs --timestamps --tail 1000 "$name" > "$updates/logs/$name.new" 2>&1 || :
+        mv -f "$updates/logs/$name.new" "$updates/logs/$name"
+    done
 }
 
 last_result() {

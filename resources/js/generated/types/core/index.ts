@@ -39,6 +39,14 @@ readonly note: string | null,
 readonly failure: string | null,
 readonly retry: PageActionData | null,
 };
+export type AgentContainerItemData = {
+readonly container: string,
+readonly purpose: string,
+readonly owner: string,
+readonly isRunning: boolean,
+readonly statusLabel: string,
+readonly createdAt: string,
+};
 export type AgentFile = {
 readonly path: PublicationPath,
 readonly text: string,
@@ -429,6 +437,16 @@ saveHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
+export type EngineServiceItemData = {
+readonly container: string,
+readonly name: string,
+readonly role: string,
+readonly isRunning: boolean,
+readonly statusLabel: string,
+readonly health: string,
+readonly startedAt: string,
+readonly restarts: number,
+};
 export type ExecConfigData = {
 readonly Cmd: string[],
 readonly User: string,
@@ -672,7 +690,6 @@ readonly segments: SegmentClassification[],
 readonly syntaxActions: Action[],
 };
 export type LineOutcome = 'complete' | 'unsupported' | 'invalid' | 'limit_exceeded';
-export type LinkNoteTone = 'muted' | 'faint' | 'good';
 export type LinkResource = {
 readonly id: string,
 readonly source: string,
@@ -747,6 +764,10 @@ readonly noMatch: string,
 readonly clearLabel: string,
 readonly parameter: string,
 readonly href: string,
+};
+export type LogLineData = {
+readonly time: string | null,
+readonly text: string,
 };
 export type LoginChallengeData = {
 readonly url: string,
@@ -1233,6 +1254,15 @@ readonly command: string[],
 readonly workingFolder: string,
 readonly labels: Record<string, string>,
 };
+export type ReportedContainer = {
+readonly name: string,
+readonly service: string,
+readonly number: number,
+readonly state: string,
+readonly health: string,
+readonly startedAt: string,
+readonly restarts: number,
+};
 export type RequestLogData = {
 readonly entries: RequestLogEntryResource[],
 readonly timeLabel: string,
@@ -1319,8 +1349,6 @@ export type SectionLinkData = {
 readonly label: string,
 readonly href: string,
 readonly isCurrent: boolean,
-readonly note: string | null,
-readonly noteTone: LinkNoteTone | null,
 };
 export type SectionLinkGroupData = {
 readonly label: string,
@@ -1331,6 +1359,54 @@ readonly program: string | null,
 readonly actions: Action[],
 readonly unresolved: UnresolvedReason[],
 readonly tools: string[],
+};
+export type ServiceLogData = {
+readonly container: string,
+readonly lines: LogLineData[],
+readonly cutNote: string | null,
+};
+export type ServicesData = {
+readonly engine: EngineServiceItemData[],
+readonly agents: AgentContainerItemData[],
+readonly reportedAt: string | null,
+readonly staleNotice: string | null,
+readonly labels: ServicesLabelsData,
+};
+export type ServicesLabelsData = {
+readonly engineTab: string,
+readonly agentsTab: string,
+readonly service: string,
+readonly status: string,
+readonly health: string,
+readonly since: string,
+readonly restarts: string,
+readonly container: string,
+readonly purpose: string,
+readonly reported: string,
+readonly notReported: string,
+readonly noAgentsTitle: string,
+readonly noAgentsText: string,
+readonly closeLog: string,
+readonly copyLog: string,
+readonly emptyLog: string,
+};
+export type ServicesSettingsPage = {
+services?: ServicesData,
+serviceLog?: ServiceLogData,
+title: string,
+section?: SettingGroupData,
+sectionGroups: SectionLinkGroupData[],
+sectionComponent: PageComponentData | null,
+saveLabel: string,
+resetLabel: string,
+changedLine: string,
+changedLabel: string,
+defaultLabel: string,
+cancelLabel: string,
+searchLabel: string,
+noMatchText: string,
+emptyText: string,
+panel?: PagePanelData,
 };
 export type SettingData = {
 readonly key: string,
@@ -1344,7 +1420,7 @@ readonly defaultText: string,
 readonly unit: string | null,
 readonly isChanged: boolean,
 };
-export type SettingGroup = 'agents' | 'memory' | 'skills' | 'instructions' | 'storage' | 'updates' | 'request-log';
+export type SettingGroup = 'agents' | 'memory' | 'skills' | 'instructions' | 'storage' | 'updates' | 'request-log' | 'services';
 export type SettingGroupData = {
 readonly key: string,
 readonly title: string,

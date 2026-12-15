@@ -9,7 +9,7 @@ namespace App\Drivers;
  */
 final readonly class AgentContainer
 {
-    private const string NAME_PREFIX = 'journal-agent-';
+    public const string NAME_PREFIX = 'journal-agent-';
 
     public function __construct(private string $actorId) {}
 

@@ -401,6 +401,46 @@ RenderPageController0b380b80ad0d3f1c79b61e65696d86b1.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/services'
+*/
+const RenderPageController576b9eb552441ad33548067b8fe839f1 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController576b9eb552441ad33548067b8fe839f1.url(options),
+    method: 'get',
+})
+
+RenderPageController576b9eb552441ad33548067b8fe839f1.definition = {
+    methods: ["get","head"],
+    url: '/settings/services',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/services'
+*/
+RenderPageController576b9eb552441ad33548067b8fe839f1.url = (options?: RouteQueryOptions) => {
+    return RenderPageController576b9eb552441ad33548067b8fe839f1.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/services'
+*/
+RenderPageController576b9eb552441ad33548067b8fe839f1.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController576b9eb552441ad33548067b8fe839f1.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/services'
+*/
+RenderPageController576b9eb552441ad33548067b8fe839f1.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController576b9eb552441ad33548067b8fe839f1.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/settings/setups'
 */
 const RenderPageController100be6cc1b726aab22a24f2b4aba2d27 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -4529,6 +4569,7 @@ const RenderPageController = {
     '/settings/storage': RenderPageController981d2c3b59a61c896a52577bec230f7a,
     '/settings/updates': RenderPageControllerd469f8737fa777ea2d9b7bf6d1d3c3dd,
     '/settings/request-log': RenderPageController0b380b80ad0d3f1c79b61e65696d86b1,
+    '/settings/services': RenderPageController576b9eb552441ad33548067b8fe839f1,
     '/settings/setups': RenderPageController100be6cc1b726aab22a24f2b4aba2d27,
     '/setup': RenderPageController2d4ca18360b2bcf78eaf4815fa03bc90,
     '/setup/name': RenderPageController2576cce028f9dcd8dc8bb74762cb8ed6,
