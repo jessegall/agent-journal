@@ -72,7 +72,7 @@ RUN --mount=type=cache,target=/root/.npm npm ci
 FROM scratch AS frontend-sources
 
 COPY --parents package.json package-lock.json vite*.ts tsconfig*.json \
-    resources/js resources/css resources/views domain/*/resources/js /frontend/
+    resources/js resources/css resources/views domain/*/resources/js domain/Core/*/resources/js /frontend/
 COPY --from=vendor /app/vendor/laravel/framework/src/Illuminate/Pagination/resources/views \
     /frontend/vendor/laravel/framework/src/Illuminate/Pagination/resources/views/
 
