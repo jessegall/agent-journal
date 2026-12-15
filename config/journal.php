@@ -272,4 +272,18 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Updates
+    |--------------------------------------------------------------------------
+    |
+    | The folder the journal shares with the host updater (scripts/updater.sh):
+    | whether it updates by itself, and its requests for an update.
+    |
+    */
+
+    'updates' => [
+        'folder' => env('JOURNAL_UPDATES_FOLDER', storage_path('installation/updates')),
+    ],
+
 ];

@@ -9,6 +9,7 @@ use App\Engine\Domains\DomainRegistry;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Publishing\Jobs\PublishAgentFilesAutomatically;
 use App\Engine\Settings\Enums\SettingGroup;
+use App\Engine\Updates\UpdateFolder;
 use PhpOption\Option;
 
 /**
@@ -69,6 +70,14 @@ final readonly class SettingDeclarationRegistry
                 __('core.engine.settings.declaration_registry.engine_settings.publish_automatically'),
                 __('core.engine.settings.declaration_registry.engine_settings.publish_description'),
                 SettingGroup::InstructionsAndSkills,
+                false,
+                true,
+            ),
+            SettingDeclaration::switch(
+                UpdateFolder::AUTOMATIC,
+                __('core.engine.settings.declaration_registry.engine_settings.update_automatically'),
+                __('core.engine.settings.declaration_registry.engine_settings.update_description'),
+                SettingGroup::Updates,
                 false,
                 true,
             ),

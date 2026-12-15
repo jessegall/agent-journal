@@ -18,6 +18,7 @@ enum SettingGroup: string
     case Memory = 'memory';
     case InstructionsAndSkills = 'instructions_and_skills';
     case Storage = 'storage';
+    case Updates = 'updates';
 
     /**
      * The group's name as the user reads it.
@@ -29,6 +30,7 @@ enum SettingGroup: string
             self::Memory => __('core.engine.settings.group.memory.label'),
             self::InstructionsAndSkills => __('core.engine.settings.group.instructions_and_skills.label'),
             self::Storage => __('core.engine.settings.group.storage.label'),
+            self::Updates => __('core.engine.settings.group.updates.label'),
         };
     }
 
@@ -42,6 +44,7 @@ enum SettingGroup: string
             self::Memory => __('core.engine.settings.group.memory.line'),
             self::InstructionsAndSkills => __('core.engine.settings.group.instructions_and_skills.line'),
             self::Storage => __('core.engine.settings.group.storage.line'),
+            self::Updates => __('core.engine.settings.group.updates.line'),
         };
     }
 }

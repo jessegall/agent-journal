@@ -38,11 +38,13 @@ use App\Engine\Sessions\DriverRunHookLog;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Listeners\FinishBackgroundProcess;
 use App\Engine\Shell\Listeners\RecordShellCall;
 use App\Engine\Shell\Listeners\StopProcessesOfContainer;
 use App\Engine\States\StateEventListener;
+use App\Engine\Updates\Listeners\WriteUpdateSwitch;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -103,6 +105,9 @@ final class EngineServiceProvider extends ServiceProvider
         FileChangesRecorded::class => [
             PublishChange::class,
             CompareChange::class,
+        ],
+        SettingUpdated::class => [
+            WriteUpdateSwitch::class,
         ],
         Looping::class => [
             RecordWorkerHeartbeat::class,

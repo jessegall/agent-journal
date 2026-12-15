@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Settings\Models;
 
 use App\Engine\Domains\RootModel;
+use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Engine\Settings\Resources\SettingValueResource;
 use App\Engine\Settings\SettingDeclaration;
@@ -88,6 +89,8 @@ final class SettingValue extends RootModel
         $stored->value = $typed;
 
         $stored->save();
+
+        $stored->raise(new SettingUpdated($declaration->key));
 
         return $stored;
     }
