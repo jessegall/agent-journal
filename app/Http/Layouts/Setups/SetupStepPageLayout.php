@@ -11,7 +11,9 @@ use App\Http\Pages\Setups\Data\SetupActionData;
 use App\Http\Pages\Setups\Data\SetupHeaderData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Pages\Setups\Data\SetupStepLayoutData;
+use App\Http\Screens\Contracts\Screen;
 use Illuminate\Http\Request;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use Spatie\LaravelData\Attributes\Computed;
@@ -26,7 +28,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  * cards and its buttons, each named by the step's own page. Its stage, the skip and the stages around it come from the
  * list of setups.
  */
-abstract class SetupStepPageLayout extends PageObject
+abstract class SetupStepPageLayout extends PageObject implements Screen
 {
     #[Hidden, FromContainer(Request::class)]
     public Request $request;
@@ -53,7 +55,8 @@ abstract class SetupStepPageLayout extends PageObject
     /**
      * The step's heading.
      */
-    abstract protected function title(): string;
+    #[Override]
+    abstract public function title(): string;
 
     /**
      * The line under the step's heading.

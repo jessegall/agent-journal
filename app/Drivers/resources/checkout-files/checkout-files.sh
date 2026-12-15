@@ -70,7 +70,16 @@ print_contents() {
 
 # The bytes of a file, or of all files in a folder together.
 bytes_of() {
-    find "$1" ! -type d -exec stat -c %s {} + | awk '{ bytes += $1 } END { print bytes + 0 }'
+    find "$1" ! -type d -exec stat -c %s {} + | sum_numbers
+}
+
+# The sum of the numbers read from standard input, one a line.
+sum_numbers() {
+    local number total=0
+    while read -r number; do
+        total=$((total + number))
+    done
+    printf '%s\n' "$total"
 }
 
 # The files named NAME in one folder of the checkout, as paths from it; links are not followed.

@@ -46,7 +46,7 @@ final class UnusedFilesPage extends ListPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return __('projects.pages.unused_files.title');
     }

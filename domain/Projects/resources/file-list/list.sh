@@ -41,7 +41,13 @@ list_entries() {
 }
 
 leave_out_private() {
-    awk -F '\t' '$2 !~ /^\.journal(\/|$)/ && $2 !~ /(^|\/)\.git(\/|$)/ && $2 !~ /(^|\/)CLAUDE\.local\.md$/'
+    local state path
+    while IFS='	' read -r state path; do
+        case "/$path/" in
+            /.journal/* | */.git/* | */CLAUDE.local.md/) continue ;;
+        esac
+        printf '%s\t%s\n' "$state" "$path"
+    done
 }
 
 print_files() {
@@ -92,7 +98,7 @@ print_base() {
         printf 'base-missing\t%s\n' "$1"
         return 0
     fi
-    git_plainly ls-tree -r --full-tree "$1" | awk -F '\t' '{split($1, part, " "); if (part[2] == "blob") print "base\t" part[1] "\t" part[3] "\t" $2}'
+    git_plainly ls-tree -r --full-tree "$1" | sed -n 's/^\([^ ]*\) blob \([^	]*\)	/base	\1	\2	/p'
 }
 
 main "$@"

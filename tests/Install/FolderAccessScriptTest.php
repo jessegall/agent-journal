@@ -48,7 +48,7 @@ final class FolderAccessScriptTest extends TestCase
         $this->assertContains(self::RESTART, $this->docker()->calls());
         $this->assertStringContainsString("\"{$project}\"", $this->file('project-exports/compose.folders.yaml'));
         $this->assertStringContainsString(self::SAMPLE_NO_HOST_PATH, $this->file('project-exports/compose.folders.yaml'));
-        $this->assertStringContainsString('COMPOSE_FILE=compose.yaml:project-exports/compose.folders.yaml', $this->file('.env'));
+        $this->assertSame("COMPOSE_PROJECT_NAME=journal-journal\nCOMPOSE_FILE=compose.yaml:project-exports/compose.folders.yaml\n", $this->file('.env'));
         $this->assertStringStartsWith(self::GRANT.' ', $this->file('project-exports/bound.list'));
         $this->assertSame('', $this->file('project-exports/asked.list'));
     }
@@ -138,7 +138,6 @@ final class FolderAccessScriptTest extends TestCase
         copy($root.'/scripts/folder-access.sh', $this->folder().'/scripts/folder-access.sh');
         copy($root.'/scripts/lib/settings.sh', $this->folder().'/scripts/lib/settings.sh');
         copy($root.'/scripts/lib/folder-access.sh', $this->folder().'/scripts/lib/folder-access.sh');
-        copy($root.'/scripts/lib/set-setting.awk', $this->folder().'/scripts/lib/set-setting.awk');
 
         mkdir($this->folder().'/resources/terminal/lib', 0777, true);
 

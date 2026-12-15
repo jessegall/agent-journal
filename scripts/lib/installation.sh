@@ -117,15 +117,37 @@ name_installation() {
 # The name the folder had, or the folder's name with the first number no other folder in the list holds.
 free_installation_name() {
     local list=$1 folder=$2 base name number=1
-    name=$(awk -F '\t' -v folder="$folder" '$2 == folder { print $1; exit }' "$list")
+    name=$(read_listed_name "$folder" < "$list")
     if [ -n "$name" ]; then printf '%s\n' "$name"; return; fi
     base=$(read_project_name "$folder")
     name=$base
-    while awk -F '\t' -v name="$name" '$1 == name { found = 1 } END { exit !found }' "$list"; do
+    while name_is_listed "$name" < "$list"; do
         number=$((number + 1))
         name="$base-$number"
     done
     printf '%s\n' "$name"
+}
+
+# The name the list read from standard input gives the folder, one "name<TAB>folder" a line.
+read_listed_name() {
+    local name folder tab
+    tab=$(printf '\t')
+    while IFS=$tab read -r name folder || [ -n "$name" ]; do
+        if [ "$folder" = "$1" ]; then
+            printf '%s\n' "$name"
+            return 0
+        fi
+    done
+}
+
+# Whether a folder in the list read from standard input has the name.
+name_is_listed() {
+    local name folder tab
+    tab=$(printf '\t')
+    while IFS=$tab read -r name folder || [ -n "$name" ]; do
+        [ "$name" != "$1" ] || return 0
+    done
+    return 1
 }
 
 # Prints where the installation in the folder keeps what agents made, one place a line; nothing when there is none.

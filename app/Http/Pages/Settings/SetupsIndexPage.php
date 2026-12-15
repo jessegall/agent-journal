@@ -46,7 +46,7 @@ final class SetupsIndexPage extends ListPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return __('core.pages.settings.setups_index.title');
     }

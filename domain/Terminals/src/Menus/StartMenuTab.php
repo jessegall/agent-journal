@@ -58,7 +58,7 @@ abstract class StartMenuTab extends TerminalMenu implements ChildScreen
      * {@inheritDoc}
      */
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return static::label();
     }

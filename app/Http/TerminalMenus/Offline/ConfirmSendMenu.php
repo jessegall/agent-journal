@@ -26,7 +26,7 @@ final class ConfirmSendMenu extends TransferConfirmMenu
     }
 
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return $this->text('title');
     }

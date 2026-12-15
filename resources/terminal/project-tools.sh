@@ -95,7 +95,7 @@ choose_paths() {
         printf '%s\n' "$@"
         return 0
     fi
-    printf '%s\n' "$preview" | awk -F '\t' '$1 == "chosen" {print $2}'
+    printf '%s\n' "$preview" | sed -n 's/^chosen	\([^	]*\).*/\1/p'
 }
 
 # The journal names the files to send, so each one that exists here must stand in this folder's own list: nothing outside
@@ -103,7 +103,7 @@ choose_paths() {
 refuse_unlisted_paths() {
     local paths=$1 list=$2 listed path
     listed=$(mktemp)
-    printf '%s\n' "$list" | awk -F '\t' '$1 == "file" {print $6}' > "$listed"
+    printf '%s\n' "$list" | grep "^file	" | cut -f6 > "$listed"
     while IFS= read -r path; do
         refuse_unsafe_path "$path"
         { [ -e "$JOURNAL_PROJECT_ROOT/$path" ] || [ -L "$JOURNAL_PROJECT_ROOT/$path" ]; } || continue
@@ -248,7 +248,8 @@ place_files() {
     mkdir -p "$keep"
     touch "$keep/log"
     : > "$keep/left"
-    printf '%s\n' "$answer" | awk -F '\t' '$1 == "expect"' | while IFS='	' read -r kind path expected; do
+    printf '%s\n' "$answer" | while IFS='	' read -r kind path expected; do
+        [ "$kind" = expect ] || continue
         grep -qxF -- "$path" "$keep/log" && continue
         refuse_unsafe_path "$path"
         current=$(identity_in "$list" "$path")
@@ -265,8 +266,20 @@ place_files() {
 
 # The file's mode and Git id in the folder's list, or none.
 identity_in() {
-    printf '%s\n' "$1" |
-        awk -F '\t' -v path="$2" '$1 == "file" && $6 == path {print $3 " " $4; found = 1} END {if (!found) print "none"}'
+    local identity
+    identity=$(printf '%s\n' "$1" | grep -F -- "	$2" | identity_of_path "$2")
+    printf '%s\n' "${identity:-none}"
+}
+
+# The mode and Git id of the path's file line among the lines read from standard input.
+identity_of_path() {
+    local kind state mode blob bytes path
+    while IFS='	' read -r kind state mode blob bytes path; do
+        if [ "$kind" = file ] && [ "$path" = "$1" ]; then
+            printf '%s %s\n' "$mode" "$blob"
+            return 0
+        fi
+    done
 }
 
 keep_original() {

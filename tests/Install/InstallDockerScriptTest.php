@@ -172,6 +172,44 @@ final class InstallDockerScriptTest extends TestCase
         $this->assertFileDoesNotExist("{$docker->home}/ran");
     }
 
+    public function test_a_downloaded_docker_desktop_passes_when_its_digest_stands_in_the_list(): void
+    {
+        $docker = $this->world();
+        $digest = $this->download($docker, 'desktop');
+
+        file_put_contents("{$docker->home}/download/checksums.txt", str_repeat('0', 64)."  Docker.zip\n{$digest} *Docker.dmg\n");
+
+        $run = $this->step($docker, 'checksum', ['DOWNLOAD_DIGEST' => $digest]);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+    }
+
+    public function test_a_downloaded_docker_desktop_fails_when_the_list_gives_another_digest(): void
+    {
+        $docker = $this->world();
+
+        $digest = $this->download($docker, 'desktop');
+
+        file_put_contents("{$docker->home}/download/checksums.txt", str_repeat('0', 64)."  Docker.dmg\n");
+
+        $run = $this->step($docker, 'checksum', ['DOWNLOAD_DIGEST' => $digest]);
+
+        $this->assertSame(1, $run->exitCode);
+    }
+
+    /**
+     * Writes a Docker.dmg holding the text into the download folder of the world; its digest.
+     */
+    private function download(RecordedDocker $docker, string $text): string
+    {
+        $folder = "{$docker->home}/download";
+
+        mkdir($folder);
+        file_put_contents("{$folder}/Docker.dmg", $text);
+
+        return hash('sha256', $text);
+    }
+
     /**
      * Runs one Docker step of the installer in the world, with the given values for its mocks.
      *

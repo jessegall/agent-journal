@@ -29,6 +29,8 @@ final class ClientFilesFileTest extends EngineTestCase
 
     private const string TYPED_AROUND_UNSENT = 'half<<<<A message waits.|half';
 
+    private const string EDITED_AROUND_UNSENT = "tmux 3.6b\e\\<<<<A message waits.|half";
+
     private string $waiterFolder = '';
 
     /**
@@ -216,6 +218,14 @@ final class ClientFilesFileTest extends EngineTestCase
         $this->assertStringContainsString(self::TYPED_AROUND_UNSENT, $result->output());
     }
 
+    public function test_the_unsent_text_leaves_out_erased_keys_escape_sequences_and_the_terminals_replies(): void
+    {
+        $result = $this->runBehindDisplay('editing');
+
+        $this->assertSame(7, $result->exitCode(), $result->errorOutput());
+        $this->assertStringContainsString(self::EDITED_AROUND_UNSENT, $result->output());
+    }
+
     public function test_the_waiter_leaves_the_line_for_claudes_channel_once_the_channel_is_open(): void
     {
         $result = $this->runWaiter('claude', 'channel', isChannelOpen: true);
@@ -286,7 +296,7 @@ final class ClientFilesFileTest extends EngineTestCase
     }
 
     /**
-     * Runs a program behind the terminal display with the keys none, switch, paste, around or typing, and gives what the terminal showed.
+     * Runs a program behind the terminal display with the keys none, switch, paste, around, typing or editing, and gives what the terminal showed.
      */
     private function runBehindDisplay(string $keys): ProcessResult
     {

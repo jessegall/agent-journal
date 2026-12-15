@@ -47,25 +47,30 @@ final class FolderAccessReading extends JournalDto
     public function inspectionOf(ProjectStorage $storage): Option
     {
         if ($this->isGiven($storage->id)) {
-            $status = ProjectStorageStatus::NotChecked;
-            $note = __('projects.access.checking');
-
-            return new Some(StorageInspectionData::of($storage, $status, None::create(), $note));
+            return $this->noted($storage, ProjectStorageStatus::NotChecked, __('projects.access.checking'));
         }
 
         if (array_key_exists($storage->id, $this->refusals)) {
-            $status = ProjectStorageStatus::Refused;
-            $note = $this->refusals[$storage->id];
-
-            return new Some(StorageInspectionData::of($storage, $status, None::create(), $note));
+            return $this->noted($storage, ProjectStorageStatus::Refused, $this->refusals[$storage->id]);
         }
 
         if ($this->isWaitingForAgents) {
-            $note = __('projects.access.waiting_for_agents');
-
-            return new Some(StorageInspectionData::of($storage, $storage->status, None::create(), $note));
+            return $this->noted($storage, $storage->status, __('projects.access.waiting_for_agents'));
         }
 
         return None::create();
+    }
+
+    /**
+     * The inspection of the folder with the status and the note.
+     *
+     * @param  ProjectStorage  $storage
+     * @param  ProjectStorageStatus  $status
+     * @param  string  $note
+     * @return Option<StorageInspectionData>
+     */
+    private function noted(ProjectStorage $storage, ProjectStorageStatus $status, string $note): Option
+    {
+        return new Some(StorageInspectionData::of($storage, $status, None::create(), $note));
     }
 }

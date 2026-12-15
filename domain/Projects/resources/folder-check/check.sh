@@ -22,10 +22,12 @@ find_link() {
 
 # Another disk mounted inside the folder, whose files the journal would reach too.
 find_mounts() {
-    local mount
-    awk -v root="$1/" '$5 ~ "^"root {print $5}' /proc/self/mountinfo | while read -r mount; do
-        echo "fault mount $(show_path "$mount")"
-    done
+    local id parent device root mount rest
+    while read -r id parent device root mount rest; do
+        case $mount in
+            "$1"/*) echo "fault mount $(show_path "$mount")" ;;
+        esac
+    done < /proc/self/mountinfo
 }
 
 # A Git folder that lies elsewhere, named by a .git file.
@@ -36,12 +38,25 @@ find_outside_git() {
 
 # Two names that differ only in their capitals, which some disks keep as one file.
 find_name_clashes() {
-    local first second
+    local tab
+    tab=$(printf '\t')
     find -H "$1" -mindepth 1 -maxdepth "${CHECK_DEPTH:-4}" -not -path '*/.git/*' 2>/dev/null |
-        awk '{lower=tolower($0); if (lower in seen) print seen[lower] " " $0; else seen[lower]=$0}' |
-        while read -r first second; do
-            echo "fault name_clash $(show_path "$first") $(show_path "$second")"
-        done
+        sed 'h; y/ABCDEFGHIJKLMNOPQRSTUVWXYZ/abcdefghijklmnopqrstuvwxyz/; G; s/\n/	/' |
+        env LC_ALL=C sort -s -t "$tab" -k 1,1 | print_name_clashes
+}
+
+# Each path whose name in small letters, before it on its line, an earlier path already had, with that earlier path.
+print_name_clashes() {
+    local lower path previous= first= tab
+    tab=$(printf '\t')
+    while IFS=$tab read -r lower path; do
+        if [ "$lower" = "$previous" ]; then
+            echo "fault name_clash $(show_path "$first") $(show_path "$path")"
+        else
+            previous=$lower
+            first=$path
+        fi
+    done
 }
 
 # The agents' user may write in the folder; nothing is written to find out.

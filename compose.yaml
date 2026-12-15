@@ -284,6 +284,9 @@ services:
         restart: unless-stopped
         image: ${AGENT_DAEMON_IMAGE:-docker:28-dind-rootless}
         runtime: ${AGENT_DAEMON_RUNTIME:-runc}
+        # Under rootless Docker the installer names the plain image and privileged, which stays inside the user's own
+        # namespace there.
+        privileged: ${AGENT_DAEMON_PRIVILEGED:-false}
         # A host that restricts unprivileged user namespaces loads .docker/agent/apparmor-agent-daemon and names it.
         security_opt:
             - seccomp=unconfined

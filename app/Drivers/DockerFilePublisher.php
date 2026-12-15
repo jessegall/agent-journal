@@ -47,20 +47,13 @@ final readonly class DockerFilePublisher implements FilePublisher
     #[Override]
     public function select(string $actorId, string $digest): void
     {
-        $actorFolder = $this->folderOf($actorId);
+        $current = $this->folderOf($actorId).'/'.self::CURRENT_LINK;
         $target = self::versionFolderOf($digest);
-        $current = "{$actorFolder}/".self::CURRENT_LINK;
         $next = "{$current}.".Str::random(12);
 
         $this->files->link($target, $next);
 
-        $isMoved = $this->files->move($next, $current) && readlink($current) === $target;
-
-        if (! $isMoved) {
-            $this->files->delete($next);
-
-            throw PublicationRefused::notSelected($digest);
-        }
+        $this->moveLink($next, $current, $target, $digest);
     }
 
     /**
@@ -89,6 +82,21 @@ final readonly class DockerFilePublisher implements FilePublisher
     private static function versionFolderOf(string $digest): string
     {
         return "versions/{$digest}";
+    }
+
+    /**
+     * Renames the new link over the current one, and removes it and refuses the version when the current link does not
+     * point at the target afterwards.
+     */
+    private function moveLink(string $next, string $current, string $target, string $digest): void
+    {
+        $isMoved = $this->files->move($next, $current) && readlink($current) === $target;
+
+        if (! $isMoved) {
+            $this->files->delete($next);
+
+            throw PublicationRefused::notSelected($digest);
+        }
     }
 
     /**

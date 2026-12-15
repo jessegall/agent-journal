@@ -14,6 +14,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
+use Override;
 
 #[EngineTest(StackLock::class)]
 final class StackLockTest extends EngineTestCase
@@ -92,11 +93,13 @@ final class StackLockTest extends EngineTestCase
                 $this->id = (string) Str::ulid();
             }
 
+            #[Override]
             public function getKey(): string
             {
                 return $this->id;
             }
 
+            #[Override]
             public function name(): string
             {
                 return 'Stranger';

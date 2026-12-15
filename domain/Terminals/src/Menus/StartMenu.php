@@ -30,7 +30,7 @@ final class StartMenu extends TerminalMenu
     }
 
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return $this->settings->journalName;
     }

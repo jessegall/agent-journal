@@ -6,7 +6,8 @@
 text_of() {
     local key=$1 text
     shift
-    text=$(awk -F '\t' -v key="$key" '$1 == key { print $2; exit }' "${JOURNAL_TEXTS:-${JOURNAL_BUNDLE:-resources/terminal}/texts.tsv}" 2> /dev/null)
+    text=$(grep -F -- "$key	" "${JOURNAL_TEXTS:-${JOURNAL_BUNDLE:-resources/terminal}/texts.tsv}" 2> /dev/null |
+        text_in_lines "$key")
     [ -n "$text" ] || text=$key
     while [ "$#" -ge 2 ]; do
         text=$(filled_mark "$text" "$1" "$2")
@@ -15,12 +16,28 @@ text_of() {
     printf '%s\n' "$text"
 }
 
+# The text the key names among the lines read from standard input, one "key<TAB>text" a line.
+text_in_lines() {
+    local name text
+    while IFS='	' read -r name text || [ -n "$name" ]; do
+        if [ "$name" = "$1" ]; then
+            printf '%s\n' "$text"
+            return
+        fi
+    done
+}
+
 # The text with every :name mark of the name replaced by the value.
 filled_mark() {
-    awk -v text="$1" -v mark=":$2" -v value="$3" 'BEGIN {
-        while ((place = index(text, mark)) > 0) {
-            text = substr(text, 1, place - 1) value substr(text, place + length(mark))
-        }
-        print text
-    }'
+    local text=$1 mark=":$2" filled=
+    while :; do
+        case $text in
+            *"$mark"*)
+                filled=$filled${text%%"$mark"*}$3
+                text=${text#*"$mark"}
+                ;;
+            *) break ;;
+        esac
+    done
+    printf '%s\n' "$filled$text"
 }

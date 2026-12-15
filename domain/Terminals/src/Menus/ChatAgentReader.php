@@ -34,7 +34,9 @@ final readonly class ChatAgentReader
      */
     public function agentsOf(array $chats): array
     {
-        $actorIds = array_values(array_unique(array_map(self::agentActorIdOf(...), $chats)));
+        $chatActorIds = array_map(self::agentActorIdOf(...), $chats);
+        $unique = array_unique($chatActorIds);
+        $actorIds = array_values($unique);
 
         return $this->agents->forActorIds($actorIds)->keyBy('actor_id')->all();
     }
@@ -57,7 +59,7 @@ final readonly class ChatAgentReader
      */
     public function selectionsOf(array $agents): array
     {
-        $accountIds = array_values(array_unique(array_map(self::accountIdOf(...), $agents)));
+        $accountIds = self::accountIdsOf($agents);
         $accounts = Account::query()->findMany($accountIds)->keyBy('id');
         $selections = [];
 
@@ -97,6 +99,20 @@ final readonly class ChatAgentReader
     private static function agentActorIdOf(TerminalChat $chat): string
     {
         return $chat->agent_actor_id;
+    }
+
+    /**
+     * The ids of the accounts the agents run on, each once.
+     *
+     * @param  array<string, Agent>  $agents
+     * @return list<string>
+     */
+    private static function accountIdsOf(array $agents): array
+    {
+        $agentAccountIds = array_map(self::accountIdOf(...), $agents);
+        $uniqueAccounts = array_unique($agentAccountIds);
+
+        return array_values($uniqueAccounts);
     }
 
     /**

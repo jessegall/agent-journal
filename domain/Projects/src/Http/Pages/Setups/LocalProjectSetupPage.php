@@ -72,7 +72,7 @@ final class LocalProjectSetupPage extends SetupStepPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return LinkCommandData::title();
     }

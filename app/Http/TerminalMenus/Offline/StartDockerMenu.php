@@ -33,7 +33,7 @@ final class StartDockerMenu extends TerminalMenu
      * {@inheritDoc}
      */
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return __('core.terminal_menus.offline.start_docker_menu.title');
     }

@@ -32,7 +32,7 @@ final class DeletedProjectsPage extends ListPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return __('projects.pages.deleted_projects.title');
     }

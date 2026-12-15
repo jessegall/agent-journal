@@ -25,7 +25,7 @@ abstract class InboxesPageLayout extends ListPageLayout
     public CurrentActor $current;
 
     #[Override]
-    final protected function title(): string
+    final public function title(): string
     {
         return __('inboxes.title');
     }

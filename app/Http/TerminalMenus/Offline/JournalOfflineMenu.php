@@ -32,7 +32,7 @@ final class JournalOfflineMenu extends TerminalMenu
      * {@inheritDoc}
      */
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return __('core.terminal_menus.offline.journal_offline_menu.title');
     }

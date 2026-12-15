@@ -29,7 +29,7 @@ abstract class AgentsPageLayout extends ListPageLayout
      * The title of the agents list.
      */
     #[Override]
-    final protected function title(): string
+    final public function title(): string
     {
         return __('agents.title');
     }

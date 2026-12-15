@@ -28,7 +28,7 @@ abstract class RulesPageLayout extends ListPageLayout
      * The heading of the rules page.
      */
     #[Override]
-    final protected function title(): string
+    final public function title(): string
     {
         return __('rules.title');
     }

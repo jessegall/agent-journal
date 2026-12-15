@@ -62,7 +62,7 @@ dependents_of() {
 
 # The lines of the domain class's dependencies method.
 dependencies_of() {
-    awk '/function dependencies\(/ { reading = 1 } reading { print } reading && /^    }/ { exit }' "$1"
+    sed -n '/function dependencies(/,/^    }/p' "$1"
 }
 
 # The suite one file belongs to, or nothing for a file no suite tests.

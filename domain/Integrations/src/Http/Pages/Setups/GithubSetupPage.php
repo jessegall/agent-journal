@@ -96,7 +96,7 @@ final class GithubSetupPage extends SetupStepPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return self::stepTitle();
     }

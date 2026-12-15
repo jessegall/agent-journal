@@ -419,18 +419,28 @@ FIELDS
     jq -c --argjson values "$typed" '{action: "choose", key: ([.sections[] | select(.type == "button") | .key][0] // ""), values: $values, choices: {}}' "$1"
 }
 
-# Each row of the screen is a line of the drawing; only the lines that differ from the last drawing are written.
 # Whether the screen shows lines of details, which take the wide column.
 shows_details() {
     printf '%s\n' "$1" | jq '[.screen.sections[] | select(.type == "details") | .lines | select(type == "array" and length > 0)] | length > 0'
 }
 
+# Each row of the screen is a line of the drawing; only the lines that differ from the last drawing are written.
 draw_changed_rows() {
     printf '%s\n' "$1" | jq -r --argjson height "${2% *}" --argjson width "${2#* }" --arg colors "$3" --arg theme "$4" \
         --argjson tick "$6" --argjson now "$(date +%s)" --argjson wide "$(shows_details "$1")" \
         -f "$JOURNAL_BUNDLE/screen-draw.jq" > "$5/drawing" || return 1
-    awk 'FILENAME == ARGV[1] { drawn[FNR] = $0; next } $0 != drawn[FNR] { printf "%s", $0 }' "$5/drawn" "$5/drawing" > /dev/tty
+    changed_lines "$5/drawn" < "$5/drawing" > /dev/tty
     mv "$5/drawing" "$5/drawn"
+}
+
+# The lines read from standard input that differ from the same line of the file, written in one go without line ends.
+changed_lines() {
+    local line drawn changed=
+    while IFS= read -r line; do
+        IFS= read -r drawn <&3 || drawn=
+        [ "$line" = "$drawn" ] || changed=$changed$line
+    done 3< "$1"
+    printf '%s' "$changed"
 }
 
 # No colour when NO_COLOR is set, even empty, or the terminal is dumb; 256 colours where the terminal says it has them.

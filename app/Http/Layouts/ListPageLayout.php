@@ -42,6 +42,7 @@ use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\DialogDraftEvent;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\PageObject;
+use App\Http\Screens\Contracts\Screen;
 use BackedEnum;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -66,7 +67,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  *
  * @template TModel of Model
  */
-abstract class ListPageLayout extends PageObject
+abstract class ListPageLayout extends PageObject implements Screen
 {
     protected const int PAGE_SIZE = 50;
 
@@ -224,7 +225,8 @@ abstract class ListPageLayout extends PageObject
     /**
      * The page's title, above its list.
      */
-    abstract protected function title(): string;
+    #[Override]
+    abstract public function title(): string;
 
     /**
      * Every record the page lists, in its order.

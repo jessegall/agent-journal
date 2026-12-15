@@ -64,7 +64,9 @@ final readonly class ReaderDecorator
             array_push($groups, ...$extension->invalidatedBy($reference));
         }
 
-        return array_values(array_unique($groups));
+        $unique = array_unique($groups);
+
+        return array_values($unique);
     }
 
     /**

@@ -37,8 +37,24 @@ final readonly class TerminalChatsMenuReader
             ->ofOwner($project->actor_id)
             ->latestUsedFirst()
             ->get()
+            ->values()
             ->all();
 
+        $items = $this->itemsOf($chats, $timeZone, $program);
+
+        return new TerminalChatsMenu($project->name, $items);
+    }
+
+    /**
+     * The items of the conversations on the program asked for; their agents and accounts are read once.
+     *
+     * @param  list<TerminalChat>  $chats
+     * @param  string  $timeZone
+     * @param  Option<string>  $program
+     * @return list<TerminalMenuItemData>
+     */
+    private function itemsOf(array $chats, string $timeZone, Option $program): array
+    {
         $agents = $this->chatAgents->agentsOf($chats);
         $selections = $this->chatAgents->selectionsOf($agents);
         $items = [];
@@ -51,7 +67,7 @@ final readonly class TerminalChatsMenuReader
             }
         }
 
-        return new TerminalChatsMenu($project->name, $items);
+        return $items;
     }
 
     /**

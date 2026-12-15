@@ -29,7 +29,7 @@ lib/switch-key.sh	resources/terminal/lib/switch-key.sh
 lib/terminal-display.sh	resources/terminal/lib/terminal-display.sh
 lib/texts.sh	resources/terminal/lib/texts.sh
 lib/transfer-files.sh	resources/terminal/lib/transfer-files.sh
-lib/unsent-text.awk	resources/terminal/lib/unsent-text.awk
+lib/unsent-text.jq	resources/terminal/lib/unsent-text.jq
 menu-state.jq	resources/terminal/menu-state.jq
 offline/choose-server.json	resources/terminal/offline/choose-server.json
 offline/folder-not-connected.json	resources/terminal/offline/folder-not-connected.json

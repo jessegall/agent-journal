@@ -18,6 +18,7 @@ use App\Http\Pages\PageObject;
 use App\Http\Pages\Settings\SettingGroupData;
 use App\Http\Pages\Settings\UpdateBarDataResolver;
 use App\Http\Screens\ChildScreenRegistry;
+use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\PagePanelData;
 use Override;
 use PhpOption\None;
@@ -34,7 +35,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  * every domain, and the open section's settings with their labels, values and defaults, with the panels any domain adds
  * to the settings as child screens beside them.
  */
-abstract class SettingsPageLayout extends PageObject
+abstract class SettingsPageLayout extends PageObject implements Screen
 {
     /**
      * The sections of the journal's own settings, in the order they show, by the name of their page's route.
@@ -314,5 +315,14 @@ abstract class SettingsPageLayout extends PageObject
     private static function isChanged(SettingData $setting): bool
     {
         return $setting->isChanged;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function title(): string
+    {
+        return $this->title;
     }
 }

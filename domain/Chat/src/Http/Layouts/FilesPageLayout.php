@@ -48,7 +48,7 @@ abstract class FilesPageLayout extends GalleryPageLayout
      * The title of the files list.
      */
     #[Override]
-    final protected function title(): string
+    final public function title(): string
     {
         return __('chat.files.title');
     }

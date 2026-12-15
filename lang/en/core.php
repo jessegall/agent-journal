@@ -743,6 +743,7 @@ return [
     'terminal_texts.existing.undeleted' => 'The journal in :folder could not be deleted: check that Docker is running, then run the install line again.',
     'terminal_texts.existing.changed' => 'The journal in this folder changed. Look at it again.',
     'terminal_texts.existing.agent_files' => 'Files that agents made',
+    'terminal_texts.existing.agent_projects' => 'Projects: :projects',
     'terminal_texts.agents.profile_password' => 'Agents work in a Docker of their own. This system only lets it start once a rule for it is added, which needs your password once.',
     'terminal_texts.agents.profile_refused' => 'Nothing was installed: the Docker that agents work in does not start without that rule.',
     'terminal_texts.agents.profile_rights' => 'This system needs a rule for the Docker that agents work in, which takes administrator rights: run the install line in a terminal, or as root.',

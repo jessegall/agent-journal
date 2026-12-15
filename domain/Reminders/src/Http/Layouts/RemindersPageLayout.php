@@ -20,7 +20,7 @@ use PhpOption\Option;
 abstract class RemindersPageLayout extends ListPageLayout
 {
     #[Override]
-    final protected function title(): string
+    final public function title(): string
     {
         return __('reminders.title');
     }

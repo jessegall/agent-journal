@@ -25,7 +25,7 @@ use Override;
 abstract class DocumentsPageLayout extends ListPageLayout
 {
     #[Override]
-    final protected function title(): string
+    final public function title(): string
     {
         return __('documents.title');
     }

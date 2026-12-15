@@ -86,6 +86,7 @@ final class PlaceholderFillerTest extends EngineTestCase
                 return $this->name;
             }
 
+            #[Override]
             public function valueFor(Actor $actor): Option
             {
                 return $this->value;

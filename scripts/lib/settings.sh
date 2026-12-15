@@ -18,9 +18,19 @@ set_setting() {
 }
 
 replace_setting() {
-    local rewritten SETTING_NAME=$1 SETTING_VALUE=$2
-    export SETTING_NAME SETTING_VALUE
+    local rewritten
     rewritten=$(mktemp)
-    awk -f scripts/lib/set-setting.awk .env > "$rewritten" && cat "$rewritten" > .env
+    rewrite_setting "$1" "$2" < .env > "$rewritten" && cat "$rewritten" > .env
     rm -f "$rewritten"
+}
+
+# The lines read from standard input with the one that sets the setting set to the value.
+rewrite_setting() {
+    local line
+    while IFS= read -r line || [ -n "$line" ]; do
+        case $line in
+            "$1="*) printf '%s=%s\n' "$1" "$2" ;;
+            *) printf '%s\n' "$line" ;;
+        esac
+    done
 }

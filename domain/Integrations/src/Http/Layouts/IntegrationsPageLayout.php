@@ -31,7 +31,7 @@ abstract class IntegrationsPageLayout extends ListPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    final protected function title(): string
+    final public function title(): string
     {
         return __('integrations.title');
     }

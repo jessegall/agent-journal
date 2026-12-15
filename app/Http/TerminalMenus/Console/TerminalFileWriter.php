@@ -140,6 +140,20 @@ final class TerminalFileWriter extends Command
             return $this->reportMissing($missing);
         }
 
+        return $this->compareOrWrite($files, $domains, $container, $contents);
+    }
+
+    /**
+     * With --check names the files that differ; else writes every file, and once more when a domain's file lists them.
+     *
+     * @param  Filesystem  $files
+     * @param  DomainRegistry  $domains
+     * @param  Container  $container
+     * @param  array<string, string>  $contents
+     * @return int
+     */
+    private function compareOrWrite(Filesystem $files, DomainRegistry $domains, Container $container, array $contents): int
+    {
         if ($this->option('check')) {
             return $this->reportDiffering($files, $contents);
         }

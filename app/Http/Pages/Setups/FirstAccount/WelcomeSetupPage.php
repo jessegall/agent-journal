@@ -36,7 +36,7 @@ final class WelcomeSetupPage extends SetupStepPageLayout
     }
 
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return __('core.pages.setups.first_account.welcome.title');
     }

@@ -28,7 +28,7 @@ final class InstallReviewMenu extends InstallChoiceMenu
      * {@inheritDoc}
      */
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return __('core.terminal_menus.offline.install_review_menu.title');
     }

@@ -70,7 +70,7 @@ final class GithubRepositoriesSetupPage extends SetupStepPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return RepositoryPickerData::title();
     }

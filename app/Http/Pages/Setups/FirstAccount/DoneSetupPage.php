@@ -51,7 +51,7 @@ final class DoneSetupPage extends SetupStepPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return __('core.pages.setups.first_account.done.title', ['first_name' => $this->firstName()]);
     }

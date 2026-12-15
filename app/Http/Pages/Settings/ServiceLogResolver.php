@@ -39,7 +39,9 @@ final readonly class ServiceLogResolver implements PageResolver
     {
         $container = $this->request->container();
         $text = $this->logOf($container);
-        $lines = array_values(array_filter(explode("\n", $text)));
+        $allLines = explode("\n", $text);
+        $filled = array_filter($allLines);
+        $lines = array_values($filled);
         $cutNote = __('core.pages.settings.services.cut_note', ['count' => self::LINE_LIMIT]);
         $isCut = count($lines) >= self::LINE_LIMIT;
 

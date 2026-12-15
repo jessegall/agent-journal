@@ -55,6 +55,19 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     {
         $inbox = $this->request->record();
         $foundAgent = $this->chatAgents->agentOf($inbox);
+
+        return $this->barOf($inbox, $foundAgent);
+    }
+
+    /**
+     * The bar of the chat for its agent, when it has one.
+     *
+     * @param  Inbox  $inbox
+     * @param  Option<Agent>  $foundAgent
+     * @return ChatAgentBarData
+     */
+    private function barOf(Inbox $inbox, Option $foundAgent): ChatAgentBarData
+    {
         $agent = $foundAgent->map($this->chatAgentOf(...));
         $stop = $this->stopButtonOf($inbox->id);
         $waitingFor = $foundAgent->flatMap(fn (Agent $found): Option => $this->waitingForOf($found, $inbox));

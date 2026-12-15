@@ -65,7 +65,7 @@ final class GithubRepositoryPreviewSetupPage extends SetupStepPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return $this->previews->preview()->title();
     }

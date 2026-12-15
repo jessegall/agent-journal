@@ -62,12 +62,25 @@ final class UpdateStatus extends JournalDto
     public static function ofStatusFile(string $text): self
     {
         $values = self::valuesOf($text);
+        $result = Option::fromArraysValue($values, 'result')->flatMap(self::resultOf(...));
+        $step = Option::fromArraysValue($values, 'step')->flatMap(self::stepOf(...));
+
+        return self::ofValues($values, $result, $step);
+    }
+
+    /**
+     * The status of the values the updater wrote, with the result and the step already read from them.
+     *
+     * @param  array<string, string>  $values
+     * @param  Option<UpdateResult>  $result
+     * @param  Option<UpdateStep>  $step
+     * @return self
+     */
+    private static function ofValues(array $values, Option $result, Option $step): self
+    {
         $installed = self::commitAt($values, 'installed');
         $newest = self::commitAt($values, 'newest');
         $running = Option::fromArraysValue($values, 'running')->select(self::RUNNING);
-        $result = Option::fromArraysValue($values, 'result')->flatMap(self::resultOf(...));
-
-        $step = Option::fromArraysValue($values, 'step')->flatMap(self::stepOf(...));
         $started = Option::fromArraysValue($values, 'started')->flatMap(self::timeOf(...));
         $finished = Option::fromArraysValue($values, 'finished')->flatMap(self::timeOf(...));
         $target = self::commitAt($values, 'target');

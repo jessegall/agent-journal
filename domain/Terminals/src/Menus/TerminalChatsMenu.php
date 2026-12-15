@@ -41,7 +41,7 @@ final class TerminalChatsMenu extends TerminalMenu
     }
 
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return __('terminals.menus.chats.title');
     }

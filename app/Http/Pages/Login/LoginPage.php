@@ -10,6 +10,7 @@ use App\Http\Pages\PageObject;
 use App\Http\Pages\Setups\Data\SetupHeaderData;
 use App\Http\Pages\Setups\Data\SetupStepLayoutData;
 use App\Http\Screens\Attributes\Route;
+use App\Http\Screens\Contracts\Screen;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
@@ -20,7 +21,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/login', 'login', ['guest', SendToSetupWithoutUser::class])]
-final class LoginPage extends PageObject
+final class LoginPage extends PageObject implements Screen
 {
     #[DataResolver(LoginFormDataResolver::class)]
     public ClosureLazy|LoginFormData $form;
@@ -68,5 +69,14 @@ final class LoginPage extends PageObject
     public function component(): string
     {
         return 'login/Index';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function title(): string
+    {
+        return __('core.pages.login.title');
     }
 }

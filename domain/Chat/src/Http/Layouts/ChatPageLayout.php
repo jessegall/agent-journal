@@ -12,6 +12,7 @@ use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Engine\Shell\Events\ProcessEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\PageObject;
+use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
@@ -46,7 +47,7 @@ use Spatie\LaravelData\Optional;
  * The page object every chat page extends: the tabs of the viewer's chats, the conversation of one and the panels that
  * open beside it, each a child page at an address of its own.
  */
-abstract class ChatPageLayout extends PageObject
+abstract class ChatPageLayout extends PageObject implements Screen
 {
     use HasConversation;
 
@@ -239,5 +240,14 @@ abstract class ChatPageLayout extends PageObject
         $memberAgents = array_values(array_intersect_key($agentsByActorId, $memberIds));
 
         return Option::fromArraysValue($memberAgents, 0);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function title(): string
+    {
+        return $this->chatRequest->record()->label;
     }
 }

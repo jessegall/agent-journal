@@ -31,7 +31,7 @@ final class ConnectProjectSetupPage extends SetupStepPageLayout
     }
 
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         if (Project::query()->exists()) {
             return __('projects.pages.setups.connect.title.connect_another_project');

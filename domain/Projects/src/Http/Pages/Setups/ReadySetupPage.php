@@ -37,7 +37,7 @@ final class ReadySetupPage extends SetupStepPageLayout
     }
 
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return __('projects.pages.setups.ready.title');
     }

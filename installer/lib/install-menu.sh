@@ -38,8 +38,20 @@ machine_addresses() {
     if command -v hostname > /dev/null 2>&1 && hostname -I > /dev/null 2>&1; then
         hostname -I | tr ' ' '\n' | grep -v '^$' | grep -v '^127\.' | grep -v ':'
     else
-        ifconfig 2> /dev/null | awk '/inet / && $2 !~ /^127\./ { print $2 }'
+        ifconfig 2> /dev/null | inet_addresses
     fi
+}
+
+# The address of each inet line ifconfig wrote on standard input, besides the loopback ones.
+inet_addresses() {
+    local family address rest
+    while read -r family address rest; do
+        [ "$family" = inet ] || continue
+        case $address in
+            127.*) ;;
+            *) printf '%s\n' "$address" ;;
+        esac
+    done
 }
 
 # The addresses a host name or address leads to, one a line.
@@ -52,9 +64,9 @@ host_addresses() {
             ;;
     esac
     if command -v getent > /dev/null 2>&1; then
-        getent ahostsv4 "$1" | awk '{ print $1 }' | sort -u
+        getent ahostsv4 "$1" | cut -d ' ' -f 1 | sort -u
     else
-        dscacheutil -q host -a name "$1" 2> /dev/null | awk '/ip_address/ { print $2 }'
+        dscacheutil -q host -a name "$1" 2> /dev/null | sed -n 's/^ip_address:[[:space:]]*//p'
     fi
 }
 
@@ -482,7 +494,23 @@ with_finding() {
 
 # The free space of the disk with the user's home folder, where the journal goes unless they choose otherwise.
 free_space() {
-    df -Pk "$HOME" | awk 'NR == 2 { space = int($4 / 1048576); printf "%s%d GB\n", (space < 10 ? "Only " : ""), space }'
+    local available space
+    available=$(df -Pk "$HOME" | available_kilobytes)
+    [ -n "$available" ] || return 0
+    space=$((available / 1048576))
+    if [ "$space" -lt 10 ]; then
+        printf 'Only %d GB\n' "$space"
+    else
+        printf '%d GB\n' "$space"
+    fi
+}
+
+# The kilobytes left on the disk that df -P wrote on standard input, below its header.
+available_kilobytes() {
+    local disk blocks used available rest
+    read -r disk || return 0
+    read -r disk blocks used available rest || [ -n "$disk" ] || return 0
+    printf '%s\n' "$available"
 }
 
 address_state() {

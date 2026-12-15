@@ -11,6 +11,7 @@ use App\Http\Data\CreationOptionData;
 use App\Http\Pages\PageObject;
 use App\Http\ProjectChoices\ProjectChoiceReader;
 use App\Http\Screens\Attributes\Route;
+use App\Http\Screens\Contracts\Screen;
 use Domain\Chat\Data\NewChatFormData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
@@ -28,7 +29,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/chats/new', 'chats.new')]
-final class ChatNewPage extends PageObject
+final class ChatNewPage extends PageObject implements Screen
 {
     #[Hidden, FromContainer(ProfilesApi::class)]
     public ProfilesApi $profiles;
@@ -121,5 +122,14 @@ final class ChatNewPage extends PageObject
             ->startLabel(__('chat.pages.new.form_of.start_label'))
             ->url($url)
             ->build();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function title(): string
+    {
+        return $this->title;
     }
 }

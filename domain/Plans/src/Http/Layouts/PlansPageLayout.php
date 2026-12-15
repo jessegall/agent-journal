@@ -39,7 +39,7 @@ abstract class PlansPageLayout extends ListPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    final protected function title(): string
+    final public function title(): string
     {
         return __('plans.title');
     }

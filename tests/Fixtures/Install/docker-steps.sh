@@ -38,6 +38,11 @@ main() {
             docker_answers() { true; }
             show_docker_guide "$RELEASE" apt
             ;;
+        checksum)
+            # The Mac's shasum, answering with the digest the test worked out for the download.
+            shasum() { printf '%s  %s\n' "$DOWNLOAD_DIGEST" "$3"; }
+            check_docker_desktop "$HOME/download"
+            ;;
         remove | keep)
             as_admin() { keep_admin_command "$@"; }
             remember_installed_docker apt

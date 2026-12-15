@@ -45,7 +45,7 @@ abstract class InstructionsPageLayout extends ListPageLayout
     public OptionalProp|InstructionPreviewData $preview;
 
     #[Override]
-    final protected function title(): string
+    final public function title(): string
     {
         return __('instructions.title');
     }

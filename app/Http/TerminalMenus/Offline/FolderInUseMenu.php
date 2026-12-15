@@ -27,7 +27,7 @@ final class FolderInUseMenu extends InstallChoiceMenu
      * {@inheritDoc}
      */
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return __('core.terminal_menus.offline.folder_in_use_menu.title');
     }

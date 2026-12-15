@@ -47,20 +47,7 @@ final readonly class SkillFileSource implements AgentFileSource
     public function filesFor(PublicationRequest $request): Generator
     {
         $projectSkills = $this->projectSkills->pathsOf($request->actor);
-        $skills = Skill::query()->oldestNumberFirst()->get();
-        $current = [];
-
-        foreach ($skills as $skill) {
-            if (array_key_exists($skill->folder_name, $projectSkills)) {
-                continue;
-            }
-
-            $current[self::pathOf($skill)->relative] = EditedText::from([
-                'text' => self::textOf($skill),
-                'authorId' => $skill->text_actor_id,
-            ]);
-        }
-
+        $current = self::currentTextsOf($projectSkills);
         $texts = $this->textsGivenTo($request, $current);
 
         foreach ($texts as $relative => $text) {
@@ -87,6 +74,31 @@ final readonly class SkillFileSource implements AgentFileSource
         $below = $sections[2] ?? $text;
 
         return substr($below, 1);
+    }
+
+    /**
+     * The journal's skills as they are now, by their path, without those the project has of the same name.
+     *
+     * @param  array<string, string>  $projectSkills
+     * @return array<string, EditedText>
+     */
+    private static function currentTextsOf(array $projectSkills): array
+    {
+        $skills = Skill::query()->oldestNumberFirst()->get();
+        $current = [];
+
+        foreach ($skills as $skill) {
+            if (array_key_exists($skill->folder_name, $projectSkills)) {
+                continue;
+            }
+
+            $current[self::pathOf($skill)->relative] = EditedText::from([
+                'text' => self::textOf($skill),
+                'authorId' => $skill->text_actor_id,
+            ]);
+        }
+
+        return $current;
     }
 
     /**

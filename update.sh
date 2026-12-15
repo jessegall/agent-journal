@@ -110,7 +110,7 @@ load_libraries() {
 
 require_tools() {
     local tool
-    for tool in curl tar gzip head grep sed awk find sort cksum cat mv rm mkdir date; do
+    for tool in curl tar gzip head grep sed find sort cksum cat mv rm mkdir date; do
         command -v "$tool" >/dev/null 2>&1 || fail "$tool is needed to update the journal: install it first."
     done
     command -v docker >/dev/null 2>&1 || fail "Docker is needed: install Docker Desktop or Docker Engine first."
@@ -218,18 +218,77 @@ changed_images() {
 
 # Reads the service, image and build context of every service Compose builds, as compose config prints them.
 build_services() {
-    awk -v here="$PWD" '
-        function flush() { if (name != "" && context != "") print name, image, relative(context); context = "" }
-        function relative(path) { sub("^" here "/?", "", path); return path == "" ? "." : path }
-        /^services:/ { inside = 1; next }
-        /^[a-z]/ { flush(); inside = 0 }
-        inside && /^  [a-zA-Z0-9_-]+:$/ { flush(); name = $1; sub(":", "", name); image = name; building = 0 }
-        inside && /^    image:/ { image = $2 }
-        inside && /^    build:/ { building = 1; next }
-        inside && /^    [a-z]/ { building = 0 }
-        inside && building && /^      context:/ { context = $2 }
-        END { flush() }
-    '
+    local line entry name= image= context= inside=no building=no
+    while IFS= read -r line; do
+        case $line in
+            services:*)
+                inside=yes
+                continue
+                ;;
+            [a-z]*)
+                print_built_service "$name" "$image" "$context"
+                context=
+                inside=no
+                ;;
+        esac
+        [ "$inside" = yes ] || continue
+        entry=${line#  }
+        entry=${entry%:}
+        case $line in
+            '  '[a-zA-Z0-9_-]*:)
+                if is_service_name "$entry"; then
+                    print_built_service "$name" "$image" "$context"
+                    context=
+                    name=$entry
+                    image=$entry
+                    building=no
+                fi
+                ;;
+            '    image:'*)
+                image=$(second_word "$line")
+                building=no
+                ;;
+            '    build:'*)
+                building=yes
+                ;;
+            '    '[a-z]*)
+                building=no
+                ;;
+            '      context:'*)
+                [ "$building" = no ] || context=$(second_word "$line")
+                ;;
+        esac
+    done
+    print_built_service "$name" "$image" "$context"
+}
+
+is_service_name() {
+    case $1 in
+        '' | *[!a-zA-Z0-9_-]*) return 1 ;;
+    esac
+}
+
+# The second word of the line, as words split by blanks.
+second_word() {
+    local first second rest
+    read -r first second rest << LINE
+$1
+LINE
+    printf '%s\n' "$second"
+}
+
+# Prints the service, its image and its build context from the installation folder, for a service Compose builds.
+print_built_service() {
+    local context
+    [ -n "$1" ] && [ -n "$3" ] || return 0
+    case $3 in
+        "$PWD"*)
+            context=${3#"$PWD"}
+            context=${context#/}
+            ;;
+        *) context=$3 ;;
+    esac
+    printf '%s %s %s\n' "$1" "$2" "${context:-.}"
 }
 
 # Builds each changed image, one by one so a failure names its service, keeping the image it replaces as :previous.

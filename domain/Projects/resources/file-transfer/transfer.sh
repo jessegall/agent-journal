@@ -82,7 +82,7 @@ fetch_history() {
     git_over file bundle verify -q "$BUNDLE" > /dev/null 2>&1 || { echo "refused bundle"; exit 1; }
     git_over file fetch -q "$BUNDLE" '+refs/heads/*:refs/remotes/machine/*' || exit 1
     refuse_private_history
-    head=$(git_over file bundle list-heads "$BUNDLE" | awk '$2 == "HEAD" {print $1}')
+    head=$(git_over file bundle list-heads "$BUNDLE" | sed -n 's/^\([^ ]*\) HEAD$/\1/p')
     [ -n "$head" ] && git_over file merge -q --ff-only "$head" 2> /dev/null || :
 }
 

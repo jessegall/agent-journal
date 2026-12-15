@@ -44,6 +44,20 @@ add_agent_profile() {
 }
 
 # The compose file starts agents' Docker under the profile the installation names.
+# Under rootless Docker the agents' Docker cannot make a user namespace of its own inside the user's one, so it runs as a
+# plain Docker-in-Docker there: privileged only inside the user's namespace, which is all a rootless host gives it.
+fit_agents_docker() {
+    docker_is_rootless || return 0
+    set_setting AGENT_DAEMON_IMAGE docker:28-dind
+    set_setting AGENT_DAEMON_PRIVILEGED true
+    set_setting AGENT_DAEMON_DATA /var/lib/docker
+    set_setting AGENT_DAEMON_SOCKET_GROUP 1000
+}
+
+docker_is_rootless() {
+    docker info --format '{{.SecurityOptions}}' 2> /dev/null | grep -q 'name=rootless'
+}
+
 name_agent_profile() {
     ! needs_agent_profile || set_setting AGENT_DAEMON_APPARMOR "$AGENT_PROFILE"
 }

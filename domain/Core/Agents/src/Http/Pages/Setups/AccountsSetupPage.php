@@ -123,7 +123,7 @@ final class AccountsSetupPage extends SetupStepPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return __('agents.pages.setups.accounts.title');
     }

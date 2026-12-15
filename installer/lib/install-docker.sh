@@ -364,9 +364,22 @@ download_docker_desktop() {
 
 check_docker_desktop() {
     local expected found
-    expected=$(awk '$2 == "*Docker.dmg" || $2 == "Docker.dmg" { print $1; exit }' "$1/checksums.txt")
-    found=$(shasum -a 256 "$1/Docker.dmg" | awk '{ print $1 }')
-    [ -n "$expected" ] && [ "$expected" = "$found" ]
+    expected=$(listed_digest < "$1/checksums.txt")
+    found=$(shasum -a 256 "$1/Docker.dmg")
+    [ -n "$expected" ] && [ "$expected" = "${found%% *}" ]
+}
+
+# The digest the list read from standard input gives Docker.dmg.
+listed_digest() {
+    local digest name rest
+    while read -r digest name rest || [ -n "$digest" ]; do
+        case $name in
+            '*Docker.dmg' | Docker.dmg)
+                printf '%s\n' "$digest"
+                return 0
+                ;;
+        esac
+    done
 }
 
 # Docker's own installer copies Docker Desktop into Applications; its licence is accepted by the user at its first start.

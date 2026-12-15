@@ -117,14 +117,22 @@ list_changed_paths() {
     if [ -f "$state/previous" ]; then
         diff_fingerprints "$state/previous" "$state/current"
     else
-        awk -F '\t' -v cutoff="$cutoff" '$2 >= cutoff { print $3 }' "$state/current"
+        list_paths_since "$cutoff" < "$state/current"
     fi
 }
 
+# The paths of the fingerprints read from standard input whose file was modified at the cutoff or later.
+list_paths_since() {
+    local size modified path tab
+    tab=$(printf '\t')
+    while IFS=$tab read -r size modified path; do
+        [ "${modified%%.*}" -lt "$1" ] || printf '%s\n' "$path"
+    done
+}
+
+# The paths whose line stands in only one of the two fingerprint lists: new, changed or gone.
 diff_fingerprints() {
-    awk -F '\t' 'NR == FNR { seen[$3] = $1 "\t" $2; next }
-        { now[$3] = 1; if (!($3 in seen) || seen[$3] != $1 "\t" $2) print $3 }
-        END { for (path in seen) if (!(path in now)) print path }' "$1" "$2" | sort -u
+    sort "$1" "$2" | uniq -u | cut -f 3- | sort -u
 }
 
 # Builds the report of the batch's changed paths against the texts kept so far and posts it to the journal.

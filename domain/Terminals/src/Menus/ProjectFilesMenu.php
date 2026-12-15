@@ -84,16 +84,14 @@ final class ProjectFilesMenu extends StartMenuTab
     #[Override]
     public static function startLine(Project $project, Option $choice): string
     {
-        $projects = Container::getInstance()->make(ProjectsApi::class);
-
-        return $projects->connectionOf($project->id)->copyState;
+        return Container::getInstance()->make(ProjectsApi::class)->connectionOf($project->id)->copyState;
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return __('terminals.menus.project_files.title');
     }

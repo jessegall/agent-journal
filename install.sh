@@ -112,6 +112,7 @@ download_branch() {
     # A missing archive answers 404 over the web, and curl ends with 37 for a file address that is not there.
     case "$code:$status" in
         0:*) ;;
+        # A text before the journal's files are on this machine, so no texts file can hold it.
         *:404 | 37:*) fail "There is no version $2 of Agent Journal: check the install line, then run it again." ;;
         # A text before the journal's files are on this machine, so no texts file can hold it.
         *) fail "Agent Journal could not be downloaded: check this machine's internet connection, then run the install line again." ;;
@@ -229,6 +230,7 @@ prepare_folder() {
         cd "$folder" || fail "$(text_of install.folder_unopened folder "$folder")"
         write_environment "$folder" "$port" "$host" "$place"
         name_agent_profile
+        fit_agents_docker
         remember_release "$repository" "$branch"
         write_credentials_key
     else

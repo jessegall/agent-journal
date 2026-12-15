@@ -165,6 +165,7 @@ use Tests\Architecture\Validators\Frontend\FrontendGlobScan;
 use Tests\Architecture\Validators\Frontend\FrontendImportScan;
 use Tests\Architecture\Validators\Frontend\FrontendImportValidator;
 use Tests\Architecture\Validators\Frontend\FrontendInventedValueValidator;
+use Tests\Architecture\Validators\Frontend\HandWrittenScreenValidator;
 use Tests\Architecture\Validators\Frontend\InlineValueValidator;
 use Tests\Architecture\Validators\Frontend\LibraryReuseValidator;
 use Tests\Architecture\Validators\Frontend\MenuKeyActionValidator;
@@ -178,8 +179,8 @@ use Tests\Architecture\Validators\Frontend\ScriptChoiceValidator;
 use Tests\Architecture\Validators\Frontend\ScriptKeyValidator;
 use Tests\Architecture\Validators\Frontend\SharedMarkupValidator;
 use Tests\Architecture\Validators\Frontend\TemplateDepthValidator;
-use Tests\Architecture\Validators\Frontend\HandWrittenScreenValidator;
 use Tests\Architecture\Validators\Frontend\TerminalMenuComponentValidator;
+use Tests\Architecture\Validators\Infrastructure\AwkUseValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeAgentDaemonSubnetValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeCredentialValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeEnvironmentValidator;
@@ -453,6 +454,7 @@ final class CodeValidatorRegistry
         TemplateDepthValidator::class,
         ScriptShapeValidator::class,
         ShellScriptValidator::class,
+        AwkUseValidator::class,
         TerminalMenuComponentValidator::class,
         HandWrittenScreenValidator::class,
         MenuKeyActionValidator::class,

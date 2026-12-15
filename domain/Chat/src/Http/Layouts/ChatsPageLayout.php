@@ -41,7 +41,7 @@ abstract class ChatsPageLayout extends ListPageLayout
      * The title of the chats list.
      */
     #[Override]
-    final protected function title(): string
+    final public function title(): string
     {
         return __('chat.title');
     }

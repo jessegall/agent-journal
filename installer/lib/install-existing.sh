@@ -113,13 +113,22 @@ journal_facts() {
 # The projects agents have files of, or that they made files of their own; nothing when they have none there.
 agent_work() {
     local projects
-    projects=$(find "$1/projects" -mindepth 1 -maxdepth 1 ! -name '.*' 2> /dev/null | sort |
-        awk -F / '{ names = names separator $NF; separator = ", " } END { print names }')
+    projects=$(find "$1/projects" -mindepth 1 -maxdepth 1 ! -name '.*' 2> /dev/null | sort | joined_names)
     if [ -n "$projects" ]; then
-        printf 'Projects: %s\n' "$projects"
+        text_of existing.agent_projects projects "$projects"
     elif [ -n "$(list_agent_storage "$1")" ]; then
         text_of existing.agent_files
     fi
+}
+
+# The last part of each path read from standard input, joined by commas.
+joined_names() {
+    local path names= separator=
+    while IFS= read -r path; do
+        names=$names$separator${path##*/}
+        separator=', '
+    done
+    printf '%s\n' "$names"
 }
 
 # Asks before the journal is deleted, and a second time when agents have work there. Ends with 1 when it is kept.

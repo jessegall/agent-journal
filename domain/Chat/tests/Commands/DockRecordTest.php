@@ -23,6 +23,7 @@ use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Override;
 
 #[CommandTest(DockRecordCommand::class)]
 final class DockRecordTest extends EngineTestCase
@@ -142,11 +143,13 @@ final class DockRecordTest extends EngineTestCase
 
             public function __construct(private RecordReference $record) {}
 
+            #[Override]
             public function record(): RecordReference
             {
                 return $this->record;
             }
 
+            #[Override]
             public function isWaiting(): bool
             {
                 return false;

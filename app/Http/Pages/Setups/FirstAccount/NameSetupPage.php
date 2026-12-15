@@ -69,7 +69,7 @@ final class NameSetupPage extends SetupStepPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return __('core.pages.setups.first_account.name.title');
     }

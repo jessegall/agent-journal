@@ -47,7 +47,7 @@ outside_submodule() {
 refuse_without_capacity() {
     local needed free
     needed=$(du -sk "$1" | cut -f 1)
-    free=$(df -Pk "$2" | awk 'NR == 2 { print $4 }')
+    free=$(df -Pk "$2" | sed -n 2p | tr -s ' ' | cut -d ' ' -f 4)
     [ "$needed" -le "$free" ] || { echo "refused no_capacity $(((needed - free) * 1024))"; return 1; }
 }
 

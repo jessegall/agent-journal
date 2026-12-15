@@ -69,7 +69,7 @@ final class BackupCodeChallengePage extends SetupStepPageLayout
     }
 
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return __('core.pages.login.backup_code_challenge.title');
     }

@@ -21,14 +21,34 @@ final readonly class TerminalTextsFile implements PregeneratedFile
 
     public function __construct(private Translator $translator) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function path(): string
     {
         return 'resources/terminal/texts.tsv';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function contents(): string
+    {
+        $lines = $this->scriptLines();
+
+        sort($lines);
+
+        return implode("\n", $lines)."\n";
+    }
+
+    /**
+     * The name and text of each script text, tab between.
+     *
+     * @return list<string>
+     */
+    private function scriptLines(): array
     {
         $lines = [];
 
@@ -36,14 +56,20 @@ final readonly class TerminalTextsFile implements PregeneratedFile
             $isScriptText = str_starts_with((string) $key, self::KEY_PREFIX);
 
             if ($isScriptText) {
-                $name = substr((string) $key, strlen(self::KEY_PREFIX));
-
-                $lines[] = "{$name}\t{$text}";
+                $lines[] = self::nameOf((string) $key)."\t{$text}";
             }
         }
 
-        sort($lines);
+        return $lines;
+    }
 
-        return implode("\n", $lines)."\n";
+    /**
+     * The key without the part that names a script's text.
+     */
+    private static function nameOf(string $key): string
+    {
+        $prefixLength = strlen(self::KEY_PREFIX);
+
+        return substr($key, $prefixLength);
     }
 }

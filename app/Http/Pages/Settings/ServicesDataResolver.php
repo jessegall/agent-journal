@@ -46,14 +46,7 @@ final readonly class ServicesDataResolver implements PageResolver
     public function resolve(): ServicesData
     {
         $reportedAt = $this->folder->reportedAt();
-        $containers = $this->folder->containers();
-        $serviceCounts = array_count_values(array_column($containers, 'service'));
-        $engine = [];
-
-        foreach ($containers as $container) {
-            $engine[] = $this->engineItemOf($container, $serviceCounts);
-        }
-
+        $engine = $this->engineItemsOf($this->folder->containers());
         $agents = array_map($this->agentItemOf(...), $this->docker->containers());
 
         return ServicesData::from([
@@ -63,6 +56,25 @@ final readonly class ServicesDataResolver implements PageResolver
             'staleNotice' => $this->staleNotice($reportedAt),
             'labels' => $this->labels(),
         ]);
+    }
+
+    /**
+     * The items of the journal's own containers, each numbered when its service runs more than one.
+     *
+     * @param  list<ReportedContainer>  $containers
+     * @return list<EngineServiceItemData>
+     */
+    private function engineItemsOf(array $containers): array
+    {
+        $services = array_column($containers, 'service');
+        $serviceCounts = array_count_values($services);
+        $engine = [];
+
+        foreach ($containers as $container) {
+            $engine[] = $this->engineItemOf($container, $serviceCounts);
+        }
+
+        return $engine;
     }
 
     /**

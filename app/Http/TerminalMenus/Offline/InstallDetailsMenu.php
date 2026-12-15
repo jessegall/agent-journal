@@ -29,7 +29,7 @@ final class InstallDetailsMenu extends TerminalMenu
      * {@inheritDoc}
      */
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return '{state.failed_title}';
     }

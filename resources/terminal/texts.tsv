@@ -70,6 +70,7 @@ docker.wait_doing	Waiting for Docker to answer
 docker.wait_title	Waiting for Docker
 docker.wsl_unreached	Docker Desktop is on Windows but does not reach this Linux yet. Start it, then switch this Linux on under Settings, Resources, WSL integration.
 existing.agent_files	Files that agents made
+existing.agent_projects	Projects: :projects
 existing.changed	The journal in this folder changed. Look at it again.
 existing.changed_after	The journal in :folder changed after you confirmed replacing it, so nothing was deleted: run the install line again.
 existing.removing_unfinished	Removing the unfinished install in :folder.

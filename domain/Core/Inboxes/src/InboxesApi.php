@@ -340,7 +340,9 @@ final readonly class InboxesApi implements DomainApi
         $messages = $inbox->getMessages($messageIds)->keyBy('id');
         $inOrder = array_map($messages->get(...), $messageIds);
 
-        return array_values(array_filter($inOrder));
+        $found = array_filter($inOrder);
+
+        return array_values($found);
     }
 
     /**

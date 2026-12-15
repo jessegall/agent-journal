@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\TerminalMenus;
 
 use App\Enums\Icon;
+use App\Http\Screens\Contracts\Screen;
 use App\Http\TerminalMenus\Actions\Choose;
 use App\Http\TerminalMenus\Actions\ClearField;
 use App\Http\TerminalMenus\Actions\DeleteCharacter;
@@ -24,13 +25,14 @@ use App\Http\TerminalMenus\Keys\DownKey;
 use App\Http\TerminalMenus\Keys\NamedKey;
 use App\Http\TerminalMenus\Sections\MenuHeaderData;
 use App\Http\TerminalMenus\Sections\MenuKeysData;
+use Override;
 use PhpOption\None;
 use PhpOption\Option;
 
 /**
  * A screen of the terminal, made of ready sections, which the journal sends as data and the shell draws.
  */
-abstract class TerminalMenu
+abstract class TerminalMenu implements Screen
 {
     /**
      * The key the screen goes by.
@@ -40,7 +42,8 @@ abstract class TerminalMenu
     /**
      * The title of the screen.
      */
-    abstract protected function title(): string;
+    #[Override]
+    abstract public function title(): string;
 
     /**
      * The sections of the screen, top to bottom.

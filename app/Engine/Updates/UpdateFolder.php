@@ -70,9 +70,12 @@ final readonly class UpdateFolder
     public function containers(): array
     {
         $report = $this->fileText('services')->getOrElse('');
-        $lines = array_filter(explode(PHP_EOL, $report));
+        $allLines = explode(PHP_EOL, $report);
+        $lines = array_filter($allLines);
 
-        return array_values(array_map(ReportedContainer::ofLine(...), $lines));
+        $containers = array_map(ReportedContainer::ofLine(...), $lines);
+
+        return array_values($containers);
     }
 
     /**

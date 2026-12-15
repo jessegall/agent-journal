@@ -52,7 +52,8 @@ final readonly class RecordReader implements InjectsPropertyValue
         $record = $request->record();
 
         $added = Container::getInstance()->make(ReaderDecorator::class)->invalidatedBy($record);
-        $events = array_values(array_unique([...$record::invalidatedBy(), ...$added]));
+        $unique = array_unique([...$record::invalidatedBy(), ...$added]);
+        $events = array_values($unique);
 
         return DataResolver::liveReadOf(fn (): RecordReaderData => $this->readerOf($record), $events);
     }

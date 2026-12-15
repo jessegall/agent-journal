@@ -39,6 +39,16 @@ final readonly class PageCommandInput implements CommandInput
             return $this->request->all()[$name] ?? null;
         }
 
+        return $this->targetFor($parameter, $name);
+    }
+
+    /**
+     * The id of the record the form chose or the address names, in a list when the parameter takes several.
+     *
+     * @return string|list<string>
+     */
+    private function targetFor(ReflectedParameter $parameter, string $name): string|array
+    {
         $chosen = $this->request->string($name)->toString();
         $recordId = Option::fromValue($chosen, '')->getOrCall($this->addressedId(...));
 

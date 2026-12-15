@@ -328,6 +328,34 @@ final class InstallScriptTest extends TestCase
         $this->assertDirectoryDoesNotExist($this->folder($docker));
     }
 
+    public function test_under_rootless_docker_the_agents_docker_runs_as_plain_docker_in_docker(): void
+    {
+        $docker = RecordedDocker::fromFile($this->recording('rootless'));
+        $this->docker = $docker;
+
+        $run = $this->install($docker, []);
+        $settings = $this->settings($docker);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame('docker:28-dind', $settings['AGENT_DAEMON_IMAGE']);
+        $this->assertSame('true', $settings['AGENT_DAEMON_PRIVILEGED']);
+        $this->assertSame('/var/lib/docker', $settings['AGENT_DAEMON_DATA']);
+        $this->assertSame('1000', $settings['AGENT_DAEMON_SOCKET_GROUP']);
+    }
+
+    public function test_under_docker_run_by_root_the_agents_docker_keeps_its_rootless_image(): void
+    {
+        $docker = $this->installedDocker();
+
+        $run = $this->install($docker, []);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $settings = $this->settings($docker);
+
+        $this->assertSame('docker:28-dind-rootless', $settings['AGENT_DAEMON_IMAGE']);
+        $this->assertArrayNotHasKey('AGENT_DAEMON_PRIVILEGED', $settings);
+    }
+
     public function test_a_version_that_does_not_exist_is_named_and_nothing_is_installed(): void
     {
         $docker = $this->installedDocker();

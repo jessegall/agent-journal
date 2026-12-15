@@ -31,7 +31,7 @@ final class InstallProgressMenu extends TerminalMenu
      * {@inheritDoc}
      */
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return __('core.terminal_menus.offline.install_progress_menu.title');
     }

@@ -29,8 +29,7 @@ final readonly class ReplyTriggerResolver
      */
     public function triggersOf(array $waiting): array
     {
-        $writerIds = array_values(array_unique(array_map(self::writerOf(...), $waiting)));
-        $agentIds = Agent::query()->ofActorIds($writerIds)->pluck('actor_id')->all();
+        $agentIds = $this->agentWriterIdsOf($waiting);
         $newestPerInbox = [];
 
         foreach ($waiting as $message) {
@@ -40,6 +39,21 @@ final readonly class ReplyTriggerResolver
         }
 
         return array_values($newestPerInbox);
+    }
+
+    /**
+     * The ids of the writers of the messages that are agents.
+     *
+     * @param  list<WaitingMessage>  $waiting
+     * @return list<string>
+     */
+    private function agentWriterIdsOf(array $waiting): array
+    {
+        $writers = array_map(self::writerOf(...), $waiting);
+        $unique = array_unique($writers);
+        $writerIds = array_values($unique);
+
+        return Agent::query()->ofActorIds($writerIds)->pluck('actor_id')->map(strval(...))->values()->all();
     }
 
     /**

@@ -19,7 +19,7 @@ use Override;
 abstract class CommentsPageLayout extends ListPageLayout
 {
     #[Override]
-    final protected function title(): string
+    final public function title(): string
     {
         return __('comments.title');
     }

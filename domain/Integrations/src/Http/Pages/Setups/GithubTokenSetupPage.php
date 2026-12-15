@@ -59,7 +59,7 @@ final class GithubTokenSetupPage extends SetupStepPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return GithubTokenData::title();
     }

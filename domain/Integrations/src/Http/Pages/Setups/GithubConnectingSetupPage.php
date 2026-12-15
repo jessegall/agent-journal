@@ -75,7 +75,7 @@ final class GithubConnectingSetupPage extends SetupStepPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function title(): string
+    public function title(): string
     {
         return CloneProgressData::title();
     }

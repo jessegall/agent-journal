@@ -188,6 +188,7 @@ final class SessionRunnerTest extends EngineTestCase
             #[Override]
             public function stopAgentContainer(string $actorId): void {}
 
+            #[Override]
             public function assertStartable(ProgramStartOptions $start): void {}
         };
     }

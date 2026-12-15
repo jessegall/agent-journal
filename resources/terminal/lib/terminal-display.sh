@@ -154,7 +154,7 @@ read_keys() {
 # Keeps what was typed and not sent yet, and when the last key came.
 keep_unsent_text() {
     touch "$1/unsent"
-    awk -f "$(dirname "$0")/unsent-text.awk" "$1/unsent" "$1/chunk" > "$1/unsent.next"
+    jq -nj --rawfile kept "$1/unsent" --rawfile chunk "$1/chunk" -f "$(dirname "$0")/unsent-text.jq" > "$1/unsent.next"
     mv "$1/unsent.next" "$1/unsent"
     date +%s > "$1/last-key"
 }

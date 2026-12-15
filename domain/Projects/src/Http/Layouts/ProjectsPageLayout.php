@@ -42,7 +42,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
      * The heading of the projects page.
      */
     #[Override]
-    final protected function title(): string
+    final public function title(): string
     {
         return __('projects.title');
     }

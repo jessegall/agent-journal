@@ -16,7 +16,7 @@ abstract class ConfiguredPage extends ListPageLayout
         return 'demo/Configured';
     }
 
-    protected function title(): string
+    public function title(): string
     {
         return 'Configured';
     }

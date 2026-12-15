@@ -32,6 +32,7 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\NegatedConditionWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ObjectParameterWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\OverrideAttributeWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ParameterTagWriter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\PublicMethodWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ReturnedCallWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\ReturnTagWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\SectionDividerWriter;
@@ -128,6 +129,7 @@ final class RefactorToolRegistry
         'break-long-calls' => LongCallBreaker::class,
         'typed-constants' => ClassConstantTypeWriter::class,
         'override-attributes' => OverrideAttributeWriter::class,
+        'public-methods' => PublicMethodWriter::class,
         'generator-returns' => GeneratorReturnWriter::class,
         'compare-enums' => EnumComparisonWriter::class,
         'validation-attribute-lists' => ValidationAttributeListWriter::class,

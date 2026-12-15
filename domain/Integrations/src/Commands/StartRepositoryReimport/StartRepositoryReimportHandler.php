@@ -39,14 +39,7 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
         $newest = RepositoryImport::query()->ofProject($projectId)->newestNumberFirst()->firstOrFail();
         $account = $import->account;
         $token = $this->secrets->open($account->secretReference(), $account->secretOwner());
-        $preview = $this->github->previewOf($token, $import->repository);
-
-        $values = CreateRepositoryImportData::from([
-            'repository' => $preview->repository,
-            'branch' => $preview->branch,
-            'commit' => $preview->commit,
-        ]);
-
+        $values = $this->newestValuesOf($token, $import->repository);
         $fill = $this->projects->reserveImportDestination($projectId);
 
         $again = RepositoryImport::createRetryOf($import, $newest, $actor, $fill, $values);
@@ -54,5 +47,19 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
         yield new CloneRepository($again->id);
 
         return $again;
+    }
+
+    /**
+     * The values of an import of the repository's newest commit.
+     */
+    private function newestValuesOf(string $token, string $repository): CreateRepositoryImportData
+    {
+        $preview = $this->github->previewOf($token, $repository);
+
+        return CreateRepositoryImportData::from([
+            'repository' => $preview->repository,
+            'branch' => $preview->branch,
+            'commit' => $preview->commit,
+        ]);
     }
 }

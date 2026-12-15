@@ -30,7 +30,7 @@ abstract class MemoryPageLayout extends ListPageLayout
     private const int NEW_MEMORY_WEIGHT = 5;
 
     #[Override]
-    final protected function title(): string
+    final public function title(): string
     {
         return __('memory.title');
     }

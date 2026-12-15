@@ -42,7 +42,7 @@ abstract class TasksPageLayout extends ListPageLayout
      * The heading of the tasks page.
      */
     #[Override]
-    final protected function title(): string
+    final public function title(): string
     {
         return __('tasks.title');
     }

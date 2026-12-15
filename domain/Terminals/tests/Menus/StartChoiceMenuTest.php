@@ -48,17 +48,15 @@ final class StartChoiceMenuTest extends EngineTestCase
      */
     private function menu(): StartChoiceMenu
     {
-        $options = [
-            TerminalMenuItemData::of('claude', 'Claude', Icon::Terminal, ''),
-            TerminalMenuItemData::of('codex', 'Codex', Icon::Terminal, ''),
-        ];
-
         return new StartChoiceMenu(
             '/terminal/menus/v1/choose',
             'program',
             'Program',
             'line',
-            $options,
+            [
+                TerminalMenuItemData::of('claude', 'Claude', Icon::Terminal, ''),
+                TerminalMenuItemData::of('codex', 'Codex', Icon::Terminal, ''),
+            ],
             'hint',
             [new GoBack()],
             ['program' => 'claude'],

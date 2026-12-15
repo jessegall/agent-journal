@@ -37,7 +37,7 @@ abstract class SkillsPageLayout extends ListPageLayout
     public OptionalProp|PublicationReviewData $review;
 
     #[Override]
-    final protected function title(): string
+    final public function title(): string
     {
         return __('skills.title');
     }
