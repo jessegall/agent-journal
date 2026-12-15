@@ -135,32 +135,57 @@ final readonly class AffectedTestSelection
     }
 
     /**
-     * The PHPUnit name filter that selects the run's tests, cut to whole classes when the per-method one outgrows the
-     * length PCRE compiles, since a filter that fails to compile matches no test at all.
+     * The PHPUnit name filters that select exactly the run's test methods, as few as fit: each stays within the length
+     * PCRE compiles, since a filter that fails to compile matches no test at all.
      *
-     * @param  int  $mostLength  the longest per-method filter, in characters
+     * @param  int  $mostLength  the longest filter, in characters
+     * @return list<string>
      */
-    public function filter(int $mostLength = 12000): string
+    public function filters(int $mostLength = 12000): array
     {
-        $always = array_map(fn (FileSummary $facts): string => preg_quote($facts->declares[0] ?? '', '~').'::', array_values($this->alwaysRun));
-
-        $perMethod = array_map(
-            fn (RankedTest $test): string => preg_quote($test->class, '~').'::('.implode('|', array_map(fn (string $method): string => preg_quote($method, '~'), $test->methods)).')$',
-            $this->tests,
-        );
-
         $patterns = [
-            ...$perMethod,
-            ...$always,
+            ...array_merge([], ...array_map(self::methodPatternsOf(...), $this->tests)),
+            ...array_map(self::classPatternOf(...), array_values($this->alwaysRun)),
         ];
 
-        if ($patterns !== [] && strlen(implode('|', $patterns)) > $mostLength) {
-            $patterns = [
-                ...array_map(fn (RankedTest $test): string => preg_quote($test->class, '~').'::', $this->tests),
-                ...$always,
-            ];
+        $groups = [];
+        $group = [];
+
+        foreach (array_unique($patterns) as $pattern) {
+            $isFull = $group !== [] && strlen(implode('|', [...$group, $pattern])) + 2 > $mostLength;
+
+            if ($isFull) {
+                $groups[] = $group;
+                $group = [];
+            }
+
+            $group[] = $pattern;
         }
 
-        return $patterns === [] ? '' : '('.implode('|', array_unique($patterns)).')';
+        if ($group !== []) {
+            $groups[] = $group;
+        }
+
+        return array_map(static fn (array $found): string => '('.implode('|', $found).')', $groups);
+    }
+
+    /**
+     * A pattern for each test method of the class, matching that method alone.
+     *
+     * @return list<string>
+     */
+    private static function methodPatternsOf(RankedTest $test): array
+    {
+        $class = preg_quote($test->class, '~');
+
+        return array_map(static fn (string $method): string => $class.'::'.preg_quote($method, '~').'$', $test->methods);
+    }
+
+    /**
+     * A pattern for every test of the class a file declares, for a test that always runs.
+     */
+    private static function classPatternOf(FileSummary $facts): string
+    {
+        return preg_quote($facts->declares[0] ?? '', '~').'::';
     }
 }

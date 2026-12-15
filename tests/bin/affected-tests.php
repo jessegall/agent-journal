@@ -7,6 +7,7 @@ use Tests\Architecture\Support\ProjectNameReader;
 use Tests\Architecture\TestCase;
 use Tests\Support\AffectedTests\AffectedTestPicker;
 use Tests\Support\AffectedTests\ConfigChange;
+use Tests\Support\AffectedTests\PackageChange;
 
 /*
  * Runs the tests a change can break, found ring by ring through the code's syntax trees (AffectedTestPicker), up to the
@@ -127,21 +128,27 @@ foreach ($selection->trailToTests() as $step) {
 $configuration = configurationFor($root, $selection->files());
 $processes = processesFor($root, [], $selection->files());
 $heldDatabases = prepareWorkerDatabases($root, $environment, $processes);
-$exitCode = (int) run(
-    [
-        'php',
-        'artisan',
-        'test',
-        '--parallel',
-        "--processes={$processes}",
-        ...PARALLEL_RUNNER_OPTIONS,
-        "--configuration={$configuration}",
-        "--filter={$selection->filter()}",
-    ],
-    $environment,
-    $root,
-    false,
-);
+$exitCode = 0;
+
+foreach ($selection->filters() as $filter) {
+    $groupExitCode = (int) run(
+        [
+            'php',
+            'artisan',
+            'test',
+            '--parallel',
+            "--processes={$processes}",
+            ...PARALLEL_RUNNER_OPTIONS,
+            "--configuration={$configuration}",
+            "--filter={$filter}",
+        ],
+        $environment,
+        $root,
+        false,
+    );
+    $exitCode = max($exitCode, $groupExitCode);
+}
+
 @unlink($configuration);
 exit($exitCode);
 
@@ -173,16 +180,15 @@ function withChangedPackages(array $files, string $root, string $base): array
     if (in_array('composer.lock', $files, true)) {
         $was = lockedVersionsOf(committedTextOf($root, $base, 'composer.lock'));
         $now = lockedVersionsOf((string) @file_get_contents($root.'/composer.lock'));
-        $packages = array_keys(array_filter($now, fn (string $version, string $name): bool => ($was[$name] ?? null) !== $version, ARRAY_FILTER_USE_BOTH));
+        $packages = PackageChange::namesBetween($was, $now);
     }
 
     if (in_array('composer.json', $files, true)) {
         $was = requiredConstraintsOf(committedTextOf($root, $base, 'composer.json'));
         $now = requiredConstraintsOf((string) @file_get_contents($root.'/composer.json'));
-        $names = array_unique([...array_keys($was), ...array_keys($now)]);
         $packages = [
             ...$packages,
-            ...array_filter($names, fn (string $name): bool => ($was[$name] ?? null) !== ($now[$name] ?? null)),
+            ...PackageChange::namesBetween($was, $now),
         ];
     }
 

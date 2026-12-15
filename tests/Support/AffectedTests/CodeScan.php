@@ -95,6 +95,7 @@ final class CodeScan
         $serves = [];
         $testMethods = [];
         $tables = [];
+        $routes = [];
         $groups = [];
         $extends = '';
 
@@ -113,6 +114,7 @@ final class CodeScan
                 }
 
                 array_push($tables, ...$this->modelTablesOf($class));
+                array_push($routes, ...$this->attributeArgumentsOf($class, 'Route', 1));
             }
 
             foreach ($class->getMethods() as $method) {
@@ -133,7 +135,10 @@ final class CodeScan
             serves: array_values(array_unique($serves)),
             links: $this->linksOf($statements),
             testMethods: $testMethods,
-            definesRoutes: $this->stringArgumentsOf($statements, MethodCall::class, ['name'], 0),
+            definesRoutes: [
+                ...$this->stringArgumentsOf($statements, MethodCall::class, ['name'], 0),
+                ...$routes,
+            ],
             usesRoutes: $this->stringArgumentsOf($statements, CallLike::class, self::ROUTE_CALLS, 0),
             tables: array_values(array_unique([...$tables, ...$this->schemaTablesOf($statements)])),
             groups: $groups,
@@ -293,8 +298,14 @@ final class CodeScan
     {
         $extends = $class->extends?->toString() ?? '';
 
-        if ($class->name === null || ! preg_match('~(^|\\\\)(Model|Authenticatable|Pivot)$~', $extends)) {
+        if ($class->name === null || ! preg_match('~(Model|Authenticatable|Pivot)$~', $extends)) {
             return [];
+        }
+
+        foreach ($this->attributeArgumentsOf($class, 'Table', 0) as $table) {
+            return [
+                $table,
+            ];
         }
 
         foreach ($this->finder->findInstanceOf($class->stmts, Property::class) as $property) {
@@ -310,6 +321,30 @@ final class CodeScan
         return [
             Str::snake(Str::pluralStudly($class->name->toString())),
         ];
+    }
+
+    /**
+     * The text each attribute of the name on the class gives at the position, such as the table of Table or the route
+     * name of Route.
+     *
+     * @return list<string>
+     */
+    private function attributeArgumentsOf(Class_ $class, string $attribute, int $position): array
+    {
+        $values = [];
+
+        foreach ($class->attrGroups as $group) {
+            foreach ($group->attrs as $found) {
+                $argument = $found->args[$position]->value ?? null;
+                $isNamed = $found->name->getLast() === $attribute;
+
+                if ($isNamed && $argument instanceof String_) {
+                    $values[] = $argument->value;
+                }
+            }
+        }
+
+        return $values;
     }
 
     /**

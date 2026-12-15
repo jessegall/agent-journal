@@ -9,6 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Tests\Support\AffectedTests\AffectedTestPicker;
 use Tests\Support\AffectedTests\AffectedTestSelection;
 use Tests\Support\AffectedTests\ConfigChange;
+use Tests\Support\AffectedTests\PackageChange;
 use Tests\Support\AffectedTests\RankedTest;
 
 /**
@@ -101,6 +102,22 @@ final class AffectedTestPickerTest extends TestCase
                 ],
                 [
                     'tests/Unit/InvoiceModelTest.php',
+                ],
+            ],
+            'a page reaches the tests that ask for the route its attribute names' => [
+                [
+                    'app/Http/Pages/LedgerPage.php',
+                ],
+                [
+                    'tests/Feature/LedgerRouteTest.php',
+                ],
+            ],
+            'a migration reaches the tests of a model that names its table by attribute' => [
+                [
+                    'database/migrations/2026_01_02_000000_add_note_to_ledger_lines_table.php',
+                ],
+                [
+                    'tests/Unit/LedgerLineTest.php',
                 ],
             ],
             'a changed test picks itself' => [
@@ -224,18 +241,47 @@ final class AffectedTestPickerTest extends TestCase
     }
 
     /**
-     * A filter that outgrows the length PCRE compiles falls back to whole classes, and a compiled one still matches them.
+     * A list of methods longer than one filter holds is split into filters that each compile, and together they select
+     * exactly those methods.
      */
-    public function test_a_long_filter_is_cut_to_whole_classes_that_compile(): void
+    public function test_a_long_list_of_methods_is_split_into_exact_filters_that_compile(): void
     {
         $class = 'Tests\\Concepts\\Payroll\\WorkerPayrollTest';
         $methods = array_map(fn (int $i): string => 'test_a_long_method_name_number_'.$i, range(1, 600));
         $selection = AffectedTestSelection::nearestOf([new RankedTest('tests/Concepts/Payroll/WorkerPayrollTest.php', $class, $methods, 0, 0)], 600, 0);
-        $filter = $selection->filter();
+        $filters = $selection->filters(4000);
+        $matching = static fn (string $name): bool => array_any($filters, static fn (string $filter): bool => preg_match('/'.$filter.'/i', $name) === 1);
 
-        self::assertStringContainsString('WorkerPayrollTest::(test_a_long', $selection->filter(100000));
-        self::assertSame('('.preg_quote($class, '~').'::)', $filter);
-        self::assertSame(1, preg_match('/'.$filter.'/i', $class.'::test_a_long_method_name_number_7'));
+        self::assertGreaterThan(1, count($filters));
+        self::assertLessThanOrEqual(4000, max(array_map(strlen(...), $filters)));
+        self::assertTrue($matching($class.'::test_a_long_method_name_number_7'));
+        self::assertTrue($matching($class.'::test_a_long_method_name_number_600'));
+        self::assertFalse($matching($class.'::test_a_long_method_name_number_7000'));
+        self::assertFalse($matching($class.'::test_another_method'));
+    }
+
+    /**
+     * A package that was added, moved to another version or removed counts as changed; one that stayed does not.
+     */
+    public function test_an_added_changed_or_removed_package_is_found(): void
+    {
+        $before = [
+            'acme/kept' => '1.0.0',
+            'acme/moved' => '1.0.0',
+            'acme/removed' => '2.0.0',
+        ];
+
+        $after = [
+            'acme/kept' => '1.0.0',
+            'acme/moved' => '1.1.0',
+            'acme/added' => '0.1.0',
+        ];
+
+        self::assertSame([
+            'acme/moved',
+            'acme/removed',
+            'acme/added',
+        ], PackageChange::namesBetween($before, $after));
     }
 
     /**
