@@ -113,26 +113,59 @@ screen_run() (
     return "$status"
 )
 
-# Shows the screen and does what its chosen row or key names for on select: another screen of the release, or a step,
-# a script of the release; both are found under JOURNAL_COMMANDS. A step that ends with 3 shows the screen again.
-# Ends with the status of what ran, or the screen's when the choice names nothing.
+# Shows a screen and does what its chosen row or key names: 0 goes on, 1 is Esc, back or close, 3 keeps the screen.
+# An action the library does not know runs the function action_<type> of the script that showed the screen.
 screen_act() {
-    local answer status
+    local screen=$1 values=${2:-} answer status
     while :; do
         status=0
-        answer=$(screen_run "$@" < /dev/tty 2> /dev/tty) || return $?
-        act_on "$answer" || status=$?
+        answer=$(screen_run "$screen" "$values" < /dev/tty 2> /dev/tty) || return $?
+        act_on "$answer" "$values" || status=$?
         [ "$status" -eq 3 ] || return "$status"
     done
 }
 
-# Does what a screen's answer names for on select, by its type.
+# Does what a screen's answer names, by the type of its action; the values are the screen's state file.
 act_on() {
-    case "$(printf '%s\n' "$1" | jq -r '.on_select.type // ""')" in
-        run_step) sh "$JOURNAL_COMMANDS/$(printf '%s\n' "$1" | jq -r '.on_select.values.step')" ;;
-        show_menu) screen_act "$JOURNAL_COMMANDS/$(printf '%s\n' "$1" | jq -r '.on_select.values.menu')" ;;
-        *) return 0 ;;
+    local action type
+    action=$(printf '%s\n' "$1" | jq -c '.on_select // {type: "choose", values: {}}')
+    type=$(printf '%s\n' "$action" | jq -r '.type')
+    case "$type" in
+        choose | go_on | start | next | try_again) return 0 ;;
+        go_back | close) return 1 ;;
+        quit) exit 130 ;;
+        run_step) run_step "$action" ;;
+        show_menu) screen_act "$JOURNAL_COMMANDS/$(action_value "$action" menu)" "$2" ;;
+        open_in_browser) open_state_address "$action" "$2" ;;
+        *) "action_$type" "$action" "$2" ;;
     esac
+}
+
+# Runs a step of the release, a script found by its path under JOURNAL_COMMANDS, and ends with its status.
+run_step() {
+    sh "$JOURNAL_COMMANDS/$(action_value "$1" step)"
+}
+
+# Opens the address the screen's state holds under the action's value name in the system's browser, and keeps the screen.
+open_state_address() {
+    local address
+    address=$(jq -r --arg name "$(action_value "$1" value)" '.[$name] // ""' "$2")
+    [ -z "$address" ] || open_address "$address"
+    return 3
+}
+
+# Opens an address with the system's own opener; prints nothing and does nothing where there is none.
+open_address() {
+    if command -v open > /dev/null 2>&1; then
+        open "$1" > /dev/null 2>&1 || :
+    elif command -v xdg-open > /dev/null 2>&1; then
+        xdg-open "$1" > /dev/null 2>&1 || :
+    fi
+}
+
+# One value of an action.
+action_value() {
+    printf '%s\n' "$1" | jq -r --arg name "$2" '(.values | objects | .[$name]) // ""'
 }
 
 # Answers that the work a screen shows is done, when the values say so.

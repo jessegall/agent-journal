@@ -22,6 +22,10 @@
             "key": "choices",
             "items": [
                 {
+                    "onSelect": {
+                        "type": "go_back",
+                        "values": []
+                    },
                     "key": "another",
                     "label": "Choose another folder",
                     "line": null,
@@ -33,6 +37,10 @@
                     "actions": []
                 },
                 {
+                    "onSelect": {
+                        "type": "go_on",
+                        "values": []
+                    },
                     "key": "replace",
                     "label": "Replace it",
                     "line": null,

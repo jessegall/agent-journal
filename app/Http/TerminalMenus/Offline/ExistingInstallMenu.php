@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
+use App\Http\TerminalMenus\Actions\GoBack;
+use App\Http\TerminalMenus\Actions\GoOn;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use Override;
 
@@ -48,11 +50,20 @@ final class ExistingInstallMenu extends InstallChoiceMenu
      * {@inheritDoc}
      */
     #[Override]
+    protected function textPrefix(): string
+    {
+        return 'core.terminal_menus.offline.existing_install_menu';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     protected function choices(): array
     {
         return [
-            'another' => __('core.terminal_menus.offline.existing_install_menu.another'),
-            'replace' => __('core.terminal_menus.offline.existing_install_menu.replace'),
+            $this->item('another')->onSelect(new GoBack()),
+            $this->item('replace')->onSelect(new GoOn()),
         ];
     }
 }

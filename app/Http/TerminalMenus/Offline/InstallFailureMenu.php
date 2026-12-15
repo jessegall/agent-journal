@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\TerminalMenus\Offline;
 
 use App\Enums\Icon;
-use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Actions\OpenLog;
 use App\Http\TerminalMenus\Actions\Quit;
@@ -44,6 +43,15 @@ final class InstallFailureMenu extends TerminalMenu
      * {@inheritDoc}
      */
     #[Override]
+    protected function textPrefix(): string
+    {
+        return 'core.terminal_menus.offline.install_failure_menu';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     protected function sections(): array
     {
         return [
@@ -51,7 +59,7 @@ final class InstallFailureMenu extends TerminalMenu
             Menu::notice(PageNoticeData::of(Icon::Terminal, '{state.failed_text}', '{state.failed_hint}'), MenuRole::Danger),
             Menu::notice(PageNoticeData::of(Icon::Terminal, __('core.terminal_menus.offline.install_failure_menu.kept'), ''), MenuRole::Good),
             Menu::list('failure', [
-                ListPageItemData::of('retry', __('core.terminal_menus.offline.install_failure_menu.retry'), Icon::Terminal, ''),
+                $this->item('retry')->onSelect(new TryAgain()),
             ]),
             Menu::keys([new TryAgain(), new OpenLog(), new Quit()]),
         ];

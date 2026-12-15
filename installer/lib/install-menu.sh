@@ -99,7 +99,7 @@ install_until_done() {
 # when they end. Prints the step that stopped, and keeps what the steps printed for its details; prints nothing when
 # every step finished.
 install_with_progress() {
-    local release=$1 folder=$2 progress worker answer feeder= status=0
+    local release=$1 folder=$2 progress worker status=0 DETAILS_FOLDER=$2
     progress=$(install_progress_file)
     write_findings "$progress" "$(jq -n --argjson now "$(date +%s)" '{step_preparing: "Waiting", step_downloading: "Waiting", step_installing: "Waiting", step_database: "Waiting", steps_done: 0, steps_total: 4, current_step: "Preparing", current_done: 0, current_total: null, current_started: $now}')"
     hide_details "$progress"
@@ -109,34 +109,38 @@ install_with_progress() {
     mkdir -p "$INSTALL_WORK" && printf '%s\n' "$worker" > "$INSTALL_WORK/worker"
     # Esc and Ctrl+C stop the install and what it runs; D shows or hides its last lines under the bars; the screen ends
     # by itself when the steps end.
-    while :; do
-        answer=$(screen_run "$release/installer/menus/install-progress.json" "$progress" < /dev/tty 2> /dev/tty) || {
-            [ -z "$feeder" ] || kill "$feeder" 2> /dev/null
-            stop_install_worker
-            rm -f -- "$progress" "$progress.log" "$progress.more"
-            printf 'quit\n'
-            return 0
-        }
-        case "$(printf '%s\n' "$answer" | jq -r '.key // ""')" in
-            D | d)
-                if [ -z "$feeder" ]; then
-                    feed_details "$progress" "$folder" &
-                    feeder=$!
-                else
-                    kill "$feeder" 2> /dev/null
-                    feeder=
-                    hide_details "$progress"
-                fi
-                ;;
-            *) break ;;
-        esac
-    done
-    [ -z "$feeder" ] || kill "$feeder" 2> /dev/null
+    screen_act "$release/installer/menus/install-progress.json" "$progress" || {
+        stop_details_feeder "$progress"
+        stop_install_worker
+        rm -f -- "$progress" "$progress.log" "$progress.more"
+        printf 'quit\n'
+        return 0
+    }
+    stop_details_feeder "$progress"
     wait "$worker" || status=$?
     rm -f -- "$INSTALL_WORK/worker" "$progress.more"
     [ "$status" -eq 0 ] || failed_step "$progress"
     rm -f -- "$progress"
     [ "$status" -ne 0 ] || rm -f -- "$progress.log"
+}
+
+# Shows the last lines the steps printed under the bars, or hides them again, and keeps the progress screen.
+action_toggle_details() {
+    if [ -f "$2.feeder" ]; then
+        stop_details_feeder "$2"
+        hide_details "$2"
+    else
+        feed_details "$2" "$DETAILS_FOLDER" &
+        printf '%s\n' "$!" > "$2.feeder"
+    fi
+    return 3
+}
+
+# Stops keeping the last lines beside the progress screen's values, when they are kept.
+stop_details_feeder() {
+    [ -f "$1.feeder" ] || return 0
+    kill "$(cat "$1.feeder")" 2> /dev/null || :
+    rm -f -- "$1.feeder"
 }
 
 # The details closed: no lines, and the key that shows them.
@@ -196,19 +200,17 @@ failed_step() {
 # Says which step stopped, why and what to do; D shows the last lines the steps printed. Ends with 1 when the user
 # quits.
 offer_try_again() {
-    local release=$1 values answer
+    local release=$1 values DETAILS_RELEASE=$1
     values="$(install_progress_file).failure"
     failure_values "$2" "$(failure_reason)" > "$values" || return 1
-    while :; do
-        answer=$(screen_run "$release/installer/menus/install-failure.json" "$values" < /dev/tty 2> /dev/tty) || return 1
-        case "$(printf '%s\n' "$answer" | jq -r '.key // ""')" in
-            D | d) show_install_details "$release" "$(jq -r '.failed_title' "$values")" ;;
-            *)
-                rm -f -- "$values"
-                return 0
-                ;;
-        esac
-    done
+    screen_act "$release/installer/menus/install-failure.json" "$values" || return 1
+    rm -f -- "$values"
+}
+
+# Shows the last lines the steps printed, and keeps the failure screen.
+action_show_details() {
+    show_install_details "$DETAILS_RELEASE" "$(jq -r '.failed_title' "$2")"
+    return 3
 }
 
 # The screen's values for the step that stopped: its name, the reason the step gave, and what to do.
@@ -258,16 +260,11 @@ keep_port_free() {
 
 # The last screen says where the journal answers; O opens its setup page with the system's own opener.
 show_ready() {
-    local release=$1 values answer
+    local release=$1 values
     values="$(install_progress_file).ready"
     jq -n --arg address "$2/setup" --arg reach "$(remote_reach_line "$2")" --arg folder "Installed in $3" \
         '{setup_address: $address, reach: $reach, installed_in: $folder}' > "$values"
-    while answer=$(screen_run "$release/installer/menus/install-ready.json" "$values" < /dev/tty 2> /dev/tty); do
-        case "$(printf '%s\n' "$answer" | jq -r '.key // ""')" in
-            O | o) open_address "$2/setup" ;;
-            *) break ;;
-        esac
-    done
+    screen_act "$release/installer/menus/install-ready.json" "$values" || :
     rm -f -- "$values"
 }
 
@@ -279,16 +276,6 @@ remote_reach_line() {
     port=${1##*:}
     server=$(printf '%s\n' "$SSH_CONNECTION" | cut -d ' ' -f 3)
     text_of menu.ssh_tunnel port "$port" user "$(id -un)" server "$server"
-}
-
-open_address() {
-    if [ "$(uname -s)" = Darwin ]; then
-        open "$1"
-    elif command -v wslview > /dev/null 2>&1; then
-        wslview "$1"
-    elif command -v xdg-open > /dev/null 2>&1; then
-        xdg-open "$1"
-    fi > /dev/null 2>&1 || :
 }
 
 # The steps, with the screen told it may go on when they end, also when one failed.

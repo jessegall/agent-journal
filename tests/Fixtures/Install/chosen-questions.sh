@@ -31,12 +31,15 @@ load_installer() {
     done
     . "$RELEASE/resources/terminal/lib/texts.sh"
     JOURNAL_TEXTS="$RELEASE/resources/terminal/texts.tsv"
+    JOURNAL_BUNDLE="$RELEASE/resources/terminal"
+    . "$RELEASE/resources/terminal/lib/menu.sh"
+    screen_run() { fake_screen_run "$@"; }
     . "$RELEASE/installer/lib/install-menu.sh"
     . "$RELEASE/installer/lib/install-existing.sh"
 }
 
 # Stands in for the screen: keeps its name and values, and gives the next choice as the screen would.
-screen_run() {
+fake_screen_run() {
     local screen choice count
     screen=$(basename "$1" .json)
     printf '%s\n' "$screen" >> "$HOME/shown"
@@ -48,10 +51,13 @@ screen_run() {
         place) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"localhost:1"}}\n' "$CHOSEN_FOLDER" ;;
         place-other-host) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"example.com:1"}}\n' "$CHOSEN_FOLDER" ;;
         place-elsewhere) printf '{"action":"choose","key":"continue","values":{"folder":"%s","address":"localhost:1"}}\n' "$HOME/elsewhere" ;;
-        change-and-replace) mkdir -p "$CHOSEN_FOLDER/projects/new"; printf '{"action":"choose","key":"replace"}\n' ;;
-        *) printf '{"action":"choose","key":"%s"}\n' "$choice" ;;
+        change-and-replace) mkdir -p "$CHOSEN_FOLDER/projects/new"; chosen_answer "$1" replace ;;
+        *) chosen_answer "$1" "$choice" ;;
     esac
 }
+
+# shellcheck disable=SC1091
+. "$(dirname "$0")/chosen-answer.sh"
 
 check_port() { :; }
 

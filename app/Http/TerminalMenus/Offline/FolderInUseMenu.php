@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
+use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use Override;
 
@@ -47,10 +48,19 @@ final class FolderInUseMenu extends InstallChoiceMenu
      * {@inheritDoc}
      */
     #[Override]
+    protected function textPrefix(): string
+    {
+        return 'core.terminal_menus.offline.folder_in_use_menu';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     protected function choices(): array
     {
         return [
-            'another' => __('core.terminal_menus.offline.folder_in_use_menu.another'),
+            $this->item('another')->onSelect(new GoBack()),
         ];
     }
 }

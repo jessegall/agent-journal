@@ -13,18 +13,43 @@ use Override;
  */
 final readonly class OpenInBrowser extends MenuAction
 {
+    /**
+     * @param  string  $value  The name of the screen's value that holds the address.
+     */
+    public function __construct(private string $value) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function values(): array
+    {
+        return [
+            'value' => $this->value,
+        ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function name(): string
     {
         return 'open_in_browser';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function verb(): string
     {
         return __('core.terminal_menus.actions.open_in_browser');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function key(): MenuKey
     {

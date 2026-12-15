@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\TerminalMenus\Offline;
 
-use App\Enums\Icon;
-use App\Http\Data\ListPageItemData;
 use App\Http\TerminalMenus\Actions\Choose;
 use App\Http\TerminalMenus\Actions\GoBack;
+use App\Http\TerminalMenus\Data\MenuItemData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
@@ -25,9 +24,9 @@ abstract class InstallChoiceMenu extends TerminalMenu
     abstract protected function lines(): array;
 
     /**
-     * The choices by their key, the safe one first, as the cursor starts there.
+     * The choices, the safe one first, as the cursor starts there: the safe one goes back, the other goes on.
      *
-     * @return array<string, string>
+     * @return list<MenuItemData>
      */
     abstract protected function choices(): array;
 
@@ -37,22 +36,11 @@ abstract class InstallChoiceMenu extends TerminalMenu
     #[Override]
     protected function sections(): array
     {
-        $choices = $this->choices();
-        $choiceItems = array_map(self::choiceItemOf(...), array_keys($choices), $choices);
-
         return [
             Menu::header($this->title(), __('core.terminal_menus.offline.install_choice_menu.line')),
             Menu::text($this->lines()),
-            Menu::list('choices', $choiceItems),
+            Menu::list('choices', $this->choices()),
             Menu::keys([new Choose(), new GoBack()]),
         ];
-    }
-
-    /**
-     * A choice as a list item.
-     */
-    private static function choiceItemOf(string $key, string $label): ListPageItemData
-    {
-        return ListPageItemData::of($key, $label, Icon::Terminal, '');
     }
 }

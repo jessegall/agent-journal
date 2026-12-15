@@ -21,6 +21,10 @@
             "key": "choices",
             "items": [
                 {
+                    "onSelect": {
+                        "type": "go_back",
+                        "values": []
+                    },
                     "key": "another",
                     "label": "Choose another folder",
                     "line": null,

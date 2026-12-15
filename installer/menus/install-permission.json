@@ -21,6 +21,10 @@
             "key": "permission",
             "items": [
                 {
+                    "onSelect": {
+                        "type": "go_back",
+                        "values": []
+                    },
                     "key": "back",
                     "label": "Back",
                     "line": null,
@@ -32,6 +36,10 @@
                     "actions": []
                 },
                 {
+                    "onSelect": {
+                        "type": "go_on",
+                        "values": []
+                    },
                     "key": "continue",
                     "label": "Continue",
                     "line": null,

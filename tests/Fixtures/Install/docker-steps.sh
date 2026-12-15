@@ -6,8 +6,13 @@ set -eu
 # The steps come first, so the stand-ins below take the place of the commands they would run.
 # shellcheck disable=SC1091
 . "$RELEASE/resources/terminal/lib/texts.sh"
+JOURNAL_BUNDLE="$RELEASE/resources/terminal"
+# shellcheck disable=SC1091
+. "$RELEASE/resources/terminal/lib/menu.sh"
 # shellcheck disable=SC1091
 . "$RELEASE/installer/lib/install-docker.sh"
+# shellcheck disable=SC1091
+. "$(dirname "$0")/chosen-answer.sh"
 # shellcheck disable=SC1091
 . "$RELEASE/installer/lib/agents-docker.sh"
 
@@ -37,9 +42,9 @@ main() {
 }
 
 # Stands in for the screen: keeps its name and gives the choice the test named.
-screen_choice() {
+screen_run() {
     basename "$1" .json >> "$HOME/shown"
-    printf '%s\n' "${CHOICE:-continue}"
+    chosen_answer "$1" "${CHOICE:-continue}"
 }
 
 docker_work_folder() { printf '%s\n' "$HOME"; }

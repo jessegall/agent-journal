@@ -31,6 +31,10 @@
             "key": "failure",
             "items": [
                 {
+                    "onSelect": {
+                        "type": "try_again",
+                        "values": []
+                    },
                     "key": "retry",
                     "label": "Try again",
                     "line": null,

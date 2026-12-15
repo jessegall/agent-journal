@@ -41,7 +41,9 @@
                     "label": "open in browser",
                     "onSelect": {
                         "type": "open_in_browser",
-                        "values": []
+                        "values": {
+                            "value": "setup_address"
+                        }
                     }
                 },
                 {

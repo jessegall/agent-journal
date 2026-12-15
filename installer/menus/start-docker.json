@@ -20,6 +20,10 @@
             "key": "start",
             "items": [
                 {
+                    "onSelect": {
+                        "type": "start",
+                        "values": []
+                    },
                     "key": "start",
                     "label": "Start Docker",
                     "line": null,
@@ -31,6 +35,10 @@
                     "actions": []
                 },
                 {
+                    "onSelect": {
+                        "type": "close",
+                        "values": []
+                    },
                     "key": "close",
                     "label": "Not now",
                     "line": null,

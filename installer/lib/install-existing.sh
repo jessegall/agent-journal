@@ -4,16 +4,15 @@
 # Makes the folder free for the new journal, or keeps a journal the user confirmed to replace until every later check
 # passed. Ends with 1 when the user goes back to choose another folder, and 2 when Docker cannot say which journal it is.
 clear_chosen_folder() {
-    local release=$1 folder=$2 notice= facts answer
+    local release=$1 folder=$2 notice= facts
     while :; do
         is_folder_free "$folder" && return 0
         if ! holds_journal "$folder"; then
-            ask_about_folder "$release" install-folder-in-use "$(folder_values "$folder")" > /dev/null || :
+            ask_about_folder "$release" install-folder-in-use "$(folder_values "$folder")" || :
             return 1
         fi
         facts=$(journal_facts "$folder") || return 2
-        answer=$(ask_about_folder "$release" install-existing "$(existing_values "$facts" "$notice")") || return 1
-        [ "$answer" = replace ] || return 1
+        ask_about_folder "$release" install-existing "$(existing_values "$facts" "$notice")" || return 1
         notice=
         confirm_replacement "$release" "$facts" || continue
         if [ "$(journal_facts "$folder")" = "$facts" ]; then
@@ -63,9 +62,9 @@ agent_work() {
 confirm_replacement() {
     local release=$1 values
     values=$(existing_values "$2" '')
-    [ "$(ask_about_folder "$release" install-replace "$values")" = replace ] || return 1
+    ask_about_folder "$release" install-replace "$values" || return 1
     [ -n "$(printf '%s\n' "$2" | jq -r .work)" ] || return 0
-    [ "$(ask_about_folder "$release" install-review "$values")" = delete ]
+    ask_about_folder "$release" install-review "$values"
 }
 
 folder_values() {
@@ -77,14 +76,14 @@ existing_values() {
         '{existing_name: .name, existing_folder: .folder, existing_work: .work, existing_notice: $notice}'
 }
 
-# Shows the question with its values filled in and prints the answer's key; ends with 1 on Esc.
+# Shows the question with its values filled in; ends with 0 when the user goes on, and 1 when the user keeps what is
+# there or presses Esc.
 ask_about_folder() {
-    local release=$1 screen=$2 values answer status=0
+    local release=$1 screen=$2 values status=0
     values="$(dirname "$(install_place_file)")/$screen.json"
     write_findings "$values" "$3"
-    answer=$(screen_run "$release/installer/menus/$screen.json" "$values" < /dev/tty 2> /dev/tty) || status=1
+    screen_act "$release/installer/menus/$screen.json" "$values" || status=$?
     rm -f -- "$values"
-    printf '%s\n' "$answer" | jq -r '.key // ""'
     return "$status"
 }
 

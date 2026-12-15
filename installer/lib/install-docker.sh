@@ -279,13 +279,12 @@ gain_admin_rights() {
     sudo -v < /dev/tty || fail "$(text_of docker.password_refused)"
 }
 
-# Asks before a step that needs the user's password; Back, the first choice, ends with 1.
+# Asks before a step that needs the user's password; Back ends with 1.
 ask_permission() {
-    local folder values choice
+    local folder values
     folder=$(docker_work_folder) || return 1
     values=$(docker_values "$folder/permission.json" permission_step "$2")
-    choice=$(screen_choice "$1/installer/menus/install-permission.json" "$values") || return 1
-    [ "$choice" = continue ]
+    screen_act "$1/installer/menus/install-permission.json" "$values"
 }
 
 # Runs a command with administrator rights: as it is for root, through sudo, which asks for the password, otherwise.
@@ -324,13 +323,12 @@ install_dnf_docker_packages() {
 
 # A running engine that refuses the user is opened to them by its group, which takes a new login to count.
 show_docker_access_guide() {
-    local folder values choice
+    local folder values
     folder=$(docker_work_folder) || return 1
     values=$(docker_values "$folder/access.json" guide_title "$(text_of docker.access_title)" \
         guide_text "$(text_of docker.access_text user "$(id -un)")" \
         guide_address "https://docs.docker.com/engine/install/linux-postinstall/")
-    choice=$(screen_choice "$1/installer/menus/install-guide.json" "$values") || choice=
-    [ "$choice" = go_on ] && docker_answers && return 0
+    screen_act "$1/installer/menus/install-guide.json" "$values" && docker_answers && return 0
     fail "$(text_of docker.access_refused user "$(id -un)")"
 }
 
@@ -385,11 +383,10 @@ run_docker_desktop_installer() {
 }
 
 offer_docker_start() {
-    local release=$1 system=$2 folder values choice
+    local release=$1 system=$2 folder values
     folder=$(docker_work_folder) || return 1
     values=$(docker_values "$folder/start.json" start_text "$(docker_start_text "$system")")
-    choice=$(screen_choice "$release/installer/menus/start-docker.json" "$values") || return 1
-    [ "$choice" = start ] || return 1
+    screen_act "$release/installer/menus/start-docker.json" "$values" || return 1
     case "$system" in
         mac | wsl) start_docker "$system" ;;
         *)
@@ -449,11 +446,10 @@ wait_until_docker_answers() {
 }
 
 show_docker_guide() {
-    local release=$1 system=$2 folder values choice
+    local release=$1 system=$2 folder values
     folder=$(docker_work_folder) || return 1
     values=$(docker_guide_values "$folder/guide.json" "$system")
-    choice=$(screen_choice "$release/installer/menus/install-guide.json" "$values") || return 1
-    [ "$choice" = go_on ] || return 1
+    screen_act "$release/installer/menus/install-guide.json" "$values" || return 1
     docker_answers || wait_for_docker "$release" "$system"
 }
 
@@ -503,9 +499,3 @@ mark_waiting_finished() {
     write_findings "$1" "$found"
 }
 
-# The key of the row the user chose on a screen; ends with 1 when the user pressed Esc.
-screen_choice() {
-    local answer
-    answer=$(screen_run "$@" < /dev/tty 2> /dev/tty) || return 1
-    printf '%s\n' "$answer" | jq -r '.key // ""'
-}
