@@ -45,6 +45,7 @@ final class InstallReadyMenu extends TerminalMenu
             Menu::text([
                 __('core.terminal_menus.offline.install_ready_menu.open_it'),
                 '{state.setup_address}',
+                '{state.reach}',
                 '{state.installed_in}',
             ]),
             Menu::keys([

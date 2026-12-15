@@ -70,6 +70,18 @@ final class InstallScriptTest extends TestCase
         $this->assertMatchesRegularExpression('/^[0-9a-f]{40}$/', trim((string) file_get_contents($this->folder($docker).'/.installed-commit')));
     }
 
+    public function test_an_install_over_ssh_prints_the_port_forwarding_command(): void
+    {
+        $docker = $this->installedDocker();
+        $port = $this->freePort();
+
+        $run = $this->install($docker, ['APP_PORT' => (string) $port, 'SSH_CONNECTION' => '203.0.113.7 51000 198.51.100.2 22']);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertStringContainsString("{$port}:localhost:{$port}", $run->output);
+        $this->assertStringContainsString('@198.51.100.2', $run->output);
+    }
+
     public function test_a_machine_without_jq_still_installs_the_journal(): void
     {
         $docker = $this->installedDocker();

@@ -28,6 +28,7 @@ final class RecordedDocker
         'cksum',
         'cp',
         'curl',
+        'cut',
         'date',
         'dirname',
         'env',

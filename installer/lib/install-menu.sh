@@ -134,7 +134,8 @@ keep_port_free() {
 show_ready() {
     local release=$1 values answer
     values="$(install_progress_file).ready"
-    jq -n --arg address "$2/setup" --arg folder "Installed in $3" '{setup_address: $address, installed_in: $folder}' > "$values"
+    jq -n --arg address "$2/setup" --arg reach "$(remote_reach_line "$2")" --arg folder "Installed in $3" \
+        '{setup_address: $address, reach: $reach, installed_in: $folder}' > "$values"
     while answer=$(screen_run "$release/installer/menus/install-ready.json" "$values" < /dev/tty 2> /dev/tty); do
         case "$(printf '%s\n' "$answer" | jq -r '.key // ""')" in
             O | o) open_address "$2/setup" ;;
@@ -142,6 +143,16 @@ show_ready() {
         esac
     done
     rm -f -- "$values"
+}
+
+# Over SSH the journal answers only on the server itself, so the person forwards its port from their own machine first;
+# prints nothing for an install at the machine itself.
+remote_reach_line() {
+    local port server
+    [ -n "${SSH_CONNECTION:-}" ] || return 0
+    port=${1##*:}
+    server=$(printf '%s\n' "$SSH_CONNECTION" | cut -d ' ' -f 3)
+    printf 'Over SSH, first run on your own machine: ssh -L %s:localhost:%s %s@%s\n' "$port" "$port" "$(id -un)" "$server"
 }
 
 open_address() {

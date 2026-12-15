@@ -288,6 +288,7 @@ wait_for_install() {
 print_address() {
     echo
     echo "Agent Journal is running at $1"
+    remote_reach_line "$1"
     echo "Open $1/setup to make the first user."
     echo "The folder is $2."
 }

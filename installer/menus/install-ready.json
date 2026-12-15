@@ -12,6 +12,7 @@
             "lines": [
                 "Open it in your browser to create your account.",
                 "{state.setup_address}",
+                "{state.reach}",
                 "{state.installed_in}"
             ]
         },
