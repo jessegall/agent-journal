@@ -28,6 +28,11 @@ interface RecordCard
     public function cardsOf(array $recordIds): array;
 
     /**
+     * Whether the card of the record waits for you, as an open question does, so nothing pushes it out of a dock.
+     */
+    public function isWaiting(string $recordId): bool;
+
+    /**
      * The event groups that change what the card shows.
      *
      * @return list<class-string>

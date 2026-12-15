@@ -9,11 +9,12 @@ use App\Http\Data\RecordCardData;
 use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\RecordCard;
 use Illuminate\Contracts\Container\Container;
+use Override;
 
 /**
  * Reads the cards of records of any type, in one read for each type.
  */
-final readonly class RecordCardReader
+final readonly class RecordCardReader implements Contracts\RecordCardReader
 {
     public function __construct(private RecordCardRegistry $registry, private Container $container) {}
 
@@ -23,6 +24,7 @@ final readonly class RecordCardReader
      * @param  list<RecordReference>  $records
      * @return array<string, RecordCardData>
      */
+    #[Override]
     public function cardsOf(array $records): array
     {
         $cards = [];
@@ -38,6 +40,30 @@ final readonly class RecordCardReader
         }
 
         return $cards;
+    }
+
+    /**
+     * Whether the record's card waits for you; a record whose type has no card does not.
+     */
+    #[Override]
+    public function isWaiting(RecordReference $record): bool
+    {
+        foreach ($this->registry->all() as $recordClass => $class) {
+            if ($record->isOf($recordClass)) {
+                return $this->container->make($class)->isWaiting($record->id);
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function cardedTypes(): array
+    {
+        return $this->registry->cardedTypes();
     }
 
     /**

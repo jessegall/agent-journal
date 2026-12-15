@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
+use App\Engine\Records\RecordReference;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
@@ -15,13 +16,16 @@ use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Exceptions\DockItemRefused;
 use Domain\Chat\Models\DockItem;
+use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
+use Domain\Questions\Models\Question;
 use Illuminate\Validation\ValidationException;
 
 #[Tests(CreateDockItemCommand::class)]
 final class CreateDockItemTest extends EngineTestCase
 {
+    use SeedsChatQuestions;
     use SeedsDockItems;
 
     public function test_docking_a_record_twice_keeps_one_card(): void
@@ -40,9 +44,9 @@ final class CreateDockItemTest extends EngineTestCase
 
     public function test_a_seventh_card_closes_the_oldest_that_is_neither_pinned_nor_waiting(): void
     {
-        $inboxId = $this->dockChat();
+        $inboxId = $this->workingChat();
         $pinned = $this->dockTask($inboxId);
-        $waiting = $this->dockTask($inboxId, isWaiting: true);
+        $waiting = $this->dockQuestion($inboxId);
         $oldest = $this->dockTask($inboxId);
 
         $this->dispatch(new UpdateDockItemCommand($inboxId, $pinned->id, UpdateDockItemData::from([
@@ -89,6 +93,18 @@ final class CreateDockItemTest extends EngineTestCase
 
         $this->assertTrue($shown->closed_at->isEmpty());
         $this->assertSame(3, $shown->version);
+    }
+
+    public function test_a_question_docked_by_hand_waits_while_it_waits_for_its_answer(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->chatOf($actor);
+        $question = $this->question();
+        $record = RecordReference::to(Question::class, $question->id)->toText();
+
+        $docked = $this->dispatch(new CreateDockItemCommand($chat->id, CreateDockItemData::from(['record' => $record])));
+
+        $this->assertTrue($this->storedDockItem($docked->id)->is_waiting);
     }
 
     public function test_a_record_that_is_gone_is_refused(): void

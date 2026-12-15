@@ -32,6 +32,7 @@ final class ReceiveHookCallTest extends EngineTestCase
         $response = $this->dispatch(new ReceiveHookCallCommand($run->id, $call));
 
         $this->assertInstanceOf(HookResponse::class, $response);
+
         $this->assertDatabaseHas('driver_run_hook_calls', [
             'driver_run_id' => $run->id,
             'event' => HookType::SessionStarted->value,

@@ -32,7 +32,9 @@ use Domain\Questions\Events\QuestionEvent;
 use Domain\Questions\Events\QuestionUpdated;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Resources\QuestionResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
@@ -244,5 +246,18 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
         return [
             QuestionEvent::class,
         ];
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the questions that wait for their answer.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function open(Builder $query): void
+    {
+        $query->where('status', QuestionStatus::Open);
     }
 }

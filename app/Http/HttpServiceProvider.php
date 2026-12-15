@@ -43,6 +43,7 @@ final class HttpServiceProvider extends ServiceProvider
         $this->app->singleton(RecordCardRegistry::class);
 
         $this->app->bind(Contracts\AgentFilesDeletionReader::class, AgentFilesDeletionReader::class);
+        $this->app->bind(RecordCards\Contracts\RecordCardReader::class, RecordCards\RecordCardReader::class);
 
         $this->registerConsoleCommands();
     }

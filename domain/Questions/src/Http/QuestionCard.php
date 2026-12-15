@@ -34,4 +34,10 @@ final readonly class QuestionCard extends ModelRecordCard
             QuestionEvent::class,
         ];
     }
+
+    #[Override]
+    public function isWaiting(string $recordId): bool
+    {
+        return Question::query()->whereKey($recordId)->open()->exists();
+    }
 }

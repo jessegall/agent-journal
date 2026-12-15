@@ -48,4 +48,10 @@ final readonly class BookmarkCard implements RecordCard
             BookmarkEvent::class,
         ];
     }
+
+    #[Override]
+    public function isWaiting(string $recordId): bool
+    {
+        return false;
+    }
 }

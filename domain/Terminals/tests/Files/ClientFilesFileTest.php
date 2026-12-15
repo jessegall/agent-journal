@@ -237,7 +237,9 @@ final class ClientFilesFileTest extends EngineTestCase
         $folder = $this->waiterFolder = sys_get_temp_dir().'/channel-'.Str::random(8);
 
         File::ensureDirectoryExists($folder);
+
         File::put("{$folder}/channel-line", self::WAKE_LINE);
+
         File::put("{$folder}/requests", implode("\n", [
             '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}',
             '{"jsonrpc":"2.0","method":"notifications/initialized"}',
@@ -245,7 +247,15 @@ final class ClientFilesFileTest extends EngineTestCase
         ])."\n");
 
         $channel = base_path('resources/terminal-programs/claude/journal-channel.sh');
-        $result = Process::timeout(20)->run(['sh', '-c', '(cat "$1"; sleep 2) | sh "$2" "$3"', 'sh', "{$folder}/requests", $channel, $folder]);
+        $result = Process::timeout(20)->run([
+            'sh',
+            '-c',
+            '(cat "$1"; sleep 2) | sh "$2" "$3"',
+            'sh',
+            "{$folder}/requests",
+            $channel,
+            $folder,
+        ]);
         $messages = array_map(self::decoded(...), array_filter(explode("\n", $result->output())));
         $byMethod = array_column($messages, null, 'method');
         $byId = array_column($messages, null, 'id');
@@ -378,6 +388,7 @@ final class ClientFilesFileTest extends EngineTestCase
         }
 
         File::ensureDirectoryExists("{$folder}/bin");
+
         File::put("{$folder}/session", 'thread-1');
         File::put("{$folder}/bin/codex", "#!/bin/sh\necho \"\$*\" >> {$folder}/codex.log\n");
 
@@ -395,7 +406,12 @@ final class ClientFilesFileTest extends EngineTestCase
         ];
 
         try {
-            return Process::timeout(20)->env($environment)->run(['sh', base_path('resources/terminal/wait-for-work.sh'), $program, $folder]);
+            return Process::timeout(20)->env($environment)->run([
+                'sh',
+                base_path('resources/terminal/wait-for-work.sh'),
+                $program,
+                $folder,
+            ]);
         } finally {
             $journal->stop();
         }

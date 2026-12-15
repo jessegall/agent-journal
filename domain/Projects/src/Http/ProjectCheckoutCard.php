@@ -42,4 +42,10 @@ final readonly class ProjectCheckoutCard implements RecordCard
             ProjectEvent::class,
         ];
     }
+
+    #[Override]
+    public function isWaiting(string $recordId): bool
+    {
+        return false;
+    }
 }

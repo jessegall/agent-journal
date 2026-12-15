@@ -121,6 +121,7 @@ final readonly class AffectedTestSelection
         $files = [
             ...array_map(fn (RankedTest $test): string => $test->file, $this->tests),
             ...array_keys($this->alwaysRun), ];
+
         sort($files);
 
         return array_values(array_unique($files));

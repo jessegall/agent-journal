@@ -51,6 +51,7 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
             'programLabel' => 'Codex',
             'wakeWay' => WakeWay::Queue->value,
         ]);
+
         $this->assertSame(['Grace', TerminalDriver::class, Model::Luna], [$agent->name, $agent->driver, $agent->model]);
 
         $this->withToken(self::TOKEN)->postJson('/agent/mcp/v1', self::LIST_TOOLS)->assertOk();

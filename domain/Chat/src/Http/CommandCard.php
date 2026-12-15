@@ -108,4 +108,13 @@ final readonly class CommandCard implements RecordCard
     {
         return route(ChatTerminalPage::route(), ['inbox' => $inboxId]);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isWaiting(string $recordId): bool
+    {
+        return false;
+    }
 }

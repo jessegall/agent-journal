@@ -23,6 +23,9 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\MemoryApi;
+use Domain\Questions\Data\CreateQuestionData;
+use Domain\Questions\Models\Question;
+use Domain\Questions\QuestionsApi;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\TasksApi;
@@ -76,13 +79,28 @@ trait SeedsDockItems
     }
 
     /**
-     * A new task docked in the chat.
+     * A card of a new task docked in the chat by hand.
      */
-    private function dockTask(string $inboxId, bool $isWaiting = false): DockItemResource
+    private function dockTask(string $inboxId): DockItemResource
     {
-        $data = CreateDockItemData::from(['record' => $this->taskRecord(), 'isWaiting' => $isWaiting]);
+        $data = CreateDockItemData::from(['record' => $this->taskRecord()]);
 
         return $this->dispatch(new CreateDockItemCommand($inboxId, $data));
+    }
+
+    /**
+     * A card of a new question, which waits for its answer, docked by hand in the chat the actor works in.
+     */
+    private function dockQuestion(string $inboxId): DockItemResource
+    {
+        $question = $this->domain(QuestionsApi::class)->create(CreateQuestionData::from([
+            'title' => 'Which database?',
+            'context' => 'Postgres or SQLite.',
+        ]));
+
+        $record = RecordReference::to(Question::class, $question->id)->toText();
+
+        return $this->dispatch(new CreateDockItemCommand($inboxId, CreateDockItemData::from(['record' => $record])));
     }
 
     /**

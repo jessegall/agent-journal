@@ -38,9 +38,9 @@ final class CloseDockItemTest extends EngineTestCase
 
     public function test_an_agent_is_refused_a_pinned_or_waiting_card(): void
     {
-        $inboxId = $this->dockChat();
+        $inboxId = $this->workingChat();
         $pinned = $this->dockTask($inboxId);
-        $waiting = $this->dockTask($inboxId, isWaiting: true);
+        $waiting = $this->dockQuestion($inboxId);
 
         $this->dispatch(new UpdateDockItemCommand($inboxId, $pinned->id, UpdateDockItemData::from([
             'version' => 1,

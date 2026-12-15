@@ -39,6 +39,15 @@ abstract readonly class ModelRecordCard implements RecordCard
     abstract protected function cardDataClass(): string;
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isWaiting(string $recordId): bool
+    {
+        return false;
+    }
+
+    /**
      * The query the records are read from, with what their cards show loaded.
      *
      * @return Builder<covariant RootModel>
