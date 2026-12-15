@@ -11,13 +11,12 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
-use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
  * Gives an agent created on a project the folder it chose: the project folder or a separate copy, prepared as that agent.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class CreateCheckoutOfNewAgent implements ShouldQueue
+final readonly class CreateCheckoutOfNewAgent
 {
     public function __construct(
         private CommandBus $commands,
