@@ -1,8 +1,8 @@
 #!/bin/sh
 # A program that writes started, with KEYS=switch also hidden while the settings show, with KEYS=paste what is pasted,
-# with KEYS=around what was typed on both sides of the switch key once the settings are left, and
-# ends with 7 by itself.
-case "${KEYS:-none}" in paste | around) stty raw -echo ;; esac
+# with KEYS=around what was typed on both sides of the switch key once the settings are left, with KEYS=typing a waiting
+# line it leaves for the display and what the display typed with it, and ends with 7 by itself.
+case "${KEYS:-none}" in paste | around | typing) stty raw -echo ;; esac
 printf 'started\n'
 touch "$1/started"
 if [ "${KEYS:-none}" = switch ]; then
@@ -19,6 +19,12 @@ if [ "${KEYS:-none}" = around ]; then
     until [ -e "$1/settings-left" ]; do sleep 0.1; done
     sleep 0.5
     dd bs=4096 count=1 2> /dev/null
+    printf '\n'
+fi
+if [ "${KEYS:-none}" = typing ]; then
+    printf 'Message 7 waits.' > "$JOURNAL_DISPLAY_FOLDER/wake-line"
+    sleep 5
+    dd bs=4096 count=1 2> /dev/null | tr '\177\r' '<|'
     printf '\n'
 fi
 exit 7

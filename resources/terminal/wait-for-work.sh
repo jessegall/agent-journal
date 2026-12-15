@@ -81,8 +81,14 @@ chosen_way() {
     way=$(tr -d '\r' < "$2" 2> /dev/null | sed -n 's/^[Jj]ournal-[Ww]ake-[Ww]ay: *//p' | head -n 1)
     case "$way" in
         background_hook | queue) printf '%s\n' "$way" ;;
+        typing) is_behind_display && printf 'typing\n' || own_way "$1" ;;
         *) own_way "$1" ;;
     esac
+}
+
+# Typing needs the display that owns the program's terminal.
+is_behind_display() {
+    [ -d "${JOURNAL_DISPLAY_FOLDER:-}" ]
 }
 
 own_way() {
@@ -96,6 +102,7 @@ wake_program() {
     case "$1" in
         background_hook) wake_claude "$3" ;;
         queue) wake_codex "$2" "$3" ;;
+        typing) leave_line_for_display "$3" ;;
     esac
 }
 
@@ -111,6 +118,12 @@ wake_codex() {
     thread=$(cat "$1/session" 2> /dev/null)
     [ -n "$thread" ] || return 0
     env CODEX_HOME="$1" codex queue --thread "$thread" --message "$(cat "$2")" > /dev/null 2>&1 || return 0
+}
+
+# The display types the line once nobody types; it is written whole before the display can see it.
+leave_line_for_display() {
+    cp "$1" "$JOURNAL_DISPLAY_FOLDER/wake-line.next"
+    mv "$JOURNAL_DISPLAY_FOLDER/wake-line.next" "$JOURNAL_DISPLAY_FOLDER/wake-line"
 }
 
 longer_delay() {

@@ -27,6 +27,8 @@ final class ClientFilesFileTest extends EngineTestCase
 
     private const string QUEUED_FOR_THREAD = 'queue --thread thread-1 --message ';
 
+    private const string TYPED_AROUND_UNSENT = 'half<<<<Message 7 waits.|half';
+
     private string $waiterFolder = '';
 
     #[Override]
@@ -203,6 +205,14 @@ final class ClientFilesFileTest extends EngineTestCase
         $this->assertStringContainsString('typedmore', $result->output());
     }
 
+    public function test_the_display_types_the_waiting_line_around_the_unsent_text(): void
+    {
+        $result = $this->runBehindDisplay('typing');
+
+        $this->assertSame(7, $result->exitCode(), $result->errorOutput());
+        $this->assertStringContainsString(self::TYPED_AROUND_UNSENT, $result->output());
+    }
+
     public function test_the_waiter_ends_claudes_background_hook_with_the_line_when_that_way_is_chosen(): void
     {
         $result = $this->runWaiter('claude', 'background_hook');
@@ -222,7 +232,7 @@ final class ClientFilesFileTest extends EngineTestCase
     }
 
     /**
-     * Runs a program behind the terminal display with the keys none, switch, paste or around, and gives what the terminal showed.
+     * Runs a program behind the terminal display with the keys none, switch, paste, around or typing, and gives what the terminal showed.
      */
     private function runBehindDisplay(string $keys): ProcessResult
     {

@@ -13,6 +13,8 @@ PASTE_END=$(printf '\033[201~')
 main() {
     local folder saved_mode program_pid status
     folder=$(make_private_folder)
+    # The waiter beside the program leaves a waiting line here for the display to type.
+    export JOURNAL_DISPLAY_FOLDER="$folder"
     saved_mode=$(stty -g < /dev/tty)
     trap 'restore_terminal "$saved_mode" "$folder"; exit 130' INT HUP TERM
     make_pipes "$folder"
@@ -137,11 +139,52 @@ read_keys() {
     local folder=$1 program_pid=$2 is_pasting=no text typed
     while kill -0 "$program_pid" 2>/dev/null; do
         dd bs=65536 count=1 < /dev/tty > "$folder/chunk" 2>/dev/null || break
-        [ -s "$folder/chunk" ] || continue
-        text=$(cat "$folder/chunk")
-        typed=$(typed_text "$text" "$is_pasting")
-        is_pasting=$(paste_state "$text" "$is_pasting")
-        pass_to_program "$folder" "$typed"
+        if [ -s "$folder/chunk" ]; then
+            text=$(cat "$folder/chunk")
+            typed=$(typed_text "$text" "$is_pasting")
+            is_pasting=$(paste_state "$text" "$is_pasting")
+            keep_unsent_text "$folder"
+            pass_to_program "$folder" "$typed"
+        fi
+        type_waiting_line "$folder"
+    done
+}
+
+# Keeps what was typed and not sent yet, and when the last key came.
+keep_unsent_text() {
+    touch "$1/unsent"
+    awk -f "$(dirname "$0")/unsent-text.awk" "$1/unsent" "$1/chunk" > "$1/unsent.next"
+    mv "$1/unsent.next" "$1/unsent"
+    date +%s > "$1/last-key"
+}
+
+# Types the line the waiter left once nobody typed for a moment: the unsent text goes, the line is sent with Enter
+# after a pause (sooner reads as a paste), and the unsent text comes back.
+type_waiting_line() {
+    local folder=$1 unsent
+    [ -s "$folder/wake-line" ] && is_quiet "$folder" || return 0
+    unsent=$(cat "$folder/unsent" 2>/dev/null)
+    erase_text "$unsent" >&3
+    cat "$folder/wake-line" >&3
+    sleep 0.2
+    printf '\r' >&3
+    printf '%s' "$unsent" >&3
+    rm -f "$folder/wake-line"
+}
+
+is_quiet() {
+    local last
+    last=$(cat "$1/last-key" 2>/dev/null || printf '0')
+    [ $(( $(date +%s) - last )) -ge 2 ]
+}
+
+# One Backspace for each character of the text.
+erase_text() {
+    local count
+    count=$(printf '%s' "$1" | wc -m)
+    while [ "$count" -gt 0 ]; do
+        printf '\177'
+        count=$(( count - 1 ))
     done
 }
 
