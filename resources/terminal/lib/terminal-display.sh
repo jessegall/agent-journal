@@ -169,21 +169,29 @@ paste_state() {
     esac
 }
 
-# Passes the chunk on unchanged, unless the switch key was typed, which asks for the settings: the program keeps
-# working, and what it writes meanwhile shows when they are left.
+# Passes the chunk on unchanged, unless the switch key was typed, which asks for the settings: the text typed before
+# the key goes on first, the program keeps working, and the text typed after the key follows once they are left.
 pass_to_program() {
-    local folder=$1 typed=$2
+    local folder=$1 typed=$2 text
     case "$typed" in
         *"$SWITCH_KEY"*)
-            hide_program "$folder"
-            sh "$(dirname "$0")/../settings-screen.sh" < /dev/tty
-            use_raw_keys
-            show_program "$folder"
+            text=$(cat "$folder/chunk")
+            printf '%s' "${text%%"$SWITCH_KEY"*}" >&3
+            show_settings "$folder"
+            printf '%s' "${text#*"$SWITCH_KEY"}" >&3
             return
             ;;
     esac
 
     cat "$folder/chunk" >&3
+}
+
+# Shows the settings in the program's place until they are left; the program keeps working behind them.
+show_settings() {
+    hide_program "$1"
+    sh "$(dirname "$0")/../settings-screen.sh" < /dev/tty
+    use_raw_keys
+    show_program "$1"
 }
 
 # The program's exit status, as the wrapper kept it.

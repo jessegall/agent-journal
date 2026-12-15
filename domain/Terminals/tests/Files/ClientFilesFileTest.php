@@ -179,8 +179,17 @@ final class ClientFilesFileTest extends EngineTestCase
         $this->assertStringNotContainsString('settings', $result->output());
     }
 
+    public function test_the_text_typed_around_the_switch_key_reaches_the_program(): void
+    {
+        $result = $this->runBehindDisplay('around');
+
+        $this->assertSame(7, $result->exitCode(), $result->errorOutput());
+        $this->assertStringContainsString('settings', $result->output());
+        $this->assertStringContainsString('typedmore', $result->output());
+    }
+
     /**
-     * Runs a program behind the terminal display with the keys none, switch or paste, and gives what the terminal showed.
+     * Runs a program behind the terminal display with the keys none, switch, paste or around, and gives what the terminal showed.
      */
     private function runBehindDisplay(string $keys): ProcessResult
     {

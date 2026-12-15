@@ -1,7 +1,7 @@
 #!/bin/sh
 # Runs a program behind the terminal display in a terminal of its own and prints all that terminal showed, ending as the
 # display does. With KEYS=switch the switch key is pressed once the program writes, with KEYS=paste a text holding its
-# bytes is pasted; otherwise no key is ever pressed.
+# bytes is pasted, with KEYS=around text is typed on both sides of the switch key; otherwise no key is ever pressed.
 # Usage: run.sh <folder with the client> <program>
 set -u
 
@@ -19,6 +19,7 @@ send_keys() {
     case "$KEYS" in
         switch) printf '\033[24~' >&3 ;;
         paste) printf '\033[200~before\033[24~after\033[201~' >&3 ;;
+        around) printf 'typed\033[24~more' >&3 ;;
     esac
 }
 
