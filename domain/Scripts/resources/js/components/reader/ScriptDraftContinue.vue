@@ -2,6 +2,7 @@
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
 import { newestDraft, NEW_SCRIPT } from "../../scriptDrafts";
+import { useHistoryScope } from "@shared/scopedHistoryKey";
 import { translate } from "@shared/translate";
 import { newMethod as newScript } from "@generated/routes/scripts";
 
@@ -15,9 +16,13 @@ defineOptions({
     inheritAttrs: false,
 });
 
+// ----------[ Composables ]----------
+
+const scope = useHistoryScope();
+
 // ----------[ Computed ]----------
 
-const draft = computed(() => newestDraft(NEW_SCRIPT));
+const draft = computed(() => newestDraft(scope.value, NEW_SCRIPT));
 </script>
 
 <template>

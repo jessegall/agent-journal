@@ -9,10 +9,10 @@ use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReaderExtension;
-use Domain\Core\Agents\AgentsApi;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
 use Domain\Terminals\Events\TerminalChatEvent;
+use Domain\Terminals\Menus\ChatAgentReader;
 use Domain\Terminals\Models\TerminalChat;
 use Override;
 
@@ -22,7 +22,7 @@ use Override;
  */
 final readonly class ContinuationReaderExtension implements ReaderExtension
 {
-    public function __construct(private AgentsApi $agents) {}
+    public function __construct(private ChatAgentReader $chatAgents) {}
 
     /**
      * {@inheritDoc}
@@ -61,35 +61,14 @@ final readonly class ContinuationReaderExtension implements ReaderExtension
             return $reader;
         }
 
-        $names = $this->namesOf($chats);
+        $agents = $this->chatAgents->agentsOf($chats);
         $lines = [];
 
         foreach ($chats as $chat) {
-            $lines[] = $this->lineOf($chat, $names[$chat->agent_actor_id] ?? '');
+            $lines[] = $this->lineOf($chat, $agents[$chat->agent_actor_id]->name);
         }
 
         return $reader->withSection(__('terminals.continuation.section'), $lines);
-    }
-
-    /**
-     * The agent names of the chats, by actor id.
-     *
-     * @param  list<TerminalChat>  $chats
-     * @return array<string, string>
-     */
-    private function namesOf(array $chats): array
-    {
-        $actorIds = array_values(array_unique(array_map(self::agentActorIdOf(...), $chats)));
-
-        return $this->agents->forActorIds($actorIds)->pluck('name', 'actor_id')->all();
-    }
-
-    /**
-     * The actor of the chat's agent.
-     */
-    private static function agentActorIdOf(TerminalChat $chat): string
-    {
-        return $chat->agent_actor_id;
     }
 
     /**

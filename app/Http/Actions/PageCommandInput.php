@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Actions;
 
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandInput;
 use App\Engine\Data\Validation\DataValidator;
 use App\Engine\Reflection\ReflectedParameter;
-use App\Mcp\ToolCommandInput;
 use Illuminate\Http\Request;
 use Override;
 use PhpOption\Option;
@@ -33,7 +33,7 @@ final readonly class PageCommandInput implements CommandInput
             return $this->request->string($parameter->name())->toString();
         }
 
-        $name = ToolCommandInput::argumentOf($parameter->name());
+        $name = CommandBuilder::argumentOf($parameter->name());
 
         if (! $parameter->hasAttribute(Target::class)) {
             return $this->request->all()[$name] ?? null;

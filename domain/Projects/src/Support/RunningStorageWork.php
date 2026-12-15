@@ -22,7 +22,7 @@ final readonly class RunningStorageWork implements RunningWorkSource
     {
         $lines = [];
 
-        foreach (Project::query()->get()->load('runningOperations') as $project) {
+        foreach (Project::query()->withRunningOperations()->get()->load('runningOperations') as $project) {
             foreach ($project->runningOperations as $operation) {
                 $lines[] = self::lineOf($project, $operation);
             }

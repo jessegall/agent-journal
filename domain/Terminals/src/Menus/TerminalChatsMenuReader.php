@@ -4,26 +4,26 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
-use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Enums\Icon;
-use App\Http\Data\ListPageItemData;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Projects\Models\Project;
+use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Menus\Actions\ContinueChat;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Support\Carbon;
 use PhpOption\Option;
 
 /**
- * Reads the earlier conversations screen of a folder's owner in its project, and what a conversation runs on.
+ * Reads the earlier conversations screen of a folder's owner in its project.
  */
 final readonly class TerminalChatsMenuReader
 {
-    public function __construct(private SettingsMenuReader $settings, private AccountProviderRegistry $providers) {}
+    public function __construct(private ChatAgentReader $chatAgents) {}
 
     /**
      * The screen of the owner's conversations in the project, newest first, with their times in the zone; only those on
-     * the program when one is named.
+     * the program when one is named. Their agents and accounts are read once for the whole list.
      *
      * @param  Project  $project
      * @param  string  $timeZone
@@ -32,74 +32,47 @@ final readonly class TerminalChatsMenuReader
      */
     public function chatsMenuOf(Project $project, string $timeZone, Option $program): TerminalChatsMenu
     {
-        $allChats = TerminalChat::query()
+        $chats = TerminalChat::query()
             ->ofProject($project->id)
             ->ofOwner($project->actor_id)
             ->latestUsedFirst()
             ->get()
             ->all();
 
-        $chats = $program->map(fn (string $key): array => $this->chatsOn($allChats, $key))->getOrElse($allChats);
+        $agents = $this->chatAgents->agentsOf($chats);
+        $selections = $this->chatAgents->selectionsOf($agents);
+        $items = [];
 
-        $chatItems = array_map(fn (TerminalChat $chat): ListPageItemData => $this->itemOf($chat, $timeZone), $chats);
-        $items = array_values($chatItems);
+        foreach ($chats as $chat) {
+            $selection = $selections[$chat->agent_actor_id];
+
+            if (self::isShownFor($program, $selection)) {
+                $items[] = self::itemOf($chat, $agents[$chat->agent_actor_id], $timeZone);
+            }
+        }
 
         return new TerminalChatsMenu($project->name, $items);
     }
 
     /**
-     * The program, account, model and effort the conversation's agent runs on.
+     * Whether a conversation on the selection's program shows for the program asked for; all show when none was.
      *
-     * @param  TerminalChat  $chat
-     * @return array<string, string>
+     * @param  Option<string>  $program
+     * @param  StartSelection  $selection
+     * @return bool
      */
-    public function valuesOf(TerminalChat $chat): array
+    private static function isShownFor(Option $program, StartSelection $selection): bool
     {
-        $agent = $this->settings->agentOfChat($chat);
-
-        return SettingsMenuReader::selectionOf($agent)->values();
-    }
-
-    /**
-     * The conversations whose agent runs on the program of that key.
-     *
-     * @param  array<int, TerminalChat>  $chats
-     * @param  string  $program
-     * @return array<int, TerminalChat>
-     */
-    private function chatsOn(array $chats, string $program): array
-    {
-        return array_filter($chats, fn (TerminalChat $chat): bool => $this->runsOn($chat, $program));
-    }
-
-    /**
-     * Whether the conversation's agent runs on the program of that key.
-     */
-    private function runsOn(TerminalChat $chat, string $program): bool
-    {
-        return $this->valuesOf($chat)['program'] === $program;
-    }
-
-    /**
-     * The name of the program the conversation's agent runs on.
-     */
-    public function programLabelOf(TerminalChat $chat): string
-    {
-        $agent = $this->settings->agentOfChat($chat);
-        $program = SettingsMenuReader::selectionOf($agent)->program;
-
-        return $this->providers->of($program)->label();
+        return $program->filterNot(static fn (string $key): bool => $key === $selection->program)->isEmpty();
     }
 
     /**
      * One conversation: its agent's name and when it was last used, or that another terminal has it open.
      */
-    private function itemOf(TerminalChat $chat, string $timeZone): TerminalMenuItemData
+    private static function itemOf(TerminalChat $chat, Agent $agent, string $timeZone): TerminalMenuItemData
     {
-        $name = $this->settings->agentOfChat($chat)->name;
         $line = self::lineOf($chat, $timeZone);
-
-        $item = TerminalMenuItemData::of($chat->id, $name, Icon::Terminal, '')->withDetail($line);
+        $item = TerminalMenuItemData::of($chat->id, $agent->name, Icon::Terminal, '')->withDetail($line);
 
         return $item->onSelect(new ContinueChat($chat->id));
     }

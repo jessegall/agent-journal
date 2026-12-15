@@ -160,9 +160,9 @@ code. Read it before writing or changing a domain.
   domain's own command.
 - A domain never writes another domain's records as a consequence of its own. What follows from something that happened
   is a listener on the event of the domain that owns it: Questions answers a question and raises `QuestionAnswered`, and
-  Chat listens to it and writes the answer in the chat, wherever the question was answered. A domain the user works through,
-  such as Chat, only checks what is its own and passes the request on as one command, unless it creates one new thing
-  (`ForeignWriteValidator`).
+  Chat listens to it and writes the answer in the chat, wherever the question was answered. A handler calls another
+  domain's writes only when its command is `#[Atomic]` and makes one thing of records of several domains, as below; the
+  command bus refuses it in any other command (`ForeignWriteValidator`).
 - Work that makes one thing out of several records at once, such as creating a chat (an actor, an agent, an inbox), is one
   command marked `#[Atomic]`: `$inbox = $this->inboxes->create(...)`. Every command dispatched while its handler runs, also
   inside another domain's API, runs at once in the same transaction and gives back its result; one failure undoes all, and
@@ -223,8 +223,8 @@ code. Read it before writing or changing a domain.
 - The enabled domains are listed by class in `config/journal.php`, outside the app; the app never names a domain
   (`CoreNamesDomainValidator`). A listed domain whose required domain is not enabled is left out, and so is every domain
   that requires it in turn.
-- A handler never calls another domain's writes: work in another domain starts from a listener of an event, a page, a
-  tool or a controller.
+- Outside an `#[Atomic]` command a handler never calls another domain's writes: work in another domain starts from a
+  listener of an event, a page, a tool or a controller.
 
 ## What a domain adds to others
 

@@ -33,7 +33,7 @@ export function noteStaleNames(names: string[]): void {
  * Reloads the props without counting it as the viewer acting.
  */
 export function reloadAutomatically(options: ReloadOptions): void {
-    router.reload({ ...options, headers: { ...options.headers, [CAUSE_HEADER]: AUTOMATIC } });
+    router.reload({ preserveErrors: true, ...options, headers: { ...options.headers, [CAUSE_HEADER]: AUTOMATIC } });
 }
 
 /**

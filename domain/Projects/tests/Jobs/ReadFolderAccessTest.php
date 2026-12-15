@@ -11,7 +11,9 @@ use Domain\Projects\Jobs\InspectFolder;
 use Domain\Projects\Jobs\ReadFolderAccess;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Bus;
+use Override;
 
 #[Tests(ReadFolderAccess::class)]
 final class ReadFolderAccessTest extends EngineTestCase
@@ -54,6 +56,46 @@ final class ReadFolderAccessTest extends EngineTestCase
 
         $this->assertSame(ProjectStorageStatus::WaitingForAccess, $storage->fresh()->status);
         $this->assertSame(__('projects.access.waiting_for_agents'), $storage->fresh()->note);
+    }
+
+    public function test_the_script_s_files_are_read_once_however_many_folders_wait(): void
+    {
+        $this->actor();
+
+        $exports = $this->exportsFolder();
+        $given = $this->waitingFolder($this->projectIn(''), '/srv/work/atlas');
+        $refused = $this->waitingFolder($this->projectIn(''), '/srv/work/zeus');
+        $waiting = $this->waitingFolder($this->projectIn(''), '/srv/work/hera');
+
+        file_put_contents("{$exports}/bound.list", "{$given->id} 16777220:1234 /srv/work/atlas\n");
+        file_put_contents("{$exports}/refusal.txt", "{$refused->id} ".self::REFUSAL."\n");
+
+        Bus::fake([InspectFolder::class]);
+
+        $files = new class extends Filesystem
+        {
+            /**
+             * @var list<string>
+             */
+            public array $readPaths = [];
+
+            #[Override]
+            public function get($path, $lock = false)
+            {
+                $this->readPaths[] = $path;
+
+                return parent::get($path, $lock);
+            }
+        };
+
+        $this->app->instance(Filesystem::class, $files);
+
+        $this->read();
+
+        $this->assertSame([1], array_values(array_unique(array_count_values($files->readPaths))));
+        $this->assertSame(ProjectStorageStatus::Refused, $refused->fresh()->status);
+        $this->assertSame(ProjectStorageStatus::WaitingForAccess, $waiting->fresh()->status);
+        Bus::assertDispatchedTimes(InspectFolder::class, 1);
     }
 
     /**

@@ -42,6 +42,7 @@ use Domain\Projects\Dto\CreateProjectLeftover;
 use Domain\Projects\Dto\CreateProjectStorage;
 use Domain\Projects\Dto\CreateStorageOperation;
 use Domain\Projects\Dto\DiskReservation;
+use Domain\Projects\Dto\ImportDestination;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\ProjectLinkStatus;
@@ -90,9 +91,12 @@ use PhpOption\Some;
  * @property-read ProjectStorage|null $folderStorage
  * @property-read Collection<int, ProjectStorage> $folderStorages
  * @property-read int|null $folder_storages_count
+ * @property-read Collection<int, ProjectStorage> $foldersAwaitingAccess
+ * @property-read int|null $folders_awaiting_access_count
  * @property-read ProjectBackup|null $lastBackup
  * @property-read StorageOperation|null $lastOperation
  * @property-read ProjectLink|null $link
+ * @property-read ProjectStorage|null $newestVolumeStorage
  * @property-read Collection<int, StorageOperation> $operations
  * @property-read int|null $operations_count
  * @property-read StorageOperation|null $preparingOperation
@@ -122,7 +126,9 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> reportedWithLinkCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnLinkCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> withActiveCheckoutOf(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> withFoldersAwaitingAccess()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withRunningOperations()
  *
  * @mixin \Eloquent
  */
@@ -742,12 +748,17 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * What follows once the work failed: files that were to go stay, and the transfer or the checkout that waited for it fails.
+     * What follows once the work failed: files that were to go stay, and the transfer, the checkout or the filling of a
+     * volume that waited for it fails.
      */
     private function giveUpWork(StorageOperation $operation, ProjectStorage $storage): void
     {
         if ($operation->type->is(StorageOperationType::Delete)) {
             $storage->cancelDeletion($this);
+        }
+
+        if ($operation->type->is(StorageOperationType::PrepareVolume)) {
+            $this->failFillsOf($storage, $operation->outcome);
         }
 
         if ($operation->type->isTransfer()) {
@@ -758,6 +769,18 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
 
         foreach ($this->getCheckoutsOfOperation($operation->id) as $checkout) {
             $checkout->fail($this);
+        }
+    }
+
+    /**
+     * Ends the work that waited to fill the storage from outside, as its volume will never be made.
+     */
+    private function failFillsOf(ProjectStorage $storage, string $reason): void
+    {
+        $data = UpdateStorageOperationData::failedWith($reason);
+
+        foreach ($this->getRunningFillOf($storage->id) as $fill) {
+            $fill->updateWith($this, $data);
         }
     }
 
@@ -835,6 +858,16 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     public function folderLocation(): Option
     {
         return Option::fromValue($this->folderStorage?->location);
+    }
+
+    /**
+     * The volume the work of filling fills for one try of an import, and where it stands.
+     */
+    public function importDestination(string $fillId): ImportDestination
+    {
+        $fill = $this->getOperation($fillId);
+
+        return ImportDestination::of($fill, $this->getStorage($fill->storage_id));
     }
 
     /**
@@ -1047,13 +1080,14 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Keeps the facts of the storage's volume; one that waits for its files from outside stays waiting.
+     * Keeps the facts of the storage's volume; one made to be filled from outside waits for its files, also after that
+     * work failed.
      */
     private function recordVolumeOf(string $storageId, VolumeInspectionData $volume): void
     {
         $storage = $this->getStorage($storageId);
 
-        if ($this->firstRunningFillOf($storageId)->isDefined()) {
+        if ($this->hasFillsOf($storageId)) {
             $storage->recordVolumeWaitingForFiles($this, $volume);
 
             return;
@@ -1322,6 +1356,18 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
+     * The newest volume that holds files of the project.
+     *
+     * @return HasOne<ProjectStorage, $this>
+     */
+    public function newestVolumeStorage(): HasOne
+    {
+        return $this->hasOne(ProjectStorage::class, 'project_id')
+            ->where('type', StorageType::Volume)
+            ->orderByDesc('id');
+    }
+
+    /**
      * What each actor works in for the project.
      *
      * @return HasMany<ProjectCheckout, $this>
@@ -1549,6 +1595,19 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
+     * The work that fills the storage from outside, also when it ended.
+     *
+     * @param  string  $storageId
+     * @return HasMany<StorageOperation, $this>
+     */
+    public function fillsOf(string $storageId): HasMany
+    {
+        return $this->hasMany(StorageOperation::class, 'project_id')
+            ->where('storage_id', $storageId)
+            ->where('type', StorageOperationType::Fill);
+    }
+
+    /**
      * The work still going on that fills the storage from outside.
      *
      * @param  string  $storageId
@@ -1560,6 +1619,18 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
             ->where('storage_id', $storageId)
             ->where('type', StorageOperationType::Fill)
             ->where('status', StorageOperationStatus::Running);
+    }
+
+    /**
+     * The project's folders that wait for the server to give the agents' Docker access to them.
+     *
+     * @return HasMany<ProjectStorage, $this>
+     */
+    public function foldersAwaitingAccess(): HasMany
+    {
+        return $this->hasMany(ProjectStorage::class, 'project_id')
+            ->where('type', StorageType::Folder)
+            ->where('status', ProjectStorageStatus::WaitingForAccess);
     }
 
     /**
@@ -1651,6 +1722,28 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     protected function withActiveCheckoutOf(Builder $query, string $actorId): void
     {
         $query->whereHas('checkouts', static fn (Builder $checkouts) => $checkouts->activeOf($actorId));
+    }
+
+    /**
+     * Keeps the projects with a folder that waits for access.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withFoldersAwaitingAccess(Builder $query): void
+    {
+        $query->whereHas('foldersAwaitingAccess');
+    }
+
+    /**
+     * Keeps the projects with storage work that still goes on.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withRunningOperations(Builder $query): void
+    {
+        $query->whereHas('runningOperations');
     }
 
     /**

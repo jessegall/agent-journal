@@ -189,7 +189,7 @@ final class ChatShowPageTest extends EngineTestCase
         $message = $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Hello']));
         $unread = $this->get("/chats/{$chat->id}");
 
-        $this->asActor($different, fn () => $inboxes->read($chat->id));
+        $this->asActor($different, fn () => $inboxes->read($chat->id, $inboxes->unreadMessageIdsOf($chat->id, $different)));
 
         $unread->assertInertia(fn (AssertableInertia $page) => $page->where('entries.items.0.delivery.state', 'delivered'));
 
@@ -307,7 +307,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->travel(1)->seconds();
 
-        $inboxes->read($first->id);
+        $inboxes->read($first->id, []);
 
         $this->get("/chats/{$second->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('layout.tabs.0.key', $third->id)

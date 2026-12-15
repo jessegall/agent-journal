@@ -26,7 +26,8 @@ connection.removed	journal: removed. Sign in to the program again to replace the
 dev.database_created	The test database :database was created.
 dev.database_exists	The test database :database already exists.
 docker.access_refused	Docker is installed, but it does not let :user in yet: run sudo usermod -aG docker :user, log out and in again, then run the install line once more.
-docker.access_text	Docker is installed, but your user is not in its group. Add it with: sudo usermod -aG docker :user. Then log out and in again, and run the install line once more.
+docker.access_text	Docker is installed, but your user is not in its group. Add it with: sudo usermod -aG docker :user
+docker.access_then	Then log out and in again, and run the install line once more.
 docker.access_title	Docker does not let you in yet
 docker.compose_failed	Docker Compose could not be installed: :reason
 docker.compose_password	Installing Docker Compose needs your password.
@@ -43,6 +44,7 @@ docker.engine_text	Installing Docker Engine and Docker Compose from Docker's pac
 docker.engine_title	Installing Docker
 docker.guide_linux	Install Docker Engine with the Compose plugin for your system.
 docker.guide_mac	Download Docker Desktop for Mac and open it once.
+docker.guide_then	When Docker is running, choose Go on.
 docker.guide_title	Install Docker yourself
 docker.guide_wsl	Install Docker Desktop on Windows, then switch this Linux on under Settings, Resources, WSL integration.
 docker.installing	Installing

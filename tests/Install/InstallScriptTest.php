@@ -328,6 +328,18 @@ final class InstallScriptTest extends TestCase
         $this->assertDirectoryDoesNotExist($this->folder($docker));
     }
 
+    public function test_a_version_that_does_not_exist_is_named_and_nothing_is_installed(): void
+    {
+        $docker = $this->installedDocker();
+
+        $run = $this->install($docker, ['JOURNAL_BRANCH' => 'no-such-version']);
+
+        $this->assertNotSame(0, $run->exitCode);
+        $this->assertStringContainsString('no-such-version', $run->errorOutput);
+        $this->assertStringNotContainsString('curl:', $run->errorOutput);
+        $this->assertDirectoryDoesNotExist($this->folder($docker));
+    }
+
     public function test_nothing_is_installed_when_docker_is_missing(): void
     {
         $docker = RecordedDocker::missing();
@@ -563,7 +575,7 @@ final class InstallScriptTest extends TestCase
             $given['JOURNAL_FOLDER'] = $this->folder($docker);
         }
 
-        return $docker->run(dirname(__DIR__, 2).'/install.sh', $given + $environment);
+        return $docker->run(dirname(__DIR__, 2).'/install.sh', $environment + $given);
     }
 
     /**

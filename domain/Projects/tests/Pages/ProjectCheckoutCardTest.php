@@ -17,6 +17,7 @@ use Domain\Projects\Http\ProjectCheckoutCard;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Tests\Support\SeedsStorage;
+use PhpOption\None;
 
 #[Tests(ProjectCheckoutCard::class)]
 final class ProjectCheckoutCardTest extends EngineTestCase
@@ -29,7 +30,7 @@ final class ProjectCheckoutCardTest extends EngineTestCase
 
         $project = $this->readyProject();
         $data = CreateProjectCheckoutData::from(['mode' => FolderMode::SeparateCopy]);
-        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
+        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data, None::create()));
         $checkout = $project->getCheckout($created->id);
 
         $this->agentsDocker()->exitCode = 4;

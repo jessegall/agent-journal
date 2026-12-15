@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace Domain\Terminals\Commands\StartTerminalSession;
 
 use App\Engine\Bus\Attributes\Atomic;
-use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Domain\Core\Agents\Data\CreateAgentData;
-use Domain\Projects\Models\Project;
 use Domain\Terminals\Commands\TerminalCommand;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use PhpOption\Option;
@@ -35,7 +33,6 @@ final readonly class StartTerminalSessionCommand extends TerminalCommand impleme
      * @param  Option<string>  $accountId
      */
     public function __construct(
-        #[Target(Project::class)]
         public string $projectId,
         public CreateAgentData $data,
         public string $tokenHash,

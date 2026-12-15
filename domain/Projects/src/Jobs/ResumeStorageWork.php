@@ -16,11 +16,12 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 final class ResumeStorageWork implements BusMessage, ShouldQueue
 {
     /**
-     * Queues the job of every running operation; a job of the same operation already queued is not queued twice.
+     * Queues the job of every running operation, reading only the projects that have one; a job of the same operation
+     * already queued is not queued twice.
      */
     public function handle(Dispatcher $jobs): void
     {
-        foreach (Project::query()->get()->load('runningOperations') as $project) {
+        foreach (Project::query()->withRunningOperations()->get()->load('runningOperations') as $project) {
             foreach ($project->runningOperations as $operation) {
                 foreach ($operation->type->jobFor($project->id, $operation->id) as $job) {
                     $jobs->dispatch($job);

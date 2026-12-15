@@ -164,7 +164,11 @@ function runControl(control: MenuItemData): void {
                 :data-chat-delivery="message.delivery.state"
             >
                 <span>{{ time }}</span>
-                <Icon :name="isWaiting ? 'clock' : 'tick'" :size="12" :class="message.delivery.isRead && 'text-brand'" />
+                <Icon
+                    :name="isWaiting ? 'clock' : 'tick'"
+                    :size="12"
+                    :class="message.delivery.isRead && 'text-brand'"
+                />
                 <template v-if="message.delivery.isRead">
                     <Icon name="tick" :size="12" class="-ml-2 text-brand" />
                 </template>

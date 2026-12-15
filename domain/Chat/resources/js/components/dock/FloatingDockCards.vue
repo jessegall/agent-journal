@@ -21,12 +21,13 @@ const PHONE_SCREEN = "(max-width: 599px)";
 // ----------[ State ]----------
 
 const chosenKey = ref<string | null>(null);
+let latestOpening = 0;
 const windows = ref<Record<string, InstanceType<typeof FloatingDockCard> | null>>({});
 
 // ----------[ Composables ]----------
 
 const page = usePage<{ floatingDockItems?: DockItemData[] }>();
-const { floating, lastUndocked, keepOnly, dockBack, move } = useFloatingDockItems();
+const { floating, lastUndocked, drop, dockBack, move } = useFloatingDockItems();
 const isPhoneScreen = useMediaMatch(PHONE_SCREEN);
 
 // ----------[ Computed ]----------
@@ -51,13 +52,22 @@ watch(shownItems, focusUndocked);
 function readItems(named: string): void {
     if (!named) return;
 
-    reloadAutomatically({ only: ["floatingDockItems"], headers: { [ITEMS_HEADER]: named }, onSuccess: dropGone });
+    const requested = named.split(",");
+    const opening = ++latestOpening;
+
+    reloadAutomatically({
+        only: ["floatingDockItems"],
+        headers: { [ITEMS_HEADER]: named },
+        onSuccess: () => dropGone(requested, opening),
+    });
 }
 
-function dropGone(): void {
+function dropGone(requested: string[], opening: number): void {
+    if (opening !== latestOpening) return;
+
     const replied = (page.props.floatingDockItems ?? []).map((item) => item.key);
 
-    keepOnly(replied);
+    drop(requested.filter((key) => !replied.includes(key)));
 }
 
 function isChosen(item: DockItemData): boolean {

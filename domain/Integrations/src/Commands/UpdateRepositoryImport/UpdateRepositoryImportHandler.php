@@ -9,9 +9,6 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Models\RepositoryImport;
-use Domain\Projects\Data\StorageStepResultData;
-use Domain\Projects\Data\UpdateStorageOperationData;
-use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\ProjectsApi;
 
 #[Handles(UpdateRepositoryImportCommand::class)]
@@ -27,28 +24,22 @@ final readonly class UpdateRepositoryImportHandler extends CommandHandler
     {
         $import->updateWith($data);
 
-        $fillEnd = self::fillEndOf($data);
-
         foreach ($import->fill_operation_id as $operationId) {
-            $this->projects->updateStorageOperation($import->project_id->get(), $operationId, $fillEnd);
+            $this->endFill($import->project_id->get(), $operationId, $data);
         }
 
         return $import;
     }
 
     /**
-     * How the work of filling the volume ended, by the import's status.
+     * Ends the work of filling the project's volume as the import ended.
      */
-    private static function fillEndOf(UpdateRepositoryImportData $data): UpdateStorageOperationData
+    private function endFill(string $projectId, string $operationId, UpdateRepositoryImportData $data): void
     {
-        $isCloned = $data->status->is(RepositoryImportStatus::Cloned);
-        $status = $isCloned ? StorageOperationStatus::Done : StorageOperationStatus::Failed;
-
-        return UpdateStorageOperationData::from([
-            'status' => $status,
-            'progress' => 1,
-            'outcome' => $data->note,
-            'result' => StorageStepResultData::nothing(),
-        ]);
+        match ($data->status) {
+            RepositoryImportStatus::Cloned => $this->projects->completeImportFill($projectId, $operationId),
+            RepositoryImportStatus::Failed => $this->projects->failImportFill($projectId, $operationId, $data->note),
+            RepositoryImportStatus::Waiting => null,
+        };
     }
 }

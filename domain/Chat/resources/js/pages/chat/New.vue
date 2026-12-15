@@ -162,7 +162,9 @@ function start(): void {
                             :aria-labelledby="titleId"
                             data-new-chat-folder
                         />
-                        <FieldNote v-if="isBusyFolder" tone="hint" data-new-chat-busy-folder>{{ form.busyFolderNote }}</FieldNote>
+                        <FieldNote v-if="isBusyFolder" tone="hint" data-new-chat-busy-folder>
+                            {{ form.busyFolderNote }}
+                        </FieldNote>
                     </SettingItem>
                     <NewChatAgent
                         v-model:account="values.account"

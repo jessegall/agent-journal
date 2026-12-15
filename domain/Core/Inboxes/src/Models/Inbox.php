@@ -200,11 +200,16 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
-     * Records the actor as a reader of every message it had not read, and that it opened the inbox now.
+     * Records the actor as a reader of the messages others wrote that it was shown, and that it opened the inbox now.
+     *
+     * @param  Actor  $actor
+     * @param  Collection<int, Message>  $shown
      */
-    public function read(Actor $actor): void
+    public function read(Actor $actor, Collection $shown): void
     {
-        $this->readMessages($actor, $this->getUnreadMessages($actor));
+        $others = $shown->reject(static fn (Message $message): bool => $message->isWrittenBy($actor));
+
+        $this->readMessages($actor, $others);
 
         $this->firstMembershipsOf($actor)->get()->open();
     }

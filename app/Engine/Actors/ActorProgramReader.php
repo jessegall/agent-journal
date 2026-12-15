@@ -49,12 +49,19 @@ final readonly class ActorProgramReader
      */
     private function sources(): array
     {
-        $sources = [];
+        $classes = $this->domains->classesOf(ActorDriverSourceProvider::class, self::driversOf(...));
 
-        foreach ($this->domains->providing(ActorDriverSourceProvider::class) as $domain) {
-            array_push($sources, ...array_map($this->container->make(...), $domain->actorDriverSources()));
-        }
+        return array_map($this->container->make(...), $classes);
+    }
 
-        return $sources;
+    /**
+     * The sources of actor drivers the domain offers.
+     *
+     * @param  ActorDriverSourceProvider  $domain
+     * @return list<class-string<ActorDriverSource>>
+     */
+    private static function driversOf(ActorDriverSourceProvider $domain): array
+    {
+        return $domain->actorDriverSources();
     }
 }

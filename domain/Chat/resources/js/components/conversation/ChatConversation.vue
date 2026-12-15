@@ -3,6 +3,7 @@ import { InfiniteScroll, router, useForm } from "@inertiajs/vue3";
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useFollowBottom } from "@shared/useFollowBottom";
 import { useChatEntries } from "../../composables/useChatEntries";
+import { useReadReceipts } from "../../composables/useReadReceipts";
 import ChatAgentBar from "../display/ChatAgentBar.vue";
 import ChatDock from "../dock/ChatDock.vue";
 import ChatComposer from "../form/ChatComposer.vue";
@@ -11,7 +12,6 @@ import ChatMarkDialog from "../dialog/ChatMarkDialog.vue";
 import ChatPendingMessage from "../list/ChatPendingMessage.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import ChatTurn from "./ChatTurn.vue";
-import { read as readChat } from "@generated/routes/chats";
 import { reactions as reactToMessage, store as writeChatMessage } from "@generated/routes/chats/messages";
 import type { ChatEntryData, ChatReplyData, ChatShowPage } from "@generated/types/chat";
 
@@ -68,6 +68,7 @@ const form = useForm({
 // ----------[ Composables ]----------
 
 const { entries: shownEntries, generation } = useChatEntries(props);
+const { show: showAsRead } = useReadReceipts(() => props.conversation.key);
 
 // ----------[ Computed ]----------
 
@@ -97,7 +98,10 @@ const turns = computed(() => {
     return folded;
 });
 
-const newestMessageId = computed(() => shownEntries.value.findLast((entry) => entry.type === "message")?.id);
+const shownMessageIds = computed(() =>
+    shownEntries.value.filter((entry) => entry.type === "message").map((entry) => entry.id),
+);
+
 const newestEntryId = computed(() => shownEntries.value.at(-1)?.id);
 
 // ----------[ Watchers ]----------
@@ -110,9 +114,7 @@ watch(
     () => composer.value?.focus(),
 );
 
-watch(newestMessageId, (id) => {
-    if (id !== undefined) markRead();
-});
+watch(shownMessageIds, markRead);
 
 // ----------[ Lifecycle ]----------
 
@@ -129,13 +131,22 @@ function openPanelOf(key: string): void {
 
 function writeMessage(): void {
     const sent: SentMessage = { body: form.body, files: form.files, replyTo: replyingTo.value };
+    let isSettled = false;
     form.repliesToMessageId = sent.replyTo?.id ?? null;
     pendingText.value = sent.body;
     form.submit(writeChatMessage(props.conversation.key), {
         preserveScroll: true,
-        onError: () => keepRefused(sent),
+        onSuccess: () => {
+            isSettled = true;
+        },
+        onError: () => {
+            isSettled = true;
+            keepRefused(sent);
+        },
         onFinish: () => {
             pendingText.value = null;
+
+            if (!isSettled) refused.value = sent;
         },
     });
     form.body = "";
@@ -191,7 +202,12 @@ function react(entry: ChatEntryData, reaction: string): void {
 }
 
 function readAgain(entry: ChatEntryData): void {
-    router.reload({ only: ["entries"], data: { entries: `around:${entry.position}` }, preserveUrl: true });
+    router.reload({
+        only: ["entries"],
+        data: { entries: `around:${entry.position}` },
+        preserveUrl: true,
+        preserveErrors: true,
+    });
 }
 
 function replyTo(entry: ChatEntryData): void {
@@ -235,7 +251,7 @@ function isContinuedAt(index: number): boolean {
 }
 
 function markRead(): void {
-    router.visit(readChat(props.conversation.key), { preserveScroll: true, preserveState: true, only: ["layout"] });
+    showAsRead(shownMessageIds.value);
 }
 
 async function openAtFirstUnread(): Promise<void> {

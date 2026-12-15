@@ -13,10 +13,10 @@ use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\Dto\CloneAttempt;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\RepositoryCloner;
-use Domain\Projects\Dto\CheckoutStart;
+use Domain\Projects\Dto\ImportDestination;
 use Domain\Projects\ProjectsApi;
-use Domain\Projects\Support\CheckoutGitRunner;
 use Illuminate\Bus\Queueable;
+use Illuminate\Container\Container;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
@@ -25,9 +25,9 @@ use PhpOption\None;
 use PhpOption\Option;
 
 /**
- * Clones a waiting import's repository into its project's volume once Docker made it, and checks the commit and branch it
- * holds. An attempt is written down before its container starts, so after a crash the job finds that container and reads
- * its result before it tries again.
+ * Clones a waiting import's repository into its project's volume once Projects made it, at the commit and branch the
+ * preview showed. An attempt is written down before its container starts, so after a crash the job finds that container
+ * and reads its result before it tries again.
  */
 final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
 {
@@ -55,32 +55,92 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * Clones the import that still waits; one whose volume is not made yet tries again in a few seconds.
+     * Clones the import that still waits once its volume waits for the files; while the volume is made it tries again
+     * in a few seconds, and a volume that could not be made fails the import with why.
      */
-    public function handle(RepositoryCloner $cloner, CommandBus $commands, ProjectsApi $projects, CheckoutGitRunner $git): void
+    public function handle(RepositoryCloner $cloner, CommandBus $commands, ProjectsApi $projects): void
     {
         foreach (RepositoryImport::findById($this->importId)->filter(self::isWaiting(...)) as $import) {
-            $volume = self::volumeOf($import, $projects);
+            foreach ($import->fill_operation_id as $fillId) {
+                $destination = $projects->importDestinationOf($import->project_id->get(), $fillId);
 
-            if ($volume->isEmpty()) {
-                $this->release(self::VOLUME_WAIT_SECONDS);
-
-                return;
+                $this->goOnWith($import, $destination, $cloner, $commands);
             }
-
-            $exitCode = $this->runAttempt($import, $volume->get(), $cloner, $commands);
-            $data = self::outcomeOf($import, $exitCode, $volume->get(), $git);
-
-            $commands->dispatch(new UpdateRepositoryImportCommand($import->id, $data));
         }
     }
 
     /**
-     * The exit code of the attempt's clone: of the container a crash left behind when Docker still holds it, else of a new
-     * attempt.
+     * Fails the import that still waits once the queue gave up on its job, so it never waits for good.
      */
-    private function runAttempt(RepositoryImport $import, string $volume, RepositoryCloner $cloner, CommandBus $commands): int
+    public function failed(): void
     {
+        $commands = Container::getInstance()->make(CommandBus::class);
+        $reason = __('integrations.clone.failed');
+
+        foreach (RepositoryImport::findById($this->importId)->filter(self::isWaiting(...)) as $import) {
+            self::fail($import, $reason, $commands);
+        }
+    }
+
+    /**
+     * Waits while the volume is made, clones once it waits for its files, and fails the import when it was not made.
+     */
+    private function goOnWith(
+        RepositoryImport $import,
+        ImportDestination $destination,
+        RepositoryCloner $cloner,
+        CommandBus $commands,
+    ): void {
+        if ($destination->isPreparing()) {
+            $this->release(self::VOLUME_WAIT_SECONDS);
+
+            return;
+        }
+
+        if ($destination->hasFailed()) {
+            self::fail($import, $destination->outcome, $commands);
+
+            return;
+        }
+
+        $this->cloneInto($import, $destination, $cloner, $commands);
+    }
+
+    /**
+     * Clones the repository into the volume and marks the import cloned or failed by how the clone ended.
+     */
+    private function cloneInto(
+        RepositoryImport $import,
+        ImportDestination $destination,
+        RepositoryCloner $cloner,
+        CommandBus $commands,
+    ): void {
+        $exitCode = $this->runAttempt($import, $destination->location, $cloner, $commands);
+        $data = self::outcomeOf($import, $exitCode);
+
+        $commands->dispatch(new UpdateRepositoryImportCommand($import->id, $data));
+    }
+
+    /**
+     * Marks the import failed with why.
+     */
+    private static function fail(RepositoryImport $import, string $reason, CommandBus $commands): void
+    {
+        $data = UpdateRepositoryImportData::failed($reason);
+
+        $commands->dispatch(new UpdateRepositoryImportCommand($import->id, $data));
+    }
+
+    /**
+     * The exit code of the attempt's clone: of the container a crash left behind when Docker still holds it, else of a
+     * new attempt.
+     */
+    private function runAttempt(
+        RepositoryImport $import,
+        string $volume,
+        RepositoryCloner $cloner,
+        CommandBus $commands,
+    ): int {
         foreach (self::leftContainerOf($import, $cloner) as $containerId) {
             return $cloner->resultOf($containerId);
         }
@@ -121,46 +181,27 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * How the import ended by the clone's exit code and what the volume holds, with why when it failed.
+     * How the import ended by the clone's exit code, with why when it failed; the clone checks the commit and branch it
+     * left in the volume itself.
      */
-    private static function outcomeOf(RepositoryImport $import, int $exitCode, string $volume, CheckoutGitRunner $git): UpdateRepositoryImportData
+    private static function outcomeOf(RepositoryImport $import, int $exitCode): UpdateRepositoryImportData
     {
         return match ($exitCode) {
-            0 => self::checkedOutcomeOf($import, $git->read($volume)),
+            0 => UpdateRepositoryImportData::cloned(),
             self::EXIT_COMMIT_GONE => UpdateRepositoryImportData::failed(__('integrations.clone.commit_gone')),
-            self::EXIT_INCOMPLETE => UpdateRepositoryImportData::failed(__('integrations.clone.incomplete', ['repository' => $import->repository])),
+            self::EXIT_INCOMPLETE => self::incompleteOutcomeOf($import),
             default => UpdateRepositoryImportData::failed(__('integrations.clone.failed')),
         };
     }
 
     /**
-     * Cloned when the volume holds the commit and branch the preview showed; failed with why when it holds another.
+     * The end of an import whose repository needs files from elsewhere.
      */
-    private static function checkedOutcomeOf(RepositoryImport $import, CheckoutStart $start): UpdateRepositoryImportData
+    private static function incompleteOutcomeOf(RepositoryImport $import): UpdateRepositoryImportData
     {
-        $isConfirmed = $start->commit === $import->commit && $start->branch === $import->branch;
+        $reason = __('integrations.clone.incomplete', ['repository' => $import->repository]);
 
-        if ($isConfirmed) {
-            return UpdateRepositoryImportData::cloned();
-        }
-
-        return UpdateRepositoryImportData::failed(__('integrations.clone.commit_gone'));
-    }
-
-    /**
-     * The volume of this try of the import once Docker made it; none while it is being made.
-     *
-     * @param  RepositoryImport  $import
-     * @param  ProjectsApi  $projects
-     * @return Option<string>
-     */
-    private static function volumeOf(RepositoryImport $import, ProjectsApi $projects): Option
-    {
-        foreach ($import->fill_operation_id as $fillId) {
-            return $projects->importDestinationOf($import->project_id->get(), $fillId);
-        }
-
-        return None::create();
+        return UpdateRepositoryImportData::failed($reason);
     }
 
     /**

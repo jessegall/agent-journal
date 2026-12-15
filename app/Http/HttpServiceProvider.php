@@ -9,6 +9,7 @@ use App\Engine\Domains\DomainRegistry;
 use App\Engine\Reflection\Reflector;
 use App\Http\Controllers\RenderPageController;
 use App\Http\Live\RecordChangeBroadcaster;
+use App\Http\Pages\Contracts\RecordCard;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\RecordCards\RecordCardRegistry;
 use App\Http\Screens\ChildScreenRegistry;
@@ -138,10 +139,19 @@ final class HttpServiceProvider extends ServiceProvider
      */
     private function registerCards(DomainRegistry $domains, RecordCardRegistry $cards): void
     {
-        foreach ($domains->providing(RecordCardProvider::class) as $domain) {
-            foreach ($domain->recordCards() as $card) {
-                $cards->add($card);
-            }
+        foreach ($domains->classesOf(RecordCardProvider::class, self::cardsOf(...)) as $card) {
+            $cards->add($card);
         }
+    }
+
+    /**
+     * The record cards the domain has.
+     *
+     * @param  RecordCardProvider  $domain
+     * @return list<class-string<RecordCard>>
+     */
+    private static function cardsOf(RecordCardProvider $domain): array
+    {
+        return $domain->recordCards();
     }
 }

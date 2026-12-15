@@ -9,7 +9,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
 use Carbon\CarbonInterface;
-use Domain\Projects\Models\Project;
 use Domain\Terminals\Data\AllowTerminalChatContinuationData;
 use Domain\Terminals\Data\ContinuationProofData;
 use Domain\Terminals\Data\CreateTerminalChatData;
@@ -122,7 +121,7 @@ final class TerminalChat extends RootModel
      */
     public static function create(
         Actor $owner,
-        Project $project,
+        RecordReference $project,
         RecordReference $agent,
         RecordReference $inbox,
         RecordReference $run,

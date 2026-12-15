@@ -565,12 +565,16 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
-     * Records the actor as a reader of every message of the inbox and that it opened the inbox now, which shows it among
-     * the actor's open chats again.
+     * Records the actor as a reader of the messages of the inbox it was shown and that it opened the inbox now, which
+     * shows it among the actor's open chats again.
+     *
+     * @param  string  $inboxId
+     * @param  list<string>  $messageIds
+     * @return InboxResource
      */
-    public function read(string $inboxId): InboxResource
+    public function read(string $inboxId, array $messageIds): InboxResource
     {
-        return $this->commands->dispatch(new ReadInboxCommand($inboxId));
+        return $this->commands->dispatch(new ReadInboxCommand($inboxId, $messageIds));
     }
 
     /**

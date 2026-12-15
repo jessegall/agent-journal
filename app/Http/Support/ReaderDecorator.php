@@ -74,15 +74,19 @@ final readonly class ReaderDecorator
      */
     private function extensions(): array
     {
-        $extensions = [];
+        $classes = $this->domains->classesOf(ReaderExtensionProvider::class, self::extensionsOf(...));
 
-        foreach ($this->domains->providing(ReaderExtensionProvider::class) as $domain) {
-            $classes = $domain->readerExtensions();
-            $made = array_map($this->container->make(...), $classes);
+        return array_map($this->container->make(...), $classes);
+    }
 
-            array_push($extensions, ...$made);
-        }
-
-        return $extensions;
+    /**
+     * The reader extensions the domain offers.
+     *
+     * @param  ReaderExtensionProvider  $domain
+     * @return list<class-string<ReaderExtension>>
+     */
+    private static function extensionsOf(ReaderExtensionProvider $domain): array
+    {
+        return $domain->readerExtensions();
     }
 }

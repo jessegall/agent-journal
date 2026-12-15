@@ -7,12 +7,17 @@ namespace Domain\Integrations\Tests\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Testing\EngineTestCase;
+use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
+use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
+use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\IntegrationsApi;
 use Domain\Integrations\Resources\IntegrationAccountResource;
+use Domain\Integrations\Resources\RepositoryImportResource;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
 use PhpOption\None;
 use Tests\Drivers\SeenDocker;
@@ -97,6 +102,24 @@ trait SeedsIntegrations
         $data = UpdateIntegrationAccountData::from(['code' => $code, 'token' => self::FAKE_TOKEN]);
 
         return $this->domain(IntegrationsApi::class)->update($waiting->id, $data);
+    }
+
+    /**
+     * An import of the readable repository whose clone failed, made with GitHub and the jobs faked.
+     */
+    protected function failedImport(): RepositoryImportResource
+    {
+        Bus::fake();
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $this->agentsDisk();
+
+        $account = $this->connectedAccount($this->actor());
+        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
+        $data = UpdateRepositoryImportData::failed(__('integrations.clone.commit_gone'));
+
+        return $this->dispatch(new UpdateRepositoryImportCommand($import->id, $data));
     }
 
     /**

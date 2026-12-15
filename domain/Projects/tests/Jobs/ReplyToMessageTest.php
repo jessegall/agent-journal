@@ -25,6 +25,7 @@ use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Queue;
+use PhpOption\None;
 
 #[Tests(ReplyToMessage::class)]
 final class ReplyToMessageTest extends EngineTestCase
@@ -119,7 +120,7 @@ final class ReplyToMessageTest extends EngineTestCase
 
         $data = CreateProjectCheckoutData::from(['mode' => FolderMode::SeparateCopy]);
 
-        $created = $this->asActor($agentActor, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data)));
+        $created = $this->asActor($agentActor, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data, None::create())));
 
         $this->checkoutId = $created->id;
 

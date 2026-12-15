@@ -7,7 +7,6 @@ namespace Tests\Architecture\Validators\Domains;
 use Override;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
-use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -20,11 +19,10 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * A command handler that writes another domain's records as a consequence of its own work, through that domain's API. It
- * may pass its request on as one such write alone, or make something new out of several new records. Each fault is
- * "Handler<TAB>the other domains' writes".
+ * A command handler that writes another domain's records through that domain's API while its command is not #[Atomic],
+ * which the command bus refuses when it runs. Each fault is "Handler<TAB>the other domains' writes".
  *
- * @extends CodeValidator<array{name: string, writes: list<string>, commands: int, calls: list<string>, handles: string, isAtomic: bool}>
+ * @extends CodeValidator<array{name: string, writes: list<string>, calls: list<string>, handles: string, isAtomic: bool}>
  */
 final readonly class ForeignWriteValidator extends CodeValidator
 {
@@ -32,16 +30,6 @@ final readonly class ForeignWriteValidator extends CodeValidator
      * The class name of a domain's API.
      */
     private const string API_CLASS = '/Api$/';
-
-    /**
-     * A handler of something new that other domains' records are part of.
-     */
-    private const string CREATING_HANDLER = '/^(Create|Start)/';
-
-    /**
-     * A write that creates a record or adds one to another.
-     */
-    private const string CREATING_WRITE = '/::(create|add|start)/';
 
     /**
      * The attribute of a command whose handler may write through other domains' APIs in its own transaction.
@@ -78,7 +66,6 @@ final readonly class ForeignWriteValidator extends CodeValidator
                 $facts[] = [
                     'name' => $name,
                     'writes' => $isApi ? self::writesOf($class) : [],
-                    'commands' => self::commandCountOf($class),
                     'calls' => $isHandler ? self::apiCallsOf($class) : [],
                     'handles' => $isHandler ? self::handledCommandOf($class) : '',
                     'isAtomic' => $isAtomic,
@@ -111,7 +98,7 @@ final readonly class ForeignWriteValidator extends CodeValidator
             $calls = array_filter($fact['calls'], static fn (string $call): bool => isset($writes[$call]));
             $isAtomic = in_array($fact['handles'], $atomicCommands, true);
 
-            if ($calls !== [] && ! $isAtomic && ! self::isAllowed($fact['name'], $fact['commands'], $calls)) {
+            if ($calls !== [] && ! $isAtomic) {
                 $faults[] = "{$fact['name']}\t".implode(', ', $calls);
             }
         }
@@ -176,24 +163,6 @@ final readonly class ForeignWriteValidator extends CodeValidator
     }
 
     /**
-     * Whether the handler only passes its request on, or makes its record out of new records alone.
-     *
-     * @param  string  $handler
-     * @param  int  $commands
-     * @param  array<int, string>  $writes
-     * @return bool
-     */
-    private static function isAllowed(string $handler, int $commands, array $writes): bool
-    {
-        $isPassedOn = count($writes) === 1 && $commands === 0;
-
-        $isCreation = self::regexMatch(self::CREATING_HANDLER, $handler) === 1
-            && array_all($writes, static fn (string $write): bool => self::regexMatch(self::CREATING_WRITE, $write) === 1);
-
-        return $isPassedOn || $isCreation;
-    }
-
-    /**
      * The public methods of an API that dispatch a command.
      *
      * @param  Class_  $class
@@ -214,19 +183,6 @@ final readonly class ForeignWriteValidator extends CodeValidator
         $calls = NodeIndex::findInstanceOf($method->stmts ?? [], MethodCall::class);
 
         return array_any($calls, static fn (MethodCall $call): bool => $call->name instanceof Identifier && $call->name->name === 'dispatch');
-    }
-
-    /**
-     * How many commands the class makes itself.
-     */
-    private static function commandCountOf(Class_ $class): int
-    {
-        $creations = NodeIndex::findInstanceOf([$class], New_::class);
-
-        return count(array_filter(
-            $creations,
-            static fn (New_ $creation): bool => $creation->class instanceof Name && str_ends_with($creation->class->getLast(), 'Command'),
-        ));
     }
 
     /**
@@ -292,11 +248,13 @@ final readonly class ForeignWriteValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a change that also writes elsewhere is found; passing on, creating a library, an Atomic command and reading are not',
+                        'a handler that writes in another domain without being Atomic is found, passing on and creating too; an Atomic command and reading are not',
                         [
                             'tests/Fixtures/ForeignWrites',
                         ],
                         [
+                            "CreateLibraryHandler\tReadersApi::create, LettersApi::create",
+                            "MoveShelfHandler\tReadersApi::update",
                             "UpdateShelfHandler\tReadersApi::update, LettersApi::create",
                         ],
                     ),

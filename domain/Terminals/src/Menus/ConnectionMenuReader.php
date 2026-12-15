@@ -13,6 +13,7 @@ use App\Http\Support\SetupOptionReader;
 use App\Http\TerminalMenus\Actions\OpenPage;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Projects\Models\Project;
+use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Dto\StartSelection;
 
 /**
@@ -25,6 +26,7 @@ final readonly class ConnectionMenuReader
         private StartMenuTabReader $tabs,
         private AccountProviderRegistry $providers,
         private SetupOptionReader $options,
+        private ProjectsApi $projects,
     ) {}
 
     /**
@@ -47,7 +49,7 @@ final readonly class ConnectionMenuReader
      */
     private function connectionItemsOf(Project $project): array
     {
-        $folder = $project->linkedFolder()->getOrElse('');
+        $folder = $this->projects->connectionOf($project->id)->folder;
         $programItems = array_map(self::programItemOf(...), $this->providers->all());
 
         return [

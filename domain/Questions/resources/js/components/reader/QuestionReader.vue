@@ -22,7 +22,7 @@ const RELOADED = ["reader", "card", "results"];
 // ----------[ Methods ]----------
 
 function reload(): void {
-    router.reload({ only: RELOADED });
+    router.reload({ only: RELOADED, preserveErrors: true });
 }
 </script>
 

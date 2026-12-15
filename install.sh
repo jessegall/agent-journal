@@ -104,11 +104,18 @@ make_private_folder() {
 
 # The download and unpack steps are the installer's own: they run before the branch's scripts/lib/release.sh exists.
 download_branch() {
+    local status code=0
     # A text before the journal's files are on this machine, so no texts file can hold it.
     echo "Downloading Agent Journal ($2)"
-    curl -fsSL --retry 3 --connect-timeout 15 "$1/archive/refs/heads/$2.tar.gz" -o "$3" ||
+    status=$(curl -fsL --retry 3 --connect-timeout 15 -w '%{http_code}' "$1/archive/refs/heads/$2.tar.gz" -o "$3") ||
+        code=$?
+    # A missing archive answers 404 over the web, and curl ends with 37 for a file address that is not there.
+    case "$code:$status" in
+        0:*) ;;
+        *:404 | 37:*) fail "There is no version $2 of Agent Journal: check the install line, then run it again." ;;
         # A text before the journal's files are on this machine, so no texts file can hold it.
-        fail "Agent Journal could not be downloaded: check this machine's internet connection, then run the install line again."
+        *) fail "Agent Journal could not be downloaded: check this machine's internet connection, then run the install line again." ;;
+    esac
 }
 
 unpack_branch() {

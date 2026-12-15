@@ -140,7 +140,7 @@ trait SeedsStorage
         Bus::fake([PrepareProjectCheckout::class]);
 
         $data = CreateProjectCheckoutData::from(['mode' => FolderMode::SeparateCopy]);
-        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
+        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data, None::create()));
         $checkout = $project->getCheckout($created->id);
         $job = new PrepareProjectCheckout($project->id, $checkout->operation_id);
 

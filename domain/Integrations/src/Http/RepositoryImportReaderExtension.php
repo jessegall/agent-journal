@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReaderExtension;
+use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Events\RepositoryImportEvent;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Projects\Models\Project;
@@ -14,7 +15,7 @@ use Override;
 
 /**
  * Says on a project's page that its repository is still being cloned, with the branch and commit it clones, or why the
- * clone failed.
+ * clone failed, by the project's newest import alone.
  */
 final readonly class RepositoryImportReaderExtension implements ReaderExtension
 {
@@ -30,16 +31,11 @@ final readonly class RepositoryImportReaderExtension implements ReaderExtension
             return $reader;
         }
 
-        $cloning = RepositoryImport::query()->cloningInto($record->id)->option();
-        $failed = RepositoryImport::query()->failedInto($record->id)->option();
+        foreach (RepositoryImport::query()->ofProject($record->id)->newestNumberFirst()->option() as $newest) {
+            return self::withImport($reader, $newest);
+        }
 
-        $withClone = $cloning->map(
-            fn (RepositoryImport $import): RecordReaderData => self::withClone($reader, $import),
-        )->getOrElse($reader);
-
-        return $failed->map(
-            fn (RepositoryImport $import): RecordReaderData => self::withFailure($withClone, $import),
-        )->getOrElse($withClone);
+        return $reader;
     }
 
     /**
@@ -53,6 +49,18 @@ final readonly class RepositoryImportReaderExtension implements ReaderExtension
         }
 
         return [];
+    }
+
+    /**
+     * The reader with what the newest import clones while it waits, or why it failed; a cloned one adds nothing.
+     */
+    private static function withImport(RecordReaderData $reader, RepositoryImport $newest): RecordReaderData
+    {
+        return match ($newest->status) {
+            RepositoryImportStatus::Waiting => self::withClone($reader, $newest),
+            RepositoryImportStatus::Failed => self::withFailure($reader, $newest),
+            RepositoryImportStatus::Cloned => $reader,
+        };
     }
 
     /**

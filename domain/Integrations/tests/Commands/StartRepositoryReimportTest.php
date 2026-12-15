@@ -6,14 +6,12 @@ namespace Domain\Integrations\Tests\Commands;
 
 use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Jobs\CloneRepository;
-use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\ProjectsApi;
@@ -52,20 +50,16 @@ final class StartRepositoryReimportTest extends EngineTestCase
         $this->dispatch(new StartRepositoryReimportCommand($again->id));
     }
 
-    /**
-     * An import whose clone failed.
-     */
-    private function failedImport(): RepositoryImportResource
+    public function test_a_failure_a_later_try_replaced_is_not_cloned_again(): void
     {
-        Bus::fake();
-        $this->fakeSecrets();
-        $this->fakeGithub();
+        $failed = $this->failedImport();
+        $again = $this->dispatch(new StartRepositoryReimportCommand($failed->id));
+        $note = __('integrations.clone.commit_gone');
 
-        $this->agentsDisk();
+        $this->dispatch(new UpdateRepositoryImportCommand($again->id, UpdateRepositoryImportData::failed($note)));
 
-        $account = $this->connectedAccount($this->actor());
-        $import = $this->dispatch(new CreateRepositoryImportCommand($account->id, $this->importData()));
+        $this->expectException(RepositoryImportRefused::class);
 
-        return $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::failed(__('integrations.clone.commit_gone'))));
+        $this->dispatch(new StartRepositoryReimportCommand($failed->id));
     }
 }

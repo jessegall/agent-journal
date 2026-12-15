@@ -17,8 +17,13 @@ final readonly class ReadInboxCommand extends InboxCommand implements Authentica
 {
     use HasAuthenticatedActor;
 
+    /**
+     * @param  string  $inboxId
+     * @param  list<string>  $messageIds  the messages the reader was shown
+     */
     public function __construct(
         #[Target(Inbox::class)]
         public string $inboxId,
+        public array $messageIds,
     ) {}
 }

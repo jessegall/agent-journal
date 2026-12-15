@@ -43,12 +43,16 @@ final class ProjectConnection extends JournalDto
      */
     private static function copyStateOf(Project $project): string
     {
-        $newest = $project->allVolumeStorages()->sortByDesc('id')->first();
+        $noCopy = __('projects.project_connection.no_copy');
 
-        if ($newest instanceof ProjectStorage) {
-            return $newest->status->label();
-        }
+        return $project->findNewestVolumeStorage()->map(self::labelOf(...))->getOrElse($noCopy);
+    }
 
-        return __('projects.project_connection.no_copy');
+    /**
+     * The words the volume's state is said with.
+     */
+    private static function labelOf(ProjectStorage $storage): string
+    {
+        return $storage->status->label();
     }
 }

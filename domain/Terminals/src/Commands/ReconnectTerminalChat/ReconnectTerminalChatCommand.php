@@ -7,7 +7,6 @@ namespace Domain\Terminals\Commands\ReconnectTerminalChat;
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Drivers\Contracts\Driver;
-use Domain\Projects\Models\Project;
 use Domain\Terminals\Commands\TerminalCommand;
 use Domain\Terminals\Data\ContinuationProofData;
 use Domain\Terminals\Models\TerminalChat;
@@ -29,7 +28,6 @@ final readonly class ReconnectTerminalChatCommand extends TerminalCommand
     public function __construct(
         #[Target(TerminalChat::class)]
         public string $terminalChatId,
-        #[Target(Project::class)]
         public string $projectId,
         public string $tokenHash,
         public string $driver,

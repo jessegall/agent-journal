@@ -31,7 +31,7 @@ export function useFloatingDockItems() {
     return {
         floating,
         lastUndocked,
-        keepOnly,
+        drop,
         isFloating,
         canUndock,
         undock,
@@ -66,8 +66,8 @@ function move(key: string, position: WindowPosition): void {
     keep(floating.value.map((item) => (item.key === key ? { key, position } : item)));
 }
 
-function keepOnly(keys: readonly string[]): void {
-    keep(floating.value.filter((item) => keys.includes(item.key)));
+function drop(keys: readonly string[]): void {
+    keep(floating.value.filter((item) => !keys.includes(item.key)));
 }
 
 function forgetAll(): void {

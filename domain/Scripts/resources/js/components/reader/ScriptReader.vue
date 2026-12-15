@@ -9,13 +9,14 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import ViewMenu from "@components/menu/ViewMenu.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
 import { compile, format, update } from "@generated/routes/scripts";
-import { dropDrafts, keepDraft, newestDraft } from "../../scriptDrafts";
+import { dropDrafts, keepDraft, newestDraft, retireDraft, type ScriptDraft } from "../../scriptDrafts";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import ScriptNotice from "../feedback/ScriptNotice.vue";
 import EmptyScript from "./EmptyScript.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import { pageComponent } from "@layouts/pageComponents";
+import { useHistoryScope } from "@shared/scopedHistoryKey";
 import { useStoredChoice } from "@shared/useStoredChoice";
 import type { ScriptCompilationData, ScriptCompilationPage } from "@generated/types/scripts";
 import { scriptColorSchemes } from "../../scriptColorSchemes";
@@ -38,7 +39,7 @@ defineOptions({
 const PROPS =
     defineProps<Pick<Required<ScriptCompilationPage>, "reader" | "vocabulary" | "script" | "compilation" | "panel">>();
 
-const KEEP_AFTER_MS = 600;
+const CHECK_AFTER_MS = 600;
 
 const EXAMPLE = `USE Journal.Agents.Hooks
 
@@ -51,8 +52,6 @@ ON StopRequested
 END
 `;
 
-const DRAFT = newestDraft(PROPS.script.id);
-
 // ----------[ State ]----------
 
 const host = ref<HTMLElement | null>(null);
@@ -60,17 +59,19 @@ const cursor = ref({ line: 1, column: 1 });
 const isSaving = ref(false);
 const isFormatting = ref(false);
 const typedText = ref(startText());
-const baseSource = ref(DRAFT?.base ?? PROPS.script.source);
+const baseSource = ref(startBase());
 const checked = ref<ScriptCompilationData | null>(null);
 const isKeptHere = ref(true);
 const isEmpty = ref(typedText.value === "");
 let view: EditorView | null = null;
-let keepTimer: ReturnType<typeof setTimeout> | null = null;
+let checkTimer: ReturnType<typeof setTimeout> | null = null;
 let keptText = typedText.value;
 const offeredText = ref<string | null>(null);
-const taken = ref<{ textBefore: string; from: number; to: number } | null>(null);
+const taken = ref<{ textBefore: string; baseBefore: string; from: number; to: number } | null>(null);
 
 // ----------[ Composables ]----------
+
+const viewerScope = useHistoryScope();
 
 const schemeKey = useStoredChoice(
     "script-color-scheme",
@@ -117,9 +118,9 @@ const takenLines = computed(() => {
 // ----------[ Watchers ]----------
 
 watch(workingText, (text) => {
-    if (view === null || text === keptText) return;
+    if (view === null || isSaving.value || text === baseSource.value) return;
 
-    if (view.state.doc.toString() === keptText) return takeOver(text);
+    if (view.state.doc.toString() === baseSource.value) return takeOver(text);
 
     offeredText.value = text;
 });
@@ -149,7 +150,8 @@ onMounted(() => {
 
                 if (change.docChanged && change.state.doc.toString() !== keptText) {
                     taken.value = null;
-                    keepSoon();
+                    keepHere();
+                    checkSoon();
                 }
             }),
         ],
@@ -157,10 +159,12 @@ onMounted(() => {
 
     view = new EditorView({ state, parent: host.value! });
     markProblems();
+
+    if (baseSource.value !== PROPS.script.source) offeredText.value = PROPS.script.source;
 });
 
 onBeforeUnmount(() => {
-    if (keepTimer !== null) clearTimeout(keepTimer);
+    if (checkTimer !== null) clearTimeout(checkTimer);
     view?.destroy();
 });
 
@@ -171,7 +175,17 @@ function workingText(): string {
 }
 
 function startText(): string {
-    return DRAFT !== null && DRAFT.text !== PROPS.script.source ? DRAFT.text : workingText();
+    return keptDraft()?.text ?? workingText();
+}
+
+function startBase(): string {
+    return keptDraft()?.base ?? PROPS.script.source;
+}
+
+function keptDraft(): ScriptDraft | null {
+    const draft = newestDraft(useHistoryScope().value, PROPS.script.id);
+
+    return draft !== null && draft.text !== PROPS.script.source ? draft : null;
 }
 
 function replaceText(text: string): { from: number; to: number } | null {
@@ -188,28 +202,41 @@ function takeOver(text: string): void {
     if (view === null) return;
 
     const textBefore = view.state.doc.toString();
+    const baseBefore = baseSource.value;
     keptText = text;
+    baseSource.value = text;
     offeredText.value = null;
+    retireDraft(viewerScope.value, PROPS.script.id);
     const lines = replaceText(text);
     view.dispatch({ effects: showChangedLines.of(lines) });
-    if (lines !== null) taken.value = { textBefore, ...lines };
+    if (lines !== null) taken.value = { textBefore, baseBefore, ...lines };
 }
 
 function undoTaken(): void {
     if (taken.value === null) return;
 
-    replaceText(taken.value.textBefore);
+    const { textBefore, baseBefore } = taken.value;
+    baseSource.value = baseBefore;
+    replaceText(textBefore);
     taken.value = null;
-    keep();
+    offeredText.value = PROPS.script.source === baseBefore ? null : PROPS.script.source;
+    keepHere();
+    check();
 }
 
-function keep(onSuccess?: () => void): void {
+function keepHere(): void {
     if (view === null) return;
 
-    if (keepTimer !== null) clearTimeout(keepTimer);
-    keepTimer = null;
     keptText = view.state.doc.toString();
-    isKeptHere.value = keepDraft(PROPS.script.id, keptText, baseSource.value);
+    isKeptHere.value = keepDraft(viewerScope.value, PROPS.script.id, keptText, baseSource.value);
+}
+
+function check(onSuccess?: () => void): void {
+    if (view === null) return;
+
+    if (checkTimer !== null) clearTimeout(checkTimer);
+    checkTimer = null;
+    keepHere();
 
     router.post(
         compile.url(),
@@ -226,9 +253,9 @@ function keep(onSuccess?: () => void): void {
     );
 }
 
-function keepSoon(): void {
-    if (keepTimer !== null) clearTimeout(keepTimer);
-    keepTimer = setTimeout(() => keep(), KEEP_AFTER_MS);
+function checkSoon(): void {
+    if (checkTimer !== null) clearTimeout(checkTimer);
+    checkTimer = setTimeout(() => check(), CHECK_AFTER_MS);
 }
 
 function problemCountText(): string {
@@ -246,8 +273,8 @@ function save(): boolean {
         return true;
     }
 
-    if (keepTimer !== null) {
-        keep(store);
+    if (checkTimer !== null) {
+        check(store);
 
         return true;
     }
@@ -261,38 +288,62 @@ function store(): void {
     if (problemCount.value > 0 || !isChanged.value || isEmpty.value) return;
 
     const source = view?.state.doc.toString() ?? typedText.value;
+    const scriptId = PROPS.script.id;
+    const sentBase = baseSource.value;
 
     isSaving.value = true;
     router.post(
         update.url(PROPS.script.id),
-        { source, baseSource: baseSource.value },
+        { source, baseSource: sentBase },
         {
             preserveScroll: true,
             preserveState: true,
-            onSuccess: () => {
-                dropDrafts(PROPS.script.id, source);
-                baseSource.value = PROPS.script.source;
-                checked.value = null;
-                replaceText(PROPS.script.source);
-            },
-            onError: () => (offeredText.value = PROPS.script.source),
+            onSuccess: () => acceptSaved(scriptId, source),
+            onError: () => offerNewerSource(sentBase),
             onFinish: () => (isSaving.value = false),
         },
     );
 }
 
+function acceptSaved(scriptId: string, savedText: string): void {
+    dropDrafts(viewerScope.value, scriptId, savedText);
+
+    if (PROPS.script.id !== scriptId || view === null) return;
+
+    baseSource.value = PROPS.script.source;
+    offeredText.value = null;
+    checked.value = null;
+
+    if (view.state.doc.toString() === savedText) {
+        keptText = PROPS.script.source;
+        replaceText(PROPS.script.source);
+
+        return;
+    }
+
+    keepHere();
+}
+
+function offerNewerSource(sentBase: string): void {
+    if (PROPS.script.source !== sentBase) offeredText.value = PROPS.script.source;
+}
+
 function formatText(): void {
     if (view === null) return;
+
+    const sentText = view.state.doc.toString();
 
     isFormatting.value = true;
     router.post(
         format.url(PROPS.script.id),
-        { text: view.state.doc.toString() },
+        { text: sentText },
         {
             only: [],
             preserveScroll: true,
             preserveState: true,
-            onSuccess: (page) => replaceText(page.flash.scriptText as string),
+            onSuccess: (page) => {
+                if (view?.state.doc.toString() === sentText) replaceText(page.flash.scriptText as string);
+            },
             onFinish: () => (isFormatting.value = false),
         },
     );

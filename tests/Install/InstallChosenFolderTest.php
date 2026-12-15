@@ -113,6 +113,18 @@ final class InstallChosenFolderTest extends TestCase
         $this->assertFileExists("{$folder}/.env");
     }
 
+    public function test_two_users_journals_in_folders_of_one_name_get_names_of_their_own(): void
+    {
+        $docker = $this->recordedDocker();
+        $folder = "{$docker->home}/agent-journal";
+
+        $rootName = $this->nameAs($docker, $folder, '0', 'root');
+        $userName = $this->nameAs($docker, $folder, '1001', 'tester');
+
+        $this->assertSame('journal-agent-journal', $rootName);
+        $this->assertSame('journal-tester-agent-journal', $userName);
+    }
+
     public function test_a_stopped_install_takes_away_the_folder_it_made(): void
     {
         $docker = $this->recordedDocker();
@@ -414,5 +426,21 @@ final class InstallChosenFolderTest extends TestCase
         ]);
 
         return $this->docker;
+    }
+
+    /**
+     * The Compose name a journal in the folder gets when the user of that id and name installs it.
+     */
+    private function nameAs(RecordedDocker $docker, string $folder, string $userId, string $userName): string
+    {
+        $run = $docker->run(dirname(__DIR__).'/Fixtures/Install/chosen-questions.sh', [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'name',
+            'CHOSEN_FOLDER' => $folder,
+            'USER_ID' => $userId,
+            'USER_NAME' => $userName,
+        ]);
+
+        return trim($run->output);
     }
 }

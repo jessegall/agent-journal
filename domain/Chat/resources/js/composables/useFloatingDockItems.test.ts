@@ -39,13 +39,13 @@ describe("useFloatingDockItems", () => {
         expect(sessionStorage.getItem("chat.floating-dock-items")).toBe("[]");
     });
 
-    it("keeps only the windows whose cards are still there", async () => {
+    it("drops only the windows named, and keeps the others", async () => {
         const { useFloatingDockItems } = await import("./useFloatingDockItems");
         const windows = useFloatingDockItems();
 
         windows.undock("1");
         windows.undock("2");
-        windows.keepOnly(["2"]);
+        windows.drop(["1"]);
 
         expect(windows.floating.value.map((item) => item.key)).toEqual(["2"]);
     });

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
-use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Dto\FolderAccessOutcomes;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 
@@ -60,32 +60,25 @@ final readonly class FolderAccessGateway
     }
 
     /**
-     * Where the folder of the grant stands on the server, with why in words; none when the script did not handle it yet.
-     *
-     * @param  string  $grantId
-     * @return array{ProjectStorageStatus, string}|null
+     * What the script did with every folder, each file read once: the grants given, those refused with why, and whether
+     * it waits while agents run.
      */
-    public function outcomeOf(string $grantId): array|null
+    public function outcomes(): FolderAccessOutcomes
     {
-        foreach ($this->linesOf($this->bound) as $line) {
-            if (str_starts_with($line, "{$grantId} ")) {
-                return [
-                    ProjectStorageStatus::Ready,
-                    '',
-                ];
-            }
-        }
+        $givenIds = array_map(self::grantIdOf(...), $this->linesOf($this->bound));
+        $refusals = [];
 
         foreach ($this->linesOf($this->refusal) as $line) {
-            if (str_starts_with($line, "{$grantId} ")) {
-                return [
-                    ProjectStorageStatus::Refused,
-                    substr($line, strlen($grantId) + 1),
-                ];
-            }
+            $grantId = self::grantIdOf($line);
+
+            $refusals[$grantId] = substr($line, strlen($grantId) + 1);
         }
 
-        return null;
+        return FolderAccessOutcomes::from([
+            'givenIds' => $givenIds,
+            'refusals' => $refusals,
+            'isWaitingForAgents' => $this->isWaitingForAgents(),
+        ]);
     }
 
     /**
@@ -93,15 +86,13 @@ final readonly class FolderAccessGateway
      */
     public function isGiven(string $grantId): bool
     {
-        $outcome = $this->outcomeOf($grantId);
-
-        return $outcome !== null && $outcome[0]->is(ProjectStorageStatus::Ready);
+        return $this->outcomes()->isGiven($grantId);
     }
 
     /**
      * Whether the script waits until the running agents are done.
      */
-    public function isWaitingForAgents(): bool
+    private function isWaitingForAgents(): bool
     {
         return trim($this->read($this->status)) === 'waiting';
     }
@@ -158,6 +149,14 @@ final readonly class FolderAccessGateway
         $text = implode('', array_map(static fn (string $line): string => "{$line}\n", $lines));
 
         $this->files->put($file, $text);
+    }
+
+    /**
+     * The grant a line of the script's files is about: its first word.
+     */
+    private static function grantIdOf(string $line): string
+    {
+        return explode(' ', $line, 2)[0];
     }
 
     /**

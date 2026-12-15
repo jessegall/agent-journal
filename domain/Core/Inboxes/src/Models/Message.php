@@ -241,6 +241,14 @@ final class Message extends ChildModel
     }
 
     /**
+     * Whether the actor wrote the message.
+     */
+    public function isWrittenBy(Actor $actor): bool
+    {
+        return $this->actor_id === $actor->getKey();
+    }
+
+    /**
      * Whether the actor has read the message.
      */
     public function isReadBy(Actor $actor): bool

@@ -77,7 +77,17 @@ write_credentials_key() {
 read_project_name() {
     local name
     name=$(basename "$1" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9_\n-' '-')
-    echo "journal-$name"
+    if [ "$(id -u)" -eq 0 ]; then
+        echo "journal-$name"
+    else
+        echo "journal-$(user_name_part)-$name"
+    fi
+}
+
+# The user's name as it may stand in a Compose name. Users share one Docker, and each keeps its own list of names, so
+# the user's name keeps two users' journals in folders of one name apart.
+user_name_part() {
+    id -un | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9_\n-' '-'
 }
 
 # Prints the Compose name of the installation in the folder: the one it was given, or its folder's name for one older

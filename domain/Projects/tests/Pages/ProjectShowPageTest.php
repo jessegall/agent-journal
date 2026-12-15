@@ -56,6 +56,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
+use PhpOption\None;
 use Tests\Drivers\SeenDocker;
 
 #[PageTest(ProjectShowPage::class)]
@@ -445,8 +446,8 @@ final class ProjectShowPageTest extends EngineTestCase
         $actors->update($reader->getKey(), UpdateActorData::from(['name' => 'Grace']));
 
         $checkoutData = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
-        $checkout = $this->asActor($writer, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $checkoutData)));
-        $readerCheckout = $this->asActor($reader, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $checkoutData)));
+        $checkout = $this->asActor($writer, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $checkoutData, None::create())));
+        $readerCheckout = $this->asActor($reader, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $checkoutData, None::create())));
         $stored = ProjectCheckout::query()->findOrFail($checkout->id);
         $readerStored = ProjectCheckout::query()->findOrFail($readerCheckout->id);
         $confirmData = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);

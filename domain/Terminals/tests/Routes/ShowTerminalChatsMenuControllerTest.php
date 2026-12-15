@@ -10,6 +10,7 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\Http\Controllers\ShowTerminalChatsMenuController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
+use Illuminate\Support\Facades\DB;
 
 #[Tests(ShowTerminalChatsMenuController::class)]
 final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
@@ -65,6 +66,20 @@ final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
         $this->assertSame([], array_column($claudeChats ?? [], 'label'));
     }
 
+    public function test_more_conversations_read_their_agents_and_accounts_at_once(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $this->startChat($key, 'first-token', 'Grace', 'a1b2c3');
+
+        $queriesOfOne = $this->queriesOfScreen($key);
+
+        $this->startChat($key, 'second-token', 'Ada', 'd4e5f6');
+        $this->startChat($key, 'third-token', 'Lin', 'g7h8i9');
+
+        $this->assertSame($queriesOfOne, $this->queriesOfScreen($key));
+    }
+
     public function test_a_key_no_folder_holds_is_refused(): void
     {
         $this->withExceptionHandling();
@@ -87,6 +102,24 @@ final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
         ];
 
         $this->withToken($key)->postJson('/terminal/sessions', $chat)->assertOk();
+    }
+
+    /**
+     * How many queries reading the folder's conversations screen takes.
+     */
+    private function queriesOfScreen(string $key): int
+    {
+        DB::flushQueryLog();
+
+        DB::enableQueryLog();
+
+        $this->withToken($key)->getJson(self::CHATS_ADDRESS)->assertOk();
+
+        $queries = DB::getQueryLog();
+
+        DB::disableQueryLog();
+
+        return count($queries);
     }
 
     /**

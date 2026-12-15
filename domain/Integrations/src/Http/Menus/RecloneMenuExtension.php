@@ -19,7 +19,7 @@ use Override;
 use PhpOption\Option;
 
 /**
- * Adds Clone again to the menu of a project whose clone failed, cloning the repository's newest commit.
+ * Adds Clone again to the menu of a project whose newest clone failed, cloning the repository's newest commit.
  */
 final readonly class RecloneMenuExtension implements MenuExtension
 {
@@ -62,13 +62,23 @@ final readonly class RecloneMenuExtension implements MenuExtension
     }
 
     /**
-     * The project's failed import, if its clone failed.
+     * The project's newest import, if its clone failed.
      *
      * @param  RecordReference  $project
      * @return Option<RepositoryImport>
      */
     private static function failedImportOf(RecordReference $project): Option
     {
-        return RepositoryImport::query()->failedInto($project->id)->option();
+        $newest = RepositoryImport::query()->ofProject($project->id)->newestNumberFirst()->option();
+
+        return $newest->filter(self::hasFailed(...));
+    }
+
+    /**
+     * Whether the import failed.
+     */
+    private static function hasFailed(RepositoryImport $import): bool
+    {
+        return $import->hasFailed();
     }
 }

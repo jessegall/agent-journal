@@ -139,16 +139,55 @@ it("shows the reply line of a message only when it replies to another than the m
     expect(shown).toEqual([true, false, true, false, true]);
 });
 
-it("marks the chat read as it opens and once for each new message, never for a mark", async () => {
+it("tells the server which messages were shown, in the background, once each and never for a mark", async () => {
+    vi.useFakeTimers();
+    post.mockClear();
     visit.mockClear();
     const page = shallowMount(ChatConversation, {
-        props: { conversation, entries: list() },
+        props: { conversation, entries: list([entry("a1", "message")]) },
     });
 
-    await page.setProps({ entries: list([entry("a1", "message")]) });
     await page.setProps({ entries: list([entry("a1", "message"), entry("b1", "mark")]) });
+    await vi.advanceTimersByTimeAsync(300);
 
-    expect(visit).toHaveBeenCalledTimes(2);
+    expect(visit).not.toHaveBeenCalled();
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(post.mock.calls[0][1]).toEqual({ messages: ["a1"] });
+    expect(post.mock.calls[0][2]).toMatchObject({ async: true });
+    vi.useRealTimers();
+});
+
+it("keeps a message whose send was interrupted for the writer to review", async () => {
+    submit.mockClear();
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list() },
+        global,
+    });
+    const composer = page.findComponent(ChatComposer);
+
+    await composer.vm.$emit("update:modelValue", "Hello");
+    await composer.vm.$emit("send");
+    submit.mock.calls[0][1].onFinish();
+    await nextTick();
+
+    expect(page.findComponent(ChatRefusedMessage).props("text")).toBe("Hello");
+});
+
+it("lets go of a message the server took", async () => {
+    submit.mockClear();
+    const page = shallowMount(ChatConversation, {
+        props: { conversation, entries: list() },
+        global,
+    });
+    const composer = page.findComponent(ChatComposer);
+
+    await composer.vm.$emit("update:modelValue", "Hello");
+    await composer.vm.$emit("send");
+    submit.mock.calls[0][1].onSuccess();
+    submit.mock.calls[0][1].onFinish();
+    await nextTick();
+
+    expect(page.findComponent(ChatRefusedMessage).exists()).toBe(false);
 });
 
 it("says at once that the turn stops, before the server answers", async () => {

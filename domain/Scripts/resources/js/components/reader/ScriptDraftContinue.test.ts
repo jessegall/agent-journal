@@ -1,8 +1,18 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import ScriptDraftContinue from "./ScriptDraftContinue.vue";
 import { keepDraft, NEW_SCRIPT } from "../../scriptDrafts";
+
+const viewer = vi.hoisted(() => ({ id: "ann" }));
+
+vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ props: { viewer: { id: viewer.id, type: "user" } } }),
+    router: { remember: () => undefined },
+    Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
+}));
+
+const ANN = { viewer: "ann", authority: "user" };
 
 describe("ScriptDraftContinue", () => {
     beforeEach(() => {
@@ -15,11 +25,17 @@ describe("ScriptDraftContinue", () => {
     });
 
     it("offers to go on with the new script the browser holds, by its name", () => {
-        keepDraft(NEW_SCRIPT, "ON StopRequested", "", "Greeting");
+        keepDraft(ANN, NEW_SCRIPT, "ON StopRequested", "", "Greeting");
 
         const offer = mount(ScriptDraftContinue).find("[data-script-draft-continue]");
 
         expect(offer.exists()).toBe(true);
         expect(offer.text()).toContain("Greeting");
+    });
+
+    it("shows nothing of a new script another viewer typed", () => {
+        keepDraft({ viewer: "bob", authority: "user" }, NEW_SCRIPT, "ON StopRequested", "", "Greeting");
+
+        expect(mount(ScriptDraftContinue).find("[data-script-draft-continue]").exists()).toBe(false);
     });
 });

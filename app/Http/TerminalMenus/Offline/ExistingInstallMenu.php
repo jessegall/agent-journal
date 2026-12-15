@@ -40,7 +40,6 @@ final class ExistingInstallMenu extends InstallChoiceMenu
     protected function lines(): array
     {
         return [
-            '{state.existing_name}',
             '{state.existing_folder}',
             '{state.existing_notice}',
         ];

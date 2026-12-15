@@ -27,6 +27,11 @@ main() {
             remember_made_folder "$CHOSEN_FOLDER" "${MADE_TOP:-$CHOSEN_FOLDER}"
             remove_made_folder
             ;;
+        name)
+            # The user's id and name are the ones the test names.
+            id() { if [ "$1" = -u ]; then printf '%s\n' "${USER_ID:-0}"; else printf '%s\n' "${USER_NAME:-root}"; fi; }
+            read_project_name "$CHOSEN_FOLDER"
+            ;;
         choose)
             place=$(choose_install_place "$RELEASE" "$CHOSEN_FOLDER" localhost:1)
             place_value "$place" folder

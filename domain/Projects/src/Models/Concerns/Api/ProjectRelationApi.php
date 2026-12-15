@@ -19,6 +19,7 @@ trait ProjectRelationApi
     use ProjectRunningOperationsApi;
     use ProjectPreparingOperationApi;
     use ProjectVolumeStoragesApi;
+    use ProjectNewestVolumeStorageApi;
     use ProjectCheckoutsApi;
     use ProjectWorkingCheckoutsApi;
     use ProjectActiveCheckoutsOfApi;
@@ -39,6 +40,7 @@ trait ProjectRelationApi
     use ProjectReadySourcesApi;
     use ProjectRunningOperationsOnApi;
     use ProjectVolumePreparationOfApi;
+    use ProjectFillsOfApi;
     use ProjectRunningFillOfApi;
     use ProjectFoldersAtApi;
 }

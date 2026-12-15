@@ -6,23 +6,24 @@ node_modules, and this project's rule for pages.
 
 ## Pages change and read only through Inertia
 
-- A page changes data with `<Form>`, `useForm` or a router visit to the page's own action route, through
-  `sendPageAction(route, data, { only })` from `@shared/pageActions` or `keyedPost` from `@shared/keyedPost`. The controller
-  answers with a redirect back through `App\Http\Responses\PageActionResponder` (`back()`, `backWithNotice()`,
-  `backWith()`), never with JSON; a refusal comes back as the page's errors. A flashed `notice` shows as a toast.
+- A page changes data through its actions: the server sends each action as a `PageActionData` (a visit, a dialog or
+  a command posted to `ReaderActionAddress`), and the page's one `PageActionHost`
+  (`resources/js/components/dialog/PageActionHost.vue`) runs it, with `usePageActions()` from
+  `@/composables/usePageActions`; a form of its own posts with `<Form>` or `useForm`. The controller answers with a
+  redirect back through `App\Http\Responses\PageActionResponder` (`back()`, `backWithNotice()`, `afterDelete()`,
+  `redirectWithNotice()`), never with JSON; a refusal comes back as the page's errors. A flashed `notice` shows as a toast.
 - Declare on-demand data belonging to one page as an `OptionalProp|T` property on that page object, with
   `#[DataResolver(Reader::class)]`. The component reads it with `router.reload({ only: ["propName"], preserveErrors: true })`.
-  Use the generated loader descriptor through `@shared/loaders` for reads that must be callable from any page.
 - Have the controller render a `#[TypeScript]` page object. Declare the prop's generated type and use its
   `#[DataResolver(Reader::class)]` to resolve it. Use `ClosureLazy|T` for values included with the page,
   `OptionalProp|T` for values requested explicitly, and `DeferProp|T` for values fetched after the initial render.
   The server sends what is
   shown, texts and layout configuration included (see "Pages are configured by the backend"); the Vue page draws it,
   its props typed from the page object. The server names a component only where a layout asks for one, such as a list
-  page's own row (`ListPageLayout::rowComponent()`), and never a window, slot or layout.
-- What every page receives beside its page object is the typed app context, `App\Http\Pages\AppContext\AppContextData`, a page
-  object of the same shape shared from the Inertia middleware's `share()`, read with `useAppContext()` from
-  `@shared/appContext`.
+  page's own item (`ListPageLayout::itemComponent()`), and never a window, slot or layout.
+- What every page receives beside its page object is the typed app context, `App\Http\AppContext\AppContextData`, a
+  page object of the same shape shared from the Inertia middleware's `share()`, read with `useAppContext()` from
+  `@/framework/appContext`.
 - Every link to a journal page is Inertia's `<Link>`, given a Wayfinder route object (`:href="task(7)"`); the shared
   `Button`, `MenuItem` and `TextLink` render one when given an `href`. A plain `<a>` is only for another site or a
   place on the same page.

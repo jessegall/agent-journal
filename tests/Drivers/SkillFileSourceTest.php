@@ -32,6 +32,7 @@ use Domain\Skills\SkillsApi;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
+use PhpOption\None;
 use PhpOption\Option;
 use Symfony\Component\Yaml\Yaml;
 
@@ -278,7 +279,7 @@ final class SkillFileSourceTest extends EngineTestCase
         $this->current()->actAs($agent);
 
         $data = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
-        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
+        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data, None::create()));
         $checkout = Project::query()->findOrFail($project->id)->getCheckout($created->id);
         $confirmData = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
 

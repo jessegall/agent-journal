@@ -58,7 +58,7 @@ final class InstallGuideMenu extends TerminalMenu
             Menu::text([
                 '{state.guide_text}',
                 '{state.guide_address}',
-                __('core.terminal_menus.offline.install_guide_menu.then'),
+                '{state.guide_then}',
             ]),
             Menu::list('guide', [
                 $this->item('go_on')->onSelect(new GoOn()),

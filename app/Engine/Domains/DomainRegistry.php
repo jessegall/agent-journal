@@ -256,7 +256,9 @@ final class DomainRegistry
     }
 
     /**
-     * Whether the domain the class belongs to has something extra for a domain that is off.
+     * Whether the domain the class belongs to has something extra for a domain whose code is deleted, which is the one
+     * reason a class it names cannot load; a domain that is only switched off leaves every class loadable, so a missing
+     * class then is a wrong name and is used, to fail where it is named.
      */
     private function isOwnedBesideMissingDomain(string $class): bool
     {
@@ -264,11 +266,19 @@ final class DomainRegistry
             $namespace = Str::beforeLast($domain::class, '\\');
 
             if (str_starts_with($class, "{$namespace}\\")) {
-                return array_any($domain->dependencies()->optional, fn (string $optional): bool => ! $this->runs($optional));
+                return array_any($domain->dependencies()->optional, self::isDeleted(...));
             }
         }
 
         return false;
+    }
+
+    /**
+     * Whether the code of the domain is gone.
+     */
+    private static function isDeleted(string $domain): bool
+    {
+        return ! Reflector::exists($domain);
     }
 
     /**

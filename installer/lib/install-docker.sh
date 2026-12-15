@@ -328,7 +328,8 @@ show_docker_access_guide() {
     folder=$(docker_work_folder) || return 1
     values=$(docker_values "$folder/access.json" guide_title "$(text_of docker.access_title)" \
         guide_text "$(text_of docker.access_text user "$(id -un)")" \
-        guide_address "https://docs.docker.com/engine/install/linux-postinstall/")
+        guide_address "https://docs.docker.com/engine/install/linux-postinstall/" \
+        guide_then "$(text_of docker.access_then)")
     screen_act "$1/installer/menus/install-guide.json" "$values" && docker_answers && return 0
     fail "$(text_of docker.access_refused user "$(id -un)")"
 }
@@ -471,13 +472,13 @@ docker_guide_values() {
     case "$2" in
         mac) docker_values "$1" guide_title "$(text_of docker.guide_title)" \
             guide_text "$3$(text_of docker.guide_mac)" \
-            guide_address "https://docs.docker.com/desktop/" ;;
+            guide_address "https://docs.docker.com/desktop/" guide_then "$(text_of docker.guide_then)" ;;
         wsl) docker_values "$1" guide_title "$(text_of docker.guide_title)" \
             guide_text "$3$(text_of docker.guide_wsl)" \
-            guide_address "https://docs.docker.com/desktop/features/wsl/" ;;
+            guide_address "https://docs.docker.com/desktop/features/wsl/" guide_then "$(text_of docker.guide_then)" ;;
         *) docker_values "$1" guide_title "$(text_of docker.guide_title)" \
             guide_text "$3$(text_of docker.guide_linux)" \
-            guide_address "https://docs.docker.com/engine/install/" ;;
+            guide_address "https://docs.docker.com/engine/install/" guide_then "$(text_of docker.guide_then)" ;;
     esac
 }
 

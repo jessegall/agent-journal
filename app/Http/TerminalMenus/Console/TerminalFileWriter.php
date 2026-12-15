@@ -173,12 +173,10 @@ final class TerminalFileWriter extends Command
             $contents[$file->path()] = $file->contents();
         }
 
-        foreach ($domains->providing(PregeneratedFileProvider::class) as $domain) {
-            foreach ($domain->pregeneratedFiles() as $class) {
-                $file = $container->make($class);
+        foreach ($domains->classesOf(PregeneratedFileProvider::class, self::filesOf(...)) as $class) {
+            $file = $container->make($class);
 
-                $contents[$file->path()] = $file->contents();
-            }
+            $contents[$file->path()] = $file->contents();
         }
 
         return $contents;
@@ -383,5 +381,16 @@ final class TerminalFileWriter extends Command
         $screen = new $menu()->toMenuResponse()->toArray();
 
         return json_encode($screen, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n";
+    }
+
+    /**
+     * The files the domain writes ahead of time.
+     *
+     * @param  PregeneratedFileProvider  $domain
+     * @return list<class-string<PregeneratedFile>>
+     */
+    private static function filesOf(PregeneratedFileProvider $domain): array
+    {
+        return $domain->pregeneratedFiles();
     }
 }

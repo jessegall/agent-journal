@@ -10,6 +10,7 @@ use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\Reflector;
 use BackedEnum;
+use Illuminate\Support\Str;
 use PhpOption\Option;
 use Spatie\LaravelData\Data;
 
@@ -19,6 +20,10 @@ use Spatie\LaravelData\Data;
  */
 final readonly class CommandBuilder
 {
+    private const string ID = 'Id';
+
+    private const string IDS = 'Ids';
+
     /**
      * The command with every constructor value; refused when one it needs was not sent.
      *
@@ -78,5 +83,18 @@ final readonly class CommandBuilder
     private static function parametersOf(ReflectedMethod $constructor): array
     {
         return $constructor->parameters();
+    }
+
+    /**
+     * The name a page or a tool sends the constructor value under: record for recordId, records for recordIds, and the same name for any
+     * other.
+     */
+    public static function argumentOf(string $parameter): string
+    {
+        if (str_ends_with($parameter, self::IDS)) {
+            return Str::plural(Str::chopEnd($parameter, self::IDS));
+        }
+
+        return Str::chopEnd($parameter, self::ID);
     }
 }

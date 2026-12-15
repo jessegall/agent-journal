@@ -20,10 +20,12 @@ use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateStorageOperationData;
+use Domain\Projects\Dto\ImportDestination;
+use Domain\Projects\Dto\ProjectConnection;
+use Domain\Projects\Dto\ProjectRunPlace;
 use Domain\Projects\Dto\TransferState;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
-use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Resources\StorageOperationResource;
 use Illuminate\Database\Eloquent\Collection;
@@ -83,21 +85,27 @@ final readonly class ProjectsApi implements DomainApi
     }
 
     /**
-     * Where the files of an import's try go: the volume the work of filling fills, once it is made and waits for them;
-     * none before.
-     *
-     * @param  string  $projectId
-     * @param  string  $operationId
-     * @return Option<string>
+     * The volume one try of an import fills: being made, waiting for its files at its location, or failed with why.
      */
-    public function importDestinationOf(string $projectId, string $operationId): Option
+    public function importDestinationOf(string $projectId, string $operationId): ImportDestination
     {
-        $project = Project::query()->findOrFail($projectId);
-        $storage = $project->getStorage($project->getOperation($operationId)->storage_id);
+        return Project::query()->findOrFail($projectId)->importDestination($operationId);
+    }
 
-        return Option::fromValue($storage)
-            ->filter(static fn (ProjectStorage $storage): bool => $storage->isWaitingForFiles())
-            ->map(static fn (ProjectStorage $storage): string => $storage->location);
+    /**
+     * The project's connection with the folder it is linked to on a user's machine, and the state of its newest copy.
+     */
+    public function connectionOf(string $projectId): ProjectConnection
+    {
+        return ProjectConnection::from(Project::query()->findOrFail($projectId));
+    }
+
+    /**
+     * Where a run in the project works, its subject and its folder, read with the project locked until the command ends.
+     */
+    public function runPlaceOf(string $projectId): ProjectRunPlace
+    {
+        return ProjectRunPlace::from(Project::findLockedOrFail($projectId));
     }
 
     /**
@@ -181,13 +189,22 @@ final readonly class ProjectsApi implements DomainApi
     }
 
     /**
-     * Records how far a step of work on the project's files came, or how it ended.
+     * Ends the work of filling an import's volume: the files came in whole and are the project's files.
      */
-    public function updateStorageOperation(
-        string $projectId,
-        string $operationId,
-        UpdateStorageOperationData $data,
-    ): ProjectResource {
+    public function completeImportFill(string $projectId, string $operationId): ProjectResource
+    {
+        $data = UpdateStorageOperationData::filled();
+
+        return $this->commands->dispatch(new UpdateStorageOperationCommand($projectId, $operationId, $data));
+    }
+
+    /**
+     * Ends the work of filling an import's volume as failed, with why; the volume is left as it is.
+     */
+    public function failImportFill(string $projectId, string $operationId, string $reason): ProjectResource
+    {
+        $data = UpdateStorageOperationData::failedWith($reason);
+
         return $this->commands->dispatch(new UpdateStorageOperationCommand($projectId, $operationId, $data));
     }
 }

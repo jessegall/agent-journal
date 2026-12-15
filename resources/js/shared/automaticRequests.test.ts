@@ -20,3 +20,17 @@ describe("automatic requests", () => {
         expect(markedIfLive({ method: "post", url: "/records/1/comments" }).headers?.[CAUSE_HEADER]).toBeUndefined();
     });
 });
+
+describe("reloadAutomatically", () => {
+    it("keeps the page's errors unless the caller says otherwise", async () => {
+        const { vi } = await import("vitest");
+        const reload = vi.fn();
+        vi.resetModules();
+        vi.doMock("@inertiajs/vue3", () => ({ http: {}, router: { reload, on: () => undefined } }));
+        const { reloadAutomatically } = await import("@shared/automaticRequests");
+
+        reloadAutomatically({ only: ["entries"] });
+
+        expect(reload.mock.calls[0][0]).toMatchObject({ preserveErrors: true, only: ["entries"] });
+    });
+});

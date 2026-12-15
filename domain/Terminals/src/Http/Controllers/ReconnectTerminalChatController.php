@@ -7,11 +7,9 @@ namespace Domain\Terminals\Http\Controllers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Resources\DriverRunResource;
-use Domain\Core\Actors\ActorsApi;
-use Domain\Core\Agents\AgentsApi;
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
 use Domain\Terminals\Http\Requests\ReconnectTerminalChatRequest;
-use Domain\Terminals\Menus\TerminalChatsMenuReader;
+use Domain\Terminals\Menus\ChatAgentReader;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Http\JsonResponse;
 
@@ -24,9 +22,7 @@ final readonly class ReconnectTerminalChatController
     public function __construct(
         private CurrentActor $current,
         private CommandBus $commands,
-        private ActorsApi $actors,
-        private AgentsApi $agents,
-        private TerminalChatsMenuReader $chats,
+        private ChatAgentReader $chatAgents,
     ) {}
 
     /**
@@ -45,7 +41,7 @@ final readonly class ReconnectTerminalChatController
 
         return new JsonResponse([
             'session' => strtolower($run->id),
-            'programLabel' => $this->chats->programLabelOf($chat),
+            'programLabel' => $this->chatAgents->programLabelOf($chat),
         ]);
     }
 
@@ -54,8 +50,7 @@ final readonly class ReconnectTerminalChatController
      */
     private function reconnect(ReconnectTerminalChatRequest $request, TerminalChat $chat): DriverRunResource
     {
-        $actor = $this->actors->findOrFail($chat->agent_actor_id);
-        $driver = $this->agents->forActor($actor)->get()->driver;
+        $driver = $this->chatAgents->agentOf($chat)->driver;
         $tokenHash = $request->tokenHash();
         $proof = $request->proof();
         $command = new ReconnectTerminalChatCommand($chat->id, $chat->project_id, $tokenHash, $driver, $proof);

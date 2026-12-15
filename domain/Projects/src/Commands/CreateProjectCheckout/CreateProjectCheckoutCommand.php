@@ -10,17 +10,25 @@ use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Models\Project;
+use PhpOption\Option;
 
 /**
- * Gives the actor the project's own folder or a separate copy to work in, and ends the checkout it had on the project.
+ * Gives the actor the project's own folder or a separate copy to work in, and ends the checkout it had on the project;
+ * its card goes to the chat given, or else to the chat the actor works in now.
  */
 final readonly class CreateProjectCheckoutCommand extends ProjectCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;
 
+    /**
+     * @param  string  $projectId
+     * @param  CreateProjectCheckoutData  $data
+     * @param  Option<string>  $inboxId  the chat the checkout's card goes to; none for the chat the actor works in now
+     */
     public function __construct(
         #[Target(Project::class)]
         public string $projectId,
         public CreateProjectCheckoutData $data,
+        public Option $inboxId,
     ) {}
 }

@@ -51,13 +51,12 @@ use PhpOption\Some;
  * @property Option<string> $fill_operation_id
  * @property-read IntegrationAccount $account
  *
- * @method static \App\Engine\Domains\ModelQuery<static> cloningInto(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> cloningWithToken(string $tokenDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> confirmedAs(string $accountId, string $repository, string $commit)
- * @method static \App\Engine\Domains\ModelQuery<static> failedInto(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waiting()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
@@ -124,10 +123,11 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     }
 
     /**
-     * A new waiting import of the repository a failed import could not clone, for the same account; refused while the
-     * import has not failed.
+     * A new waiting import of the repository a failed import could not clone, for the same account; refused unless the
+     * import failed and is still the newest import of its project.
      *
      * @param  RepositoryImport  $failed
+     * @param  RepositoryImport  $newest  the newest import of the failed import's project
      * @param  Actor  $actor
      * @param  StorageOperationResource  $fill
      * @param  CreateRepositoryImportData  $data
@@ -135,11 +135,12 @@ final class RepositoryImport extends RootModel implements NumberedRecord
      */
     public static function createRetryOf(
         RepositoryImport $failed,
+        RepositoryImport $newest,
         Actor $actor,
         StorageOperationResource $fill,
         CreateRepositoryImportData $data,
     ): self {
-        $failed->assertFailed();
+        $failed->assertRetryable($newest);
 
         return self::create($failed->account, $actor, $fill, $data);
     }
@@ -185,6 +186,14 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     public function isWaiting(): bool
     {
         return $this->status->is(RepositoryImportStatus::Waiting);
+    }
+
+    /**
+     * Whether the import failed, so its repository may be cloned again.
+     */
+    public function hasFailed(): bool
+    {
+        return $this->status->is(RepositoryImportStatus::Failed);
     }
 
     // ----------[ Getters ]----------
@@ -233,11 +242,13 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     }
 
     /**
-     * Refuses to clone again an import that did not fail.
+     * Refuses to clone again an import that did not fail, or whose project was imported again since.
      */
-    public function assertFailed(): void
+    private function assertRetryable(RepositoryImport $newest): void
     {
-        if ($this->status->isNot(RepositoryImportStatus::Failed)) {
+        $isCurrentFailure = $this->hasFailed() && $newest->is($this);
+
+        if (! $isCurrentFailure) {
             throw RepositoryImportRefused::notAllowed($this->number, RepositoryImportStatus::Waiting->value);
         }
     }
@@ -316,28 +327,15 @@ final class RepositoryImport extends RootModel implements NumberedRecord
     }
 
     /**
-     * Keeps the import whose clone into the project's volume failed.
+     * Keeps the imports into the project, of every try.
      *
      * @param  Builder<self>  $query
      * @param  string  $projectId
      * @return void
      */
     #[Scope]
-    protected function failedInto(Builder $query, string $projectId): void
+    protected function ofProject(Builder $query, string $projectId): void
     {
-        $query->where('project_id', $projectId)->where('status', RepositoryImportStatus::Failed);
-    }
-
-    /**
-     * Keeps the import that still clones into the project's volume.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $projectId
-     * @return void
-     */
-    #[Scope]
-    protected function cloningInto(Builder $query, string $projectId): void
-    {
-        $query->where('project_id', $projectId)->where('status', RepositoryImportStatus::Waiting);
+        $query->where('project_id', $projectId);
     }
 }

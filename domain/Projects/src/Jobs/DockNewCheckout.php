@@ -4,32 +4,35 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Jobs;
 
-use App\Engine\Actors\ActorResolver;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatApi;
 use Domain\Chat\ChatDomain;
-use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Agents\CurrentInbox;
 use Domain\Projects\Docking\DockableProjectFolder;
+use PhpOption\Option;
 
 /**
- * Offers a new checkout's folder to the dock of each chat of its agent.
+ * Offers a new checkout's folder to the dock of one chat: the chat it was made for, or the chat its agent works in now.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class DockNewCheckout implements Job
 {
-    public function __construct(public string $checkoutId, public string $actorId) {}
+    /**
+     * @param  string  $checkoutId
+     * @param  Option<string>  $inboxId  the chat the checkout was made for; none for the chat its agent works in now
+     */
+    public function __construct(public string $checkoutId, public Option $inboxId) {}
 
     /**
-     * Offers the folder in each chat of the agent.
+     * Offers the folder in that chat; nothing for an agent that works in no chat.
      */
-    public function handle(ChatApi $chat, ActorResolver $actors, InboxesApi $inboxes): void
+    public function handle(ChatApi $chat, CurrentInbox $currentInbox): void
     {
         $dockable = new DockableProjectFolder($this->checkoutId);
-        $agent = $actors->actorOf($this->actorId);
 
-        foreach ($inboxes->forActor($agent) as $inbox) {
-            $chat->dock($inbox->id, $dockable);
+        foreach ($this->inboxId->orElse($currentInbox->id()) as $inboxId) {
+            $chat->dock($inboxId, $dockable);
         }
     }
 }

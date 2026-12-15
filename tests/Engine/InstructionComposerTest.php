@@ -24,6 +24,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\EndsStorageWork;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Domain\Skills\SkillsDomain;
+use PhpOption\None;
 
 #[EngineTest(InstructionComposer::class)]
 final class InstructionComposerTest extends EngineTestCase
@@ -63,7 +64,7 @@ final class InstructionComposerTest extends EngineTestCase
         $project = $this->readyProject();
         $agent = $this->agentOn(StreamJsonDriver::class);
         $data = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
-        $created = $this->asActor($agent, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data)));
+        $created = $this->asActor($agent, fn () => $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data, None::create())));
         $checkout = Project::query()->findOrFail($project->id)->getCheckout($created->id);
         $confirmData = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
 

@@ -10,8 +10,10 @@ use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use Domain\Projects\Dto\ProjectConnection;
 use Domain\Projects\Models\Project;
+use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Menus\Actions\StartTransfer;
+use Illuminate\Container\Container;
 use Override;
 use PhpOption\Option;
 
@@ -82,7 +84,9 @@ final class ProjectFilesMenu extends StartMenuTab
     #[Override]
     public static function startLine(Project $project, Option $choice): string
     {
-        return ProjectConnection::from($project)->copyState;
+        $projects = Container::getInstance()->make(ProjectsApi::class);
+
+        return $projects->connectionOf($project->id)->copyState;
     }
 
     /**

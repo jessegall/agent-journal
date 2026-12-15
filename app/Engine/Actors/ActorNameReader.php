@@ -61,15 +61,19 @@ final readonly class ActorNameReader implements Contracts\ActorNameReader
      */
     private function sources(): array
     {
-        $sources = [];
+        $classes = $this->domains->classesOf(ActorNameSourceProvider::class, self::nameSourcesOf(...));
 
-        foreach ($this->domains->providing(ActorNameSourceProvider::class) as $domain) {
-            $classes = $domain->actorNameSources();
-            $made = array_map($this->container->make(...), $classes);
+        return array_map($this->container->make(...), $classes);
+    }
 
-            array_push($sources, ...$made);
-        }
-
-        return $sources;
+    /**
+     * The sources of names the domain offers.
+     *
+     * @param  ActorNameSourceProvider  $domain
+     * @return list<class-string<ActorNameSource>>
+     */
+    private static function nameSourcesOf(ActorNameSourceProvider $domain): array
+    {
+        return $domain->actorNameSources();
     }
 }

@@ -16,6 +16,7 @@ use Domain\Projects\Resources\ProjectCheckoutResource;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Inertia\ResponseFactory;
+use PhpOption\None;
 
 /**
  * Gives an agent the other folder choice in its project, as that agent, while it runs no turn.
@@ -68,6 +69,8 @@ final readonly class SwitchProjectCheckoutController
     {
         $data = CreateProjectCheckoutData::from(['mode' => $checkout->mode->opposite()]);
 
-        return $this->commands->dispatch(new CreateProjectCheckoutCommand($checkout->project_id, $data));
+        $command = new CreateProjectCheckoutCommand($checkout->project_id, $data, None::create());
+
+        return $this->commands->dispatch($command);
     }
 }

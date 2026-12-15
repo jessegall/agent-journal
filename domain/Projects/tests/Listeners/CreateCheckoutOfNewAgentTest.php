@@ -10,6 +10,8 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Events\ChatStartedInProject;
+use Domain\Chat\Models\DockItem;
+use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Listeners\CreateCheckoutOfNewAgent;
@@ -28,8 +30,10 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $this->actor();
 
         $project = $this->readyProject();
-        $agentActorId = $this->newActor()->getKey();
-        $event = new ChatStartedInProject('01JCHAT', $agentActorId, $project->id, FolderMode::SeparateCopy);
+        $agent = $this->newActor();
+        $agentActorId = $agent->getKey();
+        $chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Atlas']), [$agent])->id;
+        $event = new ChatStartedInProject($chatId, $agentActorId, $project->id, FolderMode::SeparateCopy);
 
         $this->app->call([$this->app->make(CreateCheckoutOfNewAgent::class), 'handle'], ['event' => $event]);
 
@@ -38,6 +42,23 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $this->assertSame($agentActorId, $checkout->actor_id);
         $this->assertSame(FolderMode::SeparateCopy, $checkout->mode);
         $this->assertSame(ProjectCheckoutStatus::Preparing, $checkout->status);
+    }
+
+    public function test_the_new_agent_s_folder_is_docked_only_in_the_chat_that_was_started(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $agent = $this->newActor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $chatId = $inboxes->create(CreateInboxData::from(['label' => 'Atlas']), [$agent])->id;
+        $otherChatId = $inboxes->create(CreateInboxData::from(['label' => 'Other']), [$agent])->id;
+        $event = new ChatStartedInProject($chatId, $agent->getKey(), $project->id, FolderMode::SeparateCopy);
+
+        $this->app->call([$this->app->make(CreateCheckoutOfNewAgent::class), 'handle'], ['event' => $event]);
+
+        $this->assertSame(1, DockItem::query()->openIn($chatId)->count());
+        $this->assertSame(0, DockItem::query()->openIn($otherChatId)->count());
     }
 
     public function test_the_agent_of_a_chat_started_in_a_project_has_its_checkout_before_any_queued_work_ran(): void

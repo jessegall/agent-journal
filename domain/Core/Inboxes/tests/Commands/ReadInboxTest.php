@@ -30,14 +30,30 @@ final class ReadInboxTest extends EngineTestCase
 
         $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Mine']));
 
+        $shown = $inboxes->unreadMessageIdsOf($inbox->id, $reader);
+
         $this->recordEvents();
 
-        $this->dispatch(new ReadInboxCommand($inbox->id));
-        $this->dispatch(new ReadInboxCommand($inbox->id));
+        $this->dispatch(new ReadInboxCommand($inbox->id, $shown));
+        $this->dispatch(new ReadInboxCommand($inbox->id, $shown));
 
         $this->assertRaised(MessageRead::class, fn (MessageRead $read): bool => $read->readerId === $reader->getKey());
         $this->assertSame([], $inboxes->unreadMessageIdsOf($inbox->id, $reader));
         $this->assertDatabaseCount('message_readers', 2);
+    }
+
+    public function test_a_message_the_reader_was_not_shown_stays_unread(): void
+    {
+        $writer = $this->newActor();
+        $reader = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Team']), [$writer, $reader]);
+        $shown = $this->asActor($writer, fn () => $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Shown'])));
+        $unseen = $this->asActor($writer, fn () => $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Unseen'])));
+
+        $this->dispatch(new ReadInboxCommand($inbox->id, [$shown->id]));
+
+        $this->assertSame([$unseen->id], $inboxes->unreadMessageIdsOf($inbox->id, $reader));
     }
 
     public function test_a_hidden_inbox_is_shown_again(): void
@@ -50,7 +66,7 @@ final class ReadInboxTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $this->dispatch(new ReadInboxCommand($inbox->id));
+        $this->dispatch(new ReadInboxCommand($inbox->id, []));
 
         $this->assertDatabaseHas('inbox_members', ['actor_id' => $reader->getKey(), 'is_hidden' => false]);
         $this->assertRaised(InboxMemberUpdated::class);
@@ -72,7 +88,7 @@ final class ReadInboxTest extends EngineTestCase
 
         $this->travel(1)->seconds();
 
-        $this->dispatch(new ReadInboxCommand($first->id));
+        $this->dispatch(new ReadInboxCommand($first->id, []));
 
         $lastOpened = $inboxes->lastOpenedWithUnreadCounts($reader, $third->id, 3);
 
@@ -87,7 +103,7 @@ final class ReadInboxTest extends EngineTestCase
         $stranger = $this->newActor();
 
         $this->assertThrows(
-            fn () => $this->asActor($stranger, fn () => $this->dispatch(new ReadInboxCommand($inbox->id))),
+            fn () => $this->asActor($stranger, fn () => $this->dispatch(new ReadInboxCommand($inbox->id, []))),
             InboxRefused::class,
         );
     }

@@ -38,6 +38,8 @@ final class ReconnectTerminalChatTest extends EngineTestCase
         $again = $chat->fresh();
 
         $this->assertSame($chat->agent_actor_id, $run->actorId);
+        $this->assertSame("project:{$chat->project_id}", $run->subject);
+        $this->assertDatabaseHas('driver_runs', ['id' => $run->id, 'working_folder' => '/projects/journal']);
         $this->assertSame($run->id, $again->driver_run_id);
         $this->assertTrue($again->is_connected);
         $this->assertSame(2, $again->version);

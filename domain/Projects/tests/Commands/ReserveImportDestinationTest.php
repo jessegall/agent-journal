@@ -10,8 +10,8 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\ReserveImportDestination\ReserveImportDestinationCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Data\CreateProjectData;
-use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Data\UpdateStorageOperationData;
+use Domain\Projects\Enums\ImportDestinationStatus;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Jobs\PrepareProjectVolume;
@@ -26,31 +26,59 @@ final class ReserveImportDestinationTest extends EngineTestCase
 {
     use SeedsStorage;
 
+    private const string REASON = 'volume-refused';
+
     public function test_a_volume_filled_from_outside_waits_for_its_files_until_that_work_ends_well(): void
     {
         $project = $this->project();
+        $projects = $this->domain(ProjectsApi::class);
 
         $fill = $this->dispatch(new ReserveImportDestinationCommand($project->id));
+        $preparing = $projects->importDestinationOf($project->id, $fill->id);
 
-        $this->assertTrue($this->domain(ProjectsApi::class)->importDestinationOf($project->id, $fill->id)->isEmpty());
+        $this->assertSame(ImportDestinationStatus::Preparing, $preparing->status);
 
         $this->prepareVolumeOf($project, $fill);
 
         $volume = $project->allVolumeStorages()->sole();
+        $destination = $projects->importDestinationOf($project->id, $fill->id);
 
         $this->assertSame(ProjectStorageStatus::WaitingForFiles, $volume->status);
-        $this->assertSame($volume->location, $this->domain(ProjectsApi::class)->importDestinationOf($project->id, $fill->id)->get());
+        $this->assertSame(ImportDestinationStatus::WaitingForFiles, $destination->status);
+        $this->assertSame($volume->location, $destination->location);
 
-        $data = UpdateStorageOperationData::from([
-            'status' => StorageOperationStatus::Done,
-            'progress' => 1,
-            'outcome' => '',
-            'result' => StorageStepResultData::nothing(),
-        ]);
-
-        $this->dispatch(new UpdateStorageOperationCommand($project->id, $fill->id, $data));
+        $projects->completeImportFill($project->id, $fill->id);
 
         $this->assertSame(ProjectStorageStatus::Ready, $project->allVolumeStorages()->sole()->status);
+    }
+
+    public function test_a_volume_that_could_not_be_made_fails_the_work_of_filling_it_with_why(): void
+    {
+        $project = $this->project();
+        $fill = $this->dispatch(new ReserveImportDestinationCommand($project->id));
+        $preparing = $project->firstVolumePreparationOf($project->getOperation($fill->id)->storage_id)->get();
+        $data = UpdateStorageOperationData::failedWith(self::REASON);
+
+        $this->dispatch(new UpdateStorageOperationCommand($project->id, $preparing->id, $data));
+
+        $destination = $this->domain(ProjectsApi::class)->importDestinationOf($project->id, $fill->id);
+
+        $this->assertSame(ImportDestinationStatus::Failed, $destination->status);
+        $this->assertSame(self::REASON, $destination->outcome);
+        $this->assertSame(StorageOperationStatus::Failed, $project->getOperation($fill->id)->status);
+    }
+
+    public function test_a_failed_import_s_volume_made_later_never_becomes_the_project_s_files(): void
+    {
+        $project = $this->project();
+        $fill = $this->dispatch(new ReserveImportDestinationCommand($project->id));
+
+        $this->domain(ProjectsApi::class)->failImportFill($project->id, $fill->id, self::REASON);
+
+        $this->prepareVolumeOf($project, $fill);
+
+        $this->assertSame(ProjectStorageStatus::WaitingForFiles, $project->allVolumeStorages()->sole()->status);
+        $this->assertFalse($project->hasReadySources());
     }
 
     public function test_each_try_gets_a_new_volume_and_the_first_one_stays(): void
@@ -66,8 +94,8 @@ final class ReserveImportDestinationTest extends EngineTestCase
         $this->prepareVolumeOf($project, $second);
 
         $projects = $this->domain(ProjectsApi::class);
-        $firstVolume = $projects->importDestinationOf($project->id, $first->id)->get();
-        $secondVolume = $projects->importDestinationOf($project->id, $second->id)->get();
+        $firstVolume = $projects->importDestinationOf($project->id, $first->id)->location;
+        $secondVolume = $projects->importDestinationOf($project->id, $second->id)->location;
 
         $this->assertNotSame($firstVolume, $secondVolume);
         $this->assertCount(2, $project->allVolumeStorages());

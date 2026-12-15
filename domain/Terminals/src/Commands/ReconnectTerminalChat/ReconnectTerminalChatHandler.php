@@ -11,8 +11,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
-use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectSubject;
+use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Models\TerminalChat;
 
 #[Handles(ReconnectTerminalChatCommand::class)]
@@ -23,25 +22,21 @@ final readonly class ReconnectTerminalChatHandler extends CommandHandler
      */
     private const string RUN_TYPE = 'driver_run';
 
-    public function __construct(private CommandBus $commands) {}
+    public function __construct(private CommandBus $commands, private ProjectsApi $projects) {}
 
     /**
      * Makes the new run and binds the chat to it in one transaction, and gives back the run.
      */
-    public function handle(
-        ReconnectTerminalChatCommand $command,
-        TerminalChat $terminalChat,
-        Project $project,
-    ): DriverRun {
-        $subject = ProjectSubject::of($command->projectId);
-        $workingFolder = $project->folderLocation();
+    public function handle(ReconnectTerminalChatCommand $command, TerminalChat $terminalChat): DriverRun
+    {
+        $place = $this->projects->runPlaceOf($command->projectId);
 
         $run = $this->commands->dispatch(new CreateDriverRunCommand(
             $terminalChat->agent_actor_id,
-            $subject,
+            $place->subject,
             $command->tokenHash,
             $command->driver,
-            $workingFolder,
+            $place->workingFolder,
             DriverRunType::Terminal,
         ));
 

@@ -155,7 +155,7 @@ final class WorkingFolderReaderTest extends EngineTestCase
     {
         $project = $this->readyProject();
         $data = CreateProjectCheckoutData::from(['mode' => $mode]);
-        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
+        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data, None::create()));
 
         return ProjectCheckout::query()->findOrFail($created->id);
     }

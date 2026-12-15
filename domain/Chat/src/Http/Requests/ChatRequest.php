@@ -23,6 +23,8 @@ final class ChatRequest extends RecordRequest
 {
     use ParsesOptionalInput;
 
+    private const string MESSAGES_FIELD = 'messages';
+
     /**
      * The inbox the chat is; not found when it does not exist or the viewer is not its member.
      */
@@ -43,7 +45,17 @@ final class ChatRequest extends RecordRequest
     }
 
     /**
-     * A cursor that is not whole is refused.
+     * The ids of the messages the viewer was shown; none when the chat was only opened.
+     *
+     * @return list<string>
+     */
+    public function shownMessageIds(): array
+    {
+        return array_values($this->validated(self::MESSAGES_FIELD, []));
+    }
+
+    /**
+     * A cursor that is not whole is refused, and so is a list of messages that holds anything but ids.
      */
     #[Override]
     public function rules(): array
@@ -53,6 +65,8 @@ final class ChatRequest extends RecordRequest
                 'nullable',
                 'regex:'.ChatEntryCursor::PATTERN,
             ],
+            self::MESSAGES_FIELD => ['nullable', 'array'],
+            self::MESSAGES_FIELD.'.*' => ['string'],
         ];
     }
 

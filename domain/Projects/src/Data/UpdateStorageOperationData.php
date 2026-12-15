@@ -27,4 +27,30 @@ final class UpdateStorageOperationData extends JournalData
         #[Present]
         public readonly StorageStepResultData $result,
     ) {}
+
+    /**
+     * The end of work that filled its volume from outside, in its one step.
+     */
+    public static function filled(): self
+    {
+        return self::from([
+            'status' => StorageOperationStatus::Done,
+            'progress' => 1,
+            'outcome' => '',
+            'result' => StorageStepResultData::nothing(),
+        ]);
+    }
+
+    /**
+     * The end of work that failed before its first step was done, with why.
+     */
+    public static function failedWith(string $reason): self
+    {
+        return self::from([
+            'status' => StorageOperationStatus::Failed,
+            'progress' => 0,
+            'outcome' => $reason,
+            'result' => StorageStepResultData::nothing(),
+        ]);
+    }
 }

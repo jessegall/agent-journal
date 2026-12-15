@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use App\Engine\Bus\CommandBuilder;
 use App\Engine\Reflection\ReflectedParameter;
-use App\Mcp\ToolCommandInput;
 use Override;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
@@ -186,7 +186,7 @@ final readonly class ToolCommandValidator extends CodeValidator
             return $isFromRequest || $isNone;
         }
 
-        return self::argumentReadBy($value) === ToolCommandInput::argumentOf($parameter);
+        return self::argumentReadBy($value) === CommandBuilder::argumentOf($parameter);
     }
 
     /**

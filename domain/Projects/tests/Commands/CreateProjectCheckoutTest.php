@@ -20,6 +20,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
+use PhpOption\None;
 
 #[CommandTest(CreateProjectCheckoutCommand::class)]
 final class CreateProjectCheckoutTest extends EngineTestCase
@@ -134,7 +135,7 @@ final class CreateProjectCheckoutTest extends EngineTestCase
     {
         $data = CreateProjectCheckoutData::from(['mode' => $mode]);
 
-        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
+        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data, None::create()));
 
         return $project->getCheckout($created->id);
     }

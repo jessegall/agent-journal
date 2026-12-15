@@ -15,22 +15,44 @@ use Domain\Core\Inboxes\InboxesApi;
 #[Tests(ReadChatController::class)]
 final class ReadChatControllerTest extends EngineTestCase
 {
-    public function test_the_viewer_reads_every_message_another_actor_wrote_in_the_chat(): void
+    public function test_the_viewer_reads_every_message_it_was_shown_that_another_actor_wrote(): void
     {
         $different = $this->actor();
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
         $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$different, $viewer]);
 
-        $this->asActor($different, fn () => $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'First'])));
-        $this->asActor($different, fn () => $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Second'])));
+        $first = $this->asActor($different, fn () => $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'First'])));
+        $second = $this->asActor($different, fn () => $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Second'])));
+        $mine = $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Mine']));
 
-        $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Mine']));
+        $shown = [
+            'messages' => [
+                $first->id,
+                $second->id,
+                $mine->id,
+            ],
+        ];
 
-        $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/read")->assertRedirect("/chats/{$chat->id}");
+        $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/read", $shown)->assertRedirect("/chats/{$chat->id}");
 
         $this->assertSame([], $inboxes->unreadMessageIdsOf($chat->id, $viewer));
         $this->assertDatabaseCount('message_readers', 2);
+    }
+
+    public function test_naming_messages_reads_only_those_and_no_other(): void
+    {
+        $different = $this->actor();
+        $viewer = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$different, $viewer]);
+
+        $first = $this->asActor($different, fn () => $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'First'])));
+        $second = $this->asActor($different, fn () => $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Second'])));
+
+        $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/read", ['messages' => [$first->id]]);
+
+        $this->assertSame([$second->id], $inboxes->unreadMessageIdsOf($chat->id, $viewer));
     }
 
     public function test_reading_a_chat_opens_its_closed_tab_again(): void

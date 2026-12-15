@@ -20,6 +20,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Str;
+use PhpOption\None;
 use Tests\Drivers\SeenDocker;
 
 #[Tests(PrepareProjectCheckout::class)]
@@ -126,7 +127,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
     private function createCheckoutFor(Project $project, FolderMode $mode): ProjectCheckout
     {
         $data = CreateProjectCheckoutData::from(['mode' => $mode]);
-        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
+        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data, None::create()));
 
         return $project->getCheckout($created->id);
     }

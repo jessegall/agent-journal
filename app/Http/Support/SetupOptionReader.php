@@ -44,15 +44,20 @@ final readonly class SetupOptionReader
      */
     private function setupOptions(): array
     {
-        $options = [];
+        $classes = $this->domains->classesOf(SetupOptionProvider::class, self::optionsOf(...));
 
-        foreach ($this->domains->providing(SetupOptionProvider::class) as $domain) {
-            foreach ($domain->setupOptions() as $class) {
-                $options[] = $this->container->make($class);
-            }
-        }
+        return array_map($this->container->make(...), $classes);
+    }
 
-        return $options;
+    /**
+     * The ways to connect a project the domain offers.
+     *
+     * @param  SetupOptionProvider  $domain
+     * @return list<class-string<SetupOption>>
+     */
+    private static function optionsOf(SetupOptionProvider $domain): array
+    {
+        return $domain->setupOptions();
     }
 
     /**

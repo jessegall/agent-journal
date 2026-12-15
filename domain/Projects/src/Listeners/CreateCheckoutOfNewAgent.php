@@ -11,9 +11,11 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
+use PhpOption\Some;
 
 /**
- * Gives an agent created on a project the folder it chose: the project folder or a separate copy, prepared as that agent.
+ * Gives an agent created on a project the folder it chose: the project folder or a separate copy, prepared as that agent
+ * and offered in the chat that was started.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class CreateCheckoutOfNewAgent
@@ -29,7 +31,8 @@ final readonly class CreateCheckoutOfNewAgent
     public function handle(ChatStartedInProject $event): void
     {
         $data = CreateProjectCheckoutData::from(['mode' => $event->folderMode]);
-        $command = new CreateProjectCheckoutCommand($event->projectId, $data);
+        $inboxId = new Some($event->inboxId);
+        $command = new CreateProjectCheckoutCommand($event->projectId, $data, $inboxId);
 
         $this->current->actingAs($event->agentActorId, fn (): mixed => $this->commands->dispatch($command));
     }

@@ -75,7 +75,11 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $chatId = $this->chatWith($viewer, $writer);
 
         $this->asActor($writer, fn () => $this->writeMessages($chatId, 30));
-        $this->domain(InboxesApi::class)->read($chatId);
+
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $inboxes->read($chatId, $inboxes->unreadMessageIdsOf($chatId, $viewer));
+
         $this->asActor($writer, fn () => $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE + 10, 'New'));
 
         $first = $this->entriesOf($chatId);

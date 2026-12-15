@@ -19,6 +19,7 @@ use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use PhpOption\None;
 
 #[Tests(DockerCheckoutFileReader::class)]
 final class DockerCheckoutFileReaderTest extends EngineTestCase
@@ -222,7 +223,7 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
     {
         $project = $this->readyProject();
         $data = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
-        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
+        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data, None::create()));
         $checkout = Project::query()->findOrFail($project->id)->getCheckout($created->id);
         $confirmData = PreparedCheckoutData::from(['commit' => str_repeat('a', 40), 'branch' => 'main']);
 

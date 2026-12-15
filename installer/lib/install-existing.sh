@@ -137,7 +137,7 @@ folder_values() {
 
 existing_values() {
     printf '%s\n' "$1" | jq -c --arg notice "$2" \
-        '{existing_name: .name, existing_folder: .folder, existing_work: .work, existing_notice: $notice}'
+        '{existing_folder: .folder, existing_work: .work, existing_notice: $notice}'
 }
 
 # Shows the question with its values filled in; ends with 0 when the user goes on, and 1 when the user keeps what is

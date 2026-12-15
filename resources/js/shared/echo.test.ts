@@ -61,6 +61,7 @@ it("tries a failed channel sign-in again with growing pauses, then reloads the l
     expect(reload).toHaveBeenCalledExactlyOnceWith({
         only: ["messages"],
         headers: { "Journal-Request-Cause": "automatic" },
+        preserveErrors: true,
     });
 });
 

@@ -1,18 +1,31 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, expect, it, vi } from "vitest";
+import { keepDraft, newestDraft } from "../../scriptDrafts";
 import { EditorView } from "@codemirror/view";
 import type { ScriptTestPanelData } from "@generated/types/scripts";
 
 const posts: string[] = [];
 const sent: unknown[] = [];
+const pending: { onSuccess?: (page: unknown) => void; onError?: () => void; onFinish?: () => void }[] = [];
+let holdUpdates = false;
 
 vi.mock("@inertiajs/vue3", () => ({
-    usePage: () => ({ props: {} }),
+    usePage: () => ({ props: { viewer: { id: "ann", type: "user" } } }),
     router: {
-        post: (url: string, data: unknown, options?: { onSuccess?: (page: unknown) => void }) => {
+        post: (
+            url: string,
+            data: unknown,
+            options?: { onSuccess?: (page: unknown) => void; onError?: () => void; onFinish?: () => void },
+        ) => {
             posts.push(url);
             sent.push(data);
+
+            if (holdUpdates && url === "/scripts/s1") {
+                pending.push(options ?? {});
+
+                return;
+            }
 
             if (url.endsWith("/scripts/compile")) {
                 options?.onSuccess?.({ flash: { scriptCompilation: { problems: [], flows: [] } } });
@@ -119,6 +132,8 @@ async function editor(problems: { line: number; message: string }[] = [], opened
 }
 
 afterEach(() => {
+    holdUpdates = false;
+    pending.length = 0;
     posts.length = 0;
     sent.length = 0;
     document.body.innerHTML = "";
@@ -288,4 +303,88 @@ it("offers an example while the script is empty", async () => {
     expect(view.get("[data-script-editor] .cm-content").text()).toContain("StopRequested");
     expect(view.find("[data-script-empty]").exists()).toBe(false);
     view.unmount();
+});
+
+const ANN = { viewer: "ann", authority: "user" };
+
+async function typeInto(view: Awaited<ReturnType<typeof editor>>, insert: string, from = 0): Promise<void> {
+    const typed = EditorView.findFromDOM(view.get(".cm-editor").element as HTMLElement);
+    typed?.dispatch({ changes: { from, insert } });
+    await flushPromises();
+}
+
+const content = (view: Awaited<ReturnType<typeof editor>>) => view.get("[data-script-editor] .cm-content").text();
+
+it("never starts from the text another viewer typed for the same script", async () => {
+    keepDraft({ viewer: "bob", authority: "user" }, "s1", "ON BobsText\nEND", source);
+
+    const view = await editor();
+
+    expect(content(view)).not.toContain("BobsText");
+    view.unmount();
+});
+
+it("keeps what was typed when the saved text changes after the local copy was kept", async () => {
+    const view = await editor();
+    await typeInto(view, "ON ");
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    await view.setProps({ script: { id: "s1", actorId: "a1", name: "Review", source: "ON SessionStarted\nEND" } });
+
+    expect(content(view)).toContain("ON ON PromptSubmitted");
+    expect(view.find("[data-script-offered]").exists()).toBe(true);
+
+    await view.get("[data-script-take-over]").trigger("click");
+    await typeInto(view, "\n", 0);
+    await view.get("[data-script-save]").trigger("click");
+
+    expect(sent.at(-1)).toMatchObject({ baseSource: "ON SessionStarted\nEND" });
+    expect(newestDraft(ANN, "s1")?.base).not.toBe(source);
+    view.unmount();
+});
+
+it("keeps the text typed after a save was sent and saves it against the saved version", async () => {
+    holdUpdates = true;
+    const view = await editor();
+    await typeInto(view, "\n", source.length);
+    await view.get("[data-script-save]").trigger("click");
+
+    await typeInto(view, "-- later\n", 0);
+    const saved = `${source}\n`;
+    await view.setProps({ script: { id: "s1", actorId: "a1", name: "Review", source: saved } });
+    pending[0].onSuccess?.({});
+    pending[0].onFinish?.();
+    await flushPromises();
+
+    expect(content(view)).toContain("later");
+    expect(view.find("[data-script-offered]").exists()).toBe(false);
+    expect(view.get("[data-script-status]").text()).toBe("Not saved yet");
+
+    holdUpdates = false;
+    await view.get("[data-script-save]").trigger("click");
+
+    expect(sent.at(-1)).toMatchObject({ baseSource: saved });
+    view.unmount();
+});
+
+it("shows a save over a newer version as a conflict and keeps the typing", async () => {
+    holdUpdates = true;
+    const view = await editor();
+    await typeInto(view, "\n", source.length);
+    await view.get("[data-script-save]").trigger("click");
+    await view.setProps({ script: { id: "s1", actorId: "a1", name: "Review", source: "ON SessionStarted\nEND" } });
+    pending[0].onError?.();
+    pending[0].onFinish?.();
+    await flushPromises();
+
+    expect(view.find("[data-script-offered]").exists()).toBe(true);
+    expect(content(view)).toContain("PromptSubmitted");
+    view.unmount();
+});
+
+it("keeps the newest typing when the editor closes at once", async () => {
+    const view = await editor();
+    await typeInto(view, "-- typed\n", 0);
+    view.unmount();
+
+    expect(newestDraft(ANN, "s1")?.text).toContain("-- typed");
 });

@@ -8,13 +8,11 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Data\RecordStorageInspectionData;
-use Domain\Projects\Data\StorageInspectionData;
-use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Dto\FolderAccessOutcomes;
 use Domain\Projects\Models\Project;
-use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Support\FolderAccessGateway;
+use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use PhpOption\None;
 
 /**
  * Reads what scripts/folder-access.sh on the server did with the folders that wait for access, and records it.
@@ -22,100 +20,49 @@ use PhpOption\None;
 final class ReadFolderAccess implements BusMessage, ShouldQueue
 {
     /**
-     * Records the outcome of every waiting folder of each project.
+     * Records the outcome of every waiting folder, reading the script's files once and only the projects with such a
+     * folder, and checks each folder the server gave.
      */
-    public function handle(FolderAccessGateway $requests, CommandBus $commands): void
+    public function handle(FolderAccessGateway $requests, CommandBus $commands, Dispatcher $jobs): void
     {
-        foreach (Project::query()->get()->load('storages') as $project) {
-            $inspections = self::inspectionsOf($project, $requests);
+        $outcomes = $requests->outcomes();
 
-            if ($inspections !== []) {
-                $data = RecordStorageInspectionData::from(['inspections' => $inspections]);
-
-                $commands->dispatch(new RecordStorageInspectionCommand($project->id, $data));
-            }
-
-            foreach (self::givenStoragesOf($project, $requests) as $storage) {
-                dispatch(new InspectFolder($storage->project_id, $storage->id));
-            }
+        foreach (Project::query()->withFoldersAwaitingAccess()->get()->load('foldersAwaitingAccess') as $project) {
+            self::recordOutcomesOf($project, $outcomes, $commands, $jobs);
         }
     }
 
     /**
-     * What the server did with each folder of the project that waits for access.
-     *
-     * @param  Project  $project
-     * @param  FolderAccessGateway  $requests
-     * @return list<StorageInspectionData>
+     * Writes down what the server did with each waiting folder of the project, and checks each folder it gave once that
+     * is written.
      */
-    private static function inspectionsOf(Project $project, FolderAccessGateway $requests): array
-    {
+    private static function recordOutcomesOf(
+        Project $project,
+        FolderAccessOutcomes $outcomes,
+        CommandBus $commands,
+        Dispatcher $jobs,
+    ): void {
         $inspections = [];
-
-        foreach ($project->storages->filter(self::awaitsAccess(...)) as $storage) {
-            $inspection = self::inspectionOf($storage, $requests);
-
-            if ($inspection !== null) {
-                $inspections[] = $inspection;
-            }
-        }
-
-        return $inspections;
-    }
-
-    /**
-     * The folders of the project the server gave access to, which are checked once their waiting state is written.
-     *
-     * @param  Project  $project
-     * @param  FolderAccessGateway  $requests
-     * @return list<ProjectStorage>
-     */
-    private static function givenStoragesOf(Project $project, FolderAccessGateway $requests): array
-    {
         $given = [];
 
-        foreach ($project->storages->filter(self::awaitsAccess(...)) as $storage) {
-            $outcome = $requests->outcomeOf($storage->id);
+        foreach ($project->foldersAwaitingAccess as $storage) {
+            foreach ($outcomes->inspectionOf($storage) as $inspection) {
+                $inspections[] = $inspection;
+            }
 
-            $isGiven = $outcome !== null && $outcome[0]->is(ProjectStorageStatus::Ready);
-
-            if ($isGiven) {
+            if ($outcomes->isGiven($storage->id)) {
                 $given[] = $storage;
             }
         }
 
-        return $given;
-    }
+        if ($inspections !== []) {
+            $data = RecordStorageInspectionData::from(['inspections' => $inspections]);
 
-    /**
-     * Whether the folder still waits for access.
-     */
-    private static function awaitsAccess(ProjectStorage $storage): bool
-    {
-        return $storage->awaitsAccess();
-    }
-
-    /**
-     * What the server did with the folder; null while the script did not handle it and does not wait.
-     */
-    private static function inspectionOf(ProjectStorage $storage, FolderAccessGateway $requests): StorageInspectionData|null
-    {
-        $outcome = $requests->outcomeOf($storage->id);
-
-        $isGiven = $outcome !== null && $outcome[0]->is(ProjectStorageStatus::Ready);
-
-        if ($isGiven) {
-            return StorageInspectionData::of($storage, ProjectStorageStatus::NotChecked, None::create(), __('projects.access.checking'));
+            $commands->dispatch(new RecordStorageInspectionCommand($project->id, $data));
         }
 
-        if ($outcome !== null) {
-            return StorageInspectionData::of($storage, $outcome[0], None::create(), $outcome[1]);
+        foreach ($given as $storage) {
+            $jobs->dispatch(new InspectFolder($project->id, $storage->id));
         }
-
-        if ($requests->isWaitingForAgents()) {
-            return StorageInspectionData::of($storage, $storage->status, None::create(), __('projects.access.waiting_for_agents'));
-        }
-
-        return null;
     }
 }

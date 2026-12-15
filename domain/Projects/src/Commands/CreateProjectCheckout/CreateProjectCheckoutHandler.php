@@ -54,7 +54,7 @@ final readonly class CreateProjectCheckoutHandler extends CommandHandler
         );
 
         yield new PrepareProjectCheckout($command->projectId, $checkout->operation_id);
-        yield new DockNewCheckout($checkout->id, $actor->getKey());
+        yield new DockNewCheckout($checkout->id, $command->inboxId);
 
         return $checkout;
     }

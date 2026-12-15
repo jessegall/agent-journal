@@ -25,6 +25,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
+use PhpOption\None;
 
 #[CommandTest(UpdateStorageOperationCommand::class)]
 final class UpdateStorageOperationTest extends EngineTestCase
@@ -119,7 +120,7 @@ final class UpdateStorageOperationTest extends EngineTestCase
         Bus::fake([PrepareProjectCheckout::class]);
 
         $data = CreateProjectCheckoutData::from(['mode' => FolderMode::ProjectFolder]);
-        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data));
+        $created = $this->dispatch(new CreateProjectCheckoutCommand($project->id, $data, None::create()));
 
         return $project->getCheckout($created->id);
     }

@@ -7,7 +7,9 @@ namespace App\Engine\Bus;
 use App\Engine\Actors\Commands\ConfirmTwoStep\ConfirmTwoStepCommand;
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\Exceptions\CommandNameTaken;
 use App\Engine\Bus\Exceptions\HandlerMissing;
+use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
 use App\Engine\Drivers\Accounts\Commands\CancelAccountLogin\CancelAccountLoginCommand;
@@ -54,7 +56,6 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Which handler runs which command, read from the #[Handles] of every handler the domains list.
@@ -118,6 +119,11 @@ final class HandlerRegistry
      */
     private array|null $handlers = null;
 
+    /**
+     * @var array<string, class-string<Command>>|null
+     */
+    private array|null $commandsByName = null;
+
     public function __construct(private readonly DomainRegistry $domains) {}
 
     /**
@@ -139,15 +145,9 @@ final class HandlerRegistry
      */
     public function commandNamed(string $name): Option
     {
-        foreach (array_keys($this->all()) as $command) {
-            $isNamed = class_basename($command) === $name;
+        $commands = $this->commandsByName ??= self::byName(array_keys($this->all()));
 
-            if ($isNamed) {
-                return new Some($command);
-            }
-        }
-
-        return None::create();
+        return Option::fromValue($commands[$name] ?? null);
     }
 
     /**
@@ -161,11 +161,12 @@ final class HandlerRegistry
             return $this->handlers;
         }
 
-        $commands = self::ENGINE_COMMANDS;
+        $domainCommands = $this->domains->classesOf(Domain::class, self::commandsOf(...));
 
-        foreach ($this->domains->domains() as $domain) {
-            array_push($commands, ...$domain->commands());
-        }
+        $commands = [
+            ...self::ENGINE_COMMANDS,
+            ...$domainCommands,
+        ];
 
         $handlers = [];
 
@@ -211,5 +212,40 @@ final class HandlerRegistry
         );
 
         return $isHandler && Reflector::of($handler)->attribute(Handles::class)->command === $command;
+    }
+
+    /**
+     * The commands the domain has.
+     *
+     * @param  Domain  $domain
+     * @return list<class-string<Command>>
+     */
+    private static function commandsOf(Domain $domain): array
+    {
+        return $domain->commands();
+    }
+
+    /**
+     * The commands by their short class name, refusing two of one name.
+     *
+     * @param  list<class-string<Command>>  $commands
+     * @return array<string, class-string<Command>>
+     */
+    private static function byName(array $commands): array
+    {
+        $named = [];
+
+        foreach ($commands as $command) {
+            $name = class_basename($command);
+            $taken = $named[$name] ?? null;
+
+            if ($taken !== null) {
+                throw CommandNameTaken::for($name, $taken, $command);
+            }
+
+            $named[$name] = $command;
+        }
+
+        return $named;
     }
 }

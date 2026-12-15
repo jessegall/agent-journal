@@ -13,7 +13,6 @@ use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Data\CloseDockItemsData;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Docking\Contracts\Dockable;
-use Domain\Chat\Models\DockItem;
 use PhpOption\Option;
 
 /**
@@ -24,15 +23,11 @@ final readonly class ChatApi implements DomainApi
     public function __construct(private CommandBus $commands) {}
 
     /**
-     * Docks the dockable's record in the chat; none when it was docked there before or there is no room.
-     *
-     * @param  string  $inboxId
-     * @param  Dockable  $dockable
-     * @return Option<DockItem>
+     * Docks the dockable's record in the chat; nothing happens when it was docked there before or there is no room.
      */
-    public function dock(string $inboxId, Dockable $dockable): Option
+    public function dock(string $inboxId, Dockable $dockable): void
     {
-        return $this->commands->dispatch(new DockRecordCommand($inboxId, $dockable));
+        $this->commands->dispatch(new DockRecordCommand($inboxId, $dockable));
     }
 
     /**

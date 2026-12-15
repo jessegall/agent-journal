@@ -31,6 +31,7 @@ use Tests\Engine\Fixtures\CircleSecondDomain;
 use Tests\Engine\Fixtures\CircleThirdDomain;
 use Tests\Engine\Fixtures\OptionalCircleFirstDomain;
 use Tests\Engine\Fixtures\OptionalCircleSecondDomain;
+use Tests\Engine\Fixtures\Orphaned\OrphanedDomain;
 use Tests\Engine\Fixtures\SelfOptionalDomain;
 use Tests\Engine\Fixtures\SelfRequiringDomain;
 use Tests\Engine\Fixtures\TestDomain;
@@ -126,11 +127,13 @@ final class DomainRegistryTest extends EngineTestCase
         $this->assertContains(BoxedBookendTool::class, $with);
     }
 
-    public function test_a_class_that_cannot_load_counts_as_used_unless_its_domain_misses_an_optional_one(): void
+    public function test_a_class_that_cannot_load_counts_as_used_unless_its_domain_has_an_optional_one_whose_code_is_gone(): void
     {
         $missing = 'Tests\\Engine\\Fixtures\\NoSuchTool';
+        $orphaned = 'Tests\\Engine\\Fixtures\\Orphaned\\NoSuchTool';
 
-        $this->assertFalse($this->registryOf(BookendsDomain::class)->loads($missing));
+        $this->assertFalse($this->registryOf(OrphanedDomain::class)->loads($orphaned));
+        $this->assertTrue($this->registryOf(BookendsDomain::class)->loads($missing));
         $this->assertTrue($this->registryOf(TestDomain::class)->loads($missing));
     }
 

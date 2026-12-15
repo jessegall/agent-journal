@@ -13,7 +13,7 @@
             "lines": [
                 "{state.guide_text}",
                 "{state.guide_address}",
-                "When Docker is running, choose Go on."
+                "{state.guide_then}"
             ],
             "look": "plain"
         },

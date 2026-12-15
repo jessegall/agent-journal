@@ -22,7 +22,7 @@ use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\StartConversationData;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectSubject;
+use Domain\Projects\ProjectsApi;
 use Domain\Terminals\Exceptions\TerminalAccountRefused;
 use Domain\Terminals\Jobs\AddAgentToChosenProfile;
 use Domain\Terminals\Models\TerminalChat;
@@ -37,6 +37,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
     public function __construct(
         private AgentsApi $agents,
         private CommandBus $commands,
+        private ProjectsApi $projects,
     ) {}
 
     /**
@@ -45,10 +46,9 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
      *
      * @param  StartTerminalSessionCommand  $command
      * @param  Actor  $actor
-     * @param  Project  $project
      * @return Generator<int, AddAgentToChosenProfile|PublishAgentFilesCommand, mixed, DriverRun|DriverRunResource>
      */
-    public function handle(StartTerminalSessionCommand $command, Actor $actor, Project $project): Generator
+    public function handle(StartTerminalSessionCommand $command, Actor $actor): Generator
     {
         $startedChat = TerminalChat::query()->withStartCode($command->chat->startCode)->option();
         $isStartedBefore = $startedChat->isDefined();
@@ -60,7 +60,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         $local = Account::query()->localOf($command->authenticatedActorId, $command->provider)->option();
         $chosen = $command->accountId->map(static fn (string $id): Account => self::usableAccount($command, $id));
 
-        return yield from $this->startChat($command, $actor, $project, $local, $chosen);
+        return yield from $this->startChat($command, $actor, $local, $chosen);
     }
 
     /**
@@ -70,7 +70,6 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
      *
      * @param  StartTerminalSessionCommand  $command
      * @param  Actor  $actor
-     * @param  Project  $project
      * @param  Option<Account>  $local
      * @param  Option<Account>  $chosen
      * @return Generator<int, AddAgentToChosenProfile|PublishAgentFilesCommand, mixed, DriverRunResource>
@@ -78,10 +77,10 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
     private function startChat(
         StartTerminalSessionCommand $command,
         Actor $actor,
-        Project $project,
         Option $local,
         Option $chosen,
     ): Generator {
+        $place = $this->projects->runPlaceOf($command->projectId);
         $isLocalNeeded = $local->isEmpty();
 
         if ($isLocalNeeded) {
@@ -96,18 +95,16 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         $conversationData = StartConversationData::from(['label' => $command->data->name, 'agent' => $command->data]);
         $conversation = $this->agents->startConversation($accountId, $conversationData);
 
-        $subject = ProjectSubject::of($command->projectId);
-        $workingFolder = $project->folderLocation();
-
         $run = $this->commands->dispatch(new CreateDriverRunCommand(
             $conversation->agentActorId,
-            $subject,
+            $place->subject,
             $command->tokenHash,
             $command->data->driver,
-            $workingFolder,
+            $place->workingFolder,
             DriverRunType::Terminal,
         ));
 
+        $project = RecordReference::to(Project::class, $command->projectId);
         $agent = RecordReference::to(Models\Actor::class, $conversation->agentActorId);
         $inboxReference = RecordReference::to(Inbox::class, $conversation->inboxId);
         $runReference = new RecordReference(self::RUN_TYPE, $run->id);

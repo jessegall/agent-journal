@@ -14,6 +14,9 @@ use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Domain\Projects\Enums\StorageOperationStatus;
+use Domain\Projects\Enums\StorageOperationType;
+use Domain\Projects\ProjectsApi;
 use Illuminate\Support\Facades\Bus;
 
 #[CommandTest(UpdateRepositoryImportCommand::class)]
@@ -41,6 +44,20 @@ final class UpdateRepositoryImportTest extends EngineTestCase
         $updated = $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::from(['status' => RepositoryImportStatus::Failed])));
 
         $this->assertSame(RepositoryImportStatus::Failed, $updated->status);
+    }
+
+    public function test_a_failed_import_ends_the_work_of_filling_its_volume_with_why(): void
+    {
+        $import = $this->waitingImport();
+        $note = __('integrations.clone.commit_gone');
+
+        $this->dispatch(new UpdateRepositoryImportCommand($import->id, UpdateRepositoryImportData::failed($note)));
+
+        $project = $this->domain(ProjectsApi::class)->findOrFail($import->projectId->get());
+        $fill = $project->allOperations()->firstWhere('type', StorageOperationType::Fill);
+
+        $this->assertSame(StorageOperationStatus::Failed, $fill->status);
+        $this->assertSame($note, $fill->outcome);
     }
 
     public function test_an_import_that_ended_cannot_move_again(): void

@@ -8,8 +8,6 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
-use Domain\Core\Actors\ActorsApi;
-use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
@@ -34,8 +32,7 @@ final readonly class SettingsMenuReader
 
     public function __construct(
         private StartMenuReader $start,
-        private AgentsApi $agents,
-        private ActorsApi $actors,
+        private ChatAgentReader $chatAgents,
         private ProjectsApi $projects,
         private AccountProviderRegistry $providers,
     ) {}
@@ -46,9 +43,10 @@ final readonly class SettingsMenuReader
      */
     public function settingsMenuOf(DriverRun $run, string $switchKey, bool $canType): SettingsMenu
     {
-        $agent = $this->agentOfRun($run);
-        $project = $this->projectOf($run);
-        $selection = self::selectionOf($agent)->withCanType($canType);
+        $chat = self::chatOfRun($run);
+        $agent = $this->chatAgents->agentOf($chat);
+        $project = $this->projects->findOrFail($chat->project_id);
+        $selection = $this->chatAgents->selectionOf($agent)->withCanType($canType);
         $items = $this->settingsItemsOf($project, $selection);
         $program = $this->providers->of($selection->program)->label();
         $line = "{$project->name} · {$agent->name}";
@@ -62,9 +60,7 @@ final readonly class SettingsMenuReader
      */
     public function projectOf(DriverRun $run): Project
     {
-        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
-
-        return $this->projects->findOrFail($chat->project_id);
+        return $this->projects->findOrFail(self::chatOfRun($run)->project_id);
     }
 
     /**
@@ -72,29 +68,7 @@ final readonly class SettingsMenuReader
      */
     public function agentOfRun(DriverRun $run): Agent
     {
-        $chat = TerminalChat::query()->ofRun($run->id)->firstOrFail();
-
-        return $this->agentOfChat($chat);
-    }
-
-    /**
-     * The agent of the conversation.
-     */
-    public function agentOfChat(TerminalChat $chat): Agent
-    {
-        $actor = $this->actors->findOrFail($chat->agent_actor_id);
-
-        return $this->agents->forActor($actor)->get();
-    }
-
-    /**
-     * The agent's account, model and effort, with the program of its account.
-     */
-    public static function selectionOf(Agent $agent): StartSelection
-    {
-        $account = Account::query()->findOrFail($agent->account_id);
-
-        return StartSelection::ofAgent($agent, $account->provider);
+        return $this->chatAgents->agentOf(self::chatOfRun($run));
     }
 
     /**
@@ -124,7 +98,7 @@ final readonly class SettingsMenuReader
     private function wakeWayOfChat(TerminalChat $chat): string
     {
         $project = $this->projects->findOrFail($chat->project_id);
-        $selection = self::selectionOf($this->agentOfChat($chat));
+        $selection = $this->chatAgents->selectionOf($this->chatAgents->agentOf($chat));
 
         return $this->start->resolved($project, $selection)->wake;
     }
@@ -147,6 +121,14 @@ final readonly class SettingsMenuReader
             ...$settingsItems,
             $wakeItem,
         ];
+    }
+
+    /**
+     * The conversation the run belongs to.
+     */
+    private static function chatOfRun(DriverRun $run): TerminalChat
+    {
+        return TerminalChat::query()->ofRun($run->id)->firstOrFail();
     }
 
     /**

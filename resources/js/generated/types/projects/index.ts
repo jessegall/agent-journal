@@ -145,6 +145,11 @@ export type DiskReservation = {
 readonly freeBytes: number,
 readonly keptBytes: number,
 };
+export type FolderAccessOutcomes = {
+readonly givenIds: string[],
+readonly refusals: Record<string, string>,
+readonly isWaitingForAgents: boolean,
+};
 export type FolderInspection = {
 readonly identity: string,
 readonly faults: string[],
@@ -177,6 +182,12 @@ commandStepHref: string,
 header?: SetupHeaderData,
 layout?: SetupStepLayoutData,
 };
+export type ImportDestination = {
+readonly status: ImportDestinationStatus,
+readonly location: string,
+readonly outcome: string,
+};
+export type ImportDestinationStatus = 'preparing' | 'waiting-for-files' | 'failed';
 export type LeftoverBackupData = {
 readonly location: string,
 readonly digest: string,
@@ -362,6 +373,10 @@ readonly id: string,
 readonly actorId: string,
 readonly number: number,
 readonly name: string,
+};
+export type ProjectRunPlace = {
+readonly subject: string,
+readonly workingFolder: string | null,
 };
 export type ProjectShowPage = {
 reader?: RecordReaderData,
