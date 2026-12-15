@@ -216,6 +216,45 @@ final class ClientFilesFileTest extends EngineTestCase
         $this->assertStringContainsString(self::TYPED_AROUND_UNSENT, $result->output());
     }
 
+    public function test_the_waiter_leaves_the_line_for_claudes_channel_once_the_channel_is_open(): void
+    {
+        $result = $this->runWaiter('claude', 'channel', isChannelOpen: true);
+
+        $this->assertSame(0, $result->exitCode(), $result->errorOutput());
+        $this->assertSame(self::WAKE_LINE, File::get("{$this->waiterFolder}/channel-line"));
+    }
+
+    public function test_the_waiter_uses_claudes_background_hook_while_no_channel_is_open(): void
+    {
+        $result = $this->runWaiter('claude', 'channel');
+
+        $this->assertSame(2, $result->exitCode());
+        $this->assertSame(self::WAKE_LINE, $result->errorOutput());
+    }
+
+    public function test_the_channel_replies_to_claude_and_passes_the_waiting_line_on_as_an_event(): void
+    {
+        $folder = $this->waiterFolder = sys_get_temp_dir().'/channel-'.Str::random(8);
+
+        File::ensureDirectoryExists($folder);
+        File::put("{$folder}/channel-line", self::WAKE_LINE);
+        File::put("{$folder}/requests", implode("\n", [
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}',
+            '{"jsonrpc":"2.0","method":"notifications/initialized"}',
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list"}',
+        ])."\n");
+
+        $channel = base_path('resources/terminal-programs/claude/journal-channel.sh');
+        $result = Process::timeout(20)->run(['sh', '-c', '(cat "$1"; sleep 2) | sh "$2" "$3"', 'sh', "{$folder}/requests", $channel, $folder]);
+        $messages = array_map(self::decoded(...), array_filter(explode("\n", $result->output())));
+        $byMethod = array_column($messages, null, 'method');
+        $byId = array_column($messages, null, 'id');
+
+        $this->assertSame([], $byId[1]['result']['capabilities']['experimental']['claude/channel']);
+        $this->assertSame([], $byId[2]['result']['tools']);
+        $this->assertSame(self::WAKE_LINE, $byMethod['notifications/claude/channel']['params']['content']);
+    }
+
     public function test_the_waiter_ends_claudes_background_hook_with_the_line_when_that_way_is_chosen(): void
     {
         $result = $this->runWaiter('claude', 'background_hook');
@@ -328,9 +367,15 @@ final class ClientFilesFileTest extends EngineTestCase
      * Runs the waiter beside the program against a mock journal that names the way once, with a codex that writes what
      * it was asked into codex.log of the waiter's folder.
      */
-    private function runWaiter(string $program, string $wakeWay): ProcessResult
+    private function runWaiter(string $program, string $wakeWay, bool $isChannelOpen = false): ProcessResult
     {
         $folder = $this->waiterFolder = sys_get_temp_dir().'/waiter-'.Str::random(8);
+
+        File::ensureDirectoryExists($folder);
+
+        if ($isChannelOpen) {
+            File::put("{$folder}/channel-open", '');
+        }
 
         File::ensureDirectoryExists("{$folder}/bin");
         File::put("{$folder}/session", 'thread-1');
@@ -354,5 +399,15 @@ final class ClientFilesFileTest extends EngineTestCase
         } finally {
             $journal->stop();
         }
+    }
+
+    /**
+     * One message the channel wrote, as an array.
+     *
+     * @return array<string, mixed>
+     */
+    private static function decoded(string $message): array
+    {
+        return json_decode($message, true, flags: JSON_THROW_ON_ERROR);
     }
 }

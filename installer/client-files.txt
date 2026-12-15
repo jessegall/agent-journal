@@ -1,6 +1,7 @@
 bin/journal-segment	app/Drivers/resources/journal-segment.sh
 browser/open-page.json	resources/terminal/browser/open-page.json
 chat-values.jq	resources/terminal/chat-values.jq
+claude-channel.json	resources/terminal-programs/claude/claude-channel.json
 claude-context-usage.jq	app/Drivers/Claude/resources/context-usage.jq
 claude-journal-command.md	resources/terminal-programs/claude/claude-journal-command.md
 claude-mcp.json	resources/terminal-programs/claude/claude-mcp.json
@@ -14,6 +15,7 @@ continue/waiting-for-owner.json	resources/terminal/continue/waiting-for-owner.js
 curl-values.jq	resources/terminal/curl-values.jq
 host/file-list.sh	domain/Projects/resources/file-list/list.sh
 item-address.jq	resources/terminal/item-address.jq
+journal-channel.sh	resources/terminal-programs/claude/journal-channel.sh
 journal-hook.sh	app/Drivers/resources/journal-hook.sh
 launcher.sh	resources/terminal/launcher.sh
 lib/claude-login.sh	resources/terminal-programs/claude/lib/claude-login.sh

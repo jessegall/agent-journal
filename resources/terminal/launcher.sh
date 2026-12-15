@@ -470,7 +470,7 @@ register_chat() {
     } | curl -q --config - --silent --fail --max-time 20 --data-urlencode "terminal=$terminal" \
         --data-urlencode "token_digest=$digest" --data-urlencode "start=$start" \
         --header 'Accept: application/json' "$origin/terminal/sessions") || return 1
-    printf '%s' "$reply" | jq -ec 'select(.session | type == "string" and test("^[0-9a-z]+$")) | {session, programLabel}'
+    printf '%s' "$reply" | jq -ec 'select(.session | type == "string" and test("^[0-9a-z]+$")) | {session, programLabel, wakeWay}'
 }
 
 stop_unregistered() {
@@ -493,6 +493,7 @@ start_program() {
     . "$JOURNAL_BUNDLE/lib/programs/$program.sh"
     config=$(write_chat_config "$origin" "$(start_value "$values" session)") || stop_unconfigured
     remember_run "$config" "$token" "$(start_value "$values" programLabel)"
+    start_value "$values" wakeWay > "$config/wake-way"
     run_program "$program" "$config" "$token" "$(start_value "$values" model)" "$(start_value "$values" effort)" "$@"
 }
 

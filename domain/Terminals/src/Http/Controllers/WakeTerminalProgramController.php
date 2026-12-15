@@ -50,7 +50,7 @@ final readonly class WakeTerminalProgramController
     {
         $response = new Response($line, Response::HTTP_OK, ['Content-Type' => 'text/plain; charset=utf-8']);
 
-        foreach ($this->settings->wakeWayOf($run) as $wakeWay) {
+        foreach ($this->settings->wakeWayOf($run->id) as $wakeWay) {
             $response->headers->set(self::WAKE_WAY_HEADER, $wakeWay);
         }
 

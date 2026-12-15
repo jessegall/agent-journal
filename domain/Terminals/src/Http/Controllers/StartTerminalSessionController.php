@@ -10,6 +10,7 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 use Domain\Terminals\Http\Requests\StartTerminalSessionRequest;
+use Domain\Terminals\Menus\SettingsMenuReader;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -21,6 +22,7 @@ final readonly class StartTerminalSessionController
         private CurrentActor $current,
         private CommandBus $commands,
         private AccountProviderRegistry $providers,
+        private SettingsMenuReader $settings,
     ) {}
 
     /**
@@ -50,6 +52,12 @@ final readonly class StartTerminalSessionController
             fn (): mixed => $this->commands->dispatch($command),
         );
 
-        return new JsonResponse(['session' => strtolower($run->id), 'programLabel' => $provider->label()]);
+        $wakeWay = $this->settings->wakeWayOf($run->id)->get();
+
+        return new JsonResponse([
+            'session' => strtolower($run->id),
+            'programLabel' => $provider->label(),
+            'wakeWay' => $wakeWay,
+        ]);
     }
 }

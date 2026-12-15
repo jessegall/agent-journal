@@ -109,12 +109,12 @@ final readonly class SettingsMenuReader
     /**
      * The way a waiting message reaches the program of the run's chat; none for a run of no terminal chat.
      *
-     * @param  DriverRun  $run
+     * @param  string  $runId
      * @return Option<string>
      */
-    public function wakeWayOf(DriverRun $run): Option
+    public function wakeWayOf(string $runId): Option
     {
-        return TerminalChat::query()->ofRun($run->id)->option()->map($this->wakeWayOfChat(...));
+        return TerminalChat::query()->ofRun($runId)->option()->map($this->wakeWayOfChat(...));
     }
 
     /**

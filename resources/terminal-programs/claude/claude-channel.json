@@ -1,0 +1,13 @@
+{
+    "protocolVersion": "2025-06-18",
+    "capabilities": {
+        "experimental": {
+            "claude/channel": {}
+        }
+    },
+    "serverInfo": {
+        "name": "journal-channel",
+        "version": "1"
+    },
+    "instructions": "The journal sends a line here when work waits for you, such as a message in your chat. Read it and do the work it names with the journal's tools; do not answer the line itself."
+}

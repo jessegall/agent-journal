@@ -19,7 +19,7 @@ main() {
         asked=$(sign_now_and_then "$origin" "$asked")
         status=$(ask_wake "$origin" "$answer")
         case "$status" in
-            200) wake_program "$(chosen_way "$program" "$answer.headers")" "$folder" "$answer"; delay=2 ;;
+            200) wake_program "$(chosen_way "$program" "$answer.headers" "$folder")" "$folder" "$answer"; delay=2 ;;
             204) delay=2 ;;
             401|403|404) exit 0 ;;
             *) delay=$(longer_delay "$delay") ;;
@@ -82,8 +82,14 @@ chosen_way() {
     case "$way" in
         background_hook | queue) printf '%s\n' "$way" ;;
         typing) is_behind_display && printf 'typing\n' || own_way "$1" ;;
+        channel) is_channel_open "$3" && printf 'channel\n' || own_way "$1" ;;
         *) own_way "$1" ;;
     esac
+}
+
+# The channel beside Claude says it is open once Claude took it.
+is_channel_open() {
+    [ -f "$1/channel-open" ]
 }
 
 # Typing needs the display that owns the program's terminal.
@@ -103,6 +109,7 @@ wake_program() {
         background_hook) wake_claude "$3" ;;
         queue) wake_codex "$2" "$3" ;;
         typing) leave_line_for_display "$3" ;;
+        channel) leave_line_for_channel "$2" "$3" ;;
     esac
 }
 
@@ -124,6 +131,12 @@ wake_codex() {
 leave_line_for_display() {
     cp "$1" "$JOURNAL_DISPLAY_FOLDER/wake-line.next"
     mv "$JOURNAL_DISPLAY_FOLDER/wake-line.next" "$JOURNAL_DISPLAY_FOLDER/wake-line"
+}
+
+# The channel passes the line on to Claude; it is written whole before the channel can see it.
+leave_line_for_channel() {
+    cp "$2" "$1/channel-line.next"
+    mv "$1/channel-line.next" "$1/channel-line"
 }
 
 longer_delay() {
