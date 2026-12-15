@@ -38,7 +38,21 @@ final readonly class SystemBridge
     private const array SKIPPED_FOLDERS = [
         'node_modules',
         'vendor',
+    ];
+
+    /**
+     * Folders of the machine the journal never shows or reads: the system's and the apps' own data, photos, films and
+     * music, which hold no projects.
+     *
+     * @var list<string>
+     */
+    private const array PRIVATE_FOLDERS = [
         'Library',
+        'Applications',
+        'Pictures',
+        'Movies',
+        'Music',
+        'Public',
     ];
 
     public function __construct(
@@ -182,11 +196,13 @@ final readonly class SystemBridge
     }
 
     /**
-     * Whether a folder is shown: its name does not start with a dot.
+     * Whether a folder is shown: its name does not start with a dot, and it is none of the machine's private folders.
      */
     private static function isShown(string $folder): bool
     {
-        return ! str_starts_with(basename($folder), '.');
+        $name = basename($folder);
+
+        return ! str_starts_with($name, '.') && ! in_array($name, self::PRIVATE_FOLDERS, true);
     }
 
     /**

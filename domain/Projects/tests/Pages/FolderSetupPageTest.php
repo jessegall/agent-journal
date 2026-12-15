@@ -69,6 +69,18 @@ final class FolderSetupPageTest extends EngineTestCase
                 ->where('folderMatches.failure', null)));
     }
 
+    public function test_the_private_folders_of_the_machine_are_never_searched(): void
+    {
+        $this->actor();
+
+        $this->shareHomeFolder();
+
+        $this->get(route('setup.connect.folder', ['words' => 'Library']))->assertInertia(fn (AssertableInertia $page) => $page
+            ->reloadOnly('folderMatches', fn (AssertableInertia $reload) => $reload
+                ->where('folderMatches.folders', [])
+                ->where('folderMatches.failure', null)));
+    }
+
     /**
      * Shares a test folder holding code/site as the machine's home folder, and gives its path on the machine.
      */
@@ -78,6 +90,7 @@ final class FolderSetupPageTest extends EngineTestCase
 
         mkdir($mount.'/code/site', 0777, true);
         mkdir($mount.'/.hidden');
+        mkdir($mount.'/Library/site', 0777, true);
 
         config([
             'journal.system_bridge.enabled' => true,
