@@ -18,6 +18,9 @@ final class ServicesData extends JournalData
     /**
      * @param  list<EngineServiceItemData>  $engine
      * @param  list<AgentContainerItemData>  $agents
+     * @param  string|null  $reportedAt
+     * @param  string|null  $staleNotice
+     * @param  ServicesLabelsData  $labels
      */
     public function __construct(
         #[DataCollectionOf(EngineServiceItemData::class)]

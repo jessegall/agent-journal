@@ -145,6 +145,7 @@ final class InstallDockerScriptTest extends TestCase
         $run = $this->step($docker, 'guide', ['CHOICE' => 'go_on', 'GUIDES_BEFORE_DOCKER' => '3']);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
+
         $this->assertSame(
             ['install-guide', 'install-guide', 'install-guide'],
             file("{$docker->home}/shown", FILE_IGNORE_NEW_LINES),

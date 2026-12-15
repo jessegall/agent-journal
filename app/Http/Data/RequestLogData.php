@@ -17,6 +17,11 @@ final class RequestLogData extends JournalData
 {
     /**
      * @param  list<RequestLogEntryResource>  $entries
+     * @param  string  $timeLabel
+     * @param  string  $requestLabel
+     * @param  string  $statusLabel
+     * @param  string  $durationLabel
+     * @param  string  $emptyText
      */
     public function __construct(
         #[DataCollectionOf(RequestLogEntryResource::class)]

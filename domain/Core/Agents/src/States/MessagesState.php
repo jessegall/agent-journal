@@ -145,15 +145,37 @@ final class MessagesState extends ActorState
      */
     private function textAfter(string $opening): string
     {
+        $messages = [];
+
+        foreach ($this->messageIdsByInbox() as $inboxId => $messageIds) {
+            foreach ($this->inboxes->messagesOf($inboxId, $messageIds) as $message) {
+                $messages[$message->id] = $message;
+            }
+        }
+
         $texts = [];
 
-        foreach ($this->inboxIdsByMessage as $messageId => $inboxId) {
-            $message = $this->inboxes->messageOf($inboxId, $messageId);
-
-            $texts[] = $this->writer->textOf($message);
+        foreach (array_keys($this->inboxIdsByMessage) as $messageId) {
+            $texts[] = $this->writer->textOf($messages[$messageId]);
         }
 
         return implode("\n\n", [$opening, ...$texts]);
+    }
+
+    /**
+     * The ids of the messages of each inbox, in the order the agent reads them.
+     *
+     * @return array<string, list<string>>
+     */
+    private function messageIdsByInbox(): array
+    {
+        $grouped = [];
+
+        foreach ($this->inboxIdsByMessage as $messageId => $inboxId) {
+            $grouped[$inboxId][] = (string) $messageId;
+        }
+
+        return $grouped;
     }
 
     /**

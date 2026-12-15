@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Listeners;
 
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\InboxesApi;
@@ -18,6 +19,7 @@ final readonly class ReplyToNewMessage
     public function __construct(
         private InboxesApi $inboxes,
         private Dispatcher $jobs,
+        private ReplyTriggerResolver $triggers,
     ) {}
 
     /**
@@ -25,8 +27,7 @@ final readonly class ReplyToNewMessage
      */
     public function handle(MessageCreated $event): void
     {
-        // An agent answers users, never another agent, so two agents in one inbox do not answer each other forever.
-        if (Agent::query()->ofActorIds([$event->writerId])->exists()) {
+        if (! $this->triggers->isTriggeredBy($event->writerId)) {
             return;
         }
 

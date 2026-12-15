@@ -50,6 +50,7 @@ final class UpdaterScriptTest extends TestCase
     {
         $folder = $this->installation();
         $updates = "{$folder}/storage/installation/updates";
+
         $update = "mkdir -p .update/lock\necho 'build ".self::NEWEST."' > .update/lock/phase\nsleep 2\n"
             ."cp {$updates}/status seen\necho ".self::NEWEST." > .installed-commit\n";
 

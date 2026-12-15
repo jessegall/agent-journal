@@ -109,7 +109,7 @@ spin_chosen() {
 }
 
 # Shows a screen over the whole terminal and prints what was chosen as JSON, its {state.<name>} marks filled from the
-# state file when one is given. Esc prints what was typed and ends with 1. With --plain or a dumb terminal it asks with
+# state file when one is given. A key the screen binds to leave it, such as Esc, prints what was typed and ends with 1. With --plain or a dumb terminal it asks with
 # numbered lines; with no terminal at all it ends with 2, as only a user can answer it.
 screen_run() (
     local screen=$1 values=${2:-} saved_mode scratch status=0
@@ -276,6 +276,12 @@ tell_finished() {
     jq -ce 'select(.finished == "yes") | {action: "finished"}' "$1"
 }
 
+# Whether a spinner on the screen turns: a step whose end is not known, or one with a known end not reached yet.
+spinner_turns() {
+    printf '%s\n' "$1" | jq -r 'any(.screen.sections[]; .type == "progress"
+        and (.total == null or ((.done | tonumber? // 0) < (.total | tonumber? // 0))))'
+}
+
 screen_loop() {
     local screen=$1 scratch=$2 values=$3 state key size drawn_size= dirty=yes colors theme result tick=0 turning
     local filled= seen=
@@ -289,7 +295,7 @@ screen_loop() {
     else
         state=$(jq -c --arg key init -f "$JOURNAL_BUNDLE/menu-state.jq" "$screen") || return 1
     fi
-    turning=$(printf '%s\n' "$state" | jq -r 'any(.screen.sections[]; .type == "progress" and .total == null)')
+    turning=$(spinner_turns "$state")
     printf '\033[?2004h' > /dev/tty
     while :; do
         size=$(stty size < /dev/tty) || return 1
@@ -304,10 +310,6 @@ screen_loop() {
 
         key=$(menu_read_key "$scratch") || return 1
         case "$key" in
-            escape)
-                printf '%s\n' "$state" | jq -c '{action: "quit", key: .focus, values, choices}'
-                return 1
-                ;;
             interrupt) return 130 ;;
             idle)
                 # A spinner turns a frame each tenth of a second the keyboard is quiet.
@@ -320,6 +322,7 @@ screen_loop() {
                     filled=$(screen_filled "$screen" "$values" "$scratch") || return 1
                     state=$(printf '%s\n' "$state" | jq -c --arg key reload --argjson screen "$(cat "$filled")" \
                         -f "$JOURNAL_BUNDLE/menu-state.jq") || return 1
+                    turning=$(spinner_turns "$state")
                     dirty=yes
                 fi
                 continue
@@ -329,12 +332,21 @@ screen_loop() {
         dirty=yes
         state=$(printf '%s\n' "$state" | jq -c --arg key "$key" -f "$JOURNAL_BUNDLE/menu-state.jq") || return 1
         result=$(printf '%s\n' "$state" | jq -c '.result // empty')
+        if [ -n "$result" ] && leaves_screen "$result"; then
+            printf '%s\n' "$result"
+            return 1
+        fi
         if [ -n "$result" ]; then
             spin_chosen "$state" "$drawn_size" "$colors" "$theme" "$scratch" "$tick"
             printf '%s\n' "$result"
             return 0
         fi
     done
+}
+
+# Whether the screen's answer is to leave it, as the binding of the key pressed says.
+leaves_screen() {
+    printf '%s\n' "$1" | jq -e '.action == "leave"' > /dev/null
 }
 
 # A copy of the screen with its marks filled, among the loop's scratch files so it goes with them.
@@ -441,21 +453,32 @@ screen_theme() {
     esac
 }
 
+# Names the key pressed, and only names it: what it does comes from the screen's bindings. Ctrl+C is the interrupt, which
+# stops the script; idle is a tenth of a second without a key.
 menu_read_key() {
     local byte
     byte=$(dd bs=1 count=1 < /dev/tty 2>/dev/null && printf '.') || return 1
     case "$byte" in
         .) printf 'idle' ;;
-        "$(printf '\004').") printf 'escape' ;;
         "$(printf '\003').") printf 'interrupt' ;;
         "$(printf '\033').") menu_read_escape "$1" ;;
         "$(printf '\t').") printf 'tab' ;;
         "$(printf '\r')."|'
 .') printf 'enter' ;;
         "$(printf '\177')."|"$(printf '\010').") printf 'backspace' ;;
-        ' .') printf 'space' ;;
-        *) menu_read_text "${byte%.}" ;;
+        *) menu_read_other "${byte%.}" ;;
     esac
+}
+
+# A letter pressed with Control as ctrl+<letter>, which the screen's keys say what to do with; any other byte as text.
+menu_read_other() {
+    local code LC_ALL
+    code=$(LC_ALL=C printf '%d' "'$1")
+    if [ "$code" -ge 1 ] && [ "$code" -le 26 ]; then
+        printf 'ctrl+%s' "$(printf 'abcdefghijklmnopqrstuvwxyz' | cut -c "$code")"
+        return
+    fi
+    menu_read_text "$1"
 }
 
 menu_read_text() {
@@ -497,14 +520,14 @@ menu_read_escape() {
         '[A'|'OA') printf 'up' ;;
         '[B'|'OB') printf 'down' ;;
         '[C'|'OC') printf 'right' ;;
-        '[D'|'OD') printf 'back' ;;
+        '[D'|'OD') printf 'left' ;;
         '[2') menu_read_paste_start "$1" ;;
         *) printf 'escape' ;;
     esac
 }
 
-# A bracketed paste starts with ESC [200~ and ends with ESC [201~; what stands between arrives as one text. F12, ESC
-# [24~, leaves the screen as Esc does.
+# A bracketed paste starts with ESC [200~ and ends with ESC [201~; what stands between arrives as one text. F12 is
+# ESC [24~.
 menu_read_paste_start() {
     local next rest
     next=$(dd bs=1 count=1 < /dev/tty 2>/dev/null)
@@ -512,7 +535,7 @@ menu_read_paste_start() {
         0) rest=$(dd bs=1 count=2 < /dev/tty 2>/dev/null) ;;
         4)
             dd bs=1 count=1 < /dev/tty > /dev/null 2>&1
-            printf 'escape'
+            printf 'f12'
             return
             ;;
         *) rest= ;;

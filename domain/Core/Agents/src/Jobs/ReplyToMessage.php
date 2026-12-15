@@ -8,12 +8,12 @@ use App\Engine\Actors\ActorResolver;
 use App\Engine\Bus\Contracts\PassingRefusal;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\AgentRunnerResolver;
+use App\Engine\Drivers\Contracts\AgentRunner;
 use App\Engine\Sessions\TurnQueue;
 use Domain\Core\Agents\Dto\InboxMessageNotice;
 use Domain\Core\Agents\InboxTurnRunner;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Contracts\Queue\Factory;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Connection;
@@ -56,12 +56,25 @@ final readonly class ReplyToMessage implements ShouldQueue
         Factory $queues,
     ): void {
         foreach ($runners->claimingRunnerOf($this->actorId) as $claimingRunner) {
-            $claimingRunner->deliver(InboxMessageNotice::of($this->actorId, $this->inboxId, $this->messageId));
+            $this->deliverWaiting($claimingRunner, $inboxes, $actors);
 
             return;
         }
 
         $turns->run($this->actorId, $this, fn () => $this->reply($inboxes, $actors, $writer, $runner, $queues));
+    }
+
+    /**
+     * Hands the message to the runner that claims the agent, while it still waits for the agent.
+     */
+    private function deliverWaiting(AgentRunner $runner, InboxesApi $inboxes, ActorResolver $actors): void
+    {
+        $actor = $actors->actorOf($this->actorId);
+        $waitingIds = $inboxes->waitingMessageIdsOf($this->inboxId, $actor);
+
+        if (in_array($this->messageId, $waitingIds, true)) {
+            $runner->deliver(InboxMessageNotice::of($this->actorId, $this->inboxId, $this->messageId));
+        }
     }
 
     /**
@@ -130,7 +143,7 @@ final readonly class ReplyToMessage implements ShouldQueue
      */
     private function promptOf(array $waitingIds, InboxesApi $inboxes, MessageTextWriter $writer): string
     {
-        $messages = array_map(fn (string $id): Message => $inboxes->messageOf($this->inboxId, $id), $waitingIds);
+        $messages = $inboxes->messagesOf($this->inboxId, $waitingIds);
         $texts = array_map($writer->textOf(...), $messages);
 
         return implode("\n\n", $texts);

@@ -6,9 +6,15 @@ namespace Tests\Http\TerminalMenus\Offline;
 
 use App\Engine\Testing\Attributes\TerminalMenuTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\TerminalMenus\Actions\Choose;
+use App\Http\TerminalMenus\Actions\ClearField;
+use App\Http\TerminalMenus\Actions\DeleteCharacter;
 use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\GoOn;
 use App\Http\TerminalMenus\Actions\Next;
+use App\Http\TerminalMenus\Actions\Previous;
+use App\Http\TerminalMenus\Actions\Quit;
+use App\Http\TerminalMenus\Data\MenuKeyData;
 use App\Http\TerminalMenus\Offline\InstallLocationMenu;
 
 #[TerminalMenuTest(InstallLocationMenu::class)]
@@ -28,6 +34,58 @@ final class InstallLocationMenuTest extends EngineTestCase
 
         $this->assertSame(['header', 'field', 'field', 'keys'], $this->typesOf($sections));
         $this->assertEquals([new Next()->hint(), new GoOn()->hint(), new GoBack()->hint()], $sections[3]->keys);
+    }
+
+    public function test_each_key_does_what_its_first_binding_says(): void
+    {
+        $bindings = app(InstallLocationMenu::class)->toMenuResponse()->bindings;
+
+        $this->assertSame([
+            'up' => new Previous()->name(),
+            'down' => new Next()->name(),
+            'tab' => new Next()->name(),
+            'enter' => new Choose()->name(),
+            'backspace' => new DeleteCharacter()->name(),
+            'ctrl+u' => new ClearField()->name(),
+            'ctrl+d' => new Quit()->name(),
+            'f12' => new Quit()->name(),
+            'escape' => new GoBack()->name(),
+        ], [
+            'up' => $this->actionOf($bindings, 'up'),
+            'down' => $this->actionOf($bindings, 'down'),
+            'tab' => $this->actionOf($bindings, 'tab'),
+            'enter' => $this->actionOf($bindings, 'enter'),
+            'backspace' => $this->actionOf($bindings, 'backspace'),
+            'ctrl+u' => $this->actionOf($bindings, 'ctrl+u'),
+            'ctrl+d' => $this->actionOf($bindings, 'ctrl+d'),
+            'f12' => $this->actionOf($bindings, 'f12'),
+            'escape' => $this->actionOf($bindings, 'escape'),
+        ]);
+    }
+
+    public function test_esc_quits_after_the_key_line_for_a_screen_that_does_not_bind_it(): void
+    {
+        $bindings = app(InstallLocationMenu::class)->toMenuResponse()->bindings;
+
+        $this->assertEquals(new Quit()->hint(), $bindings[array_key_last($bindings)]);
+    }
+
+    /**
+     * The type of the action of the first binding that reads the input.
+     *
+     * @param  list<MenuKeyData>  $bindings
+     * @param  string  $input
+     * @return string
+     */
+    private function actionOf(array $bindings, string $input): string
+    {
+        foreach ($bindings as $binding) {
+            if (in_array($input, $binding->input, true)) {
+                return $binding->onSelect['type'];
+            }
+        }
+
+        return '';
     }
 
     /**

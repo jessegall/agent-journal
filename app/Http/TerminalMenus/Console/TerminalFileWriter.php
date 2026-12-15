@@ -31,11 +31,16 @@ use App\Http\TerminalMenus\Offline\InstallReviewMenu;
 use App\Http\TerminalMenus\Offline\InstallWhereMenu;
 use App\Http\TerminalMenus\Offline\JournalOfflineMenu;
 use App\Http\TerminalMenus\Offline\LinkWaitingMenu;
+use App\Http\TerminalMenus\Offline\OpenPageMenu;
 use App\Http\TerminalMenus\Offline\ReplaceInstallMenu;
+use App\Http\TerminalMenus\Offline\RunningChatsMenu;
 use App\Http\TerminalMenus\Offline\StartDockerMenu;
 use App\Http\TerminalMenus\Offline\StartOverMenu;
+use App\Http\TerminalMenus\Offline\TransferComparingMenu;
+use App\Http\TerminalMenus\Offline\TransferMovingMenu;
 use App\Http\TerminalMenus\Offline\UnfinishedInstallMenu;
 use App\Http\TerminalMenus\Offline\WaitForDockerMenu;
+use App\Http\TerminalMenus\Offline\WaitingForOwnerMenu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Container\Container;
@@ -80,6 +85,11 @@ final class TerminalFileWriter extends Command
         ConfirmGetMenu::class,
         ConfirmSendMenu::class,
         FolderNotConnectedMenu::class,
+        OpenPageMenu::class,
+        WaitingForOwnerMenu::class,
+        RunningChatsMenu::class,
+        TransferComparingMenu::class,
+        TransferMovingMenu::class,
     ];
 
     /**

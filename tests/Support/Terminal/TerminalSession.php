@@ -1,0 +1,193 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Support\Terminal;
+
+use RuntimeException;
+
+/**
+ * A program running in a real terminal of a fixed size, through script, with the test as the person at the keyboard:
+ * it presses keys and reads the screen the program draws.
+ */
+final class TerminalSession
+{
+    private const array KEYS = [
+        'enter' => "\r",
+        'escape' => "\e",
+        'tab' => "\t",
+        'space' => ' ',
+        'up' => "\e[A",
+        'down' => "\e[B",
+        'right' => "\e[C",
+        'left' => "\e[D",
+        'backspace' => "\x7f",
+    ];
+
+    private const int WAIT_STEP_MICROSECONDS = 50_000;
+
+    /**
+     * @var resource
+     */
+    private $process;
+
+    /**
+     * @var array<int, resource>
+     */
+    private array $pipes;
+
+    private TerminalEmulator $screen;
+
+    private int|null $exitCode = null;
+
+    /**
+     * Starts the command in a terminal of the width and height, with the environment.
+     *
+     * @param  string  $command
+     * @param  array<string, string>  $environment
+     * @param  int  $width
+     * @param  int  $height
+     */
+    public function __construct(string $command, array $environment, int $width = 80, int $height = 24)
+    {
+        $this->screen = new TerminalEmulator($width, $height);
+
+        $sized = "stty rows {$height} cols {$width}; exec {$command}";
+
+        $started = proc_open(['script', '-q', '-e', '-c', $sized, '/dev/null'], [
+            ['pipe', 'r'],
+            ['pipe', 'w'],
+            ['pipe', 'w'],
+        ], $pipes, null, $environment + ['TERM' => 'xterm-256color']);
+
+        if ($started === false) {
+            throw new RuntimeException("The terminal for {$command} did not start.");
+        }
+
+        $this->process = $started;
+        $this->pipes = $pipes;
+
+        stream_set_blocking($this->pipes[1], false);
+        stream_set_blocking($this->pipes[2], false);
+    }
+
+    /**
+     * Presses a key by its name (enter, escape, tab, up, down, backspace, ctrl+u) or types the text.
+     */
+    public function press(string $key): void
+    {
+        $bytes = self::KEYS[$key] ?? self::controlKeyOf($key) ?? $key;
+
+        fwrite($this->pipes[0], $bytes);
+
+        fflush($this->pipes[0]);
+    }
+
+    /**
+     * Waits until the screen shows the text, and gives the screen; fails after the seconds with what it shows.
+     */
+    public function waitFor(string $text, float $seconds = 20.0): TerminalEmulator
+    {
+        $deadline = microtime(true) + $seconds;
+
+        while (microtime(true) < $deadline) {
+            $this->read();
+
+            if (str_contains($this->screen->text(), $text)) {
+                return $this->screen;
+            }
+
+            if (! $this->isRunning()) {
+                break;
+            }
+
+            usleep(self::WAIT_STEP_MICROSECONDS);
+        }
+
+        throw new RuntimeException("The screen did not show {$text}:\n{$this->screen->text()}");
+    }
+
+    /**
+     * Waits until the program ends, and gives its exit code.
+     */
+    public function waitForExit(float $seconds = 20.0): int
+    {
+        $deadline = microtime(true) + $seconds;
+
+        while ($this->isRunning() && microtime(true) < $deadline) {
+            $this->read();
+
+            usleep(self::WAIT_STEP_MICROSECONDS);
+        }
+
+        $this->read();
+
+        return $this->exitCode ?? throw new RuntimeException("The program did not end:\n{$this->screen->text()}");
+    }
+
+    /**
+     * The screen as it is now.
+     */
+    public function screen(): TerminalEmulator
+    {
+        $this->read();
+
+        return $this->screen;
+    }
+
+    /**
+     * Stops the program when it still runs and closes the terminal.
+     */
+    public function close(): void
+    {
+        if ($this->isRunning()) {
+            proc_terminate($this->process);
+        }
+
+        foreach ($this->pipes as $pipe) {
+            fclose($pipe);
+        }
+
+        proc_close($this->process);
+    }
+
+    /**
+     * The bytes of a key pressed with Control, such as ctrl+u; null for any other name.
+     */
+    private static function controlKeyOf(string $key): string|null
+    {
+        if (preg_match('/^ctrl\+([a-z])$/', $key, $match) !== 1) {
+            return null;
+        }
+
+        return chr(ord($match[1]) - 96);
+    }
+
+    /**
+     * Hands what the program drew since the last read to the screen.
+     */
+    private function read(): void
+    {
+        $drawn = stream_get_contents($this->pipes[1]);
+
+        if (is_string($drawn) && $drawn !== '') {
+            $this->screen->write($drawn);
+        }
+    }
+
+    /**
+     * Whether the program still runs; keeps its exit code once it ended.
+     */
+    private function isRunning(): bool
+    {
+        $status = proc_get_status($this->process);
+
+        if ($status['running']) {
+            return true;
+        }
+
+        $this->exitCode ??= $status['exitcode'];
+
+        return false;
+    }
+}

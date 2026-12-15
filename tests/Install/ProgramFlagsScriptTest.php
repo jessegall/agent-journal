@@ -82,6 +82,8 @@ final class ProgramFlagsScriptTest extends TestCase
     /**
      * The arguments the program got, one each, when started with the start screen's flag to skip permission questions.
      *
+     * @param  string  $program
+     * @param  string  $skipFlag
      * @return list<string>
      */
     private function argumentsOf(string $program, string $skipFlag): array

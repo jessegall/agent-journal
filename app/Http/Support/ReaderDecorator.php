@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
@@ -46,6 +47,24 @@ final readonly class ReaderDecorator
         }
 
         return $added;
+    }
+
+    /**
+     * The event groups that change what the enabled domains add to the record's reader.
+     *
+     * @param  RootModel  $record
+     * @return list<class-string<BusMessage>>
+     */
+    public function invalidatedBy(RootModel $record): array
+    {
+        $reference = RecordReference::of($record);
+        $groups = [];
+
+        foreach ($this->extensions() as $extension) {
+            array_push($groups, ...$extension->invalidatedBy($reference));
+        }
+
+        return array_values(array_unique($groups));
     }
 
     /**

@@ -257,6 +257,21 @@ class RecordReaderData extends JournalData implements Contextual
     }
 
     /**
+     * The reader with one more titled section of lines in the facts column, with how many lines the record has in all.
+     *
+     * @param  string  $title
+     * @param  list<ReaderLineData>  $lines
+     * @param  int  $total
+     * @return static
+     */
+    public function withTotalFactSection(string $title, array $lines, int $total): static
+    {
+        $section = ReaderSectionData::from(['title' => $title, 'lines' => $lines, 'count' => $total]);
+
+        return $this->withAppended('factSections', $section);
+    }
+
+    /**
      * The reader with notices at the top of its main column: what is wrong and what to do.
      *
      * @param  list<ReaderNoticeData>  $notices

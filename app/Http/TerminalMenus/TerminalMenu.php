@@ -5,10 +5,25 @@ declare(strict_types=1);
 namespace App\Http\TerminalMenus;
 
 use App\Enums\Icon;
+use App\Http\TerminalMenus\Actions\Choose;
+use App\Http\TerminalMenus\Actions\ClearField;
+use App\Http\TerminalMenus\Actions\DeleteCharacter;
+use App\Http\TerminalMenus\Actions\MenuAction;
+use App\Http\TerminalMenus\Actions\Next;
+use App\Http\TerminalMenus\Actions\NextTab;
+use App\Http\TerminalMenus\Actions\Previous;
+use App\Http\TerminalMenus\Actions\PreviousTab;
+use App\Http\TerminalMenus\Actions\Quit;
+use App\Http\TerminalMenus\Actions\ToggleOption;
 use App\Http\TerminalMenus\Contracts\MenuSection;
+use App\Http\TerminalMenus\Data\MenuKeyData;
 use App\Http\TerminalMenus\Data\MenuResponseData;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
+use App\Http\TerminalMenus\Keys\ControlKey;
+use App\Http\TerminalMenus\Keys\DownKey;
+use App\Http\TerminalMenus\Keys\NamedKey;
 use App\Http\TerminalMenus\Sections\MenuHeaderData;
+use App\Http\TerminalMenus\Sections\MenuKeysData;
 use PhpOption\None;
 use PhpOption\Option;
 
@@ -33,6 +48,30 @@ abstract class TerminalMenu
      * @return list<MenuSection>
      */
     abstract protected function sections(): array;
+
+    /**
+     * What the keys do that the screen binds before its key line, which the key line leaves out: the arrows and Tab move
+     * the cursor and switch the tabs, Enter chooses, Space chooses an option, Backspace and Ctrl+U edit a field, and
+     * Ctrl+D and F12 leave the screen.
+     *
+     * @return list<MenuAction>
+     */
+    protected function bindings(): array
+    {
+        return [
+            new Previous(),
+            new Next()->on(new DownKey()),
+            new Next(),
+            new PreviousTab(),
+            new NextTab(),
+            new Choose(),
+            new ToggleOption(),
+            new DeleteCharacter(),
+            new ClearField(),
+            new Quit()->on(new ControlKey('d')),
+            new Quit()->on(new NamedKey('F12')),
+        ];
+    }
 
     /**
      * The part of the language file's keys that holds the screen's texts, such as
@@ -94,7 +133,36 @@ abstract class TerminalMenu
     {
         $sections = $this->sections();
         $refreshAddress = $this->refreshAddress();
+        $bindings = $this->allBindings($sections);
+        $title = $this->title();
+        $values = $this->values();
 
-        return MenuResponseData::of(static::key(), $this->title(), $sections, $refreshAddress, $this->values());
+        return MenuResponseData::of(static::key(), $title, $sections, $refreshAddress, $values, $bindings);
+    }
+
+    /**
+     * What every key does on the screen, the first for a key counting: its own bindings, then its key line, then Quit on
+     * Esc for a screen whose key line does not bind it.
+     *
+     * @param  list<MenuSection>  $sections
+     * @return list<MenuKeyData>
+     */
+    private function allBindings(array $sections): array
+    {
+        $bindings = array_map(static fn (MenuAction $action): MenuKeyData => $action->hint(), $this->bindings());
+
+        foreach ($sections as $section) {
+            if ($section instanceof MenuKeysData) {
+                $bindings = [
+                    ...$bindings,
+                    ...$section->keys,
+                ];
+            }
+        }
+
+        return [
+            ...$bindings,
+            new Quit()->hint(),
+        ];
     }
 }

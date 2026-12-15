@@ -46,7 +46,10 @@ final class UserStorePageTest extends EngineTestCase
             ->where('panel.openKey', 'store')
             ->has('store.items', 1)
             ->where('store.items.0.whose', 'Counter')
-            ->where('store.clearHref', route('settings.store.clear'))
+            ->where('store.clear.href', route('settings.store.clear'))
+            ->where('store.clear.method', 'post')
+            ->where('store.clear.isDangerous', true)
+            ->where('store.clear.only', ['store'])
             ->etc());
     }
 

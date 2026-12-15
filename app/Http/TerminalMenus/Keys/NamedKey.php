@@ -7,7 +7,7 @@ namespace App\Http\TerminalMenus\Keys;
 use Override;
 
 /**
- * A key a person chose, shown by the name it was given, such as F12.
+ * A key a person chose, shown by the name it was given, such as F12, which the menu library reads as f12.
  */
 final readonly class NamedKey extends MenuKey
 {
@@ -17,7 +17,7 @@ final readonly class NamedKey extends MenuKey
     public function input(): array
     {
         return [
-            'named:'.$this->keyName,
+            strtolower($this->keyName),
         ];
     }
 

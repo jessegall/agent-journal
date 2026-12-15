@@ -770,7 +770,7 @@ final class RelationApiWriter
         $type = $call->name instanceof Identifier ? $call->name->toString() : '';
 
         if (in_array($type, self::RELATION_CALLS, true)) {
-            return $this->classArgumentOf($call);
+            return $this->classArgumentOf($model, $call);
         }
 
         $base = $model->getMethod($type);
@@ -812,17 +812,24 @@ final class RelationApiWriter
     /**
      * The full name of the class a relation call's first argument names.
      */
-    private function classArgumentOf(MethodCall $call): string|null
+    private function classArgumentOf(Class_ $model, MethodCall $call): string|null
     {
         $first = $call->isFirstClassCallable() ? null : ($call->getArgs()[0] ?? null);
         $value = $first?->value;
         $isClass = $value instanceof ClassConstFetch && $value->class instanceof Name;
 
-        if ($isClass) {
-            return CodebaseTree::resolvedNameOf($value->class);
+        if (! $isClass) {
+            return null;
         }
 
-        return null;
+        // A relation of the model to itself, written self::class or static::class, names the model.
+        $isModelClass = in_array($value->class->toLowerString(), ['self', 'static'], true);
+
+        if ($isModelClass) {
+            return $model->namespacedName?->toString();
+        }
+
+        return CodebaseTree::resolvedNameOf($value->class);
     }
 
     /**

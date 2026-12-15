@@ -144,6 +144,7 @@ final class ProfileShowPageTest extends EngineTestCase
         $this->actor();
 
         $actorId = $this->behindActor();
+
         $this->dispatch(new CreateHiddenProfileCommand('checker', $this->values()));
 
         $this->domain(ProfilesApi::class)->addHiddenAgent('checker', $actorId);

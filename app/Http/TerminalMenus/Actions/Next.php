@@ -9,7 +9,7 @@ use App\Http\TerminalMenus\Keys\TabKey;
 use Override;
 
 /**
- * Moves to the next field.
+ * Moves the cursor to the row or field below.
  */
 final readonly class Next extends MenuAction
 {

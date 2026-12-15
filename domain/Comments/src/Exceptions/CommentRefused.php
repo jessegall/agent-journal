@@ -9,4 +9,21 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 /**
  * Thrown when a change to a comment is refused.
  */
-final class CommentRefused extends DomainRefusal {}
+final class CommentRefused extends DomainRefusal
+{
+    /**
+     * The refusal of a reply written for another record than the comment it answers is on.
+     */
+    public static function replyOnSecondRecord(int $number): self
+    {
+        return new self('comment.reply_on_other_record', __('comments.refused.reply_on_other_record', ['number' => $number]));
+    }
+
+    /**
+     * The refusal of moving a reply to another record than the comment it answers is on.
+     */
+    public static function replyMoved(int $number): self
+    {
+        return new self('comment.reply_moved', __('comments.refused.reply_moved', ['number' => $number]));
+    }
+}

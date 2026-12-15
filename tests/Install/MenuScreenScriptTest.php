@@ -6,6 +6,8 @@ namespace Tests\Install;
 
 use App\Engine\Testing\RecordedDocker;
 use App\Http\TerminalMenus\Actions\Cancel;
+use App\Http\TerminalMenus\Actions\GoBack;
+use App\Http\TerminalMenus\Actions\Quit;
 use Override;
 use PHPUnit\Framework\TestCase;
 
@@ -18,6 +20,16 @@ final class MenuScreenScriptTest extends TestCase
     private const string ENTER = "\e[?1049h";
 
     private const string LEAVE = "\e[?1049l";
+
+    /**
+     * The folder and the address the installer's location screen is filled with.
+     *
+     * @var array<string, string>
+     */
+    private const array LOCATION = [
+        'folder' => '/srv/journal',
+        'address' => 'localhost:8080',
+    ];
 
     private RecordedDocker|null $docker = null;
 
@@ -82,6 +94,7 @@ final class MenuScreenScriptTest extends TestCase
     public function test_a_screen_24_lines_high_with_20_log_lines_keeps_its_key_line_and_the_newest_lines(): void
     {
         $lines = array_map(static fn (int $at): array => ['source' => 'docker', 'text' => "line {$at}"], range(1, 20));
+
         $screen = [
             'screen' => [
                 'sections' => [
@@ -210,6 +223,73 @@ final class MenuScreenScriptTest extends TestCase
         $this->assertSame(['first', 'second'], $lines);
     }
 
+    public function test_ctrl_u_clears_the_field_the_cursor_stands_on(): void
+    {
+        $state = $this->pressedOn('install-location', ['ctrl+u']);
+
+        $this->assertSame(['folder', ''], [$state['focus'], $state['values']['folder']]);
+    }
+
+    public function test_backspace_deletes_the_last_character_of_the_field(): void
+    {
+        $state = $this->pressedOn('install-location', ['backspace']);
+
+        $this->assertSame(substr(self::LOCATION['folder'], 0, -1), $state['values']['folder']);
+    }
+
+    public function test_tab_moves_the_cursor_to_the_next_field(): void
+    {
+        $state = $this->pressedOn('install-location', ['tab']);
+
+        $this->assertSame('address', $state['focus']);
+    }
+
+    public function test_typed_text_goes_into_the_field_the_cursor_stands_on(): void
+    {
+        $state = $this->pressedOn('install-location', ['ctrl+u', 'text:a', 'paste:bc']);
+
+        $this->assertSame('abc', $state['values']['folder']);
+    }
+
+    public function test_escape_leaves_the_screen_with_the_action_its_screen_binds_it_to(): void
+    {
+        $back = $this->pressedOn('install-location', ['escape'])['result'];
+        $quit = $this->pressedOn('install-guide', ['escape'])['result'];
+
+        $this->assertSame(['leave', new GoBack()->name()], [$back['action'], $back['on_select']['type']]);
+        $this->assertSame(['leave', new Quit()->name()], [$quit['action'], $quit['on_select']['type']]);
+    }
+
+    public function test_a_key_the_screen_does_not_bind_changes_nothing(): void
+    {
+        $state = $this->pressedOn('install-location', ['ctrl+x', 'f5']);
+
+        $this->assertSame(['folder', self::LOCATION['folder'], null], [$state['focus'], $state['values']['folder'], $state['result']]);
+    }
+
+    /**
+     * Where the cursor stands, what the fields hold and what the screen answered once the keys were pressed on the
+     * installer's screen of that name, filled with the folder and the address.
+     *
+     * @param  string  $screen
+     * @param  list<string>  $keys
+     * @return array{focus: string, values: array<string, string>, result: array<string, mixed>|null}
+     */
+    private function pressedOn(string $screen, array $keys): array
+    {
+        $docker = $this->world();
+
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'press',
+            'SCREEN' => $screen,
+            'KEYS' => implode("\n", $keys),
+            'VALUES' => json_encode(self::LOCATION, JSON_THROW_ON_ERROR),
+        ]);
+
+        return json_decode((string) file_get_contents("{$docker->home}/result"), true, flags: JSON_THROW_ON_ERROR);
+    }
+
     /**
      * How plain mode answers the installer's screen of that name.
      */
@@ -297,6 +377,9 @@ final class MenuScreenScriptTest extends TestCase
     /**
      * An item of a list with its label and the detail at its right edge.
      *
+     * @param  string  $key
+     * @param  string  $label
+     * @param  string  $detail
      * @return array<string, string|null>
      */
     private static function item(string $key, string $label, string $detail): array

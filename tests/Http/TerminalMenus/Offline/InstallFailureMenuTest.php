@@ -54,6 +54,7 @@ final class InstallFailureMenuTest extends EngineTestCase
     /**
      * The terminal data of what choosing a row does.
      *
+     * @param  object  $item
      * @return array<string, mixed>
      */
     private function selectionOf(object $item): array

@@ -43,6 +43,18 @@ final class QuestionsIndexPageTest extends EngineTestCase
             ->where('landing.sections.0.lines.0.action.href', route('questions.show', $question->id)));
     }
 
+    public function test_the_landing_lists_a_few_questions_and_counts_all_of_them(): void
+    {
+        foreach (range(1, 7) as $unused) {
+            $this->question();
+        }
+
+        $this->get('/questions')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('landing.sections.0.lines', 5)
+            ->where('landing.sections.0.count', 7)
+            ->has('results.items', 7));
+    }
+
     private function question(): QuestionResource
     {
         $this->actor();

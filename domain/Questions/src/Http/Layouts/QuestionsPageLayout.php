@@ -24,6 +24,11 @@ use PhpOption\Some;
 abstract class QuestionsPageLayout extends ListPageLayout
 {
     /**
+     * The most questions the landing page lists.
+     */
+    private const int LANDING_MAXIMUM = 5;
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -80,11 +85,12 @@ abstract class QuestionsPageLayout extends ListPageLayout
     #[Override]
     final protected function landingSections(): array
     {
-        $open = Question::query()->open()->newestNumberFirst()->get();
+        $total = Question::query()->open()->count();
+        $open = Question::query()->newestOpenFirst(self::LANDING_MAXIMUM)->get();
         $lines = $open->map(self::openLineOf(...))->values()->all();
 
         return [
-            ReaderSectionData::counted(__('questions.landing.waiting'), $lines),
+            ReaderSectionData::from(['title' => __('questions.landing.waiting'), 'lines' => $lines, 'count' => $total]),
         ];
     }
 

@@ -15,7 +15,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ServiceLogData extends JournalData
 {
     /**
+     * @param  string  $container
      * @param  list<LogLineData>  $lines
+     * @param  string|null  $cutNote
      */
     public function __construct(
         public readonly string $container,

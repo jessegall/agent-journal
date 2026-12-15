@@ -149,8 +149,6 @@ return [
     // ----------[ Controllers ]----------
 
     'controllers.repeat_test_run.done' => 'Test run started.',
-    'controllers.clear_store.done' => 'The store is cleared.',
-    'controllers.clear_shared_value.done' => 'The shared value is cleared.',
     'controllers.clear_agent_store.done' => 'The store of this agent is cleared.',
     'controllers.clear_user_store.done' => 'Your store is cleared.',
 
@@ -315,11 +313,12 @@ return [
     'store_panel.empty_line' => 'This script keeps no value yet.',
     'store_panel.clear_label' => 'Clear store',
     'store_panel.clear_question' => 'Clear what this script keeps for every agent? Its stores start at their first value again.',
-    'store_panel.cancel_label' => 'Cancel',
     'store_panel.clear_shared_label' => 'Clear',
+    'store_panel.clear_shared_question' => 'Clear :name for every script that uses it? It is shared with :scripts, and starts at its first value again in each.',
+    'store_panel.cleared' => 'The store is cleared.',
+    'store_panel.shared_cleared' => 'The shared value is cleared.',
     'store_panel.whose_script' => 'This script',
     'store_panel.whose_shared' => 'Every script',
-    'store_panel.shared_note' => 'Shared with :scripts',
 
     // ----------[ Agent Store Panel ]----------
 

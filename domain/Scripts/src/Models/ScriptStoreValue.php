@@ -34,6 +34,7 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> of(string $scriptId, string $actorId, string $name)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> sharedNamed(list<string> $names)
  *
  * @mixin \Eloquent
  */
@@ -136,6 +137,18 @@ final class ScriptStoreValue extends RootModel
     protected function keptForActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
+    }
+
+    /**
+     * Keeps the shared values, those of no script and no actor, kept under one of the names.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $names
+     */
+    #[Scope]
+    protected function sharedNamed(Builder $query, array $names): void
+    {
+        $query->where('script_id', '')->where('actor_id', '')->whereIn('name', $names);
     }
 
     /**

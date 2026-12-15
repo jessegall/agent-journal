@@ -36,7 +36,9 @@ final class CommentReaderData extends RecordReaderData
      */
     private static function repliedNumber(Comment $comment): Option
     {
-        return $comment->replies_to_comment_id->flatMap(self::numberOf(...));
+        return $comment->replies_to_comment_id->flatMap(
+            static fn (string $commentId): Option => self::numberOf($commentId, $comment->record),
+        );
     }
 
     /**
@@ -48,14 +50,15 @@ final class CommentReaderData extends RecordReaderData
     }
 
     /**
-     * The number of a comment, when it still exists.
+     * The number of a comment, when it still exists on the record.
      *
      * @param  string  $commentId
+     * @param  string  $record
      * @return Option<int>
      */
-    private static function numberOf(string $commentId): Option
+    private static function numberOf(string $commentId, string $record): Option
     {
-        $number = Comment::query()->whereKey($commentId)->value('number');
+        $number = Comment::query()->onRecord($record)->whereKey($commentId)->value('number');
 
         return Option::fromValue($number);
     }

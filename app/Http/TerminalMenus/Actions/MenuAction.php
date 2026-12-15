@@ -60,7 +60,7 @@ abstract readonly class MenuAction
     }
 
     /**
-     * The key line's hint of the action.
+     * The action on its key, as the key line shows it and the screen binds it.
      */
     final public function hint(): MenuKeyData
     {

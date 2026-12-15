@@ -9,15 +9,18 @@ use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReaderExtension;
 use Domain\Comments\Attributes\CommentableRecord;
+use Domain\Comments\Events\CommentEvent;
 use Domain\Comments\Models\Comment;
 use Override;
 
 /**
- * The comments on a record, oldest first, and the action that comments on it, added to the record's reader; a
+ * The newest comments on a record, oldest of them first, with how many there are in all, added to the record's reader; a
  * comment's own reader gets none.
  */
 final readonly class CommentsReaderExtension implements ReaderExtension
 {
+    private const int SHOWN_MAXIMUM = 20;
+
     /**
      * {@inheritDoc}
      */
@@ -32,30 +35,74 @@ final readonly class CommentsReaderExtension implements ReaderExtension
     }
 
     /**
-     * The reader with the comments on the record, when it has some.
+     * {@inheritDoc}
      */
-    private function withComments(RecordReaderData $reader, string $record): RecordReaderData
+    #[Override]
+    public function invalidatedBy(RecordReference $record): array
     {
-        $lines = self::linesOn($record);
-
-        if ($lines === []) {
-            return $reader;
+        if (CommentableRecord::allows($record)) {
+            return [CommentEvent::class];
         }
 
-        return $reader->withFactSection(__('comments.reader_extension.section'), $lines);
+        return [];
     }
 
     /**
-     * The reader line of each comment on the record, oldest first.
+     * The reader with the newest comments on the record, when it has some, and how many there are in all.
+     */
+    private function withComments(RecordReaderData $reader, string $record): RecordReaderData
+    {
+        $total = Comment::query()->onRecord($record)->count();
+
+        if ($total === 0) {
+            return $reader;
+        }
+
+        $newest = Comment::query()->onRecord($record)->lastNumbers(self::SHOWN_MAXIMUM)->get()->reverse()->values();
+        $lines = self::linesOf($record, array_values($newest->all()));
+        $older = $total - $newest->count();
+
+        if ($older > 0) {
+            array_unshift($lines, ReaderLineData::from(['text' => trans_choice('comments.reader_extension.older', $older, ['count' => $older])]));
+        }
+
+        return $reader->withTotalFactSection(__('comments.reader_extension.section'), $lines, $total);
+    }
+
+    /**
+     * The reader line of each comment, with the numbers of the comments they answer read together.
      *
      * @param  string  $record
+     * @param  list<Comment>  $comments
      * @return list<ReaderLineData>
      */
-    private static function linesOn(string $record): array
+    private static function linesOf(string $record, array $comments): array
     {
-        $comments = Comment::query()->onRecord($record)->oldestNumberFirst()->get();
-        $numbers = $comments->pluck('number', 'id')->all();
+        $numbers = self::numbersOf($record, $comments);
 
-        return $comments->map(static fn (Comment $comment) => $comment->toReaderLine($numbers))->values()->all();
+        return array_map(static fn (Comment $comment): ReaderLineData => $comment->toReaderLine($numbers), $comments);
+    }
+
+    /**
+     * The numbers, by id, of the comments shown and of those they answer on the same record.
+     *
+     * @param  string  $record
+     * @param  list<Comment>  $comments
+     * @return array<string, int>
+     */
+    private static function numbersOf(string $record, array $comments): array
+    {
+        $shown = [];
+        $repliedIds = [];
+
+        foreach ($comments as $comment) {
+            $shown[$comment->id] = $comment->number;
+
+            $repliedIds[] = $comment->replies_to_comment_id->getOrElse('');
+        }
+
+        $replied = Comment::query()->onRecord($record)->whereKey(array_filter($repliedIds))->pluck('number', 'id')->all();
+
+        return [...$replied, ...$shown];
     }
 }

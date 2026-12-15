@@ -36,6 +36,13 @@ made by the backend. The shell only draws it.
   outside that folder never draws on the terminal itself (`TerminalMenuComponentValidator`).
 - `screen_act` shows a screen and does what the chosen item, button or key names, by the action's type: 0 goes on, 1
   goes back, 3 keeps the screen. A script calls it and reads only that status.
+- What every key does on a screen is in its `bindings`, sent with it: the base's `bindings()` first (the arrows, Tab,
+  Enter, Space, Backspace, Ctrl+U, Ctrl+D and F12), then the screen's key line, then Quit on Esc. A screen changes what a
+  key does by overriding `bindings()` or by its key line. The menu library only names the key it read (`menu_read_key`:
+  up, escape, ctrl+u, text:<characters>), and `menu-state.jq` looks up its binding and applies the action by its type;
+  neither compares the key with a key's name (`ScriptKeyValidator`). Only Ctrl+C is the shell's own: it stops the script.
+- A screen the scripts show is always a menu class, written ahead of time when no journal answers; a script fills in its
+  values and rows, never writes a screen of its own.
 - A script holds only the small host steps a screen names, such as installing Docker or starting Compose, which must run
   on the machine itself.
 

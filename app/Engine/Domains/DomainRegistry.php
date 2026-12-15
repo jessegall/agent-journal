@@ -111,6 +111,7 @@ final class DomainRegistry
     /**
      * Every listed domain the domain requires, followed through: those it requires, and those they require in turn.
      *
+     * @param  Domain  $domain
      * @return list<Domain>
      */
     public function requirementsOf(Domain $domain): array
@@ -130,6 +131,7 @@ final class DomainRegistry
     /**
      * Every listed domain that requires the domain, followed through: those that go off with it.
      *
+     * @param  Domain  $domain
      * @return list<Domain>
      */
     public function dependantsOf(Domain $domain): array

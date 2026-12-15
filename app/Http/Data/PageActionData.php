@@ -171,6 +171,17 @@ final class PageActionData extends JournalData
     }
 
     /**
+     * The action that reads only the named props again once it has run.
+     *
+     * @param  list<string>  $only
+     * @return self
+     */
+    public function reading(array $only): self
+    {
+        return clone ($this, ['only' => $only]);
+    }
+
+    /**
      * The action marked as one that cannot be undone.
      */
     public function asDangerous(): self

@@ -377,8 +377,7 @@ readonly name: string,
 readonly whose: string,
 readonly value: string,
 readonly changed: string,
-readonly sharedNote?: string,
-readonly clearHref?: string,
+readonly clear?: PageActionData,
 };
 export type ScriptStorePage = {
 store?: ScriptStorePanelData,
@@ -399,14 +398,10 @@ openedDialog: string | null,
 selectedKey: string | null,
 };
 export type ScriptStorePanelData = {
-clearLabel: string,
-cancelLabel: string,
-clearSharedLabel: string,
 readonly title: string,
 readonly emptyLine: string,
-readonly clearQuestion: string,
+readonly clear: PageActionData,
 readonly items: ScriptStoreItemData[],
-readonly clearHref: string,
 };
 export type ScriptStoreValueResource = {
 readonly id: string,

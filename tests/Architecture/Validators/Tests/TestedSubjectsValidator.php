@@ -264,6 +264,7 @@ final readonly class TestedSubjectsValidator extends CodeValidator
     /**
      * The code folder and the tests folder of the domain whose class sits at the path.
      *
+     * @param  string  $relative
      * @return RebuiltDomain
      */
     private static function domainFact(string $relative): array

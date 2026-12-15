@@ -1,9 +1,22 @@
 # Turns a screen the journal sends into what the drawing holds, and moves it on by one key.
-# Arguments: $key, "init" for the first state, or a key the loop read: up, down, tab, enter, backspace, text:<characters>
-# or paste:<text>, or "reload" with the screen read again as $ARGS.named.screen.
+# Arguments: $key, "init" for the first state, "reload" with the screen read again as $ARGS.named.screen, or the key the
+# menu library read, by its name: up, down, left, right, tab, enter, escape, backspace, ctrl+<letter>, f<number>,
+# text:<characters> or paste:<text>. What a key does comes from the screen's bindings; this only knows how each type of
+# action changes the state.
 # Input: the screen's JSON for init, otherwise the state this gave before.
 
 def is_choice($field): $field.type == "choice" or $field.type == "choices";
+
+# What the key does on the screen: its first binding that reads the key, or null for a key the screen does not bind.
+def binding($screen; $key): [$screen.bindings[]? | select(.input | index($key))] | first;
+
+# Whether the screen's key line shows the key, as a welcome shows Enter; a screen that only waits for work does not.
+def shown($screen; $key): [$screen.sections[] | select(.type == "keys") | .keys[] | select(.input | index($key))] | length > 0;
+
+# The field the cursor stands on after the action of that type: delete_character or clear_field.
+def edited($state; $type):
+    ($state.values[$state.focus] // "") as $value
+    | $state + {values: ($state.values + {($state.focus): (if $type == "clear_field" then "" elif $type == "delete_character" then $value[:-1] else $value end)})};
 
 # The keys of the rows the cursor can stand on, top to bottom: a text field by its name, each option of a choice as
 # <name>=<value>, the tabs by their key, list rows and buttons.
@@ -29,7 +42,7 @@ def choice_at($state):
       else [$state.screen.sections[] | select(.type == "field" and .field.name == $parts[0]) | .field][0] as $field
         | if $field then {field: $field, value: ($parts[1:] | join("="))} else null end end;
 
-# Enter or space on an option: a single choice takes it, a choice of several takes it or lets it go.
+# An option chosen: a single choice takes it, a choice of several takes it or lets it go.
 def chose($state; $at):
     ($state.choices[$at.field.name] // []) as $chosen
     | (if $at.field.type == "choice" then [$at.value]
@@ -40,7 +53,7 @@ def chose($state; $at):
 # The tabs the cursor stands on, or null.
 def tabs_at($state): [$state.screen.sections[] | select(.type == "tabs" and .key == $state.focus)][0];
 
-# Left and right open the tab beside the open one; the loop then asks the journal for that tab's screen.
+# The tab beside the open one, by the step, is opened; the loop then asks the journal for that tab's screen.
 def switched($state; $tabs; $step):
     [$tabs.tabItems[].key] as $keys
     | (($keys | index($tabs.openKey)) // 0) as $at
@@ -52,9 +65,6 @@ def switched($state; $tabs; $step):
 # The value of each field as the journal sent it, by the field's name.
 def field_values($screen):
     [$screen.sections[] | select(.type == "field") | {key: .field.name, value: (.field.value // "")}] | from_entries;
-
-# Whether the screen's key hints offer Enter, as a welcome does; a screen that only waits for work does not.
-def offers_enter($screen): [$screen.sections[] | select(.type == "keys") | .keys[] | select(.key == "Enter")] | length > 0;
 
 def is_field($state): $state.values | has($state.focus);
 
@@ -78,11 +88,6 @@ def moved($state; $step):
     | if ($keys | length) == 0 then $state
       else $state + {focus: $keys[(($at + $step) % ($keys | length) + ($keys | length)) % ($keys | length)]} end;
 
-# A letter chooses the key of the screen's hints that it names, such as S for settings.
-def hinted($state; $letter):
-    [$state.screen.sections[] | select(.type == "keys") | .keys[] | select((.key | ascii_downcase) == ($letter | ascii_downcase))]
-    | first;
-
 # A screen read again replaces the one shown: what was typed and chosen stays, and the cursor stays where it stood while
 # that row is still there.
 def reloaded($state; $screen):
@@ -95,30 +100,45 @@ def reloaded($state; $screen):
         choices: (field_choices($screen) + ($state.choices | with_entries(select(.key as $name | field_choices($screen) | has($name)))))
     };
 
+# The choice of the row the cursor stands on: an option is taken or let go; a field moves on to the next one unless the
+# key line shows the key, as the screen then takes what was typed; any other row, or a screen whose key line shows the
+# key, gives its choice with what the row does.
+def chosen($state; $key):
+    if choice_at($state) then chose($state; choice_at($state))
+    elif is_field($state) and (shown($state.screen; $key) | not) then moved($state; 1)
+    elif ($state.focus // "") != "" or shown($state.screen; $key) then
+        $state.focus as $focus
+        | ([$state.screen.sections[] | (select(.type == "list" or .type == "confirm") | .items[]?), select(.type == "button")
+            | select(.key == $focus)
+            | .onSelect // empty
+            | select(length > 0)] | first // null) as $selected
+        | $state + {result: ({action: "choose", key: $state.focus, values: $state.values, choices: $state.choices}
+            + (if $selected then {on_select: $selected} else {} end))}
+    else $state end;
+
+# Whether the action of that type leaves the screen, which the loop then ends with 1.
+def leaves($type): $type == "go_back" or $type == "close" or $type == "cancel" or $type == "quit";
+
+# The state after the key's binding: the actions that move the cursor, choose, switch a tab or edit a field change it;
+# any other action is the screen's answer, for the loop to carry out.
+def acted($state; $binding; $key):
+    $binding.onSelect.type as $type
+    | if $type == "previous" then moved($state; -1)
+      elif $type == "next" then moved($state; 1)
+      elif $type == "previous_tab" or $type == "next_tab" then
+        (if $type == "previous_tab" then -1 else 1 end) as $step
+        | if tabs_at($state) then switched($state; tabs_at($state); $step) else $state end
+      elif $type == "choose" then chosen($state; $key)
+      elif $type == "toggle_option" then (if choice_at($state) then chose($state; choice_at($state)) else $state end)
+      elif $type == "delete_character" or $type == "clear_field" then (if is_field($state) then edited($state; $type) else $state end)
+      elif leaves($type) then
+        $state + {result: {action: "leave", key: $state.focus, values: $state.values, choices: $state.choices, on_select: $binding.onSelect}}
+      else $state + {result: {action: "key", key: $binding.key, on_select: $binding.onSelect}} end;
+
 if $key == "init" then
     {screen: ., focus: first_focus(.), focusable: focusable(.), values: field_values(.), choices: field_choices(.),
         result: null}
 elif $key == "reload" then reloaded(.; $ARGS.named.screen)
-elif $key == "up" then moved(.; -1)
-elif $key == "down" or $key == "tab" then moved(.; 1)
-elif ($key == "back" or $key == "right") and tabs_at(.) then switched(.; tabs_at(.); (if $key == "back" then -1 else 1 end))
-elif ($key == "enter" or $key == "space") and choice_at(.) then chose(.; choice_at(.))
-elif $key == "enter" and is_field(.) and (offers_enter(.screen) | not) then moved(.; 1)
-elif $key == "enter" and ((.focus // "") != "" or offers_enter(.screen)) then
-    (.focus) as $focus
-    | ([.screen.sections[] | (select(.type == "list" or .type == "confirm") | .items[]?), select(.type == "button")
-        | select(.key == $focus)
-        | .onSelect // empty
-        | select(length > 0)] | first // null) as $selected
-    | . + {result: ({action: "choose", key: .focus, values: .values, choices: .choices}
-        + (if $selected then {on_select: $selected} else {} end))}
-elif $key == "space" and is_field(.) then typed(.; " ")
-elif $key == "backspace" and is_field(.) then . + {values: (.values + {(.focus): (.values[.focus] | .[:-1])})}
-elif ($key | startswith("paste:")) and is_field(.) then typed(.; $key | .[6:])
-elif ($key | startswith("text:")) and is_field(.) then typed(.; $key | .[5:])
-elif ($key | startswith("text:")) then
-    ($key | .[5:]) as $letter
-    | hinted(.; $letter) as $hint
-    | if $hint then . + {result: ({action: "key", key: $hint.key}
-        + (if ($hint.onSelect // {}) | length > 0 then {on_select: $hint.onSelect} else {} end))} else . end
-else . end
+elif is_field(.) and ($key | startswith("text:")) then typed(.; $key | .[5:])
+elif is_field(.) and ($key | startswith("paste:")) then typed(.; $key | .[6:])
+else binding(.screen; $key) as $binding | if $binding then acted(.; $binding; $key) else . end end

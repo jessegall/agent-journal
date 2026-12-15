@@ -112,7 +112,84 @@
     ],
     "refreshAddress": null,
     "values": [],
-    "editingKeys": [
+    "bindings": [
+        {
+            "key": "↑",
+            "input": [
+                "up"
+            ],
+            "label": "previous",
+            "onSelect": {
+                "type": "previous",
+                "values": []
+            }
+        },
+        {
+            "key": "↓",
+            "input": [
+                "down"
+            ],
+            "label": "next",
+            "onSelect": {
+                "type": "next",
+                "values": []
+            }
+        },
+        {
+            "key": "Tab",
+            "input": [
+                "tab"
+            ],
+            "label": "next",
+            "onSelect": {
+                "type": "next",
+                "values": []
+            }
+        },
+        {
+            "key": "←",
+            "input": [
+                "left"
+            ],
+            "label": "previous tab",
+            "onSelect": {
+                "type": "previous_tab",
+                "values": []
+            }
+        },
+        {
+            "key": "→",
+            "input": [
+                "right"
+            ],
+            "label": "next tab",
+            "onSelect": {
+                "type": "next_tab",
+                "values": []
+            }
+        },
+        {
+            "key": "Enter",
+            "input": [
+                "enter"
+            ],
+            "label": "choose",
+            "onSelect": {
+                "type": "choose",
+                "values": []
+            }
+        },
+        {
+            "key": "Space",
+            "input": [
+                "text: "
+            ],
+            "label": "select",
+            "onSelect": {
+                "type": "toggle_option",
+                "values": []
+            }
+        },
         {
             "key": "Backspace",
             "input": [
@@ -132,6 +209,61 @@
             "label": "clear",
             "onSelect": {
                 "type": "clear_field",
+                "values": []
+            }
+        },
+        {
+            "key": "Ctrl+D",
+            "input": [
+                "ctrl+d"
+            ],
+            "label": "quit",
+            "onSelect": {
+                "type": "quit",
+                "values": []
+            }
+        },
+        {
+            "key": "F12",
+            "input": [
+                "f12"
+            ],
+            "label": "quit",
+            "onSelect": {
+                "type": "quit",
+                "values": []
+            }
+        },
+        {
+            "key": "Enter",
+            "input": [
+                "enter"
+            ],
+            "label": "continue",
+            "onSelect": {
+                "type": "go_on",
+                "values": []
+            }
+        },
+        {
+            "key": "Esc",
+            "input": [
+                "escape"
+            ],
+            "label": "quit",
+            "onSelect": {
+                "type": "quit",
+                "values": []
+            }
+        },
+        {
+            "key": "Esc",
+            "input": [
+                "escape"
+            ],
+            "label": "quit",
+            "onSelect": {
+                "type": "quit",
                 "values": []
             }
         }

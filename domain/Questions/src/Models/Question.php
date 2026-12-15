@@ -56,6 +56,7 @@ use PhpOption\Option;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestOpenFirst(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> open()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
@@ -260,5 +261,17 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     protected function open(Builder $query): void
     {
         $query->where('status', QuestionStatus::Open);
+    }
+
+    /**
+     * Keeps the few questions that wait for their answer with the highest numbers, the highest first.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $count
+     */
+    #[Scope]
+    protected function newestOpenFirst(Builder $query, int $count): void
+    {
+        $query->where('status', QuestionStatus::Open)->orderByDesc('number')->limit($count);
     }
 }

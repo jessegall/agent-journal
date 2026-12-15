@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
+use App\Http\Data\PageActionData;
 use Domain\Scripts\Models\ScriptStoreValue;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -26,8 +27,7 @@ final class ScriptStoreItemData extends JournalData
      * @param  string  $whose  the actor's name, or every script for a shared value
      * @param  string  $value
      * @param  string  $changed
-     * @param  string|Optional  $sharedNote  the scripts that use a shared value; left out for a value of this script
-     * @param  string|Optional  $clearHref  the address that clears a shared value; left out for a value of this script
+     * @param  PageActionData|Optional  $clear  Clear for a shared value, which asks first; left out for a value of this script
      */
     public function __construct(
         public readonly string $key,
@@ -35,8 +35,7 @@ final class ScriptStoreItemData extends JournalData
         public readonly string $whose,
         public readonly string $value,
         public readonly string $changed,
-        public readonly string|Optional $sharedNote = new Optional(),
-        public readonly string|Optional $clearHref = new Optional(),
+        public readonly PageActionData|Optional $clear = new Optional(),
     ) {}
 
     /**
@@ -51,14 +50,10 @@ final class ScriptStoreItemData extends JournalData
     }
 
     /**
-     * A shared value as the panel shows it, with the scripts that use it and the address of its own Clear.
+     * A shared value as the panel shows it, with its own Clear.
      */
-    public static function ofSharedValue(
-        ScriptStoreValue $value,
-        string $whose,
-        string $sharedNote,
-        string $clearHref,
-    ): self {
+    public static function ofSharedValue(ScriptStoreValue $value, string $whose, PageActionData $clear): self
+    {
         $item = self::ofValue($value, $whose);
 
         return new self(
@@ -67,8 +62,7 @@ final class ScriptStoreItemData extends JournalData
             $item->whose,
             $item->value,
             $item->changed,
-            $sharedNote,
-            $clearHref,
+            $clear,
         );
     }
 }

@@ -31,6 +31,7 @@ use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Data\UpdateInboxData;
 use Domain\Core\Inboxes\Data\UpdateInboxMemberData;
 use Domain\Core\Inboxes\Dto\MessageWindow;
+use Domain\Core\Inboxes\Dto\WaitingMessage;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
@@ -133,25 +134,6 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
-     * The actor's newest inboxes it has not hidden, at most the limit, each with its members and how many of its
-     * messages the actor has not read.
-     *
-     * @param  Actor  $actor
-     * @param  int  $limit
-     * @return Collection<int, Inbox>
-     */
-    public function newestShownWithUnreadCounts(Actor $actor, int $limit): Collection
-    {
-        return Inbox::query()
-            ->shownTo($actor)
-            ->newestFirst()
-            ->withUnreadCount($actor)
-            ->limit($limit)
-            ->get()
-            ->load('members');
-    }
-
-    /**
      * The actor's inboxes it has not hidden that it opened last, at most the limit, and the open inbox when the actor is
      * its member, hidden or not: the open inbox first, then the one opened last; each with its members and how many of its
      * messages the actor has not read.
@@ -246,7 +228,7 @@ final readonly class InboxesApi implements DomainApi
 
     /**
      * The ids of the messages that wait for the member: written by another actor since it joined the inbox, and not read
-     * by it, oldest first.
+     * by it, oldest first; none once the inbox is deleted or the actor left it.
      *
      * @param  string  $inboxId
      * @param  Actor  $actor
@@ -254,10 +236,29 @@ final readonly class InboxesApi implements DomainApi
      */
     public function waitingMessageIdsOf(string $inboxId, Actor $actor): array
     {
-        $inbox = $this->findOrFail($inboxId);
-        $joinedAt = $inbox->firstMembershipsOf($actor)->get()->created_at;
+        foreach ($this->find($inboxId) as $inbox) {
+            foreach ($inbox->firstMembershipsOf($actor) as $membership) {
+                return $inbox->waitingMessageIds($actor, $membership->created_at);
+            }
+        }
 
-        return $inbox->waitingMessageIds($actor, $joinedAt);
+        return [];
+    }
+
+    /**
+     * The messages that wait for the actor in every inbox it is a member of, oldest first in each inbox; read only in the
+     * inboxes that hold a message it has not read.
+     *
+     * @param  Actor  $actor
+     * @return list<WaitingMessage>
+     */
+    public function waitingMessagesOf(Actor $actor): array
+    {
+        $inboxes = Inbox::query()->withMember($actor)->withUnreadCount($actor)->get();
+        $withUnread = $inboxes->filter(static fn (Inbox $inbox): bool => $inbox->unread_count > 0);
+        $waiting = $withUnread->flatMap(static fn (Inbox $inbox): array => self::waitingIn($inbox, $actor));
+
+        return $waiting->values()->all();
     }
 
     /**
@@ -324,6 +325,22 @@ final readonly class InboxesApi implements DomainApi
         $inboxes = Inbox::query()->withMember($actor)->get()->load('members');
 
         return $inboxes->flatMap->memberActorIds()->unique()->values()->all();
+    }
+
+    /**
+     * The messages of the inbox with these ids, in the order of the ids, read at once through their inbox.
+     *
+     * @param  string  $inboxId
+     * @param  list<string>  $messageIds
+     * @return list<Message>
+     */
+    public function messagesOf(string $inboxId, array $messageIds): array
+    {
+        $inbox = $this->findOrFail($inboxId);
+        $messages = $inbox->getMessages($messageIds)->keyBy('id');
+        $inOrder = array_map($messages->get(...), $messageIds);
+
+        return array_values(array_filter($inOrder));
     }
 
     /**
@@ -620,5 +637,29 @@ final readonly class InboxesApi implements DomainApi
         $data = MessageReactionData::from(['reaction' => $reaction]);
 
         return $this->commands->dispatch(new ToggleMessageReactionCommand($inboxId, $messageId, $data));
+    }
+
+    /**
+     * The messages that wait for the actor in the inbox since it joined, oldest first.
+     *
+     * @param  Inbox  $inbox
+     * @param  Actor  $actor
+     * @return list<WaitingMessage>
+     */
+    private static function waitingIn(Inbox $inbox, Actor $actor): array
+    {
+        $waiting = [];
+
+        foreach ($inbox->firstMembershipsOf($actor) as $membership) {
+            foreach ($inbox->getWaitingMessages($actor, $membership->created_at) as $message) {
+                $waiting[] = WaitingMessage::from([
+                    'inboxId' => $inbox->id,
+                    'messageId' => $message->id,
+                    'writerId' => $message->actor_id,
+                ]);
+            }
+        }
+
+        return $waiting;
     }
 }

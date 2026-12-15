@@ -27,6 +27,7 @@ final class ReplaceInstallMenuTest extends EngineTestCase
         $confirm = $this->app->make(ReplaceInstallMenu::class)->toMenuResponse()->sections[1];
 
         $this->assertSame('confirm', $confirm->type);
+
         $this->assertSame(
             [['keep', new Cancel()->selection()], ['replace', new GoOn()->selection()]],
             array_map(static fn ($item): array => [$item->key, $item->onSelect], $confirm->items),

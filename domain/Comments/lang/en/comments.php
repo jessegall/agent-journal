@@ -47,6 +47,7 @@ return [
 
     // ----------[ Reader Extension ]----------
 
+    'reader_extension.older' => '{1} 1 older comment is not shown|[2,*] :count older comments are not shown',
     'reader_extension.section' => 'Comments',
 
     // ----------[ Reader Record ]----------
@@ -56,6 +57,11 @@ return [
     // ----------[ Reader Replies To ]----------
 
     'reader_replies_to' => 'Reply to',
+
+    // ----------[ Refused ]----------
+
+    'refused.reply_moved' => 'Comment :number answers another comment, so it stays on that comment\'s record. Move the comment it answers instead.',
+    'refused.reply_on_other_record' => 'Comment :number is on another record. Reload and reply again.',
 
     // ----------[ Replies Note ]----------
 

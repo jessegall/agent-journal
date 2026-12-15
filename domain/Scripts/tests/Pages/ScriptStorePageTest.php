@@ -6,6 +6,9 @@ namespace Domain\Scripts\Tests\Pages;
 
 use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
+use App\Http\Actions\ReaderActionAddress;
+use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand;
+use Domain\Scripts\Commands\DeleteScriptStoreValues\DeleteScriptStoreValuesCommand;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Data\SetScriptStoreValueData;
@@ -29,14 +32,67 @@ final class ScriptStorePageTest extends EngineTestCase
 
         $this->dispatch(new SetScriptStoreValueCommand(new Some($script->id), new Some($actor->getKey()), None::create(), self::valueOf('stops', 3)));
         $this->dispatch(new SetScriptStoreValueCommand(new Some($script->id), None::create(), None::create(), self::valueOf('runs', 7)));
-        $this->dispatch(new SetScriptStoreValueCommand(None::create(), None::create(), None::create(), self::valueOf('reviews', 2)));
+
+        $shared = $this->dispatch(new SetScriptStoreValueCommand(None::create(), None::create(), None::create(), self::valueOf('reviews', 2)));
 
         $this->get(route('scripts.store', ['script' => $script->id]))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', 'store')
             ->has('store.items', 3)
             ->where('store.items.2.name', 'reviews')
-            ->has('store.items.2.clearHref')
+            ->where('store.clear.href', ReaderActionAddress::of(DeleteScriptStoreValuesCommand::class, $script->id, ['notice' => __('scripts.store_panel.cleared')]))
+            ->where('store.clear.isDangerous', true)
+            ->where('store.clear.only', ['store'])
+            ->has('store.clear.confirm')
+            ->where('store.items.2.clear.href', ReaderActionAddress::of(DeleteScriptStoreValueCommand::class, $shared->id, ['notice' => __('scripts.store_panel.shared_cleared')]))
+            ->where('store.items.2.clear.isDangerous', true)
+            ->where('store.items.2.clear.only', ['store'])
+            ->where('store.items.2.clear.confirm', __('scripts.store_panel.clear_shared_question', ['name' => 'reviews', 'scripts' => 'Counting']))
+            ->missing('store.items.0.clear')
             ->etc());
+    }
+
+    public function test_a_script_without_a_shared_store_lists_no_shared_value(): void
+    {
+        $this->actor();
+
+        $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
+            'name' => 'Plain',
+            'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
+        ]));
+
+        $this->dispatch(new SetScriptStoreValueCommand(None::create(), None::create(), None::create(), self::valueOf('reviews', 2)));
+
+        $this->get(route('scripts.store', ['script' => $script->id]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('store.items', 0)
+            ->etc());
+    }
+
+    public function test_the_clear_of_a_shared_value_runs_through_the_action_address_and_clears_it(): void
+    {
+        $this->actor();
+
+        $shared = $this->dispatch(new SetScriptStoreValueCommand(None::create(), None::create(), None::create(), self::valueOf('reviews', 2)));
+        $address = ReaderActionAddress::of(DeleteScriptStoreValueCommand::class, $shared->id, ['notice' => __('scripts.store_panel.shared_cleared')]);
+
+        $this->post($address)->assertRedirect();
+
+        $this->assertDatabaseCount('script_store_values', 0);
+    }
+
+    public function test_the_clear_store_action_clears_the_values_of_the_script(): void
+    {
+        $this->actor();
+
+        $script = $this->domain(ScriptsApi::class)->create(CreateScriptData::from([
+            'name' => 'Counting',
+            'source' => "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n",
+        ]));
+
+        $this->dispatch(new SetScriptStoreValueCommand(new Some($script->id), None::create(), None::create(), self::valueOf('runs', 7)));
+
+        $this->post(ReaderActionAddress::of(DeleteScriptStoreValuesCommand::class, $script->id))->assertRedirect();
+
+        $this->assertDatabaseMissing('script_store_values', ['script_id' => $script->id]);
     }
 
     /**

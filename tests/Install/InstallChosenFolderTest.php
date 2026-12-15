@@ -131,6 +131,7 @@ final class InstallChosenFolderTest extends TestCase
         $folder = "{$made}/deeper/agent-journal";
 
         mkdir($folder, 0777, true);
+
         file_put_contents("{$folder}/compose.yaml", "services: {}\n");
         file_put_contents("{$folder}/.env", "COMPOSE_PROJECT_NAME=agent-journal\nJOURNAL_REPOSITORY=https://github.com/jessegall/agent-journal\n");
 

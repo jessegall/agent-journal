@@ -18,7 +18,7 @@ use Spatie\LaravelData\Support\DataProperty;
 
 /**
  * Fills a page's reader with the record its request names, as the record shows itself in the record reader, read again after
- * each event that changes the record.
+ * each event that changes the record or what a domain adds to it.
  */
 #[Attribute(Attribute::TARGET_PROPERTY)]
 final readonly class RecordReader implements InjectsPropertyValue
@@ -51,7 +51,10 @@ final readonly class RecordReader implements InjectsPropertyValue
          */
         $record = $request->record();
 
-        return DataResolver::liveReadOf(fn (): RecordReaderData => $this->readerOf($record), $record::invalidatedBy());
+        $added = Container::getInstance()->make(ReaderDecorator::class)->invalidatedBy($record);
+        $events = array_values(array_unique([...$record::invalidatedBy(), ...$added]));
+
+        return DataResolver::liveReadOf(fn (): RecordReaderData => $this->readerOf($record), $events);
     }
 
     /**

@@ -70,6 +70,7 @@ final readonly class DialogDraftResolver implements PageResolver
     /**
      * Why the reader's agents cannot draft now.
      *
+     * @param  DialogDraftReader  $reader
      * @return Option<DraftingOffData>
      */
     private static function offReasonOf(DialogDraftReader $reader): Option

@@ -6,12 +6,13 @@ namespace Domain\Projects\Http;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Records\RecordReference;
-use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReaderExtension;
 use Domain\Projects\Data\ProjectCheckoutCardData;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
+use Domain\Projects\Events\ProjectEvent;
+use Domain\Projects\Events\StorageLockEvent;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\StorageLock;
@@ -23,7 +24,7 @@ use Override;
  */
 final readonly class ProjectAgentsReaderExtension implements ReaderExtension
 {
-    public function __construct(private RecordTypeRegistry $types, private ActorNameReader $names) {}
+    public function __construct(private ActorNameReader $names) {}
 
     /**
      * {@inheritDoc}
@@ -31,13 +32,24 @@ final readonly class ProjectAgentsReaderExtension implements ReaderExtension
     #[Override]
     public function addTo(RecordReaderData $reader, RecordReference $record): RecordReaderData
     {
-        $isProject = $this->types->findClassOf($record->type)->getOrElse('') === Project::class;
-
-        if (! $isProject) {
-            return $reader;
+        if ($record->isOf(Project::class)) {
+            return $this->withAgentsOf($reader, $record->id);
         }
 
-        return $this->withAgentsOf($reader, $record->id);
+        return $reader;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function invalidatedBy(RecordReference $record): array
+    {
+        if ($record->isOf(Project::class)) {
+            return [ProjectEvent::class, StorageLockEvent::class];
+        }
+
+        return [];
     }
 
     /**

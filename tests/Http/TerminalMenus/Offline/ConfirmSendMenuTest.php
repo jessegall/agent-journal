@@ -25,6 +25,7 @@ final class ConfirmSendMenuTest extends EngineTestCase
         $confirm = $this->app->make(ConfirmSendMenu::class)->toMenuResponse()->sections[1];
 
         $this->assertSame('confirm', $confirm->type);
+
         $this->assertSame(
             [['keep', new Cancel()->selection()], ['move', new GoOn()->selection()]],
             array_map(static fn ($item): array => [$item->key, $item->onSelect], $confirm->items),

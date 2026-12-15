@@ -88,6 +88,7 @@ final readonly class UpdateFolder
     /**
      * The last lines of the container's log as the updater last wrote them; none when it wrote none.
      *
+     * @param  string  $container
      * @return Option<string>
      */
     public function logOf(string $container): Option
@@ -110,6 +111,7 @@ final readonly class UpdateFolder
     /**
      * The text of a file of the folder; none when it is not there.
      *
+     * @param  string  $name
      * @return Option<string>
      */
     private function fileText(string $name): Option

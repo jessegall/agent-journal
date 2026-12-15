@@ -954,6 +954,7 @@ readonly title: string,
 readonly sections: undefined[],
 readonly refreshAddress: string | null,
 readonly values: Record<string, string>,
+readonly bindings: MenuKeyData[],
 };
 export type MenuRole = 'text' | 'muted' | 'accent' | 'cursor_line' | 'disabled' | 'good' | 'warning' | 'danger' | 'line';
 export type MenuTabsData = {

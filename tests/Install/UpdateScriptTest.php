@@ -200,6 +200,7 @@ final class UpdateScriptTest extends TestCase
         $this->installation('build-failed');
 
         mkdir($this->folder().'/projects/atlas', 0777, true);
+
         is_dir($this->folder().'/backups/projects') || mkdir($this->folder().'/backups/projects', 0777, true);
 
         file_put_contents($this->folder().'/projects/atlas/notes.txt', "kept\n");

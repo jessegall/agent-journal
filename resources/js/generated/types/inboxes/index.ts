@@ -165,3 +165,8 @@ readonly name: string,
 readonly mimeType: string,
 readonly size: number,
 };
+export type WaitingMessage = {
+readonly inboxId: string,
+readonly messageId: string,
+readonly writerId: string,
+};

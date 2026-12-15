@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import GhostButton from "@components/button/GhostButton.vue";
+import PageActionButton from "@components/button/PageActionButton.vue";
 import type { ScriptStorePanelData } from "@generated/types/scripts";
 
 /**
@@ -11,10 +11,6 @@ import type { ScriptStorePanelData } from "@generated/types/scripts";
 defineProps<{
     store: ScriptStorePanelData;
 }>();
-
-const emit = defineEmits<{
-    clear: [href: string];
-}>();
 </script>
 
 <template>
@@ -25,10 +21,8 @@ const emit = defineEmits<{
                 <span class="text-text-2">{{ item.whose }}</span>
                 <span class="font-mono">{{ item.value }}</span>
                 <span class="text-text-3">{{ item.changed }}</span>
-                <template v-if="item.clearHref">
-                    <GhostButton size="small" :title="item.sharedNote" @click="emit('clear', item.clearHref)">
-                        {{ store.clearSharedLabel }}
-                    </GhostButton>
+                <template v-if="item.clear">
+                    <PageActionButton :action="item.clear" />
                 </template>
             </li>
         </template>

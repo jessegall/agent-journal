@@ -633,15 +633,24 @@ running_chats() {
 
 # A list of the conversations running here, by when each started; prints the chat folder of the one chosen.
 choose_running_chat() {
-    local screen answer config
-    screen=$(mktemp) || return 1
+    local folder answer=
+    folder=$(mktemp -d) || return 1
+    if write_running_chats "$1" "$folder"; then
+        answer=$(screen_run "$folder/screen.json" "$folder/values.json" < /dev/tty 2> /dev/tty) || answer=
+    fi
+    rm -rf -- "$folder"
+    printf '%s\n' "$answer" | jq -er '.key | select(. != null and . != "")'
+}
+
+# The screen of the running conversations in the folder, a row for each, with the project's name in its values.
+write_running_chats() {
+    local config
     for config in $1; do
         jq -c --arg key "$config" '{key: $key, program, started}' "$config/running.json"
-    done | jq -s --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" -f "$JOURNAL_BUNDLE/running-chats.jq" > "$screen" ||
-        return 1
-    answer=$(screen_run "$screen" < /dev/tty 2> /dev/tty) || answer=
-    rm -f -- "$screen"
-    printf '%s\n' "$answer" | jq -er '.key | select(. != null and . != "")'
+    done | jq -s --arg started "$(text_of launcher.chat_started)" -f "$JOURNAL_BUNDLE/running-chats.jq" > "$2/rows.json" &&
+        jq --slurpfile rows "$2/rows.json" '(.sections[] | select(.key == "running") | .items) = $rows[0]' \
+            "$JOURNAL_BUNDLE/offline/running-chats.json" > "$2/screen.json" &&
+        jq -n --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" '{project: $project}' > "$2/values.json"
 }
 
 # Runs the program where the switch key shows its settings over it: under script, which Linux and macOS both have, and

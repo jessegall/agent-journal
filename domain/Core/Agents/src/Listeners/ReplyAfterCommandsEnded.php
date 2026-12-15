@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Listeners;
 
 use App\Engine\Actors\ActorResolver;
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\ProcessReader;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\InboxesApi;
-use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
@@ -20,17 +19,17 @@ use Illuminate\Contracts\Bus\Dispatcher;
  */
 final readonly class ReplyAfterCommandsEnded
 {
-    private const int INBOX_LIMIT = 20;
-
     public function __construct(
         private ProcessReader $processes,
         private ActorResolver $actors,
         private InboxesApi $inboxes,
         private Dispatcher $jobs,
+        private ReplyTriggerResolver $triggers,
     ) {}
 
     /**
-     * Queues the agent's replies when it has no command left running in the background.
+     * Queues the agent's reply in each inbox where a message waits for it, once it has no command left running in the
+     * background.
      */
     public function handle(ProcessFinished $finished): void
     {
@@ -42,25 +41,10 @@ final readonly class ReplyAfterCommandsEnded
         }
 
         $actor = $this->actors->actorOf($finished->actorId);
+        $waiting = $this->inboxes->waitingMessagesOf($actor);
 
-        foreach ($this->inboxes->newestShownWithUnreadCounts($actor, self::INBOX_LIMIT) as $inbox) {
-            $this->replyIn($actor, $inbox);
-        }
-    }
-
-    /**
-     * Queues the agent's reply to the newest message that waits for it in the inbox; nothing when none waits.
-     */
-    private function replyIn(Actor $actor, Inbox $inbox): void
-    {
-        if ($inbox->unread_count === 0) {
-            return;
-        }
-
-        $waitingIds = $this->inboxes->waitingMessageIdsOf($inbox->id, $actor);
-
-        foreach (array_slice($waitingIds, -1) as $newestId) {
-            $this->jobs->dispatch(new ReplyToMessage($actor->getKey(), $inbox->id, $newestId));
+        foreach ($this->triggers->triggersOf($waiting) as $trigger) {
+            $this->jobs->dispatch(new ReplyToMessage($actor->getKey(), $trigger->inboxId, $trigger->messageId));
         }
     }
 }

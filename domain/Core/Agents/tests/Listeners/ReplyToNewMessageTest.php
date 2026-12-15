@@ -85,6 +85,46 @@ final class ReplyToNewMessageTest extends EngineTestCase
         $this->assertSame([], $launcher->starts);
     }
 
+    public function test_a_reply_queued_before_the_inbox_was_deleted_starts_no_turn(): void
+    {
+        Queue::fake();
+
+        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
+
+        $this->app->instance(ProgramLauncher::class, $launcher);
+
+        $inboxes = $this->domain(InboxesApi::class);
+        $agent = $this->newActor();
+        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor(), $agent]);
+        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
+
+        $inboxes->delete($inbox->id);
+
+        $this->app->call([new ReplyToMessage($agent->getKey(), $inbox->id, $message->id), 'handle']);
+
+        $this->assertSame([], $launcher->starts);
+    }
+
+    public function test_a_reply_queued_before_the_agent_left_the_inbox_starts_no_turn(): void
+    {
+        Queue::fake();
+
+        $launcher = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
+
+        $this->app->instance(ProgramLauncher::class, $launcher);
+
+        $inboxes = $this->domain(InboxesApi::class);
+        $agent = $this->newActor();
+        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor(), $agent]);
+        $message = $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Hello']));
+
+        $inboxes->removeMember($inbox->id, $agent);
+
+        $this->app->call([new ReplyToMessage($agent->getKey(), $inbox->id, $message->id), 'handle']);
+
+        $this->assertSame([], $launcher->starts);
+    }
+
     public function test_one_turn_replies_to_every_message_that_waits_whichever_job_runs_first(): void
     {
         $launcher = $this->programForTwoMessages();

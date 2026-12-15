@@ -57,21 +57,32 @@ final readonly class LinkedRecordWriter
     }
 
     /**
-     * The record by its type, its id and its name; none once it is deleted.
+     * The record by its type, its id and its name; none once it is deleted or while its domain is off, which keeps the
+     * link for when the domain is on again.
      *
      * @param  RecordReference  $reference
      * @return Option<string>
      */
     private function nameOf(RecordReference $reference): Option
     {
-        $record = $this->types->classOf($reference->type)::query()->find($reference->id);
+        foreach ($this->types->findClassOf($reference->type) as $class) {
+            $record = $class::query()->find($reference->id);
 
-        if (! $record instanceof RootModel) {
-            return None::create();
+            if ($record instanceof RootModel) {
+                return new Some($this->namedOf($reference, $record));
+            }
         }
 
+        return None::create();
+    }
+
+    /**
+     * The record's type and id, with its label when it is listed.
+     */
+    private function namedOf(RecordReference $reference, RootModel $record): string
+    {
         $label = $record instanceof ListedRecord ? " \"{$record->toListItem()->label}\"" : '';
 
-        return new Some("{$reference->type} {$reference->id}{$label}");
+        return "{$reference->type} {$reference->id}{$label}";
     }
 }

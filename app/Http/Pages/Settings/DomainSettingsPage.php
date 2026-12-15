@@ -76,6 +76,7 @@ final class DomainSettingsPage extends SettingsPageLayout
      * The domain's settings with their values while it runs; none while it is off, as only a running domain's settings
      * can change.
      *
+     * @param  Domain  $domain
      * @return list<SettingData>
      */
     private function settingsOf(Domain $domain): array

@@ -7,7 +7,7 @@ namespace App\Http\TerminalMenus\Keys;
 use Override;
 
 /**
- * A letter key, such as D for the details, shown as its capital.
+ * A letter key, such as D for the details, shown as its capital and pressed with or without Shift.
  */
 final readonly class LetterKey extends MenuKey
 {
@@ -18,6 +18,7 @@ final readonly class LetterKey extends MenuKey
     {
         return [
             'text:'.strtolower($this->letter),
+            'text:'.strtoupper($this->letter),
         ];
     }
 

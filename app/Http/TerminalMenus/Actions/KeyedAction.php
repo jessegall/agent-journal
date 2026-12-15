@@ -31,4 +31,10 @@ final readonly class KeyedAction extends MenuAction
     {
         return $this->givenKey;
     }
+
+    #[Override]
+    public function values(): array
+    {
+        return $this->action->values();
+    }
 }

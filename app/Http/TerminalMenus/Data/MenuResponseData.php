@@ -8,11 +8,12 @@ use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Http\TerminalMenus\Contracts\MenuSection;
 use PhpOption\Option;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
 /**
- * A terminal screen as the shell gets it: its key, its title, its sections top to bottom, where it is read again, and the
- * values it was made with, which the shell sends back with a choice.
+ * A terminal screen as the shell gets it: its key, its title, its sections top to bottom, where it is read again, the
+ * values it was made with, which the shell sends back with a choice, and what each key does on it.
  */
 final class MenuResponseData extends JournalData
 {
@@ -22,6 +23,7 @@ final class MenuResponseData extends JournalData
      * @param  list<MenuSection>  $sections
      * @param  Option<string>  $refreshAddress
      * @param  array<string, string>  $values
+     * @param  list<MenuKeyData>  $bindings  what each key does, the first for a key counting
      */
     public function __construct(
         public readonly string $key,
@@ -30,20 +32,30 @@ final class MenuResponseData extends JournalData
         #[WithCastAndTransformer(OptionCast::class)]
         public readonly Option $refreshAddress,
         public readonly array $values,
+        #[DataCollectionOf(MenuKeyData::class)]
+        public readonly array $bindings,
     ) {}
 
     /**
-     * The screen of the key with its title, its sections, where it is read again and the values it was made with.
+     * The screen of the key with its title, its sections, where it is read again, the values it was made with and what
+     * each key does on it.
      *
      * @param  string  $key
      * @param  string  $title
      * @param  list<MenuSection>  $sections
      * @param  Option<string>  $refreshAddress
      * @param  array<string, string>  $values
+     * @param  list<MenuKeyData>  $bindings
      * @return self
      */
-    public static function of(string $key, string $title, array $sections, Option $refreshAddress, array $values): self
-    {
-        return new self($key, $title, $sections, $refreshAddress, $values);
+    public static function of(
+        string $key,
+        string $title,
+        array $sections,
+        Option $refreshAddress,
+        array $values,
+        array $bindings,
+    ): self {
+        return new self($key, $title, $sections, $refreshAddress, $values, $bindings);
     }
 }

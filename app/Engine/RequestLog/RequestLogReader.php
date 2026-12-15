@@ -15,6 +15,7 @@ final class RequestLogReader
     /**
      * The newest entries, the newest first.
      *
+     * @param  int  $limit
      * @return list<RequestLogEntryResource>
      */
     public function newest(int $limit): array

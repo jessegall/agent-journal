@@ -27,6 +27,7 @@ final class StartOverMenuTest extends EngineTestCase
         $confirm = $this->app->make(StartOverMenu::class)->toMenuResponse()->sections[1];
 
         $this->assertSame('confirm', $confirm->type);
+
         $this->assertSame(
             [['keep', new Cancel()->selection()], ['delete', new GoOn()->selection()]],
             array_map(static fn ($item): array => [$item->key, $item->onSelect], $confirm->items),

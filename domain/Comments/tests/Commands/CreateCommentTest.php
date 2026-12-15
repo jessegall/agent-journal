@@ -9,8 +9,10 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Events\CommentCreated;
+use Domain\Comments\Exceptions\CommentRefused;
 use Illuminate\Validation\ValidationException;
 use PhpOption\None;
+use PhpOption\Some;
 
 #[CommandTest(CreateCommentCommand::class)]
 final class CreateCommentTest extends EngineTestCase
@@ -48,6 +50,24 @@ final class CreateCommentTest extends EngineTestCase
         ]), None::create());
 
         $this->assertThrows(fn () => $this->dispatch($command), ValidationException::class);
+    }
+
+    public function test_a_reply_on_another_record_than_its_parent_is_refused(): void
+    {
+        $this->actor();
+
+        $parent = $this->dispatch(new CreateCommentCommand(CreateCommentData::from([
+            'text' => self::SAMPLE_CURRENT_NEEDS_A,
+            'record' => 'task:01JAAAAAAAAAAAAAAAAAAAAAAA',
+        ]), None::create()));
+
+        $stale = new CreateCommentCommand(CreateCommentData::from([
+            'text' => self::SAMPLE_CURRENT_NEEDS_A,
+            'record' => 'task:01JBBBBBBBBBBBBBBBBBBBBBBB',
+        ]), new Some($parent->id));
+
+        $this->assertThrows(fn () => $this->dispatch($stale), CommentRefused::class);
+        $this->assertDatabaseCount('comments', 1);
     }
 
     public function test_a_blank_text_is_refused(): void

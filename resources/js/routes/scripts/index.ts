@@ -586,13 +586,13 @@ const scripts = {
     new: Object.assign(newMethod, newMethod),
     compile: Object.assign(compile, compile),
     format: Object.assign(format, format),
-    store: Object.assign(store, store),
     update: Object.assign(update, update),
     testRuns: Object.assign(testRuns, testRuns),
     index: Object.assign(index, index),
     show: Object.assign(show, show),
     flow: Object.assign(flow, flow),
     test: Object.assign(test, test),
+    store: Object.assign(store, store),
     versions: Object.assign(versions, versions),
 }
 

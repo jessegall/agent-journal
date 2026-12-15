@@ -21,11 +21,11 @@ final readonly class CreateCommentCommand extends CommentCommand implements Auth
 
     /**
      * @param  CreateCommentData  $data
-     * @param  Option<string>  $repliesToCommentId  the comment it answers; none for a comment that answers none
+     * @param  Option<string>  $parentCommentId  the comment it answers; none for a comment that answers none
      */
     public function __construct(
         public CreateCommentData $data,
         #[Target(Comment::class)]
-        public Option $repliesToCommentId,
+        public Option $parentCommentId,
     ) {}
 }

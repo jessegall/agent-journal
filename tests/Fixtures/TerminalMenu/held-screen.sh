@@ -1,11 +1,13 @@
 #!/bin/sh
 # Runs two screens' worth of the menu library's entering and leaving in a terminal of its own, held when HELD is yes,
-# and keeps what the terminal was sent in the file typescript; with STEP=chosen it draws a screen whose row was chosen.
+# and keeps what the terminal was sent in the file typescript; with STEP=chosen it draws a screen whose row was chosen,
+# and with STEP=press it presses the keys of KEYS, one to a line, on the screen SCREEN filled with VALUES.
 set -eu
 
 main() {
     if [ "${IN_TERMINAL:-no}" = no ] && [ "${STEP:-screens}" != enter ] && [ "${STEP:-screens}" != input ] &&
-        [ "${STEP:-screens}" != fill ] && [ "${STEP:-screens}" != draw ] && [ "${STEP:-screens}" != sized ]; then
+        [ "${STEP:-screens}" != fill ] && [ "${STEP:-screens}" != draw ] && [ "${STEP:-screens}" != sized ] &&
+        [ "${STEP:-screens}" != press ]; then
         export IN_TERMINAL=yes
         script -q -e -c "sh '$0'" "$HOME/typescript" < /dev/null
         exit 0
@@ -23,6 +25,7 @@ main() {
             jq -c '[.sections[] | select(.type == "text") | .lines[]]' > "$HOME/result" ;;
         draw) draw_filled "$RELEASE/installer/menus/$SCREEN.json" ;;
         sized) draw_sized ;;
+        press) press_keys "$RELEASE/installer/menus/$SCREEN.json" ;;
         input) jq -r -f "$RELEASE/resources/terminal/screen-plain-input.jq" "$RELEASE/installer/menus/$SCREEN.json" > "$HOME/result" ;;
     esac
 }
@@ -82,6 +85,21 @@ press_enter_on() {
     jq -c --arg key init -f "$RELEASE/resources/terminal/menu-state.jq" "$1" |
         jq -c --arg key enter -f "$RELEASE/resources/terminal/menu-state.jq" |
         jq -c '.result' > "$HOME/result"
+}
+
+# Presses each key of KEYS, named as the menu library names it, on the screen filled with VALUES, and writes where the
+# cursor stands, what the fields hold and what the screen answered.
+press_keys() {
+    local state key values=${VALUES:-}
+    [ -n "$values" ] || values='{}'
+    state=$(jq -c --argjson state "$values" -f "$RELEASE/resources/terminal/screen-fill.jq" "$1" |
+        jq -c --arg key init -f "$RELEASE/resources/terminal/menu-state.jq")
+    while IFS= read -r key; do
+        state=$(printf '%s' "$state" | jq -c --arg key "$key" -f "$RELEASE/resources/terminal/menu-state.jq")
+    done << KEYS
+$KEYS
+KEYS
+    printf '%s' "$state" | jq -c '{focus, values, result}' > "$HOME/result"
 }
 
 main "$@"

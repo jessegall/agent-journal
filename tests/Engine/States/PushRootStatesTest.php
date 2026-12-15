@@ -34,6 +34,7 @@ final class PushRootStatesTest extends TestDomainTestCase
     /**
      * The types of the actor's frames, top first.
      *
+     * @param  string  $actorId
      * @return list<string>
      */
     private function stackTypesOf(string $actorId): array

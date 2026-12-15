@@ -27,10 +27,13 @@ use Domain\Comments\Events\CommentCreated;
 use Domain\Comments\Events\CommentDeleted;
 use Domain\Comments\Events\CommentEvent;
 use Domain\Comments\Events\CommentUpdated;
+use Domain\Comments\Exceptions\CommentRefused;
+use Domain\Comments\Models\Concerns\Api\CommentRelationApi;
 use Domain\Comments\Resources\CommentResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
 use PhpOption\Option;
@@ -48,6 +51,7 @@ use PhpOption\Option;
  * @property Option<string> $replies_to_comment_id
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> lastNumbers(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
@@ -61,6 +65,7 @@ use PhpOption\Option;
 #[Table('comments')]
 final class Comment extends RootModel implements ActionableRecord, ListedRecord, NumberedRecord, ReadableRecord
 {
+    use CommentRelationApi;
     use MatchesNumber;
     use MatchesWords;
 
@@ -91,11 +96,14 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     {
         $comment = new self();
 
+        self::assertOnRecordOfParent($repliesTo, $data->record);
+
         $comment->fillFromData($data);
 
         $comment->actor_id = $actor->getKey();
         $comment->number = NumberAllocator::of(self::class)->next();
         $comment->replies_to_comment_id = $repliesTo->map(self::idOf(...));
+        $comment->record = $repliesTo->map(self::recordOf(...))->getOrElse($data->record);
 
         $comment->save();
 
@@ -112,7 +120,11 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     public function updateWith(UpdateCommentData $data): void
     {
         $this->fillFromData($data);
+
+        $this->assertReplyStaysOnRecord();
+
         $this->save();
+        $this->moveRepliesToRecord();
         $this->raise(new CommentUpdated($this->id, $this->number));
     }
 
@@ -177,6 +189,66 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     // ----------[ Internals ]----------
+    /**
+     * Refuses a reply written for another record than the one the comment it answers is on.
+     *
+     * @param  Option<self>  $repliesTo
+     * @param  string  $record
+     */
+    private static function assertOnRecordOfParent(Option $repliesTo, string $record): void
+    {
+        foreach ($repliesTo as $parent) {
+            if ($parent->record !== $record) {
+                throw CommentRefused::replyOnSecondRecord($parent->number);
+            }
+        }
+    }
+
+    /**
+     * Refuses to move a reply away from the comment it answers; its thread moves with the comment that starts it.
+     */
+    private function assertReplyStaysOnRecord(): void
+    {
+        if ($this->isDirty('record') && $this->replies_to_comment_id->isDefined()) {
+            throw CommentRefused::replyMoved($this->number);
+        }
+    }
+
+    /**
+     * Gives every reply to the comment, and their replies, the record the comment is on now.
+     */
+    private function moveRepliesToRecord(): void
+    {
+        if ($this->wasChanged('record') === false) {
+            return;
+        }
+
+        foreach ($this->allReplies() as $reply) {
+            $reply->record = $this->record;
+
+            $reply->save();
+            $reply->raise(new CommentUpdated($reply->id, $reply->number));
+            $reply->moveRepliesToRecord();
+        }
+    }
+
+    /**
+     * The comments that answer this one.
+     *
+     * @return HasMany<Comment, $this>
+     */
+    public function replies(): HasMany
+    {
+        return $this->hasMany(Comment::class, 'replies_to_comment_id');
+    }
+
+    /**
+     * The record the comment is on.
+     */
+    private static function recordOf(self $comment): string
+    {
+        return $comment->record;
+    }
 
     /**
      * The part of a reader line that names the comment answered.
@@ -222,6 +294,18 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     protected function oldestNumberFirst(Builder $query): void
     {
         $query->orderBy('number');
+    }
+
+    /**
+     * Keeps the few comments with the highest numbers, the highest first.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $count
+     */
+    #[Scope]
+    protected function lastNumbers(Builder $query, int $count): void
+    {
+        $query->orderByDesc('number')->limit($count);
     }
 
     /**

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http;
 
 use App\Engine\Records\RecordReference;
-use App\Engine\Records\RecordTypeRegistry;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReaderExtension;
+use Domain\Integrations\Events\RepositoryImportEvent;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Projects\Models\Project;
 use Override;
@@ -20,17 +20,13 @@ final readonly class RepositoryImportReaderExtension implements ReaderExtension
 {
     private const int SHORT_COMMIT_LENGTH = 7;
 
-    public function __construct(private RecordTypeRegistry $types) {}
-
     /**
      * {@inheritDoc}
      */
     #[Override]
     public function addTo(RecordReaderData $reader, RecordReference $record): RecordReaderData
     {
-        $isProject = $this->types->findClassOf($record->type)->getOrElse('') === Project::class;
-
-        if (! $isProject) {
+        if (! $record->isOf(Project::class)) {
             return $reader;
         }
 
@@ -44,6 +40,19 @@ final readonly class RepositoryImportReaderExtension implements ReaderExtension
         return $failed->map(
             fn (RepositoryImport $import): RecordReaderData => self::withFailure($withClone, $import),
         )->getOrElse($withClone);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function invalidatedBy(RecordReference $record): array
+    {
+        if ($record->isOf(Project::class)) {
+            return [RepositoryImportEvent::class];
+        }
+
+        return [];
     }
 
     /**

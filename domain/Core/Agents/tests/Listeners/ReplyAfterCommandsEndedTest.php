@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Listeners;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
+use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
@@ -64,5 +66,59 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
 
         Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $job): bool => $job->messageId === $message->id && $job->inboxId === $inbox->id);
         Queue::assertPushed(ReplyToMessage::class, 2);
+    }
+
+    public function test_a_message_waiting_in_an_older_inbox_behind_many_idle_ones_gets_its_reply(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $older = $inboxes->create(CreateInboxData::from(['label' => 'Older']), [$user, $agent]);
+
+        Queue::fake();
+
+        $message = $inboxes->createMessage($older->id, CreateMessageData::from(['body' => 'Still there?']));
+
+        foreach (range(1, 21) as $number) {
+            $inboxes->create(CreateInboxData::from(['label' => "Idle {$number}"]), [$user, $agent]);
+        }
+
+        $this->app->make(ReplyAfterCommandsEnded::class)->handle(new ProcessFinished('process', $agent->getKey()));
+
+        Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $job): bool => $job->messageId === $message->id && $job->inboxId === $older->id);
+    }
+
+    public function test_a_message_another_agent_wrote_starts_no_reply_when_commands_end(): void
+    {
+        $agent = $this->agentActor();
+        $fellow = $this->agentActor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $inbox = $inboxes->create(CreateInboxData::from(['label' => 'Agents']), [$agent, $fellow]);
+
+        Queue::fake();
+
+        $this->asActor($fellow, fn () => $inboxes->createMessage($inbox->id, CreateMessageData::from(['body' => 'Done'])));
+
+        $this->app->make(ReplyAfterCommandsEnded::class)->handle(new ProcessFinished('process', $agent->getKey()));
+
+        Queue::assertNotPushed(ReplyToMessage::class);
+    }
+
+    /**
+     * An actor with an agent on it.
+     */
+    private function agentActor(): Actor
+    {
+        $actors = $this->domain(ActorsApi::class);
+        $agent = $actors->findOrFail($actors->create()->id);
+
+        $this->domain(AgentsApi::class)->create($agent, $this->accountId(), CreateAgentData::from([
+            'name' => 'Ada',
+            'driver' => StreamJsonDriver::class,
+            'model' => 'haiku',
+            'effort' => 'low',
+        ]));
+
+        return $agent;
     }
 }

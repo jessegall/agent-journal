@@ -35,6 +35,7 @@ final class FolderInUseMenuTest extends EngineTestCase
     /**
      * The type of a section.
      *
+     * @param  object  $section
      * @return array<string, string>
      */
     private function describe(object $section): array
@@ -45,6 +46,7 @@ final class FolderInUseMenuTest extends EngineTestCase
     /**
      * The terminal data of what choosing a row does.
      *
+     * @param  object  $item
      * @return array<string, mixed>
      */
     private function itemSelection(object $item): array
@@ -66,6 +68,7 @@ final class FolderInUseMenuTest extends EngineTestCase
     /**
      * The terminal data of one action.
      *
+     * @param  MenuAction  $action
      * @return array<string, mixed>
      */
     private function selectionOf(MenuAction $action): array

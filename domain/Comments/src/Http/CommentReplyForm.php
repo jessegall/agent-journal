@@ -22,7 +22,7 @@ final readonly class CommentReplyForm
     {
         $values = [
             'record' => $comment->record,
-            'repliesToCommentId' => $comment->id,
+            'parentCommentId' => $comment->id,
         ];
 
         $url = ReaderActionAddress::withoutRecord(CreateCommentCommand::class, $values);

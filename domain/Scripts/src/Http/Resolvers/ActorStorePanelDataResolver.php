@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Resolvers;
 
+use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Scripts\Data\ScriptStoreItemData;
 use Domain\Scripts\Data\ScriptStorePanelData;
@@ -39,10 +40,19 @@ abstract readonly class ActorStorePanelDataResolver implements PageResolver
         return ScriptStorePanelData::from([
             'title' => $this->title(),
             'emptyLine' => $this->emptyLine(),
-            'clearQuestion' => $this->clearQuestion(),
+            'clear' => $this->clearAction(),
             'items' => array_values($items),
-            'clearHref' => $this->clearHref(),
         ]);
+    }
+
+    /**
+     * Clear store, which asks first and reads only the store again.
+     */
+    private function clearAction(): PageActionData
+    {
+        $clear = PageActionData::post(__('scripts.store_panel.clear_label'), $this->clearHref());
+
+        return $clear->withConfirm($this->clearQuestion())->asDangerous()->reading(['store']);
     }
 
     /**
