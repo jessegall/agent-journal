@@ -208,6 +208,10 @@ export type ContainerLimit = {
 readonly nanoCpus: number,
 readonly memoryBytes: number,
 };
+export type ContainerResult = {
+readonly exitCode: number | null,
+readonly output: string,
+};
 export type ContainerStart = {
 readonly image: string,
 readonly name: string,
@@ -1096,6 +1100,9 @@ readonly count?: number,
 export type ReaderStateData = {
 readonly label: string,
 readonly tone: StateTone,
+};
+export type RecordAccountUsageData = {
+readonly usedTokens: number,
 };
 export type RecordActionsData = {
 readonly actions: PageActionData[],
