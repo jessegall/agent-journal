@@ -30,7 +30,8 @@
             "type": "details",
             "key": "details",
             "title": "Details",
-            "lines": "{state.details}"
+            "lines": "{state.details}",
+            "height": 10
         },
         {
             "type": "keys",

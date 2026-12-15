@@ -328,14 +328,21 @@ def text_rows($section):
         + (if $look == "greeting" then {centred: true} else {} end)];
 
 # The details: their title in capitals, then each line as its source, muted in a column as wide as the longest source
-# and two cells, and its message; nothing while there are no lines.
+# and two cells, and its message, padded with empty lines to the section's height while they are open, so the screen
+# keeps its height; nothing while they are closed.
 def details_rows($section; $room):
-    (if ($section.lines | type) == "array" then $section.lines else [] end | .[-([$room - 1, 1] | max):]) as $lines
-    | if ($lines | length) == 0 then []
-      else (([$lines[].source // "" | length] | max) + 2) as $sourceCells
+    (($section.lines | type) == "array") as $isOpen
+    | ($section.height // 0) as $fixed
+    | ([$room - 1, 1] | max) as $fits
+    | (if $fixed > 0 then [$fixed, $fits] | min else $fits end) as $shown
+    | (if $isOpen then $section.lines[-$shown:] else [] end) as $lines
+    | (if $fixed > 0 then $shown - ($lines | length) else 0 end) as $padding
+    | if ($isOpen | not) or (($lines | length) + $padding) == 0 then []
+      else (([$lines[].source // "" | length] | max // 0) + 2) as $sourceCells
         | [row([strong($section.title | ascii_upcase; "muted")]; []; false)]
           + [$lines[] | row([piece((.source // "") + (" " * ($sourceCells - ((.source // "") | length))); "muted"),
                 piece((.text // "") | clean | .[:(column - $sourceCells)]; "text")]; []; false)]
+          + [range($padding) | row([piece(""; "text")]; []; false)]
       end;
 
 def section_rows($section; $focus; $state):

@@ -113,6 +113,7 @@ installation.no_range	No free address range is left for the agents' network: rem
 installation.volume	the Docker volume :volume
 launcher.address_unfollowed	the journal named an address this command does not follow
 launcher.continuation_refused	The journal did not let this terminal go on with that conversation.
+launcher.copy_failed	journal: a separate copy of this folder could not be made. Nothing was started.
 launcher.gone	this is no longer there
 launcher.no_program	journal: there is no program called :program. Run journal to choose one.
 launcher.no_run	journal: no conversation runs in this folder; start one with journal.

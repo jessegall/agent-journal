@@ -111,11 +111,12 @@ final class Menu
     }
 
     /**
-     * The last lines some work printed, shown under it when asked for; the lines are a mark the values fill in.
+     * The last lines some work printed, shown under it when asked for, always as many as the height, with empty lines
+     * below while there are fewer; the lines are a mark the values fill in.
      */
-    public static function details(string $key, string $title, string $lines): MenuDetailsData
+    public static function details(string $key, string $title, string $lines, int $height): MenuDetailsData
     {
-        return MenuDetailsData::from(['key' => $key, 'title' => $title, 'lines' => $lines]);
+        return MenuDetailsData::from(['key' => $key, 'title' => $title, 'lines' => $lines, 'height' => $height]);
     }
 
     /**

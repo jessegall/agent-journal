@@ -23,5 +23,6 @@ final class MenuDetailsData extends JournalData implements MenuSection
         public readonly string $key,
         public readonly string $title,
         public readonly string $lines,
+        public readonly int $height,
     ) {}
 }

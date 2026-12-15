@@ -19,6 +19,11 @@ use Override;
 final class InstallProgressMenu extends TerminalMenu
 {
     /**
+     * The lines the details always take while they are open, so the screen keeps its height.
+     */
+    private const int DETAILS_HEIGHT = 10;
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -46,7 +51,7 @@ final class InstallProgressMenu extends TerminalMenu
             Menu::header($this->title(), __('core.terminal_menus.offline.install_progress_menu.line')),
             Menu::progress('steps', __('core.terminal_menus.offline.install_progress_menu.steps'), '{state.steps_done}', '{state.steps_total}'),
             Menu::work('current', '{state.current_step}', '{state.current_done}', '{state.current_total}', '{state.current_started}'),
-            Menu::details('details', __('core.terminal_menus.offline.install_progress_menu.details_title'), '{state.details}'),
+            Menu::details('details', __('core.terminal_menus.offline.install_progress_menu.details_title'), '{state.details}', self::DETAILS_HEIGHT),
             Menu::keys([new ToggleLog(), new Quit()]),
         ];
     }

@@ -19,6 +19,11 @@ final class InstallScriptTest extends TestCase
 {
     private const string SAMPLE_COMPOSE_UP_D = 'compose up -d --no-build';
 
+    /**
+     * A journal name with a space and an apostrophe, both of which the settings must keep.
+     */
+    private const string SAMPLE_JOURNAL_NAME = "Lee's lab";
+
     private const string SAMPLE_COMPOSE_MIGRATE = 'compose exec -T app php artisan migrate --force';
 
     private const string SAMPLE_COMPOSE_DOWN_VOLUMES = 'compose down --volumes --remove-orphans';
@@ -362,10 +367,12 @@ final class InstallScriptTest extends TestCase
     {
         $docker = $this->installedDocker();
 
-        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_NAME' => "Lee's lab"]);
+        $run = $this->install($docker, ['APP_PORT' => (string) $this->freePort(), 'JOURNAL_NAME' => self::SAMPLE_JOURNAL_NAME]);
 
         $this->assertSame(0, $run->exitCode, $run->errorOutput);
-        $this->assertSame("\"Lee's lab\"", $this->settings($docker)['APP_NAME']);
+        $quotedName = '"'.self::SAMPLE_JOURNAL_NAME.'"';
+
+        $this->assertSame($quotedName, $this->settings($docker)['APP_NAME']);
     }
 
     public function test_a_version_that_does_not_exist_is_named_and_nothing_is_installed(): void

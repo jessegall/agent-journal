@@ -113,6 +113,39 @@ final class MenuScreenScriptTest extends TestCase
         $this->assertStringContainsString($newest, $drawn);
     }
 
+    public function test_open_details_of_a_fixed_height_draw_the_same_height_with_none_a_few_or_many_lines(): void
+    {
+        $heights = array_map($this->heightWithDetailLines(...), [0, 3, 30]);
+
+        $this->assertSame([$heights[0], $heights[0], $heights[0]], $heights);
+    }
+
+    /**
+     * How many lines lie between the title and the key line of a screen whose open details of height 10 hold the count of lines.
+     */
+    private function heightWithDetailLines(int $count): int
+    {
+        $lines = array_map(static fn (int $at): array => ['source' => 'docker', 'text' => "line {$at}"], range(1, $count));
+        $lines = $count === 0 ? [] : $lines;
+
+        $screen = [
+            'screen' => [
+                'sections' => [
+                    ['type' => 'header', 'title' => 'Installing', 'line' => null],
+                    ['type' => 'details', 'title' => 'Details', 'lines' => $lines, 'height' => 10],
+                    ['type' => 'keys', 'keys' => [['key' => 'D', 'label' => 'hide details']]],
+                ],
+            ],
+            'focus' => null,
+        ];
+
+        $drawn = explode("\n", $this->drawnScreen(80, 40, $screen));
+        $titleLines = array_keys(array_filter($drawn, static fn (string $line): bool => str_contains($line, 'Installing')));
+        $keyLines = array_keys(array_filter($drawn, static fn (string $line): bool => str_contains($line, 'hide details')));
+
+        return $keyLines[0] - $titleLines[0];
+    }
+
     public function test_screens_that_are_not_held_each_enter_and_leave_the_screen(): void
     {
         $sent = $this->sentFor(['HELD' => 'no']);
