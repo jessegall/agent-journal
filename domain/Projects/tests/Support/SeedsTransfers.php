@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Support;
 
 use Domain\Projects\Commands\CreateProjectTransfer\CreateProjectTransferCommand;
-use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Data\CreateProjectTransferData;
 use Domain\Projects\Data\TransferChangeData;
 use Domain\Projects\Data\TransferPreviewData;
-use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Data\UpdateProjectTransferData;
 use Domain\Projects\Dtos\ListedFolder;
 use Domain\Projects\Enums\ProjectLinkChoice;
@@ -28,6 +26,7 @@ use PhpOption\None;
  */
 trait SeedsTransfers
 {
+    use ChoosesLinkActions;
     use SeedsLinks;
     use SeedsStorage;
 
@@ -39,7 +38,7 @@ trait SeedsTransfers
         $this->domain(ProjectsApi::class)->createLink($project->id);
 
         $this->sendReport($project, $this->linkOf($project)->oneTimeCode()->get());
-        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::Confirm])));
+        $this->dispatch($this->linkChoice($project->id, ProjectLinkChoice::Confirm));
 
         return $this->linkOf($project)->key()->get();
     }

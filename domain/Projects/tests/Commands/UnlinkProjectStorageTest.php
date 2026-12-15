@@ -7,12 +7,11 @@ namespace Domain\Projects\Tests\Commands;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\UnlinkProjectStorage\UnlinkProjectStorageCommand;
-use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
-use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Jobs\UnlinkProjectFolder;
+use Domain\Projects\Tests\Support\ChoosesLinkActions;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
@@ -20,6 +19,7 @@ use Illuminate\Support\Facades\Bus;
 #[Tests(UnlinkProjectStorageCommand::class)]
 final class UnlinkProjectStorageTest extends EngineTestCase
 {
+    use ChoosesLinkActions;
     use SeedsLinks;
     use SeedsStorage;
 
@@ -48,7 +48,7 @@ final class UnlinkProjectStorageTest extends EngineTestCase
 
         $this->sendReport($project, $code, '/Users/someone/site');
 
-        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::Confirm])));
+        $this->dispatch($this->linkChoice($project->id, ProjectLinkChoice::Confirm));
 
         $storage = $project->fresh()->getFolderStorage();
 

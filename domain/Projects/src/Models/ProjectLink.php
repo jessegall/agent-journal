@@ -21,7 +21,6 @@ use Override;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
-use Spatie\LaravelData\Optional;
 
 /**
  * A project's link to a folder on the user's machine. It waits on a one-time code, made from its id and its time with
@@ -156,14 +155,10 @@ final class ProjectLink extends ChildModel
     }
 
     /**
-     * Links to the reported folder with a new key, which the script fetches with its code. Raises the event for it.
+     * Whether the choice was made on a page that showed this link, the one whose code ends when the page said.
      */
     public function isShownAs(UpdateProjectLinkData $data): bool
     {
-        if ($data->codeExpiresAt instanceof Optional) {
-            return true;
-        }
-
         return $data->codeExpiresAt === self::codeEndOf($this);
     }
 

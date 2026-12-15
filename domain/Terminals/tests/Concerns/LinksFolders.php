@@ -5,19 +5,20 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Concerns;
 
 use App\Engine\Actors\Contracts\Actor;
-use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\LinkProjectFolderData;
-use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
+use Domain\Projects\Tests\Support\ChoosesLinkActions;
 
 /**
  * Seeds a project whose folder is linked, for the requests the journal command sends with the folder's key.
  */
 trait LinksFolders
 {
+    use ChoosesLinkActions;
+
     /**
      * The key of a newly linked folder of a new project of the actor.
      */
@@ -41,7 +42,7 @@ trait LinksFolders
             'folder' => '/Users/someone/journal',
         ]));
 
-        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::Confirm])));
+        $this->dispatch($this->linkChoice($project->id, ProjectLinkChoice::Confirm));
 
         return $project->fresh()->findLink()->get()->key()->get();
     }

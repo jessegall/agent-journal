@@ -12,11 +12,13 @@ use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\ProjectsApi;
+use Domain\Projects\Tests\Support\ChoosesLinkActions;
 use Domain\Projects\Tests\Support\SeedsLinks;
 
 #[Tests(UpdateProjectLinkCommand::class)]
 final class ConfirmProjectLinkTest extends EngineTestCase
 {
+    use ChoosesLinkActions;
     use SeedsLinks;
 
     public function test_a_confirmed_folder_is_linked_with_a_new_key(): void
@@ -25,7 +27,7 @@ final class ConfirmProjectLinkTest extends EngineTestCase
 
         $this->sendReport($project, $code);
 
-        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::Confirm])));
+        $this->dispatch($this->linkChoice($project->id, ProjectLinkChoice::Confirm));
 
         $link = $this->linkOf($project);
         $found = $this->domain(ProjectsApi::class)->findByLinkKey($link->key()->get());
@@ -41,7 +43,7 @@ final class ConfirmProjectLinkTest extends EngineTestCase
 
         $this->sendReport($project, $code, '/Users/someone/site');
 
-        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::Confirm])));
+        $this->dispatch($this->linkChoice($project->id, ProjectLinkChoice::Confirm));
 
         $linked = $project->fresh();
 
@@ -56,7 +58,7 @@ final class ConfirmProjectLinkTest extends EngineTestCase
 
         $this->sendReport($project, $code);
 
-        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::Confirm])));
+        $this->dispatch($this->linkChoice($project->id, ProjectLinkChoice::Confirm));
 
         $oldKey = $this->linkOf($project)->key()->get();
 
@@ -66,7 +68,7 @@ final class ConfirmProjectLinkTest extends EngineTestCase
 
         $this->travel(2)->seconds();
         $this->sendReport($project, $this->linkOf($project)->oneTimeCode()->get(), '/Users/someone/moved');
-        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::Confirm])));
+        $this->dispatch($this->linkChoice($project->id, ProjectLinkChoice::Confirm));
 
         $newKey = $this->linkOf($project)->key()->get();
 
@@ -80,7 +82,7 @@ final class ConfirmProjectLinkTest extends EngineTestCase
 
         $this->expectExceptionObject(ProjectRefused::nothingReported());
 
-        $this->dispatch(new UpdateProjectLinkCommand($project->id, UpdateProjectLinkData::from(['choice' => ProjectLinkChoice::Confirm])));
+        $this->dispatch($this->linkChoice($project->id, ProjectLinkChoice::Confirm));
     }
 
     public function test_a_press_on_a_link_the_page_no_longer_shows_changes_nothing(): void
