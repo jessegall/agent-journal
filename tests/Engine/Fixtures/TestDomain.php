@@ -10,7 +10,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Search\NothingToSearch;
-use App\Engine\Settings\Enums\SettingType;
+use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
 use Override;
@@ -94,7 +94,14 @@ final readonly class TestDomain implements Domain
     public function settings(): array
     {
         return [
-            new SettingDeclaration('boxes.label_prefix', 'Box label prefix', SettingType::Text, 'Box'),
+            SettingDeclaration::text(
+                'boxes.label_prefix',
+                'Box label prefix',
+                'Comes before every box label.',
+                SettingGroup::Storage,
+                'Box',
+                'text',
+            ),
         ];
     }
 

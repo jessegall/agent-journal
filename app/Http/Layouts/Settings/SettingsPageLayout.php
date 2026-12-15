@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Settings;
 
+use App\Engine\Settings\Data\SettingData;
+use App\Engine\Settings\Settings;
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Settings\SettingGroupData;
@@ -28,6 +30,9 @@ abstract class SettingsPageLayout extends PageObject
 {
     #[Hidden, FromContainer(ChildScreenRegistry::class)]
     public ChildScreenRegistry $childScreens;
+
+    #[Hidden, FromContainer(Settings::class)]
+    public Settings $settings;
 
     #[Computed]
     public string $title {
@@ -54,6 +59,38 @@ abstract class SettingsPageLayout extends PageObject
     #[Computed]
     public string $resetLabel {
         get => __('core.pages.settings.reset_label');
+    }
+
+    /**
+     * The line at the top that says which settings differ from their default.
+     */
+    #[Computed]
+    public string $changedLine {
+        get => $this->changedLineOf();
+    }
+
+    /**
+     * The words beside a setting a user changed.
+     */
+    #[Computed]
+    public string $changedLabel {
+        get => __('core.pages.settings.changed_label');
+    }
+
+    /**
+     * The words before a setting's default.
+     */
+    #[Computed]
+    public string $defaultLabel {
+        get => __('core.pages.settings.default_label');
+    }
+
+    /**
+     * The words on a changed number's cancel button.
+     */
+    #[Computed]
+    public string $cancelLabel {
+        get => __('core.pages.settings.cancel_label');
     }
 
     /**
@@ -122,5 +159,24 @@ abstract class SettingsPageLayout extends PageObject
         $closeHref = route('settings');
 
         return PagePanelData::ofChildScreens('settings', __('core.pages.settings.panel_label'), $tabs, $open, $closeHref);
+    }
+
+    /**
+     * How many settings differ from their default, with their names.
+     */
+    private function changedLineOf(): string
+    {
+        $changed = array_values(array_filter($this->settings->all(), self::isChanged(...)));
+        $names = implode(', ', array_column($changed, 'label'));
+
+        return trans_choice('core.pages.settings.changed_line', count($changed), ['names' => $names]);
+    }
+
+    /**
+     * Whether a user changed the setting from its default.
+     */
+    private static function isChanged(SettingData $setting): bool
+    {
+        return $setting->isChanged;
     }
 }

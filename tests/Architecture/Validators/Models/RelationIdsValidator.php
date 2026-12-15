@@ -55,7 +55,9 @@ final readonly class RelationIdsValidator extends CodeValidator
 
         foreach (NodeIndex::findInstanceOf($file->statements, MethodCall::class) as $read) {
             if (self::isRecordsRead($read) && self::isOnlyTurnedIntoIds($read)) {
-                $faults[] = "{$read->getStartLine()}\t{$read->name}() read only for its ids";
+                $name = $read->name instanceof Identifier ? $read->name->toString() : '';
+
+                $faults[] = "{$read->getStartLine()}\t{$name}() read only for its ids";
             }
         }
 

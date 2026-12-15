@@ -2,40 +2,41 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 import SettingGroups from "./SettingGroups.vue";
-import type { SettingGroupData } from "@/generated/types/core";
+import type { SettingData, SettingGroupData } from "@/generated/types/core";
+
+function setting(key: string, label: string): SettingData {
+    return {
+        key,
+        label,
+        description: "What it does.",
+        group: "memory",
+        type: "number",
+        value: 5,
+        default: 5,
+        defaultText: "5 steps",
+        unit: "steps",
+        isChanged: false,
+    };
+}
 
 const groups: SettingGroupData[] = [
     {
+        key: "agents_at_work",
         title: "Agents",
-        settings: [
-            {
-                key: "agents.offline_minutes",
-                label: "Minutes before offline",
-                type: "number",
-                value: 5,
-                default: 5,
-                isChanged: false,
-            },
-        ],
+        line: "How long agents go on.",
+        settings: [setting("agents.offline_minutes", "Minutes before offline")],
     },
     {
+        key: "memory",
         title: "Memory",
-        settings: [
-            {
-                key: "memory.weight",
-                label: "Weight of a new memory",
-                type: "number",
-                value: 3,
-                default: 3,
-                isChanged: false,
-            },
-        ],
+        line: "What agents keep.",
+        settings: [setting("memory.weight", "Weight of a new memory")],
     },
 ];
 
 function mounted(words: string) {
     return mount(SettingGroups, {
-        props: { groups, words, noMatchText: "No setting holds these words.", saveLabel: "Save", resetLabel: "Reset" },
+        props: { groups, words, noMatchText: "No setting holds these words." },
         global: {
             stubs: {
                 SettingControl: { props: ["setting"], template: "<div data-setting-stub>{{ setting.label }}</div>" },

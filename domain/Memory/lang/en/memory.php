@@ -84,9 +84,15 @@ return [
 
     // ----------[ Settings ]----------
 
-    'settings.label.context_percents_at' => 'Context usage that triggers a memory review (%)',
-    'settings.label.memories_shown_to' => 'Memories shown at session start',
-    'settings.label.tool_uses_before' => 'Tool uses before a memory is required',
+    'settings.description.context_percents_at' => 'How full an agent\'s context is when it is asked to weigh its memories again.',
+    'settings.description.memories_shown_to' => 'The heaviest memories an agent reads when a session starts.',
+    'settings.description.tool_uses_before' => 'An agent that worked this many steps without keeping anything is asked for a memory before it stops.',
+    'settings.label.context_percents_at' => 'Weigh memories at',
+    'settings.label.memories_shown_to' => 'Memories read at the start',
+    'settings.label.tool_uses_before' => 'Ask for a memory after',
+    'settings.unit.memories' => 'memories',
+    'settings.unit.percent_full' => '% full',
+    'settings.unit.steps' => 'steps',
 
     // ----------[ States ]----------
 

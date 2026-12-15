@@ -75,7 +75,9 @@ return [
 
     // ----------[ Settings ]----------
 
-    'settings.label' => 'Tool uses before a required skill must be read',
+    'settings.description' => 'An agent must read the skills marked Required within this many steps of starting.',
+    'settings.label' => 'Read required skills within',
+    'settings.unit' => 'steps',
 
     // ----------[ States ]----------
 

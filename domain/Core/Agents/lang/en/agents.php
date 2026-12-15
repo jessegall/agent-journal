@@ -143,7 +143,9 @@ return [
 
     // ----------[ Settings ]----------
 
-    'settings.label' => 'Tool uses allowed before an unrecognised shell command is classified',
+    'settings.description' => 'When an agent runs a command the journal does not know, it must say what the command does within this many steps.',
+    'settings.label' => 'Explain unknown commands within',
+    'settings.unit' => 'steps',
 
     // ----------[ States ]----------
 

@@ -12,7 +12,7 @@ use App\Engine\Instructions\Contracts\InstructionSourceProvider;
 use App\Engine\Publishing\Contracts\AgentFileSourceProvider;
 use App\Engine\Publishing\Contracts\PublishedChangeProvider;
 use App\Engine\Search\Contracts\SearchProvider;
-use App\Engine\Settings\Enums\SettingType;
+use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
 use App\Http\Pages\Contracts\InstructionPreviewExtensionProvider;
@@ -128,11 +128,13 @@ final readonly class SkillsDomain implements AgentFileSourceProvider, Domain, In
     public function settings(): array
     {
         return [
-            new SettingDeclaration(
+            SettingDeclaration::number(
                 SkillsRootState::TOOL_USES_BEFORE_READING,
                 __('skills.settings.label'),
-                SettingType::Number,
+                __('skills.settings.description'),
+                SettingGroup::InstructionsAndSkills,
                 3,
+                __('skills.settings.unit'),
             ),
         ];
     }

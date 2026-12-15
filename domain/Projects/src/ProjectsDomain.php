@@ -17,7 +17,7 @@ use App\Engine\Projects\Contracts\WorkingFolderSourceProvider;
 use App\Engine\Search\Contracts\SearchProvider;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStarted;
-use App\Engine\Settings\Enums\SettingType;
+use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
@@ -260,7 +260,14 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
     public function settings(): array
     {
         return [
-            new SettingDeclaration(RemakeableVolumeCleanup::WAITING_DAYS, __('projects.settings.label.remakeable_volume_days'), SettingType::Number, 7),
+            SettingDeclaration::number(
+                RemakeableVolumeCleanup::WAITING_DAYS,
+                __('projects.settings.label.remakeable_volume_days'),
+                __('projects.settings.description.remakeable_volume_days'),
+                SettingGroup::Storage,
+                7,
+                __('projects.settings.unit.days'),
+            ),
         ];
     }
 

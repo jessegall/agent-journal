@@ -22,6 +22,7 @@ use Domain\Plans\Data\PlanActionsData;
 use Domain\Plans\Data\PlanListItemData;
 use Domain\Plans\Data\PlanReaderData;
 use Domain\Plans\Data\UpdatePlanData;
+use Domain\Plans\Data\UpdatePlanTaskData;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Events\PlanCompleted;
 use Domain\Plans\Events\PlanCreated;
@@ -163,6 +164,16 @@ final class Plan extends RootModel implements ActionableRecord, ListedRecord, Nu
         $this->raise(new PlanDeleted($this->id, $this->number));
 
         return $deleted;
+    }
+
+    /**
+     * Records whether the task has ended in every place of the plan that holds it.
+     */
+    public function recordTaskEnd(string $taskId, UpdatePlanTaskData $data): void
+    {
+        $this->phaseTasksOf($taskId)->update(['is_ended' => $data->isEnded]);
+
+        $this->raise(new PlanUpdated($this->id, $this->status, $this->status));
     }
 
     /**

@@ -6,7 +6,7 @@ import type { SettingData, SettingGroupData } from "@/generated/types/core";
 
 /**
  * Every part of the journal's settings as a group, each setting with its control; with words searched for, only the
- * settings whose name holds them, and a line when none does.
+ * settings whose name or line holds them, and a line when none does.
  */
 
 // ----------[ Setup ]----------
@@ -15,8 +15,6 @@ const props = defineProps<{
     groups: SettingGroupData[];
     words: string;
     noMatchText: string;
-    saveLabel: string;
-    resetLabel: string;
 }>();
 
 // ----------[ Computed ]----------
@@ -32,7 +30,7 @@ function shownGroupOf(group: SettingGroupData): SettingGroupData {
 function holdsWords(setting: SettingData): boolean {
     const searched = props.words.trim().toLowerCase();
 
-    return `${setting.label} ${setting.key}`.toLowerCase().includes(searched);
+    return `${setting.label} ${setting.description} ${setting.key}`.toLowerCase().includes(searched);
 }
 </script>
 
@@ -42,9 +40,10 @@ function holdsWords(setting: SettingData): boolean {
             <p class="text-body text-text-3" data-settings-no-match>{{ noMatchText }}</p>
         </template>
         <template v-for="group in shownGroups" :key="group.title">
-            <TitledSection :title="group.title" :level="2" data-setting-group>
+            <TitledSection :title="group.title" :level="2" :data-setting-group="group.key">
+                <p class="text-small text-text-3">{{ group.line }}</p>
                 <template v-for="setting in group.settings" :key="setting.key">
-                    <SettingControl :setting="setting" :save-label="saveLabel" :reset-label="resetLabel" />
+                    <SettingControl :setting="setting" />
                 </template>
             </TitledSection>
         </template>

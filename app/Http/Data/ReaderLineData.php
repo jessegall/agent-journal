@@ -27,6 +27,14 @@ final class ReaderLineData extends JournalData
     ) {}
 
     /**
+     * A line of text with its note at the end.
+     */
+    public static function withNote(string $text, string $note): self
+    {
+        return new self($text, $note);
+    }
+
+    /**
      * A file or folder with its size.
      */
     public static function fromFolderEntry(FolderEntry $entry): self

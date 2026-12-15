@@ -9,7 +9,7 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Search\Contracts\SearchProvider;
-use App\Engine\Settings\Enums\SettingType;
+use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
 use App\Http\Pages\Contracts\RecordCardProvider;
@@ -122,9 +122,30 @@ final readonly class MemoryDomain implements Domain, RecordCardProvider, ScreenP
     public function settings(): array
     {
         return [
-            new SettingDeclaration(MemoryRootState::SESSION_START_MEMORY_LIMIT, __('memory.settings.label.memories_shown_to'), SettingType::Number, 20),
-            new SettingDeclaration(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED, __('memory.settings.label.tool_uses_before'), SettingType::Number, 10),
-            new SettingDeclaration(MemoryRootState::WEIGH_AT_CONTEXT_PERCENTS, __('memory.settings.label.context_percents_at'), SettingType::Text, '50, 80, 90'),
+            SettingDeclaration::number(
+                MemoryRootState::SESSION_START_MEMORY_LIMIT,
+                __('memory.settings.label.memories_shown_to'),
+                __('memory.settings.description.memories_shown_to'),
+                SettingGroup::Memory,
+                20,
+                __('memory.settings.unit.memories'),
+            ),
+            SettingDeclaration::number(
+                MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED,
+                __('memory.settings.label.tool_uses_before'),
+                __('memory.settings.description.tool_uses_before'),
+                SettingGroup::Memory,
+                10,
+                __('memory.settings.unit.steps'),
+            ),
+            SettingDeclaration::text(
+                MemoryRootState::WEIGH_AT_CONTEXT_PERCENTS,
+                __('memory.settings.label.context_percents_at'),
+                __('memory.settings.description.context_percents_at'),
+                SettingGroup::Memory,
+                '50, 80, 90',
+                __('memory.settings.unit.percent_full'),
+            ),
         ];
     }
 

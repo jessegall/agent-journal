@@ -102,6 +102,13 @@ selectedKey: string | null,
 };
 export type TaskStatus = 'open' | 'started' | 'blocked' | 'testing' | 'completed' | 'cancelled';
 export type TaskStatusAction = 'start' | 'finish' | 'block' | 'cancel';
+export type TaskSummary = {
+readonly id: string,
+readonly number: number,
+readonly title: string,
+readonly statusLabel: string,
+readonly hasEnded: boolean,
+};
 export type TasksIndexPage = {
 results?: ListResultsData,
 frame?: ListFrameData,

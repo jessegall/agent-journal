@@ -11,7 +11,7 @@ use App\Http\Data\CreationFormData;
 use App\Http\Data\CreationOptionData;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Models\Phase;
-use Domain\Tasks\Models\Task;
+use Domain\Tasks\Dtos\TaskSummary;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -41,15 +41,16 @@ final class PlanPhasesData extends JournalData
      * open tasks to it.
      *
      * @param  list<Phase>  $phases
-     * @param  list<Task>  $openTasks
+     * @param  list<TaskSummary>  $openTasks
+     * @param  array<string, TaskSummary>  $summaries  the plan's tasks by their id
      * @return PlanPhasesData
      */
-    public static function fromPhases(array $phases, array $openTasks): self
+    public static function fromPhases(array $phases, array $openTasks, array $summaries): self
     {
         return self::from([
             'title' => __('plans.phases.title'),
             'showTasksLabel' => __('plans.phases.show_tasks'),
-            'phases' => self::viewsOf($phases),
+            'phases' => self::viewsOf($phases, $summaries),
             'forms' => self::formsOf($phases, $openTasks),
         ]);
     }
@@ -58,15 +59,16 @@ final class PlanPhasesData extends JournalData
      * Each phase as its page shows it, the first one not finished marked as the phase now.
      *
      * @param  list<Phase>  $phases
+     * @param  array<string, TaskSummary>  $summaries
      * @return list<PhaseViewData>
      */
-    private static function viewsOf(array $phases): array
+    private static function viewsOf(array $phases, array $summaries): array
     {
         $current = array_find($phases, self::isUnfinished(...));
         $views = [];
 
         foreach ($phases as $phase) {
-            $views[] = PhaseViewData::fromPhase($phase, $phase === $current);
+            $views[] = PhaseViewData::fromPhase($phase, $phase === $current, $summaries);
         }
 
         return $views;
@@ -76,7 +78,7 @@ final class PlanPhasesData extends JournalData
      * The form of each phase that adds one of the open tasks to it.
      *
      * @param  list<Phase>  $phases
-     * @param  list<Task>  $openTasks
+     * @param  list<TaskSummary>  $openTasks
      * @return list<CreationFormData>
      */
     private static function formsOf(array $phases, array $openTasks): array
@@ -118,7 +120,7 @@ final class PlanPhasesData extends JournalData
     /**
      * An open task as a choice of the form, by its number and title.
      */
-    private static function optionOf(Task $task): CreationOptionData
+    private static function optionOf(TaskSummary $task): CreationOptionData
     {
         $label = __('plans.phase.task_line_of.text', ['number' => $task->number, 'title' => $task->title]);
 

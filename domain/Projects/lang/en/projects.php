@@ -112,7 +112,9 @@ return [
 
     // ----------[ Settings ]----------
 
-    'settings.label.remakeable_volume_days' => 'Days before storage that can be recreated is removed',
+    'settings.description.remakeable_volume_days' => 'Copies the journal can make again are removed after this many days. Files with unsaved work are never removed by themselves.',
+    'settings.label.remakeable_volume_days' => 'Keep files that can be made again for',
+    'settings.unit.days' => 'days',
 
     // ----------[ Pages ]----------
 

@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import PageHeader from "@components/reader/PageHeader.vue";
 import SearchField from "@components/form/SearchField.vue";
+import { provideSettingLabels } from "./partials/settingLabels";
 import SettingGroups from "./partials/SettingGroups.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
@@ -16,7 +17,7 @@ import type { SettingsPage } from "@/generated/types/core";
 
 // ----------[ Setup ]----------
 
-defineProps<Required<SettingsPage>>();
+const props = defineProps<Required<SettingsPage>>();
 
 defineOptions({
     inheritAttrs: false,
@@ -25,6 +26,16 @@ defineOptions({
 // ----------[ State ]----------
 
 const words = ref("");
+
+// ----------[ Lifecycle ]----------
+
+provideSettingLabels({
+    save: props.saveLabel,
+    cancel: props.cancelLabel,
+    reset: props.resetLabel,
+    changed: props.changedLabel,
+    default: props.defaultLabel,
+});
 </script>
 
 <template>
@@ -43,13 +54,8 @@ const words = ref("");
                 </template>
             </PageHeader>
             <SearchField v-model="words" :label="searchLabel" data-settings-search />
-            <SettingGroups
-                :groups="groups"
-                :words="words"
-                :no-match-text="noMatchText"
-                :save-label="saveLabel"
-                :reset-label="resetLabel"
-            />
+            <p class="px-5.5 pt-3.5 text-small text-text-2" data-settings-changed-line>{{ changedLine }}</p>
+            <SettingGroups :groups="groups" :words="words" :no-match-text="noMatchText" />
         </div>
         <template v-if="panel.component" #panel>
             <component :is="pageComponent(panel.component)" v-bind="$attrs" />

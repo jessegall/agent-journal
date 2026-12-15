@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Pages\Settings;
 
 use App\Engine\Settings\Data\SettingData;
+use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Settings;
 use App\Http\Pages\Contracts\PageResolver;
-use Illuminate\Support\Str;
 use Override;
 
 /**
- * Every setting with its value, grouped by the part of the journal its key names before its first dot.
+ * Every setting with its value, grouped by what it changes.
  *
  * @implements PageResolver<list<SettingGroupData>>
  */
@@ -20,38 +20,55 @@ final readonly class SettingsDataResolver implements PageResolver
     public function __construct(private Settings $settings) {}
 
     /**
-     * The groups of settings, in the order their first setting is declared.
+     * The groups of settings by what they change, in the order of the groups; a group no setting declares is left out.
      *
      * @return list<SettingGroupData>
      */
     #[Override]
     public function resolve(): array
     {
-        $grouped = collect($this->settings->all())->groupBy(self::groupOf(...));
+        $settings = $this->settings->all();
+        $groups = [];
 
-        return $grouped->map(self::groupDataOf(...))->values()->all();
+        foreach (SettingGroup::cases() as $group) {
+            $groups[] = self::groupDataOf($group, $settings);
+        }
+
+        $filled = array_filter($groups, self::hasSettings(...));
+
+        return array_values($filled);
     }
 
     /**
-     * The group a setting belongs to: its key up to the first dot.
-     */
-    private static function groupOf(SettingData $setting): string
-    {
-        return Str::before($setting->key, '.');
-    }
-
-    /**
-     * One group as the page sends it, named for its part of the journal.
+     * One group as the page sends it, with the settings that declare it.
      *
-     * @param  iterable<SettingData>  $settings
-     * @param  string  $group
+     * @param  SettingGroup  $group
+     * @param  list<SettingData>  $settings
      * @return SettingGroupData
      */
-    private static function groupDataOf(iterable $settings, string $group): SettingGroupData
+    private static function groupDataOf(SettingGroup $group, array $settings): SettingGroupData
     {
-        $title = ucfirst($group);
-        $listed = collect($settings)->values()->all();
+        $inGroup = [];
 
-        return SettingGroupData::from(['title' => $title, 'settings' => $listed]);
+        foreach ($settings as $setting) {
+            if ($setting->group->is($group)) {
+                $inGroup[] = $setting;
+            }
+        }
+
+        return SettingGroupData::from([
+            'key' => $group->value,
+            'title' => $group->label(),
+            'line' => $group->line(),
+            'settings' => $inGroup,
+        ]);
+    }
+
+    /**
+     * Whether the group holds any setting.
+     */
+    private static function hasSettings(SettingGroupData $group): bool
+    {
+        return $group->settings !== [];
     }
 }

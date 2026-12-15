@@ -6,7 +6,7 @@ namespace Domain\Plans\Models;
 
 use App\Engine\Domains\ChildModel;
 use Domain\Plans\Resources\PhaseTaskResource;
-use Domain\Tasks\Models\Task;
+use Domain\Tasks\Dtos\TaskSummary;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,8 +24,8 @@ use Override;
  * @property int $position
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property bool $is_ended
  * @property-read Plan $root
- * @property-read Task $task
  *
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> inOrder()
@@ -40,13 +40,30 @@ use Override;
 #[Table('plan_phase_tasks')]
 final class PhaseTask extends ChildModel
 {
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'is_ended' => false,
+    ];
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'is_ended' => 'boolean',
+        ];
+    }
 
     // ----------[ Constructors ]----------
 
     /**
      * Places the task at the end of the phase.
      */
-    public static function create(Phase $phase, Task $task): self
+    public static function create(Phase $phase, TaskSummary $task): self
     {
         $last = $phase->firstPhaseTasksFromLast()->map(self::positionOf(...));
         $location = new self();
@@ -54,6 +71,7 @@ final class PhaseTask extends ChildModel
         $location->plan_id = $phase->plan_id;
         $location->phase_id = $phase->id;
         $location->task_id = $task->id;
+        $location->is_ended = $task->hasEnded;
         $location->position = $last->getOrElse(0) + 1;
 
         $location->save();
@@ -68,7 +86,7 @@ final class PhaseTask extends ChildModel
      */
     public function hasEndedTask(): bool
     {
-        return $this->task->hasEnded();
+        return $this->is_ended;
     }
 
     // ----------[ Getters ]----------
@@ -93,29 +111,7 @@ final class PhaseTask extends ChildModel
         return $this->belongsTo(Plan::class, 'plan_id');
     }
 
-    /**
-     * The task this place holds.
-     *
-     * @return BelongsTo<Task, $this>
-     */
-    public function task(): BelongsTo
-    {
-        return $this->belongsTo(Task::class, 'task_id');
-    }
-
     // ----------[ Internals ]----------
-
-    /**
-     * Keeps the tasks that have ended.
-     *
-     * @param  Builder<Task>  $tasks
-     */
-    private static function endedTask(Builder $tasks): void
-    {
-        $tasks->scopes(['ended']);
-    }
-
-    // ----------[ Scopes ]----------
 
     /**
      * Limits the query to the places whose task has ended.
@@ -125,8 +121,10 @@ final class PhaseTask extends ChildModel
     #[Scope]
     protected function ended(Builder $query): void
     {
-        $query->whereHas('task', self::endedTask(...));
+        $query->where('is_ended', true);
     }
+
+    // ----------[ Scopes ]----------
 
     /**
      * Limits the query to the places that hold the task.

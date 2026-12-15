@@ -11,6 +11,7 @@ use App\Http\Data\ReaderLineData;
 use Domain\Plans\Data\Builders\PhaseViewDataBuilder;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
+use Domain\Tasks\Dtos\TaskSummary;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -60,8 +61,13 @@ final class PhaseViewData extends JournalData
 
     /**
      * The phase with its tasks in order, marked when it is the phase now.
+     *
+     * @param  Phase  $phase
+     * @param  bool  $isCurrent
+     * @param  array<string, TaskSummary>  $summaries  the tasks by their id
+     * @return PhaseViewData
      */
-    public static function fromPhase(Phase $phase, bool $isCurrent): self
+    public static function fromPhase(Phase $phase, bool $isCurrent, array $summaries): self
     {
         $locations = $phase->phaseTasks->sortBy('position')->values();
         $done = $locations->filter(self::isDone(...))->count();
@@ -76,7 +82,7 @@ final class PhaseViewData extends JournalData
             ->total($total)
             ->isCurrent($isCurrent)
             ->isFinished(self::isFinished($phase))
-            ->tasks($locations->map(self::taskLineOf(...))->all())
+            ->tasks(self::taskLinesOf($locations->values()->all(), $summaries))
             ->addTask(self::addTaskActionOf($phase))
             ->build();
     }
@@ -120,15 +126,35 @@ final class PhaseViewData extends JournalData
     }
 
     /**
-     * The task in the place with its number and title, its state at the end, and Open.
+     * The line of each place whose task is still there.
+     *
+     * @param  list<PhaseTask>  $locations
+     * @param  array<string, TaskSummary>  $summaries
+     * @return list<ReaderLineData>
      */
-    private static function taskLineOf(PhaseTask $location): ReaderLineData
+    private static function taskLinesOf(array $locations, array $summaries): array
     {
-        $task = $location->task;
+        $taskIds = array_map(self::taskIdOf(...), $locations);
+        $tasks = array_values(array_intersect_key($summaries, array_flip($taskIds)));
 
-        return ReaderLineData::from([
-            'text' => __('plans.phase.task_line_of.text', ['number' => $task->number, 'title' => $task->title]),
-            'note' => $task->status->label(),
-        ]);
+        return array_map(self::taskLineOf(...), $tasks);
+    }
+
+    /**
+     * The id of the task in the place.
+     */
+    private static function taskIdOf(PhaseTask $location): string
+    {
+        return $location->task_id;
+    }
+
+    /**
+     * The task with its number and title, and its state at the end.
+     */
+    private static function taskLineOf(TaskSummary $task): ReaderLineData
+    {
+        $text = __('plans.phase.task_line_of.text', ['number' => $task->number, 'title' => $task->title]);
+
+        return ReaderLineData::withNote($text, $task->statusLabel);
     }
 }

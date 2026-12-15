@@ -13,6 +13,7 @@ use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Dtos\TaskSummary;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskLogResource;
 use Domain\Tasks\Resources\TaskResource;
@@ -50,11 +51,36 @@ final readonly class TasksApi implements DomainApi
      * The first few tasks that have not ended, lowest number first.
      *
      * @param  int  $count
-     * @return list<Task>
+     * @return list<TaskSummary>
      */
     public function firstOpen(int $count): array
     {
-        return array_values(Task::query()->notEnded()->lowestNumbersFirst($count)->get()->all());
+        $tasks = Task::query()->notEnded()->lowestNumbersFirst($count)->get();
+
+        return array_values($tasks->map(self::summaryFromTask(...))->all());
+    }
+
+    /**
+     * The summary of the task of the id; refused when there is no such task.
+     */
+    public function summaryOf(string $taskId): TaskSummary
+    {
+        $task = Task::query()->findOrFail($taskId);
+
+        return TaskSummary::fromTask($task);
+    }
+
+    /**
+     * The summaries of the tasks of the ids, by their id, read at once; a task that is gone is left out.
+     *
+     * @param  list<string>  $taskIds
+     * @return array<string, TaskSummary>
+     */
+    public function summariesOf(array $taskIds): array
+    {
+        $tasks = Task::query()->findMany($taskIds);
+
+        return $tasks->mapWithKeys(self::summaryEntryOf(...))->all();
     }
 
     // ----------[ Writes ]----------
@@ -89,5 +115,26 @@ final readonly class TasksApi implements DomainApi
     public function createLog(string $taskId, CreateTaskLogData $data): TaskLogResource
     {
         return $this->commands->dispatch(new CreateTaskLogCommand($taskId, $data));
+    }
+
+    /**
+     * The task's summary under its id.
+     *
+     * @param  Task  $task
+     * @return array<string, TaskSummary>
+     */
+    private static function summaryEntryOf(Task $task): array
+    {
+        return [
+            $task->id => self::summaryFromTask($task),
+        ];
+    }
+
+    /**
+     * The summary of one task.
+     */
+    private static function summaryFromTask(Task $task): TaskSummary
+    {
+        return TaskSummary::fromTask($task);
     }
 }

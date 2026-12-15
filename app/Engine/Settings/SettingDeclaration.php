@@ -4,18 +4,98 @@ declare(strict_types=1);
 
 namespace App\Engine\Settings;
 
+use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Enums\SettingType;
+use PhpOption\None;
+use PhpOption\Option;
+use PhpOption\Some;
 
 /**
- * A setting a domain reads: its key, its label, its type and its default.
+ * A setting a domain reads: its key, its plain name, one line on what it does, the group it shows in, its type, its
+ * default and the unit of its value.
  */
 final readonly class SettingDeclaration
 {
+    /**
+     * @param  string  $key
+     * @param  string  $label
+     * @param  string  $description
+     * @param  SettingGroup  $group
+     * @param  SettingType  $type
+     * @param  string|int|bool  $default
+     * @param  Option<string>  $unit
+     * @param  bool  $isForUsers
+     */
     public function __construct(
         public string $key,
         public string $label,
+        public string $description,
+        public SettingGroup $group,
         public SettingType $type,
         public string|int|bool $default,
+        public Option $unit,
         public bool $isForUsers = false,
     ) {}
+
+    /**
+     * A setting that holds a whole number in the unit, such as minutes.
+     */
+    public static function number(
+        string $key,
+        string $label,
+        string $description,
+        SettingGroup $group,
+        int $default,
+        string $unit,
+    ): self {
+        return new self($key, $label, $description, $group, SettingType::Number, $default, new Some($unit));
+    }
+
+    /**
+     * A setting that holds text in the unit, such as a list of percentages.
+     */
+    public static function text(
+        string $key,
+        string $label,
+        string $description,
+        SettingGroup $group,
+        string $default,
+        string $unit,
+    ): self {
+        return new self($key, $label, $description, $group, SettingType::Text, $default, new Some($unit));
+    }
+
+    /**
+     * A setting that is on or off; only a user changes one that is for users.
+     */
+    public static function switch(
+        string $key,
+        string $label,
+        string $description,
+        SettingGroup $group,
+        bool $default,
+        bool $isForUsers,
+    ): self {
+        return new self($key, $label, $description, $group, SettingType::Switch, $default, None::create(), $isForUsers);
+    }
+
+    /**
+     * The default as the user reads it, such as 15 minutes or off.
+     */
+    public function defaultText(): string
+    {
+        if ($this->default === true) {
+            return __('core.engine.settings.declaration.on');
+        }
+
+        if ($this->default === false) {
+            return __('core.engine.settings.declaration.off');
+        }
+
+        foreach ($this->unit as $unit) {
+            return "{$this->default} {$unit}";
+        }
+
+        return (string) $this->default;
+    }
 }

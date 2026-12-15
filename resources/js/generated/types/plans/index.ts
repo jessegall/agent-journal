@@ -138,3 +138,6 @@ readonly title?: string,
 readonly brief?: string,
 readonly status?: PlanStatus,
 };
+export type UpdatePlanTaskData = {
+readonly isEnded: boolean,
+};

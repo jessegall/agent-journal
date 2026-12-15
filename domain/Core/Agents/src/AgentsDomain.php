@@ -14,7 +14,7 @@ use App\Engine\Instructions\Contracts\InstructionPlaceholderProvider;
 use App\Engine\Scripting\Contracts\ScriptRecipientProvider;
 use App\Engine\Scripting\Contracts\ScriptTriggerProvider;
 use App\Engine\Search\Contracts\SearchProvider;
-use App\Engine\Settings\Enums\SettingType;
+use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
@@ -165,11 +165,13 @@ final readonly class AgentsDomain implements ActorDriverSourceProvider, ContextM
     public function settings(): array
     {
         return [
-            new SettingDeclaration(
+            SettingDeclaration::number(
                 ShellLineState::TOOL_USES_BEFORE_CLASSIFYING,
                 __('agents.settings.label'),
-                SettingType::Number,
+                __('agents.settings.description'),
+                SettingGroup::AgentsAtWork,
                 5,
+                __('agents.settings.unit'),
             ),
         ];
     }
