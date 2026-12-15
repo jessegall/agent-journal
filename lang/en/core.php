@@ -548,6 +548,12 @@ return [
 
     // ----------[ Terminal Texts ]----------
 
+    'terminal_texts.stub.server_name' => 'journal: --server needs a linked server name.',
+    'terminal_texts.stub.not_linked' => 'journal: :server is not a server linked to this project.',
+    'terminal_texts.stub.no_link' => 'journal: this project has no confirmed server link.',
+    'terminal_texts.stub.several_journals' => 'journal: this folder is linked to more than one journal; pass --server followed by its name.',
+    'terminal_texts.dev.database_exists' => 'The test database :database already exists.',
+    'terminal_texts.dev.database_created' => 'The test database :database was created.',
     'terminal_texts.access.none_waiting' => 'No folder waits for access.',
     'terminal_texts.access.given' => 'The agents\' Docker has the folders it was given.',
     'terminal_texts.access.cancelled' => 'The request was cancelled.',

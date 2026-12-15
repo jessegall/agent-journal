@@ -5,6 +5,8 @@ main() {
     printf '%s\n' "$(text_of install.stopped folder "$HOME/agent-journal")"
     jq -c 'if $model == "" then . else .model = $model end' "$1"
     printf 'step %s of %s\n' "$2" "$3"
+    # A text before the journal's files are on this machine, so no texts file can hold it.
+    printf '%s\n' 'curl is needed to install the journal: install it first.'
 }
 
 main "$@"

@@ -31,6 +31,7 @@ run_journal_command() {
     printf '%064d\n' 0 > "$HOME/project/.journal/server/key"
     cp "$RELEASE/resources/host-scripts/journal-stub.sh" "$HOME/project/.journal/journal"
     printf '%s\n' "$commit" > "$clients/current"
+    give_client_texts "$clients/$commit"
     printf 'command -v jq\n' > "$clients/$commit/launcher.sh"
     printf '#!/bin/sh\n' > "$clients/bin/jq"
     chmod 700 "$clients/bin/jq"
@@ -48,8 +49,16 @@ start_linked_to_two() {
     mkdir -p "$clients/$commit"
     cp "$RELEASE/resources/host-scripts/journal-stub.sh" "$HOME/project/.journal/journal"
     printf '%s\n' "$commit" > "$clients/current"
+    give_client_texts "$clients/$commit"
     printf 'basename "$JOURNAL_SERVER_FOLDER"\n' > "$clients/$commit/launcher.sh"
     sh "$HOME/project/.journal/journal" "$@" < /dev/null
+}
+
+# The installed client's texts and their lookup, which the project command loads.
+give_client_texts() {
+    mkdir -p "$1/lib"
+    cp "$RELEASE/resources/terminal/lib/texts.sh" "$1/lib/texts.sh"
+    cp "$RELEASE/resources/terminal/texts.tsv" "$1/texts.tsv"
 }
 
 main "$@"

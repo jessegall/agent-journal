@@ -8,14 +8,17 @@ main() {
     project=$(cd -P "$(dirname "$0")/.." && pwd -P) || exit 1
     folder="$project/.journal"
     requested=
+    client=$(installed_client) || stop_uninstalled
+    PATH="${client%/*}/bin:$PATH"
+    JOURNAL_TEXTS="$client/texts.tsv"
+    export PATH JOURNAL_TEXTS
+    # shellcheck disable=SC1091
+    . "$client/lib/texts.sh"
     if [ "${1:-}" = --server ]; then
-        [ "$#" -ge 2 ] || { printf '%s\n' 'journal: --server needs a linked server name.' >&2; exit 2; }
+        [ "$#" -ge 2 ] || { text_of stub.server_name >&2; exit 2; }
         requested=$2
         shift 2
     fi
-    client=$(installed_client) || stop_uninstalled
-    PATH="${client%/*}/bin:$PATH"
-    export PATH
     server=$(choose_server "$folder" "$requested" "$client") || exit 1
     origin=$(cat "$server/origin") || exit 1
     key=$(cat "$server/key") || exit 1
@@ -37,6 +40,7 @@ installed_client() {
 }
 
 stop_uninstalled() {
+    # A text before the journal's files are on this machine, so no texts file can hold it.
     printf '%s\n' "journal: the journal's files are not installed on this machine; run the folder's link line from the project page again." >&2
     exit 1
 }
@@ -57,7 +61,7 @@ choose_server() {
                    return
                fi ;;
         esac
-        printf 'journal: %s is not a server linked to this project.\n' "$requested" >&2
+        text_of stub.not_linked server "$requested" >&2
         return 1
     fi
 
@@ -67,12 +71,12 @@ choose_server() {
         chosen=$candidate
     done
     case "$count" in
-        0) printf '%s\n' 'journal: this project has no confirmed server link.' >&2; return 1 ;;
+        0) text_of stub.no_link >&2; return 1 ;;
         1) printf '%s\n' "$chosen"; return ;;
     esac
 
     if ! ( : </dev/tty ) 2>/dev/null; then
-        printf '%s\n' 'journal: this folder is linked to more than one journal; pass --server followed by its name.' >&2
+        text_of stub.several_journals >&2
         return 1
     fi
     chosen=$(show_servers "$folder" "$client") || return 1

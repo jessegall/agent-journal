@@ -3,6 +3,9 @@
 # postgres service's own user, so no credential is passed here.   sh scripts/prepare-hook-test-database.sh
 set -eu
 
+# shellcheck disable=SC1091
+. "$(dirname "$0")/../resources/terminal/lib/texts.sh"
+
 main() {
     local database
     for database in journal_hooks_test journal_hooks_test_checkpoint; do
@@ -12,11 +15,11 @@ main() {
 
 create_database() {
     if [ "$(has_database "$1")" = "1" ]; then
-        echo "The test database $1 already exists."
+        echo "$(text_of dev.database_exists database "$1")"
         return
     fi
     docker compose exec -T postgres sh -c "createdb -U \"\$POSTGRES_USER\" $1"
-    echo "The test database $1 was created."
+    echo "$(text_of dev.database_created database "$1")"
 }
 
 has_database() {

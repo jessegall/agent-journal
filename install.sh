@@ -75,8 +75,10 @@ main() {
 require_tools() {
     local tool
     for tool in curl tar head od base64 tr; do
+        # A text before the journal's files are on this machine, so no texts file can hold it.
         command -v "$tool" >/dev/null 2>&1 || fail "$tool is needed to install the journal: install it first."
     done
+    # A text before the journal's files are on this machine, so no texts file can hold it.
     [ -r /dev/urandom ] || fail "This machine gives no random bytes in /dev/urandom."
 }
 
@@ -87,6 +89,7 @@ provide_jq() {
     asset=$(jq_asset) || return 0
     sum=$(jq_sum "$asset")
     mkdir -p "$1/bin"
+    # A text before the journal's files are on this machine, so no texts file can hold it.
     echo "Getting jq for the installer's screens" >&2
     curl -fsSL --retry 3 --connect-timeout 15 "https://github.com/jqlang/jq/releases/download/jq-1.7.1/$asset" -o "$1/bin/jq" ||
         return 0
@@ -139,8 +142,10 @@ make_private_folder() {
 
 # The download and unpack steps are the installer's own: they run before the branch's scripts/lib/release.sh exists.
 download_branch() {
+    # A text before the journal's files are on this machine, so no texts file can hold it.
     echo "Downloading Agent Journal ($2)"
     curl -fL --retry 3 --connect-timeout 15 --progress-bar "$1/archive/refs/heads/$2.tar.gz" -o "$3" ||
+        # A text before the journal's files are on this machine, so no texts file can hold it.
         fail "Agent Journal could not be downloaded: check this machine's internet connection, then run the install line again."
 }
 

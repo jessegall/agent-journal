@@ -29,6 +29,12 @@ final readonly class ScriptTextValidator extends CodeValidator
      */
     private const float SENTENCE_MIN_WORD_SHARE = 0.6;
 
+    /**
+     * The words of the comment that lets the line under it write its own text: one that runs before any of the
+     * journal's files, the texts among them, are on the machine.
+     */
+    private const string BEFORE_FILES_MARK = "before the journal's files are on this machine";
+
     // ----------[ Rule ]----------
 
     #[Override]
@@ -62,9 +68,11 @@ final readonly class ScriptTextValidator extends CodeValidator
     {
         $path = substr($file->path, strlen(base_path()) + 1);
         $faults = [];
+        $previous = '';
 
         foreach (explode("\n", $file->code) as $index => $line) {
-            $hasSentence = self::holdsSentence($line);
+            $hasSentence = self::holdsSentence($line) && ! str_contains($previous, self::BEFORE_FILES_MARK);
+            $previous = $line;
 
             if ($hasSentence) {
                 $lineNumber = $index + 1;

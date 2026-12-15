@@ -32,6 +32,7 @@ tell_not_connected() (
         rm -f -- "$values"
         exit 0
     fi
+    # A text before the journal's files are on this machine, so no texts file can hold it.
     printf '%s\n' 'journal: this folder is not linked to a journal; paste its line from the Projects page here.' >&2
 )
 
