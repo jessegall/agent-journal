@@ -485,10 +485,10 @@ final readonly class StartMenuReader
         $isCurrent = $option->key === $current;
 
         if ($isCurrent) {
-            return $option->withLine(__('terminals.menus.choice.current'));
+            return $option->withMark('chosen', __('terminals.menus.choice.current'));
         }
 
-        return $option->withLine(__('terminals.menus.choice.available'));
+        return $option->withMark('option', __('terminals.menus.choice.available'));
     }
 
     /**

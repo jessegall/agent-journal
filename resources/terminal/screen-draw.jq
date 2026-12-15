@@ -124,10 +124,21 @@ def narrowed($rows):
 
 def is_check: .mark == "done" or .mark == "running" or .mark == "waiting" or .mark == "failed";
 
+# An option of a choice: a filled circle for the one chosen and an empty one for the others, the name in bold a cell
+# after it, and at the right edge whether it is the current choice; without colour the circle is (*) or ( ).
+def option_row($item; $focus):
+    ($item.mark == "chosen") as $chosen
+    | (if $colors == "no" then (if $chosen then "(*)" else "( )" end) else (if $chosen then "●" else "○" end) end) as $sign
+    | row([piece($sign; (if $chosen then "text" else "muted" end)), piece(" "; "text"), strong($item.label; "text")];
+        [piece($item.markLabel // ""; "muted")];
+        ($focus == $item.key));
+
 def all_list_rows($section; $focus; $longest):
     [$section.items[]
         | . as $item
-        | if ($item | is_check) then check_row($item) else row(
+        | if ($item | is_check) then check_row($item)
+          elif $item.mark == "chosen" or $item.mark == "option" then option_row($item; $focus)
+          else row(
             [piece($item.label; "text")]
                 + (if $item.line then [piece(" " * ($longest - ($item.label | length) + 3); "text"),
                     piece($item.line; "text")] else [] end);
