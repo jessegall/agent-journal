@@ -66,6 +66,7 @@ final readonly class RecordTypeNameValidator extends CodeValidator
     public function collect(ParsedFile $file): array
     {
         $facts = [];
+        $path = substr($file->path, strlen(base_path()) + 1);
 
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $registering = $class->getMethod(self::REGISTERING_METHOD);
@@ -77,7 +78,7 @@ final readonly class RecordTypeNameValidator extends CodeValidator
             foreach (self::writtenIn($class) as [$type, $line]) {
                 $facts[] = [
                     'type' => $type,
-                    'location' => "{$line}",
+                    'location' => "{$path}:{$line}",
                 ];
             }
         }
@@ -209,10 +210,10 @@ final readonly class RecordTypeNameValidator extends CodeValidator
                             'tests/Fixtures/RecordTypeNames',
                         ],
                         [
-                            "36\tshelf",
-                            "31\tshelf",
-                            "14\tshelf",
-                            "41\tshelf",
+                            "tests/Fixtures/RecordTypeNames/ShelfLock.php:36\tshelf",
+                            "tests/Fixtures/RecordTypeNames/ShelfLock.php:31\tshelf",
+                            "tests/Fixtures/RecordTypeNames/ShelfLock.php:14\tshelf",
+                            "tests/Fixtures/RecordTypeNames/ShelfLock.php:41\tshelf",
                         ],
                     ),
                 ];

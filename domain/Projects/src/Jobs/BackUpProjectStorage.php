@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Jobs;
 
+use App\Engine\Records\RecordReference;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Exceptions\SecretKeyMissing;
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
@@ -100,7 +101,7 @@ final class BackUpProjectStorage extends StorageJob
         $keyReference = $backup->key_reference->getOrThrow(ProjectRefused::backupUnsaved());
 
         try {
-            $key = self::container(SecretStorage::class)->open($keyReference, "project:{$project->id}");
+            $key = self::container(SecretStorage::class)->open($keyReference, RecordReference::of($project)->toText());
         } catch (SecretServiceUnreachable|SecretUnreadable) {
             return new Some(__('projects.back_up_project_storage.restore_key_missing'));
         }
@@ -115,8 +116,10 @@ final class BackUpProjectStorage extends StorageJob
      */
     private static function sealed(string $key, string $projectId): string
     {
+        $context = RecordReference::to(Project::class, $projectId)->toText();
+
         try {
-            return self::container(SecretStorage::class)->seal($key, "project:{$projectId}");
+            return self::container(SecretStorage::class)->seal($key, $context);
         } catch (SecretKeyMissing|SecretServiceUnreachable $failure) {
             throw ProjectRefused::backupKeyMissing($failure);
         }

@@ -20,6 +20,7 @@ use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Listeners\LockFolderOfTerminal;
 use Domain\Projects\Models\Project;
+use Domain\Projects\ProjectSubject;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Str;
 use PhpOption\None;
@@ -71,7 +72,7 @@ final class LockFolderOfTerminalTest extends EngineTestCase
 
         return $this->dispatch(new CreateDriverRunCommand(
             $actor->getKey(),
-            "project:{$project->id}",
+            ProjectSubject::of($project->id),
             DriverRun::hashOf(Str::random()),
             $driver,
             None::create(),

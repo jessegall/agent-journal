@@ -6,6 +6,7 @@ namespace Domain\Projects\Jobs;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Data\VolumeInspectionData;
+use App\Engine\Records\RecordReference;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
@@ -61,7 +62,7 @@ final class RestoreBackupIntoVolume extends StorageJob
         $reference = $backup->key_reference->getOrThrow(ProjectRefused::backupUnsaved());
 
         try {
-            return self::container(SecretStorage::class)->open($reference, "project:{$project->id}");
+            return self::container(SecretStorage::class)->open($reference, RecordReference::of($project)->toText());
         } catch (SecretServiceUnreachable|SecretUnreadable $failure) {
             throw ProjectRefused::restoreKeyMissing($failure);
         }

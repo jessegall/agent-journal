@@ -12,16 +12,12 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Projects\Models\Project;
+use Domain\Projects\ProjectSubject;
 use Domain\Terminals\Models\TerminalChat;
 
 #[Handles(ReconnectTerminalChatCommand::class)]
 final readonly class ReconnectTerminalChatHandler extends CommandHandler
 {
-    /**
-     * The subject of a run that works in a project, before the project's id.
-     */
-    private const string PROJECT_SUBJECT_PREFIX = 'project:';
-
     /**
      * The record type of a driver run.
      */
@@ -37,7 +33,7 @@ final readonly class ReconnectTerminalChatHandler extends CommandHandler
         TerminalChat $terminalChat,
         Project $project,
     ): DriverRun {
-        $subject = self::PROJECT_SUBJECT_PREFIX.$command->projectId;
+        $subject = ProjectSubject::of($command->projectId);
         $workingFolder = $project->folderLocation();
 
         $run = $this->commands->dispatch(new CreateDriverRunCommand(

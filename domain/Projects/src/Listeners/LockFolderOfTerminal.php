@@ -13,10 +13,9 @@ use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageLock;
-use Illuminate\Support\Str;
+use Domain\Projects\ProjectSubject;
 use PhpOption\None;
 use PhpOption\Option;
-use PhpOption\Some;
 
 /**
  * Locks a project's linked folder for a program that starts in the user's own terminal there, as a turn on the server
@@ -24,8 +23,6 @@ use PhpOption\Some;
  */
 final readonly class LockFolderOfTerminal
 {
-    private const string PROJECT_SUBJECT_PREFIX = 'project:';
-
     public function __construct(private ActorNameReader $actorNames, private CommandBus $commands) {}
 
     /**
@@ -46,14 +43,11 @@ final readonly class LockFolderOfTerminal
      */
     private static function projectIdOf(DriverRunStarted $started): Option
     {
-        $isOfProject = str_starts_with($started->subject, self::PROJECT_SUBJECT_PREFIX);
-        $isProjectTerminal = $started->type->is(DriverRunType::Terminal) && $isOfProject;
-
-        if (! $isProjectTerminal) {
+        if ($started->type->isNot(DriverRunType::Terminal)) {
             return None::create();
         }
 
-        return new Some(Str::after($started->subject, self::PROJECT_SUBJECT_PREFIX));
+        return ProjectSubject::projectIdOf($started->subject);
     }
 
     /**

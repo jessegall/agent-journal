@@ -7,6 +7,7 @@ namespace Domain\Comments\Attributes;
 use App\Engine\Records\RecordReference;
 use Attribute;
 use Closure;
+use Domain\Comments\Models\Comment;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Override;
 use Spatie\LaravelData\Attributes\Validation\CustomValidationAttribute;
@@ -18,14 +19,12 @@ use Spatie\LaravelData\Support\Validation\ValidationPath;
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_PARAMETER)]
 final class CommentableRecord extends CustomValidationAttribute implements ValidationRule
 {
-    private const string COMMENT_TYPE = 'comment';
-
     /**
      * Whether the record can be commented on.
      */
     public static function allows(RecordReference $record): bool
     {
-        return $record->type !== self::COMMENT_TYPE;
+        return ! $record->isOf(Comment::class);
     }
 
     /**
@@ -43,7 +42,7 @@ final class CommentableRecord extends CustomValidationAttribute implements Valid
     #[Override]
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $isComment = str_starts_with((string) $value, self::COMMENT_TYPE.':');
+        $isComment = RecordReference::findInText((string) $value)->filterNot(self::allows(...))->isDefined();
 
         if ($isComment) {
             $fail(__('comments.attributes.commentable_record.validate'));

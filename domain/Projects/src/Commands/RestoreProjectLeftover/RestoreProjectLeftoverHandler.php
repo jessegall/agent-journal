@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Docker\VolumeDiskReader;
+use App\Engine\Records\RecordReference;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
@@ -84,7 +85,7 @@ final readonly class RestoreProjectLeftoverHandler extends CommandHandler
     ): void {
         $storage = $project->getStorage($operation->storage_id);
         $backup = ProjectBackup::create($project, $storage, $operation);
-        $keyReference = $this->secrets->seal($key, "project:{$project->id}");
+        $keyReference = $this->secrets->seal($key, RecordReference::of($project)->toText());
 
         $written = WrittenBackupData::from([
             'location' => $facts->location,
@@ -105,7 +106,7 @@ final readonly class RestoreProjectLeftoverHandler extends CommandHandler
     private function keyOf(string $reference, string $projectId): string
     {
         try {
-            return $this->secrets->open($reference, "project:{$projectId}");
+            return $this->secrets->open($reference, RecordReference::to(Project::class, $projectId)->toText());
         } catch (SecretServiceUnreachable|SecretUnreadable $failure) {
             throw ProjectRefused::restoreKeyMissing($failure);
         }

@@ -67,6 +67,17 @@ final readonly class RecordReference
     }
 
     /**
+     * Whether the reference names a record of the class.
+     *
+     * @param  class-string<RootModel>  $class
+     * @return bool
+     */
+    public function isOf(string $class): bool
+    {
+        return $this->type === new $class()->getMorphClass();
+    }
+
+    /**
      * The reference as text, type and id joined.
      */
     public function toText(): string

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Actors;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\RootModel;
+use App\Engine\Records\Exceptions\RecordTypeUnknown;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Models\User;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -17,11 +19,6 @@ use PhpOption\Some;
  */
 final readonly class ActorResolver
 {
-    /**
-     * The record type every actor is stored as.
-     */
-    private const string ACTOR_TYPE = 'actor';
-
     public function __construct(private RecordTypeRegistry $records) {}
 
     /**
@@ -29,7 +26,7 @@ final readonly class ActorResolver
      */
     public function actorOf(string $id): Actor
     {
-        $class = $this->records->classOf(self::ACTOR_TYPE);
+        $class = $this->actorRecordClass();
 
         return $this->findActor($id)->getOrThrow(new ModelNotFoundException()->setModel($class, [$id]));
     }
@@ -42,7 +39,7 @@ final readonly class ActorResolver
      */
     public function findActor(string $id): Option
     {
-        $class = $this->records->classOf(self::ACTOR_TYPE);
+        $class = $this->actorRecordClass();
         $record = $class::findById($id)->getOrCall(static fn (): User|null => User::query()->find($id));
 
         return Option::fromValue($record)->flatMap(self::asActor(...));
@@ -55,7 +52,7 @@ final readonly class ActorResolver
      */
     public function actorClasses(): array
     {
-        $recordClass = $this->records->findClassOf(self::ACTOR_TYPE);
+        $recordClass = $this->records->findClassFilling(Actor::class);
 
         /**
          * @var list<class-string<Actor>> $classes
@@ -81,5 +78,15 @@ final readonly class ActorResolver
         }
 
         return None::create();
+    }
+
+    /**
+     * The class of the actor records a domain offers; refused when none does.
+     *
+     * @return class-string<RootModel&Actor>
+     */
+    private function actorRecordClass(): string
+    {
+        return $this->records->findClassFilling(Actor::class)->getOrThrow(RecordTypeUnknown::for(Actor::class));
     }
 }

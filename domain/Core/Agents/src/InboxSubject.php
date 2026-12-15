@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents;
 
+use App\Engine\Records\RecordReference;
 use Domain\Core\Agents\Exceptions\AgentRefused;
-use PhpOption\None;
+use Domain\Core\Inboxes\Models\Inbox;
 use PhpOption\Option;
 
 /**
- * The subject of an agent's turn about an inbox: the inbox's id after a prefix. Nothing else writes or reads that text.
+ * The subject of an agent's turn about an inbox: the inbox's reference as text. Nothing else writes or reads that text.
  */
 final class InboxSubject
 {
-    private const string PREFIX = 'inbox:';
-
     /**
      * The subject of a turn about the inbox.
      */
@@ -24,7 +23,7 @@ final class InboxSubject
             throw AgentRefused::subjectWithoutInbox();
         }
 
-        return self::PREFIX.$inboxId;
+        return RecordReference::to(Inbox::class, $inboxId)->toText();
     }
 
     /**
@@ -35,12 +34,9 @@ final class InboxSubject
      */
     public static function inboxIdOf(string $subject): Option
     {
-        if (! str_starts_with($subject, self::PREFIX)) {
-            return None::create();
-        }
-
-        $prefixLength = strlen(self::PREFIX);
-
-        return Option::fromValue(substr($subject, $prefixLength), '');
+        return RecordReference::findInText($subject)
+            ->filter(static fn (RecordReference $reference): bool => $reference->isOf(Inbox::class))
+            ->map(static fn (RecordReference $reference): string => $reference->id)
+            ->filter(static fn (string $inboxId): bool => $inboxId !== '');
     }
 }

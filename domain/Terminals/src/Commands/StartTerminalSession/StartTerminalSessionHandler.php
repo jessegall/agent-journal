@@ -17,9 +17,12 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
+use Domain\Core\Actors\Models;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\StartConversationData;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Models\Project;
+use Domain\Projects\ProjectSubject;
 use Domain\Terminals\Exceptions\TerminalAccountRefused;
 use Domain\Terminals\Jobs\AddAgentToChosenProfile;
 use Domain\Terminals\Models\TerminalChat;
@@ -29,12 +32,6 @@ use PhpOption\Option;
 #[Handles(StartTerminalSessionCommand::class)]
 final readonly class StartTerminalSessionHandler extends CommandHandler
 {
-    private const string PROJECT_SUBJECT_PREFIX = 'project:';
-
-    private const string ACTOR_TYPE = 'actor';
-
-    private const string INBOX_TYPE = 'inbox';
-
     private const string RUN_TYPE = 'driver_run';
 
     public function __construct(
@@ -99,7 +96,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         $conversationData = StartConversationData::from(['label' => $command->data->name, 'agent' => $command->data]);
         $conversation = $this->agents->startConversation($accountId, $conversationData);
 
-        $subject = self::PROJECT_SUBJECT_PREFIX.$command->projectId;
+        $subject = ProjectSubject::of($command->projectId);
         $workingFolder = $project->folderLocation();
 
         $run = $this->commands->dispatch(new CreateDriverRunCommand(
@@ -111,8 +108,8 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
             DriverRunType::Terminal,
         ));
 
-        $agent = new RecordReference(self::ACTOR_TYPE, $conversation->agentActorId);
-        $inboxReference = new RecordReference(self::INBOX_TYPE, $conversation->inboxId);
+        $agent = RecordReference::to(Models\Actor::class, $conversation->agentActorId);
+        $inboxReference = RecordReference::to(Inbox::class, $conversation->inboxId);
         $runReference = new RecordReference(self::RUN_TYPE, $run->id);
 
         TerminalChat::create($actor, $project, $agent, $inboxReference, $runReference, $command->chat);

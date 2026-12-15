@@ -62,6 +62,25 @@ final readonly class RecordTypeRegistry
     }
 
     /**
+     * The class of the records that fill the contract; none when no domain offers one.
+     *
+     * @template T of object
+     *
+     * @param  class-string<T>  $contract
+     * @return Option<class-string<RootModel&T>>
+     */
+    public function findClassFilling(string $contract): Option
+    {
+        foreach (Relation::morphMap() as $class) {
+            if (is_subclass_of($class, RootModel::class) && is_subclass_of($class, $contract)) {
+                return new Some($class);
+            }
+        }
+
+        return None::create();
+    }
+
+    /**
      * The reference the user or an agent writes, type:id or type:number. A number is looked up; it is refused when the type
      * has no numbers or no record of that number.
      */
