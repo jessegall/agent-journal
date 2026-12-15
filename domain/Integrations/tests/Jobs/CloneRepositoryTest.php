@@ -14,6 +14,7 @@ use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\FakeSecretStorage;
 use Closure;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
+use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
 use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Resources\RepositoryImportResource;
@@ -141,6 +142,34 @@ final class CloneRepositoryTest extends EngineTestCase
         ]);
 
         $this->assertSame(ProjectStorageStatus::WaitingForFiles, $project->allVolumeStorages()->sole()->status);
+    }
+
+    public function test_a_retry_after_a_failed_checkout_clones_into_a_volume_of_its_own(): void
+    {
+        $failed = $this->waitingImport(exitCode: 0);
+
+        $this->volumeCommit = str_repeat('b', 40);
+
+        $this->runJob($failed);
+        $this->agentsDisk();
+
+        $again = $this->dispatch(new StartRepositoryReimportCommand($failed->id));
+        $project = $this->domain(ProjectsApi::class)->findOrFail($again->projectId->get());
+        $preparing = $project->allOperations()->where('type', StorageOperationType::PrepareVolume)->sortByDesc('id')->first();
+
+        $this->app->make(Dispatcher::class)->dispatchSync(new PrepareProjectVolume($project->id, $preparing->id));
+
+        $this->volumeCommit = self::READABLE_COMMIT;
+        $this->started = [];
+
+        $this->app->instance(DockerService::class, $this->dockerEndingWith(0, false));
+        $this->runJob($again);
+
+        $volumes = $this->domain(ProjectsApi::class)->findOrFail($project->id)->allVolumeStorages()->sortBy('id')->values();
+
+        $this->assertCount(2, $volumes);
+        $this->assertSame($volumes[1]->location, $this->started[0]->mounts[0]->source);
+        $this->assertDatabaseHas('repository_imports', ['id' => $again->id, 'status' => 'cloned']);
     }
 
     public function test_the_container_is_named_after_its_attempt_mounts_the_volume_and_holds_no_login(): void

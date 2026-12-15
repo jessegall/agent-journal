@@ -12,10 +12,7 @@ use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\GithubClient;
-use Domain\Projects\Data\CreateStorageOperationData;
-use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\ProjectsApi;
-use Domain\Projects\Resources\StorageOperationResource;
 use Generator;
 
 #[Handles(StartRepositoryReimportCommand::class)]
@@ -28,8 +25,8 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
     ) {}
 
     /**
-     * Makes, in one transaction, a new volume of the failed import's project, the work of filling it and the import of the
-     * repository's newest commit, and yields the job that clones it.
+     * Makes, in one transaction, a new volume of the failed import's project for this try, the work of filling it and the
+     * import of the repository's newest commit, and yields the job that clones it.
      *
      * @param  RepositoryImport  $import
      * @param  Actor  $actor
@@ -47,24 +44,12 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
             'commit' => $preview->commit,
         ]);
 
-        $fill = $this->createFill($import->project_id->get());
+        $fill = $this->projects->reserveImportDestination($import->project_id->get());
 
         $again = RepositoryImport::createRetryOf($import, $actor, $fill, $values);
 
         yield new CloneRepository($again->id);
 
         return $again;
-    }
-
-    /**
-     * Creates the project's new volume and the work of filling it, which it gives back.
-     */
-    private function createFill(string $projectId): StorageOperationResource
-    {
-        $fillData = CreateStorageOperationData::from(['type' => StorageOperationType::Fill]);
-
-        $this->projects->createStorage($projectId);
-
-        return $this->projects->createStorageOperation($projectId, $fillData);
     }
 }

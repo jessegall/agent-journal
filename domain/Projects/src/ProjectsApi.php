@@ -9,21 +9,21 @@ use App\Engine\Domains\Contracts\DomainApi;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
-use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
-use Domain\Projects\Commands\CreateStorageOperation\CreateStorageOperationCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
+use Domain\Projects\Commands\ReserveImportDestination\ReserveImportDestinationCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Data\ChooseProjectTransferData;
 use Domain\Projects\Data\CreateProjectData;
-use Domain\Projects\Data\CreateStorageOperationData;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Data\UpdateStorageOperationData;
+use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
+use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Resources\StorageOperationResource;
 use Illuminate\Database\Eloquent\Collection;
@@ -78,6 +78,22 @@ final readonly class ProjectsApi implements DomainApi
         $digest = ProjectLink::digestOf($key);
 
         return Project::query()->linkedByKeyDigest($digest)->option();
+    }
+
+    /**
+     * Where the files of an import's try go: the volume the work of filling fills, once it is made and waits for them;
+     * none before.
+     *
+     * @param  string  $projectId
+     * @param  string  $operationId
+     * @return Option<string>
+     */
+    public function importDestinationOf(string $projectId, string $operationId): Option
+    {
+        $project = Project::query()->findOrFail($projectId);
+        $storage = $project->getStorage($project->getOperation($operationId)->storage_id);
+
+        return Option::fromValue($storage)->filter(self::waitsForFiles(...))->map(self::locationOf(...));
     }
 
     // ----------[ Writes ]----------
@@ -135,21 +151,11 @@ final readonly class ProjectsApi implements DomainApi
     }
 
     /**
-     * Creates a volume for the project's files.
+     * Reserves a new volume of the project for one try of an import, and gives back the work of filling it.
      */
-    public function createStorage(string $projectId): ProjectResource
+    public function reserveImportDestination(string $projectId): StorageOperationResource
     {
-        return $this->commands->dispatch(new CreateProjectStorageCommand($projectId));
-    }
-
-    /**
-     * Starts a step of work on the project's files.
-     */
-    public function createStorageOperation(
-        string $projectId,
-        CreateStorageOperationData $data,
-    ): StorageOperationResource {
-        return $this->commands->dispatch(new CreateStorageOperationCommand($projectId, $data));
+        return $this->commands->dispatch(new ReserveImportDestinationCommand($projectId));
     }
 
     /**
@@ -161,5 +167,21 @@ final readonly class ProjectsApi implements DomainApi
         UpdateStorageOperationData $data,
     ): ProjectResource {
         return $this->commands->dispatch(new UpdateStorageOperationCommand($projectId, $operationId, $data));
+    }
+
+    /**
+     * Whether the volume is made and waits for its files.
+     */
+    private static function waitsForFiles(ProjectStorage $storage): bool
+    {
+        return $storage->status->is(ProjectStorageStatus::WaitingForFiles);
+    }
+
+    /**
+     * Where the storage is.
+     */
+    private static function locationOf(ProjectStorage $storage): string
+    {
+        return $storage->location;
     }
 }

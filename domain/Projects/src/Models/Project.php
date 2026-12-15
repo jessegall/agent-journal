@@ -301,9 +301,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
             VolumePurpose::Repository,
         );
 
-        foreach ($this->findLink()->filter(self::isUnused(...)) as $link) {
-            $link->cancelUnused($this);
-        }
+        $this->cancelUnusedLink();
 
         $this->raise(new StorageOperationCreated($this->id, $this->number));
 
@@ -311,21 +309,26 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Writes down work another domain does on the project's newest volume, such as filling it; asked again, the work it has
-     * already.
+     * Reserves a new volume of its own for one try of an import, with the work that makes it, and gives back the work of
+     * filling it; an earlier try's volume, whatever it holds, is left as it is.
      */
-    public function createOutsideOperation(CreateStorageOperationData $data): StorageOperation
-    {
-        $this->assertHasVolume();
-        $this->assertDoneOutside($data->type);
+    public function reserveImportDestination(
+        string $installationId,
+        DiskSpace $space,
+        int $neededBytes,
+    ): StorageOperation {
+        $preparing = $this->startVolumeWork(
+            $installationId,
+            $space,
+            $neededBytes,
+            StorageOperationType::PrepareVolume,
+            VolumePurpose::Repository,
+        );
 
-        $storage = $this->allVolumeStorages()->sortByDesc('id')->firstOrFail();
+        $storage = $this->getStorage($preparing->storage_id);
+        $fill = $this->createOperation($storage, CreateStorageOperationData::of(StorageOperationType::Fill));
 
-        foreach ($this->firstRunningFillOf($storage->id) as $fill) {
-            return $fill;
-        }
-
-        $fill = $this->createOperation($storage, $data);
+        $this->cancelUnusedLink();
 
         $this->raise(new StorageOperationCreated($this->id, $this->number));
 
@@ -893,26 +896,6 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Refuses work that Projects does itself, which only its own commands start.
-     */
-    private function assertDoneOutside(StorageOperationType $type): void
-    {
-        if ($type->jobFor($this->id, '')->isDefined()) {
-            throw ProjectRefused::notOutsideWork();
-        }
-    }
-
-    /**
-     * Refuses to fill a volume of a project that has none.
-     */
-    private function assertHasVolume(): void
-    {
-        if (! $this->hasVolumeStorages()) {
-            throw ProjectRefused::noVolume();
-        }
-    }
-
-    /**
      * Refuses a folder the project has already.
      */
     private function assertFolderNotConnected(string $folder): void
@@ -1054,6 +1037,16 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         $storage->nameVolume($this, $installationId, $purpose);
 
         return $this->createOperation($storage, CreateStorageOperationData::of($type, $neededBytes));
+    }
+
+    /**
+     * Cancels the link to a folder of the machine nobody used, as the project's files come from a volume now.
+     */
+    private function cancelUnusedLink(): void
+    {
+        foreach ($this->findLink()->filter(self::isUnused(...)) as $link) {
+            $link->cancelUnused($this);
+        }
     }
 
     /**
@@ -1527,6 +1520,19 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         return $this->hasMany(StorageOperation::class, 'project_id')
             ->where('storage_id', $storageId)
             ->where('status', StorageOperationStatus::Running);
+    }
+
+    /**
+     * The work that makes the storage's volume.
+     *
+     * @param  string  $storageId
+     * @return HasMany<StorageOperation, $this>
+     */
+    public function volumePreparationOf(string $storageId): HasMany
+    {
+        return $this->hasMany(StorageOperation::class, 'project_id')
+            ->where('storage_id', $storageId)
+            ->where('type', StorageOperationType::PrepareVolume);
     }
 
     /**

@@ -14,8 +14,6 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\GithubClient;
 use Domain\Projects\Data\CreateProjectData;
-use Domain\Projects\Data\CreateStorageOperationData;
-use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\StorageOperationResource;
 use Generator;
@@ -84,18 +82,14 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
     }
 
     /**
-     * Creates the project named after the repository, the volume its files are cloned into, and the work of filling it,
-     * which it gives back.
+     * Creates the project named after the repository and reserves the volume its files are cloned into, and gives back the
+     * work of filling it.
      */
     private function createFilledProject(CreateRepositoryImportData $data): StorageOperationResource
     {
         $projectData = CreateProjectData::from(['name' => basename($data->repository), 'folder' => '']);
-        $fillData = CreateStorageOperationData::from(['type' => StorageOperationType::Fill]);
-
         $project = $this->projects->create($projectData);
 
-        $this->projects->createStorage($project->id);
-
-        return $this->projects->createStorageOperation($project->id, $fillData);
+        return $this->projects->reserveImportDestination($project->id);
     }
 }

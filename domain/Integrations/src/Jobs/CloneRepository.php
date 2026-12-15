@@ -14,9 +14,6 @@ use Domain\Integrations\Dtos\CloneAttempt;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\RepositoryCloner;
 use Domain\Projects\Dtos\CheckoutStart;
-use Domain\Projects\Enums\ProjectStorageStatus;
-use Domain\Projects\Models\Project;
-use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Support\CheckoutGitRunner;
 use Illuminate\Bus\Queueable;
@@ -151,7 +148,7 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * The name of the project's volume once Docker made it; none while it is being made.
+     * The volume of this try of the import once Docker made it; none while it is being made.
      *
      * @param  RepositoryImport  $import
      * @param  ProjectsApi  $projects
@@ -159,36 +156,11 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
      */
     private static function volumeOf(RepositoryImport $import, ProjectsApi $projects): Option
     {
-        return $import->project_id->flatMap($projects->find(...))->flatMap(self::madeVolumeOf(...));
-    }
+        foreach ($import->fill_operation_id as $fillId) {
+            return $projects->importDestinationOf($import->project_id->get(), $fillId);
+        }
 
-    /**
-     * The name of the project's volume that waits for its files.
-     *
-     * @param  Project  $project
-     * @return Option<string>
-     */
-    private static function madeVolumeOf(Project $project): Option
-    {
-        $waiting = $project->allVolumeStorages()->first(self::isWaitingForFiles(...));
-
-        return Option::fromValue($waiting)->map(self::locationOf(...));
-    }
-
-    /**
-     * Whether Docker made the volume and it waits for its files.
-     */
-    private static function isWaitingForFiles(ProjectStorage $storage): bool
-    {
-        return $storage->status->is(ProjectStorageStatus::WaitingForFiles);
-    }
-
-    /**
-     * Where the storage is.
-     */
-    private static function locationOf(ProjectStorage $storage): string
-    {
-        return $storage->location;
+        return None::create();
     }
 
     /**

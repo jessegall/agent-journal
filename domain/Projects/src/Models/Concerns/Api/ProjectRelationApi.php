@@ -38,6 +38,7 @@ trait ProjectRelationApi
     use ProjectCheckoutsOfOperationApi;
     use ProjectReadySourcesApi;
     use ProjectRunningOperationsOnApi;
+    use ProjectVolumePreparationOfApi;
     use ProjectRunningFillOfApi;
     use ProjectFoldersAtApi;
 }

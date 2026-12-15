@@ -45,7 +45,6 @@ use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Commands\CreateProjectTransfer\CreateProjectTransferCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
-use Domain\Projects\Commands\CreateStorageOperation\CreateStorageOperationCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
@@ -54,6 +53,7 @@ use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageComm
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RecordUnusedVolumes\RecordUnusedVolumesCommand;
 use Domain\Projects\Commands\RequestFolderAccess\RequestFolderAccessCommand;
+use Domain\Projects\Commands\ReserveImportDestination\ReserveImportDestinationCommand;
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Domain\Projects\Commands\RestoreProjectLeftover\RestoreProjectLeftoverCommand;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
@@ -157,7 +157,7 @@ final readonly class ProjectsDomain implements Domain, InstructionPlaceholderPro
             KeepProjectLinkFilesCommand::class,
             UnlinkProjectStorageCommand::class,
             CreateProjectCheckoutCommand::class,
-            CreateStorageOperationCommand::class,
+            ReserveImportDestinationCommand::class,
             CreateStorageLockCommand::class,
             DeleteStorageLocksCommand::class,
             WriteProjectInstructionsCommand::class,
