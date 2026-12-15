@@ -24,6 +24,8 @@ return [
     'account.consequence_of.get_or_else' => 'Its agents wait until you connect another :label account.',
     'account.held' => 'Held by the journal',
     'account.local' => 'On your own machine',
+    'account.used_this_week' => 'Used this week',
+    'account.used_tokens' => '{0} No tokens yet|{1} 1 token|[2,*] :count tokens',
     'account.login' => 'Login',
     'account.name_label' => 'Name',
     'account.rename' => 'Rename',

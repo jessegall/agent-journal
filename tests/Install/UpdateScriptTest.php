@@ -183,6 +183,7 @@ final class UpdateScriptTest extends TestCase
     public function test_an_update_makes_the_backups_folder_the_rootless_agent_daemon_writes_in(): void
     {
         $this->installation();
+
         $this->publishWebChange();
 
         $run = $this->update();

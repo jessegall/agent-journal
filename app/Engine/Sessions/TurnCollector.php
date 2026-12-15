@@ -32,6 +32,11 @@ final class TurnCollector implements DriverListener
     public array $refusedStopTexts = [];
 
     /**
+     * The tokens the program reported for the turn.
+     */
+    public int $usedTokens = 0;
+
+    /**
      * Stores the text of the last output that ends the turn, and whether the turn completed.
      */
     #[Override]
@@ -47,6 +52,15 @@ final class TurnCollector implements DriverListener
 
     /**
      * Answers a hook call with no decision.
+     */
+    #[Override]
+    public function addTokens(int $tokens): void
+    {
+        $this->usedTokens += $tokens;
+    }
+
+    /**
+     * {@inheritDoc}
      */
     #[Override]
     public function hook(HookCall $call): HookResponse

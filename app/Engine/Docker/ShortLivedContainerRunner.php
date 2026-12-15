@@ -83,7 +83,7 @@ final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedCo
         $exitCode = $this->exitCodeWithin($container->id, $secondsLimit);
         $output = $this->docker->outputOf($container->id);
 
-        return new ContainerResult($exitCode, $output);
+        return ContainerResult::from(['exitCode' => $exitCode, 'output' => $output]);
     }
 
     /**

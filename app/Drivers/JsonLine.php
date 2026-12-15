@@ -62,6 +62,20 @@ final readonly class JsonLine
     }
 
     /**
+     * The whole number at this path; zero when there is none.
+     */
+    public function number(string ...$path): int
+    {
+        $value = $this->at($path);
+
+        if (is_int($value)) {
+            return $value;
+        }
+
+        return 0;
+    }
+
+    /**
      * The value at this path as indented JSON text; null as JSON when there is none.
      */
     public function jsonText(string ...$path): string

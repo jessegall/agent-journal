@@ -22,6 +22,16 @@ final class TurnCollectorTest extends EngineTestCase
         $this->assertTrue($collector->reply()->isEmpty());
     }
 
+    public function test_the_tokens_of_a_turn_add_up(): void
+    {
+        $collector = new TurnCollector();
+
+        $collector->addTokens(1200);
+        $collector->addTokens(34);
+
+        $this->assertSame(1234, $collector->usedTokens);
+    }
+
     public function test_a_failed_turn_has_no_reply(): void
     {
         $collector = new TurnCollector();

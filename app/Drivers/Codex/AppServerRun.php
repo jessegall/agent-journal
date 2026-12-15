@@ -17,6 +17,11 @@ use PhpOption\Some;
 final class AppServerRun extends JsonLinesRun
 {
     /**
+     * The tokens the thread had used at its last report; a report that repeats it adds nothing.
+     */
+    private int $threadTokens = 0;
+
+    /**
      * Introduces the journal, then opens a new thread or resumes the start's one.
      */
     public function initialize(DriverStartOptions $start): void
@@ -93,6 +98,10 @@ final class AppServerRun extends JsonLinesRun
 
             $message = AppServerMessage::of($read->get());
 
+            if ($message->isTokenUsage()) {
+                $this->notifyThreadTokens($message);
+            }
+
             if ($message->isAgentMessage()) {
                 $lastText = $message->agentText();
 
@@ -105,6 +114,24 @@ final class AppServerRun extends JsonLinesRun
                 return;
             }
         }
+    }
+
+    /**
+     * Reports the tokens of the thread's last model request, once for each time its total grew.
+     */
+    private function notifyThreadTokens(AppServerMessage $message): void
+    {
+        $threadTokens = $message->threadTokens();
+
+        $isRepeated = $threadTokens <= $this->threadTokens;
+
+        if ($isRepeated) {
+            return;
+        }
+
+        $this->threadTokens = $threadTokens;
+
+        $this->notifyTokens($message->lastTokens());
     }
 
     /**

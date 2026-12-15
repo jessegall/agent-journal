@@ -29,7 +29,7 @@ final class ShortLivedContainerRunnerTest extends EngineTestCase
         $this->assertSame('compared', $result->output);
     }
 
-    public function test_a_container_that_still_runs_when_its_time_is_up_is_told_apart_from_a_failure(): void
+    public function test_a_container_that_still_runs_when_its_time_is_up_is_not_a_failure(): void
     {
         $docker = $this->seenDocker();
 

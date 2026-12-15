@@ -46,6 +46,7 @@ final class StreamJsonDriverTest extends EngineTestCase
             DriverOutputType::TurnFailed,
         ], $events->turnEnds);
 
+        $this->assertSame([19750, 19792, 0], $events->tokens);
         $this->assertSame([DriverExitReason::Stopped], $events->exits);
     }
 

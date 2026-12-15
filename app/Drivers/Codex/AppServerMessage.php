@@ -19,6 +19,22 @@ final readonly class AppServerMessage
 
     private const string TURN_COMPLETED = 'turn/completed';
 
+    private const string TOKEN_USAGE_UPDATED = 'thread/tokenUsage/updated';
+
+    private const array THREAD_TOKENS = [
+        'params',
+        'tokenUsage',
+        'total',
+        'totalTokens',
+    ];
+
+    private const array LAST_TOKENS = [
+        'params',
+        'tokenUsage',
+        'last',
+        'totalTokens',
+    ];
+
     private const array THREAD_ID = [
         'result',
         'thread',
@@ -95,6 +111,30 @@ final readonly class AppServerMessage
     public function agentText(): string
     {
         return $this->line->text(...self::ITEM_TEXT);
+    }
+
+    /**
+     * Whether the message reports the thread's token usage.
+     */
+    public function isTokenUsage(): bool
+    {
+        return $this->line->text(self::METHOD) === self::TOKEN_USAGE_UPDATED;
+    }
+
+    /**
+     * The tokens the whole thread has used so far.
+     */
+    public function threadTokens(): int
+    {
+        return $this->line->number(...self::THREAD_TOKENS);
+    }
+
+    /**
+     * The tokens the thread's last model request used.
+     */
+    public function lastTokens(): int
+    {
+        return $this->line->number(...self::LAST_TOKENS);
     }
 
     /**

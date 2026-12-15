@@ -27,6 +27,18 @@ final readonly class StreamJsonEvent
 
     private const string ORIGIN = 'origin';
 
+    private const string USAGE = 'usage';
+
+    /**
+     * The token counts of a result's usage that add up to the tokens its turn used.
+     */
+    private const array USED_TOKENS = [
+        'input_tokens',
+        'cache_creation_input_tokens',
+        'cache_read_input_tokens',
+        'output_tokens',
+    ];
+
     private const string ORIGIN_TYPE = 'kind';
 
     public function __construct(private JsonLine $line) {}
@@ -102,6 +114,24 @@ final readonly class StreamJsonEvent
     public function isError(): bool
     {
         return $this->line->isTrue(self::IS_ERROR);
+    }
+
+    /**
+     * The tokens the result's turn used: its input, read and written cache, and output.
+     */
+    public function usedTokens(): int
+    {
+        $counts = array_map($this->usageCount(...), self::USED_TOKENS);
+
+        return array_sum($counts);
+    }
+
+    /**
+     * One count of the result's usage.
+     */
+    private function usageCount(string $name): int
+    {
+        return $this->line->number(self::USAGE, $name);
     }
 
     /**

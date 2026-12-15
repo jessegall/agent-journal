@@ -80,7 +80,7 @@ final class InspectFolderTest extends EngineTestCase
         $this->assertSame(__('projects.folder_check.slow'), $storage->note);
     }
 
-    public function test_a_check_still_running_when_its_time_is_up_is_slow(): void
+    public function test_an_inspection_still_running_when_its_time_is_up_is_slow(): void
     {
         $project = $this->project();
 

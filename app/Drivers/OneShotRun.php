@@ -85,6 +85,14 @@ abstract class OneShotRun implements RunningDriver
     abstract protected function readTurn(ProgramConnection $connection): void;
 
     /**
+     * Passes the tokens the program reported on to the run's listener.
+     */
+    final protected function notifyTokens(int $tokens): void
+    {
+        $this->events->addTokens($tokens);
+    }
+
+    /**
      * Passes one piece of the program's output on to the run's listener.
      */
     final protected function deliver(DriverOutputType $type, string $text): void

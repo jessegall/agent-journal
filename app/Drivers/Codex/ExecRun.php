@@ -92,6 +92,8 @@ final class ExecRun extends OneShotRun
             }
 
             if ($event->isTurnCompleted()) {
+                $this->notifyTokens($event->usedTokens());
+
                 $this->deliver(DriverOutputType::TurnCompleted, $this->lastText);
             }
 

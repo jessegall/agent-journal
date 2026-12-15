@@ -56,9 +56,7 @@ final readonly class CheckoutGitRunner
      */
     public function copy(string $source, string $volume, string $branch): CheckoutStart
     {
-        $result = $this->run('copy', $source, [
-            Mount::writable($volume, self::COPY_FOLDER),
-        ], ['BRANCH' => $branch]);
+        $result = $this->run('copy', $source, [Mount::writable($volume, self::COPY_FOLDER)], ['BRANCH' => $branch]);
 
         return self::reportOf($result);
     }

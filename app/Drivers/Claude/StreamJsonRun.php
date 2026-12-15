@@ -96,6 +96,8 @@ final class StreamJsonRun extends JsonLinesRun
     {
         $type = $event->isError() ? DriverOutputType::TurnFailed : DriverOutputType::TurnCompleted;
 
+        $this->notifyTokens($event->usedTokens());
+
         $this->deliver($type, $event->resultText());
     }
 }

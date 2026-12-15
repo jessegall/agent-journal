@@ -44,6 +44,7 @@ final class AppServerDriverTest extends EngineTestCase
             DriverOutputType::TurnFailed,
         ], $events->turnEnds);
 
+        $this->assertSame([14021, 14039], $events->tokens);
         $this->assertSame([DriverExitReason::Stopped], $events->exits);
     }
 

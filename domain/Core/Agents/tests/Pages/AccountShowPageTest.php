@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Pages;
 
+use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCommand;
+use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
@@ -35,6 +37,22 @@ final class AccountShowPageTest extends EngineTestCase
 
         $this->assertSame('post', $removal['method']);
         $this->assertNotNull($removal['confirm']);
+    }
+
+    public function test_an_account_shows_the_tokens_its_turns_used_in_the_current_week(): void
+    {
+        $this->actor();
+
+        $accountId = $this->codexAccount('Work');
+        $data = RecordAccountUsageData::from(['usedTokens' => 1500]);
+
+        $this->dispatch(new RecordAccountUsageCommand($accountId, $data));
+
+        $usage = trans_choice('agents.account.used_tokens', 1500, ['count' => number_format(1500)]);
+
+        $this->get("/accounts/{$accountId}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.fields.3.label', __('agents.account.used_this_week'))
+            ->where('reader.fields.3.value', $usage));
     }
 
     public function test_an_unknown_account_is_not_found(): void

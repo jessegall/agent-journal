@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine;
+
+use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCommand;
+use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
+use App\Engine\Drivers\Accounts\Events\AccountUsageRecorded;
+use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+
+#[EngineTest(RecordAccountUsageCommand::class)]
+final class RecordAccountUsageTest extends EngineTestCase
+{
+    use SeedsAccounts;
+
+    public function test_the_tokens_of_turns_in_one_week_add_up(): void
+    {
+        $this->actor();
+
+        $accountId = $this->codexAccount('Work');
+
+        $this->recordEvents();
+
+        $this->record($accountId, 1200);
+        $this->record($accountId, 300);
+
+        $this->assertSame(1500, Account::query()->findOrFail($accountId)->currentWeekTokens());
+        $this->assertRaised(AccountUsageRecorded::class);
+    }
+
+    public function test_a_new_week_starts_from_the_tokens_of_its_first_turn(): void
+    {
+        $this->actor();
+
+        $accountId = $this->codexAccount('Work');
+
+        $this->record($accountId, 1200);
+
+        $this->travel(1)->weeks();
+
+        $this->assertSame(0, Account::query()->findOrFail($accountId)->currentWeekTokens());
+
+        $this->record($accountId, 40);
+
+        $this->assertSame(40, Account::query()->findOrFail($accountId)->currentWeekTokens());
+    }
+
+    /**
+     * Records the tokens of one turn on the account.
+     */
+    private function record(string $accountId, int $usedTokens): void
+    {
+        $data = RecordAccountUsageData::from(['usedTokens' => $usedTokens]);
+
+        $this->dispatch(new RecordAccountUsageCommand($accountId, $data));
+    }
+}

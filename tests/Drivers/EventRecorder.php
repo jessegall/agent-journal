@@ -29,6 +29,13 @@ final class EventRecorder implements DriverListener
     public array $turnEnds = [];
 
     /**
+     * The tokens each report gave, in order.
+     *
+     * @var list<int>
+     */
+    public array $tokens = [];
+
+    /**
      * @var list<DriverExitReason>
      */
     public array $exits = [];
@@ -45,6 +52,12 @@ final class EventRecorder implements DriverListener
         $this->turnEnds[] = $output->type;
 
         $this->texts[] = $output->text;
+    }
+
+    #[Override]
+    public function addTokens(int $tokens): void
+    {
+        $this->tokens[] = $tokens;
     }
 
     #[Override]

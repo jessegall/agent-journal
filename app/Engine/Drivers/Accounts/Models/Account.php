@@ -9,15 +9,18 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
+use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
 use App\Engine\Drivers\Accounts\Data\UpdateAccountData;
 use App\Engine\Drivers\Accounts\Dtos\LoginFilePresence;
 use App\Engine\Drivers\Accounts\Events\AccountCreated;
 use App\Engine\Drivers\Accounts\Events\AccountDeleted;
 use App\Engine\Drivers\Accounts\Events\AccountUpdated;
+use App\Engine\Drivers\Accounts\Events\AccountUsageRecorded;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use App\Engine\Drivers\Enums\WakeWay;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -36,6 +39,8 @@ use PhpOption\Some;
  * @property Carbon|null $updated_at
  * @property Option<string> $actor_id
  * @property Option<WakeWay> $wake_way
+ * @property Option<string> $usage_week
+ * @property int $used_tokens
  *
  * @method static \App\Engine\Domains\ModelQuery<static> held()
  * @method static \App\Engine\Domains\ModelQuery<static> heldFor(\App\Engine\Drivers\Accounts\Providers\AccountProvider $provider)
@@ -52,6 +57,10 @@ use PhpOption\Some;
 #[Table('accounts')]
 final class Account extends RootModel
 {
+    protected $attributes = [
+        'used_tokens' => 0,
+    ];
+
     /**
      * {@inheritDoc}
      *
@@ -64,6 +73,8 @@ final class Account extends RootModel
             'provider' => AccountProvider::class,
             'actor_id' => OptionCast::class,
             'wake_way' => OptionCast::class.':'.WakeWay::class,
+            'usage_week' => OptionCast::class,
+            'used_tokens' => 'integer',
         ];
     }
 
@@ -152,6 +163,20 @@ final class Account extends RootModel
     }
 
     /**
+     * Adds the tokens a turn used to this week's; a new week starts again from them.
+     */
+    public function recordUsage(RecordAccountUsageData $data): void
+    {
+        $this->fillFromData($data, $this->addedToCurrentWeek(...));
+
+        $this->usage_week = new Some(self::currentWeek());
+
+        $this->save();
+
+        $this->raise(new AccountUsageRecorded($this->id, $this->provider, $this->used_tokens));
+    }
+
+    /**
      * Removes the account; the agents that run on it are moved by the Agents domain.
      */
     #[Override]
@@ -165,6 +190,20 @@ final class Account extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The tokens the account's turns used this week; none in a week without a turn.
+     */
+    public function currentWeekTokens(): int
+    {
+        $isPastWeek = $this->usage_week->filter(self::isCurrentWeek(...))->isEmpty();
+
+        if ($isPastWeek) {
+            return 0;
+        }
+
+        return $this->used_tokens;
+    }
 
     /**
      * {@inheritDoc}
@@ -210,6 +249,30 @@ final class Account extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The tokens given, added to those already used this week.
+     */
+    private function addedToCurrentWeek(int $tokens): int
+    {
+        return $tokens + $this->currentWeekTokens();
+    }
+
+    /**
+     * Whether the account's usage is of the current week.
+     */
+    private static function isCurrentWeek(string $week): bool
+    {
+        return $week === self::currentWeek();
+    }
+
+    /**
+     * The date of the first day of the current week.
+     */
+    private static function currentWeek(): string
+    {
+        return CarbonImmutable::now()->startOfWeek()->toDateString();
+    }
 
     /**
      * The value as given; refused for a way to reach the program that the provider's terminal driver does not offer.

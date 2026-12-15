@@ -42,6 +42,7 @@ final class AccountReaderData extends RecordReaderData
             ->withField(__('agents.account.program'), $account->provider->label())
             ->withField(__('agents.account.connected'), $connectedAt)
             ->withField(__('agents.account.login'), $login)
+            ->withField(__('agents.account.used_this_week'), self::usageOf($account))
             ->withContextMenu(AccountMenu::markOf($account->id), AccountMenu::ofAccount($account));
 
         if ($agents->isEmpty()) {
@@ -51,6 +52,17 @@ final class AccountReaderData extends RecordReaderData
         return $reader
             ->withField(__('agents.account.once_removed'), self::consequenceOf($account, $next))
             ->withSection(__('agents.account.agents'), $lines->values()->all());
+    }
+
+    /**
+     * The tokens the account's turns used in the current week, written out for the reader.
+     */
+    private static function usageOf(Account $account): string
+    {
+        $tokens = $account->currentWeekTokens();
+        $count = number_format($tokens);
+
+        return trans_choice('agents.account.used_tokens', $tokens, ['count' => $count]);
     }
 
     /**

@@ -37,6 +37,7 @@ final class ExecDriverTest extends EngineTestCase
 
         $this->assertSame(['apple', 'apple', 'banana', 'banana'], $events->texts);
         $this->assertSame([DriverOutputType::TurnCompleted, DriverOutputType::TurnCompleted], $events->turnEnds);
+        $this->assertSame([13624, 27268], $events->tokens);
         $this->assertSame([DriverExitReason::Stopped], $events->exits);
         $this->assertSame('resume', $launcher->starts[1]->arguments[1]);
         $this->assertNotSame('', $run->sessionId());

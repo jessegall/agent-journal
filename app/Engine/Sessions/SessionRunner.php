@@ -6,6 +6,8 @@ namespace App\Engine\Sessions;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCommand;
+use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
@@ -72,6 +74,8 @@ final readonly class SessionRunner
         foreach ($sessionId as $usedId) {
             $this->recordSession($agent, $settings, $usedId);
         }
+
+        $this->recordUsage($settings, $collector);
 
         return $collector->reply();
     }
@@ -210,6 +214,20 @@ final readonly class SessionRunner
         $command = new RecordAgentSessionCommand($agentId, $settings->driver, $sessionId);
 
         $this->commands->dispatch($command);
+    }
+
+    /**
+     * Adds the tokens the turn used to its account's week; a turn the program reported none for adds nothing.
+     */
+    private function recordUsage(SessionSettings $settings, TurnCollector $collector): void
+    {
+        if ($collector->usedTokens === 0) {
+            return;
+        }
+
+        $data = RecordAccountUsageData::from(['usedTokens' => $collector->usedTokens]);
+
+        $this->commands->dispatch(new RecordAccountUsageCommand($settings->accountId, $data));
     }
 
     /**

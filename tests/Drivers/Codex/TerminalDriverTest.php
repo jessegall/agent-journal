@@ -69,6 +69,9 @@ final class TerminalDriverTest extends EngineTestCase
             public function __construct(private array &$refusals) {}
 
             #[Override]
+            public function addTokens(int $tokens): void {}
+
+            #[Override]
             public function output(DriverOutput $output): void
             {
                 try {

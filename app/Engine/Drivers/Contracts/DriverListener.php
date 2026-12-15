@@ -20,6 +20,11 @@ interface DriverListener
     public function output(DriverOutput $output): void;
 
     /**
+     * Receives the tokens the program used for its model since it last reported some.
+     */
+    public function addTokens(int $tokens): void;
+
+    /**
      * Answers a hook call of the program.
      */
     public function hook(HookCall $call): HookResponse;

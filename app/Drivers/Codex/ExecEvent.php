@@ -33,6 +33,12 @@ final readonly class ExecEvent
 
     private const string MESSAGE = 'message';
 
+    private const string USAGE = 'usage';
+
+    private const string INPUT_TOKENS = 'input_tokens';
+
+    private const string OUTPUT_TOKENS = 'output_tokens';
+
     public function __construct(private JsonLine $line) {}
 
     /**
@@ -83,6 +89,17 @@ final readonly class ExecEvent
     public function isTurnCompleted(): bool
     {
         return $this->line->text(self::TYPE) === self::TURN_COMPLETED;
+    }
+
+    /**
+     * The tokens the completed turn used: its input, cached input included, and its output.
+     */
+    public function usedTokens(): int
+    {
+        $input = $this->line->number(self::USAGE, self::INPUT_TOKENS);
+        $output = $this->line->number(self::USAGE, self::OUTPUT_TOKENS);
+
+        return $input + $output;
     }
 
     /**

@@ -8,6 +8,7 @@ use App\Drivers\Claude\Effort;
 use App\Drivers\Claude\Model;
 use App\Drivers\Claude\PrintDriver;
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\ProgramConnection;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
 use App\Engine\Drivers\Contracts\TerminalConnection;
@@ -82,6 +83,20 @@ final class SessionRunnerTest extends EngineTestCase
 
         $this->assertTrue($this->isTaken);
         $this->assertSame([self::REFUSED_STOP_TEXT, 'apple'], $texts);
+    }
+
+    public function test_the_tokens_of_a_turn_are_added_to_its_accounts_week(): void
+    {
+        $recording = RecordedProgram::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
+
+        $this->app->instance(ProgramLauncher::class, $this->launcherAfter($recording, static fn (): null => null));
+
+        $accountId = $this->accountId();
+        $settings = new SessionSettings(StreamJsonDriver::class, $accountId, Model::Haiku, Effort::Low, WorkingFolderReader::SCRATCH_FOLDER, 'inbox:chat');
+
+        $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple', $this->whenTaken(...));
+
+        $this->assertSame(18818, Account::query()->findOrFail($accountId)->currentWeekTokens());
     }
 
     public function test_a_turn_stopped_while_its_program_starts_never_gets_the_prompt(): void

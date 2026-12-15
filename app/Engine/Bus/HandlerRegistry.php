@@ -13,6 +13,7 @@ use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\FinishAccountLogin\FinishAccountLoginCommand;
+use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCommand;
 use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLoginChallengeCommand;
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLoginCodeCommand;
@@ -72,6 +73,7 @@ final class HandlerRegistry
         CreateLocalAccountCommand::class,
         DeleteAccountCommand::class,
         UpdateAccountCommand::class,
+        RecordAccountUsageCommand::class,
         StartAccountLoginCommand::class,
         ShowAccountLoginChallengeCommand::class,
         FinishAccountLoginCommand::class,

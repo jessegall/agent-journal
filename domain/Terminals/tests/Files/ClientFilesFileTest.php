@@ -247,6 +247,7 @@ final class ClientFilesFileTest extends EngineTestCase
         ])."\n");
 
         $channel = base_path('resources/terminal-programs/claude/journal-channel.sh');
+
         $result = Process::timeout(20)->run([
             'sh',
             '-c',
@@ -256,6 +257,7 @@ final class ClientFilesFileTest extends EngineTestCase
             $channel,
             $folder,
         ]);
+
         $messages = array_map(self::decoded(...), array_filter(explode("\n", $result->output())));
         $byMethod = array_column($messages, null, 'method');
         $byId = array_column($messages, null, 'id');
