@@ -7,7 +7,7 @@ namespace Domain\Terminals\Menus;
 use App\Http\TerminalMenus\Actions\Edit;
 use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\MenuAction;
-use App\Http\TerminalMenus\Data\MenuItemData;
+use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Domain\Terminals\Menus\Actions\ReturnToProgram;
@@ -22,7 +22,7 @@ final class SettingsMenu extends TerminalMenu
     /**
      * @param  string  $line
      * @param  string  $program
-     * @param  list<MenuItemData>  $items
+     * @param  list<TerminalMenuItemData>  $items
      * @param  array<string, string>  $chosen
      * @param  string  $switchKey
      */

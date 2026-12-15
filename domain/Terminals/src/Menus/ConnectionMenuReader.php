@@ -11,7 +11,7 @@ use App\Enums\Icon;
 use App\Http\Pages\Setups\Data\SetupOptionData;
 use App\Http\Support\SetupOptionReader;
 use App\Http\TerminalMenus\Actions\OpenPage;
-use App\Http\TerminalMenus\Data\MenuItemData;
+use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Dto\StartSelection;
 
@@ -43,7 +43,7 @@ final readonly class ConnectionMenuReader
      * The folder, and each program with how it signs in; the journal and the project stand under the tab's title.
      *
      * @param  Project  $project
-     * @return list<MenuItemData>
+     * @return list<TerminalMenuItemData>
      */
     private function connectionItemsOf(Project $project): array
     {
@@ -51,7 +51,7 @@ final readonly class ConnectionMenuReader
         $programItems = array_map(self::programItemOf(...), $this->providers->all());
 
         return [
-            MenuItemData::of('folder', __('terminals.menus.connection.folder'), Icon::Terminal, '')->withLine($folder),
+            TerminalMenuItemData::of('folder', __('terminals.menus.connection.folder'), Icon::Terminal, '')->withLine($folder),
             ...$programItems,
         ];
     }
@@ -59,10 +59,10 @@ final readonly class ConnectionMenuReader
     /**
      * A program and how it signs in: with an account the journal holds, or as it is signed in on the machine.
      */
-    private static function programItemOf(AccountProvider $provider): MenuItemData
+    private static function programItemOf(AccountProvider $provider): TerminalMenuItemData
     {
         $isHeld = Account::query()->heldFor($provider)->exists();
-        $programItem = MenuItemData::of("program-{$provider->key()}", $provider->label(), Icon::Terminal, '');
+        $programItem = TerminalMenuItemData::of("program-{$provider->key()}", $provider->label(), Icon::Terminal, '');
 
         if ($isHeld) {
             return $programItem->withLine(__('terminals.menus.connection.signed_in'));
@@ -74,11 +74,11 @@ final readonly class ConnectionMenuReader
     /**
      * A way to connect a project as an item that opens its page.
      */
-    private static function choiceItemOf(SetupOptionData $option): MenuItemData
+    private static function choiceItemOf(SetupOptionData $option): TerminalMenuItemData
     {
         $address = url((string) $option->href);
         $page = new OpenPage($address);
 
-        return MenuItemData::of("connect-{$option->choice}", $option->title, $option->icon, '')->onSelect($page);
+        return TerminalMenuItemData::of("connect-{$option->choice}", $option->title, $option->icon, '')->onSelect($page);
     }
 }

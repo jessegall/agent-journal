@@ -43,6 +43,30 @@ final class InstallChosenFolderTest extends TestCase
         $this->assertSame([], $this->shownScreens($docker));
     }
 
+    public function test_an_unfinished_install_goes_on_in_its_folder_with_what_it_wrote(): void
+    {
+        $docker = $this->recordedDocker();
+        $folder = $this->unfinishedJournalIn($docker);
+
+        $run = $this->clear($docker, $folder, ['resume']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame(['install-unfinished'], $this->shownScreens($docker));
+        $this->assertFileExists("{$folder}/.env");
+    }
+
+    public function test_an_unfinished_install_is_left_when_another_folder_is_chosen(): void
+    {
+        $docker = $this->recordedDocker();
+        $folder = $this->unfinishedJournalIn($docker);
+
+        $run = $this->clear($docker, $folder, ['another']);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertSame(['install-unfinished'], $this->shownScreens($docker));
+        $this->assertFileExists("{$folder}/.env");
+    }
+
     public function test_a_folder_the_installer_did_not_make_is_left_alone(): void
     {
         $docker = $this->recordedDocker();
@@ -224,6 +248,21 @@ final class InstallChosenFolderTest extends TestCase
         file_put_contents("{$folder}/compose.yaml", "services: {}\n");
         file_put_contents("{$folder}/.env", "COMPOSE_PROJECT_NAME=journal-journal\n");
         file_put_contents("{$folder}/.installed-commit", str_repeat('a', 40)."\n");
+
+        return $folder;
+    }
+
+    /**
+     * A folder the installer made whose install did not finish: its settings are written, its commit is not.
+     */
+    private function unfinishedJournalIn(RecordedDocker $docker): string
+    {
+        $folder = "{$docker->home}/agent-journal";
+
+        mkdir($folder);
+
+        file_put_contents("{$folder}/compose.yaml", "services: {}\n");
+        file_put_contents("{$folder}/.env", "COMPOSE_PROJECT_NAME=agent-journal\nJOURNAL_REPOSITORY=https://github.com/jessegall/agent-journal\n");
 
         return $folder;
     }

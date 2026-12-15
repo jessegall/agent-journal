@@ -209,6 +209,8 @@ check_port() {
 offer_replacement() {
     [ -e "$1" ] || [ -L "$1" ] || return 0
     ! replace_confirmed_journal "$1" || return 0
+    # An install that did not finish goes on in its folder, with its settings and data.
+    ! holds_unfinished_journal "$1" || return 0
     [ "${JOURNAL_REPLACE:-}" = yes ] || fail "$(text_of install.folder_exists folder "$1")"
     [ ! -L "$1" ] || fail "$(text_of install.folder_link folder "$1")"
     holds_journal "$1" || fail "$(text_of install.folder_foreign folder "$1")"
@@ -262,8 +264,22 @@ prepare_folder() {
         name_agent_profile
         remember_release "$repository" "$branch"
         write_credentials_key
+    else
+        place_release_over "$private/release" "$folder"
     fi
     cd "$folder" || fail "$(text_of install.folder_unopened folder "$folder")"
+}
+
+# An install that goes on takes this release's files, and keeps the settings, keys and data it wrote before.
+place_release_over() {
+    local release=$1 folder=$2 entry name
+    for entry in "$release"/* "$release"/.[!.]*; do
+        [ -e "$entry" ] || continue
+        name=${entry##*/}
+        ! kept_entries | grep -qx "$name" || continue
+        rm -rf -- "${folder:?}/$name"
+        cp -R "$entry" "$folder/$name"
+    done
 }
 
 # Writes the installed commit and sets up the journal command and the updater; what could not be set up is kept for the

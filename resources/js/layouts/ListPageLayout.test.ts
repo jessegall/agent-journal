@@ -185,7 +185,7 @@ describe("ListPageLayout", () => {
         view.unmount();
     });
 
-    it("draws the header and the empty state at the top of the list while the list holds nothing at all", () => {
+    it("draws only the empty state with the page's action, in the middle, while the list holds nothing at all", () => {
         const option = {
             label: "Write it yourself",
             icon: null,
@@ -231,7 +231,7 @@ describe("ListPageLayout", () => {
         expect(view.find("[data-list-landing]").exists()).toBe(false);
     });
 
-    it("shows the start panel beside the empty list while the list has no records, without a search", () => {
+    it("shows no start panel and no header beside a list that has no records at all", () => {
         const search = {
             label: "Search agents",
             words: "",
@@ -244,9 +244,10 @@ describe("ListPageLayout", () => {
             props: listPageLayout({ ...notices, isBlank: true, landing, search }),
         });
 
-        expect(view.get("[data-list-page-blank] [data-list-landing]").text()).toContain("Agents");
+        expect(view.find("[data-list-landing]").exists()).toBe(false);
+        expect(view.find("h1").exists()).toBe(false);
+        expect(view.get("[data-list-page-empty-place]").classes()).toContain("items-center");
         expect(view.get("[data-list-page-empty]").text()).toContain("No agents");
-        expect(view.find("[data-list-page-empty] [data-page-primary]").exists()).toBe(false);
         expect(view.find("input[type=search]").exists()).toBe(false);
     });
 

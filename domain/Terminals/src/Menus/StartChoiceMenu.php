@@ -6,7 +6,7 @@ namespace Domain\Terminals\Menus;
 
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Actions\PostChoice;
-use App\Http\TerminalMenus\Data\MenuItemData;
+use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuTarget;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
@@ -23,7 +23,7 @@ final class StartChoiceMenu extends TerminalMenu
      * @param  string  $item
      * @param  string  $heading
      * @param  string  $line
-     * @param  list<MenuItemData>  $options
+     * @param  list<TerminalMenuItemData>  $options
      * @param  string  $hint
      * @param  list<MenuAction>  $keys
      * @param  array<string, string>  $chosen
@@ -86,7 +86,7 @@ final class StartChoiceMenu extends TerminalMenu
     /**
      * The option with what choosing it does: the choice is sent, and the screen it answers with replaces the first one.
      */
-    private function chosenOptionOf(MenuItemData $option): MenuItemData
+    private function chosenOptionOf(TerminalMenuItemData $option): TerminalMenuItemData
     {
         $choice = new PostChoice($this->address, 'start-choice', $option->key, MenuTarget::First);
 

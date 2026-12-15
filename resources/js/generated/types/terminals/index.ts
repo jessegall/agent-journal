@@ -1,4 +1,4 @@
-import { ListPageItemData, MenuKeyData, PageNoticeData } from '../core';
+import { ListPageItemData, PageNoticeData } from '../core';
 export type AllowTerminalChatContinuationData = {
 readonly continueCode: string,
 };
@@ -35,7 +35,7 @@ export type StartSettings = {
 readonly journalName: string,
 readonly projectName: string,
 readonly choiceItems: ListPageItemData[],
-readonly keys: MenuKeyData[],
+readonly keys: undefined[],
 readonly notices: PageNoticeData[],
 readonly values: Record<string, string>,
 readonly refreshValues: Record<string, string>,

@@ -7,7 +7,7 @@ namespace Domain\Terminals\Menus;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Http\TerminalMenus\Data\MenuItemData;
+use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Models\Agent;
@@ -133,7 +133,7 @@ final readonly class SettingsMenuReader
      *
      * @param  Project  $project
      * @param  StartSelection  $selection
-     * @return list<MenuItemData>
+     * @return list<TerminalMenuItemData>
      */
     private function settingsItemsOf(Project $project, StartSelection $selection): array
     {
@@ -151,7 +151,7 @@ final readonly class SettingsMenuReader
     /**
      * Whether the item is one the settings show.
      */
-    private static function isSettingsItem(MenuItemData $item): bool
+    private static function isSettingsItem(TerminalMenuItemData $item): bool
     {
         return in_array($item->key, self::SETTINGS_ITEMS, true);
     }

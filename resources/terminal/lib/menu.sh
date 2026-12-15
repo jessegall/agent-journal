@@ -3,6 +3,9 @@
 
 # shellcheck disable=SC1091
 . "$JOURNAL_BUNDLE/lib/texts.sh"
+# The script that holds the screen: the first one that loads this library; the steps it runs share its screen.
+JOURNAL_MENU_OWNER=${JOURNAL_MENU_OWNER:-$$}
+export JOURNAL_MENU_OWNER
 
 menu_has_terminal() (
     [ -t 0 ] && [ -t 2 ] && (stty -g < /dev/tty) > /dev/null 2>&1
@@ -42,18 +45,19 @@ menu_release() {
     rm -f -- "$(menu_held_file)"
 }
 
-# The file that says the screen is held, one for each script that shows menus.
+# The file that says the screen is held, one for each script that shows menus and the steps it runs.
 menu_held_file() {
-    printf '%s/journal-held.%s\n' "${TMPDIR:-/tmp}" "$$"
+    printf '%s/journal-held.%s\n' "${TMPDIR:-/tmp}" "$JOURNAL_MENU_OWNER"
 }
 
 menu_is_held() {
     [ -f "$(menu_held_file)" ]
 }
 
-# The file that holds the process id of the spinner on a chosen row, one for each script that shows menus.
+# The file that holds the process id of the spinner on a chosen row, one for each script that shows menus and the steps
+# it runs, so a step that draws stops the spinner of the row that started it.
 menu_spinner_file() {
-    printf '%s/journal-spinner.%s\n' "${TMPDIR:-/tmp}" "$$"
+    printf '%s/journal-spinner.%s\n' "${TMPDIR:-/tmp}" "$JOURNAL_MENU_OWNER"
 }
 
 menu_stop_spinner() {
@@ -211,8 +215,10 @@ open_page() {
     return 3
 }
 
-# Runs a step of the release, a script found by its path under JOURNAL_COMMANDS, and ends with its status.
+# Runs a step of the release, a script found by its path under JOURNAL_COMMANDS, and ends with its status; the step draws
+# on the held screen, so the chosen row's spinner stops first.
 run_step() {
+    menu_stop_spinner
     sh "$JOURNAL_COMMANDS/$(action_value "$1" step)"
 }
 

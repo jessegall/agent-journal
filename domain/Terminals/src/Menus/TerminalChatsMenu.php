@@ -7,7 +7,7 @@ namespace Domain\Terminals\Menus;
 use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\GoOn;
 use App\Http\TerminalMenus\Actions\Move;
-use App\Http\TerminalMenus\Data\MenuItemData;
+use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
@@ -27,7 +27,7 @@ final class TerminalChatsMenu extends TerminalMenu
 
     /**
      * @param  string  $line
-     * @param  list<MenuItemData>  $items
+     * @param  list<TerminalMenuItemData>  $items
      */
     public function __construct(
         public readonly string $line,

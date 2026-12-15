@@ -6,7 +6,7 @@ namespace Domain\Terminals\Menus;
 
 use App\Enums\Icon;
 use App\Http\TerminalMenus\Actions\OpenPage;
-use App\Http\TerminalMenus\Data\MenuItemData;
+use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use Domain\Projects\Dto\ProjectConnection;
 use Domain\Projects\Models\Project;
@@ -100,11 +100,11 @@ final class ProjectFilesMenu extends StartMenuTab
     #[Override]
     protected function tabSections(): array
     {
-        $folder = MenuItemData::of('folder', __('terminals.menus.project_files.folder'), Icon::Terminal, '');
-        $copy = MenuItemData::of('copy', __('terminals.menus.project_files.copy'), Icon::Terminal, '');
-        $pageItem = MenuItemData::of('page', __('terminals.menus.project_files.page'), Icon::Terminal, '');
-        $send = MenuItemData::of('send', __('terminals.menus.project_files.send'), Icon::Terminal, '');
-        $get = MenuItemData::of('get', __('terminals.menus.project_files.get'), Icon::Terminal, '');
+        $folder = TerminalMenuItemData::of('folder', __('terminals.menus.project_files.folder'), Icon::Terminal, '');
+        $copy = TerminalMenuItemData::of('copy', __('terminals.menus.project_files.copy'), Icon::Terminal, '');
+        $pageItem = TerminalMenuItemData::of('page', __('terminals.menus.project_files.page'), Icon::Terminal, '');
+        $send = TerminalMenuItemData::of('send', __('terminals.menus.project_files.send'), Icon::Terminal, '');
+        $get = TerminalMenuItemData::of('get', __('terminals.menus.project_files.get'), Icon::Terminal, '');
 
         return [
             Menu::report('connection', [

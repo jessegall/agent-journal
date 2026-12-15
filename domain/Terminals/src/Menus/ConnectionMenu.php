@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Menus;
 
 use App\Enums\Icon;
-use App\Http\TerminalMenus\Data\MenuItemData;
+use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Dto\StartMenuTabFrame;
@@ -25,8 +25,8 @@ final class ConnectionMenu extends StartMenuTab
 
     /**
      * @param  StartMenuTabFrame  $frame
-     * @param  list<MenuItemData>  $connectionItems
-     * @param  list<MenuItemData>  $choiceItems
+     * @param  list<TerminalMenuItemData>  $connectionItems
+     * @param  list<TerminalMenuItemData>  $choiceItems
      */
     public function __construct(
         StartMenuTabFrame $frame,

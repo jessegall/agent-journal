@@ -6,7 +6,7 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\Choose;
 use App\Http\TerminalMenus\Actions\GoBack;
-use App\Http\TerminalMenus\Data\MenuItemData;
+use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Override;
@@ -26,7 +26,7 @@ abstract class InstallChoiceMenu extends TerminalMenu
     /**
      * The choices, the safe one first, as the cursor starts there: the safe one goes back, the other goes on.
      *
-     * @return list<MenuItemData>
+     * @return list<TerminalMenuItemData>
      */
     abstract protected function choices(): array;
 

@@ -6,8 +6,8 @@ namespace App\Http\TerminalMenus;
 
 use App\Enums\Icon;
 use App\Http\TerminalMenus\Contracts\MenuSection;
-use App\Http\TerminalMenus\Data\MenuItemData;
 use App\Http\TerminalMenus\Data\MenuResponseData;
+use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Sections\MenuHeaderData;
 use PhpOption\None;
 use PhpOption\Option;
@@ -62,9 +62,9 @@ abstract class TerminalMenu
     /**
      * A row of the screen, labelled with its text of the same name.
      */
-    protected function item(string $key): MenuItemData
+    protected function item(string $key): TerminalMenuItemData
     {
-        return MenuItemData::of($key, $this->text($key), Icon::Terminal, '');
+        return TerminalMenuItemData::of($key, $this->text($key), Icon::Terminal, '');
     }
 
     /**

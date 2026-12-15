@@ -6,7 +6,7 @@ namespace Domain\Terminals\Menus;
 
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\TerminalMenus\Actions\FetchMenu;
-use App\Http\TerminalMenus\Data\MenuItemData;
+use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuTarget;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Dto\StartMenuTabFrame;
@@ -29,7 +29,7 @@ final readonly class StartMenuTabReader
      *
      * @param  Project  $project
      * @param  StartSelection  $selection
-     * @return list<MenuItemData>
+     * @return list<TerminalMenuItemData>
      */
     public function startItemsOf(Project $project, StartSelection $selection): array
     {
@@ -73,13 +73,13 @@ final readonly class StartMenuTabReader
      * @param  class-string<StartMenuTab>  $tab
      * @param  StartSelection  $selection
      * @param  MenuTarget  $target
-     * @return MenuItemData
+     * @return TerminalMenuItemData
      */
-    private static function itemOf(string $tab, StartSelection $selection, MenuTarget $target): MenuItemData
+    private static function itemOf(string $tab, StartSelection $selection, MenuTarget $target): TerminalMenuItemData
     {
         $address = route($tab::route(), $selection->values(), false);
         $tabScreen = new FetchMenu($address, $target);
 
-        return MenuItemData::of($tab::key(), $tab::label(), $tab::icon(), '')->onSelect($tabScreen);
+        return TerminalMenuItemData::of($tab::key(), $tab::label(), $tab::icon(), '')->onSelect($tabScreen);
     }
 }

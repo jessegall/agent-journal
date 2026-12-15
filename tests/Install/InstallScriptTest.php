@@ -196,6 +196,27 @@ final class InstallScriptTest extends TestCase
         $this->assertContains(self::SAMPLE_COMPOSE_UP_D, $docker->calls());
     }
 
+    public function test_an_unfinished_install_goes_on_with_its_settings_and_takes_the_new_files(): void
+    {
+        $docker = $this->installedDocker();
+        $folder = $this->folder($docker);
+
+        mkdir($folder);
+
+        $port = (string) $this->freePort();
+
+        file_put_contents("{$folder}/compose.yaml", "services: {}\n");
+        file_put_contents("{$folder}/.env", "COMPOSE_PROJECT_NAME=journal-journal\nJOURNAL_REPOSITORY=https://github.com/jessegall/agent-journal\nAPP_PORT={$port}\nKEPT=yes\n");
+
+        $run = $this->install($docker, ['APP_PORT' => $port]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertNotContains(self::SAMPLE_COMPOSE_DOWN_VOLUMES, $docker->calls());
+        $this->assertStringContainsString('KEPT=yes', (string) file_get_contents("{$folder}/.env"));
+        $this->assertStringNotContainsString('services: {}', (string) file_get_contents("{$folder}/compose.yaml"));
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{40}$/', trim((string) file_get_contents("{$folder}/.installed-commit")));
+    }
+
     public function test_a_folder_of_another_compose_application_is_never_replaced(): void
     {
         $docker = $this->installedDocker();

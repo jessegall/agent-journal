@@ -6,7 +6,7 @@ namespace Domain\Terminals\Menus;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
-use App\Http\TerminalMenus\Data\MenuItemData;
+use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Menu;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
@@ -36,7 +36,7 @@ final class ProfileMenu extends StartMenuTab
 
     /**
      * @param  StartMenuTabFrame  $frame
-     * @param  list<MenuItemData>  $profileItems
+     * @param  list<TerminalMenuItemData>  $profileItems
      */
     public function __construct(StartMenuTabFrame $frame, public readonly array $profileItems)
     {

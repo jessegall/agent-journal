@@ -7,6 +7,10 @@ clear_chosen_folder() {
     local release=$1 folder=$2 notice= facts
     while :; do
         is_folder_free "$folder" && return 0
+        if holds_unfinished_journal "$folder"; then
+            ask_about_folder "$release" install-unfinished "$(folder_values "$folder")"
+            return
+        fi
         if ! holds_journal "$folder"; then
             ask_about_folder "$release" install-folder-in-use "$(folder_values "$folder")" || :
             return 1
@@ -35,6 +39,13 @@ holds_journal() {
     [ ! -L "$1" ] && [ -f "$1/compose.yaml" ] && [ ! -e "$1/.git" ] &&
         grep -q '^COMPOSE_PROJECT_NAME=.' "$1/.env" 2> /dev/null &&
         grep -qE '^[0-9a-f]{40}$' "$1/.installed-commit" 2> /dev/null
+}
+
+# A folder the installer made for a journal whose install did not finish: its settings name the journal's repository,
+# and its commit is not written; another Compose application never counts as one.
+holds_unfinished_journal() {
+    [ ! -L "$1" ] && [ -f "$1/compose.yaml" ] && [ ! -e "$1/.git" ] && [ ! -s "$1/.installed-commit" ] &&
+        grep -q '^COMPOSE_PROJECT_NAME=.' "$1/.env" 2> /dev/null && grep -q '^JOURNAL_REPOSITORY=.' "$1/.env" 2> /dev/null
 }
 
 # What is compared right before the journal is deleted: its name, folder, Docker, version and the work agents have there.

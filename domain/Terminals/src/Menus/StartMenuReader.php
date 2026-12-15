@@ -22,7 +22,7 @@ use App\Http\TerminalMenus\Actions\OpenSettings;
 use App\Http\TerminalMenus\Actions\PostChoice;
 use App\Http\TerminalMenus\Actions\Quit;
 use App\Http\TerminalMenus\Actions\Start;
-use App\Http\TerminalMenus\Data\MenuItemData;
+use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Keys\LetterKey;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Dto\StartSelection;
@@ -230,11 +230,11 @@ final readonly class StartMenuReader
         StartSelection $selection,
         string $address,
         string $screen,
-    ): MenuItemData {
+    ): TerminalMenuItemData {
         $wakeWay = WakeWay::from($this->resolved($project, $selection)->wake);
         $choice = new PostChoice($address, $screen, 'wake');
 
-        return MenuItemData::choosing('wake', __('terminals.menus.start.wake'), $wakeWay->label(), $choice);
+        return TerminalMenuItemData::choosing('wake', __('terminals.menus.start.wake'), $wakeWay->label(), $choice);
     }
 
     /**
@@ -244,24 +244,24 @@ final readonly class StartMenuReader
      * @param  StartSelection  $resolved
      * @param  string  $address  Where a choice made on a row is sent.
      * @param  string  $screen  The name of the screen the rows stand on.
-     * @return list<MenuItemData>
+     * @return list<TerminalMenuItemData>
      */
     public function choiceItemsOf(Project $project, StartSelection $resolved, string $address, string $screen): array
     {
         $provider = $this->providers->of($resolved->program);
         $accounts = $this->accountOptionsOf($project, $provider);
         $account = self::labelOfKey($accounts, $resolved->account);
-        $folder = MenuItemData::of('folder', __('terminals.menus.start.folder'), Icon::Terminal, '');
+        $folder = TerminalMenuItemData::of('folder', __('terminals.menus.start.folder'), Icon::Terminal, '');
         $programChoice = new PostChoice($address, $screen, 'program');
         $accountChoice = new PostChoice($address, $screen, 'account');
         $modelChoice = new PostChoice($address, $screen, 'model');
         $effortChoice = new PostChoice($address, $screen, 'effort');
 
         return [
-            MenuItemData::choosing('program', __('terminals.menus.start.program'), $provider->label(), $programChoice),
-            MenuItemData::choosing('account', __('terminals.menus.start.account'), $account, $accountChoice),
-            MenuItemData::choosing('model', __('terminals.menus.start.model'), $resolved->model, $modelChoice),
-            MenuItemData::choosing('effort', __('terminals.menus.start.effort'), $resolved->effort, $effortChoice),
+            TerminalMenuItemData::choosing('program', __('terminals.menus.start.program'), $provider->label(), $programChoice),
+            TerminalMenuItemData::choosing('account', __('terminals.menus.start.account'), $account, $accountChoice),
+            TerminalMenuItemData::choosing('model', __('terminals.menus.start.model'), $resolved->model, $modelChoice),
+            TerminalMenuItemData::choosing('effort', __('terminals.menus.start.effort'), $resolved->effort, $effortChoice),
             $folder->withLine(__('terminals.menus.start.this_folder')),
         ];
     }
@@ -302,7 +302,7 @@ final readonly class StartMenuReader
      * @param  Project  $project
      * @param  StartSelection  $resolved
      * @param  string  $item
-     * @return list<MenuItemData>
+     * @return list<TerminalMenuItemData>
      */
     private function optionsOf(Project $project, StartSelection $resolved, string $item): array
     {
@@ -409,7 +409,7 @@ final readonly class StartMenuReader
      * @param  Project  $project
      * @param  StartSelection  $resolved
      * @param  string  $item
-     * @return list<MenuItemData>
+     * @return list<TerminalMenuItemData>
      */
     private function markedOptionsOf(Project $project, StartSelection $resolved, string $item): array
     {
@@ -422,9 +422,9 @@ final readonly class StartMenuReader
     /**
      * Each option marked as the current choice or as one that can be chosen.
      *
-     * @param  list<MenuItemData>  $options
+     * @param  list<TerminalMenuItemData>  $options
      * @param  string  $current
-     * @return list<MenuItemData>
+     * @return list<TerminalMenuItemData>
      */
     private static function markedOptions(array $options, string $current): array
     {
@@ -440,7 +440,7 @@ final readonly class StartMenuReader
     /**
      * The option marked as the current choice or as one that can be chosen.
      */
-    private static function markedOption(MenuItemData $option, string $current): MenuItemData
+    private static function markedOption(TerminalMenuItemData $option, string $current): TerminalMenuItemData
     {
         $isCurrent = $option->key === $current;
 
@@ -454,44 +454,44 @@ final readonly class StartMenuReader
     /**
      * A program as an option: its key and its name.
      */
-    private static function programOption(AccountProvider $provider): MenuItemData
+    private static function programOption(AccountProvider $provider): TerminalMenuItemData
     {
-        return MenuItemData::of($provider->key(), $provider->label(), Icon::Terminal, '');
+        return TerminalMenuItemData::of($provider->key(), $provider->label(), Icon::Terminal, '');
     }
 
     /**
      * An account as an option: its id and its name.
      *
      * @param  array{key: string, label: string}  $account
-     * @return MenuItemData
+     * @return TerminalMenuItemData
      */
-    private static function accountOption(array $account): MenuItemData
+    private static function accountOption(array $account): TerminalMenuItemData
     {
-        return MenuItemData::of($account['key'], $account['label'], Icon::Terminal, '');
+        return TerminalMenuItemData::of($account['key'], $account['label'], Icon::Terminal, '');
     }
 
     /**
      * A model as an option, by its key.
      */
-    private static function modelOption(DriverModel $model): MenuItemData
+    private static function modelOption(DriverModel $model): TerminalMenuItemData
     {
-        return MenuItemData::of($model->key(), $model->key(), Icon::Terminal, '');
+        return TerminalMenuItemData::of($model->key(), $model->key(), Icon::Terminal, '');
     }
 
     /**
      * A way to reach the program as an option: its key and its name.
      */
-    private static function wakeWayOption(WakeWay $wakeWay): MenuItemData
+    private static function wakeWayOption(WakeWay $wakeWay): TerminalMenuItemData
     {
-        return MenuItemData::of($wakeWay->value, $wakeWay->label(), Icon::Terminal, '');
+        return TerminalMenuItemData::of($wakeWay->value, $wakeWay->label(), Icon::Terminal, '');
     }
 
     /**
      * An effort as an option, by its key.
      */
-    private static function effortOption(DriverEffort $effort): MenuItemData
+    private static function effortOption(DriverEffort $effort): TerminalMenuItemData
     {
-        return MenuItemData::of($effort->key(), $effort->key(), Icon::Terminal, '');
+        return TerminalMenuItemData::of($effort->key(), $effort->key(), Icon::Terminal, '');
     }
 
     /**

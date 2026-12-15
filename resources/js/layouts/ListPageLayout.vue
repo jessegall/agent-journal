@@ -90,7 +90,8 @@ const back = computed(() => ({ href: props.filters.listHref, label: props.frame.
 const isReaderShown = computed(() => slotComponent.value !== null);
 const topComponent = computed(() => (props.frame.topComponent ? pageComponent(props.frame.topComponent) : null));
 const isListHidden = computed(() => props.frame.isListHidden && isReaderShown.value);
-const hasReader = computed(() => isReaderShown.value || Boolean(props.landing));
+const isBlank = computed(() => props.results.isBlank && !isReaderShown.value);
+const hasReader = computed(() => isReaderShown.value || (Boolean(props.landing) && !isBlank.value));
 const emptyAction = computed(() => (hasReader.value ? undefined : primary.value));
 
 // ----------[ Watchers ]----------
@@ -167,7 +168,7 @@ function search(words: string): void {
         data-list-page
         :data-list-page-blank="results.isBlank || undefined"
     >
-        <template v-if="!isListHidden" #top>
+        <template v-if="!isListHidden && !isBlank" #top>
             <ListPageHeader
                 v-model:search-words="searchWords"
                 :frame="frame"
@@ -184,11 +185,7 @@ function search(words: string): void {
         <template #list>
             <div class="flex min-h-full flex-col" :data-context-menu="frame.menu ? pageTarget.mark : undefined">
                 <template v-if="hasFilters">
-                    <PageFilters
-                        :filters="filters.choices"
-                        :only="FILTERING_ONLY"
-                        class="sticky top-0 z-10 bg-bg"
-                    />
+                    <PageFilters :filters="filters.choices" :only="FILTERING_ONLY" class="sticky top-0 z-10 bg-bg" />
                 </template>
                 <template v-if="topComponent">
                     <component :is="topComponent" v-bind="pageProps" />
@@ -197,7 +194,7 @@ function search(words: string): void {
                     <ListPageNoMatch :list-search="listSearch" @search="search" />
                 </template>
                 <template v-else-if="results.items.length === 0">
-                    <ListPageEmpty :notice="frame.empty" :action="emptyAction" :note="frame.note" />
+                    <ListPageEmpty :notice="frame.empty" :action="emptyAction" :note="frame.note" :centred="isBlank" />
                 </template>
                 <slot v-else name="items">
                     <ListPageItems

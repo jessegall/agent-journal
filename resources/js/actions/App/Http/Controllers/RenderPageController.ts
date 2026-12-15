@@ -201,6 +201,46 @@ RenderPageController100be6cc1b726aab22a24f2b4aba2d27.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/updates'
+*/
+const RenderPageControllerd469f8737fa777ea2d9b7bf6d1d3c3dd = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerd469f8737fa777ea2d9b7bf6d1d3c3dd.url(options),
+    method: 'get',
+})
+
+RenderPageControllerd469f8737fa777ea2d9b7bf6d1d3c3dd.definition = {
+    methods: ["get","head"],
+    url: '/settings/updates',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/updates'
+*/
+RenderPageControllerd469f8737fa777ea2d9b7bf6d1d3c3dd.url = (options?: RouteQueryOptions) => {
+    return RenderPageControllerd469f8737fa777ea2d9b7bf6d1d3c3dd.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/updates'
+*/
+RenderPageControllerd469f8737fa777ea2d9b7bf6d1d3c3dd.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerd469f8737fa777ea2d9b7bf6d1d3c3dd.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/updates'
+*/
+RenderPageControllerd469f8737fa777ea2d9b7bf6d1d3c3dd.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllerd469f8737fa777ea2d9b7bf6d1d3c3dd.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/setup'
 */
 const RenderPageController2d4ca18360b2bcf78eaf4815fa03bc90 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -4324,6 +4364,7 @@ const RenderPageController = {
     '/login/backup-code': RenderPageController4793e5c19dcb25941f3eaebdd0a9b6ff,
     '/settings': RenderPageController4b87d2df7e3aa853f6720faea796e36c,
     '/settings/setups': RenderPageController100be6cc1b726aab22a24f2b4aba2d27,
+    '/settings/updates': RenderPageControllerd469f8737fa777ea2d9b7bf6d1d3c3dd,
     '/setup': RenderPageController2d4ca18360b2bcf78eaf4815fa03bc90,
     '/setup/name': RenderPageController2576cce028f9dcd8dc8bb74762cb8ed6,
     '/setup/email': RenderPageControllera55846d5f1003aa669ae414d7c4b0097,

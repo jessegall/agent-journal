@@ -14,7 +14,7 @@ made by the backend. The shell only draws it.
   never branch on a screen's answer or pick the next screen themselves (`ScriptChoiceValidator`).
 - A screen is written with the builder: it names its text prefix once (`textPrefix()`), takes `header()`, `text()` and
   `item()` from it, and gives each item what choosing it does: `$this->item('install')->onSelect(new InstallDocker())`.
-  A button takes `->onSelect()` too, and a key hint is an action already. `MenuItemData::choosing()` makes an item with
+  A button takes `->onSelect()` too, and a key hint is an action already. `TerminalMenuItemData::choosing()` makes an item with
   its line and its action.
 - An action is a class with a name and its values, sent as plain JSON (`{"type": "run_step", "values": {...}}`): going
   on, back or quitting; `RunStep` for a step of the release, such as `InstallDocker`; `ShowMenu` for a screen written

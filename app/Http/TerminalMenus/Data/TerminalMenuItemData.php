@@ -11,7 +11,7 @@ use App\Http\TerminalMenus\Actions\MenuAction;
 /**
  * A row of a terminal screen: a list item with what choosing it does, as plain JSON the shell's menu library runs.
  */
-final class MenuItemData extends ListPageItemData
+final class TerminalMenuItemData extends ListPageItemData
 {
     /**
      * What choosing the row does: the action's type and values; empty for a row that only reports.

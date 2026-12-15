@@ -767,6 +767,7 @@ type: string,
 };
 export type MenuButtonData = {
 type: string,
+onSelect: Record<string, any>,
 readonly key: string,
 readonly label: string,
 };
@@ -775,6 +776,12 @@ readonly key: string,
 readonly subject: string,
 readonly groups: MenuGroupData[],
 readonly forms: CreationFormData[],
+};
+export type MenuDetailsData = {
+type: string,
+readonly key: string,
+readonly title: string,
+readonly lines: string,
 };
 export type MenuFieldData = {
 type: string,
@@ -789,6 +796,7 @@ export type MenuHeaderData = {
 type: string,
 readonly title: string,
 readonly line: string | null,
+readonly isDone: boolean,
 };
 export type MenuItemData = {
 readonly key: string,
@@ -804,7 +812,12 @@ readonly display: MenuItemDisplay | null,
 export type MenuItemDisplay = 'collapsed' | 'expanded';
 export type MenuKeyData = {
 readonly key: string,
+readonly input: string[],
 readonly label: string,
+readonly onSelect: {
+type: string,
+values: Record<string, any>,
+},
 };
 export type MenuKeysData = {
 type: string,
@@ -817,6 +830,9 @@ readonly items: ListPageItemData[],
 readonly pageSize: number,
 readonly isChoosable: boolean,
 };
+export type MenuMarkData = {
+type: string,
+};
 export type MenuNoticeData = {
 type: string,
 readonly notice: PageNoticeData,
@@ -826,8 +842,10 @@ export type MenuProgressData = {
 type: string,
 readonly key: string,
 readonly label: string,
-readonly done: number,
-readonly total: number | null,
+readonly done: number | string,
+readonly total: number | string | null,
+readonly showsPercent: boolean,
+readonly started: string | null,
 };
 export type MenuReplyData = {
 readonly opening: string,
@@ -845,7 +863,7 @@ readonly actor: undefined,
 export type MenuResponseData = {
 readonly key: string,
 readonly title: string,
-readonly sections: (MenuButtonData| MenuFieldData| MenuHeaderData| MenuKeysData| MenuListData| MenuNoticeData| MenuProgressData| MenuTabsData| MenuTextData)[],
+readonly sections: undefined[],
 readonly refreshAddress: string | null,
 readonly values: Record<string, string>,
 };
@@ -856,10 +874,13 @@ readonly key: string,
 readonly tabItems: ListPageItemData[],
 readonly openKey: string,
 };
+export type MenuTarget = 'above' | 'open' | 'first';
 export type MenuTextData = {
 type: string,
 readonly lines: string[],
+readonly look: MenuTextLook,
 };
+export type MenuTextLook = 'plain' | 'lead' | 'greeting' | 'strong' | 'note';
 export type MissingStatementNode = {
 readonly words: string,
 readonly line: number,
@@ -1422,6 +1443,18 @@ type: string,
 };
 export type StreamJsonEventType = 'assistant' | 'result' | 'control_response';
 export type SyntaxPieceType = 'text' | 'value' | 'condition' | 'name' | 'arguments' | 'else' | 'new_name' | 'assigned_value' | 'list' | 'alias' | 'choice';
+export type TerminalMenuItemData = {
+onSelect: Record<string, any>,
+readonly key: string,
+readonly label: string,
+readonly line: string | null,
+readonly href: string,
+readonly icon: Icon,
+readonly mark: string | null,
+readonly markLabel: string | null,
+readonly contextMenu: string | null,
+readonly actions: PageActionData[],
+};
 export type TextBlockData = {
 readonly html: string | null,
 readonly code: CodeBlockData | null,

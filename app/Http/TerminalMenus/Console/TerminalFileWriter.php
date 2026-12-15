@@ -29,6 +29,7 @@ use App\Http\TerminalMenus\Offline\InstallReviewMenu;
 use App\Http\TerminalMenus\Offline\JournalOfflineMenu;
 use App\Http\TerminalMenus\Offline\ReplaceInstallMenu;
 use App\Http\TerminalMenus\Offline\StartDockerMenu;
+use App\Http\TerminalMenus\Offline\UnfinishedInstallMenu;
 use App\Http\TerminalMenus\Offline\WaitForDockerMenu;
 use App\Http\TerminalMenus\TerminalMenu;
 use Illuminate\Console\Command;
@@ -53,6 +54,7 @@ final class TerminalFileWriter extends Command
         InstallRequirementsMenu::class,
         InstallLocationMenu::class,
         FolderInUseMenu::class,
+        UnfinishedInstallMenu::class,
         ExistingInstallMenu::class,
         ReplaceInstallMenu::class,
         InstallReviewMenu::class,

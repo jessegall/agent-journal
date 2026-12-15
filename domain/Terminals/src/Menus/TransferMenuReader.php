@@ -8,7 +8,7 @@ use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Actions\GoOn;
 use App\Http\TerminalMenus\Actions\PostChoice;
-use App\Http\TerminalMenus\Data\MenuItemData;
+use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Enums\MenuTarget;
 use App\Http\TerminalMenus\Menu;
@@ -195,7 +195,7 @@ final readonly class TransferMenuReader
     /**
      * A file as a row: what happens to it, or that it is left out; choosing it puts it in or leaves it out.
      */
-    private static function itemOf(TransferChoiceData $choice, string $address): MenuItemData
+    private static function itemOf(TransferChoiceData $choice, string $address): TerminalMenuItemData
     {
         $key = self::keyOf($choice);
 
@@ -217,7 +217,7 @@ final readonly class TransferMenuReader
     /**
      * The row that sends the Git history along or leaves it out.
      */
-    private static function historyItemOf(bool $includesHistory, string $address): MenuItemData
+    private static function historyItemOf(bool $includesHistory, string $address): TerminalMenuItemData
     {
         $label = __('terminals.menus.transfer.history.label');
 
@@ -231,11 +231,15 @@ final readonly class TransferMenuReader
     /**
      * A row of the transfer that choosing puts in or leaves out, the screen taking the place of the open one.
      */
-    private static function toggleItemOf(string $button, string $label, string $line, string $address): MenuItemData
-    {
+    private static function toggleItemOf(
+        string $button,
+        string $label,
+        string $line,
+        string $address,
+    ): TerminalMenuItemData {
         $toggle = new PostChoice($address, 'transfer', $button, MenuTarget::Open);
 
-        return MenuItemData::choosing($button, $label, $line, $toggle);
+        return TerminalMenuItemData::choosing($button, $label, $line, $toggle);
     }
 
     /**
@@ -244,7 +248,7 @@ final readonly class TransferMenuReader
     private static function againList(): MenuListData
     {
         return Menu::list('more', [
-            MenuItemData::of('again', __('terminals.menus.transfer.again'), Icon::Terminal, '')->onSelect(new GoOn()),
+            TerminalMenuItemData::of('again', __('terminals.menus.transfer.again'), Icon::Terminal, '')->onSelect(new GoOn()),
         ]);
     }
 
