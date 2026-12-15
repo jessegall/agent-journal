@@ -40,6 +40,7 @@ use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dtos\CreateProjectLeftover;
 use Domain\Projects\Dtos\CreateProjectStorage;
 use Domain\Projects\Dtos\CreateStorageOperation;
+use Domain\Projects\Dtos\DiskReservation;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\ProjectLinkStatus;
@@ -616,9 +617,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
         $storage->unlink($this);
 
         foreach ($this->findLink() as $link) {
-            $isStorageFolder = $link->folder->getOrElse('') === $storage->location;
-
-            if ($isStorageFolder) {
+            if ($link->holdsFolderOf($storage)) {
                 $link->unlinkFolder($this);
             }
         }
@@ -822,7 +821,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function isLinked(): bool
     {
-        return $this->linkStatus()->filter(self::isLinkedStatus(...))->isDefined();
+        return $this->linkStatus()->filter(ProjectLinkStatus::Linked->is(...))->isDefined();
     }
 
     // ----------[ Getters ]----------
@@ -873,7 +872,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function linkCodeExpiry(): Option
     {
-        return $this->findLink()->filter(self::isWaiting(...))->map(self::expiryOf(...));
+        return $this->findLink()->flatMap(static fn (ProjectLink $link): Option => $link->codeExpiry());
     }
 
     /**
@@ -999,7 +998,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
             ->get()
             ->sum('running_operations_sum_reserved_bytes');
 
-        $missing = $neededBytes - ($space->freeBytes - $kept);
+        $missing = DiskReservation::of($space, $kept)->missingFor($neededBytes);
 
         if ($missing > 0) {
             throw ProjectRefused::diskFull($missing);
@@ -1105,7 +1104,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     private function cancelUnusedLink(): void
     {
-        foreach ($this->findLink()->filter(self::isUnused(...)) as $link) {
+        foreach ($this->findLink()->filter(static fn (ProjectLink $link): bool => $link->isUnused()) as $link) {
             $link->cancelUnused($this);
         }
     }
@@ -1203,7 +1202,9 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function linkCommand(): Option
     {
-        return $this->findLink()->flatMap(self::codeOf(...))->map(self::linkCommandFor(...));
+        return $this->findLink()
+            ->flatMap(static fn (ProjectLink $link): Option => $link->oneTimeCode())
+            ->map(self::linkCommandFor(...));
     }
 
     /**
@@ -1214,23 +1215,9 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function linkStatus(): Option
     {
-        return $this->findLink()->filter($this->isLinkUnderWay(...))->map(self::statusOf(...));
-    }
-
-    /**
-     * Whether the link only waits on a code that never brought a folder.
-     */
-    private static function isUnused(ProjectLink $link): bool
-    {
-        return $link->status->is(ProjectLinkStatus::Waiting) && $link->folder->isEmpty();
-    }
-
-    /**
-     * The status of a link.
-     */
-    private static function statusOf(ProjectLink $link): ProjectLinkStatus
-    {
-        return $link->status;
+        return $this->findLink()
+            ->filter($this->isLinkUnderWay(...))
+            ->map(static fn (ProjectLink $link): ProjectLinkStatus => $link->status);
     }
 
     /**
@@ -1240,53 +1227,7 @@ final class Project extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function linkedFolder(): Option
     {
-        return $this->findLink()->flatMap(self::folderOf(...));
-    }
-
-    /**
-     * Whether a link status is linked.
-     */
-    private static function isLinkedStatus(ProjectLinkStatus $status): bool
-    {
-        return $status->is(ProjectLinkStatus::Linked);
-    }
-
-    /**
-     * Whether a link still waits on its code.
-     */
-    private static function isWaiting(ProjectLink $link): bool
-    {
-        return $link->isWaitingOnCode();
-    }
-
-    /**
-     * The time a link's code stops working.
-     */
-    private static function expiryOf(ProjectLink $link): string
-    {
-        return $link->code_expires_at->toIso8601String();
-    }
-
-    /**
-     * The code a link waits on.
-     *
-     * @param  ProjectLink  $link
-     * @return Option<string>
-     */
-    private static function codeOf(ProjectLink $link): Option
-    {
-        return $link->oneTimeCode();
-    }
-
-    /**
-     * The folder a link holds.
-     *
-     * @param  ProjectLink  $link
-     * @return Option<string>
-     */
-    private static function folderOf(ProjectLink $link): Option
-    {
-        return $link->folder;
+        return $this->findLink()->flatMap(static fn (ProjectLink $link): Option => $link->folder);
     }
 
     /**

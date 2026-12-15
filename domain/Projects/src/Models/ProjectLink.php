@@ -176,6 +176,36 @@ final class ProjectLink extends ChildModel
     }
 
     /**
+     * Whether the link is to the folder the storage lies in.
+     */
+    public function holdsFolderOf(ProjectStorage $storage): bool
+    {
+        return $this->folder->filter(static fn (string $folder): bool => $folder === $storage->location)->isDefined();
+    }
+
+    /**
+     * Whether the link only waits on a code that never brought a folder.
+     */
+    public function isUnused(): bool
+    {
+        return $this->status->is(ProjectLinkStatus::Waiting) && $this->folder->isEmpty();
+    }
+
+    /**
+     * When the link's code stops working, as text; none once it waits on no code.
+     *
+     * @return Option<string>
+     */
+    public function codeExpiry(): Option
+    {
+        if (! $this->isWaitingOnCode()) {
+            return None::create();
+        }
+
+        return new Some($this->code_expires_at->toIso8601String());
+    }
+
+    /**
      * Links the reported folder.
      */
     public function confirm(Project $project): void
