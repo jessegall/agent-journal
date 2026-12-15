@@ -48,7 +48,7 @@ const CLOSE = translate("core.frontend.publishing.publication_review_dialog.clos
         </template>
         <template #actions>
             <template v-if="review?.publish">
-                <PageActionButton :action="review.publish" />
+                <PageActionButton :action="review.publish" is-primary @click="emit('close')" />
             </template>
         </template>
     </ReadingDialog>
