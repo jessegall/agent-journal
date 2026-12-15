@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Projects\Data\CreateProjectData;
@@ -12,7 +12,7 @@ use Domain\Projects\Mcp\Tools\UpdateProjectTool;
 use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
 
-#[Tests(UpdateProjectTool::class)]
+#[ToolTest(UpdateProjectTool::class)]
 final class UpdateProjectToolTest extends EngineTestCase
 {
     private const string SAMPLE_AGENT_JOURNAL_6 = 'Agent journal 6';

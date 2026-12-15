@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Commands\UpdateReminder\UpdateReminderCommand;
@@ -16,7 +16,7 @@ use Domain\Reminders\Exceptions\ReminderRefused;
 use Domain\Reminders\RemindersApi;
 use Domain\Reminders\Resources\ReminderResource;
 
-#[Tests(UpdateReminderCommand::class)]
+#[CommandTest(UpdateReminderCommand::class)]
 final class UpdateReminderTest extends EngineTestCase
 {
     private const string SAMPLE_VALIDATE_THE_RELEASE = 'Check the release notes';

@@ -15,7 +15,7 @@ use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalC
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use App\Http\Screens\ChildScreenRegistry;
@@ -46,7 +46,7 @@ use Inertia\Testing\AssertableInertia;
 use PhpOption\None;
 use PhpOption\Some;
 
-#[Tests(ChatShowPage::class)]
+#[PageTest(ChatShowPage::class)]
 final class ChatShowPageTest extends EngineTestCase
 {
     use SeedsDockItems;

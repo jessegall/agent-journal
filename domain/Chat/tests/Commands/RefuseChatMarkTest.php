@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\RefuseChatMark\RefuseChatMarkCommand;
@@ -17,7 +17,7 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use PhpOption\None;
 
-#[Tests(RefuseChatMarkCommand::class)]
+#[CommandTest(RefuseChatMarkCommand::class)]
 final class RefuseChatMarkTest extends EngineTestCase
 {
     private const string REASON = 'Your profile does not allow the shell.';

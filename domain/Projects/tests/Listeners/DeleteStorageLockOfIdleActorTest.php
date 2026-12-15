@@ -11,14 +11,14 @@ use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Listeners\DeleteStorageLockOfIdleActor;
 use Domain\Projects\Tests\Support\SeedsStorage;
 
-#[Tests(DeleteStorageLockOfIdleActor::class)]
+#[ListenerTest(DeleteStorageLockOfIdleActor::class)]
 final class DeleteStorageLockOfIdleActorTest extends EngineTestCase
 {
     use SeedsStorage;

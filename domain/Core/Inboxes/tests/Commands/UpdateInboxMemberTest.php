@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\UpdateInboxMember\UpdateInboxMemberCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -13,7 +13,7 @@ use Domain\Core\Inboxes\Events\InboxMemberUpdated;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\InboxesApi;
 
-#[Tests(UpdateInboxMemberCommand::class)]
+#[CommandTest(UpdateInboxMemberCommand::class)]
 final class UpdateInboxMemberTest extends EngineTestCase
 {
     public function test_the_member_hides_the_inbox_and_shows_it_again(): void

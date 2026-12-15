@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Pages\Setups\FirstAccount\BackupCodesSetupPage;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(BackupCodesSetupPage::class)]
+#[PageTest(BackupCodesSetupPage::class)]
 final class BackupCodesSetupPageTest extends EngineTestCase
 {
     public function test_the_step_shows_as_designed(): void

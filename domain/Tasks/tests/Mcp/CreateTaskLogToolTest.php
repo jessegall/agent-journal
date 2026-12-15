@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Tasks\Data\CreateTaskData;
@@ -12,7 +12,7 @@ use Domain\Tasks\Mcp\Tools\CreateTaskLogTool;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
 
-#[Tests(CreateTaskLogTool::class)]
+#[ToolTest(CreateTaskLogTool::class)]
 final class CreateTaskLogToolTest extends EngineTestCase
 {
     public function test_a_log_line_is_written(): void

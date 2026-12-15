@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Scripts\Mcp\Tools\ReadScriptTool;
@@ -13,7 +13,7 @@ use Override;
 use Tests\Engine\Fixtures\EchoKeyword;
 use Tests\Engine\Fixtures\EchoWordsDomain;
 
-#[Tests(ReadScriptTool::class)]
+#[ToolTest(ReadScriptTool::class)]
 final class ReadScriptToolTest extends EngineTestCase
 {
     use SeedsScripts;

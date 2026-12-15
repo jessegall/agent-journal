@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Questions\Data\CreateQuestionData;
@@ -12,7 +12,7 @@ use Domain\Questions\Mcp\Tools\DeleteQuestionTool;
 use Domain\Questions\QuestionsApi;
 use Domain\Questions\Resources\QuestionResource;
 
-#[Tests(DeleteQuestionTool::class)]
+#[ToolTest(DeleteQuestionTool::class)]
 final class DeleteQuestionToolTest extends EngineTestCase
 {
     public function test_the_question_goes(): void

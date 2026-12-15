@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\DocumentsApi;
@@ -13,7 +13,7 @@ use Domain\Documents\Resources\DocumentResource;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(DocumentShowPage::class)]
+#[PageTest(DocumentShowPage::class)]
 final class DocumentShowPageTest extends EngineTestCase
 {
     private const string TITLE = 'Roadmap';

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectStorage\CreateProjectStorageCommand;
 use Domain\Projects\Data\CreateProjectData;
@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Tests\Drivers\SeenDocker;
 
-#[Tests(CreateProjectStorageCommand::class)]
+#[CommandTest(CreateProjectStorageCommand::class)]
 final class CreateProjectStorageTest extends EngineTestCase
 {
     /**

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -15,7 +15,7 @@ use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
 
-#[Tests(CreateInboxCommand::class)]
+#[CommandTest(CreateInboxCommand::class)]
 final class CreateInboxTest extends EngineTestCase
 {
     public function test_an_inbox_is_made_with_its_first_members(): void

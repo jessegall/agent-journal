@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
@@ -17,7 +17,7 @@ use Domain\Integrations\Resources\RepositoryImportResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Bus;
 
-#[Tests(StartCloneAttemptCommand::class)]
+#[CommandTest(StartCloneAttemptCommand::class)]
 final class StartCloneAttemptTest extends EngineTestCase
 {
     use SeedsIntegrations;

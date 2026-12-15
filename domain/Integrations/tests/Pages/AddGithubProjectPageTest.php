@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Http\Pages\AddProject\AddGithubProjectPage;
 use Domain\Integrations\Http\Pages\Setups\GithubSetupPage;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(AddGithubProjectPage::class)]
+#[PageTest(AddGithubProjectPage::class)]
 final class AddGithubProjectPageTest extends EngineTestCase
 {
     public function test_the_github_way_opens_in_the_dialog_over_the_projects_with_the_setup_s_choices(): void

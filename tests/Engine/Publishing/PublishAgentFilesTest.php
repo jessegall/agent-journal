@@ -8,11 +8,11 @@ use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVer
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Jobs\InstallAgentPublication;
-use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Bus;
 
-#[EngineTest(PublishAgentFilesCommand::class)]
+#[CommandTest(PublishAgentFilesCommand::class)]
 final class PublishAgentFilesTest extends EngineTestCase
 {
     public function test_each_agent_gets_the_next_delivery_and_one_that_never_started_gets_its_publication(): void

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Enums\ProjectLinkChoice;
@@ -14,7 +14,7 @@ use Domain\Projects\Tests\Support\ChoosesLinkActions;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(LocalProjectSetupPage::class)]
+#[PageTest(LocalProjectSetupPage::class)]
 final class LocalProjectSetupPageTest extends EngineTestCase
 {
     use ChoosesLinkActions;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Tasks\Data\CreateTaskData;
@@ -12,7 +12,7 @@ use Domain\Tasks\Mcp\Tools\UpdateTaskTool;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
 
-#[Tests(UpdateTaskTool::class)]
+#[ToolTest(UpdateTaskTool::class)]
 final class UpdateTaskToolTest extends EngineTestCase
 {
     private const string SAMPLE_FIX_THE_SOCKET = 'Fix the socket';

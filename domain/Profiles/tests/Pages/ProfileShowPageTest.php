@@ -11,7 +11,7 @@ use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVer
 use App\Engine\Publishing\Commands\UpdateAgentPublication\UpdateAgentPublicationCommand;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Data\UpdateAgentPublicationData;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Support\SafeMarkdown;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -25,7 +25,7 @@ use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(ProfileShowPage::class)]
+#[PageTest(ProfileShowPage::class)]
 final class ProfileShowPageTest extends EngineTestCase
 {
     use SeedsAccounts;

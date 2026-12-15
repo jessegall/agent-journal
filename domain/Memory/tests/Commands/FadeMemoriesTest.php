@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Memory\Commands\FadeMemories\FadeMemoriesCommand;
 use Domain\Memory\Data\CreateMemoryData;
@@ -14,7 +14,7 @@ use Domain\Memory\Events\MemoriesFaded;
 use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
 
-#[Tests(FadeMemoriesCommand::class)]
+#[CommandTest(FadeMemoriesCommand::class)]
 final class FadeMemoriesTest extends EngineTestCase
 {
     public function test_each_memory_loses_a_weight_and_one_at_zero_fades(): void

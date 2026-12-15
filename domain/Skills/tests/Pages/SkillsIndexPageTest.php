@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Skills\Tests\Pages;
 
 use App\Engine\Publishing\AgentFileInstaller;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(SkillsIndexPage::class)]
+#[PageTest(SkillsIndexPage::class)]
 final class SkillsIndexPageTest extends EngineTestCase
 {
     public function test_the_skills_show_newest_number_first(): void

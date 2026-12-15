@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Commands;
 
 use App\Drivers\Claude\StreamJsonDriver;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
@@ -14,7 +14,7 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
-#[Tests(DeleteAgentCommand::class)]
+#[CommandTest(DeleteAgentCommand::class)]
 final class DeleteAgentTest extends EngineTestCase
 {
     public function test_the_agent_goes_and_its_actor_stays(): void

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Data\AddProjectDialogData;
 use Domain\Projects\Http\Pages\AddProject\AddProjectPage;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(AddProjectPage::class)]
+#[PageTest(AddProjectPage::class)]
 final class AddProjectPageTest extends EngineTestCase
 {
     public function test_the_projects_page_opens_with_the_add_project_dialog_whose_ways_stay_on_the_page(): void

@@ -7,10 +7,10 @@ namespace Tests\Engine;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
 use App\Engine\Records\Events\LinkDeleted;
-use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 
-#[EngineTest(DeleteLinkCommand::class)]
+#[CommandTest(DeleteLinkCommand::class)]
 final class DeleteLinkTest extends EngineTestCase
 {
     public function test_the_link_goes(): void

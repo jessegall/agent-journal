@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\DeleteScriptStoreValues\DeleteScriptStoreValuesCommand;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
@@ -14,7 +14,7 @@ use Domain\Scripts\ScriptsApi;
 use PhpOption\None;
 use PhpOption\Some;
 
-#[Tests(DeleteScriptStoreValuesCommand::class)]
+#[CommandTest(DeleteScriptStoreValuesCommand::class)]
 final class DeleteScriptStoreValuesTest extends EngineTestCase
 {
     public function test_clear_store_empties_the_script_while_another_script_keeps_its_values(): void

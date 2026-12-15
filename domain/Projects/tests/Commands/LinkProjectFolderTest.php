@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Enums\ProjectLinkStatus;
@@ -12,7 +12,7 @@ use Domain\Projects\Events\ProjectLinkUpdated;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Tests\Support\SeedsLinks;
 
-#[Tests(LinkProjectFolderCommand::class)]
+#[CommandTest(LinkProjectFolderCommand::class)]
 final class LinkProjectFolderTest extends EngineTestCase
 {
     use SeedsLinks;

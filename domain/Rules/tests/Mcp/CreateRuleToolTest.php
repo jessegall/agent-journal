@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Rules\Mcp\Tools\CreateRuleTool;
 
-#[Tests(CreateRuleTool::class)]
+#[ToolTest(CreateRuleTool::class)]
 final class CreateRuleToolTest extends EngineTestCase
 {
     private const string SAMPLE_WRITE_PLAIN_ENGLISH = 'Write plain English.';

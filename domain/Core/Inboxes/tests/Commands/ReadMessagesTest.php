@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -12,7 +12,7 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\InboxesApi;
 
-#[Tests(ReadMessagesCommand::class)]
+#[CommandTest(ReadMessagesCommand::class)]
 final class ReadMessagesTest extends EngineTestCase
 {
     public function test_only_the_named_messages_are_read(): void

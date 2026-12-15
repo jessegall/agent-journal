@@ -10,7 +10,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Projects\ScratchVolumeResolver;
 use App\Engine\Publishing\AgentFileInstaller;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
@@ -24,7 +24,7 @@ use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Drivers\SeenDocker;
 
-#[Tests(AgentShowPage::class)]
+#[PageTest(AgentShowPage::class)]
 final class AgentShowPageTest extends EngineTestCase
 {
     use SeedsAccounts;

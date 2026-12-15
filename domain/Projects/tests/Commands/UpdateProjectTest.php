@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
@@ -19,7 +19,7 @@ use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use PhpOption\None;
 
-#[Tests(UpdateProjectCommand::class)]
+#[CommandTest(UpdateProjectCommand::class)]
 final class UpdateProjectTest extends EngineTestCase
 {
     use SeedsStorage;

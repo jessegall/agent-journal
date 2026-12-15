@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Listeners\WriteQuestionAnswer;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
@@ -12,7 +12,7 @@ use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\QuestionsApi;
 
-#[Tests(WriteQuestionAnswer::class)]
+#[ListenerTest(WriteQuestionAnswer::class)]
 final class WriteQuestionAnswerTest extends EngineTestCase
 {
     use SeedsChatQuestions;

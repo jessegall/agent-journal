@@ -14,13 +14,13 @@ use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Queue;
 use PhpOption\None;
 use PhpOption\Some;
 
-#[EngineTest(FinishAccountLoginCommand::class)]
+#[CommandTest(FinishAccountLoginCommand::class)]
 final class FinishAccountLoginTest extends EngineTestCase
 {
     private const string EMAIL = 'octo@example.test';

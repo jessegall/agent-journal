@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
 use Domain\Comments\CommentsApi;
@@ -13,7 +13,7 @@ use Domain\Comments\Data\UpdateCommentData;
 use Domain\Comments\Events\CommentUpdated;
 use Domain\Comments\Resources\CommentResource;
 
-#[Tests(UpdateCommentCommand::class)]
+#[CommandTest(UpdateCommentCommand::class)]
 final class UpdateCommentTest extends EngineTestCase
 {
     private const string SAMPLE_CURRENT_NEEDS_TWO = 'This needs two tests.';

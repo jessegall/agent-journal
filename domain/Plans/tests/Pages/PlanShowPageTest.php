@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
@@ -19,7 +19,7 @@ use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(PlanShowPage::class)]
+#[PageTest(PlanShowPage::class)]
 final class PlanShowPageTest extends EngineTestCase
 {
     public function test_the_plan_shows_with_its_phases_and_their_tasks(): void

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Autofill\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Enums\DialogDraftStatus;
 use App\Mcp\JournalServer;
@@ -12,7 +12,7 @@ use Domain\Autofill\Mcp\Tools\UpdateDraftTool;
 use Domain\Autofill\Tests\Support\SeedsDrafts;
 use Domain\Core\Agents\InboxSubject;
 
-#[Tests(UpdateDraftTool::class)]
+#[ToolTest(UpdateDraftTool::class)]
 final class UpdateDraftToolTest extends EngineTestCase
 {
     use SeedsDrafts;

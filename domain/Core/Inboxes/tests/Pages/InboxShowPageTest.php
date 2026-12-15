@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
@@ -15,7 +15,7 @@ use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(InboxShowPage::class)]
+#[PageTest(InboxShowPage::class)]
 final class InboxShowPageTest extends EngineTestCase
 {
     private const string GREETING = 'Hello team';

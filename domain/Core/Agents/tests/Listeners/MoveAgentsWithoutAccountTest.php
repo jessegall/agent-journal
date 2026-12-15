@@ -7,13 +7,13 @@ namespace Domain\Core\Agents\Tests\Listeners;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
 use App\Engine\Drivers\Accounts\LoginFileWriter;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\File;
 
-#[Tests(MoveAgentsWithoutAccount::class)]
+#[ListenerTest(MoveAgentsWithoutAccount::class)]
 final class MoveAgentsWithoutAccountTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
@@ -14,7 +14,7 @@ use Domain\Documents\Enums\DocumentStatus;
 use Domain\Documents\Events\DocumentUpdated;
 use Domain\Documents\Resources\DocumentResource;
 
-#[Tests(UpdateDocumentCommand::class)]
+#[CommandTest(UpdateDocumentCommand::class)]
 final class UpdateDocumentTest extends EngineTestCase
 {
     private const string SAMPLE_DOMAIN_BLUEPRINT_REVISED = '# Domain blueprint, revised';

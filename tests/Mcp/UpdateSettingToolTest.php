@@ -6,12 +6,12 @@ namespace Tests\Mcp;
 
 use App\Engine\Publishing\Jobs\PublishAgentFilesAutomatically;
 use App\Engine\Settings\Exceptions\SettingRefused;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\UpdateSettingTool;
 
-#[Tests(UpdateSettingTool::class)]
+#[ToolTest(UpdateSettingTool::class)]
 final class UpdateSettingToolTest extends EngineTestCase
 {
     public function test_an_agent_cannot_turn_on_a_setting_only_a_user_changes(): void

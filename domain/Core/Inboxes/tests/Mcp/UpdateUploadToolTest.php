@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -15,7 +15,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
-#[Tests(UpdateUploadTool::class)]
+#[ToolTest(UpdateUploadTool::class)]
 final class UpdateUploadToolTest extends EngineTestCase
 {
     public function test_a_member_shares_a_file_of_the_inbox(): void

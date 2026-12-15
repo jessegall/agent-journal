@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Http\Pages\QuestionsIndexPage;
@@ -12,7 +12,7 @@ use Domain\Questions\QuestionsApi;
 use Domain\Questions\Resources\QuestionResource;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(QuestionsIndexPage::class)]
+#[PageTest(QuestionsIndexPage::class)]
 final class QuestionsIndexPageTest extends EngineTestCase
 {
     public function test_the_questions_show_newest_number_first(): void

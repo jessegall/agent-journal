@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\UpdatePlanTask\UpdatePlanTaskCommand;
@@ -16,7 +16,7 @@ use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\TasksApi;
 
-#[Tests(UpdatePlanTaskCommand::class)]
+#[CommandTest(UpdatePlanTaskCommand::class)]
 final class UpdatePlanTaskTest extends EngineTestCase
 {
     public function test_a_planned_task_that_ends_counts_as_done_in_its_plan(): void

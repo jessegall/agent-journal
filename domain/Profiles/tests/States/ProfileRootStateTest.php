@@ -15,7 +15,7 @@ use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
@@ -28,7 +28,7 @@ use Illuminate\Support\Str;
 use Override;
 use PhpOption\None;
 
-#[Tests(ProfileRootState::class)]
+#[StateTest(ProfileRootState::class)]
 final class ProfileRootStateTest extends EngineTestCase
 {
     use SeedsProfiles;

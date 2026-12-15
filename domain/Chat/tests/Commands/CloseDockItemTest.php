@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
@@ -14,7 +14,7 @@ use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Exceptions\DockItemRefused;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 
-#[Tests(CloseDockItemCommand::class)]
+#[CommandTest(CloseDockItemCommand::class)]
 final class CloseDockItemTest extends EngineTestCase
 {
     use SeedsDockItems;

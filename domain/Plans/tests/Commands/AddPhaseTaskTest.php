@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Data\CreatePhaseData;
@@ -18,7 +18,7 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
 
-#[Tests(AddPhaseTaskCommand::class)]
+#[CommandTest(AddPhaseTaskCommand::class)]
 final class AddPhaseTaskTest extends EngineTestCase
 {
     public function test_tasks_line_up_in_their_phase_once_per_plan(): void

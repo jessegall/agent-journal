@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
@@ -15,7 +15,7 @@ use Domain\Questions\QuestionsApi;
 use Domain\Questions\Resources\QuestionResource;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(QuestionShowPage::class)]
+#[PageTest(QuestionShowPage::class)]
 final class QuestionShowPageTest extends EngineTestCase
 {
     public function test_the_question_shows_beside_the_list(): void

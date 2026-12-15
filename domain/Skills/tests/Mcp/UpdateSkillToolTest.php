@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Skills\Data\CreateSkillData;
@@ -12,7 +12,7 @@ use Domain\Skills\Mcp\Tools\UpdateSkillTool;
 use Domain\Skills\Resources\SkillResource;
 use Domain\Skills\SkillsApi;
 
-#[Tests(UpdateSkillTool::class)]
+#[ToolTest(UpdateSkillTool::class)]
 final class UpdateSkillToolTest extends EngineTestCase
 {
     private const string BODY = '# Messages';

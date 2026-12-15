@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Data\LinkCommandData;
 use Domain\Projects\Http\Pages\AddProject\AddLocalProjectPage;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(AddLocalProjectPage::class)]
+#[PageTest(AddLocalProjectPage::class)]
 final class AddLocalProjectPageTest extends EngineTestCase
 {
     public function test_the_command_way_shows_its_command_in_the_dialog_and_waits_for_the_link(): void

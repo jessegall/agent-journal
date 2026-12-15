@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Data\CreateMemoryData;
@@ -16,7 +16,7 @@ use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
 use Illuminate\Validation\ValidationException;
 
-#[Tests(WeighMemoriesCommand::class)]
+#[CommandTest(WeighMemoriesCommand::class)]
 final class WeighMemoriesTest extends EngineTestCase
 {
     public function test_every_memory_gets_its_weight_and_one_event_names_them_all(): void

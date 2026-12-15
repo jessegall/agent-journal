@@ -6,7 +6,7 @@ namespace Domain\Projects\Tests\Pages;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Projects\Models\ScratchVolume;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Projects\Commands\CleanProjectLeftover\CleanProjectLeftoverCommand;
@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
 use Tests\Drivers\SeenDocker;
 
-#[Tests(UnusedFilesPage::class)]
+#[PageTest(UnusedFilesPage::class)]
 final class UnusedFilesPageTest extends EngineTestCase
 {
     use SeedsStorage;

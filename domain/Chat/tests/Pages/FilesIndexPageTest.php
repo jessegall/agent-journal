@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\Actions\StoredChoiceMenuActionData;
 use App\Http\Menus\PageMenu;
@@ -18,7 +18,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(FilesIndexPage::class)]
+#[PageTest(FilesIndexPage::class)]
 final class FilesIndexPageTest extends EngineTestCase
 {
     public function test_the_files_of_the_viewers_chats_show_newest_first_with_where_they_lie(): void

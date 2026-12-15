@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
@@ -12,7 +12,7 @@ use Domain\Reminders\Data\CreateReminderData;
 use Domain\Reminders\Events\ReminderCreated;
 use Illuminate\Validation\ValidationException;
 
-#[Tests(CreateReminderCommand::class)]
+#[CommandTest(CreateReminderCommand::class)]
 final class CreateReminderTest extends EngineTestCase
 {
     private const string SAMPLE_VALIDATE_THE_RELEASE = 'Check the release';

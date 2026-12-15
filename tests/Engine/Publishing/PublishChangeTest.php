@@ -10,13 +10,13 @@ use App\Engine\Publishing\Jobs\InstallAgentPublication;
 use App\Engine\Publishing\Jobs\PublishAgentFilesAutomatically;
 use App\Engine\Publishing\Listeners\PublishChange;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
-use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\SkillsApi;
 use Illuminate\Support\Facades\Bus;
 
-#[EngineTest(PublishChange::class)]
+#[ListenerTest(PublishChange::class)]
 final class PublishChangeTest extends EngineTestCase
 {
     public function test_a_changed_skill_is_published_to_the_agents_only_while_the_switch_is_on(): void

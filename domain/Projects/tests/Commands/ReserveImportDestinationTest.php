@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\ReserveImportDestination\ReserveImportDestinationCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
@@ -21,7 +21,7 @@ use Domain\Projects\Resources\StorageOperationResource;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 
-#[Tests(ReserveImportDestinationCommand::class)]
+#[CommandTest(ReserveImportDestinationCommand::class)]
 final class ReserveImportDestinationTest extends EngineTestCase
 {
     use SeedsStorage;

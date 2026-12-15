@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ScriptChatStartPage;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Chat\Tests\Support\SeedsScript;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(ScriptChatStartPage::class)]
+#[PageTest(ScriptChatStartPage::class)]
 final class ScriptChatStartPageTest extends EngineTestCase
 {
     use SeedsAccounts;

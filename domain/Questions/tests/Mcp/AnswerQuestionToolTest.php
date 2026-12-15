@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Questions\Data\CreateQuestionData;
@@ -12,7 +12,7 @@ use Domain\Questions\Mcp\Tools\AnswerQuestionTool;
 use Domain\Questions\QuestionsApi;
 use Domain\Questions\Resources\QuestionResource;
 
-#[Tests(AnswerQuestionTool::class)]
+#[ToolTest(AnswerQuestionTool::class)]
 final class AnswerQuestionToolTest extends EngineTestCase
 {
     public function test_the_question_gets_its_answer(): void

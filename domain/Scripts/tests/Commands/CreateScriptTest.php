@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
@@ -18,7 +18,7 @@ use Inertia\Testing\AssertableInertia;
 use PhpOption\None;
 use PhpOption\Some;
 
-#[Tests(CreateScriptCommand::class)]
+#[CommandTest(CreateScriptCommand::class)]
 final class CreateScriptTest extends EngineTestCase
 {
     public function test_a_script_that_reads_is_saved(): void

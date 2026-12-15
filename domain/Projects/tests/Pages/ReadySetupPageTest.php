@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Http\Pages\Setups\ReadySetupPage;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(ReadySetupPage::class)]
+#[PageTest(ReadySetupPage::class)]
 final class ReadySetupPageTest extends EngineTestCase
 {
     public function test_the_step_shows_as_designed(): void

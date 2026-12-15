@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Mcp;
 
 use App\Engine\Projects\Enums\FolderMode;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
@@ -13,7 +13,7 @@ use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Mcp\Tools\CreateProjectCheckoutTool;
 use Domain\Projects\Tests\Support\SeedsStorage;
 
-#[Tests(CreateProjectCheckoutTool::class)]
+#[ToolTest(CreateProjectCheckoutTool::class)]
 final class CreateProjectCheckoutToolTest extends EngineTestCase
 {
     use SeedsStorage;

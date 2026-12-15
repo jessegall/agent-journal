@@ -11,7 +11,7 @@ use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
@@ -32,7 +32,7 @@ use Illuminate\Validation\ValidationException;
 use PhpOption\None;
 use PhpOption\Some;
 
-#[Tests(StartTerminalSessionCommand::class)]
+#[CommandTest(StartTerminalSessionCommand::class)]
 final class StartTerminalSessionTest extends EngineTestCase
 {
     use SeedsAccounts;

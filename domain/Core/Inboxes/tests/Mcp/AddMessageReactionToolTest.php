@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -13,7 +13,7 @@ use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Mcp\Tools\AddMessageReactionTool;
 
-#[Tests(AddMessageReactionTool::class)]
+#[ToolTest(AddMessageReactionTool::class)]
 final class AddMessageReactionToolTest extends EngineTestCase
 {
     public function test_the_tool_adds_the_reaction(): void

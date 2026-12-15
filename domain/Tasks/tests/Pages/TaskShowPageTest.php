@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Live\LiveGroup;
@@ -20,7 +20,7 @@ use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(TaskShowPage::class)]
+#[PageTest(TaskShowPage::class)]
 final class TaskShowPageTest extends EngineTestCase
 {
     private const string OUTCOME = 'Fixed.';

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Data\CreateProjectData;
@@ -15,7 +15,7 @@ use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\ProjectsApi;
 use PhpOption\Option;
 
-#[Tests(CreateProjectLinkCommand::class)]
+#[CommandTest(CreateProjectLinkCommand::class)]
 final class CreateProjectLinkTest extends EngineTestCase
 {
     public function test_the_project_gets_a_link_waiting_on_a_one_time_code(): void

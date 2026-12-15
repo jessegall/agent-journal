@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\ToggleMessageReaction\ToggleMessageReactionCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -13,7 +13,7 @@ use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxesApi;
 
-#[Tests(ToggleMessageReactionCommand::class)]
+#[CommandTest(ToggleMessageReactionCommand::class)]
 final class ToggleMessageReactionTest extends EngineTestCase
 {
     public function test_a_reaction_is_added_and_a_second_one_takes_it_back(): void

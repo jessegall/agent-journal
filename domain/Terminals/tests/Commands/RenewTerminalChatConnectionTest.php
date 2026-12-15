@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 
-#[Tests(RenewTerminalChatConnectionCommand::class)]
+#[CommandTest(RenewTerminalChatConnectionCommand::class)]
 final class RenewTerminalChatConnectionTest extends EngineTestCase
 {
     use StartsTerminalChats;

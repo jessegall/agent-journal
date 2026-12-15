@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Events\DocumentCreated;
 use Illuminate\Validation\ValidationException;
 
-#[Tests(CreateDocumentCommand::class)]
+#[CommandTest(CreateDocumentCommand::class)]
 final class CreateDocumentTest extends EngineTestCase
 {
     private const string SAMPLE_DOMAIN_BLUEPRINT = 'Domain blueprint';

@@ -14,12 +14,12 @@ use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Queue;
 use PhpOption\None;
 
-#[EngineTest(RecordFileChangesCommand::class)]
+#[CommandTest(RecordFileChangesCommand::class)]
 final class RecordFileChangesTest extends EngineTestCase
 {
     public function test_each_reported_change_is_kept_under_the_run(): void

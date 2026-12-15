@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Data\TransferPreviewData;
@@ -12,7 +12,7 @@ use Domain\Projects\Data\UpdateProjectTransferData;
 use Domain\Projects\Enums\ProjectTransferStatus;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 
-#[Tests(UpdateProjectTransferCommand::class)]
+#[CommandTest(UpdateProjectTransferCommand::class)]
 final class UpdateProjectTransferTest extends EngineTestCase
 {
     use SeedsTransfers;

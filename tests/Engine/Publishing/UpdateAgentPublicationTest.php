@@ -10,11 +10,11 @@ use App\Engine\Publishing\Commands\UpdateAgentPublication\UpdateAgentPublication
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Data\UpdateAgentPublicationData;
 use App\Engine\Publishing\Jobs\InstallAgentPublication;
-use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Bus;
 
-#[EngineTest(UpdateAgentPublicationCommand::class)]
+#[CommandTest(UpdateAgentPublicationCommand::class)]
 final class UpdateAgentPublicationTest extends EngineTestCase
 {
     public function test_a_failure_of_the_newest_delivery_is_recorded_and_one_of_an_older_delivery_is_not(): void

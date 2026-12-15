@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
@@ -12,7 +12,7 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
 
-#[Tests(CreateChatMarkTool::class)]
+#[ToolTest(CreateChatMarkTool::class)]
 final class CreateChatMarkToolTest extends EngineTestCase
 {
     public function test_a_mark_is_drawn(): void

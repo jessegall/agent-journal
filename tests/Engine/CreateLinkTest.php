@@ -7,10 +7,10 @@ namespace Tests\Engine;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Events\LinkCreated;
 use App\Engine\Records\Exceptions\LinkRefused;
-use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 
-#[EngineTest(CreateLinkCommand::class)]
+#[CommandTest(CreateLinkCommand::class)]
 final class CreateLinkTest extends EngineTestCase
 {
     public function test_two_records_are_linked_once_either_way(): void

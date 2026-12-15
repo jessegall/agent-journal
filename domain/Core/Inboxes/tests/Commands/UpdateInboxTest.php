@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\UpdateInbox\UpdateInboxCommand;
 use Domain\Core\Inboxes\Data\UpdateInboxData;
 use Domain\Core\Inboxes\Events\InboxUpdated;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
-#[Tests(UpdateInboxCommand::class)]
+#[CommandTest(UpdateInboxCommand::class)]
 final class UpdateInboxTest extends EngineTestCase
 {
     use SeedsInbox;

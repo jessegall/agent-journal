@@ -10,7 +10,7 @@ use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalC
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Data\StartAgentWaitData;
@@ -19,7 +19,7 @@ use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use PhpOption\None;
 
-#[Tests(StartAgentWaitCommand::class)]
+#[CommandTest(StartAgentWaitCommand::class)]
 final class StartAgentWaitTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Carbon\CarbonImmutable;
@@ -13,7 +13,7 @@ use Domain\Reminders\Mcp\Tools\DeleteReminderTool;
 use Domain\Reminders\RemindersApi;
 use Domain\Reminders\Resources\ReminderResource;
 
-#[Tests(DeleteReminderTool::class)]
+#[ToolTest(DeleteReminderTool::class)]
 final class DeleteReminderToolTest extends EngineTestCase
 {
     public function test_the_reminder_goes(): void

@@ -10,7 +10,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
@@ -25,7 +25,7 @@ use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
-#[Tests(LogAgentToolCall::class)]
+#[ListenerTest(LogAgentToolCall::class)]
 final class LogAgentToolCallTest extends EngineTestCase
 {
     use SeedsToolCalls;

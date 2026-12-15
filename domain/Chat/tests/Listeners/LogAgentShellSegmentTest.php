@@ -9,7 +9,7 @@ use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalC
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Listeners\LogAgentShellSegment;
@@ -17,7 +17,7 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Event;
 
-#[Tests(LogAgentShellSegment::class)]
+#[ListenerTest(LogAgentShellSegment::class)]
 final class LogAgentShellSegmentTest extends EngineTestCase
 {
     private const string SEGMENT = '01JSEGMENTAAAAAAAAAAAAAAAA';

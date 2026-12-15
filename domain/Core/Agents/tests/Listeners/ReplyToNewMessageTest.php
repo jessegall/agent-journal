@@ -7,7 +7,7 @@ namespace Domain\Core\Agents\Tests\Listeners;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Contracts\ProgramLauncher;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\RecordedProgram;
 use App\Engine\Testing\WorkingLauncher;
@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use PhpOption\Some;
 
-#[Tests(ReplyToNewMessage::class)]
+#[ListenerTest(ReplyToNewMessage::class)]
 final class ReplyToNewMessageTest extends EngineTestCase
 {
     private const string QUESTION = 'Reply with exactly the word: apple';

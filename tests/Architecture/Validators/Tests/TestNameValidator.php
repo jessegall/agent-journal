@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Tests;
 
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\Attributes\Tests;
 use Override;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\ClassConstFetch;
@@ -21,8 +19,9 @@ use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Tools\Names\TestNameRenamer;
 
 /**
- * A test class that names its subject with #[Tests] or #[EngineTest] is called after it: the subject's short name and
- * Test, or, when another test of the folder already has that name, the subject's name with the test's own words.
+ * A test class that names its subject with a test attribute, such as #[CommandTest] or #[Tests], is called after it:
+ * the subject's short name and Test, or, when another test of the folder already has that name, the subject's name
+ * with the test's own words.
  *
  * @phpstan-type TestFact array{class: string, name: string, file: string, subject: string}
  *
@@ -49,7 +48,7 @@ final readonly class TestNameValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'test-names:2';
+        return 'test-names:3';
     }
 
     /**
@@ -144,7 +143,7 @@ final readonly class TestNameValidator extends CodeValidator
     }
 
     /**
-     * The short name of the class the test's #[Tests] or #[EngineTest] attribute names, or an empty string.
+     * The short name of the class the test's test attribute names, or an empty string.
      */
     private static function subjectOf(Class_ $class): string
     {
@@ -162,14 +161,14 @@ final readonly class TestNameValidator extends CodeValidator
     }
 
     /**
-     * The short name of the class the attribute names when it is #[Tests] or #[EngineTest], else an empty string.
+     * The short name of the class the attribute names when it is a test attribute, else an empty string.
      */
     private static function subjectNamedBy(Attribute $attribute): string
     {
         $attributeName = $attribute->name->toString();
         $value = $attribute->args[0]->value ?? null;
 
-        if (! in_array($attributeName, [Tests::class, EngineTest::class], true)) {
+        if (! in_array($attributeName, TestedSubjectsValidator::testAttributes(), true)) {
             return '';
         }
 

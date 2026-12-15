@@ -10,7 +10,7 @@ use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
@@ -22,7 +22,7 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Queue;
 
-#[Tests(ReplyAfterCommandsEnded::class)]
+#[ListenerTest(ReplyAfterCommandsEnded::class)]
 final class ReplyAfterCommandsEndedTest extends EngineTestCase
 {
     public function test_the_held_back_turn_starts_once_the_agents_last_command_ended(): void

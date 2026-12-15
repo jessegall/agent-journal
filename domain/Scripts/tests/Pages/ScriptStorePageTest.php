@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Data\CreateScriptData;
@@ -15,7 +15,7 @@ use Inertia\Testing\AssertableInertia;
 use PhpOption\None;
 use PhpOption\Some;
 
-#[Tests(ScriptStorePage::class)]
+#[PageTest(ScriptStorePage::class)]
 final class ScriptStorePageTest extends EngineTestCase
 {
     public function test_the_values_a_script_keeps_show_with_a_shared_one_last(): void

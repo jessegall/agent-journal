@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Commands;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
@@ -24,7 +24,7 @@ use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 
-#[Tests(DockRecordCommand::class)]
+#[CommandTest(DockRecordCommand::class)]
 final class DockRecordTest extends EngineTestCase
 {
     use SeedsDockItems;

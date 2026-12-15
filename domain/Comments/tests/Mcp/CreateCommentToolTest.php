@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Comments\Mcp\Tools\CreateCommentTool;
 
-#[Tests(CreateCommentTool::class)]
+#[ToolTest(CreateCommentTool::class)]
 final class CreateCommentToolTest extends EngineTestCase
 {
     private const string SAMPLE_CURRENT_NEEDS_A = 'This needs a test.';

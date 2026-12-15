@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Scripts\Commands\DeleteActorScriptStoreValues\DeleteActorScriptStoreValuesCommand;
@@ -15,7 +15,7 @@ use Domain\Scripts\ScriptsApi;
 use PhpOption\None;
 use PhpOption\Some;
 
-#[Tests(DeleteActorScriptStoreValuesCommand::class)]
+#[CommandTest(DeleteActorScriptStoreValuesCommand::class)]
 final class DeleteActorScriptStoreValuesTest extends EngineTestCase
 {
     use SeedsAccounts;

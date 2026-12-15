@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Enums\MemoryStatus;
@@ -13,7 +13,7 @@ use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(MemoryShowPage::class)]
+#[PageTest(MemoryShowPage::class)]
 final class MemoryShowPageTest extends EngineTestCase
 {
     public function test_the_memory_shows_beside_the_list(): void

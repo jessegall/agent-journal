@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Profiles\Mcp\Tools\CreateProfileTool;
 
-#[Tests(CreateProfileTool::class)]
+#[ToolTest(CreateProfileTool::class)]
 final class CreateProfileToolTest extends EngineTestCase
 {
     public function test_a_profile_is_created(): void

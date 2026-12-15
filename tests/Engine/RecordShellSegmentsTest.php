@@ -7,10 +7,10 @@ namespace Tests\Engine;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
-use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 
-#[EngineTest(RecordShellSegmentsCommand::class)]
+#[CommandTest(RecordShellSegmentsCommand::class)]
 final class RecordShellSegmentsTest extends EngineTestCase
 {
     private const string FIRST_ID = '01M9MCQ7XKAE84GJKJ86Z3DTC1';

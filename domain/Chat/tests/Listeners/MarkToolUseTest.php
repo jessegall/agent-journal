@@ -6,7 +6,7 @@ namespace Domain\Chat\Tests\Listeners;
 
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Sessions\Events\HookCalled;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Models\ChatMark;
@@ -17,7 +17,7 @@ use Override;
 use PhpOption\None;
 use PhpOption\Some;
 
-#[Tests(MarkToolUse::class)]
+#[ListenerTest(MarkToolUse::class)]
 final class MarkToolUseTest extends EngineTestCase
 {
     private string $chatId;

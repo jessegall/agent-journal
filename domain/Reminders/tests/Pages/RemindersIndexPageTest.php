@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Data\CreateReminderData;
@@ -13,7 +13,7 @@ use Domain\Reminders\RemindersApi;
 use Domain\Reminders\Resources\ReminderResource;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(RemindersIndexPage::class)]
+#[PageTest(RemindersIndexPage::class)]
 final class RemindersIndexPageTest extends EngineTestCase
 {
     public function test_the_reminders_show_newest_number_first(): void

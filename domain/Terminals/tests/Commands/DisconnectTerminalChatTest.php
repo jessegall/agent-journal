@@ -6,14 +6,14 @@ namespace Domain\Terminals\Tests\Commands;
 
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\PresenceReader;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Events\TerminalChatDisconnected;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 
-#[Tests(DisconnectTerminalChatCommand::class)]
+#[CommandTest(DisconnectTerminalChatCommand::class)]
 final class DisconnectTerminalChatTest extends EngineTestCase
 {
     use StartsTerminalChats;

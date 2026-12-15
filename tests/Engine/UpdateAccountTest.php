@@ -10,11 +10,11 @@ use App\Engine\Drivers\Accounts\Events\AccountUpdated;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Enums\WakeWay;
-use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 
-#[EngineTest(UpdateAccountCommand::class)]
+#[CommandTest(UpdateAccountCommand::class)]
 final class UpdateAccountTest extends EngineTestCase
 {
     use SeedsAccounts;

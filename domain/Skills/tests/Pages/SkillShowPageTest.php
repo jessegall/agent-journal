@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Support\SafeMarkdown;
 use Domain\Skills\Data\CreateSkillData;
@@ -14,7 +14,7 @@ use Domain\Skills\SkillsApi;
 use Domain\Skills\Support\SkillFormFactory;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(SkillShowPage::class)]
+#[PageTest(SkillShowPage::class)]
 final class SkillShowPageTest extends EngineTestCase
 {
     public function test_the_skill_shows_beside_the_list(): void

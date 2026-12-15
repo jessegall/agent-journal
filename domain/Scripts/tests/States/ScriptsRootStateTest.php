@@ -17,7 +17,7 @@ use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\Models\Actor;
 use Domain\Core\Agents\InboxSubject;
@@ -47,7 +47,7 @@ use PhpOption\None;
 use PhpOption\Some;
 use Tests\Support\TimeLimits\TimeLimit;
 
-#[Tests(ScriptsRootState::class)]
+#[StateTest(ScriptsRootState::class)]
 final class ScriptsRootStateTest extends EngineTestCase
 {
     use SeedsAccounts;

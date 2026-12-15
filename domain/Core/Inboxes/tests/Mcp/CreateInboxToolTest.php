@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Mcp\Tools\CreateInboxTool;
 
-#[Tests(CreateInboxTool::class)]
+#[ToolTest(CreateInboxTool::class)]
 final class CreateInboxToolTest extends EngineTestCase
 {
     public function test_an_inbox_is_created_with_its_members(): void

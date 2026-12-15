@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
@@ -12,7 +12,7 @@ use Domain\Profiles\Events\ProfileDeleted;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
 
-#[Tests(DeleteProfileCommand::class)]
+#[CommandTest(DeleteProfileCommand::class)]
 final class DeleteProfileTest extends EngineTestCase
 {
     public function test_the_profile_goes(): void

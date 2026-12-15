@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\UpdateChatMark\UpdateChatMarkCommand;
@@ -17,7 +17,7 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use PhpOption\None;
 
-#[Tests(UpdateChatMarkCommand::class)]
+#[CommandTest(UpdateChatMarkCommand::class)]
 final class UpdateChatMarkTest extends EngineTestCase
 {
     public function test_a_mark_takes_a_new_detail_and_a_new_value_for_a_detail_it_has(): void

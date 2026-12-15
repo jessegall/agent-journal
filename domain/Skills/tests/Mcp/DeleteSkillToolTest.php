@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Skills\Data\CreateSkillData;
@@ -12,7 +12,7 @@ use Domain\Skills\Mcp\Tools\DeleteSkillTool;
 use Domain\Skills\Resources\SkillResource;
 use Domain\Skills\SkillsApi;
 
-#[Tests(DeleteSkillTool::class)]
+#[ToolTest(DeleteSkillTool::class)]
 final class DeleteSkillToolTest extends EngineTestCase
 {
     public function test_the_skill_goes(): void

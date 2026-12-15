@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Carbon\CarbonImmutable;
@@ -13,7 +13,7 @@ use Domain\Reminders\Mcp\Tools\UpdateReminderTool;
 use Domain\Reminders\RemindersApi;
 use Domain\Reminders\Resources\ReminderResource;
 
-#[Tests(UpdateReminderTool::class)]
+#[ToolTest(UpdateReminderTool::class)]
 final class UpdateReminderToolTest extends EngineTestCase
 {
     private const string SAMPLE_VALIDATE_THE_RELEASE = 'Check the release notes';

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Plans\Data\CreatePhaseData;
@@ -17,7 +17,7 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
 
-#[Tests(DeletePlanTool::class)]
+#[ToolTest(DeletePlanTool::class)]
 final class DeletePlanToolTest extends EngineTestCase
 {
     public function test_the_plan_goes(): void

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Mcp;
 
 use App\Drivers\Claude\StreamJsonDriver;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
 
-#[Tests(CreateAgentTool::class)]
+#[ToolTest(CreateAgentTool::class)]
 final class CreateAgentToolTest extends EngineTestCase
 {
     public function test_an_actor_becomes_an_agent(): void

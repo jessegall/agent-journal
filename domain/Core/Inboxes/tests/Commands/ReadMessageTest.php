@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -13,7 +13,7 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
-#[Tests(ReadMessageCommand::class)]
+#[CommandTest(ReadMessageCommand::class)]
 final class ReadMessageTest extends EngineTestCase
 {
     use SeedsInbox;

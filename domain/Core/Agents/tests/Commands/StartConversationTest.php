@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Commands;
 
 use App\Drivers\Claude\StreamJsonDriver;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
@@ -13,7 +13,7 @@ use Domain\Core\Agents\Data\StartConversationData;
 use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
-#[Tests(StartConversationCommand::class)]
+#[CommandTest(StartConversationCommand::class)]
 final class StartConversationTest extends EngineTestCase
 {
     public function test_a_conversation_is_a_new_agent_and_an_inbox_of_the_two(): void

@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Commands;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CloseDockItems\CloseDockItemsCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
@@ -25,7 +25,7 @@ use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 
-#[Tests(CloseDockItemsCommand::class)]
+#[CommandTest(CloseDockItemsCommand::class)]
 final class CloseDockItemsTest extends EngineTestCase
 {
     use SeedsDockItems;

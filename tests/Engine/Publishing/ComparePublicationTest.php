@@ -10,12 +10,12 @@ use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Events\PublicationCompared;
 use App\Engine\Publishing\Models\AgentPublication;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\SkillsApi;
 
-#[Tests(ComparePublicationCommand::class)]
+#[CommandTest(ComparePublicationCommand::class)]
 final class ComparePublicationTest extends EngineTestCase
 {
     public function test_an_agent_is_behind_while_its_files_would_change_and_not_once_they_are_the_same_again(): void

@@ -13,7 +13,7 @@ use App\Engine\Projects\Exceptions\ScratchVolumeRefused;
 use App\Engine\Projects\Jobs\RemoveScratchVolume;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Projects\ScratchVolumeResolver;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Closure;
 use Illuminate\Support\Facades\Bus;
@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
 
-#[Tests(DeleteScratchVolumeCommand::class)]
+#[CommandTest(DeleteScratchVolumeCommand::class)]
 final class DeleteScratchVolumeTest extends EngineTestCase
 {
     private const string AGREED = 'agreed-digest';

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Notifications\Data\CreateNotificationData;
@@ -12,7 +12,7 @@ use Domain\Notifications\Mcp\Tools\UpdateNotificationTool;
 use Domain\Notifications\NotificationsApi;
 use Domain\Notifications\Resources\NotificationResource;
 
-#[Tests(UpdateNotificationTool::class)]
+#[ToolTest(UpdateNotificationTool::class)]
 final class UpdateNotificationToolTest extends EngineTestCase
 {
     private const string SAMPLE_TASK_12_IS = 'Task 12 is done and merged';

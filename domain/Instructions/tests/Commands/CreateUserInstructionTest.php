@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
 use Illuminate\Validation\ValidationException;
 
-#[Tests(CreateUserInstructionCommand::class)]
+#[CommandTest(CreateUserInstructionCommand::class)]
 final class CreateUserInstructionTest extends EngineTestCase
 {
     use SeedsInstructions;

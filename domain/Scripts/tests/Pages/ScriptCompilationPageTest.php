@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Pages\ScriptCompilationPage;
@@ -15,7 +15,7 @@ use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Engine\Fixtures\EchoWordsDomain;
 
-#[Tests(ScriptCompilationPage::class)]
+#[PageTest(ScriptCompilationPage::class)]
 final class ScriptCompilationPageTest extends EngineTestCase
 {
     public function test_the_script_shows_beside_the_list(): void

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
@@ -16,7 +16,7 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use PhpOption\None;
 
-#[Tests(DeleteChatMarkTool::class)]
+#[ToolTest(DeleteChatMarkTool::class)]
 final class DeleteChatMarkToolTest extends EngineTestCase
 {
     public function test_the_mark_goes(): void

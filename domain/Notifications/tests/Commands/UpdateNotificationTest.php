@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
 use Domain\Notifications\Data\CreateNotificationData;
@@ -14,7 +14,7 @@ use Domain\Notifications\Events\NotificationUpdated;
 use Domain\Notifications\NotificationsApi;
 use Domain\Notifications\Resources\NotificationResource;
 
-#[Tests(UpdateNotificationCommand::class)]
+#[CommandTest(UpdateNotificationCommand::class)]
 final class UpdateNotificationTest extends EngineTestCase
 {
     private const string SAMPLE_TASK_12_IS = 'Task 12 is done and merged';

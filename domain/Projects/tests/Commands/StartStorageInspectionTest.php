@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
 use Domain\Projects\Jobs\InspectStorage;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 
-#[Tests(StartStorageInspectionCommand::class)]
+#[CommandTest(StartStorageInspectionCommand::class)]
 final class StartStorageInspectionTest extends EngineTestCase
 {
     use SeedsStorage;

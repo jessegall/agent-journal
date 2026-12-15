@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Reminders\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Carbon\CarbonImmutable;
 use Domain\Reminders\Commands\DeleteReminder\DeleteReminderCommand;
@@ -13,7 +13,7 @@ use Domain\Reminders\Events\ReminderDeleted;
 use Domain\Reminders\RemindersApi;
 use Domain\Reminders\Resources\ReminderResource;
 
-#[Tests(DeleteReminderCommand::class)]
+#[CommandTest(DeleteReminderCommand::class)]
 final class DeleteReminderTest extends EngineTestCase
 {
     public function test_the_reminder_goes(): void

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Enums\IntegrationProvider;
 use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(IntegrationsIndexPage::class)]
+#[PageTest(IntegrationsIndexPage::class)]
 final class IntegrationsIndexPageTest extends EngineTestCase
 {
     use SeedsIntegrations;

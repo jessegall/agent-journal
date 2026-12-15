@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
@@ -12,7 +12,7 @@ use Domain\Comments\Events\CommentCreated;
 use Illuminate\Validation\ValidationException;
 use PhpOption\None;
 
-#[Tests(CreateCommentCommand::class)]
+#[CommandTest(CreateCommentCommand::class)]
 final class CreateCommentTest extends EngineTestCase
 {
     private const string SAMPLE_CURRENT_NEEDS_A = 'This needs a test.';

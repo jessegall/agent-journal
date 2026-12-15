@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
@@ -14,7 +14,7 @@ use Domain\Rules\Resources\RuleResource;
 use Domain\Rules\RulesApi;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(RulesIndexPage::class)]
+#[PageTest(RulesIndexPage::class)]
 final class RulesIndexPageTest extends EngineTestCase
 {
     public function test_the_rules_show_newest_number_first(): void

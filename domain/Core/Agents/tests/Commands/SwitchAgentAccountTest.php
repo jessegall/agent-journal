@@ -12,7 +12,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Core\Actors\ActorsApi;
@@ -30,7 +30,7 @@ use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Queue;
 use PhpOption\None;
 
-#[Tests(SwitchAgentAccountCommand::class)]
+#[CommandTest(SwitchAgentAccountCommand::class)]
 final class SwitchAgentAccountTest extends EngineTestCase
 {
     use SeedsAccounts;

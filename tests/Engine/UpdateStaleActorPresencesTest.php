@@ -7,10 +7,10 @@ namespace Tests\Engine;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
 use App\Engine\Presence\Events\ActorPresenceUpdated;
-use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 
-#[EngineTest(UpdateStaleActorPresencesCommand::class)]
+#[CommandTest(UpdateStaleActorPresencesCommand::class)]
 final class UpdateStaleActorPresencesTest extends EngineTestCase
 {
     public function test_an_actor_without_a_sign_for_the_minutes_goes_offline_and_a_recent_one_stays(): void

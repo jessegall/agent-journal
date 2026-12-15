@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Projects\Jobs\RestoreBackupIntoVolume;
@@ -12,7 +12,7 @@ use Domain\Projects\Mcp\Tools\RestoreProjectBackupTool;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 
-#[Tests(RestoreProjectBackupTool::class)]
+#[ToolTest(RestoreProjectBackupTool::class)]
 final class RestoreProjectBackupToolTest extends EngineTestCase
 {
     use SeedsStorage;

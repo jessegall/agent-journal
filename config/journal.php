@@ -179,6 +179,10 @@ return [
         'root' => env('JOURNAL_PUBLISHING_ROOT', '/srv/journal/session-skills'),
     ],
 
+    'request_log' => [
+        'entries_limit' => 500,
+    ],
+
     'uploads' => [
         'root' => env('JOURNAL_UPLOADS_ROOT', '/srv/journal/uploads'),
         'container_root' => '/uploads',

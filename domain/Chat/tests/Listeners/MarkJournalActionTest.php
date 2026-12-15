@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Listeners;
 
 use App\Engine\Actors\Contracts\ActorActivity;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use Domain\Chat\Listeners\MarkJournalAction;
@@ -16,7 +16,7 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Inertia\Testing\AssertableInertia;
 use Override;
 
-#[Tests(MarkJournalAction::class)]
+#[ListenerTest(MarkJournalAction::class)]
 final class MarkJournalActionTest extends EngineTestCase
 {
     public function test_what_an_actor_did_shows_as_a_mark_in_its_chat_with_its_details(): void

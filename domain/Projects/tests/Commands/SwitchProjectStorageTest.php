@@ -7,7 +7,7 @@ namespace Domain\Projects\Tests\Commands;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Projects\Enums\FolderMode;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
@@ -30,7 +30,7 @@ use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 use PhpOption\None;
 
-#[Tests(SwitchProjectStorageCommand::class)]
+#[CommandTest(SwitchProjectStorageCommand::class)]
 final class SwitchProjectStorageTest extends EngineTestCase
 {
     use SeedsStorage;

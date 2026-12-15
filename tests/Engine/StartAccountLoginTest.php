@@ -11,11 +11,11 @@ use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
 use App\Engine\Drivers\Accounts\Jobs\RunAccountLogin;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Queue;
 
-#[EngineTest(StartAccountLoginCommand::class)]
+#[CommandTest(StartAccountLoginCommand::class)]
 final class StartAccountLoginTest extends EngineTestCase
 {
     public function test_a_login_starts_and_its_program_is_run(): void

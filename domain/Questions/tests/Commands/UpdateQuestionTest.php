@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
@@ -15,7 +15,7 @@ use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\QuestionsApi;
 use Domain\Questions\Resources\QuestionResource;
 
-#[Tests(UpdateQuestionCommand::class)]
+#[CommandTest(UpdateQuestionCommand::class)]
 final class UpdateQuestionTest extends EngineTestCase
 {
     public function test_the_segments_given_change(): void

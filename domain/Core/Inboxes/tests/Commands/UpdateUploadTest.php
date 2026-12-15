@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
@@ -17,7 +17,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
-#[Tests(UpdateUploadCommand::class)]
+#[CommandTest(UpdateUploadCommand::class)]
 final class UpdateUploadTest extends EngineTestCase
 {
     public function test_a_member_moves_a_file_to_the_shared_folder(): void

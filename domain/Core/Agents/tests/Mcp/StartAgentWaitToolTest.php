@@ -9,7 +9,7 @@ use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalC
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Actors\ActorsApi;
@@ -18,7 +18,7 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Mcp\Tools\StartAgentWaitTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 
-#[Tests(StartAgentWaitTool::class)]
+#[ToolTest(StartAgentWaitTool::class)]
 final class StartAgentWaitToolTest extends EngineTestCase
 {
     use SeedsAccounts;

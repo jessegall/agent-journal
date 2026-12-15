@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
@@ -13,7 +13,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Resources\StorageLockResource;
 use Domain\Projects\Tests\Support\SeedsStorage;
 
-#[Tests(CreateStorageLockCommand::class)]
+#[CommandTest(CreateStorageLockCommand::class)]
 final class CreateStorageLockTest extends EngineTestCase
 {
     use SeedsStorage;

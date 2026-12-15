@@ -7,7 +7,7 @@ namespace Domain\Terminals\Tests\Commands;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\AgentRunnerResolver;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -18,7 +18,7 @@ use Domain\Terminals\Exceptions\TerminalChatRefused;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 
-#[Tests(DeleteTerminalChatCommand::class)]
+#[CommandTest(DeleteTerminalChatCommand::class)]
 final class DeleteTerminalChatTest extends EngineTestCase
 {
     use SeedsAccounts;

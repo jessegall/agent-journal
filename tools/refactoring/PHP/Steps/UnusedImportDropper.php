@@ -65,7 +65,8 @@ final readonly class UnusedImportDropper implements RefactorStep
     }
 
     /**
-     * The first part of every name the file writes outside its imports, as written: the alias an import gives.
+     * The first part of every name the file writes outside its imports and its namespace, as written: the alias an
+     * import gives.
      *
      * @param  TreeFile  $file
      * @return array<string, true>
@@ -75,12 +76,22 @@ final readonly class UnusedImportDropper implements RefactorStep
         $used = [];
 
         foreach ($file->nodesOf(Name::class) as $name) {
-            if (! $name->getAttribute('parent') instanceof UseItem) {
+            if (self::isWrittenUse($name)) {
                 $used[$name->getFirst()] = true;
             }
         }
 
         return $used;
+    }
+
+    /**
+     * Whether the name uses a class: it is no import and no namespace the file declares.
+     */
+    private static function isWrittenUse(Name $name): bool
+    {
+        $parent = $name->getAttribute('parent');
+
+        return ! $parent instanceof UseItem && ! $parent instanceof Namespace_;
     }
 
     /**

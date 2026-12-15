@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands;
 
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
 use Domain\Chat\Docking\DockableQuestion;
@@ -14,7 +14,7 @@ use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Questions\Models\Question;
 
-#[Tests(ShowRecordCommand::class)]
+#[CommandTest(ShowRecordCommand::class)]
 final class ShowRecordTest extends EngineTestCase
 {
     use SeedsChatQuestions;

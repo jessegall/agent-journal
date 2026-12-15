@@ -5,20 +5,20 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands;
 
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\StartSubjectChat\StartSubjectChatCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Support\ScriptEditorProfile;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Chat\Tests\Support\SeedsScript;
 use Domain\Core\Agents\Messages\MessageTextWriter;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Profiles\Data\CreateProfileData;
 use Illuminate\Support\Facades\Queue;
 
-#[Tests(StartSubjectChatCommand::class)]
+#[CommandTest(StartSubjectChatCommand::class)]
 final class StartSubjectChatTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -11,7 +11,7 @@ use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCo
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Projects\Enums\FolderMode;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Http\Pages\ChatNewPage;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
@@ -22,7 +22,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(ChatNewPage::class)]
+#[PageTest(ChatNewPage::class)]
 final class ChatNewPageTest extends EngineTestCase
 {
     use SeedsStorage;

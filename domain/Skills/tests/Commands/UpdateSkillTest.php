@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
@@ -14,7 +14,7 @@ use Domain\Skills\Models\Skill;
 use Domain\Skills\Resources\SkillResource;
 use Domain\Skills\SkillsApi;
 
-#[Tests(UpdateSkillCommand::class)]
+#[CommandTest(UpdateSkillCommand::class)]
 final class UpdateSkillTest extends EngineTestCase
 {
     private const string BODY = '# Messages';

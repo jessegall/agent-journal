@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Instructions\Mcp\Tools\UpdateUserInstructionTool;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
 
-#[Tests(UpdateUserInstructionTool::class)]
+#[ToolTest(UpdateUserInstructionTool::class)]
 final class UpdateUserInstructionToolTest extends EngineTestCase
 {
     use SeedsInstructions;

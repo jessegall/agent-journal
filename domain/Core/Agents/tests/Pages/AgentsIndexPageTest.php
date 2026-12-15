@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Pages;
 
 use App\Drivers\Claude\StreamJsonDriver;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
@@ -13,7 +13,7 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(AgentsIndexPage::class)]
+#[PageTest(AgentsIndexPage::class)]
 final class AgentsIndexPageTest extends EngineTestCase
 {
     public function test_the_agents_show_newest_number_first(): void

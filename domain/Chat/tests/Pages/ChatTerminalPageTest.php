@@ -14,7 +14,7 @@ use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Enums\ChatTerminalPrompt;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
@@ -25,7 +25,7 @@ use Inertia\Testing\AssertableInertia;
 use PhpOption\None;
 use PhpOption\Some;
 
-#[Tests(ChatTerminalPage::class)]
+#[PageTest(ChatTerminalPage::class)]
 final class ChatTerminalPageTest extends EngineTestCase
 {
     use SeedsToolCalls;

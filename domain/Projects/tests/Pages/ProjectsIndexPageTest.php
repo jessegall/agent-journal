@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Menus\Actions\OpenSearchMenuActionData;
 use App\Http\Menus\Data\MenuGroupData;
@@ -16,7 +16,7 @@ use Domain\Projects\Resources\ProjectResource;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(ProjectsIndexPage::class)]
+#[PageTest(ProjectsIndexPage::class)]
 final class ProjectsIndexPageTest extends EngineTestCase
 {
     public function test_the_projects_show_newest_number_first(): void

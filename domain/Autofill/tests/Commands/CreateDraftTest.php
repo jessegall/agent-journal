@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Autofill\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Enums\DialogDraftStatus;
 use Domain\Autofill\Commands\CreateDraft\CreateDraftCommand;
@@ -18,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 use PhpOption\None;
 use PhpOption\Some;
 
-#[Tests(CreateDraftCommand::class)]
+#[CommandTest(CreateDraftCommand::class)]
 final class CreateDraftTest extends EngineTestCase
 {
     private const string SENTENCE = 'Fix the login page by Friday';

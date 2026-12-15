@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Memory\Data\CreateMemoryData;
@@ -12,7 +12,7 @@ use Domain\Memory\Mcp\Tools\UpdateMemoryTool;
 use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
 
-#[Tests(UpdateMemoryTool::class)]
+#[ToolTest(UpdateMemoryTool::class)]
 final class UpdateMemoryToolTest extends EngineTestCase
 {
     private const string SAMPLE_RUN_ONLY_THE = 'Run only the tests of the domain.';

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Data\CreatePhaseData;
@@ -20,7 +20,7 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
 
-#[Tests(UpdatePlanCommand::class)]
+#[CommandTest(UpdatePlanCommand::class)]
 final class UpdatePlanTest extends EngineTestCase
 {
     private const string SAMPLE_SHIP_IT = 'Ship it';

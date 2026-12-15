@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -12,7 +12,7 @@ use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
-#[Tests(DeleteMessageCommand::class)]
+#[CommandTest(DeleteMessageCommand::class)]
 final class DeleteMessageTest extends EngineTestCase
 {
     use SeedsInbox;

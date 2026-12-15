@@ -11,11 +11,11 @@ use App\Engine\Setups\Enums\SetupRunChange;
 use App\Engine\Setups\Enums\SetupRunStatus;
 use App\Engine\Setups\Events\SetupRunUpdated;
 use App\Engine\Setups\Models\SetupRun;
-use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Override;
 
-#[EngineTest(RecordSetupProgressCommand::class)]
+#[CommandTest(RecordSetupProgressCommand::class)]
 final class RecordSetupProgressTest extends EngineTestCase
 {
     private const string SETUP = 'welcome';

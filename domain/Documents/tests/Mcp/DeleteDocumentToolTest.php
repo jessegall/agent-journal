@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Documents\Data\CreateDocumentData;
@@ -12,7 +12,7 @@ use Domain\Documents\DocumentsApi;
 use Domain\Documents\Mcp\Tools\DeleteDocumentTool;
 use Domain\Documents\Resources\DocumentResource;
 
-#[Tests(DeleteDocumentTool::class)]
+#[ToolTest(DeleteDocumentTool::class)]
 final class DeleteDocumentToolTest extends EngineTestCase
 {
     public function test_the_document_goes(): void

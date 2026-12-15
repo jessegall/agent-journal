@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
@@ -23,7 +23,7 @@ use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(PlansIndexPage::class)]
+#[PageTest(PlansIndexPage::class)]
 final class PlansIndexPageTest extends EngineTestCase
 {
     public function test_the_plans_show_newest_number_first(): void

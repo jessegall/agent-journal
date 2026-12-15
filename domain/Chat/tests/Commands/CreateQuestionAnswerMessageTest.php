@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands;
 
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateQuestionAnswerMessage\CreateQuestionAnswerMessageCommand;
 use Domain\Chat\Models\ChatMark;
@@ -13,7 +13,7 @@ use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Questions\Models\Question;
 
-#[Tests(CreateQuestionAnswerMessageCommand::class)]
+#[CommandTest(CreateQuestionAnswerMessageCommand::class)]
 final class CreateQuestionAnswerMessageTest extends EngineTestCase
 {
     use SeedsChatQuestions;

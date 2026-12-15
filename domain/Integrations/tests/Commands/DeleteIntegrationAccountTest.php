@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Events\IntegrationAccountDeleted;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 
-#[Tests(DeleteIntegrationAccountCommand::class)]
+#[CommandTest(DeleteIntegrationAccountCommand::class)]
 final class DeleteIntegrationAccountTest extends EngineTestCase
 {
     use SeedsIntegrations;

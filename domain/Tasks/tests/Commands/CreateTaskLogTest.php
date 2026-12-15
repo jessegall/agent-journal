@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Data\CreateTaskData;
@@ -13,7 +13,7 @@ use Domain\Tasks\Events\TaskLogCreated;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
 
-#[Tests(CreateTaskLogCommand::class)]
+#[CommandTest(CreateTaskLogCommand::class)]
 final class CreateTaskLogTest extends EngineTestCase
 {
     public function test_log_lines_are_numbered_within_their_task(): void

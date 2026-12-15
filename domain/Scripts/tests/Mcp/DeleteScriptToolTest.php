@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Scripts\Data\CreateScriptData;
@@ -12,7 +12,7 @@ use Domain\Scripts\Mcp\Tools\DeleteScriptTool;
 use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\ScriptsApi;
 
-#[Tests(DeleteScriptTool::class)]
+#[ToolTest(DeleteScriptTool::class)]
 final class DeleteScriptToolTest extends EngineTestCase
 {
     public function test_the_script_goes(): void

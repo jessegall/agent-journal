@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
-#[Tests(CreateMessageTool::class)]
+#[ToolTest(CreateMessageTool::class)]
 final class CreateMessageToolTest extends EngineTestCase
 {
     use SeedsInbox;

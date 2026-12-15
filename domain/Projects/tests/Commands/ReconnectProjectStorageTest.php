@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\ReconnectProjectStorage\ReconnectProjectStorageCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
@@ -20,7 +20,7 @@ use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 use PhpOption\None;
 
-#[Tests(ReconnectProjectStorageCommand::class)]
+#[CommandTest(ReconnectProjectStorageCommand::class)]
 final class ReconnectProjectStorageTest extends EngineTestCase
 {
     use SeedsStorage;

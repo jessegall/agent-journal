@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
@@ -17,7 +17,7 @@ use Domain\Profiles\ProfileSearch;
 use Domain\Profiles\Resources\ProfileResource;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(CreateHiddenProfileCommand::class)]
+#[CommandTest(CreateHiddenProfileCommand::class)]
 final class CreateHiddenProfileTest extends EngineTestCase
 {
     private const string KEY = 'chat.sample';

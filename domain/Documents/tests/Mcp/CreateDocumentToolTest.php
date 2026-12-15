@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Documents\Mcp\Tools\CreateDocumentTool;
 
-#[Tests(CreateDocumentTool::class)]
+#[ToolTest(CreateDocumentTool::class)]
 final class CreateDocumentToolTest extends EngineTestCase
 {
     private const string SAMPLE_DOMAIN_BLUEPRINT = 'Domain blueprint';

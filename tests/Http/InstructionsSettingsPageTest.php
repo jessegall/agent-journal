@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Settings\Enums\SettingGroup;
-use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Http\Pages\Settings\InstructionsSettingsPage;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Engine\TestDomainTestCase;
 
-#[EngineTest(InstructionsSettingsPage::class)]
+#[PageTest(InstructionsSettingsPage::class)]
 final class InstructionsSettingsPageTest extends TestDomainTestCase
 {
     public function test_the_instructions_section_shows_only_its_settings_and_is_marked_in_the_sidebar(): void
@@ -23,7 +23,7 @@ final class InstructionsSettingsPageTest extends TestDomainTestCase
             ->where('section.key', SettingGroup::Instructions->value)
             ->where('section.title', SettingGroup::Instructions->label())
             ->where('section.settings', self::holdsOnlyInstructions(...))
-            ->where('sectionLinks.3.isCurrent', true)
+            ->where('sectionGroups.0.links.1.isCurrent', true)
             ->etc());
     }
 

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Scripts\Mcp\Tools\CreateScriptTool;
 
-#[Tests(CreateScriptTool::class)]
+#[ToolTest(CreateScriptTool::class)]
 final class CreateScriptToolTest extends EngineTestCase
 {
     public function test_a_script_is_created(): void

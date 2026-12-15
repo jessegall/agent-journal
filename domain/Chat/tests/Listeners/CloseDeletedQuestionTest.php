@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Listeners\CloseDeletedQuestion;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Questions\QuestionsApi;
 
-#[Tests(CloseDeletedQuestion::class)]
+#[ListenerTest(CloseDeletedQuestion::class)]
 final class CloseDeletedQuestionTest extends EngineTestCase
 {
     use SeedsChatQuestions;

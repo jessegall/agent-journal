@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Data\RecordStorageInspectionData;
@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
 use PhpOption\None;
 use PhpOption\Some;
 
-#[Tests(RecordStorageInspectionCommand::class)]
+#[CommandTest(RecordStorageInspectionCommand::class)]
 final class RecordStorageInspectionTest extends EngineTestCase
 {
     use SeedsStorage;

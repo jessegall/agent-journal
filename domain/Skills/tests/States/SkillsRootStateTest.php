@@ -10,7 +10,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Skills\Data\CreateSkillData;
@@ -20,7 +20,7 @@ use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
 
-#[Tests(SkillsRootState::class)]
+#[StateTest(SkillsRootState::class)]
 final class SkillsRootStateTest extends EngineTestCase
 {
     use SeedsAccounts;

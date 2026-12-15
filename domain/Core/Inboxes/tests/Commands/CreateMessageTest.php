@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -13,7 +13,7 @@ use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use PhpOption\None;
 
-#[Tests(CreateMessageCommand::class)]
+#[CommandTest(CreateMessageCommand::class)]
 final class CreateMessageTest extends EngineTestCase
 {
     use SeedsInbox;

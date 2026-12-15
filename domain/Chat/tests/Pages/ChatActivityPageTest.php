@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use App\Mcp\ToolLabelReader;
@@ -15,7 +15,7 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\InboxesApi;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(ChatActivityPage::class)]
+#[PageTest(ChatActivityPage::class)]
 final class ChatActivityPageTest extends EngineTestCase
 {
     use SeedsToolCalls;

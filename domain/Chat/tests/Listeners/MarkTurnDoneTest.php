@@ -6,7 +6,7 @@ namespace Domain\Chat\Tests\Listeners;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -21,7 +21,7 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
 use PhpOption\None;
 
-#[Tests(MarkTurnDone::class)]
+#[ListenerTest(MarkTurnDone::class)]
 final class MarkTurnDoneTest extends EngineTestCase
 {
     use SeedsToolCalls;

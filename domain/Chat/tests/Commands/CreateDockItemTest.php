@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Commands;
 
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
@@ -22,7 +22,7 @@ use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Questions\Models\Question;
 use Illuminate\Validation\ValidationException;
 
-#[Tests(CreateDockItemCommand::class)]
+#[CommandTest(CreateDockItemCommand::class)]
 final class CreateDockItemTest extends EngineTestCase
 {
     use SeedsChatQuestions;

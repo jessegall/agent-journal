@@ -7,7 +7,7 @@ namespace App\Engine\Testing\Attributes;
 use Attribute;
 
 /**
- * Names the command, page or MCP tool a domain's test class tests.
+ * Names the class a domain's test class tests, when no typed test attribute fits it, such as #[CommandTest].
  */
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class Tests

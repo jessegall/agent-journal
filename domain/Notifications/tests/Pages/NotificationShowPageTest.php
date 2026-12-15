@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Support\SafeMarkdown;
 use Domain\Notifications\Data\CreateNotificationData;
@@ -13,7 +13,7 @@ use Domain\Notifications\NotificationsApi;
 use Domain\Notifications\Resources\NotificationResource;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(NotificationShowPage::class)]
+#[PageTest(NotificationShowPage::class)]
 final class NotificationShowPageTest extends EngineTestCase
 {
     public function test_the_notification_shows_beside_the_list_with_the_name_of_who_it_is_for(): void

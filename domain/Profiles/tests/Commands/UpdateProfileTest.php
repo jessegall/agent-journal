@@ -8,7 +8,7 @@ use App\Drivers\Claude\Effort;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
 use App\Engine\Instructions\InstructionComposer;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
@@ -22,7 +22,7 @@ use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-#[Tests(UpdateProfileCommand::class)]
+#[CommandTest(UpdateProfileCommand::class)]
 final class UpdateProfileTest extends EngineTestCase
 {
     private const string BRIEF = 'Write the code the task asks for.';

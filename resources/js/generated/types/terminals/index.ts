@@ -35,6 +35,7 @@ export type StartSettings = {
 readonly journalName: string,
 readonly projectName: string,
 readonly choiceItems: ListPageItemData[],
+readonly folderItems: ListPageItemData[],
 readonly keys: undefined[],
 readonly notices: PageNoticeData[],
 readonly values: Record<string, string>,

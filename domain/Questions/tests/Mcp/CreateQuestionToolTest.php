@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Questions\Mcp\Tools\CreateQuestionTool;
 
-#[Tests(CreateQuestionTool::class)]
+#[ToolTest(CreateQuestionTool::class)]
 final class CreateQuestionToolTest extends EngineTestCase
 {
     private const string SAMPLE_WHICH_DATABASE = 'Which database?';

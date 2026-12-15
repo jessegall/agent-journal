@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
@@ -16,7 +16,7 @@ use Inertia\Testing\AssertableInertia;
 use PhpOption\None;
 use PhpOption\Some;
 
-#[Tests(UserStorePage::class)]
+#[PageTest(UserStorePage::class)]
 final class UserStorePageTest extends EngineTestCase
 {
     use SeedsAccounts;

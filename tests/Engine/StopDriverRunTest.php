@@ -11,11 +11,11 @@ use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use PhpOption\None;
 
-#[EngineTest(StopDriverRunCommand::class)]
+#[CommandTest(StopDriverRunCommand::class)]
 final class StopDriverRunTest extends EngineTestCase
 {
     public function test_an_open_run_is_requested_to_stop(): void

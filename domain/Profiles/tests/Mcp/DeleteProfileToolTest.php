@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Profiles\Data\CreateProfileData;
@@ -12,7 +12,7 @@ use Domain\Profiles\Mcp\Tools\DeleteProfileTool;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
 
-#[Tests(DeleteProfileTool::class)]
+#[ToolTest(DeleteProfileTool::class)]
 final class DeleteProfileToolTest extends EngineTestCase
 {
     public function test_the_profile_goes(): void

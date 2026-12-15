@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
-#[Tests(RemoveInboxMemberCommand::class)]
+#[CommandTest(RemoveInboxMemberCommand::class)]
 final class RemoveInboxMemberTest extends EngineTestCase
 {
     use SeedsInbox;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Rules\Data\CreateRuleData;
@@ -12,7 +12,7 @@ use Domain\Rules\Mcp\Tools\UpdateRuleTool;
 use Domain\Rules\Resources\RuleResource;
 use Domain\Rules\RulesApi;
 
-#[Tests(UpdateRuleTool::class)]
+#[ToolTest(UpdateRuleTool::class)]
 final class UpdateRuleToolTest extends EngineTestCase
 {
     private const string SAMPLE_WRITE_SHORT_SENTENCES = 'Write short sentences.';

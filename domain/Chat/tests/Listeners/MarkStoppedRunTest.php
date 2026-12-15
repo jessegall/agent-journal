@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Listeners;
 
 use App\Engine\Sessions\Events\DriverRunStopRequested;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -13,7 +13,7 @@ use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Contracts\Events\Dispatcher;
 use Override;
 
-#[Tests(MarkStoppedRun::class)]
+#[ListenerTest(MarkStoppedRun::class)]
 final class MarkStoppedRunTest extends EngineTestCase
 {
     private string $chatId;

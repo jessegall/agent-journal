@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Tests\Commands;
 
 use App\Engine\Bus\Exceptions\ActorTypeRefused;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Scripts\Broadcasts\ScriptPageOpened;
@@ -13,7 +13,7 @@ use Domain\Scripts\Commands\OpenScriptPage\OpenScriptPageCommand;
 use Domain\Scripts\Data\OpenScriptPageData;
 use Illuminate\Support\Facades\Event;
 
-#[Tests(OpenScriptPageCommand::class)]
+#[CommandTest(OpenScriptPageCommand::class)]
 final class OpenScriptPageTest extends EngineTestCase
 {
     use SeedsAccounts;

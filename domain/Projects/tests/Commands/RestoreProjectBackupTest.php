@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Docker\Enums\VolumePurpose;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
@@ -22,7 +22,7 @@ use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Bus;
 
-#[Tests(RestoreProjectBackupCommand::class)]
+#[CommandTest(RestoreProjectBackupCommand::class)]
 final class RestoreProjectBackupTest extends EngineTestCase
 {
     use SeedsStorage;

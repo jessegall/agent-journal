@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -14,7 +14,7 @@ use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\MessageReactionRemoved;
 use Domain\Core\Inboxes\InboxesApi;
 
-#[Tests(RemoveMessageReactionCommand::class)]
+#[CommandTest(RemoveMessageReactionCommand::class)]
 final class RemoveMessageReactionTest extends EngineTestCase
 {
     public function test_a_reaction_is_taken_back_and_one_never_given_changes_nothing(): void

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Integrations\Jobs\CloneRepository;
@@ -12,7 +12,7 @@ use Domain\Integrations\Mcp\Tools\CreateRepositoryImportTool;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Bus;
 
-#[Tests(CreateRepositoryImportTool::class)]
+#[ToolTest(CreateRepositoryImportTool::class)]
 final class CreateRepositoryImportToolTest extends EngineTestCase
 {
     use SeedsIntegrations;

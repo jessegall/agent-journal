@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\ReadInbox\ReadInboxCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -15,7 +15,7 @@ use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\InboxesApi;
 
-#[Tests(ReadInboxCommand::class)]
+#[CommandTest(ReadInboxCommand::class)]
 final class ReadInboxTest extends EngineTestCase
 {
     public function test_every_message_of_another_actor_is_read_once(): void

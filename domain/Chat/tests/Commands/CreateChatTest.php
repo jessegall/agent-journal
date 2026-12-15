@@ -11,7 +11,7 @@ use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Projects\Enums\FolderMode;
 use App\Engine\Records\RecordReference;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Data\CreateChatData;
@@ -27,7 +27,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use PhpOption\None;
 use PhpOption\Some;
 
-#[Tests(CreateChatCommand::class)]
+#[CommandTest(CreateChatCommand::class)]
 final class CreateChatTest extends EngineTestCase
 {
     private const string ACCOUNT = '01JAAAAAAAAAAAAAAAAAAAAAAA';

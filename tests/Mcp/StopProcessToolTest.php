@@ -10,12 +10,12 @@ use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Process;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\StopProcessTool;
 use Tests\Drivers\AgentContainerTestCase;
 
-#[Tests(StopProcessTool::class)]
+#[ToolTest(StopProcessTool::class)]
 final class StopProcessToolTest extends AgentContainerTestCase
 {
     public function test_a_stopped_process_keeps_what_it_printed_and_ends_the_wait_for_it(): void

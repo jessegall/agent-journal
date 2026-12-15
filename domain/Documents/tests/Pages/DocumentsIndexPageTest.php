@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
@@ -14,7 +14,7 @@ use Domain\Documents\Http\Pages\DocumentsIndexPage;
 use Domain\Documents\Resources\DocumentResource;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(DocumentsIndexPage::class)]
+#[PageTest(DocumentsIndexPage::class)]
 final class DocumentsIndexPageTest extends EngineTestCase
 {
     public function test_the_documents_show_newest_number_first(): void

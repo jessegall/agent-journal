@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Pages;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Http\Pages\ActorTasksPage;
@@ -13,7 +13,7 @@ use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(ActorTasksPage::class)]
+#[PageTest(ActorTasksPage::class)]
 final class ActorTasksPageTest extends EngineTestCase
 {
     public function test_the_page_lists_only_the_tasks_of_the_actor_its_route_names(): void

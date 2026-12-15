@@ -7,9 +7,9 @@ namespace Tests\Drivers;
 use App\Drivers\Listeners\StopRequestedTurn;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\DriverRunStore;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ListenerTest;
 
-#[Tests(StopRequestedTurn::class)]
+#[ListenerTest(StopRequestedTurn::class)]
 final class StopRequestedTurnTest extends AgentContainerTestCase
 {
     public function test_a_requested_stop_ends_the_program_of_the_turn_in_its_container(): void

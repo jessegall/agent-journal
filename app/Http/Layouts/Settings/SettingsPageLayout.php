@@ -8,7 +8,9 @@ use App\Engine\Settings\Data\SettingData;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Settings;
 use App\Http\Data\PageComponentData;
-use App\Http\Data\PageLinkData;
+use App\Http\Data\SectionLinkData;
+use App\Http\Data\SectionLinkGroupData;
+use App\Http\Enums\LinkNoteTone;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Settings\SettingGroupData;
 use App\Http\Screens\ChildScreenRegistry;
@@ -49,13 +51,13 @@ abstract class SettingsPageLayout extends PageObject
     }
 
     /**
-     * A link to every section, the open one marked, and to the setups.
+     * The links to every section in labelled groups, the open one marked, and to the setups.
      *
-     * @var list<PageLinkData>
+     * @var list<SectionLinkGroupData>
      */
-    #[Computed, DataCollectionOf(PageLinkData::class)]
-    public ClosureLazy|array $sectionLinks {
-        get => Lazy::closure($this->sectionLinksOf(...));
+    #[Computed, DataCollectionOf(SectionLinkGroupData::class)]
+    public ClosureLazy|array $sectionGroups {
+        get => Lazy::closure($this->sectionGroupsOf(...));
     }
 
     /**
@@ -196,31 +198,46 @@ abstract class SettingsPageLayout extends PageObject
     }
 
     /**
-     * A link to each section in its order, then the link to the setups.
+     * The groups of links: the journal's own sections with the setups, then the sections of the domains.
      *
-     * @return list<PageLinkData>
+     * @return list<SectionLinkGroupData>
      */
-    private function sectionLinksOf(): array
+    private function sectionGroupsOf(): array
     {
-        $links = array_map($this->sectionLinkOf(...), SettingGroup::cases());
+        $journalLinks = array_map($this->sectionLinkOf(...), self::journalSections());
         $setupsLabel = __('core.pages.settings.setups_label');
         $setupsHref = route('settings.setups');
+        $domainLinks = array_map($this->domainLinkOf(...), self::domainSections());
 
         return [
-            ...$links,
-            PageLinkData::of($setupsLabel, $setupsHref, false),
+            SectionLinkGroupData::from([
+                'label' => __('core.pages.settings.groups.journal'),
+                'links' => [...$journalLinks, SectionLinkData::of($setupsLabel, $setupsHref, false)],
+            ]),
+            SectionLinkGroupData::from([
+                'label' => __('core.pages.settings.groups.domains'),
+                'links' => $domainLinks,
+            ]),
         ];
     }
 
     /**
      * The link to one section, marked when it is the open one.
      */
-    private function sectionLinkOf(SettingGroup $group): PageLinkData
+    private function sectionLinkOf(SettingGroup $group): SectionLinkData
     {
         $href = self::hrefOf($group);
         $isCurrent = $group->is(static::section());
 
-        return PageLinkData::of($group->label(), $href, $isCurrent);
+        return SectionLinkData::of($group->label(), $href, $isCurrent);
+    }
+
+    /**
+     * The link to a domain's section, with the note that the domain is on.
+     */
+    private function domainLinkOf(SettingGroup $group): SectionLinkData
+    {
+        return $this->sectionLinkOf($group)->withNote(__('core.pages.settings.domain_on_note'), LinkNoteTone::Muted);
     }
 
     /**
@@ -262,6 +279,26 @@ abstract class SettingsPageLayout extends PageObject
     private function isInSection(SettingData $setting): bool
     {
         return $setting->group->is(static::section());
+    }
+
+    /**
+     * The sections that belong to the journal itself, in the order they show.
+     *
+     * @return list<SettingGroup>
+     */
+    private static function journalSections(): array
+    {
+        return [SettingGroup::Agents, SettingGroup::Instructions, SettingGroup::Updates];
+    }
+
+    /**
+     * The sections that belong to a domain, in the order they show.
+     *
+     * @return list<SettingGroup>
+     */
+    private static function domainSections(): array
+    {
+        return [SettingGroup::Memory, SettingGroup::Skills, SettingGroup::Storage];
     }
 
     /**

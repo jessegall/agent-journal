@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
@@ -19,7 +19,7 @@ use Illuminate\Validation\ValidationException;
 use PhpOption\None;
 use PhpOption\Some;
 
-#[Tests(UpdateScriptCommand::class)]
+#[CommandTest(UpdateScriptCommand::class)]
 final class UpdateScriptTest extends EngineTestCase
 {
     private const string SAMPLE_CAREFUL_REVIEW = 'Careful review';

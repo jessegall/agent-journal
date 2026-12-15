@@ -12,12 +12,12 @@ use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
 use App\Engine\Drivers\Accounts\Enums\AccountLoginStatus;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Queue;
 use PhpOption\Some;
 
-#[EngineTest(ShowAccountLoginChallengeCommand::class)]
+#[CommandTest(ShowAccountLoginChallengeCommand::class)]
 final class ShowAccountLoginChallengeTest extends EngineTestCase
 {
     public function test_the_login_waits_with_what_it_requests(): void

@@ -7,13 +7,13 @@ namespace Domain\Core\Agents\Tests\Pages;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Pages\AccountsIndexPage;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(AccountsIndexPage::class)]
+#[PageTest(AccountsIndexPage::class)]
 final class AccountsIndexPageTest extends EngineTestCase
 {
     public function test_the_accounts_show_with_their_provider_and_the_add_account_action(): void

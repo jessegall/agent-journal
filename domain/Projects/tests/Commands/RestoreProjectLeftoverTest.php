@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Docker\Enums\VolumePurpose;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Testing\FakeSecretStorage;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
@@ -21,7 +21,7 @@ use Domain\Projects\Models\ProjectLeftover;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 
-#[Tests(RestoreProjectLeftoverCommand::class)]
+#[CommandTest(RestoreProjectLeftoverCommand::class)]
 final class RestoreProjectLeftoverTest extends EngineTestCase
 {
     use SeedsStorage;

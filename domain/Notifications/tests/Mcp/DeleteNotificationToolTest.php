@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Notifications\Data\CreateNotificationData;
@@ -12,7 +12,7 @@ use Domain\Notifications\Mcp\Tools\DeleteNotificationTool;
 use Domain\Notifications\NotificationsApi;
 use Domain\Notifications\Resources\NotificationResource;
 
-#[Tests(DeleteNotificationTool::class)]
+#[ToolTest(DeleteNotificationTool::class)]
 final class DeleteNotificationToolTest extends EngineTestCase
 {
     public function test_the_notification_goes(): void

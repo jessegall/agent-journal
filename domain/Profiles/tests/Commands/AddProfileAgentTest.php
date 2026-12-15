@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\CreateHiddenProfile\CreateHiddenProfileCommand;
@@ -17,7 +17,7 @@ use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Str;
 
-#[Tests(AddProfileAgentCommand::class)]
+#[CommandTest(AddProfileAgentCommand::class)]
 final class AddProfileAgentTest extends EngineTestCase
 {
     use SeedsProfiles;

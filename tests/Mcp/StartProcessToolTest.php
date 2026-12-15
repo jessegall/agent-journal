@@ -12,12 +12,12 @@ use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Segments\ShellSegmentCache;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\StartProcessTool;
 use Tests\Drivers\AgentContainerTestCase;
 
-#[Tests(StartProcessTool::class)]
+#[ToolTest(StartProcessTool::class)]
 final class StartProcessToolTest extends AgentContainerTestCase
 {
     private const string COMMAND = 'npm test';

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Data\DeleteProjectData;
@@ -14,7 +14,7 @@ use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(DeletedProjectsPage::class)]
+#[PageTest(DeletedProjectsPage::class)]
 final class DeletedProjectsPageTest extends EngineTestCase
 {
     use SeedsStorage;

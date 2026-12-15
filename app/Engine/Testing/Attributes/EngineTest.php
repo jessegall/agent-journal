@@ -7,7 +7,7 @@ namespace App\Engine\Testing\Attributes;
 use Attribute;
 
 /**
- * Names the engine class an engine test proves.
+ * Names the engine class an engine test proves, when no typed test attribute fits it, such as #[CommandTest].
  */
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class EngineTest

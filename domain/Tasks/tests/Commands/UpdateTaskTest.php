@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
@@ -15,7 +15,7 @@ use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
 
-#[Tests(UpdateTaskCommand::class)]
+#[CommandTest(UpdateTaskCommand::class)]
 final class UpdateTaskTest extends EngineTestCase
 {
     private const string SAMPLE_FIX_THE_SOCKET = 'Fix the socket';

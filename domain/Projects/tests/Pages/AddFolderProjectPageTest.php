@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Data\FolderPickerData;
 use Domain\Projects\Enums\FolderLinkWay;
@@ -13,7 +13,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SharesHomeFolder;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(AddFolderProjectPage::class)]
+#[PageTest(AddFolderProjectPage::class)]
 final class AddFolderProjectPageTest extends EngineTestCase
 {
     use SharesHomeFolder;

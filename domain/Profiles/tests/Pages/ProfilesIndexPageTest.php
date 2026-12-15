@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Pages;
 
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Http\Pages\ProfilesIndexPage;
@@ -14,7 +14,7 @@ use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(ProfilesIndexPage::class)]
+#[PageTest(ProfilesIndexPage::class)]
 final class ProfilesIndexPageTest extends EngineTestCase
 {
     public function test_the_profiles_show_newest_number_first(): void

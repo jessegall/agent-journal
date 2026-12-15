@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Pages\ScriptFlowPage;
 use Domain\Scripts\ScriptsApi;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(ScriptFlowPage::class)]
+#[PageTest(ScriptFlowPage::class)]
 final class ScriptFlowPageTest extends EngineTestCase
 {
     public function test_the_page_opens_the_flow_of_the_script_beside_it(): void

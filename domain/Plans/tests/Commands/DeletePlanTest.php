@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
@@ -18,7 +18,7 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
 
-#[Tests(DeletePlanCommand::class)]
+#[CommandTest(DeletePlanCommand::class)]
 final class DeletePlanTest extends EngineTestCase
 {
     public function test_the_plan_goes_with_its_phases_and_their_tasks(): void

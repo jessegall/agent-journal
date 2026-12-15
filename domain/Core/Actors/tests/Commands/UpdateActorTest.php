@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Actors\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\Commands\CreateActor\CreateActorCommand;
 use Domain\Core\Actors\Commands\UpdateActor\UpdateActorCommand;
@@ -12,7 +12,7 @@ use Domain\Core\Actors\Data\UpdateActorData;
 use Domain\Core\Actors\Events\ActorUpdated;
 use Domain\Core\Actors\Models\Actor;
 
-#[Tests(UpdateActorCommand::class)]
+#[CommandTest(UpdateActorCommand::class)]
 final class UpdateActorTest extends EngineTestCase
 {
     public function test_an_actor_takes_the_name_it_goes_by(): void

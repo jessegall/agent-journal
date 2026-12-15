@@ -14,12 +14,12 @@ use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Facades\Queue;
 use PhpOption\None;
 
-#[EngineTest(SubmitAccountLoginCodeCommand::class)]
+#[CommandTest(SubmitAccountLoginCodeCommand::class)]
 final class SubmitAccountLoginCodeTest extends EngineTestCase
 {
     public function test_a_waiting_claude_login_gets_the_pasted_code(): void

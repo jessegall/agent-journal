@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Mcp\Tools\WeighMemoriesTool;
 use Domain\Memory\MemoryApi;
 
-#[Tests(WeighMemoriesTool::class)]
+#[ToolTest(WeighMemoriesTool::class)]
 final class WeighMemoriesToolTest extends EngineTestCase
 {
     public function test_memories_are_weighed_by_number(): void

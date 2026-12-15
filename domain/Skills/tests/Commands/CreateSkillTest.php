@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
@@ -12,7 +12,7 @@ use Domain\Skills\Events\SkillCreated;
 use Domain\Skills\Exceptions\SkillRefused;
 use Illuminate\Validation\ValidationException;
 
-#[Tests(CreateSkillCommand::class)]
+#[CommandTest(CreateSkillCommand::class)]
 final class CreateSkillTest extends EngineTestCase
 {
     public function test_a_skill_gets_the_next_number(): void

@@ -9,7 +9,7 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -20,7 +20,7 @@ use Domain\Tasks\States\TasksRootState;
 use Domain\Tasks\TasksApi;
 use PhpOption\None;
 
-#[Tests(TasksRootState::class)]
+#[StateTest(TasksRootState::class)]
 final class TasksRootStateTest extends EngineTestCase
 {
     use SeedsAccounts;

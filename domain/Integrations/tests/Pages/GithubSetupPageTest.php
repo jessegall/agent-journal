@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Http\Pages\Setups\GithubSetupPage;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(GithubSetupPage::class)]
+#[PageTest(GithubSetupPage::class)]
 final class GithubSetupPageTest extends EngineTestCase
 {
     public function test_the_step_offers_the_command_and_the_token(): void

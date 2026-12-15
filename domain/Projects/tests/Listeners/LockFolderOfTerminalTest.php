@@ -14,7 +14,7 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Enums\HookType;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
@@ -26,7 +26,7 @@ use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Str;
 use PhpOption\None;
 
-#[Tests(LockFolderOfTerminal::class)]
+#[ListenerTest(LockFolderOfTerminal::class)]
 final class LockFolderOfTerminalTest extends EngineTestCase
 {
     use SeedsStorage;

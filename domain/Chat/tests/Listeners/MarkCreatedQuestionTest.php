@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Enums\RecordCardStatus;
@@ -18,7 +18,7 @@ use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\QuestionsApi;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(MarkCreatedQuestion::class)]
+#[ListenerTest(MarkCreatedQuestion::class)]
 final class MarkCreatedQuestionTest extends EngineTestCase
 {
     use SeedsChatQuestions;

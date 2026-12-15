@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
@@ -19,7 +19,7 @@ use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\ProjectsApi;
 use Illuminate\Support\Facades\Bus;
 
-#[Tests(StartRepositoryReimportCommand::class)]
+#[CommandTest(StartRepositoryReimportCommand::class)]
 final class StartRepositoryReimportTest extends EngineTestCase
 {
     use SeedsIntegrations;

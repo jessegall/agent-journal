@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\UnlinkProjectStorage\UnlinkProjectStorageCommand;
 use Domain\Projects\Enums\ProjectLinkChoice;
@@ -16,7 +16,7 @@ use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 
-#[Tests(UnlinkProjectStorageCommand::class)]
+#[CommandTest(UnlinkProjectStorageCommand::class)]
 final class UnlinkProjectStorageTest extends EngineTestCase
 {
     use ChoosesLinkActions;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
@@ -16,7 +16,7 @@ use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use PhpOption\None;
 
-#[Tests(DeleteChatMarkCommand::class)]
+#[CommandTest(DeleteChatMarkCommand::class)]
 final class DeleteChatMarkTest extends EngineTestCase
 {
     public function test_the_mark_goes(): void

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Data\CreateRepositoryImportData;
@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(CreateRepositoryImportCommand::class)]
+#[CommandTest(CreateRepositoryImportCommand::class)]
 final class CreateRepositoryImportTest extends EngineTestCase
 {
     use SeedsIntegrations;

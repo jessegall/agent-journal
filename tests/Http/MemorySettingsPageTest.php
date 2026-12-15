@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Settings\Enums\SettingGroup;
-use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Pages\Settings\MemorySettingsPage;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 
-#[EngineTest(MemorySettingsPage::class)]
+#[PageTest(MemorySettingsPage::class)]
 final class MemorySettingsPageTest extends EngineTestCase
 {
     public function test_the_memory_section_shows_only_its_settings_and_is_marked_in_the_sidebar(): void
@@ -24,8 +24,8 @@ final class MemorySettingsPageTest extends EngineTestCase
             ->where('section.title', SettingGroup::Memory->label())
             ->where('section.line', SettingGroup::Memory->line())
             ->where('section.settings', self::holdsOnlyMemory(...))
-            ->where('sectionLinks.1.isCurrent', true)
-            ->where('sectionLinks.0.isCurrent', false)
+            ->where('sectionGroups.1.links.0.isCurrent', true)
+            ->where('sectionGroups.0.links.0.isCurrent', false)
             ->etc());
     }
 

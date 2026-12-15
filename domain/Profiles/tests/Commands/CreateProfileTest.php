@@ -7,7 +7,7 @@ namespace Domain\Profiles\Tests\Commands;
 use App\Drivers\Claude;
 use App\Drivers\Codex;
 use App\Engine\Bus\Exceptions\DomainRefusal;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
@@ -15,7 +15,7 @@ use Domain\Profiles\Events\ProfileCreated;
 use Domain\Profiles\Resources\ProfileResource;
 use Illuminate\Validation\ValidationException;
 
-#[Tests(CreateProfileCommand::class)]
+#[CommandTest(CreateProfileCommand::class)]
 final class CreateProfileTest extends EngineTestCase
 {
     public function test_a_profile_gets_the_next_number(): void

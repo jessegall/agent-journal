@@ -7,7 +7,7 @@ namespace Domain\Projects\Tests\Pages;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Projects\Enums\FolderMode;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
@@ -58,7 +58,7 @@ use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Drivers\SeenDocker;
 
-#[Tests(ProjectShowPage::class)]
+#[PageTest(ProjectShowPage::class)]
 final class ProjectShowPageTest extends EngineTestCase
 {
     use EndsStorageWork;

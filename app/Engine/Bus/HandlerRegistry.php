@@ -31,6 +31,7 @@ use App\Engine\Publishing\Commands\UpdateAgentPublication\UpdateAgentPublication
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
 use App\Engine\Reflection\Reflector;
+use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
@@ -103,6 +104,7 @@ final class HandlerRegistry
         UpdateStaleActorPresencesCommand::class,
         MarkActorOfflineCommand::class,
         RecordSetupProgressCommand::class,
+        RecordServedRequestCommand::class,
         LearnShellClassificationCommand::class,
         ListenHookCommand::class,
         ListenEventCommand::class,

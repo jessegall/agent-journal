@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
@@ -13,7 +13,7 @@ use Domain\Memory\Events\MemoryUpdated;
 use Domain\Memory\MemoryApi;
 use Domain\Memory\Resources\MemoryResource;
 
-#[Tests(UpdateMemoryCommand::class)]
+#[CommandTest(UpdateMemoryCommand::class)]
 final class UpdateMemoryTest extends EngineTestCase
 {
     private const string SAMPLE_RUN_ONLY_THE = 'Run only the tests of the domain.';

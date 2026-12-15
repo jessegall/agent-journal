@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
@@ -14,7 +14,7 @@ use Domain\Chat\Mcp\Tools\CreateDockItemTool;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 
-#[Tests(CloseDockItemTool::class)]
+#[ToolTest(CloseDockItemTool::class)]
 final class CloseDockItemToolTest extends EngineTestCase
 {
     use SeedsDockItems;

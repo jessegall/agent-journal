@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Documents\Data\CreateDocumentData;
@@ -12,7 +12,7 @@ use Domain\Documents\DocumentsApi;
 use Domain\Documents\Mcp\Tools\UpdateDocumentTool;
 use Domain\Documents\Resources\DocumentResource;
 
-#[Tests(UpdateDocumentTool::class)]
+#[ToolTest(UpdateDocumentTool::class)]
 final class UpdateDocumentToolTest extends EngineTestCase
 {
     private const string SAMPLE_DOMAIN_BLUEPRINT_REVISED = '# Domain blueprint, revised';

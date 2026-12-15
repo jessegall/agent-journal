@@ -14,7 +14,7 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\Queue;
 use Override;
 use PhpOption\None;
 
-#[Tests(MessagesState::class)]
+#[StateTest(MessagesState::class)]
 final class MessagesStateTest extends EngineTestCase
 {
     use SeedsAccounts;

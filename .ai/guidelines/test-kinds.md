@@ -1,13 +1,20 @@
 # What a test is and how it asserts
 
-- A test says what it proves with one attribute: `#[Tests(<Class>::class)]` for a class of a domain, in that domain's
-  `tests` folder, and `#[EngineTest(<Class>::class)]` for the engine and the app, in `tests/Engine`, `tests/Http`,
-  `tests/Mcp` and `tests/Drivers`. Both extend `App\Engine\Testing\EngineTestCase`.
-- Every command, page and MCP tool of a domain has one test file, in `tests/Commands`, `tests/Pages` and `tests/Mcp`: what
-  it does, what it refuses, and what an agent or a page gets back. An architecture rule fails on one without.
-- A state, a listener, a job, a route or a reader of a language has a test of its own only for what those three cannot
-  show, such as what an agent is told at its next hook, in a folder of its kind (`tests/States`, `tests/Listeners`,
-  `tests/Jobs`, `tests/Routes`).
+- A test says what it proves with one attribute. A command, a page (a root page or a child screen), a listener, a state,
+  a terminal menu and an MCP tool each have an attribute of their own: `#[CommandTest(<Class>::class)]`,
+  `#[PageTest(...)]`, `#[ListenerTest(...)]`, `#[StateTest(...)]`, `#[TerminalMenuTest(...)]` and `#[ToolTest(...)]`.
+  Any other class is named with `#[Tests(<Class>::class)]` in a domain's `tests` folder, or with
+  `#[EngineTest(<Class>::class)]` for the engine and the app, in `tests/Engine`, `tests/Http`, `tests/Mcp` and
+  `tests/Drivers`. All extend `App\Engine\Testing\EngineTestCase`.
+- Every command, page, listener, state, terminal menu and MCP tool of the engine and of every domain has a test named with
+  the attribute of its type; a domain's one sits in that domain's own `tests` folder, commands in `tests/Commands`,
+  pages in `tests/Pages` and tools in `tests/Mcp`: what it does, what it refuses, and what an agent or a page gets back. A
+  listener sits in a `Listeners` folder, and a state carries `#[State]`. `TestedSubjectsValidator` lists each one without
+  its test, named with another attribute, or tested outside its domain; `php tools/refactor typed-test-attributes --apply`
+  turns a `#[Tests]` or `#[EngineTest]` into the attribute of its subject's type.
+- A state and a listener are tested in `tests/States` and `tests/Listeners`: what an agent is told at its next hook, or
+  what follows from the event. A job, a route or a reader of a language has a test of its own only for what a command,
+  page or tool test cannot show, in a folder of its kind (`tests/Jobs`, `tests/Routes`).
 - A frontend test is for behaviour the server cannot show, such as a context menu, a draft in two tabs or what stays typed
   after a refusal. A component that only draws what it is given has none. Use them sparingly.
 - Everything that talks to Docker is tested with the Docker mock; see "Docker steps are tested with the Docker mock".

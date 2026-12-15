@@ -6,7 +6,7 @@ namespace Domain\Scripts\Tests\Commands;
 
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Scripting\ScriptRegistry;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
@@ -21,7 +21,7 @@ use PhpOption\Some;
 use Tests\Engine\Fixtures\EchoKeyword;
 use Tests\Engine\Fixtures\EchoWordsDomain;
 
-#[Tests(CompileScriptCommand::class)]
+#[CommandTest(CompileScriptCommand::class)]
 final class CompileScriptTest extends EngineTestCase
 {
     private const string TRIGGER = 'Journal.Agents.Hooks.StopRequested';

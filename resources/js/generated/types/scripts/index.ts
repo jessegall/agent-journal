@@ -1,4 +1,4 @@
-import { RecordReaderData, DeletionData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, ScriptNode, PublicationReviewData, InstructionPreviewData, ListPageItemData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, SettingGroupData, PageLinkData, PageComponentData } from '../core';
+import { RecordReaderData, DeletionData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, FolderListingData, FolderMatchesData, DialogDraftData, PageActionData, ScriptNode, PublicationReviewData, InstructionPreviewData, ListPageItemData, CreationFormData, Icon, ReaderStateData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, SettingGroupData, SectionLinkGroupData, PageComponentData } from '../core';
 export type ActorPayload = {
 readonly id: string,
 readonly name: string,
@@ -616,7 +616,7 @@ export type UserStorePage = {
 store?: ScriptStorePanelData,
 title: string,
 section?: SettingGroupData,
-sectionLinks: PageLinkData[],
+sectionGroups: SectionLinkGroupData[],
 sectionComponent: PageComponentData | null,
 saveLabel: string,
 resetLabel: string,

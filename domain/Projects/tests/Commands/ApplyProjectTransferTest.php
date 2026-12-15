@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\ApplyProjectTransfer\ApplyProjectTransferCommand;
 use Domain\Projects\Data\ApplyProjectTransferData;
@@ -18,7 +18,7 @@ use Domain\Projects\Jobs\SendProjectTransfer;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Illuminate\Support\Facades\Bus;
 
-#[Tests(ApplyProjectTransferCommand::class)]
+#[CommandTest(ApplyProjectTransferCommand::class)]
 final class ApplyProjectTransferTest extends EngineTestCase
 {
     use SeedsTransfers;

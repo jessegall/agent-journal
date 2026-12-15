@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Docker\Enums\VolumePurpose;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CopyProjectStorage\CopyProjectStorageCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
@@ -17,7 +17,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 
-#[Tests(CopyProjectStorageCommand::class)]
+#[CommandTest(CopyProjectStorageCommand::class)]
 final class CopyProjectStorageTest extends EngineTestCase
 {
     use SeedsStorage;

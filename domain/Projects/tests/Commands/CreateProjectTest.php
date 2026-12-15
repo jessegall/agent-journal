@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
@@ -14,7 +14,7 @@ use Domain\Projects\ProjectsApi;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Validation\ValidationException;
 
-#[Tests(CreateProjectCommand::class)]
+#[CommandTest(CreateProjectCommand::class)]
 final class CreateProjectTest extends EngineTestCase
 {
     use SeedsStorage;

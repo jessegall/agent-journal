@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Comments\CommentsApi;
@@ -12,7 +12,7 @@ use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Mcp\Tools\UpdateCommentTool;
 use Domain\Comments\Resources\CommentResource;
 
-#[Tests(UpdateCommentTool::class)]
+#[ToolTest(UpdateCommentTool::class)]
 final class UpdateCommentToolTest extends EngineTestCase
 {
     private const string SAMPLE_CURRENT_NEEDS_TWO = 'This needs two tests.';

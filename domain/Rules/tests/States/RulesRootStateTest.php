@@ -7,7 +7,7 @@ namespace Domain\Rules\Tests\States;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Rules\Data\CreateRuleData;
@@ -17,7 +17,7 @@ use Domain\Rules\RulesApi;
 use Domain\Rules\States\RulesRootState;
 use PhpOption\None;
 
-#[Tests(RulesRootState::class)]
+#[StateTest(RulesRootState::class)]
 final class RulesRootStateTest extends EngineTestCase
 {
     use SeedsAccounts;

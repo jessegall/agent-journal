@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
@@ -18,7 +18,7 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
 
-#[Tests(RemovePlanTaskTool::class)]
+#[ToolTest(RemovePlanTaskTool::class)]
 final class RemovePlanTaskToolTest extends EngineTestCase
 {
     public function test_a_task_is_removed(): void

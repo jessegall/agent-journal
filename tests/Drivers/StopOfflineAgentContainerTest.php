@@ -14,12 +14,12 @@ use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPrese
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Illuminate\Support\Carbon;
 use PhpOption\None;
 
-#[Tests(StopOfflineAgentContainer::class)]
+#[ListenerTest(StopOfflineAgentContainer::class)]
 final class StopOfflineAgentContainerTest extends EngineTestCase
 {
     private const string SEGMENT = '01JSEGMENTAAAAAAAAAAAAAAAA';

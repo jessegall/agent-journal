@@ -6,7 +6,7 @@ namespace Domain\Instructions\Tests\Pages;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
@@ -16,7 +16,7 @@ use Domain\Instructions\Tests\Support\SeedsInstructions;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(InstructionsIndexPage::class)]
+#[PageTest(InstructionsIndexPage::class)]
 final class InstructionsIndexPageTest extends EngineTestCase
 {
     use SeedsInstructions;

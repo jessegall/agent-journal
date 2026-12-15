@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Http\Pages\AddProject\AddGithubRepositoryPreviewPage;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(AddGithubRepositoryPreviewPage::class)]
+#[PageTest(AddGithubRepositoryPreviewPage::class)]
 final class AddGithubRepositoryPreviewPageTest extends EngineTestCase
 {
     use SeedsIntegrations;

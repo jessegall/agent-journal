@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Scripts\Mcp\Tools\CreateScriptTestRunTool;
 use Domain\Scripts\Tests\Support\SeedsScripts;
 
-#[Tests(CreateScriptTestRunTool::class)]
+#[ToolTest(CreateScriptTestRunTool::class)]
 final class CreateScriptTestRunToolTest extends EngineTestCase
 {
     use SeedsScripts;

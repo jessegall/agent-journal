@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Settings\Enums\SettingGroup;
-use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Engine\Updates\Enums\VersionStatus;
 use App\Http\Pages\Settings\UpdatesSettingsPage;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 
-#[EngineTest(UpdatesSettingsPage::class)]
+#[PageTest(UpdatesSettingsPage::class)]
 final class UpdatesSettingsPageTest extends EngineTestCase
 {
     private const string INSTALLED = '1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
@@ -29,9 +29,9 @@ final class UpdatesSettingsPageTest extends EngineTestCase
             ->where('section.title', SettingGroup::Updates->label())
             ->where('section.line', SettingGroup::Updates->line())
             ->where('section.settings', self::holdsOnlyUpdates(...))
-            ->where('sectionLinks.5.href', route('settings.updates'))
-            ->where('sectionLinks.5.isCurrent', true)
-            ->where('sectionLinks.0.isCurrent', false)
+            ->where('sectionGroups.0.links.2.href', route('settings.updates'))
+            ->where('sectionGroups.0.links.2.isCurrent', true)
+            ->where('sectionGroups.0.links.0.isCurrent', false)
             ->etc());
     }
 

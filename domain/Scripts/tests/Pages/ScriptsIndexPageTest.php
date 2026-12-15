@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Scripts\Http\Pages\ScriptsIndexPage;
@@ -12,7 +12,7 @@ use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\ScriptsApi;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(ScriptsIndexPage::class)]
+#[PageTest(ScriptsIndexPage::class)]
 final class ScriptsIndexPageTest extends EngineTestCase
 {
     public function test_the_scripts_show_newest_first(): void

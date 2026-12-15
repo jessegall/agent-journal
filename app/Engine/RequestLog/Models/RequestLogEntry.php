@@ -1,0 +1,102 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\RequestLog\Models;
+
+use App\Engine\Domains\RootModel;
+use App\Engine\RequestLog\Data\RecordServedRequestData;
+use App\Engine\RequestLog\Resources\RequestLogEntryResource;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Override;
+
+/**
+ * A request the journal served: its method, path, status and duration.
+ *
+ * @property string $id
+ * @property string $method
+ * @property string $path
+ * @property int $status
+ * @property int $duration_ms
+ * @property CarbonImmutable $created_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
+ */
+#[Table('request_log_entries')]
+final class RequestLogEntry extends RootModel
+{
+    public const null UPDATED_AT = null;
+
+    /**
+     * @return array<string, string>
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'status' => 'integer',
+            'duration_ms' => 'integer',
+            'created_at' => 'immutable_datetime',
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * Creates the entry of a served request.
+     */
+    public static function create(RecordServedRequestData $data): self
+    {
+        $entry = new self();
+
+        $entry->fillFromData($data);
+
+        $entry->save();
+
+        return $entry;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Deletes every entry but the newest ones, as many as the limit.
+     */
+    public static function deleteBeyondNewest(int $limit): void
+    {
+        $keptIds = self::query()->newestFirst()->limit($limit)->pluck('id');
+
+        self::query()->whereNotIn('id', $keptIds)->delete();
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): RequestLogEntryResource
+    {
+        return RequestLogEntryResource::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * The entries, the newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('created_at')->orderByDesc('id');
+    }
+}

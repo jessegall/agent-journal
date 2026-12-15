@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
 use Domain\Scripts\Data\CreateScriptTestRunData;
@@ -13,7 +13,7 @@ use Domain\Scripts\Events\ScriptTestRunCreated;
 use Domain\Scripts\Exceptions\ScriptRefused;
 use Domain\Scripts\Tests\Support\SeedsScripts;
 
-#[Tests(CreateScriptTestRunCommand::class)]
+#[CommandTest(CreateScriptTestRunCommand::class)]
 final class CreateScriptTestRunTest extends EngineTestCase
 {
     use SeedsScripts;

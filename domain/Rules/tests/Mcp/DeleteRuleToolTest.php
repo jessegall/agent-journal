@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Rules\Data\CreateRuleData;
@@ -12,7 +12,7 @@ use Domain\Rules\Mcp\Tools\DeleteRuleTool;
 use Domain\Rules\Resources\RuleResource;
 use Domain\Rules\RulesApi;
 
-#[Tests(DeleteRuleTool::class)]
+#[ToolTest(DeleteRuleTool::class)]
 final class DeleteRuleToolTest extends EngineTestCase
 {
     public function test_the_rule_goes(): void

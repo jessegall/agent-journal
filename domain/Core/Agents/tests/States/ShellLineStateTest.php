@@ -16,7 +16,7 @@ use App\Engine\Shell\Data\LearnShellClassificationData;
 use App\Engine\Shell\Models\Support\ShapeClassificationSchemaBuilder;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\Tools\LearnShellClassificationTool;
 use Domain\Core\Agents\States\ShellLineState;
@@ -24,7 +24,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use PhpOption\None;
 use PhpOption\Some;
 
-#[Tests(ShellLineState::class)]
+#[StateTest(ShellLineState::class)]
 final class ShellLineStateTest extends EngineTestCase
 {
     use SeedsAccounts;

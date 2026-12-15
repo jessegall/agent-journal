@@ -9,12 +9,12 @@ use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Models\Process;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\ReadProcessTool;
 use Tests\Drivers\AgentContainerTestCase;
 
-#[Tests(ReadProcessTool::class)]
+#[ToolTest(ReadProcessTool::class)]
 final class ReadProcessToolTest extends AgentContainerTestCase
 {
     public function test_a_running_process_is_read_by_its_last_lines(): void

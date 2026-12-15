@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
@@ -15,7 +15,7 @@ use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\ScriptsApi;
 use PhpOption\None;
 
-#[Tests(DeleteScriptCommand::class)]
+#[CommandTest(DeleteScriptCommand::class)]
 final class DeleteScriptTest extends EngineTestCase
 {
     public function test_the_script_goes(): void

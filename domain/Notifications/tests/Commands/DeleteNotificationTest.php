@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationCommand;
 use Domain\Notifications\Data\CreateNotificationData;
@@ -12,7 +12,7 @@ use Domain\Notifications\Events\NotificationDeleted;
 use Domain\Notifications\NotificationsApi;
 use Domain\Notifications\Resources\NotificationResource;
 
-#[Tests(DeleteNotificationCommand::class)]
+#[CommandTest(DeleteNotificationCommand::class)]
 final class DeleteNotificationTest extends EngineTestCase
 {
     public function test_the_notification_goes(): void

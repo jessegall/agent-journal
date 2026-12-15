@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Listeners;
 
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Profiles\Listeners\ShippedProfileCreator;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\ProfilesApi;
 
-#[Tests(ShippedProfileCreator::class)]
+#[ListenerTest(ShippedProfileCreator::class)]
 final class ShippedProfileCreatorTest extends EngineTestCase
 {
     public function test_the_first_user_gets_the_shipped_profiles_once(): void

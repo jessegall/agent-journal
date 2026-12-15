@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Profiles\Mcp\Tools\AddProfileAgentTool;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 
-#[Tests(AddProfileAgentTool::class)]
+#[ToolTest(AddProfileAgentTool::class)]
 final class AddProfileAgentToolTest extends EngineTestCase
 {
     use SeedsProfiles;

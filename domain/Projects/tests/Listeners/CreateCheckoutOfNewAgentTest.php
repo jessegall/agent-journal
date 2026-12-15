@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Listeners;
 
 use App\Engine\Projects\Enums\FolderMode;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Data\CreateChatData;
@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Queue;
 use PhpOption\None;
 use PhpOption\Some;
 
-#[Tests(CreateCheckoutOfNewAgent::class)]
+#[ListenerTest(CreateCheckoutOfNewAgent::class)]
 final class CreateCheckoutOfNewAgentTest extends EngineTestCase
 {
     use SeedsStorage;

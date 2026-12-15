@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
@@ -19,7 +19,7 @@ use Domain\Projects\Models\ProjectLeftover;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 
-#[Tests(DeleteProjectCommand::class)]
+#[CommandTest(DeleteProjectCommand::class)]
 final class DeleteProjectTest extends EngineTestCase
 {
     use SeedsStorage;

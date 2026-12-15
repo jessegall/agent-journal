@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
@@ -14,7 +14,7 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Http;
 
-#[Tests(UpdateIntegrationAccountCommand::class)]
+#[CommandTest(UpdateIntegrationAccountCommand::class)]
 final class UpdateIntegrationAccountTest extends EngineTestCase
 {
     use SeedsIntegrations;

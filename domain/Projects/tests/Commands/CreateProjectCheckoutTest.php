@@ -6,7 +6,7 @@ namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Docker\Enums\VolumePurpose;
 use App\Engine\Projects\Enums\FolderMode;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
@@ -21,7 +21,7 @@ use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 
-#[Tests(CreateProjectCheckoutCommand::class)]
+#[CommandTest(CreateProjectCheckoutCommand::class)]
 final class CreateProjectCheckoutTest extends EngineTestCase
 {
     use SeedsStorage;

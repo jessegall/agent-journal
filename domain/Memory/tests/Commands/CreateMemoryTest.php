@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Events\MemoryCreated;
 use Illuminate\Validation\ValidationException;
 
-#[Tests(CreateMemoryCommand::class)]
+#[CommandTest(CreateMemoryCommand::class)]
 final class CreateMemoryTest extends EngineTestCase
 {
     private const string SAMPLE_RUN_ONLY_THE = 'Run only the domain tests.';

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -14,7 +14,7 @@ use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
 use Domain\Core\Inboxes\InboxesApi;
 
-#[Tests(AddMessageReactionCommand::class)]
+#[CommandTest(AddMessageReactionCommand::class)]
 final class AddMessageReactionTest extends EngineTestCase
 {
     public function test_a_reaction_is_given_once_per_actor_and_emoji(): void

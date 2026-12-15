@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Integrations\Mcp\Tools\DeleteIntegrationAccountTool;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 
-#[Tests(DeleteIntegrationAccountTool::class)]
+#[ToolTest(DeleteIntegrationAccountTool::class)]
 final class DeleteIntegrationAccountToolTest extends EngineTestCase
 {
     use SeedsIntegrations;

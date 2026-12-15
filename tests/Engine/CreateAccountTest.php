@@ -8,10 +8,10 @@ use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Drivers\Accounts\Commands\CreateAccount\CreateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateAccountData;
-use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 
-#[EngineTest(CreateAccountCommand::class)]
+#[CommandTest(CreateAccountCommand::class)]
 final class CreateAccountTest extends EngineTestCase
 {
     private const string FOLDER = '01JAAAAAAAAAAAAAAAAAAAAAAA';

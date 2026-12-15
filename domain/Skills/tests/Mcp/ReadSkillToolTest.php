@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Skills\Tests\Mcp;
 
 use App\Engine\Publishing\AgentFileInstaller;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Skills\Data\CreateSkillData;
@@ -15,7 +15,7 @@ use Domain\Skills\SkillsApi;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
-#[Tests(ReadSkillTool::class)]
+#[ToolTest(ReadSkillTool::class)]
 final class ReadSkillToolTest extends EngineTestCase
 {
     private const string BODY = '# Messages';

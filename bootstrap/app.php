@@ -7,6 +7,7 @@ use App\Http\Middleware\ActAsSignedInUser;
 use App\Http\Middleware\InertiaMiddleware;
 use App\Http\Middleware\RecordActorSign;
 use App\Http\Middleware\ResumeUnfinishedSetup;
+use App\Http\Middleware\ServedRequestRecorder;
 use App\Http\Responses\FieldLabeller;
 use App\Http\Responses\NotFoundResponder;
 use App\Http\Responses\RefusalResponder;
@@ -45,6 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 InertiaMiddleware::class,
                 RecordActorSign::class,
                 ResumeUnfinishedSetup::class,
+                ServedRequestRecorder::class,
             ],
             prepend: [
                 TrimStrings::class,

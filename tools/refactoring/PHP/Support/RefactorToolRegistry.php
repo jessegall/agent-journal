@@ -112,6 +112,7 @@ use Tools\Refactoring\PHP\Tools\Tests\RuleTestSectionWriter;
 use Tools\Refactoring\PHP\Tools\Tests\TestValidatorMover;
 use Tools\Refactoring\PHP\Tools\Tests\ToolFixtureRecorder;
 use Tools\Refactoring\PHP\Tools\Tests\ToolTestSectionWriter;
+use Tools\Refactoring\PHP\Tools\Tests\TypedTestAttributeWriter;
 
 /**
  * Every refactor tool, by the name it is run with, grouped as its folder under tools/refactoring/PHP/Tools: code style,
@@ -228,6 +229,7 @@ final class RefactorToolRegistry
         'tool-test-sections' => ToolTestSectionWriter::class,
         'record-tool-fixtures' => ToolFixtureRecorder::class,
         'domain-test-suites' => DomainTestSuiteWriter::class,
+        'typed-test-attributes' => TypedTestAttributeWriter::class,
 
         'remove-methods' => MethodRemover::class,
         'remove-attribute' => RemoveAttribute::class,

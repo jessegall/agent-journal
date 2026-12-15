@@ -15,14 +15,14 @@ use App\Engine\Drivers\Accounts\Data\CreateAccountData;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Data\StartAccountLoginData;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use PhpOption\Some;
 
-#[Tests(AccountsSetupPage::class)]
+#[PageTest(AccountsSetupPage::class)]
 final class AccountsSetupPageTest extends EngineTestCase
 {
     private const string FOLDER = '01JAAAAAAAAAAAAAAAAAAAAAAA';

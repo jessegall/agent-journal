@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Settings\Enums\SettingGroup;
-use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Http\Pages\Settings\StorageSettingsPage;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Engine\TestDomainTestCase;
 
-#[EngineTest(StorageSettingsPage::class)]
+#[PageTest(StorageSettingsPage::class)]
 final class StorageSettingsPageTest extends TestDomainTestCase
 {
     public function test_the_storage_section_shows_only_its_settings_with_their_values(): void
@@ -23,7 +23,7 @@ final class StorageSettingsPageTest extends TestDomainTestCase
             ->where('section.key', SettingGroup::Storage->value)
             ->where('section.title', SettingGroup::Storage->label())
             ->where('section.settings', self::holdsOnlyBoxes(...))
-            ->where('sectionLinks.4.isCurrent', true)
+            ->where('sectionGroups.1.links.2.isCurrent', true)
             ->etc());
     }
 

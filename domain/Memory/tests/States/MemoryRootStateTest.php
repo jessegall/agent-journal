@@ -11,7 +11,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
@@ -23,7 +23,7 @@ use Domain\Memory\Resources\MemoryResource;
 use Domain\Memory\States\MemoryRootState;
 use PhpOption\None;
 
-#[Tests(MemoryRootState::class)]
+#[StateTest(MemoryRootState::class)]
 final class MemoryRootStateTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -11,12 +11,12 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Enums\HookType;
-use App\Engine\Testing\Attributes\EngineTest;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use PhpOption\None;
 
-#[EngineTest(ReceiveHookCallCommand::class)]
+#[CommandTest(ReceiveHookCallCommand::class)]
 final class ReceiveHookCallTest extends EngineTestCase
 {
     use SeedsAccounts;

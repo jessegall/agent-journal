@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Names;
 
-use App\Engine\Testing\Attributes\EngineTest;
-use App\Engine\Testing\Attributes\Tests;
 use Override;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Name;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Tests\Architecture\Validators\Tests\TestedSubjectsValidator;
 use Tests\Architecture\Validators\Tests\TestNameValidator;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Steps\MoveClassesStep;
@@ -20,7 +19,7 @@ use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\RefactorTool;
 
 /**
- * Fixes what TestNameValidator finds: a test that names what it tests in #[Tests] or #[EngineTest] but is called
+ * Fixes what TestNameValidator finds: a test that names what it tests in a test attribute but is called
  * otherwise is renamed to that subject with Test (TaskWatchDeliveryTest testing StateEventDelivery becomes
  * StateEventDeliveryTest), or, when that name is taken, to the subject and its own words.
  */
@@ -111,14 +110,14 @@ final class TestNameRenamer extends RefactorTool
     }
 
     /**
-     * The short name of the class a #[Tests] or #[EngineTest] attribute names, or null for any other attribute.
+     * The short name of the class a test attribute names, or null for any other attribute.
      */
     private static function subjectNamedBy(Attribute $attribute): string|null
     {
         $attributeName = CodebaseTree::resolvedNameOf($attribute->name);
         $subject = $attribute->args[0]->value ?? null;
 
-        if (! in_array($attributeName, [Tests::class, EngineTest::class], true)) {
+        if (! in_array($attributeName, TestedSubjectsValidator::testAttributes(), true)) {
             return null;
         }
 

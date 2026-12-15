@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
@@ -13,7 +13,7 @@ use Domain\Tasks\Events\TaskDeleted;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
 
-#[Tests(DeleteTaskCommand::class)]
+#[CommandTest(DeleteTaskCommand::class)]
 final class DeleteTaskTest extends EngineTestCase
 {
     public function test_the_task_goes_with_its_log(): void

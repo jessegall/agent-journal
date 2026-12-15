@@ -12,7 +12,7 @@ use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ListenerTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Listeners\FlagAgentWait;
 use Domain\Chat\Support\AgentWaitCache;
@@ -21,7 +21,7 @@ use Domain\Core\Agents\Data\StartAgentWaitData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use PhpOption\None;
 
-#[Tests(FlagAgentWait::class)]
+#[ListenerTest(FlagAgentWait::class)]
 final class FlagAgentWaitTest extends EngineTestCase
 {
     use SeedsAccounts;

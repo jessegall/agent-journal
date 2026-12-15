@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Data\GithubTokenData;
 use Domain\Integrations\Http\Pages\AddProject\AddGithubTokenPage;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(AddGithubTokenPage::class)]
+#[PageTest(AddGithubTokenPage::class)]
 final class AddGithubTokenPageTest extends EngineTestCase
 {
     use SeedsIntegrations;

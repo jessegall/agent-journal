@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Comments\CommentsApi;
 use Domain\Comments\Data\CreateCommentData;
@@ -12,7 +12,7 @@ use Domain\Comments\Http\Pages\CommentShowPage;
 use Domain\Comments\Resources\CommentResource;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(CommentShowPage::class)]
+#[PageTest(CommentShowPage::class)]
 final class CommentShowPageTest extends EngineTestCase
 {
     private const string REPLY = 'Done.';

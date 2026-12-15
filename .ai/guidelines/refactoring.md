@@ -62,7 +62,8 @@ and nothing else.
   `hoist-arguments`, `name-ternaries`, `name-if-conditions`, `name-closures`, `inline-if-conditions`.
 - **Long lines**: `break-long-calls`, `break-long-conditions`, `split-long-strings`.
 - **Models and values**: `constructors-always-make`, `data-bases`, `trailing-nulls`.
-- **Names and tests**: `shared-prefix-names`, `test-names-after-subjects`, `name-words` (prints the words in use).
+- **Names and tests**: `shared-prefix-names`, `test-names-after-subjects`, `typed-test-attributes`, `name-words` (prints
+  the words in use).
 - **Dead code**: `remove-dead-classes`. **Frontend files moved**: `move-frontend`.
 - **Markup that stands in several places** made one component: `extract-components [<folder or Vue file>...]`. What
   differs becomes typed props, events and slots, every place uses the component, and the imports follow. Run it without

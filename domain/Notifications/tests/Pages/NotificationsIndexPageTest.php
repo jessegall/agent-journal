@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\Http\Pages\NotificationsIndexPage;
@@ -12,7 +12,7 @@ use Domain\Notifications\NotificationsApi;
 use Domain\Notifications\Resources\NotificationResource;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(NotificationsIndexPage::class)]
+#[PageTest(NotificationsIndexPage::class)]
 final class NotificationsIndexPageTest extends EngineTestCase
 {
     public function test_the_notifications_show_newest_number_first(): void

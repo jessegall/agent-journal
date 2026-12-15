@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
@@ -14,7 +14,7 @@ use Domain\Scripts\ScriptsApi;
 use Inertia\Testing\AssertableInertia;
 use PhpOption\None;
 
-#[Tests(ScriptVersionsPage::class)]
+#[PageTest(ScriptVersionsPage::class)]
 final class ScriptVersionsPageTest extends EngineTestCase
 {
     private const string FIRST = "ON Journal.Agents.Hooks.StopRequested\n  STOP\nEND\n";

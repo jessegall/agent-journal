@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Domain\Notifications\Data\CreateNotificationData;
 use Domain\Notifications\Events\NotificationCreated;
 use Illuminate\Validation\ValidationException;
 
-#[Tests(CreateNotificationCommand::class)]
+#[CommandTest(CreateNotificationCommand::class)]
 final class CreateNotificationTest extends EngineTestCase
 {
     private const string SAMPLE_TASK_12_IS = 'Task 12 is done';

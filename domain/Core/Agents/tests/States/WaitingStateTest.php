@@ -14,7 +14,7 @@ use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\StateTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Commands\StartAgentWait\StartAgentWaitCommand;
 use Domain\Core\Agents\Data\StartAgentWaitData;
@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Queue;
 use PhpOption\None;
 use PhpOption\Some;
 
-#[Tests(WaitingState::class)]
+#[StateTest(WaitingState::class)]
 final class WaitingStateTest extends EngineTestCase
 {
     use SeedsAccounts;

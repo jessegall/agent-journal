@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Projects\Mcp\Tools\CreateProjectTool;
 
-#[Tests(CreateProjectTool::class)]
+#[ToolTest(CreateProjectTool::class)]
 final class CreateProjectToolTest extends EngineTestCase
 {
     private const string SAMPLE_AGENT_JOURNAL = 'Agent journal';

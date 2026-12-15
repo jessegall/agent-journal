@@ -7,12 +7,12 @@ namespace Tests\Http;
 use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
 use App\Engine\Setups\Data\RecordSetupProgressData;
 use App\Engine\Setups\Enums\SetupRunChange;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Pages\Settings\SetupsIndexPage;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(SetupsIndexPage::class)]
+#[PageTest(SetupsIndexPage::class)]
 final class SetupsIndexPageTest extends EngineTestCase
 {
     public function test_a_setup_never_started_offers_start(): void

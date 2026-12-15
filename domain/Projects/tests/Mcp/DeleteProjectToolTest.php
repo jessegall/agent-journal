@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Projects\Data\CreateProjectData;
@@ -14,7 +14,7 @@ use Domain\Projects\ProjectsApi;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Tests\Support\SeedsStorage;
 
-#[Tests(DeleteProjectTool::class)]
+#[ToolTest(DeleteProjectTool::class)]
 final class DeleteProjectToolTest extends EngineTestCase
 {
     use SeedsStorage;

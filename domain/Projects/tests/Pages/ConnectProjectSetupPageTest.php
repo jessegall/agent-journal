@@ -6,7 +6,7 @@ namespace Domain\Projects\Tests\Pages;
 
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Http\Pages\Setups\ConnectProjectSetupPage;
 use Domain\Projects\ProjectsDomain;
@@ -14,7 +14,7 @@ use Illuminate\Filesystem\Filesystem;
 use Inertia\Testing\AssertableInertia;
 use Psr\Log\NullLogger;
 
-#[Tests(ConnectProjectSetupPage::class)]
+#[PageTest(ConnectProjectSetupPage::class)]
 final class ConnectProjectSetupPageTest extends EngineTestCase
 {
     public function test_the_step_shows_as_designed(): void

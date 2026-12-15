@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Http\Pages\RuleShowPage;
@@ -12,7 +12,7 @@ use Domain\Rules\Resources\RuleResource;
 use Domain\Rules\RulesApi;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(RuleShowPage::class)]
+#[PageTest(RuleShowPage::class)]
 final class RuleShowPageTest extends EngineTestCase
 {
     public function test_the_rule_shows_beside_the_list(): void

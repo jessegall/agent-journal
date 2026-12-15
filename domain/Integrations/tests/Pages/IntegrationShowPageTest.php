@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
@@ -13,7 +13,7 @@ use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(IntegrationShowPage::class)]
+#[PageTest(IntegrationShowPage::class)]
 final class IntegrationShowPageTest extends EngineTestCase
 {
     use SeedsIntegrations;

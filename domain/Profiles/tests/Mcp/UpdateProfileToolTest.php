@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Profiles\Data\CreateProfileData;
@@ -13,7 +13,7 @@ use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
 use Domain\Profiles\ProfilesApi;
 use Domain\Profiles\Resources\ProfileResource;
 
-#[Tests(UpdateProfileTool::class)]
+#[ToolTest(UpdateProfileTool::class)]
 final class UpdateProfileToolTest extends EngineTestCase
 {
     public function test_the_profile_changes(): void

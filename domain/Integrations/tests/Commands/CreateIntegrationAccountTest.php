@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
@@ -15,7 +15,7 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use PhpOption\None;
 
-#[Tests(CreateIntegrationAccountCommand::class)]
+#[CommandTest(CreateIntegrationAccountCommand::class)]
 final class CreateIntegrationAccountTest extends EngineTestCase
 {
     use SeedsIntegrations;

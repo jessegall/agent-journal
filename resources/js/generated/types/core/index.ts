@@ -606,7 +606,7 @@ export type InstructionSection = 1 | 2 | 3 | 4 | 5;
 export type InstructionsSettingsPage = {
 title: string,
 section?: SettingGroupData,
-sectionLinks: PageLinkData[],
+sectionGroups: SectionLinkGroupData[],
 sectionComponent: PageComponentData | null,
 saveLabel: string,
 resetLabel: string,
@@ -672,6 +672,7 @@ readonly segments: SegmentClassification[],
 readonly syntaxActions: Action[],
 };
 export type LineOutcome = 'complete' | 'unsupported' | 'invalid' | 'limit_exceeded';
+export type LinkNoteTone = 'muted' | 'faint';
 export type LinkResource = {
 readonly id: string,
 readonly source: string,
@@ -781,7 +782,7 @@ readonly code: string | null,
 export type MemorySettingsPage = {
 title: string,
 section?: SettingGroupData,
-sectionLinks: PageLinkData[],
+sectionGroups: SectionLinkGroupData[],
 sectionComponent: PageComponentData | null,
 saveLabel: string,
 resetLabel: string,
@@ -1191,6 +1192,12 @@ readonly factSections: ReaderSectionData[],
 readonly notices: ReaderNoticeData[],
 readonly outline?: ReaderOutlineData,
 };
+export type RecordServedRequestData = {
+readonly method: string,
+readonly path: string,
+readonly status: number,
+readonly durationMs: number,
+};
 export type RecordSetupProgressData = {
 readonly change: SetupRunChange,
 readonly stage: number,
@@ -1225,6 +1232,14 @@ readonly image: string,
 readonly command: string[],
 readonly workingFolder: string,
 readonly labels: Record<string, string>,
+};
+export type RequestLogEntryResource = {
+readonly id: string,
+readonly method: string,
+readonly path: string,
+readonly status: number,
+readonly durationMs: number,
+readonly createdAt: string,
 };
 export type ScanSetupPage = {
 keyLine: string,
@@ -1275,6 +1290,17 @@ export type SearchToolHit = {
 readonly record: string,
 readonly title: string,
 };
+export type SectionLinkData = {
+readonly label: string,
+readonly href: string,
+readonly isCurrent: boolean,
+readonly note: string | null,
+readonly noteTone: LinkNoteTone | null,
+};
+export type SectionLinkGroupData = {
+readonly label: string,
+readonly links: SectionLinkData[],
+};
 export type SegmentClassification = {
 readonly program: string | null,
 readonly actions: Action[],
@@ -1308,7 +1334,7 @@ readonly value: string | number | boolean,
 export type SettingsPage = {
 title: string,
 section?: SettingGroupData,
-sectionLinks: PageLinkData[],
+sectionGroups: SectionLinkGroupData[],
 sectionComponent: PageComponentData | null,
 saveLabel: string,
 resetLabel: string,
@@ -1324,7 +1350,7 @@ panel?: PagePanelData,
 export type SettingsPageLayout = {
 title: string,
 section?: SettingGroupData,
-sectionLinks: PageLinkData[],
+sectionGroups: SectionLinkGroupData[],
 sectionComponent: PageComponentData | null,
 saveLabel: string,
 resetLabel: string,
@@ -1340,7 +1366,7 @@ panel?: PagePanelData,
 export type SettingsPanelPageLayout = {
 title: string,
 section?: SettingGroupData,
-sectionLinks: PageLinkData[],
+sectionGroups: SectionLinkGroupData[],
 sectionComponent: PageComponentData | null,
 saveLabel: string,
 resetLabel: string,
@@ -1470,7 +1496,7 @@ readonly substitutions: CommandListNode[],
 export type SkillsSettingsPage = {
 title: string,
 section?: SettingGroupData,
-sectionLinks: PageLinkData[],
+sectionGroups: SectionLinkGroupData[],
 sectionComponent: PageComponentData | null,
 saveLabel: string,
 resetLabel: string,
@@ -1490,7 +1516,7 @@ export type StateTone = 'good' | 'warn' | 'danger' | 'busy' | 'quiet' | 'waiting
 export type StorageSettingsPage = {
 title: string,
 section?: SettingGroupData,
-sectionLinks: PageLinkData[],
+sectionGroups: SectionLinkGroupData[],
 sectionComponent: PageComponentData | null,
 saveLabel: string,
 resetLabel: string,
@@ -1575,7 +1601,7 @@ export type UpdatesSettingsPage = {
 version?: VersionData,
 title: string,
 section?: SettingGroupData,
-sectionLinks: PageLinkData[],
+sectionGroups: SectionLinkGroupData[],
 sectionComponent: PageComponentData | null,
 saveLabel: string,
 resetLabel: string,

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Events\SkillRead;
 use Domain\Skills\SkillsApi;
 
-#[Tests(ReadSkillCommand::class)]
+#[CommandTest(ReadSkillCommand::class)]
 final class ReadSkillTest extends EngineTestCase
 {
     private const string BODY = '# Messages';

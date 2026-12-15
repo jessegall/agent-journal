@@ -6,7 +6,7 @@ namespace Domain\Projects\Tests\Commands;
 
 use App\Engine\Projects\Exceptions\StorageFormatRefused;
 use App\Engine\Projects\StorageFormat;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Data\DeleteProjectStorageData;
@@ -20,7 +20,7 @@ use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 
-#[Tests(DeleteProjectStorageCommand::class)]
+#[CommandTest(DeleteProjectStorageCommand::class)]
 final class DeleteProjectStorageTest extends EngineTestCase
 {
     use SeedsStorage;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
 use Domain\Scripts\Data\CreateScriptData;
@@ -14,7 +14,7 @@ use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\ScriptsApi;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(ScriptTestPage::class)]
+#[PageTest(ScriptTestPage::class)]
 final class ScriptTestPageTest extends EngineTestCase
 {
     public function test_a_script_without_a_run_sends_none(): void

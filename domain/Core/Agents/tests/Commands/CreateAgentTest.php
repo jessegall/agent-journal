@@ -6,7 +6,7 @@ namespace Domain\Core\Agents\Tests\Commands;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
@@ -16,7 +16,7 @@ use Domain\Core\Agents\Exceptions\AgentRefused;
 use Illuminate\Validation\ValidationException;
 use Spatie\LaravelData\Optional;
 
-#[Tests(CreateAgentCommand::class)]
+#[CommandTest(CreateAgentCommand::class)]
 final class CreateAgentTest extends EngineTestCase
 {
     public function test_an_actor_becomes_a_numbered_agent(): void

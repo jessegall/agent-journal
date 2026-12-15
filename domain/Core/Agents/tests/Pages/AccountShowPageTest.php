@@ -6,14 +6,14 @@ namespace Domain\Core\Agents\Tests\Pages;
 
 use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCommand;
 use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Pages\AccountShowPage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(AccountShowPage::class)]
+#[PageTest(AccountShowPage::class)]
 final class AccountShowPageTest extends EngineTestCase
 {
     use SeedsAccounts;

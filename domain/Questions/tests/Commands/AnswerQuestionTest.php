@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Commands;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Data\AnswerQuestionData;
@@ -16,7 +16,7 @@ use Domain\Questions\QuestionsApi;
 use Domain\Questions\Resources\QuestionResource;
 use Illuminate\Validation\ValidationException;
 
-#[Tests(AnswerQuestionCommand::class)]
+#[CommandTest(AnswerQuestionCommand::class)]
 final class AnswerQuestionTest extends EngineTestCase
 {
     public function test_the_answer_ends_the_question(): void

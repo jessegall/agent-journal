@@ -7,7 +7,7 @@ namespace Domain\Core\Agents\Tests\Commands;
 use App\Drivers\Claude\Effort;
 use App\Drivers\Claude\Model;
 use App\Drivers\Claude\StreamJsonDriver;
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\CommandTest;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Actors\Models\Actor;
@@ -19,7 +19,7 @@ use Domain\Core\Agents\Events\AgentUpdated;
 use Domain\Core\Agents\Resources\AgentResource;
 use Illuminate\Validation\ValidationException;
 
-#[Tests(UpdateAgentCommand::class)]
+#[CommandTest(UpdateAgentCommand::class)]
 final class UpdateAgentTest extends EngineTestCase
 {
     public function test_only_the_name_changes(): void

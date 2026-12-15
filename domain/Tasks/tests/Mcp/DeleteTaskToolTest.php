@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Mcp;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\ToolTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
 use Domain\Tasks\Data\CreateTaskData;
@@ -12,7 +12,7 @@ use Domain\Tasks\Mcp\Tools\DeleteTaskTool;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksApi;
 
-#[Tests(DeleteTaskTool::class)]
+#[ToolTest(DeleteTaskTool::class)]
 final class DeleteTaskToolTest extends EngineTestCase
 {
     public function test_the_task_goes(): void

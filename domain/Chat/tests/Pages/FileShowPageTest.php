@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
-use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\Attributes\PageTest;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Http\Pages\FileShowPage;
@@ -18,7 +18,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
 
-#[Tests(FileShowPage::class)]
+#[PageTest(FileShowPage::class)]
 final class FileShowPageTest extends EngineTestCase
 {
     public function test_a_markdown_file_shows_beside_the_grid_with_its_facts_its_actions_and_its_page(): void

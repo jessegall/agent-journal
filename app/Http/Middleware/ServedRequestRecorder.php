@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Middleware;
+
+use App\Engine\Bus\CommandBus;
+use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
+use App\Engine\RequestLog\Data\RecordServedRequestData;
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation;
+
+/**
+ * Records each request the journal served, with how long it took, once the response is sent.
+ */
+final readonly class ServedRequestRecorder
+{
+    /**
+     * The paths of requests that only report to the journal itself.
+     *
+     * @var list<string>
+     */
+    private const array LEFT_OUT_PATHS = ['_boost/browser-logs', 'up'];
+
+    /**
+     * The most characters of a method and a path the log keeps.
+     */
+    private const int METHOD_LIMIT = 8;
+
+    private const int PATH_LIMIT = 512;
+
+    public function __construct(private CommandBus $commands) {}
+
+    /**
+     * Handles the request, and leaves its start time for the record made at the end.
+     */
+    public function handle(Request $request, Closure $next): HttpFoundation\Response
+    {
+        $request->attributes->set(self::class, microtime(true));
+
+        return $next($request);
+    }
+
+    /**
+     * Records the request once its response is sent.
+     */
+    public function terminate(Request $request, HttpFoundation\Response $response): void
+    {
+        $startedAt = $request->attributes->get(self::class);
+        $isLeftOut = ! is_float($startedAt) || $request->is(...self::LEFT_OUT_PATHS);
+
+        if ($isLeftOut) {
+            return;
+        }
+
+        $data = RecordServedRequestData::from([
+            'method' => Str::limit($request->method(), self::METHOD_LIMIT, ''),
+            'path' => Str::limit('/'.ltrim($request->path(), '/'), self::PATH_LIMIT, ''),
+            'status' => $response->getStatusCode(),
+            'durationMs' => (int) round((microtime(true) - $startedAt) * 1000),
+        ]);
+
+        $this->commands->dispatch(new RecordServedRequestCommand($data));
+    }
+}
