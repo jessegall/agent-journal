@@ -145,6 +145,7 @@ final readonly class JsonDecodeScan extends CodeValidator
                 'App\\Engine\\Testing\\RecordedConnection::write',
                 'App\\Engine\\Testing\\RecordedConnection::assertMatchesRecording',
                 'App\\Engine\\Testing\\RecordedDocker::fromFiles',
+                'App\\Engine\\Testing\\RecordedDocker::respondOnceFrom',
                 'App\\Engine\\Testing\\RecordedHookLog::release',
                 'App\\Engine\\Testing\\RecordedProgram::entryOf',
                 'App\\Engine\\Testing\\RecordedTerminal::decodedBytesOf',

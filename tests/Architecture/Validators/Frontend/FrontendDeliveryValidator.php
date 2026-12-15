@@ -39,7 +39,7 @@ final readonly class FrontendDeliveryValidator extends CodeValidator
     ];
 
     private const array FETCH_FILES = [
-        '/resources/js/echo.ts',
+        '/resources/js/shared/echo.ts',
         '/resources/js/composables/usePresenceHeartbeat.ts',
     ];
 

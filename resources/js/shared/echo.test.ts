@@ -45,7 +45,7 @@ it("tries a failed channel sign-in again with growing pauses, then reloads the l
     vi.useFakeTimers();
     fetchMock.mockResolvedValueOnce(answer(502)).mockResolvedValueOnce(answer(502)).mockResolvedValueOnce(answer(200));
 
-    const result = signInToChannelWithRetries("private-chat.1", "1.1");
+    const result = signInToChannelWithRetries("private-inbox.1", "1.1");
     await vi.advanceTimersByTimeAsync(0);
     expect(channelsWaiting.value).toBe(1);
 
@@ -65,7 +65,7 @@ it("tries again when the server gives no answer", async () => {
     vi.useFakeTimers();
     fetchMock.mockRejectedValueOnce(new TypeError("network")).mockResolvedValueOnce(answer(200));
 
-    const result = signInToChannelWithRetries("private-chat.2", "1.1");
+    const result = signInToChannelWithRetries("private-inbox.2", "1.1");
     await vi.advanceTimersByTimeAsync(1000);
 
     expect(await result).toEqual({ auth: "key" });
@@ -74,7 +74,7 @@ it("tries again when the server gives no answer", async () => {
 it("does not try a refused channel sign-in again and does not reload", async () => {
     fetchMock.mockResolvedValue(answer(403));
 
-    await expect(signInToChannelWithRetries("private-chat.3", "1.1")).rejects.toThrow();
+    await expect(signInToChannelWithRetries("private-inbox.3", "1.1")).rejects.toThrow();
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(channelsWaiting.value).toBe(0);
@@ -84,7 +84,7 @@ it("does not try a refused channel sign-in again and does not reload", async () 
 it("does not reload after a sign-in that worked at once", async () => {
     fetchMock.mockResolvedValue(answer(200));
 
-    await signInToChannelWithRetries("private-chat.4", "1.1");
+    await signInToChannelWithRetries("private-inbox.4", "1.1");
     await Promise.resolve();
 
     expect(reload).not.toHaveBeenCalled();

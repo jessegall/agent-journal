@@ -122,5 +122,33 @@
         "output": "",
         "error": "",
         "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
+            "exec",
+            "-T",
+            "app",
+            "php",
+            "artisan",
+            "down"
+        ],
+        "output": "\n   INFO  Application is now in maintenance mode.  \n\n",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
+            "exec",
+            "-T",
+            "app",
+            "php",
+            "artisan",
+            "up"
+        ],
+        "output": "\n   INFO  Application is now live.  \n\n",
+        "error": "",
+        "exit": 0
     }
 ]

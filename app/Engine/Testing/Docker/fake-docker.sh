@@ -1,6 +1,7 @@
 #!/bin/sh
 # A docker that answers from a recording: each recorded call is a numbered folder in FAKE_DOCKER_STATE/answers.
-# @FOLDER@ in a recorded output is the folder the call ran in; "serves" starts the /up page, "stops" ends it.
+# @FOLDER@ in an output is the folder the call ran in; "serves" starts the /up page, "stops" ends it, "cuts" kills the
+# script as a power cut would, and "once" responds one time only.
 set -eu
 
 main() {
@@ -10,6 +11,9 @@ main() {
         echo "The recording has no response for: docker $*" >&2
         exit 99
     }
+    if [ -f "$response/cuts" ]; then
+        cut_script "$state" "$response"
+    fi
     sed "s|@FOLDER@|$PWD|g" "$response/output"
     cat "$response/error" >&2
     if [ -f "$response/serves" ]; then
@@ -18,7 +22,7 @@ main() {
     if [ -f "$response/stops" ]; then
         stop_up_page "$state"
     fi
-    exit "$(cat "$response/exit")"
+    finish_response "$response"
 }
 
 # Prints the folder of the first recorded call with exactly these arguments.
@@ -32,6 +36,23 @@ find_response() {
         return 0
     done
     return 1
+}
+
+# Kills the script that runs, leaving its traps unrun, and gives no response; the cut happens once.
+cut_script() {
+    rm -rf "$2"
+    kill -KILL "$(cat "$1/script.pid")"
+    exit 137
+}
+
+# Ends with the recorded exit code; a response given once is gone after it.
+finish_response() {
+    local code
+    code=$(cat "$1/exit")
+    if [ -f "$1/once" ]; then
+        rm -rf "$1"
+    fi
+    exit "$code"
 }
 
 # What a started journal does: response /up on the port the .env of this folder names.

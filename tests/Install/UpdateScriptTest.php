@@ -7,6 +7,7 @@ namespace Tests\Install;
 use App\Engine\Testing\RecordedDocker;
 use App\Engine\Testing\ShellRun;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;
 
@@ -39,6 +40,12 @@ final class UpdateScriptTest extends TestCase
     private const string SAMPLE_DOES_NOT_RESPONSE = 'does not answer';
 
     private const string SAMPLE_TAG_JOURNAL_FAKE = 'tag journal-fake-web:previous journal-fake-web';
+
+    private const string SAMPLE_APP_NOT_RUNNING = 'service "app" is not running';
+
+    private const string SAMPLE_COMPOSE_EXEC_DOWN = 'compose exec -T app php artisan down';
+
+    private const string SAMPLE_COMPOSE_EXEC_UP = 'compose exec -T app php artisan up';
 
     private RecordedDocker|null $docker = null;
 
@@ -305,6 +312,102 @@ final class UpdateScriptTest extends TestCase
         $this->assertSame($this->installedCommit, $this->commitFile());
         $this->assertFileExists($this->folder().'/services/web/old.txt');
         $this->assertContains(self::SAMPLE_TAG_JOURNAL_FAKE, $this->docker()->calls());
+    }
+
+    public function test_a_journal_that_cannot_say_whether_work_runs_stops_the_update_with_its_reason(): void
+    {
+        $this->installation('journal-stopped');
+
+        $this->publishWebChange();
+
+        $run = $this->update();
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertStringContainsString(self::SAMPLE_APP_NOT_RUNNING, $run->errorOutput);
+        $this->assertSame($this->installedCommit, $this->commitFile());
+        $this->assertFileExists($this->folder().'/services/web/old.txt');
+    }
+
+    public function test_work_that_starts_while_the_update_downloads_stops_it_before_a_file_changes(): void
+    {
+        $this->installation('work-running');
+
+        $this->docker()->respondOnceFrom($this->recording('updated'), self::SAMPLE_COMPOSE_EXEC_RUNNING_WORK);
+
+        $this->publishWebChange();
+
+        $run = $this->update(['JOURNAL_UPDATE_WORK_WAIT' => '0']);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertStringContainsString(self::SAMPLE_RUNNING_STORAGE_WORK, $run->errorOutput);
+        $this->assertSame($this->installedCommit, $this->commitFile());
+        $this->assertFileExists($this->folder().'/services/web/old.txt');
+        $this->assertContains(self::SAMPLE_COMPOSE_EXEC_DOWN, $this->docker()->calls());
+        $this->assertContains(self::SAMPLE_COMPOSE_EXEC_UP, $this->docker()->calls());
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function cuts(): array
+    {
+        return [
+            'while the new files hold and an image builds' => [self::SAMPLE_COMPOSE_BUILD_WEB],
+            'while the database migrates' => [self::SAMPLE_COMPOSE_RUN_RM],
+            'while the services restart' => [self::SAMPLE_COMPOSE_UP_D],
+            'after the restart and before the new commit is written' => [self::SAMPLE_COMPOSE_EXEC_UP],
+        ];
+    }
+
+    #[DataProvider('cuts')]
+    public function test_an_update_cut_off_ends_in_one_whole_version_on_the_next_run(string $call): void
+    {
+        $this->installation();
+
+        $tip = $this->publishWebChange();
+
+        $this->docker()->cutAt($call);
+
+        $cut = $this->update();
+        $next = $this->update();
+
+        $this->assertNotSame(0, $cut->exitCode);
+        $this->assertTrue($next->hasSucceeded(), $next->errorOutput);
+        $this->assertWholeRelease($tip);
+    }
+
+    public function test_an_update_cut_off_after_its_commit_was_written_keeps_the_new_release(): void
+    {
+        $this->installation();
+
+        $tip = $this->publishWebChange();
+
+        $this->assertTrue($this->update()->hasSucceeded());
+
+        $work = $this->folder().'/.update/work';
+
+        mkdir($work.'/previous/services/web', 0777, true);
+        file_put_contents($work.'/previous/services/web/old.txt', "old\n");
+        file_put_contents($work.'/target', $tip."\n");
+        mkdir($this->folder().'/.update/lock', 0777, true);
+        file_put_contents($this->folder().'/.update/lock/pid', (string) $this->deadProcessId());
+        file_put_contents($this->folder().'/.update/lock/phase', "start {$tip}");
+
+        $run = $this->update();
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertWholeRelease($tip);
+    }
+
+    /**
+     * Asserts that the installation is wholly the release of the commit: its mark, its files and no work left over.
+     */
+    private function assertWholeRelease(string $commit): void
+    {
+        $this->assertSame($commit, $this->commitFile());
+        $this->assertFileExists($this->folder().'/services/web/new.txt');
+        $this->assertFileDoesNotExist($this->folder().'/services/web/old.txt');
+        $this->assertDirectoryDoesNotExist($this->folder().'/.update/work');
     }
 
     /**

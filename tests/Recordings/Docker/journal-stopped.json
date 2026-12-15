@@ -1,0 +1,16 @@
+[
+    {
+        "arguments": [
+            "compose",
+            "exec",
+            "-T",
+            "app",
+            "php",
+            "artisan",
+            "journal:running-work"
+        ],
+        "output": "",
+        "error": "service \"app\" is not running\n",
+        "exit": 1
+    }
+]

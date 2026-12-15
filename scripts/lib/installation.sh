@@ -125,7 +125,7 @@ wait_for_up() {
 # Prints the top-level names of an installation that belong to its owner and its data, never to a release: an update
 # leaves them as they are.
 kept_entries() {
-    printf '%s\n' .env .credentials.env .installed-commit .update backups storage projects project-exports project-checkouts
+    printf '%s\n' .env .credentials.env .installed-commit .installed-commit.new .update backups storage projects project-exports project-checkouts
 }
 
 # Prints the commit the installation is at, which is written once it answers; fails when the file is missing.
@@ -134,7 +134,8 @@ read_installed_commit() {
     tr -d ' \n' < .installed-commit
 }
 
-# Records the commit the installation is at.
+# Records the commit the installation is at, in one step: a cut leaves the old mark or the new one, never half of one.
 write_installed_commit() {
-    printf '%s\n' "$1" > .installed-commit
+    printf '%s\n' "$1" > .installed-commit.new
+    mv -f .installed-commit.new .installed-commit
 }

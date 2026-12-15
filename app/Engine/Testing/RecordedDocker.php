@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Engine\Testing;
 
 use App\Engine\Records\Attributes\DecodesAnyJson;
+use App\Engine\Testing\Exceptions\RecordedCallMissing;
 use Illuminate\Filesystem\Filesystem;
+use Symfony\Component\Process\Exception\ProcessSignaledException;
 use Symfony\Component\Process\Process;
 
 /**
- * A fake docker program on the PATH of a shell script, answering from a real, sanitized recording: each recorded call
- * has its arguments, output, error output and exit code. It keeps every call it was asked, and a call the recording
- * does not hold fails with exit code 99.
+ * A fake docker program on the PATH of a shell script that responds from a real, sanitized recording, keeps every call,
+ * and fails a call the recording does not hold with exit code 99; a test may also cut the script off at a call.
  */
 final class RecordedDocker
 {
@@ -56,6 +57,11 @@ final class RecordedDocker
         'uname',
         'wc',
     ];
+
+    /**
+     * The exit code of a script a cut killed, as a shell reports a process ended by SIGKILL.
+     */
+    private const int CUT_EXIT_CODE = 137;
 
     private string $state;
 
@@ -128,10 +134,42 @@ final class RecordedDocker
         $process = new Process(['sh', $script], $this->home, $this->environmentWith($environment));
 
         $process->setTimeout(60);
+        $process->start();
 
-        $process->run();
+        file_put_contents($this->state.'/script.pid', (string) $process->getPid());
+
+        try {
+            $process->wait();
+        } catch (ProcessSignaledException) {
+            return new ShellRun(self::CUT_EXIT_CODE, $process->getOutput(), $process->getErrorOutput());
+        }
 
         return new ShellRun($process->getExitCode() ?? 1, $process->getOutput(), $process->getErrorOutput());
+    }
+
+    /**
+     * Kills the running script, as a power cut would, the next time it makes this call; the call is not answered.
+     */
+    public function cutAt(string $call): void
+    {
+        $folder = $this->state.'/answers/0-cut-'.$this->recorded++;
+
+        mkdir($folder);
+
+        file_put_contents($folder.'/arguments', str_replace(' ', "\n", $call));
+        touch($folder.'/cuts');
+    }
+
+    /**
+     * Responds to the call once from the recording, before every other response.
+     *
+     * @param  string  $path
+     * @param  string  $call
+     */
+    #[DecodesAnyJson]
+    public function respondOnceFrom(string $path, string $call): void
+    {
+        $this->recordOnce(json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR), $call);
     }
 
     /**
@@ -220,22 +258,60 @@ final class RecordedDocker
     private function record(array $recording): void
     {
         foreach ($recording as $call) {
-            $folder = $this->state.'/answers/'.str_pad((string) $this->recorded++, 3, '0', STR_PAD_LEFT);
+            $name = str_pad((string) $this->recorded++, 3, '0', STR_PAD_LEFT);
 
-            mkdir($folder);
+            $this->writeResponse($name, $call);
+        }
+    }
 
-            file_put_contents($folder.'/arguments', implode("\n", $call['arguments']));
-            file_put_contents($folder.'/output', $call['output']);
-            file_put_contents($folder.'/error', $call['error']);
-            file_put_contents($folder.'/exit', (string) $call['exit']);
+    /**
+     * Writes the recorded response to the call as one the fake docker gives once, before every other.
+     *
+     * @param  list<array{arguments: list<string>, output: string, error: string, exit: int, serves?: bool, stops?: bool}>  $recording
+     * @param  string  $call
+     */
+    private function recordOnce(array $recording, string $call): void
+    {
+        foreach ($recording as $recorded) {
+            $isCall = implode(' ', $recorded['arguments']) === $call;
 
-            if (($call['serves'] ?? null) === true) {
-                touch($folder.'/serves');
+            if ($isCall) {
+                $name = '0-once-'.$this->recorded++;
+
+                $this->writeResponse($name, $recorded);
+
+                touch($this->state.'/answers/'.$name.'/once');
+
+                return;
             }
+        }
 
-            if (($call['stops'] ?? null) === true) {
-                touch($folder.'/stops');
-            }
+        throw RecordedCallMissing::forDocker($call);
+    }
+
+    /**
+     * Writes one recorded call as the folder of the given name the fake docker reads.
+     *
+     * @param  string  $name
+     * @param  array{arguments: list<string>, output: string, error: string, exit: int, serves?: bool, stops?: bool}  $call
+     */
+    private function writeResponse(string $name, array $call): void
+    {
+        $folder = $this->state.'/answers/'.$name;
+
+        mkdir($folder);
+
+        file_put_contents($folder.'/arguments', implode("\n", $call['arguments']));
+        file_put_contents($folder.'/output', $call['output']);
+        file_put_contents($folder.'/error', $call['error']);
+        file_put_contents($folder.'/exit', (string) $call['exit']);
+
+        if (($call['serves'] ?? null) === true) {
+            touch($folder.'/serves');
+        }
+
+        if (($call['stops'] ?? null) === true) {
+            touch($folder.'/stops');
         }
     }
 
