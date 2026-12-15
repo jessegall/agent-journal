@@ -17,6 +17,11 @@ main() {
     case "$STEP" in
         clear) clear_chosen_folder "$RELEASE" "$CHOSEN_FOLDER" ;;
         replace) clear_chosen_folder "$RELEASE" "$CHOSEN_FOLDER" && replace_confirmed_journal "$CHOSEN_FOLDER" ;;
+        stopped)
+            INSTALL_WORK=$HOME/work
+            remember_made_folder "$CHOSEN_FOLDER"
+            remove_made_folder
+            ;;
         choose)
             place=$(choose_install_place "$RELEASE" "$CHOSEN_FOLDER" localhost:1)
             place_value "$place" folder

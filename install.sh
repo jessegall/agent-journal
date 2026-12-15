@@ -41,7 +41,7 @@ main() {
         INSTALL_FAILURE=$private/failure
         export INSTALL_FAILURE
         # shellcheck disable=SC2064
-        trap "stop_install_worker; menu_release; remove_installed_docker; [ ! -f '$private/failure' ] || cat '$private/failure' >&2; rm -rf -- '$private'" EXIT
+        trap "stop_install_worker; menu_release; remove_made_folder; remove_installed_docker; [ ! -f '$private/failure' ] || cat '$private/failure' >&2; rm -rf -- '$private'" EXIT
         answers=$(show_install_menu "$private/release" "$HOME/agent-journal" "$(find_free_port "${JOURNAL_FIRST_PORT:-54700}")") ||
             exit 1
         shown=yes
@@ -259,6 +259,7 @@ run_install_steps() {
 prepare_folder() {
     if [ ! -f "$folder/.env" ]; then
         place_release "$private/release" "$folder"
+        remember_made_folder "$folder"
         cd "$folder" || fail "$(text_of install.folder_unopened folder "$folder")"
         write_environment "$folder" "$port"
         name_agent_profile

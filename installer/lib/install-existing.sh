@@ -4,10 +4,11 @@
 # Makes the folder free for the new journal, or keeps a journal the user confirmed to replace until every later check
 # passed. Ends with 1 when the user goes back to choose another folder, and 2 when Docker cannot say which journal it is.
 clear_chosen_folder() {
-    local release=$1 folder=$2 notice= facts
+    local release=$1 folder=$2 notice= facts INSTALL_RELEASE=$1
     while :; do
         is_folder_free "$folder" && return 0
         if holds_unfinished_journal "$folder"; then
+            # Resume keeps it, and Start over here has deleted it: either way the folder is ready for the install.
             ask_about_folder "$release" install-unfinished "$(folder_values "$folder")"
             return
         fi
@@ -39,6 +40,38 @@ holds_journal() {
     [ ! -L "$1" ] && [ -f "$1/compose.yaml" ] && [ ! -e "$1/.git" ] &&
         grep -q '^COMPOSE_PROJECT_NAME=.' "$1/.env" 2> /dev/null &&
         grep -qE '^[0-9a-f]{40}$' "$1/.installed-commit" 2> /dev/null
+}
+
+# Keeps that this run made the folder, so an install that is stopped before it finishes takes it away again.
+remember_made_folder() {
+    mkdir -p "$INSTALL_WORK" && printf '%s\n' "$1" > "$INSTALL_WORK/made-folder"
+}
+
+# Takes away the folder this run made when its install did not finish, with the containers and volumes it started;
+# a folder the run found, or a finished install, stays as it is.
+remove_made_folder() {
+    local folder
+    folder=$(cat "$INSTALL_WORK/made-folder" 2> /dev/null) || return 0
+    rm -f -- "$INSTALL_WORK/made-folder"
+    holds_unfinished_journal "$folder" || return 0
+    text_of existing.removing_unfinished folder "$folder"
+    remove_unfinished_journal "$folder"
+}
+
+# Takes the unfinished install in the folder down with its containers and volumes, and deletes the folder.
+remove_unfinished_journal() {
+    holds_unfinished_journal "$1" || return 1
+    (cd "$1" && docker compose down --volumes --remove-orphans) > /dev/null 2>&1 || :
+    rm -rf -- "${1:?}"
+}
+
+# Start over here, on the unfinished install screen: asks once, then deletes the unfinished install, so the folder is
+# free for a new one; Keep it goes back to the question.
+action_start_over() {
+    local folder
+    folder=$(jq -r '.existing_folder' "$2")
+    screen_act "$INSTALL_RELEASE/installer/menus/install-start-over.json" "$2" || return 3
+    remove_unfinished_journal "$folder"
 }
 
 # A folder the installer made for a journal whose install did not finish: its settings name the journal's repository,

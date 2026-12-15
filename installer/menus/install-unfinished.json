@@ -37,6 +37,21 @@
                 },
                 {
                     "onSelect": {
+                        "type": "start_over",
+                        "values": []
+                    },
+                    "key": "start_over",
+                    "label": "Start over here",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "onSelect": {
                         "type": "go_back",
                         "values": []
                     },

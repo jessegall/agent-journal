@@ -6,6 +6,7 @@ namespace App\Http\TerminalMenus\Offline;
 
 use App\Http\TerminalMenus\Actions\GoBack;
 use App\Http\TerminalMenus\Actions\GoOn;
+use App\Http\TerminalMenus\Actions\StartOver;
 use App\Http\TerminalMenus\Attributes\Pregenerated;
 use Override;
 
@@ -63,6 +64,7 @@ final class UnfinishedInstallMenu extends InstallChoiceMenu
     {
         return [
             $this->item('resume')->onSelect(new GoOn()),
+            $this->item('start_over')->onSelect(new StartOver()),
             $this->item('another')->onSelect(new GoBack()),
         ];
     }

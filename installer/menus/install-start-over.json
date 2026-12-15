@@ -1,0 +1,87 @@
+{
+    "key": "install-start-over",
+    "title": "Start over here?",
+    "sections": [
+        {
+            "type": "header",
+            "title": "Start over here?",
+            "line": "Installing Agent Journal",
+            "isDone": false
+        },
+        {
+            "type": "text",
+            "lines": [
+                "{state.existing_folder}",
+                "This deletes the unfinished install in this folder, with its settings and data."
+            ],
+            "look": "plain"
+        },
+        {
+            "type": "list",
+            "key": "choices",
+            "items": [
+                {
+                    "onSelect": {
+                        "type": "go_back",
+                        "values": []
+                    },
+                    "key": "keep",
+                    "label": "Keep it",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                },
+                {
+                    "onSelect": {
+                        "type": "go_on",
+                        "values": []
+                    },
+                    "key": "delete",
+                    "label": "Delete and start over",
+                    "line": null,
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
+                }
+            ],
+            "pageSize": 0,
+            "isChoosable": true
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "Enter",
+                    "input": [
+                        "enter"
+                    ],
+                    "label": "choose",
+                    "onSelect": {
+                        "type": "choose",
+                        "values": []
+                    }
+                },
+                {
+                    "key": "Esc",
+                    "input": [
+                        "escape"
+                    ],
+                    "label": "back",
+                    "onSelect": {
+                        "type": "go_back",
+                        "values": []
+                    }
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null,
+    "values": []
+}

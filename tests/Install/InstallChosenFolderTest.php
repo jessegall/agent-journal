@@ -55,6 +55,54 @@ final class InstallChosenFolderTest extends TestCase
         $this->assertFileExists("{$folder}/.env");
     }
 
+    public function test_starting_over_deletes_the_unfinished_install_after_one_question(): void
+    {
+        $docker = $this->recordedDocker();
+        $folder = $this->unfinishedJournalIn($docker);
+
+        $run = $this->clear($docker, $folder, ['start_over', 'delete']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame(['install-unfinished', 'install-start-over'], $this->shownScreens($docker));
+        $this->assertDirectoryDoesNotExist($folder);
+    }
+
+    public function test_keeping_it_goes_back_to_the_unfinished_install_question(): void
+    {
+        $docker = $this->recordedDocker();
+        $folder = $this->unfinishedJournalIn($docker);
+
+        $run = $this->clear($docker, $folder, ['start_over', 'keep', 'resume']);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame(['install-unfinished', 'install-start-over', 'install-unfinished'], $this->shownScreens($docker));
+        $this->assertFileExists("{$folder}/.env");
+    }
+
+    public function test_a_stopped_install_takes_away_the_folder_it_made(): void
+    {
+        $docker = $this->recordedDocker();
+        $folder = $this->unfinishedJournalIn($docker);
+
+        $run = $this->runChosen($docker, 'stopped', $folder, []);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertDirectoryDoesNotExist($folder);
+    }
+
+    public function test_a_stopped_install_leaves_a_finished_journal_where_it_is(): void
+    {
+        $docker = $this->recordedDocker();
+        $folder = $this->unfinishedJournalIn($docker);
+
+        file_put_contents("{$folder}/.installed-commit", str_repeat('a', 40)."\n");
+
+        $run = $this->runChosen($docker, 'stopped', $folder, []);
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertFileExists("{$folder}/.env");
+    }
+
     public function test_an_unfinished_install_is_left_when_another_folder_is_chosen(): void
     {
         $docker = $this->recordedDocker();
