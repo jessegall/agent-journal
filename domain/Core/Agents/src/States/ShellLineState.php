@@ -122,9 +122,11 @@ final class ShellLineState extends ActorState implements ToolUseCounter
     public function onToolRequested(HookCall $call): iterable
     {
         foreach ($call->shellCall as $shell) {
-            yield from $this->wrapped($shell, $call->workingFolder());
+            $line = $this->reader->read($shell->command, ShellDialect::Bash);
 
-            $this->keepUnclassified($shell);
+            yield from $this->wrapped($shell, $line, $call->workingFolder());
+
+            $this->keepUnclassified($line);
         }
     }
 
@@ -196,12 +198,13 @@ final class ShellLineState extends ActorState implements ToolUseCounter
      * working folder; nothing when no segment is wrapped.
      *
      * @param  ShellCall  $shell
+     * @param  ShellLine  $line
      * @param  Option<string>  $folder
      * @return iterable<ShellLineRewrite|RecordShellSegmentsCommand>
      */
-    private function wrapped(ShellCall $shell, Option $folder): iterable
+    private function wrapped(ShellCall $shell, ShellLine $line, Option $folder): iterable
     {
-        $wrapped = $this->wrapper->wrapCommand($shell->command);
+        $wrapped = $this->wrapper->wrap($line);
         $segments = [];
 
         foreach ($wrapped->segments as $segment) {
@@ -226,9 +229,8 @@ final class ShellLineState extends ActorState implements ToolUseCounter
     /**
      * Keeps each segment of the line the journal could not classify.
      */
-    private function keepUnclassified(ShellCall $shell): void
+    private function keepUnclassified(ShellLine $line): void
     {
-        $line = $this->reader->read($shell->command, ShellDialect::Bash);
         $classification = $this->classifier->classify($line);
 
         foreach ($line->segments as $index => $segment) {

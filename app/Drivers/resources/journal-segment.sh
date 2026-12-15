@@ -1,17 +1,18 @@
 #!/bin/sh
-# Runs one segment of a shell line the journal rewrote, telling the journal when it started and stopped.
+# Runs one segment of a shell line the journal rewrote; a sender beside it tells the journal when it started and stopped.
 #   journal-segment <segment id> <program> [arguments...]   (JOURNAL_TOKEN in the environment)
 set -u
 
 main() {
-    local segment origin code
+    local segment origin ended code
     segment=$1
     shift
     origin=$(read_origin) || exec "$@"
-    notify_journal "$origin" "$segment" '{"signal":"started"}'
+    ended=$(mktemp) || exec "$@"
+    notify_in_order "$origin" "$segment" "$(now)" "$ended" &
     run_segment "$@"
     code=$?
-    notify_journal "$origin" "$segment" "{\"signal\":\"stopped\",\"exitCode\":$code}"
+    printf '%s %s\n' "$code" "$(now)" > "$ended.tmp" && mv "$ended.tmp" "$ended"
     exit "$code"
 }
 
@@ -23,9 +24,26 @@ read_origin() {
     head -n 1 "$file"
 }
 
+# Seconds since the epoch, the moment a signal is about.
+now() {
+    date +%s
+}
+
 # Runs the segment as it was written, keeping its exit code.
 run_segment() {
     "$@"
+}
+
+# Sends the start, waits until the segment wrote its end, then sends the end: in order, and never in the segment's way.
+notify_in_order() {
+    local origin=$1 segment=$2 started=$3 ended=$4 code at
+    notify_journal "$origin" "$segment" "{\"signal\":\"started\",\"at\":$started}"
+    while [ ! -s "$ended" ]; do
+        sleep 0.1
+    done
+    read -r code at < "$ended"
+    rm -f "$ended"
+    notify_journal "$origin" "$segment" "{\"signal\":\"stopped\",\"exitCode\":$code,\"at\":$at}"
 }
 
 # A notify_journal that fails never stops the segment; the bearer reaches curl on its standard input.

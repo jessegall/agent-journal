@@ -8,8 +8,6 @@ use App\Engine\Shell\Parsing\Dtos\CommandSegment;
 use App\Engine\Shell\Parsing\Dtos\ShellLine;
 use App\Engine\Shell\Parsing\Enums\Join;
 use App\Engine\Shell\Parsing\Enums\LineOutcome;
-use App\Engine\Shell\Parsing\Enums\ShellDialect;
-use App\Engine\Shell\Parsing\ShellLineReader;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\Shell\Wrapping\Dtos\WrappedLine;
 use Illuminate\Support\Str;
@@ -75,18 +73,6 @@ final readonly class LineWrapper
         'unset',
         'wait',
     ];
-
-    public function __construct(private ShellLineReader $reader) {}
-
-    /**
-     * A shell command rewritten with every segment that runs a program inside the wrapper.
-     */
-    public function wrapCommand(string $command): WrappedLine
-    {
-        $line = $this->reader->read($command, ShellDialect::Bash);
-
-        return $this->wrap($line);
-    }
 
     /**
      * The line rewritten with every segment that runs a program inside the wrapper; a line that is not complete is

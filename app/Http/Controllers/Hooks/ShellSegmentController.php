@@ -35,7 +35,12 @@ final readonly class ShellSegmentController
             return new Response('', Response::HTTP_UNAUTHORIZED);
         }
 
-        $data = RecordShellSegmentSignalData::from([...$request->json()->all(), 'at' => microtime(true)]);
+        $values = [
+            'at' => microtime(true),
+            ...$request->json()->all(),
+        ];
+
+        $data = RecordShellSegmentSignalData::from($values);
 
         $this->commands->dispatch(new RecordShellSegmentSignalCommand($segment, $data));
 

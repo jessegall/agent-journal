@@ -27,12 +27,29 @@ final class ProcessScriptTest extends EngineTestCase
 
         $this->runCommand($folder, 'echo out; echo wrong >&2; exit 3');
 
-        $calls = File::get("{$folder}/curl.log");
+        $calls = $this->callsOnceStopped($folder);
 
         $this->assertSame(self::PRINTED, File::get("{$folder}/processes/process-1.log"));
         $this->assertMatchesRegularExpression('/^\d+\n$/', File::get("{$folder}/processes/process-1.group"));
         $this->assertStringContainsString('/shell-segments/process-1', $calls);
-        $this->assertStringContainsString('{"signal":"stopped","exitCode":3}', $calls);
+        $this->assertMatchesRegularExpression('/\{"signal":"stopped","exitCode":3,"at":\d+\}/', $calls);
+    }
+
+    public function test_a_segment_runs_at_once_while_the_journal_is_slow_and_its_start_comes_before_its_end(): void
+    {
+        $folder = $this->scriptFolder();
+
+        File::put("{$folder}/bin/curl", "#!/bin/sh\nsleep 2\n{ printf '%s ' \"\$@\"; cat; echo; } >> \"{$folder}/curl.log\"\n");
+
+        $started = hrtime(true);
+
+        Process::env($this->environmentIn($folder))->run(['sh', "{$folder}/bin/journal-segment", 'segment-1', 'true'])->throw();
+
+        $seconds = (hrtime(true) - $started) / 1e9;
+        $calls = $this->callsOnceStopped($folder);
+
+        $this->assertLessThan(1, $seconds);
+        $this->assertLessThan(strpos($calls, '"stopped"'), strpos($calls, '"started"'));
     }
 
     public function test_a_stop_ends_the_process_and_what_it_started(): void
@@ -134,5 +151,19 @@ final class ProcessScriptTest extends EngineTestCase
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
             'JOURNAL_TOKEN' => 'the-token',
         ];
+    }
+
+    /**
+     * What the stand-in curl was sent, once the background sender sent the end of the segment.
+     */
+    private function callsOnceStopped(string $folder): string
+    {
+        $log = "{$folder}/curl.log";
+
+        for ($tries = 0; $tries < 100 && ! str_contains((string) @file_get_contents($log), '"stopped"'); $tries++) {
+            usleep(50000);
+        }
+
+        return File::get($log);
     }
 }
