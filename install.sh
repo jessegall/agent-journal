@@ -27,6 +27,12 @@ main() {
         JOURNAL_BUNDLE=$private/release/resources/terminal
         export JOURNAL_BUNDLE
         load_screen_library "$JOURNAL_BUNDLE"
+        menu_hold
+        # A fault is kept until the held screen is given back, so its message stands on the user's own screen.
+        INSTALL_FAILURE=$private/failure
+        export INSTALL_FAILURE
+        # shellcheck disable=SC2064
+        trap "menu_release; [ ! -f '$private/failure' ] || cat '$private/failure' >&2; rm -rf -- '$private'" EXIT
         answers=$(show_install_menu "$private/release" "$HOME/agent-journal" "$(find_free_port "${JOURNAL_FIRST_PORT:-54700}")") ||
             exit 1
         shown=yes
@@ -60,6 +66,9 @@ main() {
     port=$(read_setting APP_PORT)
     if [ "$shown" = yes ]; then
         show_ready "$private/release" "http://localhost:$port" "$folder"
+        # A fault a later try got past is no longer one to show.
+        rm -f -- "$INSTALL_FAILURE"
+        menu_release
     fi
     print_address "http://localhost:$port" "$folder"
 }
@@ -275,7 +284,11 @@ print_address() {
 }
 
 fail() {
-    echo "$1" >&2
+    if [ -n "${INSTALL_FAILURE:-}" ]; then
+        printf '%s\n' "$1" > "$INSTALL_FAILURE"
+    else
+        echo "$1" >&2
+    fi
     exit 1
 }
 

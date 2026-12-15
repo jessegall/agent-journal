@@ -226,7 +226,8 @@ def draw_row($row; $x; $cells; $centred):
     | (if $centred then (($cells - $used) / 2 | floor) else 0 end) as $indent
     | (if $row.cursor then
         esc + "\($x - 3)G" + paint("text"; false; true) + (" " * ($cells + 6))
-        + esc + "\($x - 2)G" + paint("accent"; true; true) + (if $colors == "no" then ">" else "›" end)
+        + esc + "\($x - 2)G" + paint("accent"; true; true)
+        + (if $row.cursor == "pending" then spinner_frame elif $colors == "no" then ">" else "›" end)
       else "" end)
     + esc + "\($x + $indent)G"
     + ([$row.left[] | paint(.role; .bold; (if .track then "track" else $row.cursor end)) + (.text | .[:$cells])] | add // "")
@@ -246,7 +247,9 @@ def draw_row($row; $x; $cells; $centred):
 | ([$screen.sections[] | select(.type == "keys")] | length * 3) as $keyRows
 | ($given + {room: (if $lists > 0 then ([($height - 8 - $others - ($groups - 1) - $keyRows) / $lists | floor, 3] | max) else 1000 end)}) as $state
 | (.focus // "") as $focus
-| screen_rows($screen; $focus; $state) as $rows
+| screen_rows($screen; $focus; $state) as $shown
+# After Enter the chosen row waits for the next screen with the progress spinner in front of it.
+| (if $given.pending then [$shown[] | if .cursor then .cursor = "pending" else . end] else $shown end) as $rows
 | column as $cells
 | ((($width - $cells) / 2 | floor) + 1) as $x
 | (([($height - ($rows | length)) / 2 | floor, 0] | max) + 1) as $top

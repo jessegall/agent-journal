@@ -6,14 +6,81 @@ menu_has_terminal() (
 )
 
 menu_enter() {
+    menu_stop_spinner
     stty -icanon -echo -isig -ixon -icrnl min 0 time 1 < /dev/tty || return 1
+    menu_is_held || printf '\033[?1049h' > /dev/tty
+    printf '\033[?25l' > /dev/tty
+}
+
+# A held screen stays in place between screens, so the next one draws over it with no blank screen in between.
+menu_restore() {
+    if menu_is_held; then
+        printf '\033[?2004l' > /dev/tty
+    else
+        printf '\033[?2004l\033[?25h\033[?1049l' > /dev/tty
+    fi
+    stty "$1" < /dev/tty
+    rm -rf -- "$2"
+}
+
+# Keeps the screen of the menus from one screen to the next, for a script that shows several in a row.
+# Plain prompts and a dumb terminal draw no full screen, so they are never held.
+menu_hold() {
+    [ "${JOURNAL_PLAIN:-}" != yes ] && [ "${TERM:-dumb}" != dumb ] || return 0
+    : > "$(menu_held_file)"
     printf '\033[?1049h\033[?25l' > /dev/tty
 }
 
-menu_restore() {
-    printf '\033[?2004l\033[?25h\033[?1049l' > /dev/tty
-    stty "$1" < /dev/tty
-    rm -rf -- "$2"
+# Gives the terminal back after a held screen: the spinner stops and the user's own screen returns.
+menu_release() {
+    menu_stop_spinner
+    menu_is_held || return 0
+    printf '\033[?25h\033[?1049l' > /dev/tty
+    rm -f -- "$(menu_held_file)"
+}
+
+# The file that says the screen is held, one for each script that shows menus.
+menu_held_file() {
+    printf '%s/journal-held.%s\n' "${TMPDIR:-/tmp}" "$$"
+}
+
+menu_is_held() {
+    [ -f "$(menu_held_file)" ]
+}
+
+# The file that holds the process id of the spinner on a chosen row, one for each script that shows menus.
+menu_spinner_file() {
+    printf '%s/journal-spinner.%s\n' "${TMPDIR:-/tmp}" "$$"
+}
+
+menu_stop_spinner() {
+    local file pid
+    file=$(menu_spinner_file)
+    [ -f "$file" ] || return 0
+    pid=$(cat "$file")
+    kill "$pid" 2> /dev/null
+    rm -f -- "$file"
+}
+
+# Draws the progress spinner in front of the chosen item, and on a held screen keeps it turning until the next screen;
+# nothing turns for a choice made by a key on another item, or on a screen without items.
+spin_chosen() {
+    local pending spin tick=$6
+    pending=$(printf '%s\n' "$1" | jq -c 'select(.result.key == .focus and .focus != null) | . + {pending: true}') || return 0
+    [ -n "$pending" ] || return 0
+    draw_changed_rows "$pending" "$2" "$3" "$4" "$5" "$tick" || return 0
+    menu_is_held || return 0
+    spin=$(mktemp -d "${TMPDIR:-/tmp}/journal-spin.XXXXXXXX") || return 0
+    cp "$5/drawn" "$spin/drawn"
+    (
+        trap 'rm -rf -- "$spin"' 0
+        while :; do
+            tick=$((tick + 1))
+            draw_changed_rows "$pending" "$2" "$3" "$4" "$spin" "$tick" || exit 0
+            sleep 0.1
+        done
+    ) > /dev/null 2>&1 &
+    printf '%s\n' "$!" > "$(menu_spinner_file)"
 }
 
 # Shows a screen over the whole terminal and prints what was chosen as JSON, its {state.<name>} marks filled from the
@@ -96,6 +163,7 @@ screen_loop() {
         state=$(printf '%s\n' "$state" | jq -c --arg key "$key" -f "$JOURNAL_BUNDLE/menu-state.jq") || return 1
         result=$(printf '%s\n' "$state" | jq -c '.result // empty')
         if [ -n "$result" ]; then
+            spin_chosen "$state" "$drawn_size" "$colors" "$theme" "$scratch" "$tick"
             printf '%s\n' "$result"
             return 0
         fi

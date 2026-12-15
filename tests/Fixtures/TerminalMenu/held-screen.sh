@@ -1,0 +1,36 @@
+#!/bin/sh
+# Runs two screens' worth of the menu library's entering and leaving in a terminal of its own, held when HELD is yes,
+# and keeps what the terminal was sent in the file typescript; with STEP=chosen it draws a screen whose row was chosen.
+set -eu
+
+main() {
+    if [ "${IN_TERMINAL:-no}" = no ]; then
+        export IN_TERMINAL=yes
+        script -q -e -c "sh '$0'" "$HOME/typescript" < /dev/null
+        exit 0
+    fi
+    # shellcheck disable=SC1091
+    . "$RELEASE/resources/terminal/lib/menu.sh"
+    case "${STEP:-screens}" in
+        screens) run_two_screens ;;
+        chosen) draw_chosen_row ;;
+    esac
+}
+
+run_two_screens() {
+    local saved
+    saved=$(stty -g < /dev/tty)
+    [ "${HELD:-no}" = no ] || menu_hold
+    menu_enter && menu_restore "$saved" "$(mktemp -d)"
+    menu_enter && menu_restore "$saved" "$(mktemp -d)"
+    menu_release
+}
+
+# A list whose first row was chosen, drawn without colour, so the row shows the spinner's first frame.
+draw_chosen_row() {
+    printf '{"screen":{"sections":[{"type":"list","key":"l","items":[{"key":"a","label":"Alpha","line":null}]}]},"focus":"a","pending":true}' |
+        jq -r --argjson height 3 --argjson width 40 --arg colors no --arg theme dark --argjson tick 0 \
+            -f "$RELEASE/resources/terminal/screen-draw.jq" > "$HOME/drawn"
+}
+
+main "$@"

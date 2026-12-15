@@ -16,7 +16,7 @@ CHATS_SCREEN=/terminal/menus/v1/chats
 FILES_SCREEN=/terminal/menus/v1/project-files
 
 main() {
-    local origin key program token session fixed_model fixed_effort values start chosen address reply
+    local origin key program token session fixed_model fixed_effort values start chosen address reply status
     origin=$(cat "$JOURNAL_SERVER_FOLDER/origin")
     if [ "${1:-}" = tools ]; then
         shift
@@ -45,7 +45,14 @@ main() {
     fixed_effort=$(option_value --effort "$@")
     address=$(start_address "$program" "$fixed_model" "$fixed_effort" '')
     if menu_has_terminal; then
-        chosen=$(show_start_screen "$origin" "$key" "$address") || exit $?
+        # The start screens follow each other on one held screen, given back before the program starts.
+        menu_hold
+        chosen=$(show_start_screen "$origin" "$key" "$address") || {
+            status=$?
+            menu_release
+            exit "$status"
+        }
+        menu_release
     else
         chosen=$(read_start_values "$origin" "$key" "$address" "$program") || exit $?
     fi
