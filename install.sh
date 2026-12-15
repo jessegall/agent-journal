@@ -247,22 +247,27 @@ place_release() {
     cp -R "$1/." "$2"
 }
 
-# Downloads, sets up the database and starts the journal, saying each step as it begins.
+# Downloads, starts the journal and sets up its database, saying each step as it begins.
 run_install_steps() {
-    report_step downloading "Downloading; the first time takes a while"
+    report_step downloading "Downloading and building; the first time takes a while"
+    download_services
+    report_step starting "Starting the journal's services"
     start_services
-    report_step starting "Starting"
+    report_step database "Setting up the database"
     migrate_database
     wait_for_install "http://127.0.0.1:$1"
     report_step finished ""
 }
 
-# The journal starts in steps: what it downloads and builds once, its database until it is healthy, then the rest.
-start_services() {
+# What the journal downloads and builds once.
+download_services() {
     prepare_backups_folder || fail "The backups folder could not be made: check that you may write in this folder."
     docker compose pull --ignore-buildable || fail "The download did not finish: check your internet connection, then try again."
     docker compose build || fail "The journal could not be built: read why with docker compose build."
-    report_step database "Setting up the database"
+}
+
+# The journal starts in steps: its database until it is healthy, then the rest.
+start_services() {
     docker compose up -d --wait postgres || fail "The database did not start: read why with docker compose logs postgres."
     docker compose up -d --no-build || fail "The journal did not start: read why with docker compose logs."
 }
@@ -270,7 +275,7 @@ start_services() {
 # A step that begins is said on its own line, or marked on the progress screen when one shows the steps.
 report_step() {
     if [ -n "${INSTALL_PROGRESS_FILE:-}" ]; then
-        mark_install_step "$INSTALL_PROGRESS_FILE" "$1"
+        mark_install_step "$INSTALL_PROGRESS_FILE" "$1" "$2"
     elif [ -n "$2" ]; then
         echo "$2"
     fi

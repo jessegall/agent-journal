@@ -44,13 +44,14 @@ final class InstallProgressMenu extends TerminalMenu
         $steps = [
             self::stepOf('preparing', __('core.terminal_menus.offline.install_progress_menu.preparing')),
             self::stepOf('downloading', __('core.terminal_menus.offline.install_progress_menu.downloading')),
-            self::stepOf('database', __('core.terminal_menus.offline.install_progress_menu.database')),
             self::stepOf('starting', __('core.terminal_menus.offline.install_progress_menu.starting')),
+            self::stepOf('database', __('core.terminal_menus.offline.install_progress_menu.database')),
         ];
 
         return [
             Menu::header($this->title(), __('core.terminal_menus.offline.install_progress_menu.line')),
             Menu::report('steps', $steps),
+            Menu::spinner('current', '{state.current_step}'),
         ];
     }
 

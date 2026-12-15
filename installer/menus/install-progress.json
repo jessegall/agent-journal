@@ -34,9 +34,9 @@
                     "actions": []
                 },
                 {
-                    "key": "database",
-                    "label": "Setting up the database",
-                    "line": "{state.step_database}",
+                    "key": "starting",
+                    "label": "Starting",
+                    "line": "{state.step_starting}",
                     "href": "",
                     "icon": "term",
                     "mark": null,
@@ -45,9 +45,9 @@
                     "actions": []
                 },
                 {
-                    "key": "starting",
-                    "label": "Starting",
-                    "line": "{state.step_starting}",
+                    "key": "database",
+                    "label": "Setting up the database",
+                    "line": "{state.step_database}",
                     "href": "",
                     "icon": "term",
                     "mark": null,
@@ -58,6 +58,13 @@
             ],
             "pageSize": 0,
             "isChoosable": false
+        },
+        {
+            "type": "progress",
+            "key": "current",
+            "label": "{state.current_step}",
+            "done": 0,
+            "total": null
         }
     ],
     "refreshAddress": null,

@@ -61,7 +61,7 @@ install_until_done() {
 install_with_progress() {
     local release=$1 progress worker status=0
     progress=$(install_progress_file)
-    write_findings "$progress" "$(jq -n '{step_preparing: "Done", step_downloading: "Waiting", step_database: "Waiting", step_starting: "Waiting"}')"
+    write_findings "$progress" "$(jq -n '{step_preparing: "Done", step_downloading: "Waiting", step_starting: "Waiting", step_database: "Waiting", current_step: "Starting the install"}')"
     run_marked_steps "$progress" "$(read_setting APP_PORT)" > "$progress.log" 2>&1 &
     worker=$!
     # Esc does not hide the build: the screen shows again until the steps end.
@@ -182,11 +182,11 @@ run_marked_steps() {
 # with the running step marked as the one that stopped.
 mark_install_step() {
     local found
-    found=$(jq -c --arg step "$2" '
+    found=$(jq -c --arg step "$2" --arg label "${3:-}" '
         (to_entries | map(select(.value == "Running") | .key)) as $running
         | if $step == "stopped" then reduce $running[] as $key (.; .[$key] = "Stopped") + {finished: "yes"}
           else reduce $running[] as $key (.; .[$key] = "Done")
-            | if $step == "finished" then . + {finished: "yes"} else .["step_" + $step] = "Running" end
+            | if $step == "finished" then . + {finished: "yes"} else .["step_" + $step] = "Running" | .current_step = $label end
           end' "$1")
     write_findings "$1" "$found"
 }
