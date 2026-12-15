@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Models\User;
+use App\Engine\Actors\ActorResolver;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
+use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Contracts\Events\Dispatcher;
 
@@ -31,18 +32,23 @@ final readonly class AgentActivityFeed
      */
     private const int KEPT_SECONDS_LIMIT = 3600;
 
-    public function __construct(private Dispatcher $events, private CacheManager $cache) {}
+    public function __construct(
+        private Dispatcher $events,
+        private CacheManager $cache,
+        private InboxesApi $inboxes,
+        private ActorResolver $actors,
+    ) {}
 
     /**
-     * Adds the activity to its agent's latest and sends them to every user's chat pages.
+     * Adds the activity to its agent's latest and sends them to the chat pages of the other members of its chats.
      */
     public function add(ChatAgentActivityData $activity): void
     {
         $lock = $this->cache->lock(self::keyOf($activity->actorId).':lock', self::LOCK_SECONDS_LIMIT);
         $recent = $lock->block(self::LOCK_SECONDS_LIMIT, fn (): array => $this->appended($activity));
 
-        foreach (User::query()->pluck('id') as $userId) {
-            $this->events->dispatch(new ChatAgentActivityShown((string) $userId, $recent));
+        foreach ($this->viewerIdsOf($activity->actorId) as $viewerId) {
+            $this->events->dispatch(new ChatAgentActivityShown($viewerId, $recent));
         }
     }
 
@@ -97,6 +103,24 @@ final readonly class AgentActivityFeed
     private static function arrayOf(ChatAgentActivityData $activity): array
     {
         return $activity->toArray();
+    }
+
+    /**
+     * The members of the agent's chats who may see what it does, the agent left out.
+     *
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    private function viewerIdsOf(string $actorId): array
+    {
+        $agent = $this->actors->actorOf($actorId);
+        $memberIds = [];
+
+        foreach ($this->inboxes->forActor($agent) as $inbox) {
+            array_push($memberIds, ...$this->inboxes->memberIdsOf($inbox->id));
+        }
+
+        return array_values(array_diff(array_unique($memberIds), [$actorId]));
     }
 
     /**

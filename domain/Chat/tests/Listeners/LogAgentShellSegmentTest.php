@@ -13,6 +13,8 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Listeners\LogAgentShellSegment;
+use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\InboxesApi;
 use Illuminate\Support\Facades\Event;
 
 #[Tests(LogAgentShellSegment::class)]
@@ -22,9 +24,9 @@ final class LogAgentShellSegmentTest extends EngineTestCase
 
     private const string SAMPLE_ARGUMENTS = 'test --filter=Login';
 
-    public function test_a_started_segment_reaches_every_user_split_into_its_program_and_arguments(): void
+    public function test_a_started_segment_reaches_the_members_of_the_agent_s_chat_split_into_its_program_and_arguments(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->agentInChat();
         $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => 'npm test --filter=Login'])];
 
         $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', 'npm test --filter=Login', 'npm test --filter=Login', $segments));
@@ -45,7 +47,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
 
     public function test_each_broadcast_carries_the_agents_latest_commands_newest_last(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->agentInChat();
         $segmentId = '01JSEGMENTBBBBBBBBBBBBBBBB';
 
         $segments = [
@@ -75,7 +77,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
 
     public function test_a_segment_without_a_program_shows_its_text_alone(): void
     {
-        $actorId = $this->actor()->getKey();
+        $actorId = $this->agentInChat();
         $segments = [WrappedSegmentData::from(['id' => self::SEGMENT, 'text' => 'STAGE=test'])];
 
         $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_3', 'STAGE=test && ls', 'STAGE=test && ls', $segments));
@@ -103,5 +105,22 @@ final class LogAgentShellSegmentTest extends EngineTestCase
         ])));
 
         Event::assertNotDispatched(ChatAgentActivityShown::class);
+    }
+
+    /**
+     * An agent in a chat with a signed-in user, who sees what it does; gives back the agent's id.
+     */
+    private function agentInChat(): string
+    {
+        $agent = $this->newActor();
+
+        $members = [
+            $this->actor(),
+            $agent,
+        ];
+
+        $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), $members);
+
+        return $agent->getKey();
     }
 }

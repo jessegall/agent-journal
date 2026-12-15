@@ -31,6 +31,10 @@ final class LogAgentToolCallTest extends EngineTestCase
 
     private string $chatId;
 
+    private Actor $owner;
+
+    private Actor $agent;
+
     /**
      * {@inheritDoc}
      */
@@ -39,20 +43,42 @@ final class LogAgentToolCallTest extends EngineTestCase
     {
         parent::setUp();
 
-        $this->chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), [$this->actor()])->id;
+        $this->owner = $this->actor();
+        $this->agent = $this->newActor();
+
+        $members = [
+            $this->owner,
+            $this->agent,
+        ];
+
+        $this->chatId = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Talk']), $members)->id;
     }
 
-    public function test_a_requested_tool_reaches_every_user_with_its_path_as_read_in_the_working_folder(): void
+    public function test_a_requested_tool_reaches_the_members_of_the_agent_s_chat_with_its_path_as_read_in_the_working_folder(): void
     {
-        $runId = $this->startChatRun($this->actor(), $this->chatId);
+        $runId = $this->startChatRun($this->agent, $this->chatId);
 
         Event::fake([ChatAgentActivityShown::class]);
 
         $this->requestTool($runId, 'Read', self::RUN_FOLDER.'/src/A.php', None::create());
 
-        Event::assertDispatched(ChatAgentActivityShown::class, fn (ChatAgentActivityShown $shown) => $shown->recent[0]->key === 'toolu_1'
+        Event::assertDispatched(ChatAgentActivityShown::class, fn (ChatAgentActivityShown $shown) => $shown->userId === $this->owner->getKey()
+            && $shown->recent[0]->key === 'toolu_1'
             && $shown->recent[0]->program === 'Read'
             && $shown->recent[0]->arguments->get() === 'src/A.php');
+    }
+
+    public function test_a_user_outside_the_agent_s_chats_receives_nothing(): void
+    {
+        $outsider = $this->newActor();
+        $runId = $this->startChatRun($this->agent, $this->chatId);
+
+        Event::fake([ChatAgentActivityShown::class]);
+
+        $this->requestTool($runId, 'Read', self::RUN_FOLDER.'/src/A.php', None::create());
+
+        Event::assertDispatchedTimes(ChatAgentActivityShown::class, 1);
+        Event::assertNotDispatched(ChatAgentActivityShown::class, static fn (ChatAgentActivityShown $shown): bool => $shown->userId === $outsider->getKey());
     }
 
     public function test_a_journal_tool_shows_its_name_without_the_prefix(): void
