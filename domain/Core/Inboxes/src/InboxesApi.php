@@ -141,6 +141,28 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
+     * The actor's inboxes it has not hidden that it opened last, at most the limit, and the open inbox whether it is
+     * hidden or not: the open inbox first, then the one opened last; each with its members and how many of its
+     * messages the actor has not read.
+     *
+     * @param  Actor  $actor
+     * @param  string  $openInboxId
+     * @param  int  $limit
+     * @return Collection<int, Inbox>
+     */
+    public function lastOpenedWithUnreadCounts(Actor $actor, string $openInboxId, int $limit): Collection
+    {
+        return Inbox::query()
+            ->shownToOrWithKey($actor, $openInboxId)
+            ->inboxFirst($openInboxId)
+            ->lastOpenedFirst($actor)
+            ->withUnreadCount($actor)
+            ->limit($limit)
+            ->get()
+            ->load('members');
+    }
+
+    /**
      * Changes the actor's own membership of the inbox.
      */
     public function updateMember(string $inboxId, UpdateInboxMemberData $data): InboxResource
@@ -469,7 +491,8 @@ final readonly class InboxesApi implements DomainApi
     }
 
     /**
-     * Records the actor as a reader of every message of the inbox, and shows it among the actor's open chats again.
+     * Records the actor as a reader of every message of the inbox and that it opened the inbox now, which shows it among
+     * the actor's open chats again.
      */
     public function read(string $inboxId): InboxResource
     {

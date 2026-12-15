@@ -13,7 +13,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 final readonly class ReadInboxHandler extends CommandHandler
 {
     /**
-     * Records the actor as a reader of every message of the inbox.
+     * Records the actor as a reader of every message of the inbox, and that it opened the inbox now.
      */
     public function handle(Inbox $inbox, Actor $actor): Inbox
     {

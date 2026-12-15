@@ -248,20 +248,72 @@ final class ChatShowPageTest extends EngineTestCase
         $this->assertSame(0, $page['liveProps']['agentActivity']['throttle']);
     }
 
-    public function test_the_tabs_show_the_viewers_chats_oldest_first_so_a_new_chat_is_last(): void
+    public function test_the_tabs_show_the_viewers_chats_in_the_order_it_opened_them_with_the_open_chat_last(): void
     {
         $actor = $this->actor();
-        $first = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'First']), [$actor]);
+        $inboxes = $this->domain(InboxesApi::class);
+        $first = $inboxes->create(CreateInboxData::from(['label' => 'First']), [$actor]);
 
         $this->travel(1)->seconds();
 
-        $second = $this->domain(InboxesApi::class)->create(CreateInboxData::from(['label' => 'Second']), [$actor]);
+        $second = $inboxes->create(CreateInboxData::from(['label' => 'Second']), [$actor]);
 
-        $this->get("/chats/{$first->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.tabs.0.label', 'First')
-            ->where('layout.tabs.1.key', $second->id)
+        $this->travel(1)->seconds();
+
+        $third = $inboxes->create(CreateInboxData::from(['label' => 'Third']), [$actor]);
+
+        $this->travel(1)->seconds();
+
+        $inboxes->read($first->id);
+
+        $this->get("/chats/{$second->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layout.tabs.0.key', $third->id)
+            ->where('layout.tabs.1.key', $first->id)
+            ->where('layout.tabs.2.key', $second->id)
             ->has('layout.panel.tabs', 4)
             ->where('layout.newChatHref', route('chats.new')));
+    }
+
+    public function test_an_opened_thirteenth_chat_has_a_tab_that_stays(): void
+    {
+        $viewer = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $oldest = $inboxes->create(CreateInboxData::from(['label' => 'Oldest']), [$viewer]);
+        $newest = $oldest;
+
+        foreach (range(1, 12) as $number) {
+            $this->travel(1)->seconds();
+
+            $newest = $inboxes->create(CreateInboxData::from(['label' => "Chat {$number}"]), [$viewer]);
+        }
+
+        $this->get("/chats/{$oldest->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('layout.tabs', 12)
+            ->where('layout.tabs.11.key', $oldest->id));
+
+        $this->travel(1)->seconds();
+
+        $this->post("/chats/{$oldest->id}/read");
+
+        $this->get("/chats/{$newest->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('layout.tabs', 12)
+            ->where('layout.tabs.10.key', $oldest->id)
+            ->where('layout.tabs.11.key', $newest->id));
+    }
+
+    public function test_a_closed_chat_that_is_opened_has_its_tab(): void
+    {
+        $viewer = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $kept = $inboxes->create(CreateInboxData::from(['label' => 'Kept']), [$viewer]);
+        $closed = $inboxes->create(CreateInboxData::from(['label' => 'Closed']), [$viewer]);
+
+        $inboxes->updateMember($closed->id, UpdateInboxMemberData::from(['isHidden' => true]));
+
+        $this->get("/chats/{$closed->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('layout.tabs', 2)
+            ->where('layout.tabs.0.key', $kept->id)
+            ->where('layout.tabs.1.key', $closed->id));
     }
 
     public function test_a_chat_whose_tab_the_viewer_closed_leaves_the_tabs(): void

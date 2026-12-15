@@ -23,6 +23,7 @@ use Override;
  * @property string $actor_id
  * @property Carbon $created_at
  * @property bool $is_hidden
+ * @property Carbon $opened_at
  * @property-read Inbox $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -55,6 +56,7 @@ final class InboxMember extends ChildModel
     {
         return [
             'is_hidden' => 'boolean',
+            'opened_at' => 'datetime',
         ];
     }
 
@@ -69,6 +71,7 @@ final class InboxMember extends ChildModel
 
         $member->inbox_id = $inbox->id;
         $member->actor_id = $actor->getKey();
+        $member->opened_at = now();
 
         $member->save();
 
@@ -88,13 +91,16 @@ final class InboxMember extends ChildModel
     }
 
     /**
-     * Shows the inbox among the member's open chats again; nothing when it was not hidden.
+     * Records that the member opened the inbox now, and shows it among the member's open chats again.
      */
-    public function show(): void
+    public function open(): void
     {
-        if ($this->is_hidden) {
-            $this->updateWith(UpdateInboxMemberData::from(['isHidden' => false]));
-        }
+        $this->is_hidden = false;
+        $this->opened_at = now();
+
+        $this->save();
+
+        $this->raise(new InboxMemberUpdated($this->inbox_id, $this->actor_id));
     }
 
     // ----------[ Getters ]----------

@@ -68,11 +68,14 @@ use PhpOption\Some;
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingMessage(string $messageId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingUpload(string $uploadId)
+ * @method static \App\Engine\Domains\ModelQuery<static> inboxFirst(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> lastOpenedFirst(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> shownTo(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> shownToOrWithKey(\App\Engine\Actors\Contracts\Actor $actor, string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> withMember(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withUnreadCount(\App\Engine\Actors\Contracts\Actor $actor)
  *
@@ -199,13 +202,13 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
-     * Records the actor as a reader of every message it had not read, and shows the inbox among its open chats again.
+     * Records the actor as a reader of every message it had not read, and that it opened the inbox now.
      */
     public function read(Actor $actor): void
     {
         $this->readMessages($actor, $this->getUnreadMessages($actor));
 
-        $this->firstMembershipsOf($actor)->get()->show();
+        $this->firstMembershipsOf($actor)->get()->open();
     }
 
     /**
@@ -579,6 +582,19 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     }
 
     /**
+     * Limits the query to the inboxes shown to the actor and the inbox with the id, whether the actor hid it or not.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     * @param  string  $inboxId
+     */
+    #[Scope]
+    protected function shownToOrWithKey(Builder $query, Actor $actor, string $inboxId): void
+    {
+        $query->whereKey($inboxId)->orWhere(static fn (Builder $inboxes) => $inboxes->shownTo($actor));
+    }
+
+    /**
      * Limits the query to the inbox that holds the upload.
      *
      * @param  Builder<self>  $query
@@ -611,6 +627,48 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     protected function newestFirst(Builder $query): void
     {
         $query->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /**
+     * Orders the inbox with the id before every other.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $inboxId
+     */
+    #[Scope]
+    protected function inboxFirst(Builder $query, string $inboxId): void
+    {
+        $query->orderByRaw('inboxes.id = ? desc', [$inboxId]);
+    }
+
+    /**
+     * Orders the inboxes by when the actor last opened them, the one opened last first, and newest first among equals.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     */
+    #[Scope]
+    protected function lastOpenedFirst(Builder $query, Actor $actor): void
+    {
+        $query
+            ->withMax([
+                'members as last_opened_at' => static fn (Builder $members) => self::membershipOfActor($members, $actor),
+            ], 'opened_at')
+            ->orderByDesc('last_opened_at')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
+    }
+
+    /**
+     * Limits the memberships to the actor's.
+     *
+     * @param  Builder<InboxMember>  $members
+     * @param  Actor  $actor
+     * @return Builder<InboxMember>
+     */
+    private static function membershipOfActor(Builder $members, Actor $actor): Builder
+    {
+        return $members->ofActor($actor);
     }
 
     /**

@@ -141,7 +141,7 @@ abstract class ChatPageLayout extends PageObject
     {
         $inbox = $this->chatRequest->record();
         $viewer = $this->current->actor();
-        $tabs = $this->tabsOf($viewer);
+        $tabs = $this->tabsOf($viewer, $inbox->id);
         $listHref = route('chats.index');
 
         return ChatLayoutData::builder()
@@ -194,15 +194,16 @@ abstract class ChatPageLayout extends PageObject
     }
 
     /**
-     * The chats the actor is in, as the chat page's tabs: the newest few whose tab the actor did not close, oldest first,
-     * so a new chat is the last tab.
+     * The chats the actor is in, as the chat page's tabs: the few it opened last whose tab it did not close, in the order
+     * it opened them, with the open chat always among them as the last tab.
      *
      * @param  Actor  $actor
+     * @param  string  $openInboxId
      * @return list<ChatTabData>
      */
-    private function tabsOf(Actor $actor): array
+    private function tabsOf(Actor $actor, string $openInboxId): array
     {
-        $inboxes = $this->inboxes->newestShownWithUnreadCounts($actor, self::TAB_LIMIT);
+        $inboxes = $this->inboxes->lastOpenedWithUnreadCounts($actor, $openInboxId, self::TAB_LIMIT);
         /**
          * @var list<string> $inboxIds
          */

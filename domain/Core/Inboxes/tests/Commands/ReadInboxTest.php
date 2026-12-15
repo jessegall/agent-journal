@@ -56,6 +56,29 @@ final class ReadInboxTest extends EngineTestCase
         $this->assertRaised(InboxMemberUpdated::class);
     }
 
+    public function test_the_inbox_read_last_comes_before_the_inboxes_opened_before_it(): void
+    {
+        $reader = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $first = $inboxes->create(CreateInboxData::from(['label' => 'First']), [$reader]);
+
+        $this->travel(1)->seconds();
+
+        $second = $inboxes->create(CreateInboxData::from(['label' => 'Second']), [$reader]);
+
+        $this->travel(1)->seconds();
+
+        $third = $inboxes->create(CreateInboxData::from(['label' => 'Third']), [$reader]);
+
+        $this->travel(1)->seconds();
+
+        $this->dispatch(new ReadInboxCommand($first->id));
+
+        $lastOpened = $inboxes->lastOpenedWithUnreadCounts($reader, $third->id, 3);
+
+        $this->assertSame([$third->id, $first->id, $second->id], $lastOpened->modelKeys());
+    }
+
     public function test_an_inbox_the_actor_is_no_member_of_is_refused(): void
     {
         $this->actor();
