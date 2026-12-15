@@ -20,9 +20,9 @@ launcher.sh	resources/terminal/launcher.sh
 lib/claude-login.sh	resources/terminal-programs/claude/lib/claude-login.sh
 lib/connection-check.sh	resources/terminal/lib/connection-check.sh
 lib/menu.sh	resources/terminal/lib/menu.sh
-lib/personal-files.sh	resources/terminal/lib/personal-files.sh
 lib/programs/claude.sh	resources/terminal-programs/claude/lib/programs/claude.sh
 lib/programs/codex.sh	resources/terminal-programs/codex/lib/programs/codex.sh
+lib/project-skills.sh	resources/terminal/lib/project-skills.sh
 lib/project-tools-commands.sh	resources/terminal/lib/project-tools-commands.sh
 lib/screen-requests.sh	resources/terminal/lib/screen-requests.sh
 lib/switch-key.sh	resources/terminal/lib/switch-key.sh

@@ -54,8 +54,8 @@ final class StartScreenScriptTest extends TestCase
 
         $this->assertSame('0', $this->written($home, 'status'));
         $this->assertSame('2', $this->written($home, 'posts'));
-        $this->assertSame("first\nsecond", $this->written($home, 'shown-revisions'));
-        $this->assertSame("saw-1\nsaw-2", $this->written($home, 'posted-revisions'));
+        $this->assertSame(['first', 'second'], explode("\n", $this->written($home, 'shown-revisions')));
+        $this->assertSame(['saw-1', 'saw-2'], explode("\n", $this->written($home, 'posted-revisions')));
         $this->assertSame('new', json_decode($this->written($home, 'stdout'), true)['model']);
     }
 

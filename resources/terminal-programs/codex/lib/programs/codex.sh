@@ -1,13 +1,12 @@
 . "$JOURNAL_BUNDLE/lib/project-tools-commands.sh"
-. "$JOURNAL_BUNDLE/lib/personal-files.sh"
+. "$JOURNAL_BUNDLE/lib/project-skills.sh"
 
 prepare_program() {
     local config=$1 origin=$2 mcp_url authentication
-    link_personal_files "$HOME/.codex" "$config" AGENTS.md || return 1
+    copy_project_skills "$JOURNAL_PROJECT_ROOT/.agents/skills" "$config/skills" || return 1
+    copy_project_skills "$JOURNAL_PROJECT_ROOT/.codex/skills" "$config/skills" || return 1
     write_project_tool_skills "$config/skills" || return 1
-    link_personal_entries "$HOME/.codex/skills" "$config/skills" || return 1
     write_project_commands "$config/prompts" || return 1
-    link_personal_entries "$HOME/.codex/prompts" "$config/prompts" || return 1
     mcp_url="$origin/agent/mcp/v1"
     jq -Rr --arg url "$mcp_url" --arg project "$JOURNAL_PROJECT_ROOT" '
         sub("__MCP_URL__"; ($url | @json)) | sub("__PROJECT_ROOT__"; ($project | @json))
@@ -26,7 +25,7 @@ prepare_program() {
 launch_program() {
     local config=$1 model=$2 effort=$3
     shift 3
-    # The bundle supplies the hooks; the program runs in the project, so its AGENTS.md and skills load as without the journal.
+    # The bundle supplies the hooks; the program runs in the project, so its AGENTS.md loads; its skills were copied into the chat folder.
     set -- codex --no-daemon --dangerously-bypass-hook-trust --cd "$JOURNAL_PROJECT_ROOT" \
         --model "$model" --config "model_reasoning_effort=\"$effort\"" "$@"
     # The waiter beside the program queues a line for its conversation when work waits; it ends with the program.

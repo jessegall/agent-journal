@@ -30,6 +30,7 @@ main() {
     answer=$(wait_for_confirmation "$bundle" "$private" "$folder")
     key=$(value_of key "$answer")
     exclude_journal_files
+    keep_older_journal_folder
     keep_journal_files "$key"
     install_project_command
     install_journal_command
@@ -132,6 +133,22 @@ value_of() {
     printf '%s\n' "$2" | sed -n "s/^$1=//p" | head -n 1
 }
 
+# A .journal an older journal made, one without the journal's project command, is renamed to .journal.bak (.journal.bak.2
+# and so on when one exists) before the new one is set up; a current one stays.
+keep_older_journal_folder() {
+    local backup=.journal.bak count=1
+    [ -d .journal ] || return 0
+    if grep -q 'Journal linked project script' .journal/journal 2> /dev/null; then
+        return 0
+    fi
+    while [ -e "$backup" ]; do
+        count=$((count + 1))
+        backup=.journal.bak.$count
+    done
+    mv .journal "$backup" || fail "the older .journal folder could not be renamed"
+    printf 'The older .journal folder was renamed to %s.\n' "$backup"
+}
+
 # The journal's address and the key stay in the folder, under the journal's name, readable by the user alone.
 keep_journal_files() {
     umask 077
@@ -153,6 +170,7 @@ exclude_journal_files() {
     exclude=$(git rev-parse --git-path info/exclude) || fail "Git did not say where its exclude file is"
     mkdir -p "$(dirname "$exclude")"
     grep -qxF '.journal/' "$exclude" 2> /dev/null || printf '.journal/\n' >> "$exclude"
+    grep -qxF '.journal.bak*' "$exclude" 2> /dev/null || printf '.journal.bak*\n' >> "$exclude"
     git check-ignore -q --no-index ".journal/$SERVER/key" ||
         fail "Git would not leave the journal's key out: add .journal/ to the project's .gitignore, then run the line again"
 }

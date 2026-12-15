@@ -71,9 +71,9 @@ final class ClientFilesFileTest extends EngineTestCase
         $ran = explode("\n", trim(File::get("{$home}/program-ran")));
 
         $this->assertContains('sonnet', $ran);
-        $this->assertContains("config={$home}/state/journal/stand-in/01kterminalchat", $ran);
+        $this->assertContains("config={$server}/chats/01kterminalchat", $ran);
         $this->assertContains("folder={$project}", $ran);
-        $this->assertDirectoryDoesNotExist("{$server}/01kterminalchat");
+        $this->assertDirectoryExists("{$server}/chats/01kterminalchat");
 
         $token = Str::of(implode("\n", $ran))->match('/^token=(.+)$/m')->toString();
 

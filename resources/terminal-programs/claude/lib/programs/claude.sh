@@ -1,13 +1,12 @@
 . "$JOURNAL_BUNDLE/lib/claude-login.sh"
 . "$JOURNAL_BUNDLE/lib/project-tools-commands.sh"
-. "$JOURNAL_BUNDLE/lib/personal-files.sh"
+. "$JOURNAL_BUNDLE/lib/project-skills.sh"
 
 prepare_program() {
     local config=$1 origin=$2
-    link_personal_files "$HOME/.claude" "$config" CLAUDE.md skills agents || return 1
+    copy_project_skills "$JOURNAL_PROJECT_ROOT/.claude/skills" "$config/skills" || return 1
     write_project_commands "$config/commands" || return 1
     cp "$JOURNAL_BUNDLE/claude-journal-command.md" "$config/commands/journal.md" || return 1
-    link_personal_entries "$HOME/.claude/commands" "$config/commands" || return 1
     jq --arg hook "$JOURNAL_BUNDLE/journal-hook.sh" --arg wake "$JOURNAL_BUNDLE/wait-for-work.sh" '
         walk(if type == "object" and has("command")
             then .command |= (sub("__HOOK__"; ($hook | @sh)) | sub("__WAKE__"; ($wake | @sh))) else . end)
@@ -26,8 +25,8 @@ launch_program() {
         set -- --mcp-config "$config/channel-mcp.json" --dangerously-load-development-channels server:journal-channel "$@"
     fi
     # The journal's segment wrapper, which the rewritten shell lines run, is found on the program's path.
-    # It runs in the project, so the project's own instructions, skills and settings load as they do without the journal.
-    run_shown env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" claude --setting-sources user,project,local \
+    # Only the chat folder's settings load; the project's skills were copied into it.
+    run_shown env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" claude --setting-sources user \
         --strict-mcp-config --mcp-config "$config/journal-mcp.json" --model "$model" --effort "$effort" "$@"
 }
 

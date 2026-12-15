@@ -246,6 +246,30 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $this->assertStringNotContainsString('.journal', $untracked);
     }
 
+    public function test_an_older_journal_folder_is_renamed_to_a_backup_and_a_current_one_is_kept(): void
+    {
+        $home = $this->homeWithClient();
+        $folder = "{$home}/project";
+
+        File::ensureDirectoryExists("{$folder}/.journal/older");
+        File::ensureDirectoryExists("{$folder}/.journal.bak");
+
+        File::put("{$folder}/.journal/older/state", 'old');
+
+        $result = $this->linkFrom($home, $folder, ['JOURNAL_BIN_FOLDER' => "{$home}/bin"]);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertFileExists("{$folder}/.journal.bak.2/older/state");
+        $this->assertFileDoesNotExist("{$folder}/.journal/older/state");
+        $this->assertFileExists("{$folder}/.journal/journal.test/key");
+
+        $second = $this->linkFrom($home, $folder, ['JOURNAL_BIN_FOLDER' => "{$home}/bin"]);
+
+        $this->assertTrue($second->successful(), $second->errorOutput());
+        $this->assertDirectoryDoesNotExist("{$folder}/.journal.bak.3");
+        $this->assertFileExists("{$folder}/.journal/journal.test/key");
+    }
+
     public function test_a_journal_folder_git_already_holds_is_refused_and_no_key_is_kept(): void
     {
         $home = $this->homeWithClient();

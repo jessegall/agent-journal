@@ -614,9 +614,9 @@ write_chat_config() (
     printf '%s\n' "$config"
 )
 
-# Each chat's home lies in the user's own state folder, one folder per linked server, never in the project.
+# Each chat's home lies in the project's own .journal, under the linked server's folder, which the link keeps out of git.
 chat_homes_folder() {
-    printf '%s/journal/%s\n' "${XDG_STATE_HOME:-$HOME/.local/state}" "${JOURNAL_SERVER_FOLDER##*/}"
+    printf '%s/chats\n' "$JOURNAL_SERVER_FOLDER"
 }
 
 stop_unconfigured() {
