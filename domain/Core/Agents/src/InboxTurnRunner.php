@@ -6,7 +6,6 @@ namespace Domain\Core\Agents;
 
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\SessionRunner;
@@ -30,7 +29,6 @@ final readonly class InboxTurnRunner
         private ActorResolver $actors,
         private UploadMountResolver $uploads,
         private WorkingFolderReader $folders,
-        private CommandBus $commands,
         private InboxesApi $inboxes,
     ) {}
 
@@ -130,6 +128,12 @@ final readonly class InboxTurnRunner
     {
         $data = CreateMessageData::from(['body' => $text]);
 
-        $this->commands->dispatch($this->inboxes->createMessageCommand($inboxId, $data, $repliedMessageId));
+        foreach ($repliedMessageId as $repliedId) {
+            $this->inboxes->createReply($inboxId, $repliedId, $data);
+
+            return;
+        }
+
+        $this->inboxes->createMessage($inboxId, $data);
     }
 }

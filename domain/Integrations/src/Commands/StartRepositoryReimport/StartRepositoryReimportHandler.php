@@ -7,7 +7,6 @@ namespace Domain\Integrations\Commands\StartRepositoryReimport;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Jobs\CloneRepository;
@@ -16,6 +15,7 @@ use Domain\Integrations\Support\GithubClient;
 use Domain\Projects\Data\CreateStorageOperationData;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\ProjectsApi;
+use Domain\Projects\Resources\StorageOperationResource;
 use Generator;
 
 #[Handles(StartRepositoryReimportCommand::class)]
@@ -47,7 +47,7 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
             'commit' => $preview->commit,
         ]);
 
-        $fill = yield $this->atomic($this->stepsOf($import->project_id->get()));
+        $fill = $this->createFill($import->project_id->get());
 
         $again = RepositoryImport::createRetryOf($import, $actor, $fill, $values);
 
@@ -57,18 +57,14 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
     }
 
     /**
-     * Creates the project's new volume and the work of filling it.
-     *
-     * @param  string  $projectId
-     * @return Generator<int, BusMessage, mixed, void>
+     * Creates the project's new volume and the work of filling it, which it gives back.
      */
-    private function stepsOf(string $projectId): Generator
+    private function createFill(string $projectId): StorageOperationResource
     {
-        yield $this->projects->createProjectStorageCommand($projectId);
+        $fillData = CreateStorageOperationData::from(['type' => StorageOperationType::Fill]);
 
-        yield $this->projects->createStorageOperationCommand(
-            $projectId,
-            CreateStorageOperationData::from(['type' => StorageOperationType::Fill]),
-        );
+        $this->projects->createStorage($projectId);
+
+        return $this->projects->createStorageOperation($projectId, $fillData);
     }
 }

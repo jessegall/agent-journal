@@ -164,7 +164,7 @@ final class MessagesState extends ActorState
     private function readMessages(): iterable
     {
         foreach ($this->inboxIdsByMessage as $messageId => $inboxId) {
-            yield $this->inboxes->readMessageCommand($inboxId, $messageId);
+            yield new ReadMessageCommand($inboxId, $messageId);
         }
     }
 }

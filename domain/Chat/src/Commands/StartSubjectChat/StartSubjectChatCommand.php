@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\StartSubjectChat;
 
+use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
@@ -17,6 +18,7 @@ use Domain\Profiles\Data\CreateProfileData;
 /**
  * Starts a chat about a record with its first message, with an agent on a hidden profile.
  */
+#[Atomic]
 final readonly class StartSubjectChatCommand extends ChatCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\UpdateRepositoryImport;
 
+use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Integrations\Commands\RepositoryImportCommand;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
@@ -12,6 +13,7 @@ use Domain\Integrations\Models\RepositoryImport;
 /**
  * Marks an import cloned or failed.
  */
+#[Atomic]
 final readonly class UpdateRepositoryImportCommand extends RepositoryImportCommand
 {
     public function __construct(

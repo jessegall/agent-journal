@@ -7,7 +7,6 @@ namespace Domain\Integrations\Commands\CreateRepositoryImport;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Jobs\CloneRepository;
@@ -18,6 +17,7 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\CreateStorageOperationData;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\ProjectsApi;
+use Domain\Projects\Resources\StorageOperationResource;
 use Generator;
 
 #[Handles(CreateRepositoryImportCommand::class)]
@@ -56,7 +56,7 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
             return $import;
         }
 
-        $fill = yield $this->atomic($this->stepsOf($values));
+        $fill = $this->createFilledProject($values);
 
         $import = RepositoryImport::create($account, $actor, $fill, $values);
 
@@ -84,22 +84,18 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
     }
 
     /**
-     * Creates the project named after the repository, the volume its files are cloned into, and the work of filling it.
-     *
-     * @param  CreateRepositoryImportData  $data
-     * @return Generator<int, BusMessage, mixed, void>
+     * Creates the project named after the repository, the volume its files are cloned into, and the work of filling it,
+     * which it gives back.
      */
-    private function stepsOf(CreateRepositoryImportData $data): Generator
+    private function createFilledProject(CreateRepositoryImportData $data): StorageOperationResource
     {
         $projectData = CreateProjectData::from(['name' => basename($data->repository), 'folder' => '']);
+        $fillData = CreateStorageOperationData::from(['type' => StorageOperationType::Fill]);
 
-        $project = yield $this->projects->createProjectCommand($projectData);
+        $project = $this->projects->create($projectData);
 
-        yield $this->projects->createProjectStorageCommand($project->id);
+        $this->projects->createStorage($project->id);
 
-        yield $this->projects->createStorageOperationCommand(
-            $project->id,
-            CreateStorageOperationData::from(['type' => StorageOperationType::Fill]),
-        );
+        return $this->projects->createStorageOperation($project->id, $fillData);
     }
 }

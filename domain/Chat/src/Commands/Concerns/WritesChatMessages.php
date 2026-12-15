@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\Concerns;
 
-use App\Engine\Bus\Contracts\BusMessage;
 use Domain\Chat\Data\CreateChatMessageData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\CreateUploadData;
-use Generator;
+use Domain\Core\Inboxes\Resources\MessageResource;
 use PhpOption\Option;
 
 /**
@@ -18,27 +17,34 @@ use PhpOption\Option;
 trait WritesChatMessages
 {
     /**
-     * Stores each file of the message, then writes the message with the stored files.
+     * Stores each file of the message, then writes the message with the stored files, and gives back the message.
      *
      * @param  string  $inboxId
      * @param  CreateChatMessageData  $data
      * @param  Option<string>  $repliesToMessageId
-     * @return Generator<int, BusMessage, mixed, mixed>
+     * @return MessageResource
      */
-    private function messageSteps(string $inboxId, CreateChatMessageData $data, Option $repliesToMessageId): Generator
-    {
+    private function writeMessage(
+        string $inboxId,
+        CreateChatMessageData $data,
+        Option $repliesToMessageId,
+    ): MessageResource {
         $uploadIds = [];
 
         foreach ($data->files as $file) {
             $uploadData = CreateUploadData::from(['file' => $file]);
 
-            $upload = yield $this->inboxes->createUploadCommand($inboxId, $uploadData);
+            $upload = $this->inboxes->createUpload($inboxId, $uploadData);
 
             $uploadIds[] = $upload->id;
         }
 
         $messageData = CreateMessageData::from(['body' => $data->body]);
 
-        return yield $this->inboxes->createMessageCommand($inboxId, $messageData, $repliesToMessageId, $uploadIds);
+        foreach ($repliesToMessageId as $repliedMessageId) {
+            return $this->inboxes->createReply($inboxId, $repliedMessageId, $messageData, $uploadIds);
+        }
+
+        return $this->inboxes->createMessage($inboxId, $messageData, $uploadIds);
     }
 }

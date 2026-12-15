@@ -13,7 +13,7 @@ use Domain\Chat\ChatApi;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
-use Generator;
+use Domain\Core\Inboxes\Resources\InboxResource;
 use PhpOption\None;
 use PhpOption\Some;
 
@@ -23,16 +23,16 @@ final readonly class CreateDraftHandler extends CommandHandler
     public function __construct(private InboxesApi $inboxes, private ChatApi $chat) {}
 
     /**
-     * Starts the drafter's chat when there is none, creates the draft, and writes the drafter after the commit.
+     * Starts the drafter's chat when there is none, creates the draft, and writes the drafter in it.
      */
-    public function handle(CreateDraftCommand $command, Actor $actor): Generator
+    public function handle(CreateDraftCommand $command, Actor $actor): Draft
     {
         $chatId = $command->chatId;
 
         $newChat = $chatId->isEmpty() ? $command->newChat : None::create();
 
         foreach ($newChat as $drafterChat) {
-            $chat = yield $this->atomic($this->chatSteps($drafterChat));
+            $chat = $this->startChat($drafterChat);
 
             $chatId = new Some($chat->id);
         }
@@ -42,16 +42,16 @@ final readonly class CreateDraftHandler extends CommandHandler
         foreach ($chatId as $inboxId) {
             $data = CreateMessageData::from(['body' => $draft->prompt()]);
 
-            yield $this->inboxes->createMessageCommand($inboxId, $data, None::create());
+            $this->inboxes->createMessage($inboxId, $data);
         }
 
         return $draft;
     }
 
     /**
-     * The step that starts the drafter's chat, working in no project.
+     * Starts the drafter's chat, working in no project, and gives back its inbox.
      */
-    private function chatSteps(DrafterChatData $newChat): Generator
+    private function startChat(DrafterChatData $newChat): InboxResource
     {
         $data = CreateChatData::from([
             'label' => __('autofill.commands.create_draft.drafter'),
@@ -59,7 +59,7 @@ final readonly class CreateDraftHandler extends CommandHandler
             'effort' => $newChat->effort,
         ]);
 
-        return yield $this->chat->createChatCommand(
+        return $this->chat->createChat(
             $newChat->accountId,
             $data,
             None::create(),

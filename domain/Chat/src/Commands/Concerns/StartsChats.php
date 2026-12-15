@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\Concerns;
 
-use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
@@ -28,17 +28,17 @@ trait StartsChats
      * Creates the agent's actor, the agent on the account and on its profile, the inbox between the actor and the agent,
      * and the inbox's link to the record it is about.
      *
-     * @param  string  $actorId
+     * @param  Actor  $actor
      * @param  Account  $account
      * @param  string  $accountId
      * @param  CreateChatData  $data
      * @param  Option<string>  $projectId
      * @param  Option<string>  $profileId
      * @param  Option<RecordReference>  $subject
-     * @return Generator<int, BusMessage, mixed, InboxResource>
+     * @return Generator<int, ChatStartedInProject, mixed, InboxResource>
      */
-    private function chatSteps(
-        string $actorId,
+    private function startChat(
+        Actor $actor,
         Account $account,
         string $accountId,
         CreateChatData $data,
@@ -46,19 +46,18 @@ trait StartsChats
         Option $profileId,
         Option $subject,
     ): Generator {
-        $participant = yield $this->actors->createActorCommand();
-
+        $created = $this->actors->create();
+        $participant = $this->actors->findOrFail($created->id);
         $agentData = self::agentDataOf($data, $account);
 
-        yield $this->agents->createAgentCommand($participant->id, $accountId, $agentData);
+        $this->agents->create($participant, $accountId, $agentData);
 
         foreach ($profileId as $profileId) {
-            yield $this->profiles->addProfileAgentCommand($profileId, $participant->id);
+            $this->profiles->addAgent($profileId, $participant->id);
         }
 
         $inboxData = CreateInboxData::from(['label' => $data->label]);
-
-        $inbox = yield $this->inboxes->createInboxCommand($inboxData, [$actorId, $participant->id]);
+        $inbox = $this->inboxes->create($inboxData, [$actor, $participant]);
 
         foreach ($projectId as $projectId) {
             yield new ChatStartedInProject($inbox->id, $participant->id, $projectId, $data->folderMode);
@@ -67,7 +66,7 @@ trait StartsChats
         foreach ($subject as $subject) {
             $source = new RecordReference(self::INBOX_TYPE, $inbox->id);
 
-            yield new CreateLinkCommand($source->toText(), $subject->toText());
+            $this->commands->dispatch(new CreateLinkCommand($source->toText(), $subject->toText()));
         }
 
         return $inbox;

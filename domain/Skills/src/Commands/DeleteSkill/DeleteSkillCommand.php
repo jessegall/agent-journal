@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Commands\DeleteSkill;
 
+use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Skills\Commands\SkillCommand;
 use Domain\Skills\Models\Skill;
@@ -11,6 +12,7 @@ use Domain\Skills\Models\Skill;
 /**
  * Deletes a skill.
  */
+#[Atomic]
 final readonly class DeleteSkillCommand extends SkillCommand
 {
     public function __construct(

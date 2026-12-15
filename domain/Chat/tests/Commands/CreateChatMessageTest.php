@@ -28,7 +28,9 @@ final class CreateChatMessageTest extends EngineTestCase
         $file = UploadedFile::fake()->createWithContent('notes.txt', 'Keep it short');
         $data = CreateChatMessageData::from(['body' => self::BODY, 'files' => [$file]]);
 
-        $message = $this->dispatch(new CreateChatMessageCommand($chat->id, $data, None::create()));
+        $this->dispatch(new CreateChatMessageCommand($chat->id, $data, None::create()));
+
+        $message = $this->domain(InboxesApi::class)->findOrFail($chat->id)->allMessages()->sole();
 
         $this->assertSame(self::BODY, $message->body);
         $this->assertDatabaseCount('uploads', 1);

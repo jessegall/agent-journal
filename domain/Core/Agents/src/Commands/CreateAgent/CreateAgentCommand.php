@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Commands\CreateAgent;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Core\Agents\Commands\AgentCommand;
@@ -13,6 +14,7 @@ use Domain\Core\Agents\Data\CreateAgentData;
 /**
  * Makes an existing actor an agent, with a name and the next agent number.
  */
+#[Atomic]
 final readonly class CreateAgentCommand extends AgentCommand
 {
     public function __construct(

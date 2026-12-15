@@ -9,12 +9,10 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Models\RepositoryImport;
-use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\ProjectsApi;
-use Generator;
 
 #[Handles(UpdateRepositoryImportCommand::class)]
 final readonly class UpdateRepositoryImportHandler extends CommandHandler
@@ -24,19 +22,15 @@ final readonly class UpdateRepositoryImportHandler extends CommandHandler
     /**
      * The import with its new status; the work that fills its project's volume ends with it, so a good clone's files are
      * ready.
-     *
-     * @param  RepositoryImport  $import
-     * @param  UpdateRepositoryImportData  $data
-     * @return Generator<int, UpdateStorageOperationCommand, mixed, RepositoryImport>
      */
-    public function handle(RepositoryImport $import, UpdateRepositoryImportData $data): Generator
+    public function handle(RepositoryImport $import, UpdateRepositoryImportData $data): RepositoryImport
     {
         $import->updateWith($data);
 
         $fillEnd = self::fillEndOf($data);
 
         foreach ($import->fill_operation_id as $operationId) {
-            yield $this->projects->updateStorageOperationCommand($import->project_id->get(), $operationId, $fillEnd);
+            $this->projects->updateStorageOperation($import->project_id->get(), $operationId, $fillEnd);
         }
 
         return $import;

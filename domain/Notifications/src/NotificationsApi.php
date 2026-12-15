@@ -68,15 +68,4 @@ final readonly class NotificationsApi implements DomainApi
     {
         $this->commands->dispatch(new DeleteNotificationCommand($notificationId));
     }
-
-    /**
-     * The CreateNotificationCommand for a caller to yield in its own batch.
-     *
-     * @param  CreateNotificationData  $data
-     * @return CreateNotificationCommand
-     */
-    public function createNotificationCommand(CreateNotificationData $data): CreateNotificationCommand
-    {
-        return new CreateNotificationCommand($data);
-    }
 }

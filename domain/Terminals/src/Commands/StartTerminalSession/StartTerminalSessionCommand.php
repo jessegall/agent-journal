@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Commands\StartTerminalSession;
 
+use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
@@ -19,6 +20,7 @@ use PhpOption\Option;
  * user's local account, working in a project, the inbox of the user and the agent, and the driver run it reports to. The
  * local account is made with the given id when the user has none yet; the same start code gives back the chat made before.
  */
+#[Atomic]
 final readonly class StartTerminalSessionCommand extends TerminalCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

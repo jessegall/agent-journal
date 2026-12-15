@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Domain\Terminals\Commands\StartTerminalSession;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Models\Account;
@@ -43,6 +42,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         private AgentsApi $agents,
         private ActorsApi $actors,
         private InboxesApi $inboxes,
+        private CommandBus $commands,
     ) {}
 
     /**
@@ -52,7 +52,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
      * @param  StartTerminalSessionCommand  $command
      * @param  Actor  $actor
      * @param  Project  $project
-     * @return Generator<int, AtomicCommandBatch, DriverRunResource, DriverRun|DriverRunResource>
+     * @return Generator<int, PublishAgentFilesCommand, mixed, DriverRun|DriverRunResource>
      */
     public function handle(StartTerminalSessionCommand $command, Actor $actor, Project $project): Generator
     {
@@ -66,7 +66,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         $local = Account::query()->localOf($command->authenticatedActorId, $command->provider)->option();
         $chosen = $command->accountId->map(static fn (string $id): Account => self::usableAccount($command, $id));
 
-        return yield $this->atomic($this->stepsOf($command, $actor, $project, $local, $chosen));
+        return yield from $this->startChat($command, $actor, $project, $local, $chosen);
     }
 
     /**
@@ -79,9 +79,9 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
      * @param  Project  $project
      * @param  Option<Account>  $local
      * @param  Option<Account>  $chosen
-     * @return Generator<int, BusMessage, mixed, DriverRunResource>
+     * @return Generator<int, PublishAgentFilesCommand, mixed, DriverRunResource>
      */
-    private function stepsOf(
+    private function startChat(
         StartTerminalSessionCommand $command,
         Actor $actor,
         Project $project,
@@ -93,33 +93,32 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
         if ($isLocalNeeded) {
             $data = CreateLocalAccountData::from(['provider' => $command->provider]);
 
-            yield new CreateLocalAccountCommand($command->localAccountId, $data);
+            $this->commands->dispatch(new CreateLocalAccountCommand($command->localAccountId, $data));
         }
 
         $localId = $local->map(self::idOf(...))->getOrElse($command->localAccountId);
         $accountId = $chosen->map(self::idOf(...))->getOrElse($localId);
 
-        $participant = yield $this->actors->createActorCommand();
-        yield $this->agents->createAgentCommand($participant->id, $accountId, $command->data);
+        $created = $this->actors->create();
+        $participant = $this->actors->findOrFail($created->id);
+
+        $this->agents->create($participant, $accountId, $command->data);
 
         $inboxData = CreateInboxData::from(['label' => $command->data->name]);
 
-        $inbox = yield $this->inboxes->createInboxCommand($inboxData, [
-            $command->authenticatedActorId,
-            $participant->id,
-        ]);
+        $inbox = $this->inboxes->create($inboxData, [$actor, $participant]);
 
         $subject = self::PROJECT_SUBJECT_PREFIX.$command->projectId;
         $workingFolder = $project->folderLocation();
 
-        $run = yield new CreateDriverRunCommand(
+        $run = $this->commands->dispatch(new CreateDriverRunCommand(
             $participant->id,
             $subject,
             $command->tokenHash,
             $command->data->driver,
             $workingFolder,
             DriverRunType::Terminal,
-        );
+        ));
 
         $agent = new RecordReference(self::ACTOR_TYPE, $participant->id);
         $inboxReference = new RecordReference(self::INBOX_TYPE, $inbox->id);

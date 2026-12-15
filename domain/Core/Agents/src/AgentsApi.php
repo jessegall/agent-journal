@@ -136,36 +136,4 @@ final readonly class AgentsApi implements DomainApi
     {
         $this->commands->dispatch(new DeleteAgentCommand($agentId));
     }
-
-    /**
-     * The CreateAgentCommand for a caller to yield in its own batch.
-     *
-     * @param  string  $participantId
-     * @param  string  $accountId
-     * @param  CreateAgentData  $data
-     * @return CreateAgentCommand
-     */
-    public function createAgentCommand(
-        string $participantId,
-        string $accountId,
-        CreateAgentData $data,
-    ): CreateAgentCommand {
-        return new CreateAgentCommand($participantId, $accountId, $data);
-    }
-
-    /**
-     * The SwitchAgentAccountCommand for a caller to yield in its own batch.
-     *
-     * @param  string  $agentId
-     * @param  string  $accountId
-     * @param  SwitchAgentAccountData  $data
-     * @return SwitchAgentAccountCommand
-     */
-    public function switchAccountCommand(
-        string $agentId,
-        string $accountId,
-        SwitchAgentAccountData $data,
-    ): SwitchAgentAccountCommand {
-        return new SwitchAgentAccountCommand($agentId, $accountId, $data);
-    }
 }

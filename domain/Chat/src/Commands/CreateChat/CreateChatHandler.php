@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\CreateChat;
 
-use App\Engine\Bus\AtomicCommandBatch;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Chat\Commands\Concerns\StartsChats;
+use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Inboxes\InboxesApi;
@@ -26,6 +28,7 @@ final readonly class CreateChatHandler extends CommandHandler
         private ProfilesApi $profiles,
         private InboxesApi $inboxes,
         private ActorsApi $actors,
+        private CommandBus $commands,
     ) {}
 
     /**
@@ -33,12 +36,13 @@ final readonly class CreateChatHandler extends CommandHandler
      *
      * @param  CreateChatCommand  $command
      * @param  Account  $account
-     * @return Generator<int, AtomicCommandBatch, InboxResource, InboxResource>
+     * @param  Actor  $actor
+     * @return Generator<int, ChatStartedInProject, mixed, InboxResource>
      */
-    public function handle(CreateChatCommand $command, Account $account): Generator
+    public function handle(CreateChatCommand $command, Account $account, Actor $actor): Generator
     {
-        $steps = $this->chatSteps(
-            $command->authenticatedActorId,
+        return yield from $this->startChat(
+            $actor,
             $account,
             $command->accountId,
             $command->data,
@@ -46,7 +50,5 @@ final readonly class CreateChatHandler extends CommandHandler
             $command->profileId,
             $command->subject,
         );
-
-        return yield $this->atomic($steps);
     }
 }

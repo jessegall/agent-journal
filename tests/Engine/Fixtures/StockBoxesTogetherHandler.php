@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Fixtures;
 
-use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Generator;
+use App\Engine\Bus\Contracts\CommandBus;
 
 #[Handles(StockBoxesTogetherCommand::class)]
 final readonly class StockBoxesTogetherHandler extends CommandHandler
 {
+    public function __construct(private CommandBus $commands) {}
+
     /**
      * The label of the box stocked after the one with the label.
      */
@@ -21,24 +22,13 @@ final readonly class StockBoxesTogetherHandler extends CommandHandler
     }
 
     /**
-     * Stocks the two boxes in this command's transaction and gives back the second.
-     *
-     * @param  StockBoxesTogetherCommand  $command
-     * @return Generator<int, AtomicCommandBatch, BoxResource, BoxResource>
+     * Stocks a first box, then a second one named after the first, and gives back the second.
      */
-    public function handle(StockBoxesTogetherCommand $command): Generator
+    public function handle(StockBoxesTogetherCommand $command): BoxResource
     {
-        return yield $this->atomic(self::stepsOf());
-    }
+        $first = $this->commands->dispatch(new StockBoxCommand('First'));
+        $label = self::labelAfter($first->label);
 
-    /**
-     * Stocks a first box, then a second one named after the first's answer.
-     *
-     * @return Generator<int, StockBoxCommand, BoxResource, void>
-     */
-    private static function stepsOf(): Generator
-    {
-        $first = yield new StockBoxCommand('First');
-        yield new StockBoxCommand(self::labelAfter($first->label));
+        return $this->commands->dispatch(new StockBoxCommand($label));
     }
 }

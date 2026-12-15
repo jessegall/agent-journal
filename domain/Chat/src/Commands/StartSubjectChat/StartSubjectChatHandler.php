@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\StartSubjectChat;
 
-use App\Engine\Bus\AtomicCommandBatch;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Chat\Commands\Concerns\StartsChats;
 use Domain\Chat\Commands\Concerns\WritesChatMessages;
+use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Actors\ActorsApi;
 use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Inboxes\InboxesApi;
@@ -31,36 +32,27 @@ final readonly class StartSubjectChatHandler extends CommandHandler
         private ProfilesApi $profiles,
         private InboxesApi $inboxes,
         private ActorsApi $actors,
+        private CommandBus $commands,
     ) {}
 
     /**
-     * Starts the chat and writes its first message, and gives back the inbox.
+     * Brings the hidden profile, starts the chat about the record on it, writes its first message in it, and gives back
+     * the inbox.
      *
      * @param  StartSubjectChatCommand  $command
      * @param  Account  $account
-     * @return Generator<int, AtomicCommandBatch, InboxResource, InboxResource>
+     * @param  Actor  $actor
+     * @return Generator<int, ChatStartedInProject, mixed, InboxResource>
      */
-    public function handle(StartSubjectChatCommand $command, Account $account): Generator
+    public function handle(StartSubjectChatCommand $command, Account $account, Actor $actor): Generator
     {
-        return yield $this->atomic($this->stepsOf($command, $account));
-    }
-
-    /**
-     * Brings the hidden profile, creates the chat about the record on it and writes the message in it.
-     *
-     * @param  StartSubjectChatCommand  $command
-     * @param  Account  $account
-     * @return Generator<int, BusMessage, mixed, InboxResource>
-     */
-    private function stepsOf(StartSubjectChatCommand $command, Account $account): Generator
-    {
-        $profile = yield $this->profiles->createHiddenProfileCommand($command->profileKey, $command->profile);
+        $profile = $this->profiles->createHidden($command->profileKey, $command->profile);
 
         $profileId = new Some($profile->id);
         $subject = new Some($command->subject);
 
-        $chat = $this->chatSteps(
-            $command->authenticatedActorId,
+        $chat = $this->startChat(
+            $actor,
             $account,
             $command->accountId,
             $command->chat,
@@ -71,7 +63,7 @@ final readonly class StartSubjectChatHandler extends CommandHandler
 
         $inbox = yield from $chat;
 
-        yield from $this->messageSteps($inbox->id, $command->message, None::create());
+        $this->writeMessage($inbox->id, $command->message, None::create());
 
         return $inbox;
     }

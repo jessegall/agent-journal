@@ -25,6 +25,7 @@ use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Resources\ProjectResource;
+use Domain\Projects\Resources\StorageOperationResource;
 use Illuminate\Database\Eloquent\Collection;
 use PhpOption\Option;
 
@@ -134,54 +135,31 @@ final readonly class ProjectsApi implements DomainApi
     }
 
     /**
-     * The CreateProjectCommand for a caller to yield in its own batch.
-     *
-     * @param  CreateProjectData  $data
-     * @return CreateProjectCommand
+     * Creates a volume for the project's files.
      */
-    public function createProjectCommand(CreateProjectData $data): CreateProjectCommand
+    public function createStorage(string $projectId): ProjectResource
     {
-        return new CreateProjectCommand($data);
+        return $this->commands->dispatch(new CreateProjectStorageCommand($projectId));
     }
 
     /**
-     * The CreateProjectStorageCommand for a caller to yield in its own batch.
-     *
-     * @param  string  $projectId
-     * @return CreateProjectStorageCommand
+     * Starts a step of work on the project's files.
      */
-    public function createProjectStorageCommand(string $projectId): CreateProjectStorageCommand
-    {
-        return new CreateProjectStorageCommand($projectId);
-    }
-
-    /**
-     * The CreateStorageOperationCommand for a caller to yield in its own batch.
-     *
-     * @param  string  $projectId
-     * @param  CreateStorageOperationData  $data
-     * @return CreateStorageOperationCommand
-     */
-    public function createStorageOperationCommand(
+    public function createStorageOperation(
         string $projectId,
         CreateStorageOperationData $data,
-    ): CreateStorageOperationCommand {
-        return new CreateStorageOperationCommand($projectId, $data);
+    ): StorageOperationResource {
+        return $this->commands->dispatch(new CreateStorageOperationCommand($projectId, $data));
     }
 
     /**
-     * The UpdateStorageOperationCommand for a caller to yield in its own batch.
-     *
-     * @param  string  $projectId
-     * @param  string  $operationId
-     * @param  UpdateStorageOperationData  $data
-     * @return UpdateStorageOperationCommand
+     * Records how far a step of work on the project's files came, or how it ended.
      */
-    public function updateStorageOperationCommand(
+    public function updateStorageOperation(
         string $projectId,
         string $operationId,
         UpdateStorageOperationData $data,
-    ): UpdateStorageOperationCommand {
-        return new UpdateStorageOperationCommand($projectId, $operationId, $data);
+    ): ProjectResource {
+        return $this->commands->dispatch(new UpdateStorageOperationCommand($projectId, $operationId, $data));
     }
 }

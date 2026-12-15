@@ -57,7 +57,7 @@ final class CommandBusTest extends TestDomainTestCase
         $this->assertDatabaseCount('engine_boxes', 0);
     }
 
-    public function test_atomic_steps_run_their_commands_at_once_and_get_each_response_back(): void
+    public function test_an_atomic_command_runs_what_it_dispatches_at_once_and_gets_each_result_back(): void
     {
         $this->actor();
 
@@ -67,7 +67,18 @@ final class CommandBusTest extends TestDomainTestCase
         $this->assertDatabaseCount('engine_boxes', 2);
     }
 
-    public function test_a_failing_atomic_step_rolls_back_every_step_before_it(): void
+    public function test_the_events_of_an_atomic_command_go_out_once_after_its_commit(): void
+    {
+        $this->actor();
+
+        $this->recordEvents();
+
+        $this->dispatch(new StockBoxesTogetherCommand());
+
+        $this->assertRaisedTimes(BoxStocked::class, 2);
+    }
+
+    public function test_a_failing_command_inside_an_atomic_one_rolls_back_every_one_before_it(): void
     {
         $this->recordEvents();
 

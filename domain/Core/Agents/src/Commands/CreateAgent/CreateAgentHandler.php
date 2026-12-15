@@ -7,7 +7,6 @@ namespace Domain\Core\Agents\Commands\CreateAgent;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use Domain\Core\Actors\ActorsApi;
@@ -26,13 +25,14 @@ final readonly class CreateAgentHandler extends CommandHandler
      * @param  Actor  $participant
      * @param  Account  $account
      * @param  CreateAgentData  $data
-     * @return Generator<int, BusMessage, mixed, Agent>
+     * @return Generator<int, PushRootStatesCommand, mixed, Agent>
      */
     public function handle(Actor $participant, Account $account, CreateAgentData $data): Generator
     {
         $agent = Agent::create($participant, $account, $data);
 
-        yield $this->actors->updateActorCommand($agent->actor_id, $agent->actorData());
+        $this->actors->update($agent->actor_id, $agent->actorData());
+
         yield new PushRootStatesCommand($agent->actor_id);
 
         return $agent;

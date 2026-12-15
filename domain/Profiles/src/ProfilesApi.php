@@ -112,26 +112,10 @@ final readonly class ProfilesApi implements DomainApi
     }
 
     /**
-     * The AddProfileAgentCommand for a caller to yield in its own batch.
-     *
-     * @param  string  $profileId
-     * @param  string  $actorId
-     * @return AddProfileAgentCommand
+     * Creates the hidden profile of the key with these values, or brings the one it has up to them.
      */
-    public function addProfileAgentCommand(string $profileId, string $actorId): AddProfileAgentCommand
+    public function createHidden(string $key, CreateProfileData $data): ProfileResource
     {
-        return new AddProfileAgentCommand($profileId, $actorId);
-    }
-
-    /**
-     * The CreateHiddenProfileCommand for a caller to yield in its own batch.
-     *
-     * @param  string  $key
-     * @param  CreateProfileData  $data
-     * @return CreateHiddenProfileCommand
-     */
-    public function createHiddenProfileCommand(string $key, CreateProfileData $data): CreateHiddenProfileCommand
-    {
-        return new CreateHiddenProfileCommand($key, $data);
+        return $this->commands->dispatch(new CreateHiddenProfileCommand($key, $data));
     }
 }

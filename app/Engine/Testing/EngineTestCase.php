@@ -246,6 +246,17 @@ abstract class EngineTestCase extends TestCase
     }
 
     /**
+     * Asserts the event was sent exactly this many times.
+     *
+     * @param  class-string  $event
+     * @param  int  $times
+     */
+    protected function assertRaisedTimes(string $event, int $times): void
+    {
+        $this->recordedEvents()->assertDispatchedTimes($event, $times);
+    }
+
+    /**
      * Asserts the event was not raised.
      *
      * @param  class-string  $event

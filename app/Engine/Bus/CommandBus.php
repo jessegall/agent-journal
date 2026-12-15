@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus;
 
+use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandMiddleware;
 use App\Engine\Bus\Exceptions\NestedCommandRefused;
 use App\Engine\Domains\DomainModel;
+use App\Engine\Reflection\Reflector;
 use Generator;
 use Illuminate\Contracts\Bus;
 use Illuminate\Contracts\Container\Container;
@@ -62,13 +64,14 @@ final class CommandBus implements Contracts\CommandBus
     }
 
     /**
-     * What the handler gives back: a model as its resource, anything else as it is.
+     * What the handler gives back: a model as its resource, anything else as it is. Inside a command marked Atomic the
+     * command runs at once in the same transaction.
      */
     #[Override]
     public function dispatch(Command $command): mixed
     {
         if ($this->running !== null) {
-            throw NestedCommandRefused::for($command::class, $this->running::class);
+            return $this->runInside($this->running, $command);
         }
 
         $result = $this->runInTransaction($command);
@@ -186,7 +189,20 @@ final class CommandBus implements Contracts\CommandBus
     }
 
     /**
-     * Runs a command of atomic steps through the middleware to its handler, in the running transaction.
+     * Runs a command dispatched while another runs, at once in its transaction; refused unless the running one is
+     * marked Atomic.
+     */
+    private function runInside(Command $running, Command $command): mixed
+    {
+        if (! Reflector::of($running)->hasAttribute(Atomic::class)) {
+            throw NestedCommandRefused::for($command::class, $running::class);
+        }
+
+        return $this->runNow($command);
+    }
+
+    /**
+     * Runs a command through the middleware to its handler, in the running transaction.
      */
     private function runNow(Command $command): mixed
     {

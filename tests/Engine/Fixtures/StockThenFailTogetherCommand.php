@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Fixtures;
 
+use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Command;
 
 /**
- * Stocks a box, then fails, in one transaction.
+ * Stocks a box and then runs a command that fails, in one transaction.
  */
+#[Atomic]
 final readonly class StockThenFailTogetherCommand extends Command {}

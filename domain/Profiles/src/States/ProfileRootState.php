@@ -18,7 +18,6 @@ use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Scripting\AgentRecipient;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Domain\Notifications\Data\CreateNotificationData;
-use Domain\Notifications\NotificationsApi;
 use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Notices\FailedRequirementsNotice;
@@ -56,7 +55,6 @@ final class ProfileRootState extends ActorState
     public function __construct(
         private readonly ShellSegmentCache $segments,
         private readonly ActorNameReader $names,
-        private readonly NotificationsApi $notifications,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -118,7 +116,7 @@ final class ProfileRootState extends ActorState
             if ($this->refusedStops >= self::REFUSED_STOPS_LIMIT) {
                 $this->forgetChanges();
 
-                yield $this->notifications->createNotificationCommand($this->noticeFor($profile, $due));
+                yield new CreateNotificationCommand($this->noticeFor($profile, $due));
 
                 return;
             }
