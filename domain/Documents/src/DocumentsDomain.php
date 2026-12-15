@@ -12,6 +12,8 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
+use Domain\Chat\ChatDomain;
+use Domain\Core\Agents\AgentsDomain;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
@@ -32,7 +34,14 @@ final readonly class DocumentsDomain implements Domain, RecordCardProvider, Scre
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration();
+        return new DependencyDeclaration(
+            required: [
+                AgentsDomain::class,
+            ],
+            optional: [
+                ChatDomain::class,
+            ],
+        );
     }
 
     #[Override]

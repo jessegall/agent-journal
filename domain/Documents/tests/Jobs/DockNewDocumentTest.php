@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Tests\Listeners;
+namespace Domain\Documents\Tests\Jobs;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\Listeners\DockCreatedDocument;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\DocumentsApi;
+use Domain\Documents\Jobs\DockNewDocument;
 
-#[Tests(DockCreatedDocument::class)]
-final class DockCreatedDocumentTest extends EngineTestCase
+#[Tests(DockNewDocument::class)]
+final class DockNewDocumentTest extends EngineTestCase
 {
     use SeedsDockItems;
 

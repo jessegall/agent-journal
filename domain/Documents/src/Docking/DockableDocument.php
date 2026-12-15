@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Docking;
+namespace Domain\Documents\Docking;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
+use Domain\Chat\ChatDomain;
 use Domain\Chat\Docking\Concerns\DocksAtOnce;
 use Domain\Chat\Docking\Contracts\Dockable;
-use Domain\Documents\DocumentsDomain;
 use Domain\Documents\Models\Document;
 use Override;
 
 /**
  * A document as a card in a chat.
  */
-#[RequiresOptionalDomain(DocumentsDomain::class)]
+#[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class DockableDocument implements Dockable
 {
     use DocksAtOnce;

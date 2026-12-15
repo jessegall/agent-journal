@@ -13,6 +13,8 @@ use App\Engine\Search\Contracts\SearchProvider;
 use App\Enums\Icon;
 use App\Http\Pages\Contracts\RecordCardProvider;
 use App\Http\Screens\Contracts\ScreenProvider;
+use Domain\Chat\ChatDomain;
+use Domain\Core\Agents\AgentsDomain;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
@@ -51,6 +53,10 @@ final readonly class PlansDomain implements Domain, RecordCardProvider, ScreenPr
         return new DependencyDeclaration(
             required: [
                 TasksDomain::class,
+                AgentsDomain::class,
+            ],
+            optional: [
+                ChatDomain::class,
             ],
         );
     }

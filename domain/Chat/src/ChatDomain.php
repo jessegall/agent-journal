@@ -66,11 +66,7 @@ use Domain\Chat\Instructions\ChatInstructionSource;
 use Domain\Chat\Listeners\ClearAgentActivity;
 use Domain\Chat\Listeners\CloseAnsweredQuestion;
 use Domain\Chat\Listeners\CloseCancelledQuestion;
-use Domain\Chat\Listeners\CloseDeletedDocument;
 use Domain\Chat\Listeners\CloseDeletedQuestion;
-use Domain\Chat\Listeners\ClosePlanDock;
-use Domain\Chat\Listeners\DockCreatedDocument;
-use Domain\Chat\Listeners\DockPlan;
 use Domain\Chat\Listeners\DockProcessOfChat;
 use Domain\Chat\Listeners\ExpireEndedProcessDock;
 use Domain\Chat\Listeners\FlagAgentWait;
@@ -94,11 +90,6 @@ use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\InboxesDomain;
-use Domain\Documents\DocumentsDomain;
-use Domain\Documents\Events\DocumentCreated;
-use Domain\Documents\Events\DocumentDeleted;
-use Domain\Plans\Events\PlanUpdated;
-use Domain\Plans\PlansDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Events\QuestionCreated;
@@ -126,8 +117,6 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
             optional: [
                 QuestionsDomain::class,
                 ScriptsDomain::class,
-                DocumentsDomain::class,
-                PlansDomain::class,
             ],
         );
     }
@@ -211,21 +200,11 @@ final readonly class ChatDomain implements ContextMenuProvider, Domain, Instruct
                 WriteQuestionAnswer::class,
                 CloseAnsweredQuestion::class,
             ],
-            DocumentCreated::class => [
-                DockCreatedDocument::class,
-            ],
-            DocumentDeleted::class => [
-                CloseDeletedDocument::class,
-            ],
             ProcessCreated::class => [
                 DockProcessOfChat::class,
             ],
             ProcessFinished::class => [
                 ExpireEndedProcessDock::class,
-            ],
-            PlanUpdated::class => [
-                DockPlan::class,
-                ClosePlanDock::class,
             ],
         ];
     }
