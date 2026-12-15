@@ -12,7 +12,7 @@ use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 
 /**
- * The installer installing: its four steps, each with how far it is, filled in by the installer as it runs them.
+ * The installer installing: its five steps, each with how far it is, filled in by the installer as it runs them.
  */
 #[Pregenerated('installer/menus/install-progress.json')]
 final class InstallProgressMenu extends TerminalMenu
@@ -46,6 +46,7 @@ final class InstallProgressMenu extends TerminalMenu
             self::stepOf('downloading', __('core.terminal_menus.offline.install_progress_menu.downloading')),
             self::stepOf('starting', __('core.terminal_menus.offline.install_progress_menu.starting')),
             self::stepOf('database', __('core.terminal_menus.offline.install_progress_menu.database')),
+            self::stepOf('finishing', __('core.terminal_menus.offline.install_progress_menu.finishing')),
         ];
 
         return [

@@ -109,7 +109,7 @@ def list_rows($section; $focus; $room):
       end;
 
 def button_rows($section; $focus):
-    [row([strong($section.label; (if $section.confirm then "danger" else "text" end))]; []; ($focus == $section.key))];
+    [row([strong($section.label; "text")]; []; ($focus == $section.key))];
 
 def notice_rows($section):
     ({info: "i", good: "✓", warning: "!", danger: "✕"}[$section.role] // "i") as $sign

@@ -1,5 +1,4 @@
-# What a new chat starts with: the start screen's choices and the chat's name; an option given on the command line wins.
-# Arguments: $model, $effort and $name. Input: the choices.
+# What a new chat starts with: the start screen's choices and the chat's name. A model or effort given on the command line
+# is only the screen's default, so what was chosen there wins.
+# Argument: $name. Input: the choices.
 . + {name: $name}
-| if $model == "" then . else .model = $model end
-| if $effort == "" then . else .effort = $effort end

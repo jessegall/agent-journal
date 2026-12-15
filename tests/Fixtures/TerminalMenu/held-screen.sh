@@ -4,7 +4,8 @@
 set -eu
 
 main() {
-    if [ "${IN_TERMINAL:-no}" = no ] && [ "${STEP:-screens}" != enter ] && [ "${STEP:-screens}" != input ]; then
+    if [ "${IN_TERMINAL:-no}" = no ] && [ "${STEP:-screens}" != enter ] && [ "${STEP:-screens}" != input ] &&
+        [ "${STEP:-screens}" != fill ]; then
         export IN_TERMINAL=yes
         script -q -e -c "sh '$0'" "$HOME/typescript" < /dev/null
         exit 0
@@ -15,6 +16,8 @@ main() {
         screens) run_two_screens ;;
         chosen) draw_chosen_row ;;
         enter) press_enter_on "$RELEASE/installer/menus/$SCREEN.json" ;;
+        fill) jq -c --argjson state "$VALUES" -f "$RELEASE/resources/terminal/screen-fill.jq" "$RELEASE/installer/menus/$SCREEN.json" |
+            jq -c '[.sections[] | select(.type == "text") | .lines[]]' > "$HOME/result" ;;
         input) jq -r -f "$RELEASE/resources/terminal/screen-plain-input.jq" "$RELEASE/installer/menus/$SCREEN.json" > "$HOME/result" ;;
     esac
 }

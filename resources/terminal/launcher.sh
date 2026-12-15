@@ -16,7 +16,7 @@ CHATS_SCREEN=/terminal/menus/v1/chats
 FILES_SCREEN=/terminal/menus/v1/project-files
 
 main() {
-    local origin key program token session fixed_model fixed_effort values start chosen address reply status
+    local origin key program token session given_model given_effort values start chosen address reply status
     origin=$(cat "$JOURNAL_SERVER_FOLDER/origin")
     if [ "${1:-}" = tools ]; then
         shift
@@ -41,9 +41,9 @@ main() {
         '' | -*) ;;
         *) program=$1 && shift ;;
     esac
-    fixed_model=$(option_value --model "$@")
-    fixed_effort=$(option_value --effort "$@")
-    address=$(start_address "$program" "$fixed_model" "$fixed_effort" '')
+    given_model=$(option_value --model "$@")
+    given_effort=$(option_value --effort "$@")
+    address=$(start_address "$program" "$given_model" "$given_effort" '')
     if menu_has_terminal; then
         # The start screens follow each other on one held screen, given back before the program starts.
         menu_hold
@@ -64,7 +64,7 @@ main() {
         if [ -n "$session" ]; then
             start_program "$origin" "$chosen" "$(start_value "$chosen" token)" "$@"
         fi
-        values=$(chat_values "$chosen" "$fixed_model" "$fixed_effort") || exit 1
+        values=$(chat_values "$chosen") || exit 1
         token=$(make_secret)
         reply=$(register_chat "$origin" "$key" "$token" "$start" "$values") && break
         menu_has_terminal || stop_unregistered
@@ -434,7 +434,7 @@ read_start_values() {
 
 # What the chat starts with as JSON: what was chosen, its name, and the options given on the command line, which win.
 chat_values() {
-    printf '%s\n' "$1" | jq -c --arg model "$2" --arg effort "$3" \
+    printf '%s\n' "$1" | jq -c \
         --arg name "$(basename "$PWD") $(date '+%d %b %H:%M')" -f "$JOURNAL_BUNDLE/chat-values.jq"
 }
 

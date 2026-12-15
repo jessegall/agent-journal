@@ -133,7 +133,9 @@ final readonly class TerminalMenuComponentValidator extends CodeValidator
 
         foreach (self::DRAWING_MARKS as $mark) {
             if (str_contains($code, $mark)) {
-                return ["{$path}:draws on the terminal itself; show a screen through the menu library"];
+                return [
+                    "{$path}:draws on the terminal itself; show a screen through the menu library",
+                ];
             }
         }
 

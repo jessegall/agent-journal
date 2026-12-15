@@ -177,15 +177,7 @@ final class Menu
      */
     public static function button(string $key, string $label): MenuButtonData
     {
-        return MenuButtonData::of($key, $label, None::create());
-    }
-
-    /**
-     * A dangerous button that asks the question first.
-     */
-    public static function dangerousButton(string $key, string $label, string $confirm): MenuButtonData
-    {
-        return MenuButtonData::of($key, $label, new Some($confirm));
+        return MenuButtonData::from(['key' => $key, 'label' => $label]);
     }
 
     /**

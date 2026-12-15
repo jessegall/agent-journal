@@ -46,8 +46,7 @@
         {
             "type": "button",
             "key": "continue",
-            "label": "Continue",
-            "confirm": null
+            "label": "Continue"
         },
         {
             "type": "keys",

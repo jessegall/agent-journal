@@ -11,6 +11,7 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Http\Controllers\ShowProjectLinkScriptController;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectsApi;
+use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -189,6 +190,106 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         $this->assertFalse($result->successful());
         $this->assertDirectoryDoesNotExist("{$folder}/.journal");
+    }
+
+    public function test_a_subfolder_of_a_repository_keeps_the_key_out_of_git(): void
+    {
+        $home = $this->homeWithClient();
+        $folder = "{$home}/repository/project";
+
+        File::ensureDirectoryExists($folder);
+
+        Process::path("{$home}/repository")->run(['git', 'init', '--quiet'])->throw();
+
+        $result = $this->linkFrom($home, $folder, ['JOURNAL_BIN_FOLDER' => "{$home}/bin"]);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertFileExists("{$folder}/.journal/journal.test/key");
+
+        $untracked = Process::path("{$home}/repository")->run([
+            'git',
+            'status',
+            '--porcelain',
+            '--untracked-files=all',
+        ])->throw()->output();
+
+        $this->assertStringNotContainsString('.journal', $untracked);
+    }
+
+    public function test_a_journal_folder_git_already_holds_is_refused_and_no_key_is_kept(): void
+    {
+        $home = $this->homeWithClient();
+        $folder = "{$home}/project";
+
+        File::ensureDirectoryExists("{$folder}/.journal");
+        File::put("{$folder}/.journal/notes.md", 'Notes.');
+
+        Process::path($folder)->run(['git', 'init', '--quiet'])->throw();
+        Process::path($folder)->run(['git', 'add', '.journal/notes.md'])->throw();
+
+        $result = $this->linkFrom($home, $folder, ['JOURNAL_BIN_FOLDER' => "{$home}/bin"]);
+
+        $this->assertFalse($result->successful());
+        $this->assertFileDoesNotExist("{$folder}/.journal/journal.test/key");
+    }
+
+    public function test_the_journal_command_goes_to_a_folder_of_the_user_on_the_path(): void
+    {
+        $home = $this->homeWithClient();
+        $folder = "{$home}/project";
+
+        File::ensureDirectoryExists($folder);
+        File::ensureDirectoryExists("{$home}/bin");
+
+        $path = "{$home}/bin:".getenv('PATH');
+        $result = $this->linkFrom($home, $folder, ['PATH' => $path]);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertFileEquals(base_path('resources/host-scripts/journal-launcher.sh'), "{$home}/bin/journal");
+        $this->assertStringNotContainsString('PATH', $result->output());
+    }
+
+    /**
+     * A home whose machine already has the journal's client, so linking downloads nothing.
+     */
+    private function homeWithClient(): string
+    {
+        $home = sys_get_temp_dir().'/link-'.Str::random(8);
+        $client = "{$home}/.local/share/journal";
+
+        File::ensureDirectoryExists("{$client}/".self::SAMPLE_COMMIT);
+        File::put("{$client}/".self::SAMPLE_COMMIT.'/launcher.sh', "#!/bin/sh\n");
+        File::put("{$client}/current", self::SAMPLE_COMMIT."\n");
+
+        return $home;
+    }
+
+    /**
+     * Runs the link line in the folder against a journal that confirms it at once.
+     *
+     * @param  string  $home
+     * @param  string  $folder
+     * @param  array<string, string>  $environment
+     * @return ProcessResult
+     */
+    private function linkFrom(string $home, string $folder, array $environment): ProcessResult
+    {
+        $router = base_path('tests/Fixtures/Projects/link-journal.php');
+        $journal = MockServer::start($router, ['REPORT_FILE' => "{$home}/report.json"]);
+        $script = $this->scriptFor($journal->address('/link'), $journal->address('/status'), 'http://journal.test');
+
+        File::put("{$home}/link.sh", $script);
+
+        $variables = [
+            'HOME' => $home,
+            'XDG_DATA_HOME' => "{$home}/.local/share",
+            ...$environment,
+        ];
+        $result = Process::path($folder)->env($variables)->run(['sh', "{$home}/link.sh"]);
+
+        $journal->stop();
+
+        return $result;
     }
 
     /**

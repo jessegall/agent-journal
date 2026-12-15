@@ -1,0 +1,28 @@
+{
+    "key": "install-details",
+    "title": "{state.failed_title}",
+    "sections": [
+        {
+            "type": "header",
+            "title": "{state.failed_title}",
+            "line": "Details"
+        },
+        {
+            "type": "text",
+            "lines": [
+                "{state.details}"
+            ]
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "Enter",
+                    "label": "go back"
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null,
+    "values": []
+}

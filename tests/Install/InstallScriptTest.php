@@ -75,7 +75,10 @@ final class InstallScriptTest extends TestCase
         $docker = $this->installedDocker();
         $port = $this->freePort();
 
-        $run = $this->install($docker, ['APP_PORT' => (string) $port, 'SSH_CONNECTION' => '203.0.113.7 51000 198.51.100.2 22']);
+        $run = $this->install($docker, [
+            'APP_PORT' => (string) $port,
+            'SSH_CONNECTION' => '203.0.113.7 51000 198.51.100.2 22',
+        ]);
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
         $this->assertStringContainsString("{$port}:localhost:{$port}", $run->output);

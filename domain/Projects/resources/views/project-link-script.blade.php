@@ -21,8 +21,8 @@ main() {
     printf 'Confirm this folder on the project page at %s.\n' "$JOURNAL_ADDRESS"
     answer=$(wait_for_confirmation)
     key=$(value_of key "$answer")
-    keep_journal_files "$key"
     exclude_journal_files
+    keep_journal_files "$key"
     install_project_command
     install_journal_command
     has_client || install_client_from_release
@@ -79,10 +79,20 @@ keep_journal_files() {
     chmod 600 ".journal/$SERVER/origin" ".journal/$SERVER/key"
 }
 
-# Git leaves the journal's files out of the project without a change to its ignore file.
+# Git leaves the journal's files out of the project without a change to its ignore file, in a worktree or a subfolder
+# too; the key is never kept where Git would stage it.
 exclude_journal_files() {
-    [ -d .git/info ] || return 0
-    grep -qxF '.journal/' .git/info/exclude 2> /dev/null || printf '.journal/\n' >> .git/info/exclude
+    local exclude
+    command -v git > /dev/null 2>&1 || return 0
+    git rev-parse --is-inside-work-tree > /dev/null 2>&1 || return 0
+    if git ls-files --error-unmatch .journal > /dev/null 2>&1; then
+        fail "the folder .journal is already in Git: take it out with git rm -r --cached .journal, then run the line again"
+    fi
+    exclude=$(git rev-parse --git-path info/exclude) || fail "Git did not say where its exclude file is"
+    mkdir -p "$(dirname "$exclude")"
+    grep -qxF '.journal/' "$exclude" 2> /dev/null || printf '.journal/\n' >> "$exclude"
+    git check-ignore -q --no-index ".journal/$SERVER/key" ||
+        fail "Git would not leave the journal's key out: add .journal/ to the project's .gitignore, then run the line again"
 }
 
 # The folder's own journal command downloads the journal's launcher and starts a chat in this folder.
@@ -93,10 +103,10 @@ install_project_command() {
 }
 
 # The journal command on the path runs the project command of the nearest linked folder; another program of that name
-# stays as it is.
+# stays as it is, and where the shell would not find the command, the line says how to start a chat here.
 install_journal_command() {
     local bin
-    bin=${JOURNAL_BIN_FOLDER:-$HOME/.local/bin}
+    bin=$(command_folder)
     mkdir -p "$bin"
 
     if [ -e "$bin/journal" ] && ! grep -q 'Journal project launcher' "$bin/journal" 2> /dev/null; then
@@ -107,6 +117,43 @@ install_journal_command() {
     cat > "$bin/journal" <<'JOURNAL_COMMAND'
 {!! $journalCommand !!}JOURNAL_COMMAND
     chmod 755 "$bin/journal"
+    say_how_to_start "$bin"
+}
+
+# The folder for the journal command: the one asked for, else the first folder of the user's own on the PATH that can
+# be written, else ~/.local/bin.
+command_folder() {
+    local folder
+    if [ -n "${JOURNAL_BIN_FOLDER:-}" ]; then
+        printf '%s\n' "$JOURNAL_BIN_FOLDER"
+        return 0
+    fi
+    for folder in "$HOME/.local/bin" "$HOME/bin"; do
+        if on_path "$folder" && [ -w "$folder" ]; then
+            printf '%s\n' "$folder"
+            return 0
+        fi
+    done
+    printf '%s\n' "$HOME/.local/bin"
+}
+
+on_path() {
+    case ":$PATH:" in
+        *":$1:"*) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+# Where the shell would not run this command for journal, the line says how to start a chat here instead.
+say_how_to_start() {
+    local found
+    found=$(command -v journal 2> /dev/null) || found=
+    [ "$found" = "$1/journal" ] && return 0
+    if [ -n "$found" ]; then
+        printf 'Another journal comes first on your PATH (%s); start a chat here with: %s/journal\n' "$found" "$1"
+    else
+        printf '%s is not on your PATH; add it, or start a chat here with: %s/journal\n' "$1" "$1"
+    fi
 }
 
 # A client another link or the installer put on this machine is used as it is.

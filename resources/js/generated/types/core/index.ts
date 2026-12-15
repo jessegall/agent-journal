@@ -769,7 +769,6 @@ export type MenuButtonData = {
 type: string,
 readonly key: string,
 readonly label: string,
-readonly confirm: string | null,
 };
 export type MenuData = {
 readonly key: string,

@@ -80,11 +80,11 @@ place_value() {
 # Runs the install steps beside the progress screen until they succeed: a step that stops shows what failed, and Try
 # again runs the steps once more with the keys, the database and the data kept. Ends with 1 when the user quits.
 install_until_done() {
-    local release=$1 failed
+    local release=$1 folder=$2 failed
     failed=$(install_with_progress "$release")
     while [ -n "$failed" ]; do
         offer_try_again "$release" "$failed" || return 1
-        keep_port_free
+        keep_port_free "$folder"
         failed=$(install_with_progress "$release")
     done
 }
@@ -95,8 +95,9 @@ install_until_done() {
 install_with_progress() {
     local release=$1 progress worker status=0
     progress=$(install_progress_file)
-    write_findings "$progress" "$(jq -n '{step_preparing: "Done", step_downloading: "Waiting", step_starting: "Waiting", step_database: "Waiting", current_step: "Starting the install"}')"
-    run_marked_steps "$progress" "$(read_setting APP_PORT)" > "$progress.log" 2>&1 &
+    write_findings "$progress" "$(jq -n '{step_preparing: "Waiting", step_downloading: "Waiting", step_starting: "Waiting", step_database: "Waiting", step_finishing: "Waiting", current_step: "Starting the install"}')"
+    rm -f -- "${INSTALL_FAILURE:-}"
+    run_marked_steps "$progress" > "$progress.log" 2>&1 &
     worker=$!
     # Esc does not hide the build: the screen shows again until the steps end.
     until screen_run "$release/installer/menus/install-progress.json" "$progress" < /dev/tty > /dev/null 2> /dev/tty; do
@@ -117,15 +118,16 @@ failed_step() {
     jq -r 'to_entries | map(select(.key | startswith("step_"))) | map(select(.value == "Stopped")) | (first.key // "step_starting") | ltrimstr("step_")' "$1"
 }
 
-# Says what stopped and what to do; D shows the last lines the steps printed. Ends with 1 when the user quits.
+# Says which step stopped, why and what to do; D shows the last lines the steps printed. Ends with 1 when the user
+# quits.
 offer_try_again() {
     local release=$1 values answer
     values="$(install_progress_file).failure"
-    failure_values "$2" > "$values" || return 1
+    failure_values "$2" "$(failure_reason)" > "$values" || return 1
     while :; do
         answer=$(screen_run "$release/installer/menus/install-failure.json" "$values" < /dev/tty 2> /dev/tty) || return 1
         case "$(printf '%s\n' "$answer" | jq -r '.key // ""')" in
-            D | d) show_failure_details ;;
+            D | d) show_failure_details "$release" "$values" ;;
             *)
                 rm -f -- "$values"
                 return 0
@@ -134,28 +136,45 @@ offer_try_again() {
     done
 }
 
+# The screen's values for the step that stopped: its name, the reason the step gave, and what to do.
 failure_values() {
     case "$1" in
-        downloading) jq -n '{failed_title: "Downloading stopped", failed_text: "We could not reach the download server.",
-            failed_hint: "Check your internet connection, then try again."}' ;;
-        database) jq -n '{failed_title: "Setting up the database stopped", failed_text: "The database did not start.",
-            failed_hint: "Check that Docker is running, then try again."}' ;;
-        *) jq -n '{failed_title: "Starting stopped", failed_text: "The journal did not start or does not answer yet.",
-            failed_hint: "Check that Docker is running, then try again."}' ;;
+        preparing) failure_of "Preparing stopped" "$2" "Check that you may write in the folder, then try again." ;;
+        downloading) failure_of "Downloading stopped" "$2" "Check your internet connection, then try again." ;;
+        database) failure_of "Setting up the database stopped" "$2" "Check that Docker is running, then try again." ;;
+        finishing) failure_of "Setting up the journal command stopped" "$2" "Try again; the journal itself is installed." ;;
+        *) failure_of "Starting stopped" "$2" "Check that Docker is running, then try again." ;;
     esac
 }
 
-# The last 40 lines the steps printed, without the codes a program uses to colour or move the cursor.
+failure_of() {
+    jq -n --arg title "$1" --arg text "${2:-The step stopped without saying why: press D for its details.}" --arg hint "$3" \
+        '{failed_title: $title, failed_text: $text, failed_hint: $hint}'
+}
+
+# The reason the stopped step gave, which it wrote as its last words.
+failure_reason() {
+    [ ! -f "${INSTALL_FAILURE:-}" ] || head -n 1 "$INSTALL_FAILURE"
+}
+
+# The last 20 lines the steps printed, on the details screen, without the codes a program uses to colour or move the
+# cursor.
 show_failure_details() {
-    printf '\n' > /dev/tty
-    tail -n 40 "$(install_progress_file).log" | tr -cd '\11\12\40-\176' > /dev/tty
-    printf '\nPress Enter to go back.' > /dev/tty
-    read -r _ < /dev/tty
+    local values
+    values="$(install_progress_file).details"
+    tail -n 20 "$(install_progress_file).log" | tr -cd '\11\12\40-\176' |
+        jq -R -s --slurpfile failure "$2" '{failed_title: $failure[0].failed_title, details: (split("\n") | map(select(. != "")))}' \
+            > "$values" || return 0
+    screen_run "$1/installer/menus/install-details.json" "$values" < /dev/tty > /dev/null 2> /dev/tty || :
+    rm -f -- "$values"
 }
 
 # The containers stop, keeping their data; a port another program took in the meantime is swapped for a free one.
 keep_port_free() {
     local port
+    # A try that stopped before the folder was prepared has nothing running and no port of its own yet.
+    [ -f "$1/.env" ] || return 0
+    cd "$1" || return 0
     docker compose stop > /dev/null 2>&1 || :
     port=$(read_setting APP_PORT)
     is_port_taken "$port" || return 0
@@ -203,7 +222,7 @@ open_address() {
 run_marked_steps() {
     local status=0 INSTALL_PROGRESS_FILE=$1
     # A failing step ends its own shell, so the screen is still told to go on.
-    (run_install_steps "$2") || status=$?
+    (run_install_steps) || status=$?
     if [ "$status" -eq 0 ]; then
         mark_install_step "$1" finished
     else

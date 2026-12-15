@@ -52,22 +52,12 @@ main() {
     check_port "$port"
     allow_agents_docker "$private/release" "$shown"
     offer_replacement "$folder"
-    place_release "$private/release" "$folder"
-    cd "$folder"
-    write_environment "$folder" "$port"
-    name_agent_profile
-    remember_release "$repository" "$branch"
-    write_credentials_key
     if [ "$shown" = yes ]; then
-        install_until_done "$private/release" || fail "Nothing more was done. Run the install line again to go on."
+        install_until_done "$private/release" "$folder" || fail "Nothing more was done. Run the install line again to go on."
+        cd "$folder"
     else
-        run_install_steps "$port"
+        run_install_steps
     fi
-    write_installed_commit "$commit"
-    install_client "$private/release" "$commit" "$repository" "$branch" ||
-        echo "The journal command could not be installed on this machine; linking a folder installs it."
-    keep_client_jq "$tools" || echo "The jq this installer brought could not be kept for the journal command."
-    install_updater "$folder" || echo "The journal cannot update itself on this machine yet: run ./update.sh in $folder to update."
     forget_install_place
     port=$(read_setting APP_PORT)
     if [ "$shown" = yes ]; then
@@ -76,6 +66,7 @@ main() {
         rm -f -- "$INSTALL_FAILURE"
         menu_release
     fi
+    print_warnings
     print_address "http://localhost:$port" "$folder"
 }
 
@@ -250,16 +241,54 @@ place_release() {
     cp -R "$1/." "$2"
 }
 
-# Downloads, starts the journal and sets up its database, saying each step as it begins.
+# Prepares the folder, downloads and starts the journal, sets up its database and the journal command, saying each step
+# as it begins. The steps work with main's values: the release, the folder, the port, the branch and the commit.
 run_install_steps() {
+    report_step preparing "Copying the journal into its folder"
+    prepare_folder
     report_step downloading "Downloading and building; the first time takes a while"
     download_services
     report_step starting "Starting the journal's services"
     start_services
     report_step database "Setting up the database"
     migrate_database
-    wait_for_install "http://127.0.0.1:$1"
+    wait_for_install "http://127.0.0.1:$(read_setting APP_PORT)"
+    report_step finishing "Setting up the journal command"
+    finish_install
     report_step finished ""
+}
+
+# Copies the release into the folder and writes its settings, once: a try again finds them and goes on in the folder.
+prepare_folder() {
+    if [ ! -f "$folder/.env" ]; then
+        place_release "$private/release" "$folder"
+        cd "$folder" || fail "The folder $folder could not be opened."
+        write_environment "$folder" "$port"
+        name_agent_profile
+        remember_release "$repository" "$branch"
+        write_credentials_key
+    fi
+    cd "$folder" || fail "The folder $folder could not be opened."
+}
+
+# Writes the installed commit and sets up the journal command and the updater; what could not be set up is kept for the
+# last lines.
+finish_install() {
+    write_installed_commit "$commit"
+    install_client "$private/release" "$commit" "$repository" "$branch" ||
+        keep_warning "The journal command could not be installed on this machine; linking a folder installs it."
+    keep_client_jq "$tools" || keep_warning "The jq this installer brought could not be kept for the journal command."
+    install_updater "$folder" ||
+        keep_warning "The journal cannot update itself on this machine yet: run ./update.sh in $folder to update."
+}
+
+keep_warning() {
+    mkdir -p "$INSTALL_WORK" && printf '%s\n' "$1" >> "$INSTALL_WORK/warnings"
+}
+
+# What the install could not set up, under the journal's address.
+print_warnings() {
+    [ ! -f "$INSTALL_WORK/warnings" ] || cat "$INSTALL_WORK/warnings"
 }
 
 # What the journal downloads and builds once.

@@ -12,6 +12,7 @@ use App\Http\TerminalMenus\Exceptions\MenuNotPregenerated;
 use App\Http\TerminalMenus\Offline\ExistingInstallMenu;
 use App\Http\TerminalMenus\Offline\FolderInUseMenu;
 use App\Http\TerminalMenus\Offline\FolderNotConnectedMenu;
+use App\Http\TerminalMenus\Offline\InstallDetailsMenu;
 use App\Http\TerminalMenus\Offline\InstallDockerMenu;
 use App\Http\TerminalMenus\Offline\InstallFailureMenu;
 use App\Http\TerminalMenus\Offline\InstallGuideMenu;
@@ -59,6 +60,7 @@ final class TerminalFileWriter extends Command
         StartDockerMenu::class,
         WaitForDockerMenu::class,
         InstallFailureMenu::class,
+        InstallDetailsMenu::class,
         InstallReadyMenu::class,
         JournalOfflineMenu::class,
         FolderNotConnectedMenu::class,

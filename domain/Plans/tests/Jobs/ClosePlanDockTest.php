@@ -24,10 +24,7 @@ final class ClosePlanDockTest extends EngineTestCase
         $chatId = $this->workingChat();
         $plans = $this->domain(PlansApi::class);
 
-        $planId = $plans->create(CreatePlanData::from([
-            'title' => 'Dock',
-            'brief' => 'Cards.',
-        ]))->id;
+        $planId = $plans->create(CreatePlanData::from(['title' => 'Dock', 'brief' => 'Cards.']))->id;
 
         $plans->update($planId, UpdatePlanData::from(['status' => PlanStatus::Started]));
 

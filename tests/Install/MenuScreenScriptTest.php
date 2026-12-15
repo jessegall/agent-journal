@@ -49,10 +49,7 @@ final class MenuScreenScriptTest extends TestCase
     {
         $docker = $this->world();
 
-        $docker->run($this->script(), [
-            'RELEASE' => dirname(__DIR__, 2),
-            'STEP' => 'chosen',
-        ]);
+        $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'STEP' => 'chosen']);
 
         $drawn = (string) file_get_contents("{$docker->home}/drawn");
 
@@ -85,6 +82,28 @@ final class MenuScreenScriptTest extends TestCase
         ]);
     }
 
+    public function test_a_line_that_marks_a_list_becomes_its_lines_on_the_details_screen(): void
+    {
+        $docker = $this->world();
+
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'fill',
+            'SCREEN' => 'install-details',
+            'VALUES' => json_encode([
+                'failed_title' => 'Stopped',
+                'details' => [
+                    'first',
+                    'second',
+                ],
+            ], JSON_THROW_ON_ERROR),
+        ]);
+
+        $lines = json_decode((string) file_get_contents("{$docker->home}/result"), true, flags: JSON_THROW_ON_ERROR);
+
+        $this->assertSame(['first', 'second'], $lines);
+    }
+
     /**
      * How plain mode answers the installer's screen of that name.
      */
@@ -92,11 +111,7 @@ final class MenuScreenScriptTest extends TestCase
     {
         $docker = $this->world();
 
-        $docker->run($this->script(), [
-            'RELEASE' => dirname(__DIR__, 2),
-            'STEP' => 'input',
-            'SCREEN' => $screen,
-        ]);
+        $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'STEP' => 'input', 'SCREEN' => $screen]);
 
         return trim((string) file_get_contents("{$docker->home}/result"));
     }
@@ -108,11 +123,7 @@ final class MenuScreenScriptTest extends TestCase
     {
         $docker = $this->world();
 
-        $docker->run($this->script(), [
-            'RELEASE' => dirname(__DIR__, 2),
-            'STEP' => 'enter',
-            'SCREEN' => $screen,
-        ]);
+        $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'STEP' => 'enter', 'SCREEN' => $screen]);
 
         return trim((string) file_get_contents("{$docker->home}/result"));
     }
@@ -127,11 +138,7 @@ final class MenuScreenScriptTest extends TestCase
     {
         $docker = $this->world();
 
-        $docker->run($this->script(), [
-            'RELEASE' => dirname(__DIR__, 2),
-            'TERM' => 'xterm',
-            ...$environment,
-        ]);
+        $docker->run($this->script(), ['RELEASE' => dirname(__DIR__, 2), 'TERM' => 'xterm', ...$environment]);
 
         return (string) file_get_contents("{$docker->home}/typescript");
     }

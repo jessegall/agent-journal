@@ -170,10 +170,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $inboxes = $this->domain(InboxesApi::class);
 
-        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [
-            $actor,
-            $participant,
-        ]);
+        $chat = $inboxes->create(CreateInboxData::from(['label' => 'Talk']), [$actor, $participant]);
 
         $inboxes->createMessage($chat->id, CreateMessageData::from(['body' => 'Run the tests']));
 

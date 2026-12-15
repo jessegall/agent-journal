@@ -57,7 +57,10 @@ final class RunReaderActionControllerTest extends EngineTestCase
 
         $task = $this->domain(TasksApi::class)->create(new CreateTaskData('Fix the socket', 'It drops.'));
         $notice = __('core.controllers.settings.update.saved');
-        $address = ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, ['status' => TaskStatus::Started, 'notice' => $notice]);
+        $address = ReaderActionAddress::of(UpdateTaskCommand::class, $task->id, [
+            'status' => TaskStatus::Started,
+            'notice' => $notice,
+        ]);
 
         $this->from("/tasks/{$task->id}")->post($address)->assertInertiaFlash('notice', $notice);
     }

@@ -54,6 +54,17 @@
                     "markLabel": null,
                     "contextMenu": null,
                     "actions": []
+                },
+                {
+                    "key": "finishing",
+                    "label": "Setting up the journal command",
+                    "line": "{state.step_finishing}",
+                    "href": "",
+                    "icon": "term",
+                    "mark": null,
+                    "markLabel": null,
+                    "contextMenu": null,
+                    "actions": []
                 }
             ],
             "pageSize": 0,
