@@ -70,15 +70,6 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
     public array $startAccounts = [];
 
     /**
-     * The projects the viewer may choose from; none until projects are rebuilt as a page part.
-     *
-     * @var list<array<string, mixed>>
-     */
-    public array $projects = [];
-
-    public string|null $selectedProject = null;
-
-    /**
      * The context as the props every page shares, each property a top-level prop of its own.
      *
      * @param  RenderContext  $context

@@ -3,10 +3,6 @@ import type { ShellData } from "@/generated/types/all";
 export const shell: ShellData = {
     breadcrumbLabel: "Breadcrumb",
     actionsLabel: "Shell actions",
-    projectsLabel: "Projects",
-    chooseProjectLabel: "Choose the project you see",
-    allProjects: "All projects",
-    allProjectsHint: "every project and Global",
     searchLabel: "Search",
     searchResultsLabel: "Search results",
     filterLabel: "Filter by type",

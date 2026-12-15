@@ -2,20 +2,19 @@
 import { describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
 
-const page = reactive({ props: { viewer: { id: "one", type: "owner" }, selectedProject: "alpha" as string | null } });
+const page = reactive({ props: { viewer: { id: "one", type: "owner" } } });
 vi.mock("@inertiajs/vue3", () => ({ usePage: () => page }));
 
 const { scopedHistoryKey, useHistoryScope } = await import("./scopedHistoryKey");
 
-const scope = { viewer: "one", authority: "owner", project: "alpha" };
+const scope = { viewer: "one", authority: "owner" };
 
 describe("scopedHistoryKey", () => {
-    it("differs per viewer, authority, project, field and part", () => {
+    it("differs per viewer, authority, field and part", () => {
         const keys = [
             scopedHistoryKey(scope, "dock", "folder", "left"),
             scopedHistoryKey({ ...scope, viewer: "two" }, "dock", "folder", "left"),
             scopedHistoryKey({ ...scope, authority: "guest" }, "dock", "folder", "left"),
-            scopedHistoryKey({ ...scope, project: "beta" }, "dock", "folder", "left"),
             scopedHistoryKey(scope, "wait-focus", "folder", "left"),
             scopedHistoryKey(scope, "dock", "other", "left"),
             scopedHistoryKey(scope, "dock", "folder", "right"),
@@ -33,9 +32,8 @@ describe("scopedHistoryKey", () => {
 
         expect(current.value).toEqual(scope);
 
-        page.props.selectedProject = null;
         page.props.viewer = { id: "two", type: "folder-member" };
 
-        expect(current.value).toEqual({ viewer: "two", authority: "folder-member", project: null });
+        expect(current.value).toEqual({ viewer: "two", authority: "folder-member" });
     });
 });

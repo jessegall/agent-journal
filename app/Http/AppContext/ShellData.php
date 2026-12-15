@@ -17,10 +17,6 @@ final class ShellData extends JournalData
     /**
      * @param  string  $breadcrumbLabel
      * @param  string  $actionsLabel
-     * @param  string  $projectsLabel
-     * @param  string  $chooseProjectLabel
-     * @param  string  $allProjects
-     * @param  string  $allProjectsHint
      * @param  string  $searchLabel
      * @param  string  $searchResultsLabel
      * @param  string  $filterLabel
@@ -53,10 +49,6 @@ final class ShellData extends JournalData
     public function __construct(
         public readonly string $breadcrumbLabel,
         public readonly string $actionsLabel,
-        public readonly string $projectsLabel,
-        public readonly string $chooseProjectLabel,
-        public readonly string $allProjects,
-        public readonly string $allProjectsHint,
         public readonly string $searchLabel,
         public readonly string $searchResultsLabel,
         public readonly string $filterLabel,
@@ -101,10 +93,6 @@ final class ShellData extends JournalData
         return new self(
             breadcrumbLabel: __('core.app_context.shell.with_sign_out.breadcrumb_label'),
             actionsLabel: __('core.app_context.shell.with_sign_out.actions_label'),
-            projectsLabel: __('core.app_context.shell.with_sign_out.projects_label'),
-            chooseProjectLabel: __('core.app_context.shell.with_sign_out.choose_project_label'),
-            allProjects: __('core.app_context.shell.with_sign_out.all_projects'),
-            allProjectsHint: __('core.app_context.shell.with_sign_out.all_projects_hint'),
             searchLabel: __('core.app_context.shell.with_sign_out.search_label'),
             searchResultsLabel: __('core.app_context.shell.with_sign_out.search_results_label'),
             filterLabel: __('core.app_context.shell.with_sign_out.filter_label'),

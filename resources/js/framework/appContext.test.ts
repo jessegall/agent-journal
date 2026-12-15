@@ -25,9 +25,7 @@ const page = reactive<{
         },
         viewer: { type: "guest", id: "", name: "", canShare: false },
         drivers: [],
-        projects: [],
         startAccounts: [],
-        selectedProject: null,
     },
 });
 

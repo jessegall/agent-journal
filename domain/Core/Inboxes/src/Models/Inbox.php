@@ -240,7 +240,7 @@ final class Inbox extends RootModel implements ActionableRecord, ListedRecord, R
     {
         $folder = strtolower($this->id);
 
-        return "chats/{$folder}";
+        return "inboxes/{$folder}";
     }
 
     /**

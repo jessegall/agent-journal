@@ -94,7 +94,7 @@ final readonly class PageTextValidator extends CodeValidator
     {
         $path = $file->path;
         $isLayout = str_contains($path, '/resources/js/layouts/');
-        $isTopbar = self::regexMatch('~/components/shell/(AppTopbar|ProjectMenu|TopbarSearch)\.vue$~', $path) === 1;
+        $isTopbar = self::regexMatch('~/components/shell/(AppTopbar|TopbarSearch)\.vue$~', $path) === 1;
         $isPage = str_contains($path, '/pages/') && ! str_contains($path, '/partials/');
         $usesListPageLayout = str_contains($file->code, self::LIST_PAGE_LAYOUT);
         $usesReaderPage = str_contains($file->code, '<Reader :page=');

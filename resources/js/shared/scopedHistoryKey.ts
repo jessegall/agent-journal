@@ -3,17 +3,17 @@ import { computed, ref } from "vue";
 import type { ComputedRef, Ref } from "vue";
 
 /**
- * Who a remembered value belongs to: the viewer's id, the viewer's authority (its type) and the tab's chosen project.
+ * Who a remembered value belongs to: the viewer's id and the viewer's authority (its type).
  */
-export type HistoryScope = { viewer?: string; authority: string; project?: string | null };
+export type HistoryScope = { viewer?: string; authority: string };
 
 const issued = new Set<string>();
 
 /**
- * The key a value is remembered under in the history entry, so another viewer, authority or project never reads it.
+ * The key a value is remembered under in the history entry, so another viewer or authority never reads it.
  */
 export function scopedHistoryKey(scope: HistoryScope, field: string, ...identifiers: string[]): string {
-    const key = JSON.stringify([scope.viewer, scope.authority, scope.project, field, ...identifiers]);
+    const key = JSON.stringify([scope.viewer, scope.authority, field, ...identifiers]);
     issued.add(key);
 
     return key;
@@ -28,7 +28,7 @@ export function forgetScopedHistory(): void {
 }
 
 /**
- * The scope of the page as it is now: a guest has no viewer id and a tab may have no chosen project.
+ * The scope of the page as it is now: a guest has no viewer id.
  */
 export function useHistoryScope(): ComputedRef<HistoryScope> {
     const page = usePage();
@@ -36,7 +36,6 @@ export function useHistoryScope(): ComputedRef<HistoryScope> {
     return computed(() => ({
         viewer: page.props.viewer.id,
         authority: page.props.viewer.type,
-        project: page.props.selectedProject,
     }));
 }
 

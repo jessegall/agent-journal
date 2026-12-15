@@ -72,7 +72,7 @@ final class DockerProgramLauncherTest extends EngineTestCase
     public function test_the_folders_a_turn_names_are_mounted_in_the_agent_container(): void
     {
         $docker = $this->dockerMock();
-        $chatFiles = new Mount('/srv/journal/uploads/chats/01jinbox', '/uploads/chats/01jinbox', false);
+        $chatFiles = new Mount('/srv/journal/uploads/inboxes/01jinbox', '/uploads/inboxes/01jinbox', false);
 
         $this->app->make(DockerProgramLauncher::class)->start(new ProgramStartOptions(self::ACTOR, 'claude', ['--print'], '/projects/scratch', None::create(), mounts: [$chatFiles]));
 
