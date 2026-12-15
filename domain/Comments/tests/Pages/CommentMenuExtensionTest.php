@@ -22,6 +22,8 @@ use Domain\Documents\DocumentsApi;
 #[Tests(CommentMenuExtension::class)]
 final class CommentMenuExtensionTest extends EngineTestCase
 {
+    private const string COMMENT = 'Agreed.';
+
     public function test_a_record_offers_comment_once_before_delete_in_its_menu_and_its_reader(): void
     {
         $actor = $this->actor();
@@ -37,6 +39,24 @@ final class CommentMenuExtensionTest extends EngineTestCase
             $this->assertSame([CommentForm::DIALOG], array_values(array_intersect($keys, [CommentForm::DIALOG])));
             $this->assertSame(MenuGroupData::DELETE, array_last($keys));
         }
+    }
+
+    public function test_the_comment_form_of_a_record_comments_on_it_when_sent(): void
+    {
+        $this->actor();
+
+        $document = $this->document();
+        $subject = "document:{$document->id}";
+        $request = MenuRequest::from(['key' => RecordMenu::KEY, 'subject' => $subject, 'actor' => $this->actor()]);
+        $menu = $this->app->make(ContextMenuRegistry::class)->open($request)->get();
+        $form = array_find($menu->forms, static fn ($found): bool => $found->dialog === CommentForm::DIALOG);
+
+        $this->from('/documents')->post($form->url, ['text' => self::COMMENT])->assertRedirect('/documents');
+
+        $this->assertDatabaseHas('comments', [
+            'record' => $subject,
+            'text' => self::COMMENT,
+        ]);
     }
 
     public function test_a_comment_offers_no_comment_on_itself(): void

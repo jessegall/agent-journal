@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Pages;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Projects\ScratchVolumeResolver;
@@ -16,6 +17,8 @@ use Domain\Core\Agents\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Http\AgentFormFactory;
 use Domain\Core\Agents\Http\Pages\AgentShowPage;
+use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
@@ -24,6 +27,8 @@ use Tests\Drivers\SeenDocker;
 #[Tests(AgentShowPage::class)]
 final class AgentShowPageTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     public function test_the_agent_shows_beside_the_list(): void
     {
         $actor = $this->actor();
@@ -112,6 +117,25 @@ final class AgentShowPageTest extends EngineTestCase
             ->where('reader.fields.2.label', __('agents.reader.files_in_use'))
             ->where('reader.fields.2.value', __('agents.reader.version', ['number' => 1]))
             ->missing('reader.fields.3'));
+    }
+
+    public function test_the_account_form_moves_the_agent_to_the_account_it_sends(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentOn($this->codexAccount('Work'));
+        $target = $this->codexAccount('Home');
+        $provider = new CodexAccountProvider();
+        $groups = $this->get("/agents/{$agent->id}")->inertiaProps('reader.menu.forms');
+        $form = array_find($groups, static fn (array $found): bool => $found['dialog'] === 'agents.account');
+
+        $this->from("/agents/{$agent->id}")->post($form['url'], [
+            'account' => $target,
+            'model' => $provider->modelKeys()[0],
+            'effort' => $provider->effortKeys()[0],
+        ])->assertRedirect("/agents/{$agent->id}");
+
+        $this->assertSame($target, Agent::query()->findOrFail($agent->id)->account_id);
     }
 
     public function test_an_unknown_agent_is_not_found(): void

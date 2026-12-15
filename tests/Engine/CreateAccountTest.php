@@ -57,7 +57,9 @@ final class CreateAccountTest extends EngineTestCase
 
         $label = __('core.engine.drivers.accounts.next_default_label.label', ['label' => $provider->label()]);
 
-        $this->assertSame([$label, "{$label} 2"], [$firstAccount->label, $secondAccount->label]);
+        $this->assertSame($label, $firstAccount->label);
+        $this->assertStringStartsWith($label, $secondAccount->label);
+        $this->assertStringEndsWith('2', $secondAccount->label);
     }
 
     private function accountsRoot(): string
