@@ -198,7 +198,12 @@ final class StartTerminalSessionTest extends EngineTestCase
         $this->actor();
 
         $profile = $this->workerProfile();
-        $chat = CreateTerminalChatData::from(['startCode' => self::START, 'tabChoices' => [ProfileMenu::KEY => $profile->id]]);
+        $chat = CreateTerminalChatData::from([
+            'startCode' => self::START,
+            'tabChoices' => [
+                ProfileMenu::KEY => $profile->id,
+            ],
+        ]);
 
         $run = $this->dispatch($this->startCommand($chat));
 
@@ -210,7 +215,12 @@ final class StartTerminalSessionTest extends EngineTestCase
         $this->actor();
 
         $profile = $this->workerProfile();
-        $chat = CreateTerminalChatData::from(['startCode' => self::START, 'tabChoices' => [ProfileMenu::KEY => $profile->id]]);
+        $chat = CreateTerminalChatData::from([
+            'startCode' => self::START,
+            'tabChoices' => [
+                ProfileMenu::KEY => $profile->id,
+            ],
+        ]);
         $domains = array_diff(config('journal.domains'), [ProfilesDomain::class]);
 
         config(['journal.domains' => array_values($domains)]);

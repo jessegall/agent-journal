@@ -52,11 +52,7 @@ final class UpdateProjectTest extends EngineTestCase
 
         $this->assertSame(self::NEW_FOLDER, $storage->location);
         $this->assertSame(ProjectStorageStatus::WaitingForAccess, $storage->status);
-        $request = implode(' ', [
-            'give',
-            $storage->id,
-            self::NEW_FOLDER,
-        ]);
+        $request = implode(' ', ['give', $storage->id, self::NEW_FOLDER]);
 
         $this->assertStringContainsString($request, file_get_contents("{$exports}/asked.list"));
     }

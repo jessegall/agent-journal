@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\CreateDockItemData;
+use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Events\DockItemClosed;
 use Domain\Chat\Events\DockItemCreated;
@@ -195,18 +196,18 @@ final class DockItem extends RootModel
     /**
      * Pins or unpins the card, unless it changed since the version the page showed.
      */
-    public function pin(Inbox $inbox, Actor $actor, bool $isPinned, int $shownVersion): void
+    public function updateWith(Inbox $inbox, Actor $actor, UpdateDockItemData $data): void
     {
         $inbox->assertMember($actor);
         $this->assertIn($inbox);
 
-        $isStale = $this->version !== $shownVersion;
+        $isStale = $this->version !== $data->version;
 
         if ($isStale) {
             return;
         }
 
-        $this->is_pinned = $isPinned;
+        $this->is_pinned = $data->isPinned;
         $this->version++;
 
         $this->save();

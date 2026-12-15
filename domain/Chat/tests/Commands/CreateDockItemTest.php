@@ -8,9 +8,10 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
-use Domain\Chat\Commands\PinDockItem\PinDockItemCommand;
+use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Data\DockItemVersionData;
+use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Exceptions\DockItemRefused;
 use Domain\Chat\Models\DockItem;
@@ -44,7 +45,10 @@ final class CreateDockItemTest extends EngineTestCase
         $waiting = $this->dockTask($chatId, isWaiting: true);
         $oldest = $this->dockTask($chatId);
 
-        $this->dispatch(new PinDockItemCommand($chatId, $pinned->id, DockItemVersionData::from(['version' => 1])));
+        $this->dispatch(new UpdateDockItemCommand($chatId, $pinned->id, UpdateDockItemData::from([
+            'version' => 1,
+            'isPinned' => true,
+        ])));
 
         $this->travel(1)->seconds();
 
@@ -64,7 +68,10 @@ final class CreateDockItemTest extends EngineTestCase
         foreach (range(1, 6) as $ignored) {
             $item = $this->dockTask($chatId);
 
-            $this->dispatch(new PinDockItemCommand($chatId, $item->id, DockItemVersionData::from(['version' => 1])));
+            $this->dispatch(new UpdateDockItemCommand($chatId, $item->id, UpdateDockItemData::from([
+                'version' => 1,
+                'isPinned' => true,
+            ])));
         }
 
         $this->assertThrows(fn () => $this->dockTask($chatId), DockItemRefused::class);

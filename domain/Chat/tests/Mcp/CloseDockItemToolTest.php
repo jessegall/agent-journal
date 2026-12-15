@@ -7,8 +7,8 @@ namespace Domain\Chat\Tests\Mcp;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Mcp\JournalServer;
-use Domain\Chat\Commands\PinDockItem\PinDockItemCommand;
-use Domain\Chat\Data\DockItemVersionData;
+use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
+use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Mcp\Tools\CloseDockItemTool;
 use Domain\Chat\Mcp\Tools\CreateDockItemTool;
 use Domain\Chat\Models\DockItem;
@@ -39,7 +39,10 @@ final class CloseDockItemToolTest extends EngineTestCase
 
         $item = DockItem::query()->openIn($chatId)->option()->get();
 
-        $this->dispatch(new PinDockItemCommand($chatId, $item->id, DockItemVersionData::from(['version' => 1])));
+        $this->dispatch(new UpdateDockItemCommand($chatId, $item->id, UpdateDockItemData::from([
+            'version' => 1,
+            'isPinned' => true,
+        ])));
 
         JournalServer::tool(CloseDockItemTool::class, ['record' => $record])->assertHasErrors([__('chat.dock_item_refused.pinned')]);
 

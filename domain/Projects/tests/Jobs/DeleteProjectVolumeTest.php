@@ -161,7 +161,13 @@ final class DeleteProjectVolumeTest extends EngineTestCase
         $copy = "{$folder}-copy";
 
         $this->inFolder($folder, 'git commit -q --allow-empty -m second');
-        $this->script(['MODE' => 'copy', 'SOURCE' => $folder, 'COPY' => $copy, 'BRANCH' => 'work', 'AGENT_OWNER' => (string) getmyuid()]);
+        $this->script([
+            'MODE' => 'copy',
+            'SOURCE' => $folder,
+            'COPY' => $copy,
+            'BRANCH' => 'work',
+            'AGENT_OWNER' => (string) getmyuid(),
+        ]);
 
         $this->assertSame([], $this->contentsOf($copy)->entries);
 
@@ -170,7 +176,15 @@ final class DeleteProjectVolumeTest extends EngineTestCase
         $made = $this->contentsOf($copy)->entries;
 
         $this->assertCount(1, $made);
-        $this->assertSame([StorageEntryType::BranchCommits, 'work', 1], [$made[0]->type, $made[0]->name, $made[0]->amount]);
+        $this->assertSame([
+            StorageEntryType::BranchCommits,
+            'work',
+            1,
+        ], [
+            $made[0]->type,
+            $made[0]->name,
+            $made[0]->amount,
+        ]);
     }
 
     #[DataProvider('changesAfterLooking')]
@@ -202,10 +216,18 @@ final class DeleteProjectVolumeTest extends EngineTestCase
     public static function changesAfterLooking(): array
     {
         return [
-            'a changed file edited once more' => ['echo six > kept.txt'],
-            'a new file of the same length with other content' => ['echo xyz > new.txt'],
-            'an ignored file of the same length with other content' => ['echo xyz > build/out.txt'],
-            'a new file that became a program' => ['chmod +x new.txt'],
+            'a changed file edited once more' => [
+                'echo six > kept.txt',
+            ],
+            'a new file of the same length with other content' => [
+                'echo xyz > new.txt',
+            ],
+            'an ignored file of the same length with other content' => [
+                'echo xyz > build/out.txt',
+            ],
+            'a new file that became a program' => [
+                'chmod +x new.txt',
+            ],
             'another branch with as many other commits' => [
                 'git branch -f side main && git checkout -q side 2>/dev/null; git stash -q; git checkout -q side; git commit -q --allow-empty -m other; git checkout -q main; git stash pop -q; git reflog expire --expire=now --all; git gc -q --prune=now',
             ],
@@ -231,7 +253,12 @@ final class DeleteProjectVolumeTest extends EngineTestCase
      */
     private function inFolder(string $folder, string $line): void
     {
-        $names = ['GIT_AUTHOR_NAME' => 't', 'GIT_AUTHOR_EMAIL' => 't@t', 'GIT_COMMITTER_NAME' => 't', 'GIT_COMMITTER_EMAIL' => 't@t'];
+        $names = [
+            'GIT_AUTHOR_NAME' => 't',
+            'GIT_AUTHOR_EMAIL' => 't@t',
+            'GIT_COMMITTER_NAME' => 't',
+            'GIT_COMMITTER_EMAIL' => 't@t',
+        ];
 
         Process::path($folder)->env($names)->run($line)->throw();
     }
@@ -252,7 +279,10 @@ final class DeleteProjectVolumeTest extends EngineTestCase
      */
     private function script(array $values): string
     {
-        return Process::env($values)->run(['sh', base_path('domain/Projects/resources/checkout/prepare.sh')])->throw()->output();
+        return Process::env($values)->run([
+            'sh',
+            base_path('domain/Projects/resources/checkout/prepare.sh'),
+        ])->throw()->output();
     }
 
     /**

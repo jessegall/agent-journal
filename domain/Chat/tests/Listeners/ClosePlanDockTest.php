@@ -6,8 +6,8 @@ namespace Domain\Chat\Tests\Listeners;
 
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
-use Domain\Chat\Commands\PinDockItem\PinDockItemCommand;
-use Domain\Chat\Data\DockItemVersionData;
+use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
+use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Listeners\ClosePlanDock;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
@@ -27,7 +27,10 @@ final class ClosePlanDockTest extends EngineTestCase
         $planId = $this->startedPlan();
         $item = DockItem::query()->openIn($chatId)->option()->get();
 
-        $this->dispatch(new PinDockItemCommand($chatId, $item->id, DockItemVersionData::from(['version' => 1])));
+        $this->dispatch(new UpdateDockItemCommand($chatId, $item->id, UpdateDockItemData::from([
+            'version' => 1,
+            'isPinned' => true,
+        ])));
         $this->domain(PlansApi::class)->update($planId, UpdatePlanData::from(['status' => PlanStatus::Completed]));
 
         $this->assertSame(0, DockItem::query()->openIn($chatId)->count());

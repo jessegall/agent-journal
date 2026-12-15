@@ -36,7 +36,11 @@ final class CreateUploadTest extends EngineTestCase
         $data = CreateMessageData::from(['body' => 'See the file', 'files' => [$file]]);
         $message = $this->dispatch(new CreateMessageCommand($inbox->id, $data, None::create()));
 
-        $this->assertDatabaseHas('uploads', ['inbox_id' => $inbox->id, 'name' => 'notes.txt', 'message_id' => $message->id]);
+        $this->assertDatabaseHas('uploads', [
+            'inbox_id' => $inbox->id,
+            'name' => 'notes.txt',
+            'message_id' => $message->id,
+        ]);
         $this->assertRaised(UploadCreated::class);
     }
 

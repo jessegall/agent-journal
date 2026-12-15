@@ -7,8 +7,9 @@ namespace Domain\Chat\Tests\Commands;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
-use Domain\Chat\Commands\PinDockItem\PinDockItemCommand;
+use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\DockItemVersionData;
+use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Exceptions\DockItemRefused;
 use Domain\Chat\Tests\Support\SeedsDockItems;
@@ -23,7 +24,10 @@ final class CloseDockItemTest extends EngineTestCase
         $chatId = $this->dockChat();
         $item = $this->dockTask($chatId);
 
-        $this->dispatch(new PinDockItemCommand($chatId, $item->id, DockItemVersionData::from(['version' => 1])));
+        $this->dispatch(new UpdateDockItemCommand($chatId, $item->id, UpdateDockItemData::from([
+            'version' => 1,
+            'isPinned' => true,
+        ])));
 
         $this->dispatch(new CloseDockItemCommand($chatId, $item->id, DockItemCloser::User, DockItemVersionData::from(['version' => 2])));
 
@@ -38,7 +42,10 @@ final class CloseDockItemTest extends EngineTestCase
         $pinned = $this->dockTask($chatId);
         $waiting = $this->dockTask($chatId, isWaiting: true);
 
-        $this->dispatch(new PinDockItemCommand($chatId, $pinned->id, DockItemVersionData::from(['version' => 1])));
+        $this->dispatch(new UpdateDockItemCommand($chatId, $pinned->id, UpdateDockItemData::from([
+            'version' => 1,
+            'isPinned' => true,
+        ])));
 
         $closingPinned = fn () => $this->dispatch(new CloseDockItemCommand($chatId, $pinned->id, DockItemCloser::Agent, DockItemVersionData::from(['version' => 2])));
         $closingWaiting = fn () => $this->dispatch(new CloseDockItemCommand($chatId, $waiting->id, DockItemCloser::Agent, DockItemVersionData::from(['version' => 1])));
@@ -52,7 +59,10 @@ final class CloseDockItemTest extends EngineTestCase
         $chatId = $this->dockChat();
         $item = $this->dockTask($chatId);
 
-        $this->dispatch(new PinDockItemCommand($chatId, $item->id, DockItemVersionData::from(['version' => 1])));
+        $this->dispatch(new UpdateDockItemCommand($chatId, $item->id, UpdateDockItemData::from([
+            'version' => 1,
+            'isPinned' => true,
+        ])));
 
         $this->dispatch(new CloseDockItemCommand($chatId, $item->id, DockItemCloser::User, DockItemVersionData::from(['version' => 1])));
 

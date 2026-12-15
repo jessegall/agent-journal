@@ -11,8 +11,9 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
-use Domain\Chat\Commands\PinDockItem\PinDockItemCommand;
+use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\DockItemVersionData;
+use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Docking\Concerns\DocksAtOnce;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Chat\Docking\DockableProcess;
@@ -55,7 +56,10 @@ final class DockRecordTest extends EngineTestCase
         foreach (range(1, 6) as $ignored) {
             $item = $this->dockTask($chatId);
 
-            $this->dispatch(new PinDockItemCommand($chatId, $item->id, DockItemVersionData::from(['version' => 1])));
+            $this->dispatch(new UpdateDockItemCommand($chatId, $item->id, UpdateDockItemData::from([
+                'version' => 1,
+                'isPinned' => true,
+            ])));
         }
 
         $this->offer($chatId, $this->taskRecord());

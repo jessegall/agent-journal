@@ -217,10 +217,7 @@ final class ScriptValidator implements ScriptValidation
         $valueName = implode('.', $value);
 
         foreach (array_slice($fields, 0, 1) as $field) {
-            $reason = __('scripts.language.validator.field.no_field', [
-                'value' => $valueName,
-                'name' => $field,
-            ]);
+            $reason = __('scripts.language.validator.field.no_field', ['value' => $valueName, 'name' => $field]);
 
             $this->refuse($line, $reason);
         }

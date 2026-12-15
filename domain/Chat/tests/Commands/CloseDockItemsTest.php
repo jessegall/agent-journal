@@ -8,9 +8,9 @@ use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CloseDockItems\CloseDockItemsCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
-use Domain\Chat\Commands\PinDockItem\PinDockItemCommand;
+use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\CreateDockItemData;
-use Domain\Chat\Data\DockItemVersionData;
+use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -30,7 +30,10 @@ final class CloseDockItemsTest extends EngineTestCase
         $pinned = $this->dispatch(new CreateDockItemCommand($firstChatId, $data));
 
         $this->dispatch(new CreateDockItemCommand($secondChatId, $data));
-        $this->dispatch(new PinDockItemCommand($firstChatId, $pinned->id, DockItemVersionData::from(['version' => 1])));
+        $this->dispatch(new UpdateDockItemCommand($firstChatId, $pinned->id, UpdateDockItemData::from([
+            'version' => 1,
+            'isPinned' => true,
+        ])));
         $this->dispatch(new CloseDockItemsCommand($record));
 
         $this->assertSame(0, DockItem::query()->openIn($firstChatId)->count());

@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Commands;
+
+use App\Engine\Testing\Attributes\Tests;
+use App\Engine\Testing\EngineTestCase;
+use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
+use Domain\Chat\Data\DockItemData;
+use Domain\Chat\Data\UpdateDockItemData;
+use Domain\Chat\Tests\Support\SeedsDockItems;
+
+#[Tests(UpdateDockItemCommand::class)]
+final class UpdateDockItemTest extends EngineTestCase
+{
+    use SeedsDockItems;
+
+    public function test_a_card_is_pinned_and_its_version_goes_up(): void
+    {
+        $chatId = $this->dockChat();
+        $item = $this->dockTask($chatId);
+
+        $this->dispatch(new UpdateDockItemCommand($chatId, $item->id, UpdateDockItemData::from([
+            'version' => 1,
+            'isPinned' => true,
+        ])));
+
+        $pinned = $this->storedDockItem($item->id);
+
+        $this->assertTrue($pinned->is_pinned);
+        $this->assertSame(2, $pinned->version);
+    }
+
+    public function test_a_pinned_card_is_unpinned(): void
+    {
+        $chatId = $this->dockChat();
+        $item = $this->dockTask($chatId);
+
+        $this->dispatch(new UpdateDockItemCommand($chatId, $item->id, UpdateDockItemData::from([
+            'version' => 1,
+            'isPinned' => true,
+        ])));
+        $this->dispatch(new UpdateDockItemCommand($chatId, $item->id, UpdateDockItemData::from([
+            'version' => 2,
+            'isPinned' => false,
+        ])));
+
+        $unpinned = $this->storedDockItem($item->id);
+
+        $this->assertFalse($unpinned->is_pinned);
+        $this->assertSame(3, $unpinned->version);
+    }
+
+    public function test_the_pin_of_the_card_pins_it_and_then_unpins_it(): void
+    {
+        $chatId = $this->dockChat();
+        $item = $this->dockTask($chatId);
+
+        $pin = DockItemData::ofActions($this->storedDockItem($item->id))->pin;
+
+        $this->from('/')->post((string) $pin->href)->assertRedirect('/');
+
+        $pinned = $this->storedDockItem($item->id);
+        $unpin = DockItemData::ofActions($pinned)->pin;
+
+        $this->from('/')->post((string) $unpin->href)->assertRedirect('/');
+
+        $this->assertTrue($pinned->is_pinned);
+        $this->assertFalse($this->storedDockItem($item->id)->is_pinned);
+    }
+
+    public function test_an_old_version_changes_nothing_and_gives_the_card_as_it_is(): void
+    {
+        $chatId = $this->dockChat();
+        $item = $this->dockTask($chatId);
+
+        $this->dispatch(new UpdateDockItemCommand($chatId, $item->id, UpdateDockItemData::from([
+            'version' => 1,
+            'isPinned' => true,
+        ])));
+        $this->dispatch(new UpdateDockItemCommand($chatId, $item->id, UpdateDockItemData::from([
+            'version' => 2,
+            'isPinned' => false,
+        ])));
+
+        $this->dispatch(new UpdateDockItemCommand($chatId, $item->id, UpdateDockItemData::from([
+            'version' => 1,
+            'isPinned' => true,
+        ])));
+
+        $shown = $this->storedDockItem($item->id);
+
+        $this->assertFalse($shown->is_pinned);
+        $this->assertSame(3, $shown->version);
+    }
+}

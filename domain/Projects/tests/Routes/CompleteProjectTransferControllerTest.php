@@ -42,9 +42,6 @@ final class CompleteProjectTransferControllerTest extends EngineTestCase
         $stored = $project->fresh()->getTransfer($transfer->id);
 
         $this->assertSame(ProjectTransferStatus::Incomplete, $stored->status);
-        $this->assertSame([
-            'README',
-            'src/app.php',
-        ], $stored->left_paths);
+        $this->assertSame(['README', 'src/app.php'], $stored->left_paths);
     }
 }

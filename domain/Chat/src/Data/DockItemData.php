@@ -8,8 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordCardData;
 use Domain\Chat\Commands\CloseDockItem\CloseDockItemCommand;
-use Domain\Chat\Commands\PinDockItem\PinDockItemCommand;
-use Domain\Chat\Commands\UnpinDockItem\UnpinDockItemCommand;
+use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Dtos\DockItemActionPair;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Models\DockItem;
@@ -58,7 +57,6 @@ final class DockItemData extends JournalData
             'version' => $item->version,
         ];
 
-        $pinCommand = $item->is_pinned ? UnpinDockItemCommand::class : PinDockItemCommand::class;
         $pinLabel = $item->is_pinned ? __('chat.dock.unpin_label') : __('chat.dock.pin_label');
 
         $closeValues = [
@@ -66,7 +64,12 @@ final class DockItemData extends JournalData
             'closer' => DockItemCloser::User,
         ];
 
-        $pin = PageActionData::ofCommand($pinLabel, $pinCommand, $item->inbox_id, $values);
+        $pinValues = [
+            ...$values,
+            'isPinned' => (int) ! $item->is_pinned,
+        ];
+
+        $pin = PageActionData::ofCommand($pinLabel, UpdateDockItemCommand::class, $item->inbox_id, $pinValues);
         $close = PageActionData::ofCommand(__('chat.dock.close_label'), CloseDockItemCommand::class, $item->inbox_id, $closeValues);
 
         return DockItemActionPair::from(['pin' => $pin, 'close' => $close]);

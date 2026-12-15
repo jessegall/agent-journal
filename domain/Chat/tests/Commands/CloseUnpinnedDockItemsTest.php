@@ -11,9 +11,9 @@ use App\Engine\Testing\EngineTestCase;
 use Domain\Chat\Commands\CloseUnpinnedDockItems\CloseUnpinnedDockItemsCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
-use Domain\Chat\Commands\PinDockItem\PinDockItemCommand;
+use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\CreateDockItemData;
-use Domain\Chat\Data\DockItemVersionData;
+use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Docking\DockableProcess;
 use Domain\Chat\Jobs\CloseRecordDockLater;
 use Domain\Chat\Models\DockItem;
@@ -37,7 +37,10 @@ final class CloseUnpinnedDockItemsTest extends EngineTestCase
         $pinned = $this->dispatch(new CreateDockItemCommand($firstChatId, $data));
 
         $this->dispatch(new CreateDockItemCommand($secondChatId, $data));
-        $this->dispatch(new PinDockItemCommand($firstChatId, $pinned->id, DockItemVersionData::from(['version' => 1])));
+        $this->dispatch(new UpdateDockItemCommand($firstChatId, $pinned->id, UpdateDockItemData::from([
+            'version' => 1,
+            'isPinned' => true,
+        ])));
         $this->dispatch(new CloseUnpinnedDockItemsCommand($record));
 
         $this->assertSame(1, DockItem::query()->openIn($firstChatId)->count());

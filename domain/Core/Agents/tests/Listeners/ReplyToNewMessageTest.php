@@ -98,7 +98,10 @@ final class ReplyToNewMessageTest extends EngineTestCase
 
         $this->assertCount(1, $launcher->starts);
         $this->assertSame([], $this->domain(InboxesApi::class)->unreadMessageIdsOf($inboxId, $agent));
-        $this->assertDatabaseHas('messages', ['actor_id' => $agent->getKey(), 'replies_to_message_id' => $messageIds[1]]);
+        $this->assertDatabaseHas('messages', [
+            'actor_id' => $agent->getKey(),
+            'replies_to_message_id' => $messageIds[1],
+        ]);
     }
 
     public function test_a_message_that_comes_in_while_the_program_starts_keeps_waiting(): void
