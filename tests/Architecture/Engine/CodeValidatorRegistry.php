@@ -178,6 +178,7 @@ use Tests\Architecture\Validators\Frontend\ScriptChoiceValidator;
 use Tests\Architecture\Validators\Frontend\ScriptKeyValidator;
 use Tests\Architecture\Validators\Frontend\SharedMarkupValidator;
 use Tests\Architecture\Validators\Frontend\TemplateDepthValidator;
+use Tests\Architecture\Validators\Frontend\HandWrittenScreenValidator;
 use Tests\Architecture\Validators\Frontend\TerminalMenuComponentValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeAgentDaemonSubnetValidator;
 use Tests\Architecture\Validators\Infrastructure\ComposeCredentialValidator;
@@ -453,6 +454,7 @@ final class CodeValidatorRegistry
         ScriptShapeValidator::class,
         ShellScriptValidator::class,
         TerminalMenuComponentValidator::class,
+        HandWrittenScreenValidator::class,
         MenuKeyActionValidator::class,
         ScriptChoiceValidator::class,
         ScriptKeyValidator::class,
