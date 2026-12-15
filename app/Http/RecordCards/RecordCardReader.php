@@ -61,6 +61,21 @@ final readonly class RecordCardReader implements Contracts\RecordCardReader
      * {@inheritDoc}
      */
     #[Override]
+    public function showsOnlyWhereMarked(RecordReference $record): bool
+    {
+        foreach ($this->registry->all() as $recordClass => $class) {
+            if ($record->isOf($recordClass)) {
+                return $class::showsOnlyWhereMarked();
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function cardedTypes(): array
     {
         return $this->registry->cardedTypes();

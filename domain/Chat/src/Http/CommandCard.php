@@ -117,4 +117,13 @@ final readonly class CommandCard implements RecordCard
     {
         return false;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function showsOnlyWhereMarked(): bool
+    {
+        return true;
+    }
 }

@@ -11,6 +11,7 @@ use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\CloseDockItemsData;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Data\UpdateDockItemData;
+use Domain\Chat\Dto\DockRestriction;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Events\DockItemClosed;
 use Domain\Chat\Events\DockItemCreated;
@@ -65,14 +66,6 @@ final class DockItem extends RootModel
     public const int MAX_OPEN = 6;
 
     /**
-     * The record types that belong to the one chat holding their mark.
-     */
-    private const array CHAT_BOUND_TYPES = [
-        'question',
-        'command',
-    ];
-
-    /**
      * {@inheritDoc}
      */
     protected $attributes = [
@@ -97,14 +90,13 @@ final class DockItem extends RootModel
     }
 
     // ----------[ Constructors ]----------
-
     /**
      * Docks the record in the inbox for a member of it; anyone else is refused.
      *
      * @param  Inbox  $inbox
      * @param  Actor  $actor
      * @param  array<int, DockItem>  $openItems
-     * @param  array<int, string>  $markInboxIds
+     * @param  DockRestriction  $dockRestriction
      * @param  CreateDockItemData  $data
      * @return self
      */
@@ -112,12 +104,12 @@ final class DockItem extends RootModel
         Inbox $inbox,
         Actor $actor,
         array $openItems,
-        array $markInboxIds,
+        DockRestriction $dockRestriction,
         CreateDockItemData $data,
     ): self {
         $inbox->assertMember($actor);
 
-        return self::create($inbox, $openItems, $markInboxIds, $data);
+        return self::create($inbox, $openItems, $dockRestriction, $data);
     }
 
     /**
@@ -125,15 +117,17 @@ final class DockItem extends RootModel
      *
      * @param  Inbox  $inbox
      * @param  array<int, self>  $openItems  the inbox's open cards
-     * @param  array<int, string>  $markInboxIds  the inboxes that hold a mark of the record
+     * @param  DockRestriction  $dockRestriction  the chats the record may be docked in
      * @param  CreateDockItemData  $data
      * @return self
      */
-    public static function create(Inbox $inbox, array $openItems, array $markInboxIds, CreateDockItemData $data): self
-    {
-        $record = RecordReference::fromText($data->record);
-
-        self::assertBoundTo($record, $inbox->id, $markInboxIds);
+    public static function create(
+        Inbox $inbox,
+        array $openItems,
+        DockRestriction $dockRestriction,
+        CreateDockItemData $data,
+    ): self {
+        self::assertDockableIn($inbox->id, $dockRestriction);
 
         self::closeOldestWhenFull($openItems);
 
@@ -282,15 +276,11 @@ final class DockItem extends RootModel
     // ----------[ Asserts ]----------
 
     /**
-     * Fails for a record that belongs to the chats holding its mark, when this chat is not one of them.
-     *
-     * @param  RecordReference  $record
-     * @param  string  $inboxId
-     * @param  array<int, string>  $markInboxIds
+     * Fails for a record that may not be docked in this chat.
      */
-    private static function assertBoundTo(RecordReference $record, string $inboxId, array $markInboxIds): void
+    private static function assertDockableIn(string $inboxId, DockRestriction $dockRestriction): void
     {
-        if (! self::isDockableIn($record, $inboxId, $markInboxIds)) {
+        if (! $dockRestriction->allows($inboxId)) {
             throw DockItemRefused::wrongChat();
         }
     }
@@ -371,30 +361,23 @@ final class DockItem extends RootModel
     }
 
     // ----------[ Queries ]----------
-
     /**
      * Whether an offered record is docked quietly: never when it was docked in the inbox before, belongs to another chat
      * or would push out a pinned or waiting card.
      *
      * @param  string  $inboxId
-     * @param  RecordReference  $record
      * @param  Option<self>  $existing  the record's card in the inbox, open or closed
      * @param  array<int, self>  $openItems  the inbox's open cards
-     * @param  array<int, string>  $markInboxIds  the inboxes that hold a mark of the record
+     * @param  DockRestriction  $dockRestriction  the chats the record may be docked in
      * @return bool
      */
     public static function isOfferedIn(
         string $inboxId,
-        RecordReference $record,
         Option $existing,
         array $openItems,
-        array $markInboxIds,
+        DockRestriction $dockRestriction,
     ): bool {
-        return $existing->isEmpty() && self::isDockableIn(
-            $record,
-            $inboxId,
-            $markInboxIds,
-        ) && self::hasSpaceAmong($openItems);
+        return $existing->isEmpty() && $dockRestriction->allows($inboxId) && self::hasSpaceAmong($openItems);
     }
 
     /**
@@ -408,21 +391,6 @@ final class DockItem extends RootModel
         $isFull = count($openItems) >= self::MAX_OPEN;
 
         return ! $isFull || array_filter($openItems, self::isLeavable(...)) !== [];
-    }
-
-    /**
-     * Whether the record may be docked in the inbox: a question or a command only in a chat that holds its mark.
-     *
-     * @param  RecordReference  $record
-     * @param  string  $inboxId
-     * @param  array<int, string>  $markInboxIds  the inboxes that hold a mark of the record
-     * @return bool
-     */
-    public static function isDockableIn(RecordReference $record, string $inboxId, array $markInboxIds): bool
-    {
-        $isBound = in_array($record->type, self::CHAT_BOUND_TYPES, true);
-
-        return ! $isBound || in_array($inboxId, $markInboxIds, true);
     }
 
     // ----------[ Scopes ]----------

@@ -40,4 +40,10 @@ final readonly class QuestionCard extends ModelRecordCard
     {
         return Question::query()->whereKey($recordId)->open()->exists();
     }
+
+    #[Override]
+    public static function showsOnlyWhereMarked(): bool
+    {
+        return true;
+    }
 }

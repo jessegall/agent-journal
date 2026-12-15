@@ -48,4 +48,10 @@ final readonly class ProjectCheckoutCard implements RecordCard
     {
         return false;
     }
+
+    #[Override]
+    public static function showsOnlyWhereMarked(): bool
+    {
+        return false;
+    }
 }

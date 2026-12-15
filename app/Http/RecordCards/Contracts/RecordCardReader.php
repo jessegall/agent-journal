@@ -26,6 +26,12 @@ interface RecordCardReader
     public function isWaiting(RecordReference $record): bool;
 
     /**
+     * Whether the record's card shows only in a conversation that holds a mark of it; a record whose type has no card
+     * shows anywhere.
+     */
+    public function showsOnlyWhereMarked(RecordReference $record): bool;
+
+    /**
      * The record types that have a card.
      *
      * @return list<string>

@@ -42,6 +42,15 @@ abstract readonly class ModelRecordCard implements RecordCard
      * {@inheritDoc}
      */
     #[Override]
+    public static function showsOnlyWhereMarked(): bool
+    {
+        return false;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function isWaiting(string $recordId): bool
     {
         return false;

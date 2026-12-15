@@ -10,6 +10,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Records\RecordReference;
 use App\Http\RecordCards\Contracts\RecordCardReader;
 use Domain\Chat\Data\CreateDockItemData;
+use Domain\Chat\Dto\DockRestriction;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -41,7 +42,7 @@ final readonly class CreateDockItemHandler extends CommandHandler
 
         $docked = CreateDockItemData::from([...$data->toArray(), 'isWaiting' => $this->cards->isWaiting($record)]);
 
-        return self::dockedItem($existing, $inbox, $actor, $docked, $openItems);
+        return $this->dockedItem($existing, $inbox, $actor, $docked, $openItems);
     }
 
     /**
@@ -54,7 +55,7 @@ final readonly class CreateDockItemHandler extends CommandHandler
      * @param  array<int, DockItem>  $openItems
      * @return DockItem
      */
-    private static function dockedItem(
+    private function dockedItem(
         Option $existing,
         Inbox $inbox,
         Actor $actor,
@@ -70,16 +71,9 @@ final readonly class CreateDockItemHandler extends CommandHandler
         }
 
         $record = RecordReference::fromText($data->record);
-        $markInboxIds = ChatMark::query()->holdingRecord($record)->get()->map(self::inboxIdOf(...))->all();
+        $marks = ChatMark::query()->holdingRecord($record)->get();
+        $dockRestriction = DockRestriction::ofMarks($this->cards->showsOnlyWhereMarked($record), $marks);
 
-        return DockItem::createForMember($inbox, $actor, $openItems, $markInboxIds, $data);
-    }
-
-    /**
-     * The inbox the mark stands in.
-     */
-    private static function inboxIdOf(ChatMark $mark): string
-    {
-        return $mark->inbox_id;
+        return DockItem::createForMember($inbox, $actor, $openItems, $dockRestriction, $data);
     }
 }

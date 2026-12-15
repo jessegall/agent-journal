@@ -7,8 +7,9 @@ namespace Domain\Chat\Commands\DockRecord;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Http\RecordCards\RecordCardRegistry;
+use App\Http\RecordCards\Contracts\RecordCardReader;
 use Domain\Chat\Data\CreateDockItemData;
+use Domain\Chat\Dto\DockRestriction;
 use Domain\Chat\Jobs\DockRecordWhenReady;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
@@ -21,7 +22,7 @@ use PhpOption\Some;
 #[Handles(DockRecordCommand::class)]
 final readonly class DockRecordHandler extends CommandHandler
 {
-    public function __construct(private RecordCardRegistry $cards) {}
+    public function __construct(private RecordCardReader $cards) {}
 
     /**
      * Docks the record when it fits, and gives back the new card, or none; a record that is not ready yet is offered
@@ -63,9 +64,10 @@ final readonly class DockRecordHandler extends CommandHandler
             ->get()
             ->all();
 
-        $markInboxIds = ChatMark::query()->holdingRecord($record)->get()->map(self::inboxIdOf(...))->all();
+        $marks = ChatMark::query()->holdingRecord($record)->get();
+        $dockRestriction = DockRestriction::ofMarks($this->cards->showsOnlyWhereMarked($record), $marks);
 
-        return self::offeredItem($command, $inbox, $existing, $openItems, $markInboxIds);
+        return self::offeredItem($command, $inbox, $existing, $openItems, $dockRestriction);
     }
 
     /**
@@ -75,7 +77,7 @@ final readonly class DockRecordHandler extends CommandHandler
      * @param  Inbox  $inbox
      * @param  Option<DockItem>  $existing
      * @param  array<int, DockItem>  $openItems
-     * @param  array<int, string>  $markInboxIds
+     * @param  DockRestriction  $dockRestriction
      * @return Option<DockItem>
      */
     private static function offeredItem(
@@ -83,26 +85,16 @@ final readonly class DockRecordHandler extends CommandHandler
         Inbox $inbox,
         Option $existing,
         array $openItems,
-        array $markInboxIds,
+        DockRestriction $dockRestriction,
     ): Option {
-        $record = $command->dockable->record();
-
-        if (! DockItem::isOfferedIn($command->inboxId, $record, $existing, $openItems, $markInboxIds)) {
+        if (! DockItem::isOfferedIn($command->inboxId, $existing, $openItems, $dockRestriction)) {
             return None::create();
         }
 
         $createDockItemData = CreateDockItemData::from($command->dockable);
 
-        $created = DockItem::create($inbox, $openItems, $markInboxIds, $createDockItemData);
+        $created = DockItem::create($inbox, $openItems, $dockRestriction, $createDockItemData);
 
         return new Some($created);
-    }
-
-    /**
-     * The inbox the mark stands in.
-     */
-    private static function inboxIdOf(ChatMark $mark): string
-    {
-        return $mark->inbox_id;
     }
 }

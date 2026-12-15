@@ -4,15 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Autofill\Tests\Routes;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
+use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
+use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Testing\Attributes\Tests;
 use App\Engine\Testing\EngineTestCase;
 use App\Http\Enums\DialogDraftStatus;
 use Domain\Autofill\Http\Controllers\CreateDraftController;
 use Domain\Autofill\Models\Draft;
+use Domain\Autofill\Tests\Support\SeedsDrafts;
+use Domain\Core\Inboxes\InboxesApi;
 
 #[Tests(CreateDraftController::class)]
 final class CreateDraftControllerTest extends EngineTestCase
 {
+    use SeedsDrafts;
+
     public function test_a_sentence_creates_a_draft_that_is_refused_without_an_account(): void
     {
         $this->actor();
@@ -33,5 +40,50 @@ final class CreateDraftControllerTest extends EngineTestCase
         $response->assertRedirect("/tasks?draft={$draft->id}");
         $this->assertSame(DialogDraftStatus::Refused, $draft->status);
         $this->assertTrue($draft->refusal->isDefined());
+    }
+
+    public function test_a_terminals_local_account_is_not_used_to_start_a_drafter(): void
+    {
+        $this->actor();
+
+        $data = CreateLocalAccountData::from(['provider' => new ClaudeAccountProvider()]);
+
+        $this->dispatch(new CreateLocalAccountCommand('01JAAAAAAAAAAAAAAAAAAAAAAB', $data));
+
+        $this->from('/tasks')->post('/drafts', self::draftInput());
+
+        $this->assertSame(DialogDraftStatus::Refused, Draft::query()->firstOrFail()->status);
+    }
+
+    public function test_a_draft_whose_earlier_chat_is_gone_is_not_written_to_that_chat(): void
+    {
+        $actor = $this->actor();
+        $chatId = $this->chatIdOf($actor);
+
+        $this->draftIn($chatId);
+        $this->domain(InboxesApi::class)->delete($chatId);
+
+        $this->from('/tasks')->post('/drafts', self::draftInput());
+
+        $this->assertSame(DialogDraftStatus::Refused, Draft::query()->newestFirst()->firstOrFail()->status);
+    }
+
+    /**
+     * What the form sends to draft its fields from a sentence.
+     *
+     * @return array<string, mixed>
+     */
+    private static function draftInput(): array
+    {
+        return [
+            'dialog' => 'tasks.create',
+            'sentence' => 'Fix the login page by Friday',
+            'fields' => [
+                [
+                    'name' => 'title',
+                    'label' => 'Title',
+                ],
+            ],
+        ];
     }
 }

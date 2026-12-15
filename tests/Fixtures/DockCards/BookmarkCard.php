@@ -54,4 +54,13 @@ final readonly class BookmarkCard implements RecordCard
     {
         return false;
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function showsOnlyWhereMarked(): bool
+    {
+        return false;
+    }
 }

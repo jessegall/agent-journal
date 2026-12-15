@@ -33,6 +33,12 @@ interface RecordCard
     public function isWaiting(string $recordId): bool;
 
     /**
+     * Whether the card shows only in a conversation that holds a mark of its record, as a question shows only where it
+     * was asked.
+     */
+    public static function showsOnlyWhereMarked(): bool;
+
+    /**
      * The event groups that change what the card shows.
      *
      * @return list<class-string>

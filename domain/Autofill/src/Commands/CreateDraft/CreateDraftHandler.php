@@ -13,6 +13,7 @@ use Domain\Chat\ChatApi;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxesApi;
+use Domain\Core\Inboxes\Models\Inbox;
 use PhpOption\None;
 use PhpOption\Option;
 use PhpOption\Some;
@@ -27,7 +28,7 @@ final readonly class CreateDraftHandler extends CommandHandler
      */
     public function handle(CreateDraftCommand $command, Actor $actor): Draft
     {
-        $chatId = $this->chatOf($command);
+        $chatId = $this->chatOf($command, $actor);
         $draft = Draft::create($actor, $chatId, $command->data);
 
         foreach ($chatId as $inboxId) {
@@ -38,15 +39,19 @@ final readonly class CreateDraftHandler extends CommandHandler
     }
 
     /**
-     * The chat the draft is written in: the one the command names, or a new chat of the drafter when it asks for one.
+     * The chat the draft is written in: the one the command names while the actor is still in it, or a new chat of the
+     * drafter when it asks for one.
      *
      * @param  CreateDraftCommand  $command
+     * @param  Actor  $actor
      * @return Option<string>
      */
-    private function chatOf(CreateDraftCommand $command): Option
+    private function chatOf(CreateDraftCommand $command, Actor $actor): Option
     {
-        if ($command->chatId->isDefined()) {
-            return $command->chatId;
+        $memberChatId = $command->chatId->flatMap(fn (string $chatId): Option => $this->memberChatOf($actor, $chatId));
+
+        if ($memberChatId->isDefined()) {
+            return $memberChatId;
         }
 
         foreach ($command->newChat as $drafterChat) {
@@ -78,5 +83,17 @@ final readonly class CreateDraftHandler extends CommandHandler
         ]);
 
         return $this->chat->createChat($newChat->accountId, $data, None::create(), None::create(), None::create());
+    }
+
+    /**
+     * The chat when the actor is still its member; none once it left or the chat was deleted.
+     *
+     * @param  Actor  $actor
+     * @param  string  $chatId
+     * @return Option<string>
+     */
+    private function memberChatOf(Actor $actor, string $chatId): Option
+    {
+        return $this->inboxes->memberInboxOf($actor, $chatId)->map(static fn (Inbox $inbox): string => $inbox->id);
     }
 }

@@ -14,10 +14,11 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
+use App\Http\RecordCards\Contracts\RecordCardReader;
 use App\Http\RecordCards\RecordCardRegistry;
+use Domain\Chat\Dto\DockRestriction;
 use Domain\Chat\Http\DockForm;
 use Domain\Chat\Models\ChatMark;
-use Domain\Chat\Models\DockItem;
 use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Override;
@@ -30,6 +31,7 @@ final readonly class DockMenuExtension implements MenuExtension
     public function __construct(
         private RecordTypeRegistry $recordTypes,
         private RecordCardRegistry $recordCards,
+        private RecordCardReader $cardReader,
         private InboxesApi $inboxes,
     ) {}
 
@@ -81,11 +83,12 @@ final readonly class DockMenuExtension implements MenuExtension
     private function chatsOf(MenuRequest $request, RecordReference $record): array
     {
         $inboxes = $this->inboxes->forActor($request->actor);
-        $markInboxIds = ChatMark::query()->holdingRecord($record)->get()->pluck('inbox_id')->all();
+        $marks = ChatMark::query()->holdingRecord($record)->get();
+        $dockRestriction = DockRestriction::ofMarks($this->cardReader->showsOnlyWhereMarked($record), $marks);
         $chats = [];
 
         foreach ($inboxes as $inbox) {
-            if (DockItem::isDockableIn($record, $inbox->id, $markInboxIds)) {
+            if ($dockRestriction->allows($inbox->id)) {
                 $chats[] = self::optionOf($inbox);
             }
         }

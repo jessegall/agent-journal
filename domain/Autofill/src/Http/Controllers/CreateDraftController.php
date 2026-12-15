@@ -34,7 +34,7 @@ final readonly class CreateDraftController
     ) {}
 
     /**
-     * Creates the draft in the drafter's chat, or in a new one on the newest account, and goes back to the page with the draft in
+     * Creates the draft in the drafter's chat, or in a new one on the newest held account, and goes back to the page with the draft in
      * its address.
      */
     public function __invoke(CreateDraftRequest $request): RedirectResponse
@@ -52,13 +52,13 @@ final readonly class CreateDraftController
     }
 
     /**
-     * The chat a new drafter would start in, on the newest account; none without an account.
+     * The chat a new drafter would start in, on the newest account that holds a sign-in; none without one.
      *
      * @return Option<DrafterChatData>
      */
     private function newChat(): Option
     {
-        $account = Account::query()->newestFirst()->option();
+        $account = Account::query()->held()->newestFirst()->option();
 
         if ($account->isEmpty()) {
             return None::create();
