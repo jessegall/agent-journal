@@ -12,8 +12,7 @@ use App\Engine\Search\NothingToSearch;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Http\Pages\Contracts\DialogDraftProvider;
 use Domain\Autofill\Commands\CreateDraft\CreateDraftCommand;
-use Domain\Autofill\Commands\FillDraft\FillDraftCommand;
-use Domain\Autofill\Commands\RefuseDraft\RefuseDraftCommand;
+use Domain\Autofill\Commands\UpdateDraft\UpdateDraftCommand;
 use Domain\Autofill\Listeners\UnfilledDraftRefuser;
 use Domain\Autofill\Mcp\Tools\UpdateDraftTool;
 use Domain\Autofill\Models\Draft;
@@ -50,8 +49,7 @@ final readonly class AutofillDomain implements DialogDraftProvider, Domain
     {
         return [
             CreateDraftCommand::class,
-            FillDraftCommand::class,
-            RefuseDraftCommand::class,
+            UpdateDraftCommand::class,
         ];
     }
 

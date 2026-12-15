@@ -5,23 +5,25 @@ declare(strict_types=1);
 namespace Domain\Autofill\Data;
 
 use App\Engine\Data\JournalData;
+use App\Http\Enums\DialogDraftStatus;
 use Laravel\Mcp\Request;
 use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
-use Spatie\LaravelData\Attributes\Validation\Min;
+use Spatie\LaravelData\Attributes\Validation\RequiredIf;
 
 /**
- * What the drafter gives the fields of a form.
+ * What came of the drafter's turn: the fields of the form filled with its values, or refused unfilled.
  */
-final class FillDraftData extends JournalData
+final class UpdateDraftData extends JournalData
 {
     /**
      * @param  list<DraftValueData>  $values
      */
     public function __construct(
-        #[Min(1)]
+        public readonly DialogDraftStatus $status,
+        #[RequiredIf('status', DialogDraftStatus::Filled->value)]
         #[DataCollectionOf(DraftValueData::class)]
-        public readonly array $values,
+        public readonly array $values = [],
     ) {}
 
     /**
@@ -40,7 +42,7 @@ final class FillDraftData extends JournalData
             ];
         }
 
-        return self::validateAndCreate(['values' => $values]);
+        return self::validateAndCreate(['status' => DialogDraftStatus::Filled, 'values' => $values]);
     }
 
     /**

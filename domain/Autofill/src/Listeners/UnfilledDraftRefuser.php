@@ -7,7 +7,9 @@ namespace Domain\Autofill\Listeners;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunEnded;
-use Domain\Autofill\Commands\RefuseDraft\RefuseDraftCommand;
+use App\Http\Enums\DialogDraftStatus;
+use Domain\Autofill\Commands\UpdateDraft\UpdateDraftCommand;
+use Domain\Autofill\Data\UpdateDraftData;
 use Domain\Autofill\Models\Draft;
 use Domain\Core\Agents\InboxSubject;
 
@@ -27,8 +29,10 @@ final readonly class UnfilledDraftRefuser
         $startedAt = $this->runs->startOf($event->runId);
         $drafts = Draft::query()->waitingInChat($inboxId)->createdBefore($startedAt)->get();
 
+        $data = UpdateDraftData::from(['status' => DialogDraftStatus::Refused]);
+
         foreach ($drafts as $draft) {
-            $this->commands->dispatch(new RefuseDraftCommand($draft->id));
+            $this->commands->dispatch(new UpdateDraftCommand($draft->id, $data));
         }
     }
 }

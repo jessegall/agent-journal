@@ -6,8 +6,8 @@ namespace Domain\Autofill\Mcp\Tools;
 
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
-use Domain\Autofill\Commands\FillDraft\FillDraftCommand;
-use Domain\Autofill\Data\FillDraftData;
+use Domain\Autofill\Commands\UpdateDraft\UpdateDraftCommand;
+use Domain\Autofill\Data\UpdateDraftData;
 use Domain\Autofill\Exceptions\DraftRefused;
 use Domain\Autofill\Models\Draft;
 use Domain\Core\Agents\CurrentInbox;
@@ -21,7 +21,7 @@ final class UpdateDraftTool extends CommandTool
 {
     protected string $name = 'drafts_update';
 
-    protected string $command = FillDraftCommand::class;
+    protected string $command = UpdateDraftCommand::class;
 
     public function __construct(private readonly CurrentInbox $inbox) {}
 
@@ -50,6 +50,6 @@ final class UpdateDraftTool extends CommandTool
         $waiting = Draft::query()->waitingInChat($inboxId)->whereKey($draftId)->option();
         $draft = $waiting->getOrThrow(DraftRefused::notWaitingHere());
 
-        return new FillDraftCommand($draft->id, FillDraftData::from($request));
+        return new UpdateDraftCommand($draft->id, UpdateDraftData::from($request));
     }
 }

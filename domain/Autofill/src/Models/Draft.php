@@ -13,7 +13,7 @@ use Carbon\CarbonInterface;
 use Domain\Autofill\Data\CreateDraftData;
 use Domain\Autofill\Data\DraftFieldData;
 use Domain\Autofill\Data\DraftValueData;
-use Domain\Autofill\Data\FillDraftData;
+use Domain\Autofill\Data\UpdateDraftData;
 use Domain\Autofill\Events\DraftCreated;
 use Domain\Autofill\Events\DraftUpdated;
 use Domain\Autofill\Exceptions\DraftRefused;
@@ -113,33 +113,21 @@ final class Draft extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Fills the fields with the values the drafter wrote.
+     * Fills the fields with the values the drafter wrote, or refuses the draft it left unfilled; a refusal that comes
+     * after the draft was filled changes nothing.
      */
-    public function fillFields(FillDraftData $data): void
+    public function updateWith(UpdateDraftData $data): void
     {
+        if ($this->isSettledBefore($data)) {
+            return;
+        }
+
         $this->assertWaiting();
         $this->assertHasFields($data->names());
 
         $this->fillFromData($data);
 
-        $this->status = DialogDraftStatus::Filled;
-
-        $this->save();
-
-        $this->raise(new DraftUpdated($this->id));
-    }
-
-    /**
-     * Refuses the draft when its drafter left it unfilled; one with its answer stays as it is.
-     */
-    public function refuseUnfilled(): void
-    {
-        if ($this->status->isNot(DialogDraftStatus::Waiting)) {
-            return;
-        }
-
-        $this->status = DialogDraftStatus::Refused;
-        $this->refusal = new Some(__('autofill.draft.unfilled'));
+        $this->refusal = self::refusalOf($this->status);
 
         $this->save();
 
@@ -222,6 +210,28 @@ final class Draft extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the draft has its result already and the update only refuses it.
+     */
+    private function isSettledBefore(UpdateDraftData $data): bool
+    {
+        return $this->status->isNot(DialogDraftStatus::Waiting) && $data->status->is(DialogDraftStatus::Refused);
+    }
+
+    /**
+     * Why a draft of the status was refused; none for one that was not.
+     *
+     * @return Option<string>
+     */
+    private static function refusalOf(DialogDraftStatus $status): Option
+    {
+        if ($status->isNot(DialogDraftStatus::Refused)) {
+            return None::create();
+        }
+
+        return new Some(__('autofill.draft.unfilled'));
+    }
 
     /**
      * Why a draft with no chat to ask in is refused; none when it has a chat.
